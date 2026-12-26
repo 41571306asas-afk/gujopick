@@ -140,7 +140,7 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 ## GitHub 최종 커밋 SHA
 
 - 작업 시작 기준 커밋: `9caf8bff1ab7dc126f16d1f0ce149163e7b7a35d`
-- 이번 작업 커밋: (푸시 후 기록 — 아래 "배포 확인" 참조)
+- 이번 작업 커밋: `c3d24d89ffd1971ca841844330b98cc1856c5d1e` (인수인계 SHA 기록 커밋은 그 다음 커밋)
 
 ## DB 변경 내역 및 마이그레이션
 
