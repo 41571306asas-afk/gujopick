@@ -4,12 +4,45 @@
 .wrap{max-width:1120px;margin:auto;padding:44px 20px 70px}.kicker{color:#2064e8;font-weight:900;letter-spacing:.14em;font-size:13px}h1{font-size:clamp(34px,8vw,56px);line-height:1.08;margin:14px 0}p.lead{color:#5d6b7a;line-height:1.75;max-width:640px}
 .grid{display:grid;gap:18px;margin-top:36px}.card{background:#fff;border-radius:26px;overflow:hidden;border:1px solid #e6edf5;box-shadow:0 14px 40px rgba(20,40,70,.06)}
 .card div{padding:22px}.num{color:#2064e8;font-weight:900;font-size:13px}.card h2{font-size:24px;margin:8px 0}.card p{color:#5d6b7a;line-height:1.65}.open{display:inline-block;margin-top:16px;background:#2064e8;color:#fff;font-weight:800;padding:12px 18px;border-radius:12px}
-@media(min-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.card:first-child{grid-column:1/-1}.card:first-child img{height:340px}}</style></head><body><main class="wrap">
+@media(min-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.card:first-child{grid-column:1/-1}.card:first-child img{height:340px}}</style>
+<style id="premium">
+html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
+::selection{background:var(--pa);color:#fff}
+img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
+.room:hover img,.card:hover img{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.psec{max-width:1120px;margin:auto;padding:84px 22px}
+.pgrid{display:grid;gap:14px;margin-top:36px}
+.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
+.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
+.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
+.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
+.gal figure:hover img{transform:scale(1.06)}
+.tl{margin-top:36px;border-top:1px solid #e8eae8}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
+.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
+.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
+.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
+.ptable th{color:var(--pa);width:34%;font-weight:800}
+.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
+.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
+.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
+</style>
+</head><body><main class="wrap">
 <div class="kicker">GUJOPICK SAMPLE</div><h1>펜션 예약 사이트<br>시안 5종</h1><p class="lead">업종은 같아도 고객이 고르는 방식이 달라요. 숲속 독채, 풀빌라, 한옥, 커플 스파, 키즈 펜션으로 구조와 디자인을 모두 다르게 만들었어요. 전부 예시 템플릿이고 사진·가격은 예시예요.</p>
 <div class="grid">
-<a class="card" href="/pension/01-forest-stay.html"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1400&q=80" alt="숲속 호수 독채"><div><span class="num">01</span><h2>숲결스테이 · 숲속 독채</h2><p>풀스크린 히어로와 하단 예약바. 객실 3채를 비교해 고르는 에디토리얼형.</p><span class="open">시안 열기</span></div></a>
-<a class="card" href="/pension/02-pool-villa.html"><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80" alt="인피니티 풀"><div><span class="num">02</span><h2>블루아워 · 풀빌라</h2><p>날짜 달력을 먼저 고르는 예약 중심형. 마감일과 주말 요금이 바로 보여요.</p><span class="open">시안 열기</span></div></a>
-<a class="card" href="/pension/03-hanok-stay.html"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="독채 외관"><div><span class="num">03</span><h2>담연재 · 한옥 독채</h2><p>세리프 타이포와 하루 일정 타임라인. 조용하고 고급스러운 미니멀형.</p><span class="open">시안 열기</span></div></a>
-<a class="card" href="/pension/04-couple-spa.html"><img src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=1200&q=80" alt="저녁 풀빌라"><div><span class="num">04</span><h2>노을재 · 커플 스파</h2><p>좌우 분할 히어로와 기념일 옵션 체크. 옵션 금액이 바로 더해져요.</p><span class="open">시안 열기</span></div></a>
-<a class="card" href="/pension/05-family-kids.html"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80" alt="가족 풀"><div><span class="num">05</span><h2>뛰뛰하우스 · 키즈 풀펜션</h2><p>밝은 카드와 객실 비교표. 가족 인원 기준으로 고르는 실용형.</p><span class="open">시안 열기</span></div></a>
-</div></main></body></html>
+<a class="card" href="01-forest-stay.html"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1400&q=80" alt="숲속 호수 독채"><div><span class="num">01</span><h2>숲결스테이 · 숲속 독채</h2><p>풀스크린 히어로와 하단 예약바. 객실 3채를 비교해 고르는 에디토리얼형.</p><span class="open">시안 열기</span></div></a>
+<a class="card" href="02-pool-villa.html"><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80" alt="인피니티 풀"><div><span class="num">02</span><h2>블루아워 · 풀빌라</h2><p>날짜 달력을 먼저 고르는 예약 중심형. 마감일과 주말 요금이 바로 보여요.</p><span class="open">시안 열기</span></div></a>
+<a class="card" href="03-hanok-stay.html"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="독채 외관"><div><span class="num">03</span><h2>담연재 · 한옥 독채</h2><p>세리프 타이포와 하루 일정 타임라인. 조용하고 고급스러운 미니멀형.</p><span class="open">시안 열기</span></div></a>
+<a class="card" href="04-couple-spa.html"><img src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=1200&q=80" alt="저녁 풀빌라"><div><span class="num">04</span><h2>노을재 · 커플 스파</h2><p>좌우 분할 히어로와 기념일 옵션 체크. 옵션 금액이 바로 더해져요.</p><span class="open">시안 열기</span></div></a>
+<a class="card" href="05-family-kids.html"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80" alt="가족 풀"><div><span class="num">05</span><h2>뛰뛰하우스 · 키즈 풀펜션</h2><p>밝은 카드와 객실 비교표. 가족 인원 기준으로 고르는 실용형.</p><span class="open">시안 열기</span></div></a>
+</div></main><script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
+</script></body></html>

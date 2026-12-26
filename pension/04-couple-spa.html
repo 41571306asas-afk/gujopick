@@ -26,7 +26,37 @@ section{max-width:1140px;margin:auto;padding:78px 22px}
 .opt input{width:22px;height:22px;accent-color:#e4572e}
 footer{background:#16182b;color:#c9cbe0;padding:42px 22px}footer div{max-width:1140px;margin:auto;line-height:1.8}
 @media(min-width:840px){nav{display:flex}.split{grid-template-columns:1fr 1fr;align-items:center}.book{grid-template-columns:1fr 1fr}.book button,#total{grid-column:1/-1}.options{grid-template-columns:repeat(3,1fr)}}
-</style></head><body>
+</style>
+<style id="premium">
+html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
+::selection{background:var(--pa);color:#fff}
+img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
+.room:hover img,.card:hover img{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.psec{max-width:1120px;margin:auto;padding:84px 22px}
+.pgrid{display:grid;gap:14px;margin-top:36px}
+.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
+.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
+.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
+.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
+.gal figure:hover img{transform:scale(1.06)}
+.tl{margin-top:36px;border-top:1px solid #e8eae8}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
+.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
+.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
+.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
+.ptable th{color:var(--pa);width:34%;font-weight:800}
+.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
+.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
+.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
+</style>
+</head><body>
 <header><a class="logo">노을재 <span>SPA</span></a><nav><a href="#room">객실</a><a href="#option">기념일 옵션</a><a href="#book">예약</a></nav></header>
 <div class="split"><div class="copy"><span class="eyebrow">커플 전용 · 전 객실 스파</span><h1>노을 보며<br><em>스파</em>하는 밤</h1><p>객실마다 창가 스파와 테라스가 있어요. 기념일 케이크와 꽃다발은 예약할 때 함께 준비할 수 있어요.</p>
 <div class="points"><div><i>✓</i>객실 내 프라이빗 스파</div><div><i>✓</i>테라스 바비큐 가능</div><div><i>✓</i>기념일 세팅 신청 가능</div></div>
@@ -43,9 +73,29 @@ footer{background:#16182b;color:#c9cbe0;padding:42px 22px}footer div{max-width:1
 <label class="opt"><span><b>꽃다발</b><span>계절 꽃으로 준비해요</span></span><strong>+45,000원</strong><input type="checkbox" class="extra" value="45000" onchange="calc()"></label>
 <label class="opt"><span><b>바비큐 세트</b><span>2인 고기와 채소 구성</span></span><strong>+59,000원</strong><input type="checkbox" class="extra" value="59000" onchange="calc()"></label>
 </div></section>
+
+<section class="psec" style="--pa:#c75b26"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
+<div class="pgrid"><div class="pcard"><i></i><b>프라이빗 스파</b><p>객실 안 전용 스파</p></div><div class="pcard"><i></i><b>노을뷰 창</b><p>욕조에서 보이는 노을</p></div><div class="pcard"><i></i><b>기념일 세팅</b><p>꽃·케이크 사전 신청</p></div><div class="pcard"><i></i><b>와인 칠러</b><p>차가운 와인 준비</p></div><div class="pcard"><i></i><b>조식 바구니</b><p>문 앞에 놓아드려요</p></div><div class="pcard"><i></i><b>늦은 체크아웃</b><p>12시까지 여유롭게</p></div></div>
+<div class="who"><h3>이런 분께 추천해요</h3><p>기념일을 챙기는 커플에게 가장 맞아요.</p></div></section>
+<section class="psec" style="--pa:#c75b26;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=1400&q=80" alt="노을재 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80" alt="노을재 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=900&q=80" alt="노을재 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="노을재 공간 사진" loading="lazy"></figure></div></section>
+<section class="psec" style="--pa:#c75b26;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>스파 물 받기 시작</p></div></div><div><b>17:00</b><div><h4>노을 스파</h4><p>해 지는 시간에 맞춰</p></div></div><div><b>19:30</b><div><h4>기념일 저녁</h4><p>세팅된 테이블에서</p></div></div><div><b>10:00</b><div><h4>조식 바구니</h4><p>침대에서 여유롭게</p></div></div></div></section>
+<section class="psec" style="--pa:#c75b26;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
+<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
+<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
+<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
+<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
+<div class="faq">
+<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
+<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
+<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
+<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
+</div></section>
 <footer><div><b>노을재 스파펜션</b><br>충남 태안군 예시노을길 21 · 체크인 15시 / 체크아웃 11시<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</div></footer>
 <script>
 let x=new Date();x.setDate(x.getDate()+7);document.getElementById('in').value=x.toISOString().slice(0,10);
 function calc(){let p=+roomSel.value;document.querySelectorAll('.extra:checked').forEach(e=>p+=+e.value);total.innerHTML=`1박 예상 금액 <b>${p.toLocaleString()}원</b> · 예약 확정 전 최종 안내해요.`}
 roomSel.onchange=calc;
+</script><script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
 </script></body></html>

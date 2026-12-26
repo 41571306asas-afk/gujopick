@@ -26,7 +26,37 @@ section{max-width:1140px;margin:auto;padding:74px 20px}
 #total{color:#d7e7f3}#total b{color:#fff;font-size:20px}
 footer{max-width:1140px;margin:auto;padding:0 20px 64px;color:#6b8296;line-height:1.8}
 @media(min-width:820px){.hero-card{padding:44px}.activities{grid-template-columns:repeat(3,1fr)}.book{grid-template-columns:1fr 1fr 1fr auto;align-items:end}.book .intro{grid-column:1/-1}}
-</style></head><body>
+</style>
+<style id="premium">
+html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
+::selection{background:var(--pa);color:#fff}
+img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
+.room:hover img,.card:hover img{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.psec{max-width:1120px;margin:auto;padding:84px 22px}
+.pgrid{display:grid;gap:14px;margin-top:36px}
+.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
+.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
+.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
+.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
+.gal figure:hover img{transform:scale(1.06)}
+.tl{margin-top:36px;border-top:1px solid #e8eae8}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
+.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
+.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
+.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
+.ptable th{color:var(--pa);width:34%;font-weight:800}
+.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
+.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
+.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
+</style>
+</head><body>
 <header><a class="logo"><i>🏠</i>뛰뛰<span>하우스</span></a><a class="call" href="#book">예약하기</a></header>
 <div class="hero"><div class="hero-card"><span class="badge">아이와 함께 · 실내 온수풀</span><h1>아이들은 뛰고<br>부모는 <em>쉬는</em> 집</h1><p>객실 안 온수풀과 놀이방이 붙어 있어요. 비 오는 날에도 하루 종일 놀 수 있어요.</p>
 <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1500&q=80" alt="가족 리조트 풀">
@@ -50,9 +80,29 @@ footer{max-width:1140px;margin:auto;padding:0 20px 64px;color:#6b8296;line-heigh
 <div><label>객실</label><select id="roomSel"><option value="199000">뛰뛰룸 · 3~4인</option><option value="249000">첨벙룸 · 4~5인</option><option value="329000">온가족룸 · 6~8인</option></select></div>
 <div><label>아이</label><select><option>아이 1명</option><option>아이 2명</option><option>아이 3명 이상</option></select></div>
 <button type="button" onclick="calc()">예약 가능 확인</button><div id="total">1박 예상 금액 <b>199,000원</b></div></form></section>
+
+<section class="psec" style="--pa:#1b6ac9"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
+<div class="pgrid"><div class="pcard"><i></i><b>키즈 풀</b><p>얕은 수심의 어린이 풀</p></div><div class="pcard"><i></i><b>실내 놀이방</b><p>미끄럼틀과 볼풀</p></div><div class="pcard"><i></i><b>패밀리 침대</b><p>아이와 함께 자는 침대</p></div><div class="pcard"><i></i><b>유아 용품</b><p>아기침대·식탁의자 대여</p></div><div class="pcard"><i></i><b>바비큐장</b><p>아이 보며 굽는 자리</p></div><div class="pcard"><i></i><b>세탁 공간</b><p>젖은 옷 바로 세탁</p></div></div>
+<div class="who"><h3>이런 분께 추천해요</h3><p>어린 아이와 함께하는 가족 여행에 맞아요.</p></div></section>
+<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1500&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure></div></section>
+<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>놀이방부터 확인</p></div></div><div><b>16:00</b><div><h4>키즈 풀</h4><p>얕은 물에서 물놀이</p></div></div><div><b>18:00</b><div><h4>바비큐</h4><p>가족 저녁 식사</p></div></div><div><b>09:00</b><div><h4>아침 놀이</h4><p>체크아웃 전 한 번 더</p></div></div></div></section>
+<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
+<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
+<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
+<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
+<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
+<div class="faq">
+<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
+<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
+<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
+<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
+</div></section>
 <footer><b>뛰뛰하우스 키즈 풀펜션</b><br>경기 양평군 예시강변길 9 · 체크인 15시 / 체크아웃 11시<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</footer>
 <script>
 let x=new Date();x.setDate(x.getDate()+7);document.getElementById('in').value=x.toISOString().slice(0,10);
 function calc(){total.innerHTML=`1박 예상 금액 <b>${(+roomSel.value).toLocaleString()}원</b> · 예약 확정 전 최종 안내해요.`}
 roomSel.onchange=calc;
+</script><script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
 </script></body></html>

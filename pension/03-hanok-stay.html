@@ -26,7 +26,37 @@ table{width:100%;border-collapse:collapse;margin-top:30px;font-size:15px}th,td{p
 #total{color:#e8dcc8}#total b{color:#fff;font-size:20px}
 footer{max-width:1080px;margin:auto;padding:0 22px 70px;color:#8a7a66;line-height:1.8}
 @media(min-width:780px){.rooms{grid-template-columns:1fr 1fr}.book{grid-template-columns:1.2fr .8fr .8fr auto;align-items:end}.book .intro{grid-column:1/-1}}
-</style></head><body>
+</style>
+<style id="premium">
+html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
+::selection{background:var(--pa);color:#fff}
+img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
+.room:hover img,.card:hover img{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.psec{max-width:1120px;margin:auto;padding:84px 22px}
+.pgrid{display:grid;gap:14px;margin-top:36px}
+.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
+.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
+.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
+.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
+.gal figure:hover img{transform:scale(1.06)}
+.tl{margin-top:36px;border-top:1px solid #e8eae8}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
+.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
+.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
+.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
+.ptable th{color:var(--pa);width:34%;font-weight:800}
+.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
+.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
+.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
+</style>
+</head><body>
 <header><a class="logo">담연재<small>DAMYEONJAE HANOK STAY</small></a><a class="reserve-link" href="#book">예약하기</a></header>
 <div class="hero"><div class="kicker">전주 한옥마을 · 독채 한 채</div><h1>마당에 앉아<br>하루를 천천히</h1><p>한 팀만 머무는 한옥 독채예요. 대청마루와 작은 정원, 따뜻한 온돌방에서 조용한 밤을 보내세요.</p>
 <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="정원이 있는 독채 외관"></div>
@@ -50,8 +80,28 @@ footer{max-width:1080px;margin:auto;padding:0 22px 70px;color:#8a7a66;line-heigh
 <section id="book"><form class="book"><div class="intro"><h2>날짜를 골라주세요</h2><p>예약 문의 후 확정 안내를 보내드려요. 결제 전에는 금액이 확정되지 않아요.</p></div>
 <div><label>체크인</label><input type="date" id="in"></div><div><label>숙박</label><select id="nights"><option value="1">1박</option><option value="2">2박</option><option value="3">3박</option></select></div>
 <button type="button" onclick="calc()">예상 금액 보기</button><div id="total">평일 기준 1박 <b>210,000원</b></div></form></section>
+
+<section class="psec" style="--pa:#8a5a33"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
+<div class="pgrid"><div class="pcard"><i></i><b>전용 마당</b><p>담장으로 둘러싸인 마당</p></div><div class="pcard"><i></i><b>다도 세트</b><p>찻잔과 차 기본 제공</p></div><div class="pcard"><i></i><b>황토방</b><p>따뜻하게 데워진 온돌</p></div><div class="pcard"><i></i><b>한복 체험</b><p>마당에서 사진 촬영</p></div><div class="pcard"><i></i><b>조식 죽상</b><p>아침에 차려드리는 죽</p></div><div class="pcard"><i></i><b>서재 공간</b><p>책과 함께 쉬는 방</p></div></div>
+<div class="who"><h3>이런 분께 추천해요</h3><p>부모님과 함께하는 여행, 조용한 기념일에 맞아요.</p></div></section>
+<section class="psec" style="--pa:#8a5a33;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="담연재 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1100&q=80" alt="담연재 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1100&q=80" alt="담연재 공간 사진" loading="lazy"></figure></div></section>
+<section class="psec" style="--pa:#8a5a33;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>마당에서 웰컴 차</p></div></div><div><b>16:30</b><div><h4>다도</h4><p>처마 아래 차 한잔</p></div></div><div><b>19:00</b><div><h4>마당 저녁</h4><p>조명 켜진 마당 산책</p></div></div><div><b>08:30</b><div><h4>조식</h4><p>죽상으로 시작하는 아침</p></div></div></div></section>
+<section class="psec" style="--pa:#8a5a33;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
+<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
+<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
+<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
+<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
+<div class="faq">
+<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
+<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
+<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
+<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
+</div></section>
 <footer><b>담연재</b> · 전북 전주시 예시한옥길 3 · 체크인 15시 / 체크아웃 11시<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</footer>
 <script>
 let x=new Date();x.setDate(x.getDate()+7);document.getElementById('in').value=x.toISOString().slice(0,10);
 function calc(){let n=+nights.value;total.innerHTML=`${n}박 예상 금액 <b>${(n*210000).toLocaleString()}원</b> · 주말·연휴 요금은 문의 시 안내해요.`}
+</script><script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
 </script></body></html>

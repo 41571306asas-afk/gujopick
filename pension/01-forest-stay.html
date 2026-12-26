@@ -31,7 +31,37 @@ h2{font-size:clamp(30px,7vw,48px);line-height:1.15;margin:12px 0 16px}
 footer{background:#10251a;color:#dbe9df;padding:44px 22px 110px}footer div{max-width:1120px;margin:auto;line-height:1.8}
 .sticky{position:fixed;left:14px;right:14px;bottom:14px;z-index:9;background:#1e5b3f;color:#fff;text-align:center;padding:17px;border-radius:16px;font-weight:800;box-shadow:0 16px 40px rgba(20,60,40,.35)}
 @media(min-width:760px){nav{display:flex}.book{grid-template-columns:1fr 1fr 1fr auto;align-items:end}.rooms{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1.05fr .95fr}.sticky{display:none}footer{padding-bottom:44px}}
-</style></head><body>
+</style>
+<style id="premium">
+html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
+::selection{background:var(--pa);color:#fff}
+img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
+.room:hover img,.card:hover img{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.psec{max-width:1120px;margin:auto;padding:84px 22px}
+.pgrid{display:grid;gap:14px;margin-top:36px}
+.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
+.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
+.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
+.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
+.gal figure:hover img{transform:scale(1.06)}
+.tl{margin-top:36px;border-top:1px solid #e8eae8}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
+.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
+.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
+.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
+.ptable th{color:var(--pa);width:34%;font-weight:800}
+.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
+.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
+.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
+</style>
+</head><body>
 <header><a class="logo">숲결<span>스테이</span></a><nav><a href="#rooms">객실</a><a href="#stay">스테이</a><a href="#book">예약</a></nav></header>
 <div class="hero"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80" alt="호숫가 숲속 독채">
 <div class="hero-in"><div class="eyebrow">GAPYEONG · PRIVATE FOREST STAY</div><h1>숲이 보이는<br>하루를 예약하세요</h1><p>호수와 숲 사이에 놓인 독채 세 채. 체크인부터 바비큐, 아침 산책까지 한 번에 예약하세요.</p>
@@ -43,10 +73,30 @@ footer{background:#10251a;color:#dbe9df;padding:44px 22px 110px}footer div{max-w
 <article class="room"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80" alt="숲 산책로"><div><h3>산책동</h3><p>전용 산책로 입구에 자리한 조용한 독채. 반려견 동반이 가능해요.</p><div class="price">169,000원 <small>/ 1박 · 기준 2인</small></div><div class="chips"><span>반려견</span><span>전용마당</span><span>불멍</span></div></div></article>
 </div></section>
 <section id="stay"><div class="split"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80" alt="밝은 거실 인테리어"><div><div class="kicker">STAY</div><h2>아무것도 안 해도<br>채워지는 하루</h2><p class="lead">체크인 15시, 체크아웃 11시. 바비큐 세트와 불멍 장작은 예약할 때 함께 신청할 수 있고, 아침에는 숲 산책로 입구에서 커피를 나눠드려요.</p><div class="stats"><div><b data-n="3">1</b><span>독채 객실</span></div><div><b data-n="15">1</b><span>체크인 시간</span></div><div><b data-n="4">1</b><span>계절 산책로</span></div></div></div></div></section>
+
+<section class="psec" style="--pa:#1e5b3f"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
+<div class="pgrid"><div class="pcard"><i></i><b>프라이빗 마당</b><p>독채마다 전용 마당과 데크</p></div><div class="pcard"><i></i><b>바비큐 세트</b><p>숯·그릴·집게까지 준비</p></div><div class="pcard"><i></i><b>불멍 화로</b><p>장작 1망 기본 제공</p></div><div class="pcard"><i></i><b>호수 산책로</b><p>숙소에서 바로 이어지는 길</p></div><div class="pcard"><i></i><b>반려견 동반</b><p>산책동 전용 마당 이용</p></div><div class="pcard"><i></i><b>아침 커피</b><p>산책로 입구에서 제공</p></div></div>
+<div class="who"><h3>이런 분께 추천해요</h3><p>조용히 쉬고 싶은 커플과 소가족, 반려견과 함께 오는 분께 맞아요.</p></div></section>
+<section class="psec" style="--pa:#1e5b3f;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80" alt="숲결스테이 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1000&q=80" alt="숲결스테이 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1000&q=80" alt="숲결스테이 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80" alt="숲결스테이 공간 사진" loading="lazy"></figure></div></section>
+<section class="psec" style="--pa:#1e5b3f;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>짐 풀고 마당에서 차 한잔</p></div></div><div><b>17:30</b><div><h4>바비큐</h4><p>노을 지기 전 저녁 준비</p></div></div><div><b>20:00</b><div><h4>불멍</h4><p>화로 앞에서 하루 마무리</p></div></div><div><b>08:00</b><div><h4>숲 산책</h4><p>호숫가 길 따라 아침 산책</p></div></div></div></section>
+<section class="psec" style="--pa:#1e5b3f;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
+<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
+<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
+<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
+<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
+<div class="faq">
+<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
+<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
+<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
+<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
+</div></section>
 <footer><div><b>숲결스테이</b><br>경기 가평군 예시로 12 · 예약 문의 010-0000-0000<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</div></footer>
 <a class="sticky" href="#book">날짜 골라 예약하기</a>
 <script>
 const d=n=>{let x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};in.value=d(7);out.value=d(8);
 function calc(){let n=Math.max(1,(new Date(out.value)-new Date(in.value))/864e5);total.innerHTML=`${n}박 예상 금액 <b>${(n*189000).toLocaleString()}원</b> · 예약 확정 전 최종 금액을 다시 안내해요.`}
 document.querySelectorAll('[data-n]').forEach(e=>{let t=+e.dataset.n,i=1;let v=setInterval(()=>{e.textContent=i;if(i++>=t)clearInterval(v)},90)});
+</script><script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
 </script></body></html>
