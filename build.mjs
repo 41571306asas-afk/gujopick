@@ -241,6 +241,8 @@ if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth da
 fs.copyFileSync('booth-admin.js','public/booth-admin.js')
 write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=3"></script></head>'))
 
+fs.mkdirSync('public/pension',{recursive:true});
+for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
 fs.copyFileSync('site-visits.js','public/site-visits.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue

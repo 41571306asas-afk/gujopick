@@ -140,5 +140,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/pension",
+      "destination": "/pension/",
+      "permanent": false
+    }
   ]
 }

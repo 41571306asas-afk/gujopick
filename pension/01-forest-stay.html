@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숲결스테이 — 숲속 독채 펜션 예약</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{margin:0;box-sizing:border-box}body{font-family:Pretendard Variable,Pretendard,sans-serif;color:#17211b;background:#fff;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}img{display:block;width:100%;object-fit:cover}
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px 22px;color:#fff}
+.logo{font-size:22px;font-weight:800}.logo span{color:#b7e4c7}nav{display:none;gap:26px;font-size:14px;font-weight:600}
+.hero{position:relative;min-height:92svh;display:flex;align-items:flex-end;color:#fff}
+.hero>img{position:absolute;inset:0;height:100%}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,20,.28),rgba(10,30,20,0) 42%,rgba(10,30,20,.72))}
+.hero-in{position:relative;z-index:2;width:100%;max-width:1120px;margin:auto;padding:0 22px 34px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.18em;color:#cdeeda}
+h1{font-size:clamp(42px,11vw,84px);line-height:1.02;font-weight:800;margin:14px 0}
+.hero p{font-size:17px;line-height:1.6;opacity:.92;max-width:520px}
+.book{margin-top:28px;background:#fff;color:#17211b;border-radius:22px;padding:16px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.book label{font-size:12px;font-weight:700;color:#6b7a70;display:block;margin-bottom:6px}
+.book input,.book select{width:100%;border:0;background:#f3f6f4;border-radius:13px;padding:14px;font:inherit;font-weight:700}
+.book button{border:0;border-radius:14px;background:#1e5b3f;color:#fff;font:inherit;font-weight:800;padding:16px;cursor:pointer}
+.total{font-size:14px;color:#526158}.total b{color:#1e5b3f;font-size:18px}
+section{max-width:1120px;margin:auto;padding:76px 22px}
+.kicker{color:#1e5b3f;font-weight:800;font-size:13px;letter-spacing:.14em}
+h2{font-size:clamp(30px,7vw,48px);line-height:1.15;margin:12px 0 16px}
+.lead{color:#5c6b61;line-height:1.75;max-width:620px}
+.rooms{display:grid;gap:18px;margin-top:36px}
+.room{border:1px solid #e5ebe7;border-radius:24px;overflow:hidden;background:#fff}
+.room img{height:250px}.room div{padding:22px}.room h3{font-size:22px}.room p{color:#68776d;line-height:1.6;margin:8px 0 16px}
+.price{font-size:20px;font-weight:800}.price small{font-size:13px;color:#7a877e;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips span{background:#eef6f1;color:#1e5b3f;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:700}
+.split{display:grid;gap:28px;align-items:center}.split img{height:420px;border-radius:28px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px;text-align:center}
+.stats div{background:#f5f8f6;border-radius:18px;padding:20px 8px}.stats b{font-size:28px;color:#1e5b3f;display:block}.stats span{font-size:13px;color:#68776d}
+footer{background:#10251a;color:#dbe9df;padding:44px 22px 110px}footer div{max-width:1120px;margin:auto;line-height:1.8}
+.sticky{position:fixed;left:14px;right:14px;bottom:14px;z-index:9;background:#1e5b3f;color:#fff;text-align:center;padding:17px;border-radius:16px;font-weight:800;box-shadow:0 16px 40px rgba(20,60,40,.35)}
+@media(min-width:760px){nav{display:flex}.book{grid-template-columns:1fr 1fr 1fr auto;align-items:end}.rooms{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1.05fr .95fr}.sticky{display:none}footer{padding-bottom:44px}}
+</style></head><body>
+<header><a class="logo">숲결<span>스테이</span></a><nav><a href="#rooms">객실</a><a href="#stay">스테이</a><a href="#book">예약</a></nav></header>
+<div class="hero"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80" alt="호숫가 숲속 독채">
+<div class="hero-in"><div class="eyebrow">GAPYEONG · PRIVATE FOREST STAY</div><h1>숲이 보이는<br>하루를 예약하세요</h1><p>호수와 숲 사이에 놓인 독채 세 채. 체크인부터 바비큐, 아침 산책까지 한 번에 예약하세요.</p>
+<form class="book" id="book"><div><label>체크인</label><input type="date" id="in"></div><div><label>체크아웃</label><input type="date" id="out"></div><div><label>인원</label><select id="guest"><option>2명</option><option>3명</option><option>4명</option><option>5명 이상</option></select></div><button type="button" onclick="calc()">예약 가능 확인</button><div class="total" id="total">날짜를 고르면 예상 금액이 보여요. <b>1박 189,000원부터</b></div></form></div></div>
+<section id="rooms"><div class="kicker">ROOMS</div><h2>머무는 방식이 다른<br>세 채의 집</h2><p class="lead">객실마다 창이 향하는 방향과 마당의 쓰임이 달라요. 사진과 인원, 가격을 보고 바로 고르세요.</p>
+<div class="rooms">
+<article class="room"><img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1000&q=80" alt="호숫가 독채 외관"><div><h3>호수동</h3><p>침실에서 바로 호수가 보이는 독채. 커플과 소가족에게 가장 인기 있어요.</p><div class="price">189,000원 <small>/ 1박 · 기준 2인</small></div><div class="chips"><span>호수뷰</span><span>독채</span><span>바비큐</span></div></div></article>
+<article class="room"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1000&q=80" alt="따뜻한 침실"><div><h3>숲동</h3><p>큰 창으로 숲을 끌어안은 침실과 넓은 거실. 네 명이 머물기 좋아요.</p><div class="price">229,000원 <small>/ 1박 · 기준 4인</small></div><div class="chips"><span>숲뷰</span><span>복층</span><span>욕조</span></div></div></article>
+<article class="room"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80" alt="숲 산책로"><div><h3>산책동</h3><p>전용 산책로 입구에 자리한 조용한 독채. 반려견 동반이 가능해요.</p><div class="price">169,000원 <small>/ 1박 · 기준 2인</small></div><div class="chips"><span>반려견</span><span>전용마당</span><span>불멍</span></div></div></article>
+</div></section>
+<section id="stay"><div class="split"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80" alt="밝은 거실 인테리어"><div><div class="kicker">STAY</div><h2>아무것도 안 해도<br>채워지는 하루</h2><p class="lead">체크인 15시, 체크아웃 11시. 바비큐 세트와 불멍 장작은 예약할 때 함께 신청할 수 있고, 아침에는 숲 산책로 입구에서 커피를 나눠드려요.</p><div class="stats"><div><b data-n="3">1</b><span>독채 객실</span></div><div><b data-n="15">1</b><span>체크인 시간</span></div><div><b data-n="4">1</b><span>계절 산책로</span></div></div></div></div></section>
+<footer><div><b>숲결스테이</b><br>경기 가평군 예시로 12 · 예약 문의 010-0000-0000<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</div></footer>
+<a class="sticky" href="#book">날짜 골라 예약하기</a>
+<script>
+const d=n=>{let x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};in.value=d(7);out.value=d(8);
+function calc(){let n=Math.max(1,(new Date(out.value)-new Date(in.value))/864e5);total.innerHTML=`${n}박 예상 금액 <b>${(n*189000).toLocaleString()}원</b> · 예약 확정 전 최종 금액을 다시 안내해요.`}
+document.querySelectorAll('[data-n]').forEach(e=>{let t=+e.dataset.n,i=1;let v=setInterval(()=>{e.textContent=i;if(i++>=t)clearInterval(v)},90)});
+</script></body></html>
