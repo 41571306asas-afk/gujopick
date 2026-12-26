@@ -8,7 +8,7 @@ const sign=(...fields)=>createHmac('sha256',seed).update(JSON.stringify(fields))
 const bad=message=>{throw Object.assign(Error(message),{safe:true})}
 async function sup(path,method='GET',data,type='application/json'){
  const token=await getVercelOidcToken()
- const r=await fetch(db+'/functions/v1/mini-production',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({path,method,type,body:Buffer.isBuffer(data)?data.toString('base64'):data}),signal:AbortSignal.timeout(16000)})
+ const r=await fetch(db+'/functions/v1/'+(path==='/rest/v1/rpc/mini_social'?'mini-social':'mini-production'),{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({path,method,type,body:Buffer.isBuffer(data)?data.toString('base64'):data}),signal:AbortSignal.timeout(16000)})
  if(!r.ok)throw Error('database '+r.status)
  return r.json()
 }
@@ -89,7 +89,7 @@ export default async function handler(req,res){
  }
  const page=req.method==='GET'&&req.query.op==='page'
  try{
-  if(!active&&!page&&!['check','get'].includes(req.body?.op))return res.status(503).json({error:'실사진 생성은 준비 중이에요.'})
+  if(!active&&!page&&!['check','get','social'].includes(req.body?.op))return res.status(503).json({error:'실사진 생성은 준비 중이에요.'})
   if(page){
    const people=await profiles(norm(req.query.slug).replaceAll(' ','+'))
    const {meta}=await import('../mini-cards.mjs')
@@ -100,7 +100,33 @@ export default async function handler(req,res){
   }
   if(req.method!=='POST'||req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return res.status(403).end()
   const b=req.body,slug=norm(b.slug)
-  if(b.op==='get')return res.json({people:await profiles(slug)})
+  if(b.op==='get'){
+   const people=await profiles(slug)
+   let canInvite=false
+   if(people.length===1&&guest(req)){
+    await init()
+    canInvite=(await find(slug))?.mail===sign('mini-guest-v1',guest(req))
+   }
+   return res.json({people,canInvite})
+  }
+  if(b.op==='social'){
+   const a=b.action
+   if(!valid(slug)||typeof a!=='string'||(!['view','heart'].includes(a)&&!/^[0-3]{4}$/.test(a)))bad('잘못된 요청이에요.')
+   let token=guest(req)
+   if(!token){
+    if(a!=='view')bad('쿠키를 허용하고 새로고침해 주세요.')
+    token=randomBytes(24).toString('hex')
+    res.setHeader('Set-Cookie',guestCookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=31536000')
+   }
+   await init()
+   const v=sign('mini-social',slug,token),h=sign('mini-traffic',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local',new Date().toISOString().slice(0,10))
+   const r=await sup('/rest/v1/rpc/mini_social','POST',{p:slug,v,h,a})
+   if(!r)bad('잠시 후 다시 시도해 주세요.')
+   const {groups,...stats}=r
+   const counts=Array.from({length:4},()=>[0,0,0,0])
+   for(const [combo,n] of Object.entries(groups))Array.from(combo).forEach((c,i)=>counts[i][Number(c)]+=n)
+   return res.json({...stats,counts})
+  }
   if(b.op==='check'){
    if(!valid(slug))bad('주소 형식을 확인해 주세요.')
    const choices=[slug,...['2','_me','_kr'].map(t=>slug.slice(0,20-t.length)+t)]
@@ -112,7 +138,7 @@ export default async function handler(req,res){
   if(b.op==='invite'){
    await init()
    const row=await find(slug)
-   if(!row?.data||row.owner_key!==sign('owner',b.owner))bad('처음 만든 브라우저에서 초대해 주세요.')
+   if(!row?.data||(row.owner_key!==sign('owner',b.owner)&&!(guest(req)&&row.mail===sign('mini-guest-v1',guest(req)))))bad('처음 만든 브라우저에서 초대해 주세요.')
    const token=slug+'.'+(Date.now()+86400000*7)
    return res.json({invite:token+'.'+sign('invite',token)})
   }
