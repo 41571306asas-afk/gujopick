@@ -97,7 +97,7 @@ export default async function handler(req,res){
   }
   const r=await rpc(op==='solo'?'single':op,op==='invite'?seal(key,input):null)
   if(r.state==='limit')return fail('오늘 촬영 한도 또는 초대 한도에 도달했어요. 내일 다시 시도해 주세요.')
-  if(r.state==='used')return fail('이미 참여했거나 사용된 초대예요.')
+  if(r.state==='used')return res.status(400).json({code:'room_used',error:op==='join'?'이미 사용한 초대예요. 새 초대 링크로 다시 참여해 주세요.':'이전 촬영 번호가 겹쳤어요. 새로고침 후 다시 촬영해 주세요.'})
   if(op==='read'&&r.state==='done')return res.json({state:'done',expires:r.expires,data:open(key,r.data).toString('base64')})
   if(!['solo','join','single'].includes(op)||r.state!=='busy')return res.json({state:r.state,expires:r.expires})
   try{
