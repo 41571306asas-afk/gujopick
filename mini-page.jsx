@@ -92,8 +92,7 @@ function Stage({people}){
 function Badge(){return <a className="badge" href="/">구조픽으로 만들었어요 <b>↗</b></a>}
 function Form({invite,onPreview}){
  const live=enabled&&!['minjun','yuna'].includes(invite)
- const [owner,mode]=useState(false),[p,set]=useState(initial),[file,photo]=useState(),[url,thumb]=useState(''),[check,state]=useState({}),[email,mail]=useState(''),[code,otp]=useState(''),[sent,send]=useState(false),[busy,wait]=useState(false),[err,error]=useState(''),[elapsed,sec]=useState(0),[loading,pending]=useState(false)
- const [clock,expiry]=useState('')
+ const [owner,mode]=useState(false),[p,set]=useState(initial),[file,photo]=useState(),[url,thumb]=useState(''),[check,state]=useState({}),[busy,wait]=useState(false),[err,error]=useState(''),[elapsed,sec]=useState(0)
  const sample=owner?examples.yuna:examples.minjun
  const slug=norm(p.slug)
  const patch=(k,v)=>set(x=>({...x,[k]:v}))
@@ -119,13 +118,12 @@ function Form({invite,onPreview}){
    if(!check.available||check.slug!==slug)throw Error('주소 사용 가능 여부를 확인해 주세요.')
    if(!live){onPreview({...data,atlas:sample.atlas});return}
    if(!file)throw Error('사진 한 장을 올려 주세요.')
-   if(!sent){pending(true);const sentInfo=await call({op:'email',email});expiry(sentInfo.clock||'');otp('');send(true);return}
    sec(0);wait(true)
    const raw=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=reject;f.readAsDataURL(file)})
-   let d=await call({op:'create',email,code,photo:raw,data,invite})
+   let d=await call({op:'create',consent:true,photo:raw,data,invite})
    sessionStorage.setItem('mini-owner-'+slug,d.owner)
    location.assign('/p/'+d.path)
-  }catch(ex){error(ex.message);wait(false)}finally{pending(false)}
+  }catch(ex){error(ex.message);wait(false)}
  }
  if(busy)return <div className="waiting"><div className="pulse"/><h2>{elapsed<3?'사진 확인 중':elapsed<35?'캐릭터 만드는 중':'캐릭터와 공유 카드 준비 중'}</h2><p>예상 약 1분 · {elapsed}초 경과</p><p>이미지 처리 상황에 따라 더 걸릴 수 있어요.</p></div>
  return <div className="creator"><aside><div className="pin"><small>GUJOPICK &nbsp; / &nbsp; MINI PROFILE</small>
@@ -149,12 +147,11 @@ function Form({invite,onPreview}){
  <label>기타 링크 (선택)</label>{p.links.map((v,i)=><div className="flex items-center gap-2" key={i}><input aria-label={'링크 '+(i+1)} value={v} type="url" maxLength={260} placeholder="https://example.com" onChange={e=>patch('links',p.links.map((x,j)=>i===j?e.target.value:x))}/>{i>0&&<button type="button" className="shrink-0" onClick={()=>patch('links',p.links.filter((x,j)=>i!==j))}>삭제</button>}</div>)}
  {p.links.length<3&&<button type="button" className="sub" onClick={()=>patch('links',[...p.links,''])}>＋ 링크 추가</button>}
  <label className="upload">{url?<img src={url} alt="선택한 사진"/>:<b>＋</b>}<span>{file?'사진 바꾸기':'사진 한 장 올리기'+(live?'':' (선택)')}<small>얼굴이 잘 보이는 본인 사진 · JPG, PNG, WebP · 3MB 이하</small></span><input type="file" accept="image/jpeg,image/png,image/webp" required={live} onChange={e=>{const f=e.target.files[0];if(!f)return;if(f.size>3000000||!/^image\/(jpeg|png|webp)$/.test(f.type)){e.target.value='';photo(null);thumb('');error('3MB 이하의 JPG, PNG, WebP를 골라 주세요.');return}error('');photo(f)}}/></label>
- {live&&<><label>인증 이메일<input type="email" autoComplete="email" required readOnly={sent} value={email} onChange={e=>mail(e.target.value)}/></label>
- {sent&&<>{clock&&<p className="notice">가장 최근 메일의 번호를 입력해 주세요. 한국 시간 {clock}까지 유효해요.</p>}<label>이메일 인증번호<input inputMode="numeric" required autoComplete="one-time-code" pattern="[0-9]{6}" value={code} onChange={e=>otp(e.target.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,6))}/></label><button type="button" className="sub" onClick={()=>{send(false);otp('');error('')}}>이메일 변경 · 재발송</button></>}
+ {live&&<>
  <label className="consent"><input type="checkbox" required/>본인 사진을 Google Gemini로 전송해 캐릭터를 만들고, 프로필 정보와 캐릭터를 공개하는 데 동의해요. 원본 사진은 구조픽에 저장하지 않아요.</label></>}
  {err&&<p role="alert">{err}</p>}
- <button className="primary" disabled={loading}>{live?sent?'무료 캐릭터 만들기':loading?'전송 중…':'인증번호 받기':'예시 캐릭터로 미리보기'} →</button>
- <p className="legal">{live?'인증 이메일당 1회 무료':'사진 변환과 이메일 발송은 데모에서 꺼져 있어요.'}</p>
+ <button className="primary" disabled={busy}>{live?'무료 캐릭터 만들기':'예시 캐릭터로 미리보기'} →</button>
+ <p className="legal">{live?'이메일 없이 브라우저당 1회 무료':'데모에서는 예시 캐릭터로 미리 볼 수 있어요.'}</p>
  </form></div>
 }
 function ProfileQR({id}){

@@ -4,7 +4,7 @@ import {examples,origin} from './mini-shared.mjs'
 import {meta,cards} from './mini-cards.mjs'
 const dir='miniapp'
 fs.mkdirSync(dir+'/pages',{recursive:true})
-fs.writeFileSync(dir+'/next.config.mjs',`export default {output:'export',reactStrictMode:true,devIndicators:false,experimental:{cpus:2},env:{NEXT_PUBLIC_MINI_LIVE:process.env.MINI_LIVE!=='0'&&process.env.GEMINI_API_KEY&&process.env.ZOHO_CPAAS_API_KEY?'1':'0',NEXT_PUBLIC_KAKAO_JS_KEY:process.env.NEXT_PUBLIC_KAKAO_JS_KEY||''}}`)
+fs.writeFileSync(dir+'/next.config.mjs',`export default {output:'export',reactStrictMode:true,devIndicators:false,experimental:{cpus:2},env:{NEXT_PUBLIC_MINI_LIVE:process.env.MINI_LIVE!=='0'&&process.env.GEMINI_API_KEY?'1':'0',NEXT_PUBLIC_KAKAO_JS_KEY:process.env.NEXT_PUBLIC_KAKAO_JS_KEY||''}}`)
 fs.writeFileSync(dir+'/pages/_app.jsx',"import './mini.css'; export default function App({Component,pageProps}){return <Component {...pageProps}/>}")
 fs.writeFileSync(dir+'/pages/profile.jsx',fs.readFileSync('mini-page.jsx','utf8').replace("import './mini.css'",''))
 fs.copyFileSync('mini-shared.mjs',dir+'/pages/mini-shared.mjs')
