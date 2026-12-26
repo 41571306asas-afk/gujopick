@@ -19,29 +19,11 @@ async function init(){
  seed=row.seed
 }
 const model='gemini-nano-banana-2.1'
-// Read only public sender records. Never include user data in DNS requests.
-let lastDNS
-async function senderDNS(){
- if(lastDNS && Date.now()<lastDNS.until)return lastDNS.ready
- async function record(host,type,check){
-  for(const base of ['https://dns.google/resolve','https://cloudflare-dns.com/dns-query']){
-   try{
-    const r=await fetch(base+'?name='+host+'.gujopick.com&type='+type,{headers:{accept:'application/dns-json'},signal:AbortSignal.timeout(3000)})
-    if(!r.ok)continue
-    const j=await r.json()
-    if(j.Status===3)return false
-    if(j.Status===0)return (j.Answer||[]).some(a=>check(String(a.data).replace(/["\s]/g,'')))
-   }catch{}
-  }
-  return null
- }
- const values=await Promise.all([
-  record('2611859._domainkey','TXT',v=>v.includes('p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A')&&v.endsWith('L0LRtb4Q123wIDAQAB')),
-  record('bounce-zem','CNAME',v=>v.toLowerCase().replace(/\.$/,'')==='cluster89.zeptomail.com')
- ])
- const ready=values.includes(false)?false:values.includes(null)?null:true
- lastDNS={ready,until:Date.now()+(ready?300000:30000)}
- return ready
+// Anonymous quota identity is scoped to mini profiles, independent of member accounts.
+const guestCookie='__Host-mini-guest'
+function guest(req){
+ const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(guestCookie+'='))?.slice(guestCookie.length+1)
+ return /^[a-f0-9]{48}$/.test(token||'')?token:null
 }
 let checked=0,lastStatus=0
 async function probe(){
@@ -100,10 +82,10 @@ async function readSheet(url){
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
- const active=env.MINI_LIVE!=='0'&&!!env.GEMINI_API_KEY&&!!env.ZOHO_CPAAS_API_KEY&&Number(env.MINI_DAILY_LIMIT??200)>0
+ const active=env.MINI_LIVE!=='0'&&!!env.GEMINI_API_KEY&&Number(env.MINI_DAILY_LIMIT??200)>0
  if(req.method==='GET'&&req.query.op==='status'){
-  const [dbReady,modelStatus,dnsReady]=await Promise.all([init().then(()=>true).catch(()=>false),probe().catch(()=>0),senderDNS()])
-  return res.json({dnsReady,active:active&&dnsReady===true&&dbReady&&modelStatus===200,dbReady,modelStatus,mailConfigured:!!env.ZOHO_CPAAS_API_KEY})
+  const [dbReady,modelStatus]=await Promise.all([init().then(()=>true).catch(()=>false),probe().catch(()=>0)])
+  return res.json({emailRequired:false,active:active&&dbReady&&modelStatus===200,dbReady,modelStatus})
  }
  const page=req.method==='GET'&&req.query.op==='page'
  try{
@@ -124,6 +106,7 @@ export default async function handler(req,res){
    const choices=[slug,...['2','_me','_kr'].map(t=>slug.slice(0,20-t.length)+t)]
    const taken=await rest('select=slug&slug=in.('+choices.map(encodeURIComponent).join(',')+')')
    const free=choices.filter(k=>!reserved.includes(k)&&!taken.some(x=>x.slug===k))
+   if(!guest(req))res.setHeader('Set-Cookie',guestCookie+'='+randomBytes(24).toString('hex')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=31536000')
    return res.json({available:free.includes(slug),ideas:free.filter(k=>k!==slug)})
   }
   if(b.op==='invite'){
@@ -133,38 +116,22 @@ export default async function handler(req,res){
    const token=slug+'.'+(Date.now()+86400000*7)
    return res.json({invite:token+'.'+sign('invite',token)})
   }
-  if(b.op==='email'){
-   const ready=await senderDNS()
-   if(ready===false)bad('구조픽의 발신 도메인 인증이 아직 끝나지 않아 메일을 보낼 수 없어요. 무료 생성 횟수는 그대로예요.')
-   if(ready===null)bad('발신 서버 확인이 지연되고 있어요. 잠시 후 다시 시도해 주세요.')
-  }
+  if(b.op==='email')bad('이메일 인증이 해제됐어요. 새로고침 후 바로 만들어 주세요.')
+  if(b.op!=='create'||typeof b.photo!=='string'||!b.photo||b.photo.length>4000000)bad('사진 한 장을 확인해 주세요.')
+  if(b.consent!==true)bad('사진 전송 및 프로필 공개 동의가 필요해요. 새로고침 후 다시 시도해 주세요.')
+  const token=guest(req)
+  if(!token)bad('쿠키를 허용하고 프로필 주소를 다시 확인해 주세요.')
   await init()
-  if(await probe()!==200)bad('생성 서버에 연결할 수 없어요.')
-  const email=norm(b.email)
-  if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)||email.length>254)bad('이메일을 확인해 주세요.')
-  const m=sign('mail',email),ip=sign('ip',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local')
+  const m=sign('mini-guest-v1',token),ip=sign('ip',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local')
   const cap=Number(env.MINI_DAILY_LIMIT??200)
   if(!Number.isSafeInteger(cap)||cap<=0)bad('지금은 생성을 받을 수 없어요.')
-  // Derive the same six digits for this email and issuance without storing plaintext.
-  const digits=nonce=>String(100000+parseInt(sign('mini-otp-v2',m,nonce).slice(0,12),16)%900000)
-  async function gate(code,s=null,secret_in=null){
-   const result=await sup('/rest/v1/rpc/mini_gate','POST',{m,proof_in:sign('otp',m,code),ip,s,secret_in,cap})
-   if(s===null&&/^issued:[a-f0-9]{48}:[0-9]+$/.test(result))return result.split(':')
-   if(result!=='ok')bad(({wait:'인증번호는 60초마다 한 번, 이메일당 한 시간에 최대 5번 요청할 수 있어요. 요청이 많으면 더 오래 걸릴 수 있어요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이미 무료로 만들었어요.',code:'인증번호가 일치하지 않아요. 가장 최근 구조픽 메일의 숫자 6자리를 확인해 주세요.',expired:'인증번호가 만료되었거나 이미 사용됐어요. 재발송을 눌러 주세요.',locked:'입력 오류가 5회 누적됐어요. 새 번호를 요청해 주세요.'})[result]||'다시 시도해 주세요.')
+  if(await probe()!==200)bad('생성 서버에 연결할 수 없어요.')
+  // Reuse rate limits and atomic reservation. This single-use proof never leaves the server.
+  const proof_in=randomBytes(32).toString('hex')
+  async function reserve(s=null,secret_in=null){
+   const result=await sup('/rest/v1/rpc/mini_gate','POST',{m,proof_in,ip,s,secret_in,cap})
+   if(result!=='ok')bad(({wait:'요청이 많아요. 잠시 후 다시 시도해 주세요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이 브라우저에서 이미 무료로 만들었어요.'})[result]||'잠시 후 다시 시도해 주세요.')
   }
-  if(b.op==='email'){
-   const candidate=randomBytes(24).toString('hex')
-   const [,nonce,until]=await gate(digits(candidate),null,'issue:'+candidate)
-   const code=digits(nonce)
-   const expires=new Date(Number(until)*1000)
-   const clock=expires.toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
-   const key=env.ZOHO_CPAAS_API_KEY.trim().replace(/^Zoho-enczapikey +/i,'')
-   const r=await fetch('https://cpaas.zoho.com/v1.1/email',{method:'POST',headers:{Authorization:'Zoho-enczapikey '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({from:{address:env.MAIL_FROM||'hello@gujopick.com',name:'구조픽'},to:[{email_address:{address:email}}],subject:'구조픽 미니 프로필 인증번호 · '+clock+'까지',textbody:'인증번호 '+code+'\n한국 시간 '+clock+'까지 유효해요. 타인에게 알려주지 마세요.'}),signal:AbortSignal.timeout(10000)})
-   if(!r.ok){console.warn('Zoho sender rejected request',r.status);bad('메일 발송 서비스에서 요청을 거절했어요. 무료 생성 횟수는 차감되지 않았어요.')}
-   return res.json({ok:true,clock})
-  }
-  b.code=String(b.code??'').normalize('NFKC').replace(/[\s-]/g,'')
-  if(b.op!=='create'||typeof b.photo!=='string'||b.photo.length>4000000||!/^\d{6}$/.test(b.code))bad('사진과 인증번호를 확인해 주세요.')
   const p=clean(b.data),owner=randomBytes(32).toString('hex'),key=sign('owner',owner)
   let host=null,friend=null
   if(b.invite){
@@ -172,7 +139,8 @@ export default async function handler(req,res){
    if(!valid(s)||!(Number(exp)>Date.now())||sig!==sign('invite',s+'.'+exp))bad('유효한 친구 초대 링크가 필요해요.')
    host=s;friend=(await profiles(s))[0]
   }
-  await gate(b.code,p.slug,key)
+  await reserve()
+  await reserve(p.slug,key)
   const filter=eq(p.slug)+'&owner_key=eq.'+key+'&data=is.null'
   try{
    const {default:sharp}=await import('sharp')
@@ -191,7 +159,7 @@ export default async function handler(req,res){
    return res.json({owner,path:host?host+'+'+p.slug:p.slug})
   }catch(e){
    await rest(filter,'DELETE')
-   bad((e.safe?e.message:'캐릭터 생성 도중 오류가 발생했어요.')+' 이메일 인증은 통과했어요. 새 번호를 받아 다시 시도해 주세요.')
+   bad((e.safe?e.message:'캐릭터 생성 도중 오류가 발생했어요.')+' 사진을 확인하고 다시 시도해 주세요.')
   }
  }catch(e){return res.status(page?404:e.safe?400:503).json({error:e.safe?e.message:'처리에 실패했어요. 잠시 후 다시 시도해 주세요.'})}
 }
