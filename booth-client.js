@@ -2,7 +2,8 @@
 const $=id=>document.getElementById(id),styles=['클래식','하이앵글','빈티지','흑백']
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')
 const hash=location.hash.slice(1),joining=hash.startsWith('join=')
-let id=hash.split('=')[1]||random(),secret='',mode=joining?'join':new URLSearchParams(location.search).get('mode')==='solo'?'solo':'single',theme=0,tick,poll,photoURL,started=Date.now(),storyFile
+const requestedMode=new URLSearchParams(location.search).get('mode')
+let id=hash.split('=')[1]||random(),secret='',mode=joining?'join':['solo','invite'].includes(requestedMode)?requestedMode:'single',theme=0,tick,poll,photoURL,started=Date.now(),storyFile
 function message(s=''){$('message').textContent=s}
 function show(which){
  clearTimeout(poll);clearInterval(tick)
@@ -15,7 +16,15 @@ const modes=['single','solo','invite']
 const query=new URLSearchParams(location.search)
 let original=joining||hash.startsWith('room=')?query.get('face')==='original':query.get('face')!=='natural'
 const localPrint=()=>original&&!joining&&mode!=='invite'
-const route=()=>'/photo?face='+(original?'original':'natural')+(mode==='solo'?'&mode=solo':'')
+const route=()=>'/photo?face='+(original?'original':'natural')+(mode==='solo'?'&mode=solo':mode==='invite'||joining?'&mode=invite':'')
+// Start a new document even when only the URL fragment would change.
+$('reset').onclick=e=>{
+ e.preventDefault()
+ clearTimeout(poll);clearInterval(tick)
+ const next=new URL(route(),location.origin)
+ next.searchParams.set('take',random().slice(0,12))
+ location.assign(next.href)
+}
 function clearPhotos(){
  version++;$("go").disabled=false
  $('consent').checked=false;$('file').value='';$('preview').hidden=true
@@ -34,6 +43,7 @@ function configure(){
  $('tiles').setAttribute('aria-label','사진 구도 편집')
  $('result').alt=original?'원본 네컷':'AI 실사 네컷'
  $('reset').href=route()
+ $('reset').textContent=mode==='invite'||joining?'친구와 다시 찍기 · 새 초대 만들기 →':'한 번 더 찍기 →'
  $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 얼굴이 달라질 수 있어요.'
  $('warning').textContent=local?'성인 전용 · 기기에서 바로 완성돼요.':'성인 전용 · 생성량이 많으면 일찍 마감돼요.'
  if(original){
@@ -158,7 +168,7 @@ async function photo(){
 async function request(op,more={}){
  const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,original,...more}),signal:AbortSignal.timeout(150000)})
  const r=await res.json()
- if(r.error)throw Object.assign(Error(r.error),{known:res.status===400})
+ if(r.error)throw Object.assign(Error(r.error),{known:res.status===400||res.status===409,used:r.code==='room_used'||r.error==='이미 참여했거나 사용된 초대예요.'})
  return r
 }
 function stop(reason){show('notice');$('reason').textContent=reason}
@@ -199,7 +209,7 @@ async function handle(r){
  }else if(r.state==='done'){
   await finish(r.data)
  }else if(r.state==='failed')stop(r.reason||'네컷을 만들지 못했어요. 새로운 사진으로 다시 시작해 주세요.')
- else stop('초대가 만료되었거나 이 기기에서 열 수 없어요.')
+ else stop('촬영이 만료되었거나 이 기기에서 열 수 없어요. 새로 촬영해 주세요.')
 }
 $('refresh').onclick=()=>{busy();read()}
 $('setup').onsubmit=async e=>{
@@ -215,7 +225,11 @@ $('setup').onsubmit=async e=>{
  started=Date.now();busy()
  let data
  try{data=await photo()}catch{setup();message('다른 사진을 선택해 주세요.');return}
- try{secret=random();remember()}catch{setup();message('브라우저 저장 공간을 허용해 주세요.');return}
+ try{
+  // Each explicit shoot has its own room. Only a guest joins a pre-existing one.
+  if(!joining)id=random()
+  secret=random();remember()
+ }catch{setup();message('브라우저 저장 공간을 허용해 주세요.');return}
  try{
   const r=await request(mode,{photo:data,theme,consent:$('consent').checked})
   $('file').value='';$('preview').removeAttribute('src');URL.revokeObjectURL(photoURL)
@@ -223,7 +237,10 @@ $('setup').onsubmit=async e=>{
  }catch(err){
   if(!err.known)return recover()
   history.replaceState(null,'',joining?'#join='+id:location.pathname+location.search)
-  sessionStorage.removeItem('photo-'+id);setup();message(err.message)
+  sessionStorage.removeItem('photo-'+id)
+  if(err.used&&joining)return stop('이미 사용한 초대예요. 새 링크로 친구와 다시 찍을 수 있어요.')
+  setup()
+  message(err.used?'이전 촬영 번호가 겹쳤어요. 사진은 그대로 두고 만들기를 다시 눌러 주세요.':err.message)
  }
 }
 $('send').onclick=async()=>{try{await navigator.share({title:'우리 같이 네컷 찍자!',url:$('link').value})}catch(e){if(e.name!=='AbortError')message('링크 복사를 이용해 주세요.')}}
@@ -256,8 +273,11 @@ async function finish(data){
  show('finish')
 }
 $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catch(e){if(e.name!=='AbortError')message('스토리를 저장한 뒤 공유해 주세요.')}}
+if(joining){
+ try{secret=sessionStorage.getItem('photo-'+id)||''}catch{}
+}
 if(!/^[a-f0-9]{64}$/.test(id)||joining&&!hash.split('=')[1])stop('초대 주소를 확인해 주세요.')
-else if(hash.startsWith('room=')){
+else if(hash.startsWith('room=')||(joining&&secret)){
  try{secret=sessionStorage.getItem('photo-'+id)}catch{}
  if(secret){intro();configure();busy();read()}else stop('사진을 등록한 탭에서만 확인할 수 있어요.')
 }else setup()
