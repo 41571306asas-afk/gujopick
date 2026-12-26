@@ -159,7 +159,13 @@
 // Step-by-step apply form: 1 구조 > 2 가게 > 3 구성 > 4 연락처
 (()=>{
  const style=document.createElement('style');
- style.textContent=`.gp-steps{margin:0 0 22px}.gp-steps b{font-size:15px;color:#191f28}.gp-steps span{float:right;color:#6b7684;font-size:14px}.gp-steps i{display:block;height:5px;background:#edf1f6;border-radius:9px;margin-top:12px;overflow:hidden}.gp-steps i em{display:block;height:100%;background:#2975f9;border-radius:9px;transition:width .25s}.gp-stepnav{display:flex;gap:10px;margin-top:28px}.gp-stepnav button{height:56px;border-radius:16px;font-size:17px;font-weight:700;background:#f2f4f6;color:#4e5968;padding:0 24px}.gp-stepnav .gp-next{flex:1;background:#2064e8;color:#fff}.gp-hidden{display:none!important}`;
+ style.textContent=`.gp-steps{margin:0 0 22px}.gp-steps b{font-size:15px;color:#191f28}.gp-steps span{float:right;color:#6b7684;font-size:14px}.gp-steps i{display:block;height:5px;background:#edf1f6;border-radius:9px;margin-top:12px;overflow:hidden}.gp-steps i em{display:block;height:100%;background:#2975f9;border-radius:9px;transition:width .25s}.gp-stepnav{display:flex;gap:10px;margin-top:28px}.gp-stepnav button{height:56px;border-radius:16px;font-size:17px;font-weight:700;background:#f2f4f6;color:#4e5968;padding:0 24px}.gp-stepnav .gp-next{flex:1;background:#2064e8;color:#fff}.gp-hidden{display:none!important}
+ .gp-detail-toggle{margin-top:14px;font-size:14px;font-weight:700;color:#2064e8;background:#eef4ff;border-radius:999px;padding:8px 14px}
+ form.gp-compact>*{margin-top:10px!important}
+ form.gp-compact label{padding:14px 16px!important;border-radius:16px!important}
+ form.gp-compact label p,form.gp-compact label small,form.gp-compact label span[class*="leading-relaxed"]{display:none!important}
+ form.gp-compact.gp-show-desc label p,form.gp-compact.gp-show-desc label small,form.gp-compact.gp-show-desc label span[class*="leading-relaxed"]{display:block!important}
+ form.gp-compact h3,form.gp-compact h4{margin:14px 0 6px!important;font-size:15px!important}`;
  document.head.append(style);
  let step=0;
  const titles=['구조 고르기','가게 정보','구성 고르기','연락처'];
@@ -187,7 +193,9 @@
   [...form.children].forEach(el=>el.classList.toggle('gp-hidden',group(el)!==step));
   let head=form.querySelector(':scope>.gp-steps');
   if(!head){head=document.createElement('div');head.className='gp-steps';form.prepend(head)}
-  const headHtml=`<b>${step+1}. ${titles[step]}</b><span>${step+1} / 4</span><i><em style="width:${(step+1)*25}%"></em></i>`;if(head.innerHTML!==headHtml)head.innerHTML=headHtml;
+  form.classList.toggle('gp-compact',step===2);
+  const headHtml=`<b>${step+1}. ${titles[step]}</b><span>${step+1} / 4</span><i><em style="width:${(step+1)*25}%"></em></i>`+(step===2?`<button type="button" class="gp-detail-toggle">${form.classList.contains('gp-show-desc')?'설명 접기':'옵션 설명 자세히 보기'}</button>`:'');if(head.innerHTML!==headHtml)head.innerHTML=headHtml;
+  const dt=head.querySelector('.gp-detail-toggle');if(dt)dt.onclick=()=>{form.classList.toggle('gp-show-desc');render()};
   let nav=form.querySelector(':scope>.gp-stepnav');
   if(!nav){nav=document.createElement('div');nav.className='gp-stepnav';form.append(nav)}
   const navHtml=(step?'<button type="button" class="gp-prev">이전</button>':'')+(step<3?'<button type="button" class="gp-next">다음</button>':'');if(nav.innerHTML!==navHtml)nav.innerHTML=navHtml;
