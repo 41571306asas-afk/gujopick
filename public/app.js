@@ -119,7 +119,7 @@ function gpVidHTML(src,poster,label){
  return `<div class="gpVid"><img class="poster" src="${esc(poster)}" alt="" loading="lazy">
  <video muted loop playsinline preload="metadata" poster="${esc(poster)}" data-gpvid
   onerror="this.remove()"><source src="${esc(src)}" type="video/mp4" onerror="this.parentNode.remove()"></video>
- ${label?`<span class="gpVidTag">▶ ${esc(label)}</span>`:""}</div>`;
+ ${label?``:""}</div>`;
 }
 function gpInitVideos(){
  const vids=$$("video[data-gpvid]");if(!vids.length)return;
@@ -230,7 +230,7 @@ function carouselHTML(id,cards){
  <div class="cnav"><button data-prev aria-label="이전">‹</button><div class="dots"></div><span data-pos></span><button data-next aria-label="다음">›</button></div></div>`;
 }
 function initCarousels(){
- $$("[data-carousel]").forEach(root=>{
+ $$("[data-carousel]").forEach(root=>{if(root.dataset.init)return;root.dataset.init=1;
   const track=$(".ctrack",root),cards=$$(".ccard",track);if(!cards.length)return;
   let idx=Math.min(1,cards.length-1);
   const dots=$(".dots",root);dots.innerHTML=cards.map(()=>"<i></i>").join("");
@@ -298,7 +298,7 @@ function viewHome(){
   <a class="btn ghost" href="#/homepage" style="margin-left:8px">구조 견본 12종 보기</a>
   <div class="film">${gpVidHTML(GP_VID.cashier,"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=80&auto=format&fit=crop","구조픽 브랜드 필름")}
    <div class="gpShade"></div>
-   <div class="cap"><b>구조픽 GUJOPICK</b><span>사장님의 가게가 더 많은 손님과 만나도록 · 실사 영상 Pexels</span></div></div>
+   <div class="cap"><b>구조픽 GUJOPICK</b><span>사장님의 가게가 더 많은 손님과 만나도록</span></div></div>
   ${statsHTML()}
  </div></section>
  <section class="blk"><div class="wrap">
@@ -314,7 +314,7 @@ function viewHome(){
     <div class="price"><small>운영비 매달</small> 99,000원부터</div></div></a>`)}
   </div>
  </div></section>
- <section class="blk" style="background:var(--soft)"><div class="wrap">
+ <section class="blk" ><div class="wrap">
   <div class="kicker">FREE CHECK</div><h2>우리 가게, 검색에서 보이나요?</h2>
   <p class="lead">가게명과 지역을 넣으면 공개 웹을 실제로 검색해 7개 항목을 점검합니다. 가짜 점수는 없습니다.</p>
   <a class="btn" href="#/check">무료 검색 점검하기</a>
@@ -329,7 +329,7 @@ function viewHome(){
    <a class="btn small" style="margin-top:18px" href="#/apply?type=${encodeURIComponent("월 구독 "+t.name)}">신청하기</a></div>`).join("")}</div>
   <p style="color:var(--mut);margin-top:16px;font-size:14px">고객 제공 사진·영상 기준 · 광고비, 현장 촬영, 별도 개발 제외 · 블로그는 가게 소식·메뉴 소개이며 가짜 후기가 아닙니다 · 최소 기간과 해지 조건은 문의 시 안내합니다.</p>
  </div></section>
- <section class="blk" style="background:var(--soft)"><div class="wrap">
+ <section class="blk" ><div class="wrap">
   <div class="kicker">CALCULATOR</div><h2>비용 계산해 보기</h2>
   <p class="lead">제작비 99,000원만으로 시작할 수 있어요. 호스팅·도메인은 필요할 때만 켜세요.</p>
   <div class="card" id="calc">
@@ -405,7 +405,7 @@ function viewService(id){
 }
 function logoSection(){
  const cats=["전체","회사","카페","헬스","음식점","술집"];
- return `<section class="blk" style="background:var(--soft)"><div class="wrap">
+ return `<section class="blk" ><div class="wrap">
  <div class="kicker">PORTFOLIO</div><h2>로고 포트폴리오 20종</h2>
  <p class="lead">개념 포트폴리오입니다. 등불·잔월이 대표작입니다.</p>
  <div class="chips" id="logoCats">${cats.map((c,i)=>`<button class="chip ${i===0?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
@@ -425,12 +425,12 @@ function initLogos(){
    <span class="rank">No.${String(LOGOS.indexOf(l)+1).padStart(2,"0")} · ${esc(l.category)}</span>
    <div class="mark">${esc(l.name)}</div><small>${esc(l.desc)}</small></div>`).join("")};
  draw("전체");
- $$("#logoCats .chip").forEach(b=>b.onclick=()=>{$$("#logoCats .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw(b.dataset.cat)});
+ $$("#logoCats .chip").forEach(b=>b.onclick=()=>{$$("#logoCats .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw(b.dataset.cat);list.scrollLeft=0});
 }
 function qrSection(){
  const menu=[["아메리카노",4500,"photo-1509042239860-f550ce710b93"],["카페라떼",5500,"photo-1541167760496-1628856ab772"],
  ["바닐라라떼",6000,"photo-1572442388796-11668a67e53d"],["크로플",6500,"photo-1555507036-ab1f4038808a"]];
- return `<section class="blk" style="background:var(--soft)"><div class="wrap">
+ return `<section class="blk" ><div class="wrap">
  <div class="kicker">QR MENU</div><h2>QR을 찍으면 이렇게 보여요</h2>
  <p class="lead">손님이 QR을 찍으면 메뉴·가격을 보고 바로 주문할 수 있습니다. 아래에서 직접 눌러보세요.</p>
  <div class="phone"><div class="scr">
@@ -453,7 +453,7 @@ function initQR(){
 function reelsSection(){
  const v=[["바삭함 폭발","photo-1569058242253-92a9c755a0ec"],["치즈가 늘어난다","photo-1513104890138-7c749659a591"],
  ["라떼아트 한 잔","photo-1541167760496-1628856ab772"],["버거 클로즈업","photo-1568901346375-23c9450c58cd"]];
- return `<section class="blk" style="background:#111827;color:#fff"><div class="wrap">
+ return `<section class="blk" ><div class="wrap">
  <div class="kicker">SHORT FORM</div><h2>릴스·쇼츠 예시</h2>
  <p class="lead" style="color:#d1d5db">세로 영상에 화면을 채우는 큰 자막으로 후킹합니다. 개념 예시입니다.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px">
@@ -494,7 +494,7 @@ function viewHomepage(){
    <h3 style="margin-top:10px">${esc(s.name)}</h3><p>${esc(s.desc)}</p>
    <div class="price"><small>${esc(s.structure)}</small></div></div></a>`).join(""))}
  </div></section>
- <section class="blk" style="background:var(--soft)"><div class="wrap">
+ <section class="blk" ><div class="wrap">
   <h2>견본 전체 목록</h2><div style="height:20px"></div>
   <div class="grid">${SAMPLES.map(s=>`<a class="card" href="#/sample/${esc(s.id)}" style="padding:0;overflow:hidden">
    <img src="${esc(s.img)}" alt="" style="height:170px;width:100%;object-fit:cover" loading="lazy">
@@ -809,7 +809,7 @@ function viewSample(id){
  ${["cafe","hair-salon","nail","gym"].includes(s.id)?`<div style="margin:28px 0"><h3 style="font-size:24px;margin-bottom:14px">공간·스타일 갤러리</h3>
   <div class="grid">${[s.img,"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=80&auto=format&fit=crop"].map(u=>`<img src="${esc(u)}" alt="" loading="lazy" style="height:220px;width:100%;object-fit:cover;border-radius:22px">`).join("")}</div></div>`:""}
  ${s.no===12?"":sampleWidgetHTML(s)}
- <p style="color:var(--mut);margin-top:22px;font-size:14px">개념 견본입니다. 실제 제작 시 가게 정보·사진·메뉴로 교체됩니다.${s.no===12?" 3D 모델: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR) · 실사 영상 Pexels":""}</p>
+ <p style="color:var(--mut);margin-top:22px;font-size:14px">개념 견본입니다. 실제 제작 시 가게 정보·사진·메뉴로 교체됩니다.${s.no===12?" 3D 모델: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR)":""}</p>
  <div style="text-align:center;margin-top:30px">
   <a class="btn" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">이 구조로 시안 신청하기</a></div>
  </div></section>`);
@@ -894,7 +894,7 @@ function initApplyForm(){
    message:[fd.get("message"),fd.get("refSite")?"참고: "+fd.get("refSite"):"",
     fd.get("features")?"기능: "+fd.get("features"):"",fd.get("schedule")?"일정: "+fd.get("schedule"):"",
     $("#fMove")?.checked?"옛 사이트 이전 문의":""].filter(Boolean).join("\n"),
-   estimate:won(total)+(monthly?` + 매달 ${won(monthly)}`:""),
+   estimate:$("#fType").value==="홈페이지 제작"?won(total)+(monthly?` + 매달 ${won(monthly)}`:""):($("#fType").value.includes("월 구독")?$("#fType").value+" (운영비 매달)":"상담 후 안내"),
    company_website:fd.get("company_website")};
   const res=await submitApplication(payload);
   btn.disabled=false;btn.textContent="신청하기";
@@ -999,7 +999,7 @@ function viewPhoto(){
   <span class="badge">구조픽 포토 — 메뉴 사진 변환</span>
   <h1>찍은 메뉴 사진,<br><em>팔리는 사진으로</em></h1>
   <p class="sub">최대 10장 업로드 · 배경 교체 / 배경 제거 / 보정 / 포스터</p>
-  <a class="btn" href="#photoApply">사진 변환 신청하기</a>
+  <a class="btn" href="#/photo" onclick="setTimeout(()=>document.querySelector('#photoApply')?.scrollIntoView({behavior:'smooth'}),50);return false">사진 변환 신청하기</a>
   <div style="margin-top:36px">${baHTML(food,"비빔밥 보정")}</div>
   <p style="color:var(--mut);font-size:14px;margin-top:10px">개념 예시입니다. 좌우로 밀어 원본과 결과를 비교하세요.</p>
  </div></section>
@@ -1008,7 +1008,7 @@ function viewPhoto(){
   <div class="grid">${cards.map(c=>`<div><h3 style="margin-bottom:10px">${c[0]}</h3>
    ${baHTML(c[1],c[0],c[3])}<p style="color:#4b5563;margin-top:10px">${c[2]}</p></div>`).join("")}</div>
  </div></section>
- <section class="blk" style="background:var(--soft)"><div class="wrap">
+ <section class="blk" ><div class="wrap">
   <h2>가격</h2><div style="height:20px"></div>
   <div class="grid">
    <div class="card"><h3>1장</h3><div class="price">${won(2900)}</div><p>한 장만 빠르게.</p></div>
@@ -1035,7 +1035,7 @@ function viewPhoto(){
    <label>연락처<input name="phone" required inputmode="tel" placeholder="010-0000-0000"></label>
    <label>가게명<input name="shop"></label>
    <label>요청사항<textarea name="message" rows="3" placeholder="메뉴명, 가격, 원하는 배경 등"></textarea></label>
-   <p class="err" id="pErr"></p>
+   <label style="font-weight:500;display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="pAgree" style="width:auto;margin-top:4px"><span>개인정보 수집·이용에 동의합니다. 사진은 변환 상담 목적으로만 사용합니다.</span></label><p class="err" id="pErr"></p>
    <button class="btn" type="submit">변환 신청하기</button>
    <div id="pResult"></div>
   </form>
@@ -1050,7 +1050,7 @@ function viewPhoto(){
  $("#photoForm").addEventListener("submit",async e=>{
   e.preventDefault();const fd=new FormData(e.target);
   const name=String(fd.get("name")||"").trim(),phone=String(fd.get("phone")||"").trim();
-  if(!name||phone.length<9){$("#pErr").textContent="이름과 연락처를 입력해 주세요.";return}
+  if(!name||phone.length<9){$("#pErr").textContent="이름과 연락처를 입력해 주세요.";return}if(!$("#pAgree").checked){$("#pErr").textContent="개인정보 수집·이용에 동의해 주세요.";return}e.target.querySelector("button[type=submit]").disabled=true;
   const n=$("#pFiles").files.length;
   const res=await submitApplication({type:"메뉴 사진 변환",name,phone,shop:fd.get("shop"),
    structure:$("#pStyle").value+" / "+$("#pPlan").value,
@@ -1088,7 +1088,7 @@ function viewCheck(){
       <span class="pill ${i.status==="found"?"green":i.status==="notfound"?"red":"gray"}">
        ${i.status==="found"?"확인됨":i.status==="notfound"?"찾지 못함":"확인 불가"}</span>
       <span><b>${esc(i.label)}</b> <span style="color:var(--mut)">${esc(i.note||"")}</span>
-      ${i.evidence?` <a href="${esc(i.evidence)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">근거 보기</a>`:""}</span>
+      ${i.evidence&&/^https?:\/\//.test(i.evidence)?` <a href="${esc(i.evidence)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">근거 보기</a>`:""}</span>
      </div>`).join("")}</div>
     ${missing.length?`<a class="btn" style="margin-top:20px" href="#/apply?message=${encodeURIComponent(
       `검색 점검 결과 (${fd.get("shop")} ${fd.get("region")}): 부족한 항목 ${missing.map(m=>m.label).join(", ")}`)}">부족한 부분 상담 신청</a>`:""}
