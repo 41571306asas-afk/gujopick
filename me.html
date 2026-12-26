@@ -335,7 +335,7 @@ function bizDialog(b,slug){
  if(!poll&&!sub)html+='<label>'+esc(x.question||'전할 내용')+(needsText?'':' (선택)')+'<textarea name="message" maxlength="500" '+(needsText?'required':'')+' rows="3" placeholder="민감한 개인정보나 결제 정보는 넣지 마세요."></textarea></label>'
  const purpose=poll?'투표 집계':sub?'새 소식 안내 메일 수신':businessNames[k]+' 접수 및 회신'
  const fields=poll?'선택한 항목':sub?'이메일':'이름, 연락처와 입력 내용'
- html+='<small>'+esc(fields)+'을 @'+esc(slug)+' 운영자가 '+esc(purpose)+' 목적으로 확인해요. 구조픽 서버에 최대 30일 보관하며 중복 방지를 위해 임의의 브라우저 식별자를 사용해요. 동의를 거부하면 접수가 어려워요.</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:18px;height:18px;flex:none" required>위 내용'+(sub?'과 새 소식 메일 수신':'')+'에 동의해요.</label><button class="btn wide" type="submit" '+(live?'':'disabled')+'>'+bizActions[k]+'</button></form>'
+ html+='<small>'+esc(fields)+'을 @'+esc(slug)+' 운영자가 '+esc(purpose)+' 목적으로 확인해요. 운영자가 선택한 경우 소식 메일은 Google, 예약·주문 알림은 SOLAPI와 카카오를 통해 전달돼요. 구조픽 서버에 최대 30일 보관하며 중복 방지를 위해 임의의 브라우저 식별자를 사용해요. 동의를 거부하면 접수가 어려워요.</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:18px;height:18px;flex:none" required>위 내용'+(sub?'과 새 소식 메일 수신':'')+'에 동의해요.</label><button class="btn wide" type="submit" '+(live?'':'disabled')+'>'+bizActions[k]+'</button></form>'
  modal(businessNames[k],html)
  const form=$('bizForm'),send=form.querySelector('button')
  if(k==='goods'&&x.photo)form.insertAdjacentHTML('afterbegin','<img style="max-height:240px;object-fit:contain;width:100%" alt="상품 사진" src="'+esc(x.photo)+'">')
@@ -421,6 +421,7 @@ async function businessDashboard(root,handle){
  const [type,status]=wrap.querySelectorAll('select'),find=wrap.querySelector('input'),list=wrap.querySelector('[data-results]'),csv=wrap.querySelector('[data-export]'),mail=wrap.querySelector('[data-email]')
  const tags=document.createElement('select');tags.setAttribute('aria-label','고객 태그 필터')
  find.parentElement.after(tags)
+ const schedule=document.createElement('button');schedule.className='btn ghost wide';schedule.textContent='구독 메일 예약';mail.after(schedule)
  let limit=20
  function render(){
   const prevTag=tags.value
@@ -438,7 +439,8 @@ async function businessDashboard(root,handle){
   csv.onclick=()=>bizExport(items)
   const cancelled=new Set(rows.filter(r=>r.kind==='subscribe'&&r.status==='cancelled').map(r=>r.contact.toLowerCase()))
   const recipients=[...new Set(items.filter(r=>r.kind==='subscribe'&&bizMail(r.contact)).map(r=>r.contact.toLowerCase()))].filter(addr=>!cancelled.has(addr))
-  mail.hidden=!recipients.length
+  mail.hidden=schedule.hidden=!recipients.length
+  schedule.onclick=()=>scheduleME(handle,recipients.map(addr=>items.find(r=>r.kind==='subscribe'&&r.contact.toLowerCase()===addr).id))
   mail.onclick=async()=>{
    try{
     const current=await api('inbox',{h:handle})
@@ -471,6 +473,9 @@ async function businessDashboard(root,handle){
    const extra=[...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='goods'?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
    card.innerHTML='<div class="row"><span class="eyebrow">'+esc(businessNames[r.kind])+'</span><small>'+esc(bizDate(r.created))+'</small></div><h2>'+esc(r.label)+'</h2><p>'+esc([r.name,r.contact].filter(Boolean).join(' · '))+'</p>'+(extra.length?'<p class="accent">'+esc(extra.join(' / '))+'</p>':'')+(r.message?'<p style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>':'')+'<div class="row" style="margin-top:10px"><select aria-label="처리 상태" style="width:145px;margin:0">'+opts(r.kind==='subscribe'?{new:'수신 동의',cancelled:'수신 철회'}:r.kind==='guest'?bizGuestStatus:r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizProducts.includes(r.kind)?{new:'주문 접수',active:'결제 확인',done:'처리 완료',cancelled:'주문 취소'}:bizStatus)+'</select>'+(bizMail(r.contact)&&r.status!=='cancelled'?'<a class="accent" href="mailto:'+esc(r.contact)+'">개별 메일 ↗</a>':'')+'<button class="warn">삭제</button></div>'
    list.append(card)
+   if(['reservation','digital','vod','goods'].includes(r.kind)&&/^01[016789]\d{7,8}$/.test((r.contact||'').replace(/[- ]/g,''))){
+    const b=document.createElement('button');b.className='accent';b.textContent='카카오 알림톡 보내기';b.onclick=()=>notifyBuyer(handle,r);card.append(b)
+   }
    const select=card.querySelector('select'),remove=card.querySelector('button')
    attachCRM(card,r,handle,rows,render)
    select.value=r.status
@@ -1226,9 +1231,85 @@ const pic={about:'☺',social:'＠',gallery:'▦',link:'↗',title:'T',text:'≡
 const isBiz=k=>k!=='guest'&&Object.hasOwn(businessNames,k)
 const single=k=>['about','social','gallery'].includes(k)
 const sorted=arr=>[...arr].sort((a,b)=>Number(!!b.pin)-Number(!!a.pin))
+function integrationForm(title,desc,fields,action,run){
+ const f=fields.map(([key,label,kind='text',val=''])=>'<label>'+esc(label)+(kind==='area'?'<textarea rows="4" name="'+key+'">'+esc(val)+'</textarea>':'<input autocomplete="off" type="'+kind+'" name="'+key+'" value="'+esc(val)+'" required>')+'</label>').join('')
+ modal(title,'<form id="providerForm" autocomplete="off"><p>'+esc(desc)+'</p>'+f+'<button class="btn wide">'+esc(action)+'</button></form>')
+ const form=$('providerForm'),btn=form.querySelector('button')
+ $('modal').addEventListener('close',()=>form.reset(),{once:true})
+ form.onsubmit=async e=>{
+  e.preventDefault();if(btn.disabled)return
+  btn.disabled=true;$('error').textContent='요청을 확인 중이에요.'
+  try{await run(Object.fromEntries(new FormData(form)));if(form.isConnected)$('error').textContent=''}
+  catch(e){if(form.isConnected)$('error').textContent=e.message}
+  finally{btn.disabled=false}
+ }
+}
+function sellerImport(smart){
+ const h=known
+ if(!h||siteRole!=='owner')return toast('페이지를 먼저 저장한 뒤 소유자 계정으로 이용하세요.')
+ const fields=smart?[['store','스토어 주소의 ID (smartstore.naver.com/ 다음 부분)'],['page','페이지 번호 · 한 번에 30개','number','1'],['key','커머스 API 애플리케이션 ID'],['secret','애플리케이션 시크릿','password']]:[['urls','쿠팡 상품 URL · 줄마다 1개, 최대 10개','area'],['key','파트너스 Access Key','password'],['secret','파트너스 Secret Key','password']]
+ integrationForm(smart?'스마트스토어 상품 불러오기':'쿠팡 파트너스 링크 만들기',smart?'본인 스토어의 판매 중인 상품을 불러와요. API 키는 이번 요청에만 사용해요. 게시 전 상품 주소와 가격을 확인하세요.':'본인의 파트너스 API 키로 링크를 변환하고 수수료 고지를 추가해요. 키는 저장하지 않아요.',fields,'미리보기',async d=>{
+  if(smart)d.page=Number(d.page)
+  else d.urls=d.urls.trim().split(/\s+/).filter(Boolean)
+  const {rows}=await api(smart?'smartImport':'coupangLinks',{h,d})
+  if(!rows?.length)throw Error('판매 중인 상품이 없어요. 페이지 번호를 확인하세요.')
+  if(!$('providerForm')||h!==known)return
+  modal('추가할 상품 선택','<p>가격은 가져온 시점 기준이에요. 상품명을 눌러 주소를 확인하세요.</p>'+rows.map((r,i)=>'<div class="row"><input type="checkbox" data-item="'+i+'" aria-label="'+esc(r.label)+'" style="width:20px;flex:none"><a style="overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+esc(r.label)+' ↗ '+esc(r.body||'')+'</a></div>').join('')+'<button class="btn wide" id="storeAdd">선택한 블록 추가</button>')
+  $('storeAdd').onclick=()=>{
+   const used=new Set(blocks.map(b=>b.data?.url)),add=[]
+   for(const t of document.querySelectorAll('[data-item]:checked')){
+    const data=rows[+t.dataset.item]
+    if(used.has(data.url))continue
+    const b=unit(smart?'storefront':'affiliate',{data,label:data.label})
+    if(!contentValid(b))return $('error').textContent='주소 또는 상품명 형식을 확인하세요.'
+    used.add(data.url);add.push(b)
+   }
+   if(!add.length||blocks.length+add.length>60)return $('error').textContent='중복을 제외하고 총 60개 이내로 선택하세요.'
+   blocks.push(...add);opened=add[0].id;customized=true
+   $('modal').close();deck();refresh();toast('상품을 추가했어요. 확인한 뒤 저장하세요.')
+  }
+ })
+}
+function directInstagram(h,root){
+ integrationForm('판매자 Instagram 연결','Instagram 로그인 방식으로 만든 본인 Meta 앱과 프로 계정이 필요해요. 댓글·메시지 관리 권한을 허용하세요. 토큰과 앱 시크릿은 암호화해 보관하며, 다시 연결하면 기존 자동 답장이 중지돼요.',[['username','Instagram 아이디 (@ 제외)'],['token','장기 액세스 토큰','password'],['secret','Instagram 앱 시크릿','password']],'계정 연결 및 댓글 구독',async d=>{
+  if(!confirm('@'+d.username+' 계정의 댓글 이벤트를 연결할까요? 자동 발송은 별도로 시작해야 해요.'))return
+  const a=await api('igDirect',{h,d})
+  modal('Meta 웹훅 등록','<p>앱의 Instagram 웹훅 설정에 아래 두 값을 넣고 comments를 구독하세요. 확인 토큰은 한 번만 표시돼요.</p><label>콜백 주소<textarea readonly>'+esc(a.callback)+'</textarea></label><label>확인 토큰<textarea readonly>'+esc(a.verify)+'</textarea></label><small>연결 후 게시물 주소와 답장을 설정하세요. 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) 전 다시 연결하세요.</small>')
+  $('modal').addEventListener('close',()=>{$('dialogContent').replaceChildren();growth(root,h)},{once:true})
+ })
+}
+function notifyBuyer(h,r){
+ const to=r.contact.replace(/[- ]/g,'')
+ integrationForm('카카오 알림톡','수신 번호 '+to+' · '+r.label+' · 승인된 주문·예약 안내 템플릿만 사용하세요. SOLAPI에서 비용이 발생하며 문자 대체 발송은 꺼져 있어요. 키는 저장하지 않아요.',[['key','SOLAPI API Key','password'],['secret','API Secret','password'],['from','등록된 발신 번호 (숫자만)'],['pfId','채널 ID (pfId)'],['templateId','승인된 템플릿 ID'],['vars','치환값 · 한 줄에 하나씩 (예시) #{상품명}=상품명','area']],'발송 전 확인',async d=>{
+  d.variables={}
+  for(const line of d.vars.split('\n').filter(x=>x.trim())){
+   const pair=line.match(/^(#\{[^{}]+\})=(.+)$/)
+   if(!pair)throw Error('치환값을 #{항목}=내용 형식으로 적으세요.')
+   d.variables[pair[1]]=pair[2]
+  }
+  if(!confirm(to+' 번호로 승인 템플릿 '+d.templateId+'을 1회 유료 발송할까요?\n'+d.vars))return
+  delete d.vars
+  const a=await api('alimSend',{h,d:{...d,id:r.id,status:r.status,to}})
+  modal('알림톡 접수','<p>발송 그룹 '+esc(a.group)+'</p><p>최종 도착 여부는 SOLAPI 발송 내역에서 확인하세요.</p>')
+ })
+}
+function scheduleME(h,ids){
+ integrationForm('구독 소식 예약',ids.length+'건 선택 · 최근 30일 이내 신청한 수신 동의자에게만 발송해요. 예약 후 본인 Google Apps Script에서 설치를 실행해야 해요. 광고성 메일은 보내지 마세요.',[['due','발송 시각 (현재 기기 기준)','datetime-local'],['title','제목'],['body','소식 내용 · 발신자 이름과 수신 거부 연락처 포함','area']],'예약 스크립트 만들기',async d=>{
+  if(!d.body.trim()||d.body.length>5000||/[\r\n]/.test(d.title))throw Error('제목과 5,000자 이내의 본문을 확인해 주세요.')
+  const due=new Date(d.due).toISOString()
+  const {token}=await api('planMail',{h,d:{ids,title:d.title,due}})
+  const name='sendME'+token.slice(0,12)
+  const code='function installME(){\n if(Date.now()>='+Date.parse(due)+')throw Error("예약 시각이 지났어요.");\n ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==="'+name+'").forEach(t=>ScriptApp.deleteTrigger(t));\n ScriptApp.newTrigger("'+name+'").timeBased().at(new Date('+JSON.stringify(due)+')).create();\n}\nfunction '+name+'(){\n if(MailApp.getRemainingDailyQuota()<'+ids.length+')throw Error("메일 발송 한도 부족");\n const result=JSON.parse(UrlFetchApp.fetch("https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me",{method:"post",contentType:"application/json",payload:JSON.stringify({op:"mailClaim",sid:"",d:{token:"'+token+'"}})}).getContentText());\n if(result.error)throw Error(result.error);\n for(const address of result.emails||[]) MailApp.sendEmail(address,'+JSON.stringify(d.title)+','+JSON.stringify(d.body)+');\n}'
+  modal('Google에서 예약 마무리','<p>본인 전용 <a target="_blank" rel="noopener" href="https://script.google.com/home/projects/create">새 Apps Script ↗</a>에 붙여넣고 installME를 한 번 실행해 권한을 허용하세요. 설치 전에는 발송되지 않아요. 스크립트는 공유하지 마세요.</p><textarea id="mailOut" readonly rows="6"></textarea><button class="btn wide" id="mailCopy">코드 복사</button><p>대시보드 → 연동 관리에서 예약 취소가 가능해요.</p>')
+  $('mailOut').value=code;$('mailCopy').onclick=()=>copy(code)
+  $('modal').addEventListener('close',()=>{if($('mailOut'))$('mailOut').value=''},{once:true})
+ })
+}
+
 function palette(){
  if(blocks.length>=60)return toast('한 페이지에 최대 60개까지 넣을 수 있어요.')
- modal('블록 추가','<div class="libTop"><input aria-label="블록 검색" placeholder="블록 검색 · 예) 예약, 지도, 음악" id="findBlock"><div class="filters">'+['전체',...sets.map(x=>x[0])].map((s,i)=>'<button type="button" class="'+(!i?'selected':'')+'" data-section="'+i+'">'+s+'</button>').join('')+'</div></div><div id="options"></div>')
+ modal('블록 추가','<div class="libTop"><input aria-label="블록 검색" placeholder="블록 검색 · 예) 예약, 지도, 음악" id="findBlock"><div class="filters">'+['전체',...sets.map(x=>x[0])].map((s,i)=>'<button type="button" class="'+(!i?'selected':'')+'" data-section="'+i+'">'+s+'</button>').join('')+'</div></div><div class="row" style="flex-wrap:wrap"><button class="accent" id="smartPick">스마트스토어 불러오기</button><button class="accent" id="coupPick">쿠팡 링크 변환</button></div><div id="options"></div>')
+ $('smartPick').onclick=()=>sellerImport(true);$('coupPick').onclick=()=>sellerImport(false)
  $('modal').classList.add('library')
  let section=0
  function show(){
@@ -1376,16 +1457,21 @@ async function growth(root,h){
  (s.domain?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b>DNS 소유 확인</b><small>TXT 이름</small><code>_gujopick.'+esc(s.domain)+'</code><small>TXT 값</small><code>gp-me='+esc(s.proof)+'</code><p>등록처에서 TXT를 추가하세요. 기존 MX와 다른 레코드는 유지하세요. SSL 발급에는 Vercel 등록과 별도 DNS 연결이 필요해요.</p><button class="btn" id="domainCheck">소유 확인</button></div>':'')+
  '<small>'+(s.domainReady?'DNS 확인 후 연결 상태를 다시 검사하세요.':'자동 등록 대기 중 · 소유 확인 후 운영자 등록이 필요해요.')+'</small></section>'+
  '<section class="panel"><b class="mePill">'+(active?rule.enabled?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>게시물 한 개에 지정한 단어가 들어간 댓글이 달리면 비공개 답장을 보내요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
- (s.account?'<p>@'+esc(s.account)+' · 토큰 만료 '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
- (s.igReady?'<button class="btn ghost" id="igLogin">Instagram 계정 연결 ↗</button>':'<small>앱 심사와 운영 설정이 끝나면 프로 계정을 연결할 수 있어요. 지금은 초안만 저장돼요.</small>')+
+ (s.account?'<p>@'+esc(s.account)+' · 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
+ '<button class="btn ghost wide" id="igDirect">판매자 Meta 앱 직접 연결</button>'+
+ (s.oauthReady?'<button class="btn ghost" id="igLogin">Instagram 계정 연결 ↗</button>':'<small>본인 앱과 프로 계정, 댓글·메시지 권한이 필요해요. 실제 발송은 Meta 권한과 웹훅 설정에 따라 달라져요.</small>')+
  '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
+ '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
+ '<section class="panel"><h2>상품 연동</h2><p>편집기 → 블록 추가에서 스마트스토어 상품과 쿠팡 파트너스 링크를 가져오세요.</p><a class="accent" href="/me/editor">편집기 열기 ↗</a></section>'+
  '<section class="panel"><h2>광고 측정 ID</h2><p>편집기 → 주소·공개 → 검색·공유 설정에서 관리하세요.</p>'+[['GA4','ga'],['Meta','meta'],['TikTok','tt']].map(([title,key])=>'<div class="row"><b>'+title+'</b><span>'+(settings()[key]?'ID 입력됨 · 수신 미확인':'미설정')+'</span></div>').join('')+'</section></div>'
  const bind=(id,fn)=>{const button=$(id);if(!button)return;button.onclick=async()=>{
   button.disabled=true
   try{if(await fn()!==false&&root.isConnected){toast('설정을 저장했어요.');await growth(root,h)}}
   catch(e){toast(e.message)}finally{button.disabled=false}
  }}
+ $('igDirect').onclick=()=>directInstagram(h,root)
+ for(const b of root.querySelectorAll('[data-cancelmail]'))b.onclick=async()=>{if(confirm('예약을 취소할까요?'))try{await call('cancelMail',{id:b.dataset.cancelmail});await growth(root,h)}catch(e){toast(e.message)}}
  bind('domainSave',()=>{
   const host=$('myDomain').value.trim().toLowerCase()
   if(!host||host===s.domain)throw Error('새 도메인 주소를 입력해 주세요.')
@@ -1408,9 +1494,11 @@ async function growth(root,h){
   if(s.sheet&&!confirm('기존 키를 폐기하고 새로 발급할까요?'))return false
   const {token}=await call('sheet',{issue:true})
   if(!token)throw Error('키를 발급하지 못했어요.')
-  modal('시트 자동 갱신 설정','<p>본인 전용 Google 시트 → 확장 프로그램 → Apps Script에 붙여넣고 syncME 함수를 실행하세요. 자동 갱신은 시간 기반 트리거로 등록하세요.</p><small>키가 포함돼 있어요. 다른 사람과 공유하지 마세요. 아래 코드는 지금만 보여요.</small><textarea readonly id="scriptOut" rows="8"></textarea><button id="scriptCopy" class="btn wide">복사하기</button>')
+  modal('시트 자동 갱신 설정','<p>본인 전용 Google 시트 → 확장 프로그램 → Apps Script에 붙여넣고 installSyncME 함수를 한 번 실행하면 즉시 집계하고 매시간 갱신해요.</p><small>키가 포함돼 있어요. 다른 사람과 공유하지 마세요. 아래 코드는 지금만 보여요.</small><textarea readonly id="scriptOut" rows="8"></textarea><button id="scriptCopy" class="btn wide">복사하기</button>')
   const code='function syncME(){\n const doc=SpreadsheetApp.getActiveSpreadsheet();\n const tab=doc.getSheetByName("ME_'+h+'")||doc.insertSheet("ME_'+h+'");\n const res=UrlFetchApp.fetch("https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me",{method:"post",contentType:"application/json",payload:JSON.stringify({op:"sheetRead",sid:"",d:{token:"'+token+'"}})});\n const result=JSON.parse(res.getContentText());if(!result.rows)throw Error("연동 키 확인");\n const data=[["날짜","유형","상태","건수","요청 금액"],...result.rows.map(r=>[r.day,r.kind,r.status,r.total,r.requested])];\n tab.getRange(1,1,data.length,5).setValues(data);if(tab.getLastRow()>data.length)tab.getRange(data.length+1,1,tab.getLastRow()-data.length,5).clearContent();\n}'
-  $('scriptOut').value=code;$('scriptCopy').onclick=()=>copy(code)
+  const sync='syncME'+token.slice(0,10)
+  $('scriptOut').value=code.replace('function syncME()', 'function '+sync+'()')+'\nfunction installSyncME(){\n '+sync+'();\n ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==="'+sync+'").forEach(t=>ScriptApp.deleteTrigger(t));\n ScriptApp.newTrigger("'+sync+'").timeBased().everyHours(1).create();\n}'
+  $('scriptCopy').onclick=()=>copy($('scriptOut').value)
   $('modal').addEventListener('close',()=>{if($('scriptOut'))$('scriptOut').value=''},{once:true})
  })
  }catch(e){root.textContent=e.message}
