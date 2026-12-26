@@ -17,6 +17,178 @@ const OPTIONS=[
  {id:"insta",name:"인스타 피드 연동",price:19000}];
 const MONTHLY=[{id:"maint",name:"유지보수",price:19900},{id:"review",name:"리뷰 관리 구독",price:19900},{id:"care",name:"관리 플랜",price:9900}];
 const logoHTML=`<span class="blocks"><i></i><i class="b"></i><i></i><i></i></span>`;
+
+// ---------- 원본 재현 강화: 실사 영상 · 시네마틱 · 인터랙티브 (app.js 내장) ----------
+const GP_VID={
+ coffee:"https://videos.pexels.com/video-files/2853788/2853788-hd_1920_1080_24fps.mp4",
+ coffeePour:"https://videos.pexels.com/video-files/3772013/3772013-hd_1920_1080_25fps.mp4",
+ barista:"https://videos.pexels.com/video-files/7171054/7171054-hd_1920_1080_25fps.mp4",
+ phoneCafe:"https://videos.pexels.com/video-files/17512950/17512950-hd_1920_1080_25fps.mp4",
+ plating:"https://videos.pexels.com/video-files/5765842/5765842-hd_1920_1080_30fps.mp4",
+ cashier:"https://videos.pexels.com/video-files/6683953/6683953-hd_1920_1080_25fps.mp4",
+ chef:"https://videos.pexels.com/video-files/3768984/3768984-hd_1920_1080_25fps.mp4",
+ cars:"https://videos.pexels.com/video-files/5309381/5309381-hd_1920_1080_25fps.mp4",
+ supercar:"https://videos.pexels.com/video-files/14052141/14052141-hd_1920_1080_25fps.mp4",
+ carDay:"https://videos.pexels.com/video-files/20153917/20153917-hd_1920_1080_24fps.mp4",
+ counter:"https://videos.pexels.com/video-files/9046236/9046236-hd_1080_1920_24fps.mp4",
+ beans:"https://videos.pexels.com/video-files/6602224/6602224-hd_1080_1920_30fps.mp4"};
+const GP_SVC_VID={website:GP_VID.phoneCafe,"naver-place":GP_VID.cashier,"menu-photo":GP_VID.plating,
+ "review-care":GP_VID.phoneCafe,logo:GP_VID.coffeePour,reels:GP_VID.beans,"menu-qr":GP_VID.counter,
+ "insta-start":GP_VID.barista,"detail-page":GP_VID.chef,"store-entry":GP_VID.cashier,"season-campaign":GP_VID.coffee};
+let gpCleanups=[];
+function gpOnCleanup(fn){gpCleanups.push(fn)}
+function gpInjectStyle(){
+ if(document.getElementById("gpStyle"))return;
+ const st=document.createElement("style");st.id="gpStyle";st.textContent=`
+ .gpVid{position:relative;overflow:hidden;background:#0b1220}
+ .gpVid img.poster,.gpVid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .gpVid video{opacity:0;transition:opacity .8s}.gpVid video.on{opacity:1}
+ .film .gpVid{position:absolute;inset:0}.film .cap{z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.65)}
+ .film .gpShade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.62))}
+ .ccard .gpVid{height:210px;pointer-events:none}.gpVid{height:100%}.ccard .gpVid{height:210px}.ccard .gpVid video{pointer-events:none}
+ .gpVidTag{position:absolute;z-index:3;left:14px;top:14px;background:rgba(0,0,0,.55);color:#fff;
+  padding:5px 11px;border-radius:99px;font-size:12px;font-weight:750;backdrop-filter:blur(6px)}
+ .gpReveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+ .gpReveal.in{opacity:1;transform:none}
+ .gpCine{position:relative;height:440vh;background:#0a0705}
+ .gpCine .stage{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}
+ .gpCine .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+ .gpCine .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.72));z-index:4}
+ .gpCine .moon{position:absolute;z-index:3;top:9%;right:10%;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 38% 36%,#fffbe8,#f3d98b 58%,rgba(243,217,139,0) 72%);
+  box-shadow:0 0 70px 26px rgba(243,217,139,.35)}
+ .gpDoorWrap{position:absolute;inset:0;z-index:5;display:flex;perspective:1200px}
+ .gpDoor{flex:1;background:linear-gradient(90deg,#2a1608,#4a2a12 45%,#2a1608);
+  border-right:2px solid rgba(0,0,0,.6);position:relative;will-change:transform;
+  box-shadow:inset 0 0 90px rgba(0,0,0,.75)}
+ .gpDoor.r{border-right:0;border-left:2px solid rgba(0,0,0,.6);
+  background:linear-gradient(270deg,#2a1608,#4a2a12 45%,#2a1608)}
+ .gpDoor::before{content:"";position:absolute;inset:9% 12%;border:2px solid rgba(232,197,132,.28);border-radius:4px}
+ .gpDoor::after{content:"";position:absolute;top:50%;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#ffe9b0,#9a6b24);box-shadow:0 2px 10px rgba(0,0,0,.6)}
+ .gpDoor.l::after{right:26px}.gpDoor.r::after{left:26px}
+ .gpSign{position:absolute;z-index:6;left:50%;top:16%;transform:translateX(-50%);text-align:center;will-change:opacity,transform}
+ .gpSign .han{font-size:clamp(74px,17vw,190px);font-weight:900;letter-spacing:.14em;line-height:1;
+  color:#f7e7c3;text-shadow:0 0 34px rgba(245,197,96,.55),0 6px 34px rgba(0,0,0,.8);font-family:serif}
+ .gpSign .kor{margin-top:10px;letter-spacing:.62em;text-indent:.62em;font-weight:700;color:#ffe9bd}
+ .gpMent{position:absolute;z-index:7;left:0;right:0;bottom:13%;text-align:center;padding:0 22px;will-change:opacity,transform}
+ .gpMent b{display:block;font-size:clamp(27px,5.4vw,52px);letter-spacing:-.02em;text-shadow:0 3px 26px rgba(0,0,0,.85)}
+ .gpMent span{display:block;margin-top:10px;opacity:.88;font-size:clamp(15px,2.4vw,19px)}
+ .gpHint{position:absolute;z-index:8;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;
+  letter-spacing:.28em;text-indent:.28em;opacity:.85;animation:gpBob 1.8s ease-in-out infinite}
+ @keyframes gpBob{50%{transform:translate(-50%,7px)}}
+ .gpProg{position:absolute;z-index:8;left:0;top:0;height:3px;background:#e8c584;width:0}
+ .gpVCine{position:relative;height:320vh;background:#05070c}
+ .gpVCine .stage{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}
+ .gpVCine .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+ .gpVCine .gpVid{position:absolute;inset:0}
+ .gpVCine .vig{position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent 38%,transparent 55%,rgba(0,0,0,.78))}
+ .gpVTitle{position:absolute;z-index:4;left:0;right:0;top:15%;text-align:center;will-change:opacity,transform}
+ .gpVTitle small{letter-spacing:.55em;text-indent:.55em;font-weight:750;color:#cbd5e1}
+ .gpVTitle b{display:block;font-size:clamp(46px,11vw,128px);letter-spacing:.06em;line-height:1.02;font-weight:900}
+ .gpVSpecs{position:absolute;z-index:4;left:0;right:0;bottom:9%;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:0 18px}
+ .gpVSpecs div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);
+  border-radius:18px;padding:16px 22px;text-align:center;min-width:138px}
+ .gpVSpecs b{display:block;font-size:30px}.gpVSpecs span{opacity:.82;font-size:14px}
+ .gp360{background:radial-gradient(ellipse at 50% 78%,#2b3446,#0a0e16 68%);border-radius:28px;
+  padding:30px 22px 24px;color:#fff;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+ .gp360:active{cursor:grabbing}
+ .gp360 .carWrap{perspective:1100px;padding:16px 0 4px}
+ .gp360 img.car{width:min(860px,100%);display:block;margin:0 auto;border-radius:22px;
+  box-shadow:0 44px 80px rgba(0,0,0,.6);will-change:transform,filter;pointer-events:none}
+ .gpSwatches{display:flex;gap:11px;flex-wrap:wrap;margin-top:16px}
+ .gpSw{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer}
+ .gpSw.on{border-color:#fff;transform:scale(1.12)}
+ .gpWidget{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;margin-top:26px}
+ .gpWidget h3{font-size:24px;letter-spacing:-.02em}
+ .gpWidget input[type=text],.gpWidget input[type=number],.gpWidget input[type=date],
+ .gpWidget input[type=tel],.gpWidget select{border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font:inherit;background:#fff}
+ .gpRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+ .gpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;margin-top:18px}
+ .gpItem{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+ .gpItem img{height:132px;width:100%;object-fit:cover}.gpItem .in{padding:15px}
+ .gpItem b{display:block}.gpItem span{color:var(--mut);font-size:14px}
+ .gpBig{font-size:clamp(26px,4.5vw,40px);font-weight:880;letter-spacing:-.02em}
+ .ba .afterWrap .gpOverlay{position:absolute;left:18px;bottom:16px;z-index:2;color:#fff;
+  font-weight:900;font-size:clamp(21px,4vw,34px);line-height:1.15;text-shadow:0 3px 18px rgba(0,0,0,.75)}
+ @media(max-width:640px){.gpCine{height:400vh}.gpVCine{height:290vh}.gpWidget{padding:21px}}`;
+ document.head.appendChild(st);
+}
+function gpVidHTML(src,poster,label){
+ return `<div class="gpVid"><img class="poster" src="${esc(poster)}" alt="" loading="lazy">
+ <video muted loop playsinline preload="metadata" poster="${esc(poster)}" data-gpvid
+  onerror="this.remove()"><source src="${esc(src)}" type="video/mp4" onerror="this.parentNode.remove()"></video>
+ ${label?`<span class="gpVidTag">▶ ${esc(label)}</span>`:""}</div>`;
+}
+function gpInitVideos(){
+ const vids=$$("video[data-gpvid]");if(!vids.length)return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target;
+  if(e.isIntersecting){v.play().then(()=>v.classList.add("on")).catch(()=>{})}
+  else v.pause();
+ }),{threshold:.18});
+ vids.forEach(v=>{v.addEventListener("canplay",()=>v.classList.add("on"),{once:true});io.observe(v)});
+ gpOnCleanup(()=>io.disconnect());
+}
+function gpInitReveal(){
+ const els=$$(".card,.step,.secItem,.gpWidget");if(!els.length)return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
+ els.forEach(el=>{el.classList.add("gpReveal");io.observe(el)});
+ gpOnCleanup(()=>io.disconnect());
+}
+const gpClamp=v=>Math.max(0,Math.min(1,v));
+const gpSeg=(p,a,b)=>gpClamp((p-a)/(b-a));
+const gpHold=(p,a,b,c,d)=>Math.min(gpSeg(p,a,b),1-gpSeg(p,c,d));
+function gpScrollStage(root,render){
+ if(!root)return;let ticking=false;
+ const update=()=>{ticking=false;
+  const r=root.getBoundingClientRect(),total=root.offsetHeight-innerHeight;
+  render(total>0?gpClamp(-r.top/total):0)};
+ const onScroll=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
+ addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
+ gpOnCleanup(()=>{removeEventListener("scroll",onScroll);removeEventListener("resize",onScroll)});
+ update();
+}
+function gpInitCine(){
+ const root=$("[data-cine]");if(!root)return;
+ const alley=$("[data-alley]",root),inside=$("[data-inside]",root),sign=$("[data-sign]",root),
+  dl=$("[data-door-l]",root),dr=$("[data-door-r]",root),prog=$("[data-prog]",root),
+  ments=$$("[data-ment]",root),hint=$("[data-hint]",root),moon=$("[data-moon]",root);
+ const wins=[[0,.05,.15,.23],[.21,.29,.39,.47],[.45,.53,.61,.69],[.67,.77,2,3]];
+ gpScrollStage(root,p=>{
+  const door=gpSeg(p,.44,.68),insideP=gpSeg(p,.5,.74),typo=gpHold(p,.15,.26,.4,.5);
+  alley.style.opacity=1-insideP;
+  alley.style.transform=`scale(${1.2-.2*gpSeg(p,0,.46)}) translateY(${p*-26}px)`;
+  inside.style.opacity=insideP;
+  inside.style.transform=`scale(${1.16-.16*gpSeg(p,.5,1)})`;
+  moon.style.opacity=1-insideP;
+  dl.style.transform=`translateX(${-door*104}%) rotateY(${door*24}deg)`;
+  dr.style.transform=`translateX(${door*104}%) rotateY(${-door*24}deg)`;
+  sign.style.opacity=Math.max(typo,.16*(1-door));
+  sign.style.transform=`translateX(-50%) scale(${.86+.22*gpSeg(p,.15,.42)}) translateY(${-door*70}px)`;
+  ments.forEach((m,i)=>{const w=wins[i],o=gpHold(p,w[0],w[1],w[2],w[3]);
+   m.style.opacity=o;m.style.transform=`translateY(${(1-o)*26}px)`});
+  hint.style.opacity=p>.86?0:.85;prog.style.width=(p*100)+"%";
+ });
+}
+function gpInitVCine(){
+ const root=$("[data-vcine]");if(!root)return;
+ const v1=$("[data-v1]",root),v2=$("[data-v2]",root),title=$("[data-vtitle]",root),
+  specs=$("[data-vspecs]",root),prog=$("[data-prog]",root),hint=$("[data-hint]",root);
+ gpScrollStage(root,p=>{
+  const cross=gpSeg(p,.34,.62);
+  v1.style.opacity=1-cross;v1.style.transform=`scale(${1.14-.14*gpSeg(p,0,.6)})`;
+  v2.style.opacity=cross;v2.style.transform=`scale(${1.18-.18*gpSeg(p,.34,1)})`;
+  title.style.opacity=gpHold(p,.02,.14,.58,.74);
+  title.style.transform=`translateY(${-gpSeg(p,.5,.8)*90}px) scale(${1+.12*gpSeg(p,0,.6)})`;
+  specs.style.opacity=gpSeg(p,.62,.8);
+  specs.style.transform=`translateY(${(1-gpSeg(p,.62,.8))*36}px)`;
+  hint.style.opacity=p>.88?0:.85;prog.style.width=(p*100)+"%";
+ });
+}
+
 function header(){
  const u=store.get("user",null);
  return `<header class="top"><div class="wrap topin">
@@ -38,7 +210,10 @@ function footer(){
   <p style="margin-top:8px">© 구조픽 GUJOPICK</p></div></footer>
   <div class="bottomBar"><a class="btn" href="#/apply">무료로 시안 신청하기</a></div>`;
 }
-function page(html){$("#app").innerHTML=header()+html+footer();window.scrollTo(0,0);initCount();initCarousels();initBA();}
+function page(html){gpCleanups.forEach(f=>{try{f()}catch{}});gpCleanups=[];gpInjectStyle();
+ $("#app").innerHTML=header()+html+footer();window.scrollTo(0,0);
+ initCount();initCarousels();initBA();gpInitVideos();gpInitReveal();gpInitCine();gpInitVCine();
+ if(!$("#chatFab"))initChat();}
 function initCount(){
  $$("[data-count]").forEach(el=>{
   const target=+el.dataset.count,suf=el.dataset.suffix||"";
@@ -77,7 +252,7 @@ function initCarousels(){
 }
 function svcCard(s){
  const href=s.id==="website"?"#/homepage":s.id==="menu-photo"?"#/photo":`#/service/${s.id}`;
- return `<a class="ccard" href="${href}"><img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy">
+ return `<a class="ccard" href="${href}">${gpVidHTML(GP_SVC_VID[s.id]||GP_VID.coffee,s.img,s.name)}
  <div class="in"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
  <div class="price"><small>${esc(s.unit||"제작비 한 번")}</small> ${esc(s.price)}</div></div></a>`;
 }
@@ -119,8 +294,9 @@ function viewHome(){
   <p class="sub">홈페이지 제작비 <b>99,000원</b> · 호스팅·도메인은 선택 사항</p>
   <a class="btn" href="#/apply">무료로 시안 신청하기</a>
   <a class="btn ghost" href="#/homepage" style="margin-left:8px">구조 견본 12종 보기</a>
-  <div class="film"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=80&auto=format&fit=crop" alt="구조픽 브랜드">
-   <div class="cap"><b>구조픽 GUJOPICK</b><span>사장님의 가게가 더 많은 손님과 만나도록</span></div></div>
+  <div class="film">${gpVidHTML(GP_VID.cashier,"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=80&auto=format&fit=crop","구조픽 브랜드 필름")}
+   <div class="gpShade"></div>
+   <div class="cap"><b>구조픽 GUJOPICK</b><span>사장님의 가게가 더 많은 손님과 만나도록 · 실사 영상 Pexels</span></div></div>
   ${statsHTML()}
  </div></section>
  <section class="blk"><div class="wrap">
@@ -131,7 +307,7 @@ function viewHome(){
    <button class="btn ghost" id="allSvcBtn">서비스 전체보기 (${rest.length+1}가지 더) ▾</button></div>
   <div id="allSvc" hidden style="margin-top:20px">
    ${carouselHTML("all",rest.map(svcCard).join("")+`<a class="ccard" href="#/subscription">
-    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&q=80&auto=format&fit=crop" alt="월 구독">
+    ${gpVidHTML(GP_VID.phoneCafe,"https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&q=80&auto=format&fit=crop","월 구독")}
     <div class="in"><h3>월 구독 패키지</h3><p>블로그·인스타·릴스·플레이스를 매달 한 번에 운영합니다.</p>
     <div class="price"><small>운영비 매달</small> 99,000원부터</div></div></a>`)}
   </div>
@@ -186,7 +362,7 @@ function viewServices(){
  <p class="lead">대표 3종과 나머지 8종, 월 구독은 별도입니다.</p>
  <div class="grid">${SERVICES.map(s=>{const href=s.id==="website"?"#/homepage":s.id==="menu-photo"?"#/photo":`#/service/${s.id}`;
   return `<a class="card" href="${href}" style="padding:0;overflow:hidden">
-  <img src="${esc(s.img)}" alt="" style="height:180px;width:100%;object-fit:cover" loading="lazy">
+  <div style="height:180px">${gpVidHTML(GP_SVC_VID[s.id]||GP_VID.coffee,s.img,s.name)}</div>
   <div style="padding:24px"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
   <div class="price"><small style="color:var(--mut)">${esc(s.unit||"")}</small> ${esc(s.price)}</div></div></a>`}).join("")}</div>
  </div></section>`);
@@ -272,8 +448,8 @@ function reelsSection(){
  <div class="kicker">SHORT FORM</div><h2>릴스·쇼츠 예시</h2>
  <p class="lead" style="color:#d1d5db">세로 영상에 화면을 채우는 큰 자막으로 후킹합니다. 개념 예시입니다.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px">
- ${v.map(x=>`<div style="position:relative;border-radius:22px;overflow:hidden;aspect-ratio:9/16">
-  <img src="https://images.unsplash.com/${x[1]}?w=700&q=80&auto=format&fit=crop" alt="" style="width:100%;height:100%;object-fit:cover">
+ ${v.map((x,i)=>`<div style="position:relative;border-radius:22px;overflow:hidden;aspect-ratio:9/16">
+  ${gpVidHTML([GP_VID.beans,GP_VID.counter,GP_VID.barista,GP_VID.plating][i],"https://images.unsplash.com/"+x[1]+"?w=700&q=80&auto=format&fit=crop","릴스")}
   <b style="position:absolute;left:16px;right:16px;bottom:18px;font-size:26px;line-height:1.15;text-shadow:0 2px 14px rgba(0,0,0,.7)">${x[0]}</b></div>`).join("")}
  </div></div></section>`;
 }
@@ -304,7 +480,7 @@ function viewHomepage(){
   <div class="kicker">STRUCTURES</div><h2>구조 견본 12종</h2>
   <p class="lead">마음에 드는 구조는 업종이 달라도 바꿔서 주문할 수 있어요. 카드를 눌러 미리보기를 열어보세요.</p>
   ${carouselHTML("samples",SAMPLES.map(s=>`<a class="ccard" href="#/sample/${esc(s.id)}">
-   <img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy">
+   ${gpVidHTML(s.no===12?GP_VID.supercar:s.no===11||s.no===4?GP_VID.coffee:s.no===1?GP_VID.chef:s.no===3?GP_VID.carDay:GP_VID.phoneCafe,s.img,s.no+"번 "+s.name)}
    <div class="in"><span class="pill">${s.no}번 · ${esc(s.industry)}</span>
    <h3 style="margin-top:10px">${esc(s.name)}</h3><p>${esc(s.desc)}</p>
    <div class="price"><small>${esc(s.structure)}</small></div></div></a>`).join(""))}
@@ -329,13 +505,276 @@ function viewHomepage(){
   <div style="height:44px"></div><h2>자주 묻는 질문</h2><div style="height:18px"></div>${faqHTML(MAIN_FAQ)}
  </div></section>`);
 }
+
+// ---------- 견본별 구조 차이: 실제 눌러보는 위젯 ----------
+const GP_CARS=[
+ {name:"아반떼 CN7",year:2022,km:18900,price:1890,img:"photo-1552519507-da3b142c6e3d"},
+ {name:"쏘렌토 MQ4",year:2021,km:42300,price:2740,img:"photo-1533473359331-0135ef1b58bf"},
+ {name:"K5 DL3",year:2023,km:9800,price:2390,img:"photo-1502877338535-766e1452684a"},
+ {name:"투싼 NX4",year:2022,km:31500,price:2450,img:"photo-1549317661-bd32c8ce0db2"},
+ {name:"그랜저 IG",year:2020,km:58700,price:2280,img:"photo-1555215695-3004980ad54e"},
+ {name:"카니발 KA4",year:2023,km:15400,price:3890,img:"photo-1568605117036-5fe5e7bab0b7"}];
+const GP_MENU=[
+ ["쉼표라떼",5500,"커피"],["핸드드립",6000,"커피"],["아인슈페너",6000,"커피"],["말차라떼",5800,"논커피"],
+ ["여우라떼",4800,"커피"],["콜드브루",4500,"커피"],["흑임자 크림라떼",5500,"논커피"],["딸기라떼",5800,"시즌"],
+ ["바스크 치즈케이크",6500,"디저트"],["휘낭시에",3200,"디저트"],["티라미수",6800,"디저트"],["스콘",3800,"디저트"]];
+function sampleWidgetHTML(s){
+ const head=(t,d)=>`<div class="gpWidget" data-widget="${esc(s.id)}"><span class="pill">${esc(s.structure)} · 직접 해보기</span>
+  <h3 style="margin-top:12px">${t}</h3><p style="color:#4b5563;margin-top:6px">${d}</p>`;
+ if(s.id==="used-car")return head("차량 검색 · 내차 매입 계산","차종을 검색하고 예산으로 거른 뒤, 내 차 예상 매입가까지 계산해 보세요.")+`
+  <div class="gpRow"><input type="text" id="wQ" placeholder="차종 검색 (예: 쏘렌토)" style="flex:1;min-width:180px">
+  <select id="wBudget"><option value="99999">예산 전체</option><option value="2000">2,000만원 이하</option>
+  <option value="2600">2,600만원 이하</option><option value="4000">4,000만원 이하</option></select></div>
+  <div class="gpGrid" id="wCars"></div>
+  <div style="border-top:1px solid var(--line);margin-top:26px;padding-top:22px">
+  <h3>내차 팔기 — 예상 매입가</h3>
+  <div class="gpRow"><select id="wModel">${GP_CARS.map((c,i)=>`<option value="${i}">${c.name}</option>`).join("")}</select>
+  <label>연식 <input type="number" id="wYear" value="2021" min="2012" max="2026" style="width:96px"></label>
+  <label>주행거리 km <input type="number" id="wKm" value="45000" min="0" step="1000" style="width:126px"></label>
+  <label><input type="checkbox" id="wAcc"> 사고 이력 있음</label></div>
+  <p style="margin-top:16px">예상 매입가 <span class="gpBig" id="wEst"></span></p>
+  <p style="color:var(--mut);font-size:14px">개념 견본용 간이 계산입니다. 실제 견적은 성능점검 후 확정됩니다.</p></div></div>`;
+ if(s.id==="cafe"||s.id==="coffee-franchise")return head("메뉴 검색","메뉴명을 검색하거나 종류별로 골라 가격을 바로 확인하세요.")+`
+  <div class="gpRow"><input type="text" id="wQ" placeholder="메뉴 검색 (예: 라떼)" style="flex:1;min-width:180px">
+  <div class="chips" id="wCats">${["전체","커피","논커피","시즌","디저트"].map((c,i)=>
+   `<button class="chip ${i===0?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div></div>
+  <div id="wMenu" style="margin-top:14px"></div></div>`;
+ if(s.id==="restaurant")return head("웨이팅 걸기","인원을 고르고 대기표를 받으면 앞 팀 수와 예상 대기 시간을 보여줍니다.")+`
+  <div class="gpRow"><label>인원 <select id="wParty">${[1,2,3,4,5,6].map(n=>
+   `<option ${n===2?"selected":""}>${n}명</option>`).join("")}</select></label>
+  <button class="btn small" id="wWait">대기표 받기</button>
+  <button class="btn small ghost" id="wCancel" hidden>대기 취소</button></div>
+  <p style="margin-top:18px">현재 앞 대기 <b class="gpBig" id="wAhead">4팀</b>
+   <span style="color:var(--mut)">· 예상 <b id="wEta">약 28분</b> (개념 예시)</span></p>
+  <p id="wTicket" style="margin-top:10px;font-weight:750;color:#047857"></p></div>`;
+ if(s.id==="gym")return head("기간 선택 · 월 환산가","기간을 고르면 총액과 한 달 환산가를 바로 비교합니다.")+`
+  <div class="chips" id="wPeriods" style="margin-top:16px">${[[1,55000],[3,132000],[6,231000],[12,396000]].map((p,i)=>
+   `<button class="chip ${i===2?"on":""}" data-m="${p[0]}" data-p="${p[1]}">${p[0]}개월</button>`).join("")}</div>
+  <div class="gpRow"><label><input type="checkbox" id="wPt"> PT 10회 추가 (+550,000원)</label>
+  <label><input type="checkbox" id="wLocker"> 개인 락커 (+월 10,000원)</label></div>
+  <p style="margin-top:18px">총 <span class="gpBig" id="wTotal"></span>
+   <span style="color:var(--mut)" id="wPer"></span></p></div>`;
+ if(s.id==="pilates")return head("요일별 시간표","요일을 고르면 그날 수업과 남은 자리를 보여줍니다.")+`
+  <div class="chips" id="wDays" style="margin-top:16px">${["월","화","수","목","금","토"].map((d,i)=>
+   `<button class="chip ${i===0?"on":""}" data-day="${d}">${d}요일</button>`).join("")}</div>
+  <div id="wClasses" style="margin-top:14px"></div></div>`;
+ if(s.id==="bakery")return head("오늘의 빵 — 굽는 시간표","시간을 고르면 그 시간에 나오는 빵을 보여줍니다.")+`
+  <div class="chips" id="wTimes" style="margin-top:16px">${["07:00","09:00","11:00","14:00"].map((t,i)=>
+   `<button class="chip ${i===1?"on":""}" data-time="${t}">${t}</button>`).join("")}</div>
+  <p class="gpBig" id="wBread" style="margin-top:18px"></p><p style="color:var(--mut)" id="wBreadSub"></p></div>`;
+ if(s.id==="corporate-landing")return head("공사비 범위 계산","평형과 마감 등급을 고르면 예상 범위를 먼저 안내합니다.")+`
+  <div class="gpRow"><label>평형 <input type="number" id="wArea" value="30" min="5" max="500" style="width:100px"></label>
+  <select id="wGrade"><option value="180">리모델링 · 평당 180만원부터</option>
+  <option value="220">상업 인테리어 · 평당 220만원부터</option><option value="280">프리미엄 · 평당 280만원부터</option></select></div>
+  <p style="margin-top:18px">예상 범위 <span class="gpBig" id="wEst"></span></p>
+  <p style="color:var(--mut);font-size:14px">현장 실측 후 견적서가 확정됩니다. 실측은 무료입니다.</p></div>`;
+ if(s.id==="hair-salon"||s.id==="nail"){
+  const people=s.id==="hair-salon"?["민지 디자이너","서연 디자이너","지훈 디자이너"]:["이달의 아트","젤 원컬러","젤 아트"];
+  return head("예약 시간 고르기","담당과 시간을 고르면 예약 요약이 바로 만들어집니다.")+`
+  <div class="chips" id="wWho" style="margin-top:16px">${people.map((p,i)=>
+   `<button class="chip ${i===0?"on":""}" data-v="${p}">${p}</button>`).join("")}</div>
+  <div class="chips" id="wWhen" style="margin-top:12px">${["10:00","11:30","13:00","15:00","17:30","19:00"].map((t,i)=>
+   `<button class="chip ${i===2?"on":""}" data-v="${t}">${t}</button>`).join("")}</div>
+  <p style="margin-top:18px">예약 요약 <b class="gpBig" id="wSummary" style="font-size:24px"></b></p></div>`;
+ }
+ return head("예약 · 문의","날짜와 인원을 고르면 신청 요약이 만들어집니다.")+`
+  <div class="gpRow"><input type="date" id="wDate"><select id="wParty">${[2,3,4,6,8,12].map(n=>
+   `<option>${n}명</option>`).join("")}</select>
+  <a class="btn small" id="wGo" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">이 구조로 신청</a></div>
+  <p id="wSummary" style="margin-top:14px;font-weight:700"></p></div>`;
+}
+function initSampleWidget(s){
+ const root=$("[data-widget]");if(!root)return;
+ const chips=(sel,fn)=>{const els=$$(sel+" .chip",root);
+  els.forEach(b=>b.onclick=()=>{els.forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b)});
+  const on=els.find(b=>b.classList.contains("on"));if(on)fn(on)};
+ if(s.id==="used-car"){
+  const draw=()=>{const q=$("#wQ").value.trim(),bud=+$("#wBudget").value;
+   const list=GP_CARS.filter(c=>(!q||c.name.includes(q))&&c.price<=bud);
+   $("#wCars").innerHTML=list.length?list.map(c=>`<div class="gpItem">
+    <img src="https://images.unsplash.com/${c.img}?w=700&q=80&auto=format&fit=crop" alt="${esc(c.name)}" loading="lazy">
+    <div class="in"><b>${c.name}</b><span>${c.year}년식 · ${c.km.toLocaleString("ko-KR")}km</span>
+    <div class="price" style="font-weight:850;margin-top:6px">${c.price.toLocaleString("ko-KR")}만원</div>
+    <span>월 ${Math.round(c.price*10000/48).toLocaleString("ko-KR")}원 · 48개월</span></div></div>`).join("")
+    :"<p>조건에 맞는 차량이 없습니다. 예산을 넓혀 보세요.</p>"};
+  const est=()=>{const c=GP_CARS[+$("#wModel").value],year=+$("#wYear").value||2021,km=+$("#wKm").value||0;
+   let v=c.price*Math.pow(.88,Math.max(0,2026-year))*(1-Math.min(.3,km/400000));
+   if($("#wAcc").checked)v*=.85;
+   $("#wEst").textContent=`${Math.round(v*.95).toLocaleString("ko-KR")} ~ ${Math.round(v*1.05).toLocaleString("ko-KR")}만원`};
+  root.addEventListener("input",()=>{draw();est()});draw();est();return;
+ }
+ if(s.id==="cafe"||s.id==="coffee-franchise"){
+  let cat="전체";
+  const draw=()=>{const q=$("#wQ").value.trim();
+   const list=GP_MENU.filter(m=>(cat==="전체"||m[2]===cat)&&(!q||m[0].includes(q)));
+   $("#wMenu").innerHTML=list.length?list.map(m=>`<div style="display:flex;justify-content:space-between;
+    padding:13px 4px;border-bottom:1px solid var(--line)"><span><b>${m[0]}</b>
+    <span class="pill gray" style="margin-left:8px">${m[2]}</span></span><b>${won(m[1])}</b></div>`).join("")
+    :"<p>검색 결과가 없습니다.</p>"};
+  $("#wQ").addEventListener("input",draw);
+  chips("#wCats",b=>{cat=b.dataset.cat;draw()});return;
+ }
+ if(s.id==="restaurant"){
+  let ahead=4,ticket=null;
+  const draw=()=>{$("#wAhead").textContent=ahead+"팀";$("#wEta").textContent=`약 ${ahead*7}분`;
+   $("#wCancel").hidden=!ticket;
+   $("#wTicket").textContent=ticket?`대기번호 ${ticket}번 · ${$("#wParty").value} · 순서가 되면 문자로 알려드립니다 (개념 예시)`:""};
+  $("#wWait").onclick=()=>{if(ticket)return;ticket=12+ahead;ahead++;draw()};
+  $("#wCancel").onclick=()=>{ticket=null;ahead=Math.max(0,ahead-1);draw()};
+  draw();return;
+ }
+ if(s.id==="gym"){
+  let m=6,p=231000;
+  const draw=()=>{const total=p+($("#wPt").checked?550000:0)+($("#wLocker").checked?10000*m:0);
+   $("#wTotal").textContent=won(total);
+   $("#wPer").textContent=`· ${m}개월 · 월 환산 ${won(Math.round(total/m))}`};
+  chips("#wPeriods",b=>{m=+b.dataset.m;p=+b.dataset.p;draw()});
+  root.addEventListener("change",draw);draw();return;
+ }
+ if(s.id==="pilates"){
+  const table={"월":[["07:00","모닝 리포머",2],["12:10","런치 체어",0],["19:00","이브닝 바렐",3]],
+   "화":[["08:00","코어 매트",4],["18:30","리포머 베이직",1],["20:00","스트레칭",5]],
+   "수":[["07:00","모닝 리포머",3],["12:10","런치 체어",2],["19:00","자세 교정",0]],
+   "목":[["08:00","코어 매트",2],["18:30","리포머 어드밴스",2],["20:00","스트레칭",4]],
+   "금":[["07:00","모닝 리포머",1],["12:10","런치 체어",3],["19:00","이브닝 바렐",2]],
+   "토":[["10:00","주말 리포머",4],["11:30","듀엣 클래스",1]]};
+  chips("#wDays",b=>{$("#wClasses").innerHTML=(table[b.dataset.day]||[]).map(c=>
+   `<div style="display:flex;justify-content:space-between;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line)">
+    <span><b>${c[0]}</b> ${c[1]}</span><span class="pill ${c[2]?"green":"red"}">${c[2]?c[2]+"자리 남음":"마감"}</span></div>`).join("")});
+  return;
+ }
+ if(s.id==="bakery"){
+  const breads={"07:00":["소금빵 3,200원","새벽 첫 빵. 커피와 함께 드시기 좋아요."],
+   "09:00":["크루아상 4,200원","겹겹이 바삭한 아침 빵입니다."],
+   "11:00":["통밀 식빵 6,500원","점심 샌드위치용으로 많이 찾으세요."],
+   "14:00":["단팥빵 2,800원","오후 간식으로 갓 구워 나옵니다."]};
+  chips("#wTimes",b=>{const v=breads[b.dataset.time];
+   $("#wBread").textContent=b.dataset.time+" "+v[0];$("#wBreadSub").textContent=v[1]});
+  return;
+ }
+ if(s.id==="corporate-landing"){
+  const draw=()=>{const a=+$("#wArea").value||0,g=+$("#wGrade").value;
+   $("#wEst").textContent=`${(a*g).toLocaleString("ko-KR")} ~ ${Math.round(a*g*1.25).toLocaleString("ko-KR")}만원`};
+  root.addEventListener("input",draw);draw();return;
+ }
+ if(s.id==="hair-salon"||s.id==="nail"){
+  let who="",when="";
+  const draw=()=>{$("#wSummary").textContent=`${who} · 오늘 ${when}`};
+  chips("#wWho",b=>{who=b.dataset.v;draw()});chips("#wWhen",b=>{when=b.dataset.v;draw()});return;
+ }
+ const d=$("#wDate");if(d){d.value=new Date().toISOString().slice(0,10);
+  const draw=()=>{$("#wSummary").textContent=`${d.value} · ${$("#wParty").value} 예약으로 신청할 수 있어요.`};
+  root.addEventListener("change",draw);draw()}
+}
+// ---------- 견본 1 · 12 시네마틱 ----------
+function seowolHTML(s){
+ const alley="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1800&q=80&auto=format&fit=crop";
+ const inside="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1800&q=80&auto=format&fit=crop";
+ return `<section class="gpCine" data-cine aria-label="서월주막 시네마틱 스크롤">
+ <div class="stage">
+  <img class="layer" data-alley src="${alley}" alt="밤 골목">
+  <img class="layer" data-inside src="${inside}" alt="서월주막 실내" style="opacity:0">
+  <div class="moon" data-moon></div><div class="vig"></div>
+  <div class="gpDoorWrap"><div class="gpDoor l" data-door-l></div><div class="gpDoor r" data-door-r></div></div>
+  <div class="gpSign" data-sign style="opacity:0"><div class="han">西月</div><div class="kor">서월주막</div></div>
+  <div class="gpMent" data-ment><b>달빛이 골목 끝에 머무는 밤</b><span>스크롤을 내리면 주막으로 들어갑니다</span></div>
+  <div class="gpMent" data-ment style="opacity:0"><b>西月, 서쪽 달 아래</b><span>전통주 32종과 안주 18종</span></div>
+  <div class="gpMent" data-ment style="opacity:0"><b>대문을 열면</b><span>따뜻한 불빛과 잔 부딪는 소리</span></div>
+  <div class="gpMent" data-ment style="opacity:0"><b>오늘 한 잔, 서월에서</b>
+   <span>영업 17:00–01:00 · 룸 2개 · 단체석 24인</span>
+   <a class="btn" style="margin-top:20px" href="#/apply?structure=${encodeURIComponent("1번 시네마틱 스크롤")}">이 구조로 시안 신청</a></div>
+  <div class="gpProg" data-prog></div><div class="gpHint" data-hint>SCROLL ↓</div>
+ </div></section>`;
+}
+function veloraHTML(s){
+ const poster=s.img;
+ return `<section class="gpVCine" data-vcine aria-label="벨로라 모터스 시네마틱 스크롤">
+ <div class="stage">
+  <div class="layer" data-v1>${gpVidHTML(GP_VID.cars,poster,"VELORA")}</div>
+  <div class="layer" data-v2 style="opacity:0">${gpVidHTML(GP_VID.supercar,poster,"NOCTIS GT")}</div>
+  <div class="vig"></div>
+  <div class="gpVTitle" data-vtitle><small>VELORA MOTORS</small><b>NOCTIS GT</b>
+   <p style="opacity:.88">스크롤하면 차가 달리기 시작합니다 · 가상 브랜드 콘셉트</p></div>
+  <div class="gpVSpecs" data-vspecs style="opacity:0">
+   <div><b>640PS</b><span>최고출력 콘셉트</span></div><div><b>2.9초</b><span>0–100km/h 콘셉트</span></div>
+   <div><b>325km/h</b><span>최고속도 콘셉트</span></div><div><b>V10 5.2L</b><span>자연흡기 콘셉트</span></div></div>
+  <div class="gpProg" data-prog></div><div class="gpHint" data-hint>SCROLL ↓</div>
+ </div></section>
+ <section class="blk"><div class="wrap">
+  <div class="kicker">360° VIEW</div><h2>돌려보고, 색을 고르고, 시승 신청</h2>
+  <p class="lead">사진을 좌우로 끌면 360°로 돌아갑니다. 컬러와 옵션을 고르면 콘셉트 가격이 바로 바뀝니다.</p>
+  <div class="gp360" id="v360">
+   <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <b>VELORA NOCTIS GT</b><span><span id="vAngle">0</span>° · 좌우로 드래그</span></div>
+   <div class="carWrap"><img class="car" id="vCar" src="${esc(poster)}" alt="벨로라 NOCTIS GT" draggable="false"></div>
+   <p style="margin-top:14px">컬러 <b id="vColorName">노크티스 블랙</b></p>
+   <div class="gpSwatches" id="vSwatches">
+    ${[["노크티스 블랙","#111827",0,0],["벨로라 레드","#B91C1C",-38,12000000],
+       ["솔라 옐로","#EAB308",42,12000000],["아줄 블루","#1D4ED8",165,9000000],
+       ["실버 문","#C0C6CE",0,6000000]].map((c,i)=>
+     `<button class="gpSw ${i===0?"on":""}" data-name="${c[0]}" data-hue="${c[2]}" data-add="${c[3]}"
+       style="background:${c[1]}" aria-label="${c[0]}"></button>`).join("")}
+   </div>
+   <div class="gpRow" style="color:#fff">
+    <label><input type="checkbox" id="vCarbon"> 카본 패키지 +1,800만원</label>
+    <label><input type="checkbox" id="vWing"> 액티브 리어 윙 +950만원</label>
+    <label><input type="checkbox" id="vSeat"> 버킷 시트 +620만원</label></div>
+   <p style="margin-top:18px">콘셉트 가격 <span class="gpBig" id="vPrice"></span>
+    <span style="opacity:.75">· 가상 브랜드 견본 가격입니다</span></p>
+  </div>
+  <form class="apply" id="vForm" style="margin-top:24px">
+   <h3 style="font-size:22px">시승 신청</h3>
+   <label>이름<input name="name" required></label>
+   <label>연락처<input name="phone" required inputmode="tel" placeholder="010-0000-0000"></label>
+   <label>희망 날짜<input name="date" type="date"></label>
+   <p class="err" id="vErr"></p>
+   <button class="btn" type="submit">시승 신청하기</button><div id="vResult"></div>
+  </form>
+ </div></section>`;
+}
+function initVelora(s){
+ const stage=$("#v360");if(!stage)return;
+ const car=$("#vCar"),angleEl=$("#vAngle");
+ let angle=0,drag=null;
+ const draw=()=>{const rad=angle*Math.PI/180;
+  car.style.transform=`rotateY(${Math.sin(rad)*30}deg) rotateX(${Math.cos(rad)*2.5}deg) scale(${1+Math.abs(Math.sin(rad))*.05}) translateX(${Math.sin(rad)*-16}px)`;
+  angleEl.textContent=Math.round(((angle%360)+360)%360)};
+ stage.addEventListener("pointerdown",e=>{drag={x:e.clientX,a:angle};stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointermove",e=>{if(!drag)return;angle=drag.a+(e.clientX-drag.x)*.55;draw()});
+ stage.addEventListener("pointerup",()=>drag=null);
+ stage.addEventListener("pointercancel",()=>drag=null);
+ draw();
+ const BASE=498000000;let colorAdd=0;
+ const price=()=>{const total=BASE+colorAdd+($("#vCarbon").checked?18000000:0)
+   +($("#vWing").checked?9500000:0)+($("#vSeat").checked?6200000:0);
+  $("#vPrice").textContent=(total/100000000).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"억원";
+  return total};
+ $$("#vSwatches .gpSw").forEach(b=>b.onclick=()=>{
+  $$("#vSwatches .gpSw").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  $("#vColorName").textContent=b.dataset.name;colorAdd=+b.dataset.add;
+  car.style.filter=+b.dataset.hue?`hue-rotate(${b.dataset.hue}deg) saturate(1.25)`:"";
+  price()});
+ stage.addEventListener("change",price);price();
+ $("#vForm").addEventListener("submit",async e=>{
+  e.preventDefault();const fd=new FormData(e.target);
+  const name=String(fd.get("name")||"").trim(),phone=String(fd.get("phone")||"").trim();
+  if(!name||phone.length<9){$("#vErr").textContent="이름과 연락처를 입력해 주세요.";return}
+  const res=await submitApplication({type:"벨로라 시승 신청 (견본)",name,phone,shop:"벨로라 모터스",
+   structure:`NOCTIS GT · ${$("#vColorName").textContent}`,
+   message:`희망 날짜: ${fd.get("date")||"미정"}`,estimate:$("#vPrice").textContent+" (콘셉트)"});
+  $("#vResult").innerHTML=`<div class="ok"><b class="big">시승 신청이 접수됐어요</b>
+   <p>접수번호 <b>${esc(res.receipt)}</b> · 연결 코드 <b>${esc(res.code)}</b></p>
+   <p>알림 메일: ${res.notifyStatus==="sent"?"발송됐습니다":"발송을 확인 중입니다"}</p></div>`;
+ });
+}
+
 function viewSample(id){
  const s=SAMPLES.find(x=>x.id===id)||SAMPLES[0];if(!s)return viewHomepage();
- page(`
- <div class="backbar"><div class="wrap">
+ const backbar=`<div class="backbar"><div class="wrap">
   <a href="#/homepage">← 견본 목록</a><b>${s.no}번 ${esc(s.name)} · 개념 견본</b>
   <a class="btn small" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">이 구조로 신청하기</a>
- </div></div>
+ </div></div>`;
+ const hero=(s.no===1||s.no===12)?"":`
  <section class="sampleHero"><img class="bg" src="${esc(s.img)}" alt="${esc(s.name)}">
   <div class="shade"></div><div class="in"><div class="wrap">
   <span class="badge" style="background:${esc(s.color||"#1B4FCE")};color:#fff">${esc(s.structure)}</span>
@@ -344,17 +783,27 @@ function viewSample(id){
    <div style="background:rgba(255,255,255,.14);backdrop-filter:blur(8px);color:#fff">
    <b data-count="${esc(String(st.value).replace(/[^0-9]/g,"")||1)}" data-suffix="${esc(st.suffix||"")}">1</b>
    <span style="color:#e5e7eb">${esc(st.label)}</span></div>`).join("")}</div>
-  </div></div></section>
- <section class="blk"><div class="wrap"><div class="secList">
+  </div></div></section>`;
+ page(backbar
+  +(s.no===1?seowolHTML(s):s.no===12?veloraHTML(s):hero)
+  +`<section class="blk"><div class="wrap">
+  ${s.no===1||s.no===12?`<h2>${esc(s.name)}</h2><p class="lead">${esc(s.desc)}</p>
+   <div class="stats" style="margin-bottom:30px">${(s.stats||[]).map(st=>`
+    <div><b data-count="${esc(String(st.value).replace(/[^0-9]/g,"")||1)}" data-suffix="${esc(st.suffix||"")}">1</b>
+    <span>${esc(st.label)}</span></div>`).join("")}</div>`:""}
+  <div class="secList">
   ${(s.sections||[]).map(sec=>`<div class="secItem"><h3>${esc(sec.title)}</h3>
    ${sec.body?`<p style="color:#4b5563;margin-bottom:12px">${esc(sec.body)}</p>`:""}
    <ul>${(sec.items||[]).map(it=>{const p=String(it).split("|");
      return `<li><span>${esc(p[0])}</span>${p[1]?`<b>${esc(p[1])}</b>`:""}</li>`}).join("")}</ul></div>`).join("")}
  </div>
- <p style="color:var(--mut);margin-top:22px;font-size:14px">개념 견본입니다. 실제 제작 시 가게 정보·사진·메뉴로 교체됩니다.${s.no===12?" 3D 모델: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR)":""}</p>
+ ${s.no===12?"":sampleWidgetHTML(s)}
+ <p style="color:var(--mut);margin-top:22px;font-size:14px">개념 견본입니다. 실제 제작 시 가게 정보·사진·메뉴로 교체됩니다.${s.no===12?" 3D 모델: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR) · 실사 영상 Pexels":""}</p>
  <div style="text-align:center;margin-top:30px">
   <a class="btn" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">이 구조로 시안 신청하기</a></div>
  </div></section>`);
+ initSampleWidget(s);
+ if(s.no===12)initVelora(s);
 }
 // ---------- 신청 ----------
 function applyFormHTML(preset={}){
@@ -493,11 +942,18 @@ function viewApply(q){
 }
 
 // ---------- 구조픽 포토 ----------
-function baHTML(img,label,white){
+function baHTML(img,label,mode){
+ const white=mode===true||mode==="white";
+ const afterStyle=white?'background:#fff;object-fit:contain;padding:8%'
+  :mode==="bright"?'filter:saturate(1.35) brightness(1.14) contrast(1.08)'
+  :mode==="upscale"?'filter:saturate(1.2) contrast(1.16) brightness(1.05)'
+  :'filter:saturate(1.45) brightness(1.1) contrast(1.06)';
+ const overlay=mode==="poster"?`<div class="gpOverlay">오늘의 메뉴<br>9,500원</div>`
+  :mode==="text"?`<div class="gpOverlay">신메뉴 출시</div>`
+  :mode==="prop"?`<div class="gpOverlay" style="font-size:15px;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:99px">음료·소품 추가 예시</div>`:"";
  return `<div class="ba" data-ba>
   <img class="before" src="${img}" alt="${esc(label)} 원본">
-  <div class="afterWrap"><img src="${img}" alt="${esc(label)} 결과"
-   ${white?'style="background:#fff;object-fit:contain;padding:8%"':""}></div>
+  <div class="afterWrap"><img src="${img}" alt="${esc(label)} 결과" style="${afterStyle}">${overlay}</div>
   <span class="tag" style="left:14px">원본</span><span class="tag" style="right:14px">${white?"흰 배경 예시":"결과"}</span>
   <div class="handle"></div><input type="range" min="0" max="100" value="50" aria-label="${esc(label)} 비교"></div>`;
 }
@@ -513,11 +969,17 @@ function viewPhoto(){
  const food="https://images.unsplash.com/photo-1553163147-622ab57be1c7?w=1200&q=80&auto=format&fit=crop";
  const chicken="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=1200&q=80&auto=format&fit=crop";
  const burger="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1200&q=80&auto=format&fit=crop";
+ const salad="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&q=80&auto=format&fit=crop";
+ const pizza="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&q=80&auto=format&fit=crop";
+ const coffeeImg="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=1200&q=80&auto=format&fit=crop";
  const cards=[
-  ["배경 교체",food,"가게 분위기에 맞는 배경으로 바꿉니다."],
-  ["밝기·선명도 보정",burger,"어둡게 찍힌 사진을 밝고 선명하게."],
-  ["배경 제거",chicken,"예시는 흰 배경, 실제 작업물은 투명 PNG 누끼로 드립니다."],
-  ["포스터·SNS",food,"메뉴명·가격을 넣은 포스터 비율로 제작합니다."]];
+  ["배경 교체",food,"가게 분위기에 맞는 배경으로 바꿉니다.","bg"],
+  ["배경 제거",chicken,"예시는 흰 배경, 실제 작업물은 투명 PNG 누끼로 드립니다.","white"],
+  ["밝기·선명도 보정",burger,"어둡게 찍힌 사진을 밝고 선명하게.","bright"],
+  ["음료·소품 추가",coffeeImg,"음료와 소품을 더해 풍성한 한 상으로 만듭니다.","prop"],
+  ["포스터·SNS 제작",pizza,"메뉴명·가격을 넣은 포스터 비율로 제작합니다.","poster"],
+  ["텍스트 넣기",salad,"신메뉴·이벤트 문구를 사진 위에 얹습니다.","text"],
+  ["화질 업스케일",food,"흐릿한 사진을 선명하게 키웁니다.","upscale"]];
  page(`
  <section class="hero"><div class="wrap">
   <span class="badge">구조픽 포토 — 메뉴 사진 변환</span>
@@ -528,9 +990,9 @@ function viewPhoto(){
   <p style="color:var(--mut);font-size:14px;margin-top:10px">개념 예시입니다. 좌우로 밀어 원본과 결과를 비교하세요.</p>
  </div></section>
  <section class="blk" style="padding-top:10px"><div class="wrap">
-  <h2>변환 종류</h2><div style="height:20px"></div>
+  <h2>변환 종류 7가지</h2><p class="lead">전부 좌우로 밀어 원본과 결과를 비교할 수 있어요.</p><div style="height:20px"></div>
   <div class="grid">${cards.map(c=>`<div><h3 style="margin-bottom:10px">${c[0]}</h3>
-   ${baHTML(c[1],c[0],c[0]==="배경 제거")}<p style="color:#4b5563;margin-top:10px">${c[2]}</p></div>`).join("")}</div>
+   ${baHTML(c[1],c[0],c[3])}<p style="color:#4b5563;margin-top:10px">${c[2]}</p></div>`).join("")}</div>
  </div></section>
  <section class="blk" style="background:var(--soft)"><div class="wrap">
   <h2>가격</h2><div style="height:20px"></div>
@@ -782,6 +1244,14 @@ function initChat(){
    rec:{href:"#/subscription",label:"월 구독 보기"}};
   if(/점검|검색|보이/.test(t))return{text:"무료 검색 점검으로 가게가 검색에서 보이는지 7개 항목을 실제로 확인해 드립니다.",
    rec:{href:"#/check",label:"무료 검색 점검"}};
+  if(/시승|벨로라|슈퍼카/.test(t))return{text:"12번 벨로라 모터스 견본에서 스크롤 전환, 360° 드래그, 컬러·가격 변경과 시승 신청까지 직접 해볼 수 있어요.",
+   rec:{href:"#/sample/velora-motors",label:"벨로라 견본 보기"}};
+  if(/술집|주막|서월/.test(t))return{text:"1번 서월주막은 골목에서 西月 간판을 지나 대문이 열리고 실내로 들어가는 시네마틱 스크롤 견본입니다.",
+   rec:{href:"#/sample/seowol-jumak",label:"서월주막 견본 보기"}};
+  if(/중고차|매입|내차/.test(t))return{text:"3번 중고차 견본에서 차량 검색과 내차 예상 매입가 계산을 직접 해볼 수 있어요.",
+   rec:{href:"#/sample/used-car",label:"중고차 견본 보기"}};
+  if(/웨이팅|대기/.test(t))return{text:"10번 음식점 견본에서 웨이팅 대기표를 직접 받아볼 수 있어요.",
+   rec:{href:"#/sample/restaurant",label:"음식점 견본 보기"}};
   const s=SERVICES.find(s=>t.includes(s.name.split(" ")[0]));
   if(s)return{text:`${s.name}은(는) ${s.price}입니다. ${s.desc}`,
    rec:{href:s.id==="website"?"#/homepage":s.id==="menu-photo"?"#/photo":`#/service/${s.id}`,label:"자세히 보기"}};
