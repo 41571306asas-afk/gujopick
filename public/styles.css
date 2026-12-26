@@ -395,3 +395,14 @@ footer.site a:hover{color:var(--blue)}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+/* 세부 완성도 보강 */
+.hero h1{text-wrap:balance}.lead{text-wrap:pretty}
+section.blk{scroll-margin-top:80px}
+.ccard:focus-visible,.card:focus-visible{outline:3px solid rgba(27,79,206,.45);outline-offset:4px}
+.ccard{will-change:transform}.ctrack{cursor:grab}.ctrack:active{cursor:grabbing}
+.step .gpVid{height:148px}.faq summary{flex-wrap:wrap}.faq summary .pill{flex:none}
+.logocard{cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s}.logocard:hover{transform:translateY(-5px);box-shadow:var(--sh-md)}
+.ba .tag.beforeTag{left:16px}.ba .tag.afterTag{right:16px}
+input[aria-invalid="true"]{border-color:#d92d20!important;box-shadow:0 0 0 4px rgba(217,45,32,.12)!important}
+@media(max-width:760px){.hero h1{font-size:42px}.film{aspect-ratio:4/5}.ccard p{min-height:0}section.blk{padding:56px 0}.stats b{font-size:24px}}

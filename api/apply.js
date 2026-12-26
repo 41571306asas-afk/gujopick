@@ -36,13 +36,13 @@ export default async function handler(req, res) {
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   if (b.company_website) return res.status(200).json({ ok: true }); // 스팸 트랩
   const name = clean(b.name, 50), phone = clean(b.phone, 30);
-  if (!name || !phone) return res.status(400).json({ ok: false, error: "이름과 연락처를 입력해 주세요" });
+  if (!name || !/^[0-9\-+ ]{9,}$/.test(phone)) return res.status(400).json({ ok: false, error: "이름과 연락처를 입력해 주세요" });
 
   const receipt = "GP-" + Date.now().toString(36).toUpperCase();
   const fields = {
     접수번호: receipt,
     신청종류: clean(b.type, 50) || "홈페이지 제작",
-    이름: name, 연락처: phone,
+    이름: name, 연락처: phone, 이메일: clean(b.email, 80),
     가게명: clean(b.shop, 80), 업종: clean(b.industry, 50),
     선택구조: clean(b.structure, 80),
     요청사항: clean(b.message, 2000),

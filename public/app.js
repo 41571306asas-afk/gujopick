@@ -154,7 +154,7 @@ function gpScrollStage(root,render){
 function gpInitCine(){
  const root=$("[data-cine]");if(!root)return;
  const alley=$("[data-alley]",root),inside=$("[data-inside]",root),sign=$("[data-sign]",root),
-  dl=$("[data-door-l]",root),dr=$("[data-door-r]",root),prog=$("[data-prog]",root),
+  dl=$("[data-door-l]",root),dr=$("[data-door-r]",root),dw=$(".gpDoorWrap",root),prog=$("[data-prog]",root),
   ments=$$("[data-ment]",root),hint=$("[data-hint]",root),moon=$("[data-moon]",root);
  const wins=[[0,.05,.15,.23],[.21,.29,.39,.47],[.45,.53,.61,.69],[.67,.77,2,3]];
  gpScrollStage(root,p=>{
@@ -164,12 +164,13 @@ function gpInitCine(){
   inside.style.opacity=insideP;
   inside.style.transform=`scale(${1.16-.16*gpSeg(p,.5,1)})`;
   moon.style.opacity=1-insideP;
+  if(dw){dw.style.opacity=gpSeg(p,.28,.44);dw.style.pointerEvents="none"}
   dl.style.transform=`translateX(${-door*104}%) rotateY(${door*24}deg)`;
   dr.style.transform=`translateX(${door*104}%) rotateY(${-door*24}deg)`;
   sign.style.opacity=Math.max(typo,.16*(1-door));
   sign.style.transform=`translateX(-50%) scale(${.86+.22*gpSeg(p,.15,.42)}) translateY(${-door*70}px)`;
   ments.forEach((m,i)=>{const w=wins[i],o=gpHold(p,w[0],w[1],w[2],w[3]);
-   m.style.opacity=o;m.style.transform=`translateY(${(1-o)*26}px)`});
+   m.style.opacity=o;m.style.pointerEvents=o>.5?"auto":"none";m.style.transform=`translateY(${(1-o)*26}px)`});
   hint.style.opacity=p>.86?0:.85;prog.style.width=(p*100)+"%";
  });
 }
@@ -247,7 +248,7 @@ function initCarousels(){
   track.addEventListener("pointerdown",e=>sx=e.clientX);
   track.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;
    if(dx<-40)idx=Math.min(cards.length-1,idx+1);if(dx>40)idx=Math.max(0,idx-1);sx=null;render()});
-  render();addEventListener("resize",render);
+  render();addEventListener("resize",render);gpOnCleanup(()=>removeEventListener("resize",render));
  });
 }
 function svcCard(s){
@@ -269,12 +270,13 @@ function processHTML(){
   ["STEP 2","시안 확인","구조 2가지 시안을 비교해 보세요. 마음에 안 들면 결제 안 해도 돼요.","photo-1499951360447-b19be8fe80f5"],
   ["STEP 3","결제·제작","마음에 드는 시안만 결제하면 제작을 시작합니다. 구조 교체 1회 무료.","photo-1460925895917-afdab827c52f"],
   ["STEP 4","오픈·운영","오픈 후 수정 요청은 말로 남기면 됩니다. 구독하면 검색 성적표도 드려요.","photo-1553877522-43269d4ea984"]];
+ const vids=[GP_VID.phoneCafe,GP_VID.coffeePour,GP_VID.cashier,GP_VID.barista];
  return `<div class="steps">${steps.map((s,i)=>`<div class="step ${i===1?"hl":""}">
-  <img src="https://images.unsplash.com/${s[3]}?w=800&q=80&auto=format&fit=crop" alt="" loading="lazy">
-  <div class="in"><div class="no">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div></div>`).join("")}</div>`;
+  <div style="height:148px">${gpVidHTML(vids[i],"https://images.unsplash.com/"+s[3]+"?w=800&q=80&auto=format&fit=crop",s[1])}</div>
+  <div class="in"><div class="no">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p><p style="margin-top:10px;font-weight:700">✓ ${["결제 없이 시작","마음에 안 들면 중단","구조 교체 1회 무료","말로 수정 요청"][i]}</p></div></div>`).join("")}</div>`;
 }
 function faqHTML(list){
- return `<div class="faq">${list.map(f=>`<details><summary><span class="qb">Q</span>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("")}</div>`;
+ return `<div class="faq">${list.map((f,i)=>`<details ${i===0?"open":""}><summary><span class="qb">Q</span><span class="pill gray">${esc(f[2]||"안내")}</span>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("")}</div>`;
 }
 const MAIN_FAQ=[
  ["시안 보고 마음에 안 들면요?","결제하지 않으시면 됩니다. 시안은 14일간 보실 수 있고, 두 가지 구조를 비교해 고르실 수 있어요."],
@@ -387,6 +389,13 @@ function viewService(id){
   <div class="grid">${(s.includes||[]).map(i=>`<div class="card"><h3>✓</h3><p>${esc(i)}</p></div>`).join("")}</div>
  </div></section>
  ${extra}
+ <section class="blk" style="padding-top:0"><div class="wrap">
+  <div class="kicker">WHY</div><h2>이런 고민, 구조픽이 해결해요</h2><div style="height:18px"></div>
+  <div class="grid">${["어디서부터 시작해야 할지 모르겠어요","업체 맡기면 비싸고 오래 걸릴까 봐요","만들고 나서 수정이 어려울까 봐요"].map(x=>`<div class="card"><h3>${x}</h3><p>시안·예시를 먼저 보고 결정하고, 신청 후에도 말로 수정 요청을 남길 수 있어요.</p></div>`).join("")}</div>
+  <div style="height:44px"></div><h2>진행 과정</h2><div style="height:18px"></div>${processHTML()}
+  <div style="height:44px"></div><h2>함께 보면 좋은 서비스</h2><div style="height:18px"></div>
+  <div class="grid">${SERVICES.filter(x=>x.id!==id).slice(0,3).map(x=>`<a class="card" href="${x.id==="website"?"#/homepage":x.id==="menu-photo"?"#/photo":"#/service/"+x.id}"><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><div class="price"><small>${esc(x.unit||"")}</small> ${esc(x.price)}</div></a>`).join("")}</div>
+ </div></section>
  <section class="blk" style="padding-top:0"><div class="wrap"><h2>자주 묻는 질문</h2><div style="height:16px"></div>
  ${faqHTML((s.faq||[]).map(f=>[f.q,f.a]))}
  <div style="text-align:center;margin-top:36px"><a class="btn" href="#/apply?type=${encodeURIComponent(s.name)}">${esc(s.name)} 신청하기</a></div>
@@ -514,10 +523,8 @@ const GP_CARS=[
  {name:"투싼 NX4",year:2022,km:31500,price:2450,img:"photo-1549317661-bd32c8ce0db2"},
  {name:"그랜저 IG",year:2020,km:58700,price:2280,img:"photo-1555215695-3004980ad54e"},
  {name:"카니발 KA4",year:2023,km:15400,price:3890,img:"photo-1568605117036-5fe5e7bab0b7"}];
-const GP_MENU=[
- ["쉼표라떼",5500,"커피"],["핸드드립",6000,"커피"],["아인슈페너",6000,"커피"],["말차라떼",5800,"논커피"],
- ["여우라떼",4800,"커피"],["콜드브루",4500,"커피"],["흑임자 크림라떼",5500,"논커피"],["딸기라떼",5800,"시즌"],
- ["바스크 치즈케이크",6500,"디저트"],["휘낭시에",3200,"디저트"],["티라미수",6800,"디저트"],["스콘",3800,"디저트"]];
+const GP_MENU_CAFE=[["쉼표라떼",5500,"커피","시그니처 라떼"],["핸드드립",6000,"커피","디카페인 원두"],["아인슈페너",6000,"커피","크림"],["말차라떼",5800,"논커피","말차"],["흑임자 크림라떼",5500,"논커피","흑임자"],["딸기라떼",5800,"시즌","딸기"],["바스크 치즈케이크",6500,"디저트","치즈"],["휘낭시에",3200,"디저트","구움과자"]];
+const GP_MENU_FOX=[["여우라떼",4800,"커피","시그니처"],["콜드브루",4500,"커피","디카페인"],["아메리카노",3500,"커피","샷 오트밀크 디카페인"],["말차라떼",5500,"논커피","말차"],["딸기라떼",5800,"시즌","딸기"],["티라미수",6800,"디저트","케이크"],["스콘",3800,"디저트","구움과자"]];
 function sampleWidgetHTML(s){
  const head=(t,d)=>`<div class="gpWidget" data-widget="${esc(s.id)}"><span class="pill">${esc(s.structure)} · 직접 해보기</span>
   <h3 style="margin-top:12px">${t}</h3><p style="color:#4b5563;margin-top:6px">${d}</p>`;
@@ -538,7 +545,11 @@ function sampleWidgetHTML(s){
   <div class="gpRow"><input type="text" id="wQ" placeholder="메뉴 검색 (예: 라떼)" style="flex:1;min-width:180px">
   <div class="chips" id="wCats">${["전체","커피","논커피","시즌","디저트"].map((c,i)=>
    `<button class="chip ${i===0?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div></div>
-  <div id="wMenu" style="margin-top:14px"></div></div>`;
+  <div id="wMenu" style="margin-top:14px" aria-live="polite"></div>
+  ${s.id==="coffee-franchise"?`<div style="border-top:1px solid var(--line);margin-top:26px;padding-top:22px">
+   <h3>창업비 계산해 보기</h3><p style="color:var(--mut);margin-top:6px">가맹비 1,100만원 + 교육비 330만원 + 인테리어 평당 180만원 (개념 예시)</p>
+   <div class="gpRow"><label>매장 평형 <input type="number" id="wPyeong" value="15" min="5" max="100" style="width:96px"></label></div>
+   <p style="margin-top:14px">예상 창업비 <span class="gpBig" id="wFranchise"></span></p></div>`:""}</div>`;
  if(s.id==="restaurant")return head("웨이팅 걸기","인원을 고르고 대기표를 받으면 앞 팀 수와 예상 대기 시간을 보여줍니다.")+`
   <div class="gpRow"><label>인원 <select id="wParty">${[1,2,3,4,5,6].map(n=>
    `<option ${n===2?"selected":""}>${n}명</option>`).join("")}</select></label>
@@ -606,13 +617,16 @@ function initSampleWidget(s){
  if(s.id==="cafe"||s.id==="coffee-franchise"){
   let cat="전체";
   const draw=()=>{const q=$("#wQ").value.trim();
-   const list=GP_MENU.filter(m=>(cat==="전체"||m[2]===cat)&&(!q||m[0].includes(q)));
+   const MENU=s.id==="coffee-franchise"?GP_MENU_FOX:GP_MENU_CAFE;const list=MENU.filter(m=>(cat==="전체"||m[2]===cat)&&(!q||m[0].includes(q)||(m[3]||"").includes(q)));
    $("#wMenu").innerHTML=list.length?list.map(m=>`<div style="display:flex;justify-content:space-between;
     padding:13px 4px;border-bottom:1px solid var(--line)"><span><b>${m[0]}</b>
     <span class="pill gray" style="margin-left:8px">${m[2]}</span></span><b>${won(m[1])}</b></div>`).join("")
     :"<p>검색 결과가 없습니다.</p>"};
   $("#wQ").addEventListener("input",draw);
-  chips("#wCats",b=>{cat=b.dataset.cat;draw()});return;
+  chips("#wCats",b=>{cat=b.dataset.cat;draw()});
+  const fp=$("#wPyeong");if(fp){const fc=()=>{const py=Math.max(5,Math.min(100,+fp.value||15));
+   $("#wFranchise").textContent=(1100+330+py*180).toLocaleString("ko-KR")+"만원"};fp.addEventListener("input",fc);fc()}
+  return;
  }
  if(s.id==="restaurant"){
   let ahead=4,ticket=null;
@@ -621,7 +635,7 @@ function initSampleWidget(s){
    $("#wTicket").textContent=ticket?`대기번호 ${ticket}번 · ${$("#wParty").value} · 순서가 되면 문자로 알려드립니다 (개념 예시)`:""};
   $("#wWait").onclick=()=>{if(ticket)return;ticket=12+ahead;ahead++;draw()};
   $("#wCancel").onclick=()=>{ticket=null;ahead=Math.max(0,ahead-1);draw()};
-  draw();return;
+  $("#wParty").addEventListener("change",draw);draw();return;
  }
  if(s.id==="gym"){
   let m=6,p=231000;
@@ -653,7 +667,7 @@ function initSampleWidget(s){
   return;
  }
  if(s.id==="corporate-landing"){
-  const draw=()=>{const a=+$("#wArea").value||0,g=+$("#wGrade").value;
+  const draw=()=>{const a=Math.max(5,Math.min(500,+$("#wArea").value||30)),g=+$("#wGrade").value;
    $("#wEst").textContent=`${(a*g).toLocaleString("ko-KR")} ~ ${Math.round(a*g*1.25).toLocaleString("ko-KR")}만원`};
   root.addEventListener("input",draw);draw();return;
  }
@@ -723,7 +737,7 @@ function veloraHTML(s){
     <span style="opacity:.75">· 가상 브랜드 견본 가격입니다</span></p>
   </div>
   <form class="apply" id="vForm" style="margin-top:24px">
-   <h3 style="font-size:22px">시승 신청</h3>
+   <h3 style="font-size:22px">시승 신청 미리보기</h3><p style="color:var(--mut)">개념 견본입니다. 입력해도 실제 접수되지 않아요.</p>
    <label>이름<input name="name" required></label>
    <label>연락처<input name="phone" required inputmode="tel" placeholder="010-0000-0000"></label>
    <label>희망 날짜<input name="date" type="date"></label>
@@ -739,10 +753,10 @@ function initVelora(s){
  const draw=()=>{const rad=angle*Math.PI/180;
   car.style.transform=`rotateY(${Math.sin(rad)*30}deg) rotateX(${Math.cos(rad)*2.5}deg) scale(${1+Math.abs(Math.sin(rad))*.05}) translateX(${Math.sin(rad)*-16}px)`;
   angleEl.textContent=Math.round(((angle%360)+360)%360)};
- stage.addEventListener("pointerdown",e=>{drag={x:e.clientX,a:angle};stage.setPointerCapture(e.pointerId)});
- stage.addEventListener("pointermove",e=>{if(!drag)return;angle=drag.a+(e.clientX-drag.x)*.55;draw()});
- stage.addEventListener("pointerup",()=>drag=null);
- stage.addEventListener("pointercancel",()=>drag=null);
+ const dragZone=$(".carWrap",stage)||stage;dragZone.addEventListener("pointerdown",e=>{drag={x:e.clientX,a:angle};dragZone.setPointerCapture(e.pointerId)});
+ dragZone.addEventListener("pointermove",e=>{if(!drag)return;angle=drag.a+(e.clientX-drag.x)*.55;draw()});
+ dragZone.addEventListener("pointerup",()=>drag=null);
+ dragZone.addEventListener("pointercancel",()=>drag=null);
  draw();
  const BASE=498000000;let colorAdd=0;
  const price=()=>{const total=BASE+colorAdd+($("#vCarbon").checked?18000000:0)
@@ -759,17 +773,12 @@ function initVelora(s){
   e.preventDefault();const fd=new FormData(e.target);
   const name=String(fd.get("name")||"").trim(),phone=String(fd.get("phone")||"").trim();
   if(!name||phone.length<9){$("#vErr").textContent="이름과 연락처를 입력해 주세요.";return}
-  const res=await submitApplication({type:"벨로라 시승 신청 (견본)",name,phone,shop:"벨로라 모터스",
-   structure:`NOCTIS GT · ${$("#vColorName").textContent}`,
-   message:`희망 날짜: ${fd.get("date")||"미정"}`,estimate:$("#vPrice").textContent+" (콘셉트)"});
-  $("#vResult").innerHTML=`<div class="ok"><b class="big">시승 신청이 접수됐어요</b>
-   <p>접수번호 <b>${esc(res.receipt)}</b> · 연결 코드 <b>${esc(res.code)}</b></p>
-   <p>알림 메일: ${res.notifyStatus==="sent"?"발송됐습니다":"발송을 확인 중입니다"}</p></div>`;
+  $("#vResult").innerHTML=`<div class="ok"><b class="big">시승 신청 미리보기예요</b><p>개념 견본이라 실제 접수·메일 발송은 되지 않습니다. ${esc(name)}님 · ${esc($("#vColorName").textContent)} · ${esc($("#vPrice").textContent)}</p><a class="btn small" style="margin-top:14px" href="#/apply?structure=${encodeURIComponent("12번 3D 시네마틱 스크롤")}">이 구조로 시안 신청하기</a></div>`;
  });
 }
 
 function viewSample(id){
- const s=SAMPLES.find(x=>x.id===id)||SAMPLES[0];if(!s)return viewHomepage();
+ const s=SAMPLES.find(x=>x.id===id);if(!s){page(`<section class="blk"><div class="wrap"><h2>견본을 찾을 수 없어요</h2><p class="lead">주소가 바뀌었을 수 있어요.</p><a class="btn" href="#/homepage">견본 12종 보기</a></div></section>`);return}
  const backbar=`<div class="backbar"><div class="wrap">
   <a href="#/homepage">← 견본 목록</a><b>${s.no}번 ${esc(s.name)} · 개념 견본</b>
   <a class="btn small" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">이 구조로 신청하기</a>
@@ -778,7 +787,7 @@ function viewSample(id){
  <section class="sampleHero"><img class="bg" src="${esc(s.img)}" alt="${esc(s.name)}">
   <div class="shade"></div><div class="in"><div class="wrap">
   <span class="badge" style="background:${esc(s.color||"#1B4FCE")};color:#fff">${esc(s.structure)}</span>
-  <h1 style="margin-top:18px">${esc(s.name)}</h1><p>${esc(s.desc)}</p>
+  <h1 style="margin-top:18px">${esc(s.hero?.headline||s.name)}</h1><p>${esc(s.hero?.sub||s.desc)}</p>${s.hero?.cta?`<a class="btn" style="margin-top:22px" href="#/apply?structure=${encodeURIComponent(s.no+"번 "+s.structure)}">${esc(s.hero.cta)}</a>`:""}
   <div class="stats" style="margin-top:34px">${(s.stats||[]).map(st=>`
    <div style="background:rgba(255,255,255,.14);backdrop-filter:blur(8px);color:#fff">
    <b data-count="${esc(String(st.value).replace(/[^0-9]/g,"")||1)}" data-suffix="${esc(st.suffix||"")}">1</b>
@@ -797,6 +806,8 @@ function viewSample(id){
    <ul>${(sec.items||[]).map(it=>{const p=String(it).split("|");
      return `<li><span>${esc(p[0])}</span>${p[1]?`<b>${esc(p[1])}</b>`:""}</li>`}).join("")}</ul></div>`).join("")}
  </div>
+ ${["cafe","hair-salon","nail","gym"].includes(s.id)?`<div style="margin:28px 0"><h3 style="font-size:24px;margin-bottom:14px">공간·스타일 갤러리</h3>
+  <div class="grid">${[s.img,"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=80&auto=format&fit=crop"].map(u=>`<img src="${esc(u)}" alt="" loading="lazy" style="height:220px;width:100%;object-fit:cover;border-radius:22px">`).join("")}</div></div>`:""}
  ${s.no===12?"":sampleWidgetHTML(s)}
  <p style="color:var(--mut);margin-top:22px;font-size:14px">개념 견본입니다. 실제 제작 시 가게 정보·사진·메뉴로 교체됩니다.${s.no===12?" 3D 모델: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR) · 실사 영상 Pexels":""}</p>
  <div style="text-align:center;margin-top:30px">
@@ -874,7 +885,7 @@ function initApplyForm(){
   e.preventDefault();
   const fd=new FormData(form),err=$("#fErr"),btn=$("#fSubmit");
   const name=String(fd.get("name")||"").trim(),phone=String(fd.get("phone")||"").trim();
-  if(!name||!/^[0-9\-+ ]{9,}$/.test(phone)){err.textContent="이름과 연락처를 정확히 입력해 주세요.";return}
+  $$("input",form).forEach(i=>i.removeAttribute("aria-invalid"));if(!name||!/^[0-9\-+ ]{9,}$/.test(phone)){err.textContent="이름과 연락처를 정확히 입력해 주세요.";form.querySelector(!name?"[name=name]":"[name=phone]")?.setAttribute("aria-invalid","true");form.querySelector(!name?"[name=name]":"[name=phone]")?.focus();return}
   if(!$("#fAgree").checked){err.textContent="개인정보 수집·이용에 동의해 주세요.";return}
   err.textContent="";btn.disabled=true;btn.textContent="접수 중…";
   const {total,monthly}=calcApply();
@@ -904,6 +915,9 @@ function initApplyForm(){
  });
 }
 async function submitApplication(payload){
+ const dupKey="gp_dup_"+payload.phone+"_"+payload.type;const last=+sessionStorage.getItem(dupKey)||0;
+ if(Date.now()-last<60000){const apps=store.get("applications",[]);const prev=apps.find(a=>a.phone===payload.phone&&a.type===payload.type);if(prev)return{receipt:prev.receipt,code:prev.code,notifyStatus:prev.notifyStatus}}
+ sessionStorage.setItem(dupKey,String(Date.now()));
  let receipt="GP-"+Date.now().toString(36).toUpperCase(),notifyStatus="failed";
  try{
   const r=await fetch("/api/apply",{method:"POST",headers:{"Content-Type":"application/json"},
