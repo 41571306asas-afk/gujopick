@@ -111,6 +111,31 @@ footer .logo{color:#fff}footer p{line-height:2;font-size:14px}
 .reserve{grid-template-columns:.92fr 1.08fr;align-items:start}footer .wrap{grid-template-columns:1.4fr 1fr 1fr}}
 @media(max-width:640px){.frow{grid-template-columns:1fr}.tl article{grid-template-columns:76px 1fr;gap:16px}.intro-img{height:380px}.card{height:400px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero .slides img:first-child{opacity:1}.rv{opacity:1;transform:none}}
+
+/* UI effects: spring, stairs stagger, bottom sheet, toast, zoom transition, floating action, scroll progress */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;z-index:90}
+.rv{transition:opacity .9s ease,transform .9s cubic-bezier(.34,1.4,.4,1)}
+.exp .card:nth-child(1){transition-delay:.05s}.exp .card:nth-child(2){transition-delay:.18s}.exp .card:nth-child(3){transition-delay:.31s}
+.tl article:nth-child(2){transition-delay:.08s}.tl article:nth-child(3){transition-delay:.16s}.tl article:nth-child(4){transition-delay:.24s}.tl article:nth-child(5){transition-delay:.32s}
+.fab{position:fixed;right:20px;bottom:22px;z-index:60;background:var(--pine);color:#fff;border:0;border-radius:999px;padding:16px 24px;font:inherit;font-weight:800;box-shadow:0 18px 44px rgba(20,32,28,.35);cursor:pointer;transform:translateY(90px);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.fab.show{transform:none}.fab:hover{background:var(--gold)}
+.sheet-bg{position:fixed;inset:0;background:rgba(12,22,18,.55);backdrop-filter:blur(6px);z-index:70;opacity:0;pointer-events:none;transition:.4s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--paper);border-radius:30px 30px 0 0;padding:14px 26px 34px;transform:translateY(105%);transition:transform .65s cubic-bezier(.32,1.25,.4,1);max-width:640px;margin:auto;box-shadow:0 -24px 70px rgba(0,0,0,.3)}
+.sheet.open{transform:none}.sheet .grab{width:46px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 20px}
+.sheet h3{font-family:"Noto Serif KR",Georgia,serif;font-weight:500;font-size:27px;margin-bottom:8px}
+.sheet p{color:var(--mut);line-height:1.85;margin-bottom:20px}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet button{border:0;border-radius:14px;padding:16px;font:inherit;font-weight:800;cursor:pointer}
+.sheet .go{background:var(--pine);color:#fff}.sheet .close{background:var(--ivory);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,90px);z-index:80;background:var(--ink);color:#fff;padding:15px 24px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:transform .6s cubic-bezier(.34,1.56,.64,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.lightbox{position:fixed;inset:0;z-index:75;background:rgba(10,18,15,.92);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:.4s}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lightbox img{width:auto;height:auto;max-width:94vw;max-height:86vh;border-radius:22px;transform:scale(.86);transition:transform .55s cubic-bezier(.34,1.3,.4,1)}
+.lightbox.open img{transform:scale(1)}
+.gal figure{cursor:zoom-in}
+.hero-in{will-change:transform}
 </style></head><body>
 <header id="hd"><a class="logo" href="#">청운재<small>CHEONGUNJAE</small></a>
 <nav><a href="#about">ABOUT</a><a href="#rooms">ROOMS</a><a href="#experience">EXPERIENCE</a><a href="#gallery">GALLERY</a><a href="#faq">FAQ</a></nav>
@@ -248,6 +273,14 @@ footer .logo{color:#fff}footer p{line-height:2;font-size:14px}
 <div><p><b style="color:#fff">CONTACT</b><br>예약 문의는 실제 운영 시<br>전화·카카오 채널이 표기됩니다.<br>체크인 15:00 · 체크아웃 11:00</p></div>
 </div><div class="wrap"><p class="note">이 페이지는 구조픽 펜션 예약 사이트 예시 시안입니다. 브랜드·사진·가격·규정은 모두 예시이며 실제 예약과 결제는 진행되지 않습니다.</p></div></footer>
 
+<div id="progress"></div>
+<button class="fab" id="fab">지금 예약하기</button>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="빠른 예약"><div class="grab"></div>
+<h3>청운재, 언제 머무실까요?</h3><p>날짜와 인원을 고르면 예상 금액을 바로 계산해 드립니다. 아래 버튼을 누르면 예약 폼으로 이동합니다.</p>
+<div class="row2"><button class="close" id="sheetClose">닫기</button><button class="go" id="sheetGo">금액 확인하기</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox"><img alt="갤러리 확대 사진"></div>
 <script>
 const hd=document.getElementById('hd');
 addEventListener('scroll',()=>hd.classList.toggle('scrolled',scrollY>40),{passive:true});
@@ -290,5 +323,31 @@ document.getElementById('quick').addEventListener('submit',e=>{e.preventDefault(
 document.getElementById('book').addEventListener('submit',e=>{e.preventDefault();const t=calc();if(!t)return;
  const m=document.getElementById('msg');m.style.display='block';
  m.innerHTML=`<b>${room.selectedOptions[0].textContent.split('·')[0].trim()}</b> · ${inn.value} → ${out.value} · ${guests.value}명<br>예상 총액 <b>${fmt(t)}</b> 입니다. 이 페이지는 예시 시안이라 실제 예약은 진행되지 않아요. 실제 운영 시 이 단계에서 예약 신청이 접수됩니다.`;
- m.scrollIntoView({behavior:'smooth',block:'center'})});
+ m.scrollIntoView({behavior:'smooth',block:'center'});showToast('예상 총액 '+fmt(t)+' · 예시 시안이라 실제 예약은 진행되지 않아요')});
+
+// scroll progress + parallax + floating action button
+const prog=document.getElementById('progress'),fab=document.getElementById('fab'),heroIn=document.querySelector('.hero-in');
+addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%';
+ fab.classList.toggle('show',scrollY>innerHeight*.85);
+ if(scrollY<innerHeight)heroIn.style.transform=`translateY(${scrollY*.22}px)`},{passive:true});
+// bottom sheet
+const sheet=document.getElementById('sheet'),sheetBg=document.getElementById('sheetBg');
+const openSheet=o=>{sheet.classList.toggle('open',o);sheetBg.classList.toggle('open',o)};
+fab.addEventListener('click',()=>openSheet(true));
+sheetBg.addEventListener('click',()=>openSheet(false));
+document.getElementById('sheetClose').addEventListener('click',()=>openSheet(false));
+document.getElementById('sheetGo').addEventListener('click',()=>{openSheet(false);document.getElementById('reserve').scrollIntoView({behavior:'smooth'})});
+addEventListener('keydown',e=>{if(e.key==='Escape'){openSheet(false);lb.classList.remove('open')}});
+// toast
+const toast=document.getElementById('toast');let toastT;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),3400)}
+document.querySelectorAll('[data-room]').forEach(a=>a.addEventListener('click',()=>showToast(a.closest('.room').querySelector('h3').textContent+' 객실을 선택했어요')));
+// zoom transition lightbox
+const lb=document.getElementById('lightbox'),lbImg=lb.querySelector('img');
+document.querySelectorAll('.gal figure img').forEach(img=>img.addEventListener('click',()=>{lbImg.src=img.src.replace('w=1200','w=1800');lb.classList.add('open')}));
+lb.addEventListener('click',()=>lb.classList.remove('open'));
+// scramble eyebrow
+const eye=document.querySelector('.hero .eyebrow'),eyeTxt=eye.textContent,chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ· ';
+let frame=0;const scr=setInterval(()=>{frame++;eye.textContent=eyeTxt.split('').map((c,i)=>i<frame*.7?c:(c===' '?' ':chars[Math.random()*chars.length|0])).join('');
+ if(frame*.7>=eyeTxt.length){eye.textContent=eyeTxt;clearInterval(scr)}},42);
 </script></body></html>
