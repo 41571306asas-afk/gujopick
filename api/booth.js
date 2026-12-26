@@ -80,6 +80,7 @@ export default async function handler(req,res){
   const {op,id,secret,photo,theme=0,consent}=req.body||{}
   if(!['solo','invite','single','join','read','cancel'].includes(op)||![id,secret].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)))return fail('초대 주소를 확인해 주세요.')
   const original=req.body.original===true
+  if(original&&op==='invite')return fail('친구 초대는 자연스럽게 모드로만 가능해요. 새로고침 후 다시 시작해 주세요.')
   if(original&&['solo','single'].includes(op))return fail('원본 네컷은 기기에서 만들어 주세요.')
   const start=!['read','cancel'].includes(op)
   if(start&&((!original&&!env.OPENAI_API_KEY?.trim())||env.MINI_LIVE==='0'||![daily,maximum].every(x=>Number.isSafeInteger(x)&&x>0)))return fail('지금은 촬영을 쉬고 있어요.')
