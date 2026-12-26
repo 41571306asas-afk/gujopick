@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import Head from 'next/head'
 import {origin,examples,clean,card,norm,valid,reserved} from './mini-shared.mjs'
 import './mini.css'
-const blue='text-blue-600',initial={slug:'',name:'',en:'',job:'',bio:'',instagram:'',links:[''],shop:'',industry:'',about:''}
+const blue='text-blue-600',initial={theme:'sky',slug:'',name:'',en:'',job:'',bio:'',instagram:'',links:[''],shop:'',industry:'',about:''}
 const enabled=process.env.NEXT_PUBLIC_MINI_LIVE==='1'
 async function call(body){
  const r=await fetch('/api/mini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -90,6 +90,121 @@ function Stage({people}){
  return <div className={'stage '+(people.length>1?'duet':'')}><svg viewBox="0 0 800 270" role="img" aria-label={title}><text x="400" y="240" textAnchor="middle" textLength={Math.min(754,title.length*153)} lengthAdjust="spacingAndGlyphs">{title}</text></svg><div className="actors">{people.map((p,i)=><Spin key={p.atlas+i} name={p.name} src={p.atlas}/>)}</div><span className="orbit" aria-hidden="true">↔</span></div>
 }
 function Badge(){return <a className="badge" href="/">구조픽으로 만들었어요 <b>↗</b></a>}
+const themes={sky:['블루','#205afa','#edf3ff'],rose:['로즈','#bd3768','#fff1f6'],mint:['민트','#05745e','#e0faf2'],night:['모노','#16243d','#e9ecf0']}
+const quiz=[
+ ['첫인상은 어떤 동물과 닮았어?', '강아지상','고양이상','토끼상','여우상'],
+ ['제일 먼저 보이는 매력은?', '밝은 웃음','다정한 말투','남다른 센스','편안한 분위기'],
+ ['같이 놀러 가면 어떤 역할일까?', '여행 설계자','분위기 메이커','인생샷 담당','맛집 탐정'],
+ ['익명으로 한마디 남겨 줘', '늘 응원해','같이 놀자','덕분에 웃어','오늘도 멋져']
+]
+function PhotoStrip({people,stats}){
+ const pair=people.length===2
+ const [style,change]=useState(people[0].theme||'sky'),[image,setImage]=useState(''),[error,fail]=useState('')
+ useEffect(()=>{
+  let alive=true,src
+  setImage('');fail('')
+  async function make(){
+   const pics=await Promise.all(people.map(p=>new Promise((ok,no)=>{
+    const img=new Image();img.crossOrigin='anonymous';img.onload=()=>ok(img);img.onerror=no;img.src=p.atlas
+   })))
+   await Promise.all([document.fonts.load('32px MiniKR'),document.fonts.load('32px MiniTitle')])
+   if(!alive)return
+   const c=document.createElement('canvas');c.width=1080;c.height=1920
+   const g=c.getContext('2d'),[,ink,tint]=themes[style]
+   function box(x,y,w,h,color,r=0){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+   function text(s,x,y,size,color,w=940,latin=false){
+    g.fillStyle=color;g.font=size+'px '+(latin?'MiniTitle':'MiniKR');g.textAlign='center';g.fillText(s,x,y,w)
+   }
+   function actor(i,x,y,h,col,row=1){
+    const img=pics[i],w=img.width/8,r=img.height/3
+    g.fillStyle='#14203a18';g.beginPath();g.ellipse(x,y-7,h*.22,11,0,0,7);g.fill()
+    g.drawImage(img,w*col,r*row,w,r,x-h/4,y-h,h/2,h)
+   }
+   box(0,0,1080,1920,pair?ink:tint)
+   const names=people.map(p=>p.en.toUpperCase()).join(' + ')
+   if(pair){
+    text('MINI ME   /   PHOTO CLUB',540,100,46,'white',900,true)
+    text(names,540,247,139,'white',960,true)
+    ;[[1,7],[0,0],[2,6],[7,1]].forEach(([a,b],i)=>{
+     const x=48+i%2*504,y=308+Math.floor(i/2)*676
+     box(x,y,480,652,i===1||i===2?'white':tint,24)
+     g.save();g.clip()
+
+     if(i===1){actor(0,x+105,y+870,840,a);actor(1,x+383,y+870,840,b)}
+     else {actor(0,x+130,y+598,475,a,i===3?0:1);actor(1,x+351,y+598,475,b,i===3?0:1)}
+     g.restore()
+     box(x+18,y+18,73,61,ink,15);text('0'+(i+1),x+54,y+65,42,'white',58,true)
+    })
+   }else{
+    text('MINI ME   /   FRIENDS PICK',540,110,46,ink,920,true)
+    text(names,540,360,255,ink,990,true)
+    actor(0,540,906,655,0)
+    text(stats.votes+'표로 보는 나의 이미지',540,1010,60,ink)
+    stats.counts.forEach((votes,i)=>{
+     const winners=quiz[i].slice(1).filter((_,k)=>votes[k]===Math.max(...votes))
+     box(62,1066+151*i,956,134,'white',26)
+     text(['첫인상','매력','여행 역할','한마디'][i],208,1150+151*i,37,'#42526a',212)
+     text(winners.join(' · '),655,1150+151*i,49,ink,626)
+    })
+   }
+   text('gujopick.com/p/'+people.map(p=>p.slug).join('+'),540,1760,39,pair?'white':ink)
+   text('구조픽  ×  MINI ME',540,1850,38,pair?'white':ink)
+   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.95))
+   if(!blob)throw Error()
+   if(alive){src=URL.createObjectURL(blob);setImage(src)}
+  }
+  make().catch(()=>{if(alive)fail('카드 이미지를 열 수 없어요. 새로고침해 주세요.')})
+  return()=>{alive=false;if(src)URL.revokeObjectURL(src)}
+ },[people,stats,style])
+ return <div className="film">
+ <h2>{pair?'우리 둘의 네컷':'친구가 보는 나 · 결과 카드'}</h2>
+ <div className="palette">{Object.entries(themes).map(([k,[label,color]])=><button key={k} aria-pressed={style===k} onClick={()=>change(k)} style={{'--dot':color}}>{label}</button>)}</div>
+ {image?<><img src={image} alt={pair?'친구 네컷':'투표 결과 카드'}/><a className="primary" download={pair?'mini-four.jpg':'mini-picks.jpg'} href={image}>스토리 이미지 저장 ↓</a></>:<p>{error||'카드를 만들고 있어요…'}</p>}
+ </div>
+}
+function Friends({people}){
+ const p=people[0], [stats,set]=useState(),[choice,pick]=useState(''),[pending,wait]=useState(false),[message,say]=useState('')
+ async function send(action){
+  wait(true);say('')
+  try{set(await call({op:'social',slug:p.slug,action}))}catch{say('연결이 지연됐어요. 다시 시도해 주세요.')}finally{wait(false)}
+ }
+ useEffect(()=>{send('view')},[p.slug])
+ const i=choice.length
+ return <section className="share friends" id="friends">
+ <small>MINI ME　/　FRIENDS PICK</small>
+ <h2>친구가 보는 나</h2>
+ {stats&&<>
+ <div className="meters"><span>오늘 <b>{stats.today}</b></span><span>누적 <b>{stats.visits}</b></span><button disabled={pending||stats.liked} onClick={()=>send('heart')}>{stats.liked?'♥':'♡'} {stats.hearts} 하트</button></div>
+ <small>방문과 투표는 브라우저 기준으로 집계해요.</small>
+ {!stats.voted&&<div className="quiz">
+ <progress value={i} max="4"/>
+ {i<4?<><b>{i+1} / 4　{quiz[i][0]}</b><div className="two">{quiz[i].slice(1).map((q,j)=><button disabled={pending} key={q} onClick={()=>pick(choice+j)}>{q}</button>)}</div></>:<>
+ <p>{quiz.map((q,k)=>q[1+Number(choice[k])]).join(' · ')}</p>
+ <small>답변은 항목별로 공개돼요. 제출 후에는 수정할 수 없어요.</small><button className="primary" disabled={pending} onClick={()=>send(choice)}>익명으로 투표하기</button></>}
+ {i>0&&<button disabled={pending} className="previous" onClick={()=>pick(choice.slice(0,-1))}>← 이전 질문</button>}
+ </div>}
+ {stats.voted&&<p>투표를 남겼어요. 고마워요!</p>}
+ {stats.votes>0?<details open={stats.voted}><summary>투표 결과 · {stats.votes}표</summary>
+ {stats.counts.map((row,k)=><div key={k} className="votes"><b>{quiz[k][0]}</b>{row.map((n,j)=><div key={j} style={{'--pct':n/stats.votes*100+'%'}}><span>{quiz[k][j+1]}</span>{n}표</div>)}</div>)}
+ <PhotoStrip people={people} stats={stats}/></details>:<p>첫 번째 투표를 기다리고 있어요.</p>}
+ <button className="primary" onClick={async()=>{
+ const url=location.origin+'/p/'+p.slug+'#friends'
+ try{if(navigator.share)await navigator.share({title:'나의 첫인상을 골라 줘!',url})
+ else {await navigator.clipboard.writeText(url);say('투표 링크를 복사했어요.')}}catch(e){if(e.name!=='AbortError')window.prompt('투표 링크를 복사해 주세요.',url)}
+ }}>친구에게 투표 부탁하기 ↗</button>
+ </>}
+ {message&&<p role="status">{message}<button onClick={()=>send('view')}>다시 불러오기</button></p>}
+ </section>
+}
+function Shop({p}){
+ return <div className="shop"><small>{p.industry}</small><h2>{p.shop}</h2><p>{p.about||p.job}</p>
+ {p.hours&&<p>영업시간　{p.hours}</p>}
+ {p.price&&<p>대표 메뉴·가격　{p.price}</p>}
+ {p.address&&<p>{p.address}</p>}
+ {[[p.phone&&'tel:'+p.phone,'전화하기'],[p.book,'네이버 예약'],[p.chat,'카카오톡 상담'],[p.address&&'https://map.naver.com/p/search/'+encodeURIComponent(p.address),'지도 보기']].map(([url,label])=>url?<a key={label} className="plink" href={url} target="_blank" rel="nofollow noopener noreferrer ugc">{label} ↗</a>:null)}
+ </div>
+}
+
 function Form({invite,onPreview}){
  const live=enabled&&!['minjun','yuna'].includes(invite)
  const [owner,mode]=useState(false),[p,set]=useState(initial),[file,photo]=useState(),[url,thumb]=useState(''),[check,state]=useState({}),[busy,wait]=useState(false),[err,error]=useState(''),[elapsed,sec]=useState(0)
@@ -126,9 +241,9 @@ function Form({invite,onPreview}){
   }catch(ex){error(ex.message);wait(false)}
  }
  if(busy)return <div className="waiting"><div className="pulse"/><h2>{elapsed<3?'사진 확인 중':elapsed<35?'캐릭터 만드는 중':'캐릭터와 공유 카드 준비 중'}</h2><p>예상 약 1분 · {elapsed}초 경과</p><p>이미지 처리 상황에 따라 더 걸릴 수 있어요.</p></div>
- return <div className="creator"><aside><div className="pin"><small>GUJOPICK &nbsp; / &nbsp; MINI PROFILE</small>
- <h1>내 이름 주소,<br/><em>뺏기기 전에</em> 선점하세요</h1>
- <p>사진 한 장으로 만드는 나만의 회전 프로필</p>
+ return <div className="creator" data-theme={p.theme}><aside><div className="pin"><small>GUJOPICK &nbsp; / &nbsp; MINI ME</small>
+ <h1>세상에 하나뿐인<br/><em>또 다른 나.</em></h1>
+ <p>사진 한 장으로 미니미를 만들고 친구들을 초대하세요.</p>
  <Stage people={[{...sample,en:p.en.trim()||sample.en}]}/>
  <div className="tip">↔　예시 캐릭터를 상하좌우로 돌려보세요</div>
  <div className="flex justify-center gap-5 mt-4 text-sm font-bold"><a href={'/p/'+sample.slug}>완성 예시 ↗</a><a href="/p/minjun+yuna">친구와 함께 ↗</a></div></div></aside>
@@ -138,11 +253,15 @@ function Form({invite,onPreview}){
  {!live&&<p className="notice">무료 데모 · 사진은 기기에만 남고 예시 캐릭터가 사용돼요. 주소 선점과 공개 등록은 준비 중이에요.</p>}
  <div className="switch">{['일반','사장님'].map((v,i)=><button key={v} type="button" aria-pressed={owner===!!i} onClick={()=>mode(!!i)}>{v}</button>)}</div>
  <div className="two">{field('name','이름','김민준',18)}{field('en','영문 이름','MINJUN',22)}</div>
- <label>내 프로필 주소<div className="slug"><b>gujopick.com/p/</b><input required value={p.slug} placeholder="내이름" maxLength={20} onChange={e=>patch('slug',norm(e.target.value))}/></div></label>
+ <label>내 이름 주소, 뺏기기 전에 선점하세요<div className="slug"><b>gujopick.com/p/</b><input required value={p.slug} placeholder="내이름" maxLength={20} onChange={e=>patch('slug',norm(e.target.value))}/></div></label>
  <div aria-live="polite" className={'hint '+(check.available?'ok':'')}>{!slug?'한글, 영문, 숫자, 밑줄과 하이픈을 쓸 수 있어요.':!valid(slug)?'한글, 영문 또는 숫자로 시작해 주세요.':check.failed?'주소 조회가 지연되고 있어요.':check.slug!==slug?'확인 중…':check.available?(live?'사용할 수 있는 주소예요.':'데모에서 사용할 수 있는 주소예요.'):'이미 선점된 주소예요'}
  {check.available===false&&check.ideas.map(x=><button type="button" key={x} onClick={()=>patch('slug',x)}>{x}</button>)}</div>
+ <b>미니미 배경색</b><div className="palette">{Object.entries(themes).map(([k,[label,color]])=><button key={k} type="button" aria-pressed={p.theme===k} onClick={()=>patch('theme',k)} style={{'--dot':color}}>{label}</button>)}</div>
  {field('bio','한 줄 소개','좋아하는 일을 매일 조금씩',65)}{field('job','하는 일','디자이너, 바리스타 등',36)}
- {owner&&<><div className="two">{field('shop','가게 이름','오후의 커피',40)}{field('industry','업종','카페',24)}</div>{field('about','가게 소개 (선택)','어떤 공간인지 소개해 주세요.',160)}</>}
+ {owner&&<><div className="two">{field('shop','가게 이름','오후의 커피',40)}{field('industry','업종','카페',24)}</div>{field('about','가게 소개 (선택)','어떤 공간인지 소개해 주세요.',160)}
+ <div className="shopFields"><b>가게 명함 · 선택</b><small>작성한 항목은 누구나 볼 수 있어요. 매장용 연락처만 적어 주세요.</small>
+ {Object.entries({phone:['매장 전화','02-1234-5678','tel'],address:['매장 주소','도로명과 건물 번호'],hours:['영업시간','화–일 10:00–19:00'],price:['대표 메뉴와 가격','아메리카노 4,000원'],book:['네이버 예약 링크','https://booking.naver.com/…','url'],chat:['카카오톡 상담 링크','https://pf.kakao.com/…','url']}).map(([k,[label,hint,type]])=><label key={k}>{label}<input type={type||'text'} maxLength={type==='url'?350:100} placeholder={hint} value={p[k]||''} onChange={e=>patch(k,e.target.value)}/></label>)}
+ </div></>}
  <label>인스타그램 아이디 (선택)<input type="text" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} value={p.instagram} placeholder="@아이디 또는 아이디" onChange={e=>patch('instagram',e.target.value)}/></label>
  <label>기타 링크 (선택)</label>{p.links.map((v,i)=><div className="flex items-center gap-2" key={i}><input aria-label={'링크 '+(i+1)} value={v} type="url" maxLength={260} placeholder="https://example.com" onChange={e=>patch('links',p.links.map((x,j)=>i===j?e.target.value:x))}/>{i>0&&<button type="button" className="shrink-0" onClick={()=>patch('links',p.links.filter((x,j)=>i!==j))}>삭제</button>}</div>)}
  {p.links.length<3&&<button type="button" className="sub" onClick={()=>patch('links',[...p.links,''])}>＋ 링크 추가</button>}
@@ -229,7 +348,7 @@ function Sharing({url,people,images,copy,save,note,notify}){
  </div></dialog>
  </>
 }
-function Profile({people,preview,back}){
+function Profile({people,preview,back,canInvite}){
  const [note,notify]=useState(''),[images,setImages]=useState([]),[invite,setInvite]=useState('')
  const id=people.map(p=>p.slug).join('+'),pair=people.length===2,example=people.every(p=>examples[p.slug]),url=location.origin+'/p/'+id
  useEffect(()=>{
@@ -267,7 +386,8 @@ function Profile({people,preview,back}){
    a.href=URL.createObjectURL(blob);a.download='gujopick-'+(i?'story':'feed')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch{notify('카드를 저장하지 못했어요. 다시 눌러 주세요.')}
  }
- return <article className="profile">
+ useEffect(()=>{if(location.hash==='#friends')document.getElementById('friends')?.scrollIntoView()},[id])
+ return <article className="profile" data-theme={people[0].theme||'sky'}>
  {preview?<div className="notice">내 기기에서만 보는 미리보기 · 주소 미등록 <button onClick={back}>수정하기</button></div>:example?<div className="eyebrow">GUJOPICK ORIGINAL　 /　 공개 예시</div>:null}
  <Stage people={people}/>
  <div className="tip">AI로 만든 3D 캐릭터 · 드래그해서 돌려보세요</div>
@@ -276,14 +396,15 @@ function Profile({people,preview,back}){
  {p.instagram&&<a className="plink igLink" href={'https://www.instagram.com/'+encodeURIComponent(p.instagram)+'/'} target="_blank" rel="nofollow noopener noreferrer ugc"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".6"/></svg><span>@{p.instagram}</span>↗</a>}
  {p.instagram&&<a className="plink dmOwner" href={'https://ig.me/m/'+encodeURIComponent(p.instagram)} target="_blank" rel="nofollow noopener noreferrer ugc">{p.name}님에게 DM 보내기 ↗</a>}
  {p.links.map(link=><a className="plink" key={link} href={link} target="_blank" rel="nofollow noopener noreferrer ugc">{new URL(link).hostname}　↗</a>)}
- {p.shop&&<div className="shop"><small>{p.industry}</small><h2>{p.shop}</h2><p>{p.about||p.job}</p></div>}
+ {p.shop&&<Shop p={p}/>}
  {pair&&!preview&&<a className="sub" href={'/p/'+p.slug}>개인 프로필 ↗</a>}
  </div>)}</div>
+ {pair?<section className="share"><PhotoStrip people={people}/></section>:!preview&&<Friends key={id} people={people}/>}
  <section className="share"><h2>프로필 공유하기</h2>
  {!preview&&<Sharing key={id} {...{url,people,images,copy,save,note,notify}}/>}
  <div className="two"><button onClick={()=>save(1)} disabled={!images[1]}>스토리 저장 ↓<small>1080 × 1920</small></button><button onClick={()=>save(0)} disabled={!images[0]}>피드 저장 ↓<small>1080 × 1080</small></button></div>
  {!preview&&<ProfileQR key={id} id={id}/> }
- {!preview&&!pair&&(example||sessionStorage.getItem('mini-owner-'+id))&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋</button>}
+ {!preview&&!pair&&(example||canInvite||sessionStorage.getItem('mini-owner-'+id))&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋ 네컷 만들기</button>}
  {invite&&<p className="notice">초대 링크를 친구에게 보내세요. <a href={invite}>초대 화면 열기 ↗</a>{example&&<a className="block" href={'/p/'+id+'+'+(id==='yuna'?'minjun':'yuna')}>합본 예시 보기 ↗</a>}</p>}
  <p role="status">{note}</p></section>
  {people.filter(p=>p.shop).map(p=><section className="business" key={p.slug}><h2>사장님 가게 홈페이지도<br/>이렇게 만들어드려요.</h2><p>시안 먼저 보고 마음에 들 때만 99,000원</p><small>호스팅·도메인은 선택사항이며 비용은 별도입니다.</small>
@@ -298,7 +419,7 @@ export default function Mini(){
   if(location.pathname.startsWith('/p/')){
    let id=decodeURIComponent(location.pathname.slice(3)).replace(/\/$/,'')
    if(['minjun','yuna','minjun+yuna','yuna+minjun'].includes(id))show({people:id.split('+').map(k=>examples[k])})
-   else if(enabled)call({op:'get',slug:id}).then(d=>show({people:d.people})).catch(()=>fail('프로필을 찾을 수 없어요.'))
+   else if(enabled)call({op:'get',slug:id}).then(d=>show({people:d.people,canInvite:d.canInvite})).catch(()=>fail('프로필을 찾을 수 없어요.'))
    else fail('아직 공개되지 않은 주소예요.')
   }
   if(process.env.NEXT_PUBLIC_KAKAO_JS_KEY){
@@ -312,7 +433,7 @@ export default function Mini(){
   show({people,preview:true});window.scrollTo(0,0)
  }
  return <><Head><title>{view?view.people.map(p=>p.name).join(' + ')+' · ':''}구조픽 미니 프로필</title><meta name="viewport" content="width=device-width, initial-scale=1"/></Head>
- <header className="top"><a href="/" className="logo">구조픽<span>mini</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
+ <header className="top"><a href="/" className="logo">구조픽<span>MINI ME</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
  <main>{error?<p className="notice">{error}</p>:<>
  <div hidden={!!view||!ready||typeof window!=='undefined'&&location.pathname.startsWith('/p/')}>
  <Form invite={invite} onPreview={preview}/>

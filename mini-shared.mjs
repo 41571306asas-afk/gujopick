@@ -23,6 +23,24 @@ export function clean(p){
   if(!u||u.protocol!=='https:'||u.username||u.password||u.href.length>260)throw Error('https://로 시작하는 링크를 입력해 주세요.')
   return u.href
  })
+ out.theme=['sky','rose','mint','night'].includes(p.theme)?p.theme:'sky'
+ if(out.shop){
+  out.phone=String(p.phone||'').replace(/[ -]/g,'')
+  if(out.phone&&!/^0?\d{8,11}$/.test(out.phone))throw Error('매장 전화번호를 확인해 주세요.')
+  for(const k of ['address','hours','price']){
+   const value=String(p[k]||'').trim()
+   if(value.length>100||/[<>\x00-\x1f]/.test(value))throw Error('매장 안내는 항목당 100자 이내로 적어 주세요.')
+   out[k]=value
+  }
+  for(const k of ['book','chat']){
+   if(!p[k])continue
+   let u;try{u=new URL(p[k])}catch{}
+   if(!u||u.protocol!=='https:'||u.username||u.password||u.href.length>350)throw Error('예약·상담 링크는 https://로 시작해야 해요.')
+   if(k==='chat'&&!['pf.kakao.com','open.kakao.com'].includes(u.hostname))throw Error('카카오 채널 또는 오픈채팅 링크를 넣어 주세요.')
+   if(k==='book'&&!/(^|\.)(naver\.com|naver\.me)$/.test(u.hostname))throw Error('네이버 예약 또는 플레이스 링크를 넣어 주세요.')
+   out[k]=u.href
+  }
+ }
  return out
 }
 export function card(ctx,people,images,story,demo=false){

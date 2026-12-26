@@ -57,3 +57,29 @@ input:focus,.slug:focus-within,.upload:focus-within{border-color:var(--blue);box
 .shareSheet small:empty{display:none}
 body:has(.shareSheet[open]){overflow:hidden}
 @media(max-width:540px){.shareSheet{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}}
+[data-theme=rose]{--accent:#bd3768;--tint:#ffe0ed}
+[data-theme=mint]{--accent:#05745e;--tint:#bff6e6}
+[data-theme=night]{--accent:#16243d;--tint:#dfe3eb}
+[data-theme] .stage svg{fill:var(--accent,var(--blue))}
+[data-theme] .stage:before{background:radial-gradient(ellipse closest-side at 50% 64%,var(--tint,#d8e5ff),transparent 100%)}
+.palette,.meters{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.palette button,.share .palette button{flex:1;width:auto;border:1px solid #e7eaf3;font-size:13px;background:white;padding:10px 1px;border-radius:13px;font-weight:700}
+.palette button:before{content:'';display:block;margin:0 auto 6px;background:var(--dot);border-radius:50%;width:18px;height:18px}
+.palette button[aria-pressed=true]{border-color:var(--dot);color:var(--dot);box-shadow:0 0 0 1px var(--dot)}
+.shopFields{display:grid;gap:15px}
+.shopFields small,.friends small{font-size:12px;color:#57627b}
+.shop .plink{background:white;color:#164bc6}
+.friends,.film{text-align:left;overflow-wrap:anywhere}
+.friends h2,.film h2{margin:10px 0 19px}
+.share .meters{background:#f5f8ff;border-radius:16px;padding:12px 14px;font-size:14px}
+.share .meters button{width:auto;color:#b42057;background:white;padding:10px}
+.friends progress{width:100%;height:7px;accent-color:#205afa;margin:21px 0}
+.friends p,.friends summary{margin:20px 0;font-size:15px}
+.friends summary{font-weight:750;cursor:pointer}
+.share .previous{background:none;font-size:13px;color:#586784;padding:10px}
+.votes{margin:24px 0;font-size:14px}
+.votes div{display:flex;justify-content:space-between;margin-top:6px;padding:9px 12px;border-radius:10px;background:linear-gradient(90deg,#d8e6ff var(--pct),#f5f7fc var(--pct))}
+.film img{margin:20px auto;width:min(100%,300px);border-radius:17px;box-shadow:0 10px 25px #14285616}
+.film a{text-align:center}
+#friends{scroll-margin-top:85px}
+@media(max-width:380px){.share .meters{font-size:12px;padding:9px}.share .meters button{font-size:12px;padding:8px}}
