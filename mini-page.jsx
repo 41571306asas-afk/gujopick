@@ -13,41 +13,77 @@ async function call(body){
 function Spin({src,name}){
  const ref=useRef(null)
  useEffect(()=>{
-  const el=ref.current,layers=el.querySelectorAll('span')
-  let angle=0,row=1,active=0,last=8,drag=null,velocity=0,frame=0,idle=performance.now()+3500,t=performance.now(),visible=true
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  function paint(){
-   const col=((Math.round(angle)%8)+8)%8,k=row*8+col
-   if(k===last)return
-   active=1-active
-   layers[active].style.backgroundPosition=(col/7*100)+'% '+row*50+'%'
-   layers[active].style.opacity=1;layers[1-active].style.opacity=0
-   last=k
+  const el=ref.current,canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d')
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),img=new Image()
+  let drag=null,goal=0,angle=0,row=1,current=8,previous=8,changed=-Infinity
+  let visible=true,frame,t=performance.now(),idle=t+3500,ready=false,dirty=true
+  const clamp=(x,n)=>Math.max(-n,Math.min(n,x))
+  function draw(k,weight){
+   const w=img.width/8,h=img.height/3
+   ctx.globalAlpha=weight
+   ctx.drawImage(img,(k%8)*w,Math.floor(k/8)*h,w,h,0,0,240,480)
   }
   function run(now){
-   let dt=Math.min(42,now-t);t=now
-   if(visible&&!drag&&!reduce.matches){
-    if(Math.abs(velocity)>.0002){angle+=velocity*dt;velocity*=Math.exp(-dt/155)}
-    else if(now>idle){row=1;angle+=dt/1250}
-    paint()
-   }
    frame=requestAnimationFrame(run)
+   const dt=Math.max(0,Math.min(40,now-t));t=now
+   if(!visible||!ready)return
+   if(!drag&&!reduce.matches&&now>idle){
+    if(row!==1)row=1
+    else goal++
+    idle=now+1450
+   }
+   // Follow the hand with bounded speed. Finish one transition before starting another.
+   angle=reduce.matches?goal:angle+clamp((goal-angle)*(1-Math.exp(-dt/58)),dt/120)
+   const next=row*8+((Math.round(angle)%8+8)%8)
+   if(next!==current&&(reduce.matches||now-changed>=88)){
+    previous=current;current=next;changed=now;dirty=true
+   }
+   if(!dirty)return
+   let f=reduce.matches?1:Math.min(1,(now-changed)/88)
+   f=f*f*(3-2*f)
+   ctx.clearRect(0,0,240,480)
+   ctx.globalCompositeOperation='lighter'
+   if(f<1)draw(previous,1-f)
+   draw(current,f)
+   dirty=f<1
   }
+  img.onload=()=>{ready=true;canvas.style.backgroundImage='none'}
+  img.src=src
   const io=new IntersectionObserver(([e])=>visible=e.isIntersecting);io.observe(el)
-  el.onpointerdown=e=>{if(drag)return;el.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,row,id:e.pointerId,t:performance.now()};velocity=0}
+  el.onpointerdown=e=>{
+   if(drag||e.button!==0)return
+   el.setPointerCapture(e.pointerId)
+   goal=angle
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,row,t:performance.now(),v:0,axis:null}
+  }
   el.onpointermove=e=>{
    if(drag?.id!==e.pointerId)return
-   const now=performance.now(),delta=(e.clientX-drag.x)/Math.max(28,el.clientWidth*.21)
-   angle+=delta;velocity=Math.min(.013,Math.max(-.013,delta/Math.max(10,now-drag.t)))
-   row=Math.min(2,Math.max(0,drag.row+Math.round((e.clientY-drag.y)/48)))
-   drag.x=e.clientX;drag.t=now;paint()
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y,now=performance.now()
+   if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>6)drag.axis=Math.abs(dy)>Math.abs(dx)*1.25?'y':'x'
+   if(drag.axis==='y')row=1+clamp(drag.row-1+Math.round(dy/86),1)
+   if(drag.axis!=='x')return
+   const step=dx/Math.max(48,el.clientWidth*.32)
+   goal=angle+clamp(goal+step-angle,1.6)
+   drag.v=.62*drag.v+.38*clamp(step/Math.max(8,now-drag.t),.012)
+   drag.x=e.clientX;drag.t=now
   }
-  el.onlostpointercapture=()=>{if(drag&&performance.now()-drag.t>100)velocity=0;drag=null;idle=performance.now()+3200}
-  el.onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();velocity=0;angle+=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');row=Math.max(0,Math.min(2,row+Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')));idle=performance.now()+3500;paint()}
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+   if(drag?.id!==e.pointerId)return
+   const now=performance.now()
+   const coast=e.type==='pointerup'&&!reduce.matches&&now-drag.t<80?drag.v*80:0
+   goal=Math.round(goal+coast);drag=null;idle=now+4200
+  }
+  el.onkeydown=e=>{
+   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return
+   e.preventDefault()
+   goal=Math.round(goal)+Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')
+   row=1+clamp(row-1+Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'),1)
+   idle=performance.now()+4200
+  }
   frame=requestAnimationFrame(run)
-  return()=>{io.disconnect();cancelAnimationFrame(frame);el.onpointerdown=el.onpointermove=el.onlostpointercapture=el.onkeydown=null}
+  return()=>{io.disconnect();img.onload=null;cancelAnimationFrame(frame);el.onpointerdown=el.onpointermove=el.onpointerup=el.onpointercancel=el.onlostpointercapture=el.onkeydown=null}
  },[src])
- return <div ref={ref} className="doll" tabIndex="0" role="group" aria-label={name+' 캐릭터, 드래그하거나 화살표 키로 회전'}>{[1,0].map(k=><span key={k} style={{backgroundImage:'url("'+src+'")',opacity:k}}/>)}</div>
+ return <div ref={ref} className="doll" tabIndex="0" role="group" aria-label={name+' 캐릭터, 드래그하거나 화살표 키로 회전'}><canvas width="240" height="480" style={{backgroundImage:'url("'+src+'")'}}/></div>
 }
 function Stage({people}){
  const title=people.map(x=>x.en).join(' + ').toUpperCase()
@@ -139,6 +175,63 @@ function ProfileQR({id}){
   </div>
  </div>
 }
+function Sharing({url,people,images,copy,save,note,notify}){
+ const dialog=useRef(null),[mode,setMode]=useState(''),[story,setStory]=useState(null)
+ const title=people.map(p=>p.name).join(' + ')+' · 구조픽 미니 프로필'
+ useEffect(()=>{
+  setStory(null)
+  if(!images[1]||!navigator.canShare||!navigator.share)return
+  const controller=new AbortController()
+  fetch(images[1],{signal:controller.signal}).then(async r=>{
+   if(!r.ok)return
+   const file=new File([await r.blob()],'gujopick-story.jpg',{type:'image/jpeg'})
+   if(!controller.signal.aborted&&navigator.canShare({files:[file]}))setStory(file)
+  }).catch(()=>{})
+  return()=>controller.abort()
+ },[images[1]])
+ function menu(kind){
+  notify('');setMode(kind)
+  dialog.current.showModal()
+ }
+ async function send(kind){
+  notify('')
+  try{
+   if(kind==='talk'&&window.Kakao&&process.env.NEXT_PUBLIC_KAKAO_JS_KEY&&images[0]){
+    const k=window.Kakao
+    if(!k.isInitialized())k.init(process.env.NEXT_PUBLIC_KAKAO_JS_KEY)
+    k.Share.sendDefault({objectType:'feed',content:{title,description:people[0].bio,imageUrl:new URL(images[0],location.href).href,link:{webUrl:url,mobileWebUrl:url}}})
+    return
+   }
+   const payload=kind==='story'?(story?{files:[story]}:null):{title,url}
+   if(!navigator.share||!payload||(navigator.canShare&&!navigator.canShare(payload)))return menu(kind)
+   await navigator.share(payload)
+   dialog.current.close()
+  }catch(e){if(e.name!=='AbortError')menu(kind)}
+ }
+ return <>
+ <div className="two"><button className="yellow" onClick={()=>send('talk')}>카카오톡 공유</button><button onClick={()=>copy(url)}>링크 복사</button></div>
+ <div className="two"><button className="stories" onClick={()=>menu('story')}>스토리 올리기</button><button className="direct" onClick={()=>menu('dm')}>DM 보내기</button></div>
+ <dialog ref={dialog} className="shareSheet" aria-labelledby="sheetTitle" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
+ <div>
+ <button className="dismiss" aria-label="닫기" onClick={()=>dialog.current.close()}>×</button>
+ <h3 id="sheetTitle">{{talk:'카카오톡 공유',story:'인스타 스토리 올리기',dm:'인스타 DM 보내기'}[mode]}</h3>
+ {mode==='story'?<>
+ <img src={images[1]} alt="스토리 카드 미리보기"/>
+ {story&&<button className="stories" onClick={()=>send('story')}>공유창에서 Instagram 선택</button>}
+ <p>스토리 항목이 없으면 카드를 저장한 뒤 인스타그램에서 내 스토리에 추가해 주세요.</p>
+ <button disabled={!images[1]} onClick={()=>save(1)}>스토리 카드 저장 ↓</button>
+ <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram 열기 ↗</a>
+ </>:<>
+ {mode==='dm'&&navigator.share&&<button className="direct" onClick={()=>send('dm')}>공유창에서 Instagram 선택</button>}
+ <p>{mode==='talk'?'여기서는 공유창을 열 수 없어요. 카카오톡 상단 메뉴의 공유 버튼을 이용하거나 Chrome 또는 Safari에서 열어 주세요.':'친구에게 이 프로필을 보내려면 링크를 복사하고 인스타그램 대화에 붙여넣어 주세요.'}</p>
+ {mode==='talk'&&images[0]&&<img src={images[0]} alt="프로필 카드"/>}
+ <button onClick={()=>copy(url)}>프로필 링크 복사</button>
+ {mode==='dm'&&<a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer">인스타그램 메시지함 열기 ↗</a>}
+ </>}
+ <small role="status">{note}</small>
+ </div></dialog>
+ </>
+}
 function Profile({people,preview,back}){
  const [note,notify]=useState(''),[images,setImages]=useState([]),[invite,setInvite]=useState('')
  const id=people.map(p=>p.slug).join('+'),pair=people.length===2,example=people.every(p=>examples[p.slug]),url=location.origin+'/p/'+id
@@ -163,15 +256,6 @@ function Profile({people,preview,back}){
   return()=>{active=false;urls.forEach(u=>URL.revokeObjectURL(u))}
  },[id])
  async function copy(link){try{await navigator.clipboard.writeText(link);notify('링크를 복사했어요.')}catch{window.prompt('링크를 복사해 주세요.',link)}}
- async function share(){
-  try{
-   if(window.Kakao&&process.env.NEXT_PUBLIC_KAKAO_JS_KEY){
-    const k=window.Kakao;if(!k.isInitialized())k.init(process.env.NEXT_PUBLIC_KAKAO_JS_KEY)
-    k.Share.sendDefault({objectType:'feed',content:{title:people.map(p=>p.name).join(' + '),description:people[0].bio,imageUrl:new URL(images[0],location.href).href,link:{webUrl:url,mobileWebUrl:url}}})
-   }else if(navigator.share)await navigator.share({title:'구조픽 미니 프로필',url})
-   else {await copy(url);notify('복사한 링크를 카카오톡에 붙여넣어 주세요.')}
-  }catch(e){if(e.name!=='AbortError')notify('링크 복사를 이용해 주세요.')}
- }
  async function together(){
   try{
    let token=example?id:(await call({op:'invite',slug:id,owner:sessionStorage.getItem('mini-owner-'+id)})).invite
@@ -193,12 +277,13 @@ function Profile({people,preview,back}){
  <div className={'bios '+(pair?'pair':'')}>{people.map((p,i)=><div key={i}>
  <h1>{p.name}</h1><b className={blue}>{p.job}</b><p>{p.bio}</p>
  {p.instagram&&<a className="plink igLink" href={'https://www.instagram.com/'+encodeURIComponent(p.instagram)+'/'} target="_blank" rel="nofollow noopener noreferrer ugc"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".6"/></svg><span>@{p.instagram}</span>↗</a>}
+ {p.instagram&&<a className="plink dmOwner" href={'https://ig.me/m/'+encodeURIComponent(p.instagram)} target="_blank" rel="nofollow noopener noreferrer ugc">{p.name}님에게 DM 보내기 ↗</a>}
  {p.links.map(link=><a className="plink" key={link} href={link} target="_blank" rel="nofollow noopener noreferrer ugc">{new URL(link).hostname}　↗</a>)}
  {p.shop&&<div className="shop"><small>{p.industry}</small><h2>{p.shop}</h2><p>{p.about||p.job}</p></div>}
  {pair&&!preview&&<a className="sub" href={'/p/'+p.slug}>개인 프로필 ↗</a>}
  </div>)}</div>
  <section className="share"><h2>프로필 공유하기</h2>
- {!preview&&<div className="two"><button className="yellow" onClick={share}>{process.env.NEXT_PUBLIC_KAKAO_JS_KEY?'카카오톡 공유':'카카오톡 · 공유'}</button><button onClick={()=>copy(url)}>링크 복사</button></div>}
+ {!preview&&<Sharing key={id} {...{url,people,images,copy,save,note,notify}}/>}
  <div className="two"><button onClick={()=>save(1)} disabled={!images[1]}>스토리 저장 ↓<small>1080 × 1920</small></button><button onClick={()=>save(0)} disabled={!images[0]}>피드 저장 ↓<small>1080 × 1080</small></button></div>
  {!preview&&<ProfileQR key={id} id={id}/> }
  {!preview&&!pair&&(example||sessionStorage.getItem('mini-owner-'+id))&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋</button>}
