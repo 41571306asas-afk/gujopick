@@ -82,6 +82,14 @@ export default async function handler(req,res){
   const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
   const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]
   if(admin&&!sid)return fail('대표 관리자 전용입니다.',403)
+  if(op==='siteview'){
+   const {device,page}=req.body
+   if(!hex(device)||!['home','booth','order','profile','card','sample','account','photo','other'].includes(page))return fail('invalid',400)
+   const day=new Date(Date.now()+32400000).toISOString().slice(0,10)
+   const visitor=createHash('sha256').update('traffic:'+day+':'+device).digest('hex')
+   await db({op,room:page,actor:visitor,ipkey:'',theme:0,blob_in:null,daily:0,maximum:0})
+   return res.status(204).end()
+  }
   if(!admin&&op!=='local'&&(!['solo','invite','single','join','read','cancel'].includes(op)||![id,secret].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))))return fail('초대 주소를 확인해 주세요.')
   const original=req.body.original===true
   if(original&&op==='invite')return fail('친구 초대는 자연스럽게 모드로만 가능해요. 새로고침 후 다시 시작해 주세요.')
