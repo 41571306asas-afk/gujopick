@@ -12,6 +12,96 @@ function show(which){
  message()
 }
 const modes=['single','solo','invite']
+const query=new URLSearchParams(location.search)
+let original=joining||hash.startsWith('room=')?query.get('face')==='original':query.get('face')!=='natural'
+const localPrint=()=>original&&!joining&&mode!=='invite'
+const route=()=>'/photo?face='+(original?'original':'natural')+(mode==='solo'?'&mode=solo':'')
+function clearPhotos(){
+ version++;$("go").disabled=false
+ $('consent').checked=false;$('file').value='';$('preview').hidden=true
+ if(photoURL)URL.revokeObjectURL(photoURL)
+ $('edit').hidden=true;$('tiles').replaceChildren();shots=[]
+}
+function configure(){
+ const local=localPrint()
+ $('way').hidden=joining
+ $('keep').setAttribute('aria-pressed',String(original))
+ $('natural').setAttribute('aria-pressed',String(!original))
+ $('choose').hidden=joining||original
+ $('file').multiple=local
+ $('upload').innerHTML=local?'＋ 사진 1~4장 선택<small>JPG · PNG · WebP / 장당 최대 15MB</small>':'＋ 사진 선택<small>JPG · PNG · WebP / 최대 15MB</small>'
+ $('retention').textContent=local?'사진을 서버에 보내지 않아요. 창을 닫기 전에 저장해 주세요.':'완성 후 1시간 동안 열 수 있어요. 기기에 저장해 주세요.'
+ $('tiles').setAttribute('aria-label','사진 구도 편집')
+ $('result').alt=original?'원본 네컷':'AI 실사 네컷'
+ $('reset').href=route()
+ $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 얼굴이 달라질 수 있어요.'
+ $('warning').textContent=local?'성인 전용 · 기기에서 바로 완성돼요.':'성인 전용 · 생성량이 많으면 일찍 마감돼요.'
+ if(original){
+  $('privacy').textContent=local?'사진은 이 기기에서만 편집해요. Google Gemini에 전송하지 않아요.':'Google Gemini로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
+  if(local){
+   $('go').textContent='원본으로 네컷 만들기 →'
+   $('help').textContent=mode==='solo'?'혼자 나온 사진을 골라 주세요.':'두 사람이 함께 나온 사진을 골라 주세요.'
+   $('label').textContent=mode==='solo'?'내 사진':'함께 찍은 사진'
+  }
+  document.querySelector('aside h1').innerHTML='사진 속 그대로,<br><em>우리의 네컷.</em>'
+  document.querySelector('aside p').textContent='얼굴 보정 없이 원래 사진으로 만들어요.'
+ }
+ if(original&&joining)$('help').textContent='원본 그대로 초대예요. 내 사진 한 장을 올리면 두 사진을 나란히 배치해요. 아는 사람이 보낸 링크인지 확인하세요.'
+ if(original&&mode==='solo')document.querySelector('aside h1').innerHTML='사진 속 그대로,<br><em>나만의 네컷.</em>'
+ document.querySelector('aside small').textContent=original?'레이아웃 예시 · 실제로 올린 사진을 그대로 사용해요.':'AI 콘셉트 예시 · 선택한 한 가지 스타일로 네 컷이 나와요.'
+}
+for(const b of [$('keep'),$('natural')])b.onclick=()=>{
+ if(original===(b===$('keep')))return
+ original=b===$('keep');clearPhotos();history.replaceState(null,'',route());setup()
+}
+let shots=[],selected=0,version=0
+function selectShot(i){
+ selected=i;$('zoom').value=shots[i].zoom;$('which').textContent=(i+1)+'컷 확대'
+ shots.forEach((s,j)=>s.el.setAttribute('aria-pressed',String(j===i)))
+}
+function paint(s){
+ const g=s.ctx,img=s.img
+ const ratio=Math.min(684/img.width,912/img.height)*s.zoom
+ const w=img.width*ratio,h=img.height*ratio
+ const bound=(n,d)=>Math.max(-Math.abs(d)/2,Math.min(Math.abs(d)/2,n))
+ s.x=bound(s.x,684-w);s.y=bound(s.y,912-h)
+ g.fillStyle='#f2f4f8';g.fillRect(0,0,684,912)
+ g.drawImage(img,(684-w)/2+s.x,(912-h)/2+s.y,w,h)
+}
+async function prepare(files){
+ const current=++version
+ $('go').disabled=true;$('tiles').replaceChildren();shots=[]
+ try{
+  const pics=[]
+  for(const f of files){
+   const img=await createImageBitmap(f)
+   const k=Math.min(1,1800/Math.max(img.width,img.height))
+   const g=canvas(Math.round(img.width*k),Math.round(img.height*k))
+   g.drawImage(img,0,0,g.canvas.width,g.canvas.height);img.close();pics.push(g.canvas)
+  }
+  if(current!==version||!localPrint())return
+  for(let i=0;i<4;i++){
+   const ctx=canvas(684,912),el=ctx.canvas,img=pics[i%pics.length]
+   const s={ctx,el,img,zoom:i<pics.length?1:[1,1.09,1.17,1.04][i],x:0,y:0}
+   shots.push(s);paint(s);el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',(i+1)+'컷 선택')
+   el.onfocus=()=>selectShot(i)
+   let last
+   el.onpointerdown=e=>{selectShot(i);el.setPointerCapture(e.pointerId);last=e}
+   el.onpointermove=e=>{
+    if(!last||!el.hasPointerCapture(e.pointerId))return
+    s.x+=(e.clientX-last.clientX)*684/el.clientWidth;s.y+=(e.clientY-last.clientY)*912/el.clientHeight;last=e;paint(s)
+   }
+   el.onlostpointercapture=()=>last=null
+   $('tiles').append(el)
+  }
+  $('edit').hidden=false;selectShot(0)
+ }catch{if(current===version){$('file').value='';message('사진을 열지 못했어요. JPG나 PNG로 다시 골라 주세요.')}}
+ finally{if(current===version)$('go').disabled=false}
+}
+$('zoom').oninput=()=>{const s=shots[selected];s.zoom=Number($('zoom').value);paint(s)}
+$('fit').onclick=()=>{const s=shots[selected];s.zoom=1;s.x=s.y=0;paint(s);selectShot(selected)}
+$('back').onclick=()=>{show('setup');$('edit').scrollIntoView({block:'center'})}
+
 function intro(){
  const solo=mode==='solo'
  document.body.classList.toggle('solo',solo)
@@ -30,9 +120,10 @@ function setup(){
  $('terms').textContent=single?'두 사람 모두 사진 사용에 동의했어요. 가상 네컷 사진을 만드는 데 동의해요':mode==='solo'?'내 사진을 사용해 가상 네컷 사진을 만드는 데 동의해요':'내 사진을 사용해 가상 네컷 사진을 만들고 친구와 완성본을 함께 보는 데 동의해요'
  $('privacy').textContent='사진은 네컷 생성을 위해 Google Gemini로 전송돼요. '+(mode==='invite'?'내 사진은 암호화해 최대 30분 대기 후 만료되며 친구가 참여하면 대기 목록에서 즉시 삭제돼요. ':'')+'결과는 비공개로 1시간 보관해요. 만료된 데이터는 매분 정리해요.'
  $('go').textContent=mode==='invite'?'초대 링크 만들기 →':'무료로 네컷 만들기 →'
+ configure()
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===modes[i])))
 }
-Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{if(mode===modes[i])return;mode=modes[i];history.replaceState(null,'',mode==='solo'?'/photo?mode=solo':'/photo');$('consent').checked=false;$('file').value='';$('preview').hidden=true;setup()})
+Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{if(mode===modes[i])return;mode=modes[i];history.replaceState(null,'',route());clearPhotos();setup()})
 styles.forEach((s,i)=>{
  const b=document.createElement('button');b.type='button'
  b.innerHTML='<i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"></i>'+s
@@ -43,6 +134,15 @@ styles.forEach((s,i)=>{
 $('file').onchange=()=>{
  message();$('preview').hidden=true
  if(photoURL)URL.revokeObjectURL(photoURL)
+ if(localPrint()){
+  const files=Array.from($('file').files)
+  $('edit').hidden=true
+  if(!files.length)return
+  if(files.length>4||files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15000000)){
+   clearPhotos();return message('사진은 최대 4장, 한 장당 15MB 이하로 선택해 주세요.')
+  }
+  return prepare(files)
+ }
  const f=$('file').files[0]
  if(!f)return
  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15000000){$('file').value='';return message('15MB 이하 JPG, PNG, WebP 파일을 선택해 주세요.')}
@@ -56,7 +156,7 @@ async function photo(){
  return c.toDataURL('image/jpeg',.9).split(',')[1]
 }
 async function request(op,more={}){
- const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,...more}),signal:AbortSignal.timeout(150000)})
+ const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,original,...more}),signal:AbortSignal.timeout(150000)})
  const r=await res.json()
  if(r.error)throw Object.assign(Error(r.error),{known:res.status===400})
  return r
@@ -66,13 +166,13 @@ function busy(){
  show('busy')
  const update=()=>{
   const t=Math.max(0,Math.floor((Date.now()-started)/1000))
-  $('phase').textContent=mode==='invite'&&t<3?'초대 준비 중':t<4?'사진 확인 중':mode==='solo'?'나만의 네컷 만드는 중':'둘만의 네컷 만드는 중'
-  $('timer').textContent='약 1~2분 · '+t+'초 경과'
+  $('phase').textContent=original?'원본 네컷 준비 중':mode==='invite'&&t<3?'초대 준비 중':t<4?'사진 확인 중':mode==='solo'?'나만의 네컷 만드는 중':'둘만의 네컷 만드는 중'
+  $('timer').textContent=(original?'':'약 1~2분 · ')+t+'초 경과'
  };update();tick=setInterval(update,1000)
 }
 function remember(){
  sessionStorage.setItem('photo-'+id,secret)
- history.replaceState(null,'',location.pathname+(mode==='solo'?'?mode=solo':'')+'#room='+id)
+ history.replaceState(null,'',route()+'#room='+id)
 }
 function recover(){
  clearInterval(tick);$('refresh').hidden=false;$('reset').hidden=false
@@ -90,7 +190,7 @@ async function read(){
 async function handle(r){
  if(r.state==='waiting'){
   show('wait')
-  $('link').value=location.origin+'/photo#join='+id
+  $('link').value=location.origin+'/photo?face='+(original?'original':'natural')+'#join='+id
   $('send').hidden=!navigator.share
   const clock=()=>{const s=Math.max(0,Math.ceil((Date.parse(r.expires)-Date.now())/1000));$('clock').textContent='초대 남은 시간 '+Math.floor(s/60)+'분 '+s%60+'초'}
   clock();tick=setInterval(clock,1000);poll=setTimeout(read,6000)
@@ -105,6 +205,13 @@ $('refresh').onclick=()=>{busy();read()}
 $('setup').onsubmit=async e=>{
  e.preventDefault()
  if($('setup').hidden)return
+ if($('go').disabled)return
+ if(localPrint()){
+  if(shots.length!==4)return message('사진을 확인해 주세요.')
+  $('go').disabled=true
+  try{await finish(null);$('finish').scrollIntoView({block:'start'})}catch{message('네컷을 저장할 수 없어요. 다시 시도해 주세요.')}finally{$('go').disabled=false}
+  return
+ }
  started=Date.now();busy()
  let data
  try{data=await photo()}catch{setup();message('다른 사진을 선택해 주세요.');return}
@@ -127,11 +234,14 @@ function canvas(w,h){
  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);return ctx
 }
 async function finish(data){
- const pic=new Image();pic.src='data:image/jpeg;base64,'+data;await pic.decode()
+ const pic=new Image();if(data){pic.src='data:image/jpeg;base64,'+data;await pic.decode()}
+ $('back').hidden=!!data
  const g=canvas(1440,2020);$('cuts').replaceChildren()
  for(let i=0;i<4;i++){
   const one=canvas(684,912)
-  one.drawImage(pic,720*(i%2)+9,960*Math.floor(i/2)+12,702,936,0,0,684,912)
+  if(!data)one.drawImage(shots[i].el,0,0)
+  else if(original)one.drawImage(pic,720*(i%2)+18,960*Math.floor(i/2)+24,684,912,0,0,684,912)
+  else one.drawImage(pic,720*(i%2)+9,960*Math.floor(i/2)+12,702,936,0,0,684,912)
   g.drawImage(one.canvas,24+708*(i%2),24+936*Math.floor(i/2))
   const a=document.createElement('a');a.className='btn';a.href=one.canvas.toDataURL('image/jpeg',.95);a.download='GUJOPICK-'+(i+1)+'.jpg';a.textContent=(i+1)+'컷 ↓';$('cuts').append(a)
  }
@@ -149,5 +259,5 @@ $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catc
 if(!/^[a-f0-9]{64}$/.test(id)||joining&&!hash.split('=')[1])stop('초대 주소를 확인해 주세요.')
 else if(hash.startsWith('room=')){
  try{secret=sessionStorage.getItem('photo-'+id)}catch{}
- if(secret){intro();busy();read()}else stop('사진을 등록한 탭에서만 확인할 수 있어요.')
+ if(secret){intro();configure();busy();read()}else stop('사진을 등록한 탭에서만 확인할 수 있어요.')
 }else setup()
