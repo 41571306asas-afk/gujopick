@@ -1,123 +1,642 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소요스테이 — 예시 시안</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>
-*{margin:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:Pretendard Variable,Pretendard,sans-serif;background:#fff;color:#111;letter-spacing:-.03em}
-a{color:inherit;text-decoration:none}img{display:block;width:100%;object-fit:cover}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;border-bottom:1px solid #eee;position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);z-index:9}
-.logo{font-size:22px;font-weight:900}.logo span{color:#2064e8}nav{display:none;gap:26px;font-size:14px;font-weight:700}
-.hero{padding:64px 26px 0;max-width:1180px;margin:auto}.hero .en{color:#2064e8;font-weight:900;letter-spacing:.24em;font-size:13px}
-.hero h1{font-size:clamp(52px,13vw,128px);line-height:.98;font-weight:900;margin:18px 0}
-.hero h1 em{font-style:normal;color:#2064e8}.hero p{color:#5d6b7a;font-size:18px;line-height:1.8;max-width:560px}
-.hero img{height:62svh;margin-top:44px;border-radius:28px}
-section{max-width:1180px;margin:auto;padding:88px 26px}.k{color:#2064e8;font-weight:900;letter-spacing:.2em;font-size:13px}
-h2{font-size:clamp(34px,7vw,60px);line-height:1.08;margin:14px 0}.lead{color:#5d6b7a;line-height:1.9;max-width:600px}
-.grid{display:grid;gap:18px;margin-top:46px}.grid article{border:1px solid #e8edf3;border-radius:24px;overflow:hidden}
-.grid img{height:240px}.grid div{padding:24px}.grid p{color:#5d6b7a;line-height:1.8;margin:8px 0}.price{color:#2064e8;font-weight:900}
-.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}.gal img{height:220px;border-radius:20px}.gal img:first-child{grid-column:1/-1;height:340px}
-.book{background:#f7f9fc;border:1px solid #e6edf5;border-radius:28px;padding:32px;margin-top:48px;display:grid;gap:14px}
-.book label{font-size:13px;font-weight:800;color:#5d6b7a;display:grid;gap:7px}
-.book select,.book input{border:0;background:#fff;padding:15px;font:inherit;font-weight:700;border-radius:14px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chk{display:flex!important;align-items:center;gap:9px}
-.total{font-size:17px}.total b{color:#2064e8;font-size:28px}.detail{color:#8a97a5;font-size:13px}
-.book button{border:0;background:#2064e8;color:#fff;padding:17px;font:inherit;font-weight:900;cursor:pointer;border-radius:14px}
-.note{text-align:center;color:#9aa7b4;font-size:12px;padding:26px}footer{border-top:1px solid #eee;padding:52px 26px;text-align:center;color:#5d6b7a;line-height:2}
-.rv{opacity:0;transform:translateY(26px);transition:.9s}.rv.on{opacity:1;transform:none}
-@media(min-width:860px){nav{display:flex}.grid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(3,1fr)}.gal img:first-child{grid-column:auto;height:220px}}
-</style>
-<style id="gp-fx-style">
-:root{--fx:#2064e8}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소요스테이 SOYO — 머무는 데 필요한 것만</title>
+<meta name="description" content="소요스테이 예시 템플릿. 객실 세 가지, 가격과 조건을 표로 정리했습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#111; --gray:#6f6f6f; --hair:#111; --hair-light:#dcdcdc;
+  --blue:#1a3cff; --bg:#fff;
+  --sans:'Archivo','Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif;
+  --pad:clamp(16px,4vw,56px);
+}
 html{scroll-behavior:smooth}
-#gp-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--fx);z-index:9998;transition:width .12s linear}
-.gp-fx{opacity:0;transform:translateY(26px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
-.gp-fx.on{opacity:1;transform:none}
-body[data-gp-theme="kids"] .gp-fx{transform:translateY(30px) scale(.97);transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
-body[data-gp-theme="hanok"] .gp-fx{transform:translateY(14px);transition-duration:1.15s}
-body[data-gp-theme="editorial"] .gp-fx{transform:translateX(-22px)}
-body[data-gp-theme="moon"] .gp-fx{transform:translateY(20px);filter:blur(4px)}
-body[data-gp-theme="moon"] .gp-fx.on{filter:none}
-.gp-img{cursor:zoom-in;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .7s}
-figure{overflow:hidden}
-figure:hover .gp-img{transform:scale(1.045)}
-#gp-lb{position:fixed;inset:0;background:rgba(8,12,16,.88);display:none;place-items:center;z-index:9999;padding:20px;cursor:zoom-out}
-#gp-lb.open{display:grid}
-#gp-lb img{max-width:min(1100px,96vw);max-height:90vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:gpZoom .45s cubic-bezier(.22,1,.36,1)}
-@keyframes gpZoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
-#gp-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#101820;color:#fff;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.45s cubic-bezier(.34,1.56,.64,1);z-index:9998;box-shadow:0 16px 40px rgba(0,0,0,.25);max-width:90vw;text-align:center}
-#gp-toast.show{opacity:1;transform:translate(-50%,0)}
-#gp-fab{position:fixed;right:18px;bottom:20px;z-index:9997;background:var(--fx);color:#fff!important;text-decoration:none;font-weight:800;padding:15px 22px;border-radius:999px;box-shadow:0 18px 42px rgba(0,0,0,.28);opacity:0;transform:translateY(24px) scale(.94);pointer-events:none;transition:.5s cubic-bezier(.34,1.56,.64,1)}
-#gp-fab.show{opacity:1;transform:none;pointer-events:auto}
-#gp-fab:active{transform:scale(.96)}
-.gp-tilt{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;will-change:transform}
-button,.btn,a[class*="btn"]{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s}
-button:active{transform:scale(.965)}
-.dates button.on{animation:gpPop .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes gpPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.hero img,.hero-main img{will-change:transform}
-body[data-gp-theme="classic"] .hero img{animation:gpKen 14s ease-in-out infinite alternate}
-@keyframes gpKen{from{transform:scale(1)}to{transform:scale(1.08)}}
-body[data-gp-theme="moon"] .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,235,190,.8) 1px,transparent 1.4px);background-size:130px 130px,190px 190px;background-position:10px 20px,70px 90px;opacity:.55;animation:gpTwinkle 3.4s ease-in-out infinite alternate}
-@keyframes gpTwinkle{from{opacity:.25}to{opacity:.7}}
-body[data-gp-theme="spa"] #gp-progress{background:linear-gradient(90deg,#f2a65a,#d96c3d,#8e4a7a)}
-body[data-gp-theme="pool"] #gp-progress,body[data-gp-theme="sea"] #gp-progress{background:linear-gradient(90deg,#35b6d9,var(--fx))}
-.gp-dot{position:fixed;width:9px;height:9px;border-radius:50%;z-index:9999;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.gp-fx{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+img{display:block;max-width:100%}
+::selection{background:var(--blue);color:#fff}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar — table-like */
+.topbar{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:1px solid var(--hair);font-size:12.5px;letter-spacing:.04em}
+.topbar>div,.topbar>a{padding:12px var(--pad);border-right:1px solid var(--hair-light);display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.topbar .brand{grid-column:span 4;font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--ink)}
+.topbar .brand span{font-weight:400;color:var(--gray);margin-left:10px;font-size:12.5px}
+.topbar .cell{grid-column:span 2;color:var(--gray)}
+.topbar .cell b{color:var(--ink);font-weight:600;margin-left:8px}
+.topbar a.cell{color:var(--blue);font-weight:600}
+.topbar>:last-child{border-right:none}
+@media(max-width:860px){
+  .topbar{grid-template-columns:1fr auto auto}
+  .topbar .brand{grid-column:span 1}
+  .topbar .brand span{display:none}
+  .topbar .hide-m{display:none}
+  .topbar>div,.topbar>a{padding:11px 16px}
+}
+
+/* hero — giant type */
+.hero{padding:clamp(28px,5vh,64px) var(--pad) 0;border-bottom:1px solid var(--hair)}
+.hero-kicker{display:grid;grid-template-columns:repeat(12,1fr);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:clamp(10px,2vh,24px)}
+.hero-kicker span:first-child{grid-column:1/7}
+.hero-kicker span:last-child{grid-column:10/13;text-align:right;color:var(--gray)}
+@media(max-width:640px){.hero-kicker span:first-child{grid-column:1/9}.hero-kicker span:last-child{grid-column:9/13}}
+.hero h1{font-size:clamp(84px,23.5vw,400px);line-height:.86;font-weight:800;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
+.hero h1 .dot{color:var(--blue)}
+.hero-sub{display:grid;grid-template-columns:repeat(12,1fr);border-top:1px solid var(--hair);margin-top:clamp(22px,4vh,44px)}
+.hero-sub p{grid-column:1/7;padding:22px 32px 30px 0;font-size:clamp(16px,2vw,21px);line-height:1.65;font-weight:500;word-break:keep-all}
+.hero-sub .facts{grid-column:8/13;display:grid;grid-template-columns:1fr 1fr 1fr;border-left:1px solid var(--hair-light)}
+.facts div{padding:22px 18px 26px;border-right:1px solid var(--hair-light)}
+.facts div:last-child{border-right:none}
+.facts small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);margin-bottom:10px}
+.facts b{font-size:clamp(20px,2.6vw,32px);font-weight:700;letter-spacing:-.02em}
+.facts em{font-style:normal;font-size:13px;color:var(--gray)}
+@media(max-width:860px){
+  .hero-sub p{grid-column:1/13;padding-right:0}
+  .hero-sub .facts{grid-column:1/13;border-left:none;border-top:1px solid var(--hair-light)}
+  .facts div{padding:16px 12px 20px}
+  .facts div:first-child{padding-left:0}
+}
+
+/* hero photo strip — full bleed, captioned like a figure */
+.figure{border-bottom:1px solid var(--hair)}
+.figure img{width:100%;height:clamp(300px,62vh,640px);object-fit:cover}
+.figure figcaption{display:flex;justify-content:space-between;gap:16px;padding:10px var(--pad);font-size:12px;color:var(--gray);letter-spacing:.06em;border-top:1px solid var(--hair-light)}
+.figure figcaption b{color:var(--ink);font-weight:600}
+
+/* section scaffold */
+section{padding:clamp(56px,9vh,110px) var(--pad);border-bottom:1px solid var(--hair)}
+.sec-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:0}
+.sec-label{grid-column:1/4;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;padding-right:24px}
+.sec-label .no{display:block;font-size:clamp(28px,3.4vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.sec-body{grid-column:4/13}
+.sec-body h2{font-size:clamp(28px,4.2vw,52px);font-weight:700;letter-spacing:-.025em;line-height:1.22;word-break:keep-all;margin-bottom:18px}
+.sec-body .lead{color:#333;max-width:640px;font-size:16px;line-height:1.8;word-break:keep-all}
+@media(max-width:860px){
+  .sec-label{grid-column:1/13;margin-bottom:26px}
+  .sec-label .no{display:inline;margin-right:14px}
+  .sec-body{grid-column:1/13}
+}
+
+/* principles table */
+.principles{margin-top:44px;border-top:1px solid var(--hair)}
+.principles .row{display:grid;grid-template-columns:64px 1fr 2fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--hair-light);align-items:baseline}
+.principles .idx{font-weight:700;color:var(--gray)}
+.principles h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.principles p{color:#444;font-size:14.5px;line-height:1.75;word-break:keep-all}
+@media(max-width:640px){.principles .row{grid-template-columns:40px 1fr}.principles p{grid-column:2}}
+
+/* rooms — index list */
+.room-index{margin-top:48px;border-top:2px solid var(--hair)}
+.room-row{border-bottom:1px solid var(--hair-light)}
+.room-line{display:grid;grid-template-columns:72px 1.4fr 1fr 1fr 1.2fr 44px;gap:16px;align-items:baseline;
+  width:100%;background:none;border:none;font-family:var(--sans);text-align:left;cursor:pointer;
+  padding:26px 8px;color:var(--ink);transition:background .15s}
+.room-line:hover{background:#f7f7f7}
+.room-line .r-no{font-size:14px;font-weight:700;color:var(--gray)}
+.room-line .r-name{font-size:clamp(24px,3.6vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.room-line .r-name small{display:block;font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gray);margin-top:6px}
+.room-line .r-spec{font-size:14px;color:#333;line-height:1.7}
+.room-line .r-spec small{display:block;color:var(--gray);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.room-line .r-price{text-align:right}
+.room-line .r-price b{font-size:clamp(19px,2.4vw,27px);font-weight:800;letter-spacing:-.02em}
+.room-line .r-price small{display:block;color:var(--gray);font-size:12px;margin-top:2px}
+.room-line .r-arrow{font-size:22px;text-align:right;color:var(--gray);transition:transform .25s,color .25s}
+.room-row.open .r-arrow{transform:rotate(45deg);color:var(--blue)}
+.room-row.open .r-no{color:var(--blue)}
+.room-row.selected .r-name{color:var(--blue)}
+.room-detail{display:none;grid-template-columns:repeat(12,1fr);padding:4px 8px 34px}
+.room-row.open .room-detail{display:grid}
+.room-detail figure{grid-column:2/8}
+.room-detail figure img{width:100%;height:clamp(220px,36vh,380px);object-fit:cover}
+.room-detail figcaption{font-size:12px;color:var(--gray);padding-top:9px;letter-spacing:.05em}
+.room-detail .r-desc{grid-column:9/13;padding-left:28px}
+.r-desc p{font-size:15px;line-height:1.85;color:#222;word-break:keep-all;margin-bottom:20px}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:24px}
+.spec-table th,.spec-table td{border-top:1px solid var(--hair-light);padding:9px 0;text-align:left;vertical-align:top}
+.spec-table th{font-weight:500;color:var(--gray);width:38%}
+.spec-table td{font-weight:600}
+.select-link{background:none;border:none;font-family:var(--sans);font-size:15px;font-weight:700;color:var(--blue);cursor:pointer;padding:0}
+.select-link:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px){
+  .room-line{grid-template-columns:44px 1fr auto 30px;padding:20px 2px}
+  .room-line .r-spec{display:none}
+  .room-line .r-price b{font-size:18px}
+  .room-detail figure{grid-column:1/13}
+  .room-detail .r-desc{grid-column:1/13;padding-left:0;padding-top:22px}
+}
+
+/* floating preview that follows cursor (desktop) */
+#floatImg{position:fixed;z-index:40;width:300px;height:210px;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .2s}
+@media(hover:none){#floatImg{display:none}}
+
+/* info table */
+.info-table{width:100%;border-collapse:collapse;margin-top:44px;font-size:14.5px}
+.info-table th,.info-table td{border-top:1px solid var(--hair-light);padding:15px 16px 15px 0;text-align:left;vertical-align:top;line-height:1.7}
+.info-table tr:first-child th,.info-table tr:first-child td{border-top:2px solid var(--hair)}
+.info-table th{width:26%;font-weight:500;color:var(--gray);letter-spacing:.04em}
+.info-table td{font-weight:500}
+@media(max-width:640px){.info-table th{width:34%}}
+
+/* booking — table form */
+.book-wrap{margin-top:48px;border:2px solid var(--hair)}
+.book-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 22px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.book-head h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.book-head span{font-size:12.5px;color:var(--gray)}
+.form-table{display:grid;grid-template-columns:1fr 1fr}
+.cell{border-bottom:1px solid var(--hair-light);border-right:1px solid var(--hair-light);padding:18px 22px 20px}
+.cell:nth-child(2n){border-right:none}
+.cell.wide{grid-column:1/-1;border-right:none}
+.cell label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gray);margin-bottom:10px;font-weight:600}
+.cell select,.cell input[type=date],.cell input[type=number]{
+  width:100%;border:none;border-bottom:2px solid var(--hair);background:#fff;color:var(--ink);
+  font-family:var(--sans);font-size:19px;font-weight:700;letter-spacing:-.01em;padding:4px 0 10px;outline:none;border-radius:0}
+.cell select:focus,.cell input:focus{border-bottom-color:var(--blue)}
+.cell .hint{font-size:12.5px;color:var(--gray);margin-top:9px}
+.room-radios{display:grid;grid-template-columns:repeat(3,1fr)}
+.room-radios label{position:relative;cursor:pointer;margin:0}
+.room-radios input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.room-radios .opt{display:block;padding:16px 18px;border-right:1px solid var(--hair-light);height:100%}
+.room-radios label:last-child .opt{border-right:none}
+.room-radios .opt b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.room-radios .opt small{display:block;color:var(--gray);font-size:12.5px;margin-top:4px;letter-spacing:0;text-transform:none;font-weight:400}
+.room-radios input:checked + .opt{background:#eef1ff;box-shadow:inset 0 -3px 0 var(--blue)}
+.room-radios input:checked + .opt b{color:var(--blue)}
+.room-radios input:focus-visible + .opt{outline:2px solid var(--blue);outline-offset:-2px}
+.extra-rows{border-top:1px solid var(--hair-light)}
+.extra-row{display:flex;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid var(--hair-light);cursor:pointer;font-size:15px}
+.extra-row:last-child{border-bottom:none}
+.extra-row input{width:19px;height:19px;accent-color:var(--blue);flex:none;cursor:pointer}
+.extra-row .e-name{font-weight:600}
+.extra-row .e-desc{color:var(--gray);font-size:13px}
+.extra-row .e-price{margin-left:auto;font-weight:700;white-space:nowrap}
+.receipt{width:100%;border-collapse:collapse;font-size:15px}
+.receipt th,.receipt td{padding:13px 22px;text-align:left;border-top:1px solid var(--hair-light)}
+.receipt th{font-weight:500;color:#333}
+.receipt td{text-align:right;font-weight:700;white-space:nowrap}
+.receipt .total th,.receipt .total td{border-top:2px solid var(--hair);font-size:17px;padding-top:18px;padding-bottom:18px}
+.receipt .total td{font-size:clamp(24px,3.6vw,36px);font-weight:800;letter-spacing:-.03em}
+.warn{display:none;padding:14px 22px;border-top:1px solid var(--hair-light);color:#c81e1e;font-size:14px;font-weight:600}
+.submit-row{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--hair)}
+.submit-note{padding:20px 22px;font-size:13px;color:var(--gray);line-height:1.7;border-right:1px solid var(--hair-light)}
+.submit-btn{background:var(--ink);color:#fff;border:none;font-family:var(--sans);font-size:18px;font-weight:800;letter-spacing:.02em;cursor:pointer;padding:20px;transition:background .2s}
+.submit-btn:hover{background:var(--blue)}
+.done{display:none;padding:18px 22px;border-top:1px solid var(--hair-light);font-size:14.5px;line-height:1.8}
+.done b{color:var(--blue)}
+@media(max-width:720px){
+  .form-table{grid-template-columns:1fr}
+  .cell{border-right:none}
+  .room-radios{grid-template-columns:1fr}
+  .room-radios .opt{border-right:none;border-bottom:1px solid var(--hair-light)}
+  .room-radios label:last-child .opt{border-bottom:none}
+  .submit-row{grid-template-columns:1fr}
+  .submit-note{border-right:none;border-bottom:1px solid var(--hair-light)}
+  .extra-row{flex-wrap:wrap}
+  .extra-row .e-price{margin-left:35px}
+}
+
+footer{padding:44px var(--pad) 64px;font-size:13px;color:var(--gray);line-height:2}
+footer .f-grid{display:grid;grid-template-columns:repeat(12,1fr);margin-bottom:36px}
+footer .f-brand{grid-column:1/6;font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+footer .f-col{grid-column:span 3}
+@media(max-width:720px){footer .f-brand{grid-column:1/13;margin-bottom:18px}footer .f-col{grid-column:span 6}}
+.notice{border:1px solid var(--hair);padding:16px 20px;color:var(--ink);font-size:13.5px;line-height:1.85}
+.notice b{color:var(--blue)}
 </style>
-</head><body data-gp-theme="editorial">
-<header><a class="logo" href="#">소요<span>스테이</span></a><nav><a href="#rooms">객실</a><a href="#gallery">갤러리</a><a href="#services">서비스</a><a href="#reserve">예약</a></nav></header>
-<div class="hero"><p class="en">SOYO STAY · POOL & GARDEN</p><h1>쉬는 것도<br><em>계획</em>이 필요해요</h1>
-<p>객실, 풀, 정원, 조식까지 한 번에 고르는 미니멀 스테이. 복잡한 예약 없이 금액부터 바로 확인하세요.</p>
-<img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1400&q=80"></div>
-<section id="rooms"><p class="k">ROOMS</p><h2>객실 세 가지, 고민은 짧게</h2><div class="grid">
-<article class="rv"><img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1100&q=80"><div><h3>소요 A · 풀 액세스</h3><p>문 열면 바로 풀. 기준 2인, 최대 3인.</p><p class="price">189,000원부터 (예시)</p></div></article>
-<article class="rv"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"><div><h3>소요 B · 가든 뷰</h3><p>정원이 보이는 넓은 거실. 기준 3인.</p><p class="price">229,000원부터 (예시)</p></div></article>
-<article class="rv"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"><div><h3>소요 C · 독채</h3><p>개별 풀과 테라스 독채. 기준 4인.</p><p class="price">319,000원부터 (예시)</p></div></article></div></section>
-<section id="gallery"><p class="k">GALLERY</p><h2>사진으로 먼저 둘러보기</h2><div class="gal">
-<img class="rv" src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80"><img class="rv" src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1100&q=80"><img class="rv" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80"><img class="rv" src="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80"></div></section>
-<section id="services"><p class="k">SERVICES</p><h2>필요한 것만 골라 담기</h2>
-<p class="lead">바비큐, 조식, 얼리 체크인처럼 필요한 옵션만 선택하면 예상 금액에 바로 반영돼요.</p>
-<div class="book" id="reserve"><h3>예약 금액 미리보기</h3>
-<label>객실<select id="room"><option value="189000">소요 A 풀 액세스 · 189,000원부터</option><option value="229000">소요 B 가든 뷰 · 229,000원부터</option><option value="319000">소요 C 독채 · 319,000원부터</option></select></label>
-<div class="row"><label>박수<input id="nights" type="number" min="1" max="14" value="1"></label>
-<label>인원<input id="guests" type="number" min="1" max="10" value="2"></label></div><label class="chk"><input type="checkbox" class="opt" value="30000"> 바비큐 세팅 +30,000원</label><label class="chk"><input type="checkbox" class="opt" value="24000"> 조식 2인 +24,000원</label><label class="chk"><input type="checkbox" class="opt" value="30000"> 얼리 체크인 +30,000원</label>
-<p class="detail" id="detail"></p><p class="total">예상 금액 <b id="total">-</b></p>
-<button onclick="alert('예시 시안이에요. 실제 예약 연동은 제작 시 연결합니다.')">예약 문의하기</button></div>
-</section><p class="note">구조픽 예시 템플릿 · 사진과 가격은 예시예요. 실제 펜션 정보로 교체해 제작합니다.</p><footer>소요스테이 (예시)<br>체크인 15:00 · 체크아웃 11:00</footer><script>
-function calc(){var r=document.getElementById('room'),n=+document.getElementById('nights').value||1,g=+document.getElementById('guests').value||2;
-var base=+r.value,extra=Math.max(0,g-2)*20000,opt=0;document.querySelectorAll('.opt:checked').forEach(function(c){opt+=+c.value});
-var total=(base+extra)*n+opt;document.getElementById('total').textContent=total.toLocaleString()+'원';
-document.getElementById('detail').textContent=r.options[r.selectedIndex].text+' · '+n+'박 · '+g+'명 기준 예상 금액 (예시 가격)';}
-document.querySelectorAll('select,input').forEach(function(e){e.addEventListener('change',calc)});calc();
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
-document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
-</script>
-<script id="gp-fx-script">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">소요스테이<span>SOYO STAY</span></div>
+  <div class="cell hide-m">객실<b class="num">3</b></div>
+  <div class="cell hide-m">체크인<b class="num">15:00</b></div>
+  <div class="cell hide-m">체크아웃<b class="num">11:00</b></div>
+  <a class="cell" href="#rooms">객실 보기 ↓</a>
+  <a class="cell" href="#booking">예약 ↓</a>
+</header>
+
+<div class="hero">
+  <div class="hero-kicker">
+    <span>Stay, reduced to the essential</span>
+    <span>Est. — Example</span>
+  </div>
+  <h1>SOYO<span class="dot">.</span></h1>
+  <div class="hero-sub">
+    <p>소요(所要)는 ‘필요한 만큼’이라는 뜻입니다. 잘 자는 데 필요한 침대, 씻는 데 필요한 욕실, 쉬는 데 필요한 의자 하나. 그 이상은 넣지 않았고, 그 이하도 아닙니다.</p>
+    <div class="facts">
+      <div><small>Rooms</small><b class="num">3</b> <em>가지</em></div>
+      <div><small>From</small><b class="num">99,000</b> <em>원 / 1박</em></div>
+      <div><small>Check-out</small><b class="num">11:00</b></div>
+    </div>
+  </div>
+</div>
+
+<figure class="figure">
+  <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80" alt="빛이 드는 소요스테이 객실">
+  <figcaption><span><b>Fig. 01</b> — 객실 B, 오전의 빛</span><span>예시 사진</span></figcaption>
+</figure>
+
+<section id="about">
+  <div class="sec-grid">
+    <div class="sec-label"><span class="no num">01</span>원칙 / Principles</div>
+    <div class="sec-body">
+      <h2>장식을 빼면<br>가격도 빠집니다</h2>
+      <p class="lead">소요스테이는 세 가지를 하지 않기로 했습니다. 하지 않는 것들이 곧 가격표의 숫자입니다.</p>
+      <div class="principles">
+        <div class="row"><span class="idx num">a.</span><h3>불필요한 가구를 두지 않습니다</h3><p>침대, 테이블, 의자, 옷걸이. 방마다 목록이 같고, 그래서 청소와 관리가 단순해집니다.</p></div>
+        <div class="row"><span class="idx num">b.</span><h3>조식을 팔지 않습니다</h3><p>대신 도보 3분 안에 있는 빵집과 카페 세 곳을 지도에 표시해 둡니다. 아침은 동네에서 드세요.</p></div>
+        <div class="row"><span class="idx num">c.</span><h3>가격을 숨기지 않습니다</h3><p>주말 요금, 추가 인원 요금까지 아래 표에 전부 적어 두었습니다. 결제 직전에 늘어나는 금액은 없습니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rooms">
+  <div class="sec-grid">
+    <div class="sec-label"><span class="no num">02</span>객실 / Rooms</div>
+    <div class="sec-body">
+      <h2>객실은 세 가지.<br>차이는 크기와 창뿐입니다</h2>
+      <p class="lead">행을 누르면 사진과 사양이 펼쳐집니다. 마음에 드는 객실을 고르면 아래 예약 표에 그대로 반영됩니다.</p>
+
+      <div class="room-index" id="roomIndex">
+        <div class="room-row" data-room="0">
+          <button type="button" class="room-line" aria-expanded="false">
+            <span class="r-no num">A—01</span>
+            <span class="r-name">작은 방<small>Small Room</small></span>
+            <span class="r-spec"><small>Size</small><span class="num">9평</span> · 창 1</span>
+            <span class="r-spec"><small>Capacity</small><span class="num">2인</span> 기준 · 최대 <span class="num">2인</span></span>
+            <span class="r-price"><b class="num">99,000원</b><small>1박 · 주말 +20,000원</small></span>
+            <span class="r-arrow">+</span>
+          </button>
+          <div class="room-detail">
+            <figure>
+              <img src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1600&q=80" alt="작은 방 침실" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80'">
+              <figcaption>Fig. A—01 · 작은 방 (예시 사진)</figcaption>
+            </figure>
+            <div class="r-desc">
+              <p>혼자 또는 둘이 하룻밤 자기 위한 방입니다. 침대 머리맡에 콘센트 두 개와 독서등 하나, 그게 전부입니다.</p>
+              <table class="spec-table">
+                <tr><th>침대</th><td>퀸 1</td></tr>
+                <tr><th>욕실</th><td>샤워 · 어메니티 기본</td></tr>
+                <tr><th>작업</th><td>테이블 1 · 의자 1</td></tr>
+              </table>
+              <button type="button" class="select-link" data-select="0">이 객실로 예약하기 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="room-row" data-room="1">
+          <button type="button" class="room-line" aria-expanded="false">
+            <span class="r-no num">B—02</span>
+            <span class="r-name">긴 방<small>Long Room</small></span>
+            <span class="r-spec"><small>Size</small><span class="num">14평</span> · 창 2</span>
+            <span class="r-spec"><small>Capacity</small><span class="num">2인</span> 기준 · 최대 <span class="num">3인</span></span>
+            <span class="r-price"><b class="num">139,000원</b><small>1박 · 주말 +20,000원</small></span>
+            <span class="r-arrow">+</span>
+          </button>
+          <div class="room-detail">
+            <figure>
+              <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80" alt="긴 방 거실과 침실">
+              <figcaption>Fig. B—02 · 긴 방 (예시 사진)</figcaption>
+            </figure>
+            <div class="r-desc">
+              <p>길게 뻗은 구조라 침대와 테이블 사이 거리가 멉니다. 한 사람은 자고 한 사람은 일해도 되는, 출장과 워케이션에 맞는 방입니다.</p>
+              <table class="spec-table">
+                <tr><th>침대</th><td>킹 1</td></tr>
+                <tr><th>욕실</th><td>샤워 · 욕조 없음</td></tr>
+                <tr><th>작업</th><td>테이블 1 · 의자 2 · 모니터 대여</td></tr>
+              </table>
+              <button type="button" class="select-link" data-select="1">이 객실로 예약하기 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="room-row" data-room="2">
+          <button type="button" class="room-line" aria-expanded="false">
+            <span class="r-no num">C—03</span>
+            <span class="r-name">모서리 방<small>Corner Room</small></span>
+            <span class="r-spec"><small>Size</small><span class="num">19평</span> · 창 3</span>
+            <span class="r-spec"><small>Capacity</small><span class="num">3인</span> 기준 · 최대 <span class="num">4인</span></span>
+            <span class="r-price"><b class="num">189,000원</b><small>1박 · 주말 +20,000원</small></span>
+            <span class="r-arrow">+</span>
+          </button>
+          <div class="room-detail">
+            <figure>
+              <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80" alt="모서리 방의 큰 창과 거실">
+              <figcaption>Fig. C—03 · 모서리 방 (예시 사진)</figcaption>
+            </figure>
+            <div class="r-desc">
+              <p>건물 모서리에 있어 두 면이 창입니다. 아침 빛이 가장 먼저 들어오고, 세 명이 각자 다른 방향을 보고 앉을 수 있습니다.</p>
+              <table class="spec-table">
+                <tr><th>침대</th><td>퀸 1 · 싱글 1</td></tr>
+                <tr><th>욕실</th><td>샤워 · 욕조 1</td></tr>
+                <tr><th>작업</th><td>테이블 1 · 의자 3</td></tr>
+              </table>
+              <button type="button" class="select-link" data-select="2">이 객실로 예약하기 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="info">
+  <div class="sec-grid">
+    <div class="sec-label"><span class="no num">03</span>안내 / Information</div>
+    <div class="sec-body">
+      <h2>묻기 전에<br>표로 답합니다</h2>
+      <table class="info-table">
+        <tr><th>체크인 / 체크아웃</th><td class="num">15:00 이후 / 11:00 이전. 짐 보관은 체크인 전후 모두 가능합니다.</td></tr>
+        <tr><th>주말 요금</th><td>금·토 숙박은 객실과 관계없이 1박당 20,000원이 더해집니다.</td></tr>
+        <tr><th>추가 인원</th><td>기준 인원을 넘으면 1인 1박 15,000원. 침구는 추가 인원 수만큼 준비합니다.</td></tr>
+        <tr><th>주차</th><td>건물 뒤편 4면. 예약 시 선택하면 1박 5,000원입니다.</td></tr>
+        <tr><th>취소</th><td>체크인 3일 전까지 전액 환불, 이후에는 첫날 요금의 50%가 차감됩니다. (예시 조건)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="sec-grid">
+    <div class="sec-label"><span class="no num">04</span>예약 / Reservation</div>
+    <div class="sec-body">
+      <h2>표에 적으면<br>금액이 나옵니다</h2>
+      <p class="lead">객실, 날짜, 인원을 고르는 즉시 아래 합계가 다시 계산됩니다. 숨은 항목은 없습니다.</p>
+
+      <form class="book-wrap" id="bookForm" novalidate>
+        <div class="book-head">
+          <h3>예약 표</h3>
+          <span>단위: 원(KRW) · 부가세 포함</span>
+        </div>
+
+        <div class="room-radios" role="radiogroup" aria-label="객실 선택">
+          <label>
+            <input type="radio" name="room" value="0" checked>
+            <span class="opt"><b>A—01 작은 방</b><small class="num">99,000원 / 1박 · 2인 기준</small></span>
+          </label>
+          <label>
+            <input type="radio" name="room" value="1">
+            <span class="opt"><b>B—02 긴 방</b><small class="num">139,000원 / 1박 · 2인 기준</small></span>
+          </label>
+          <label>
+            <input type="radio" name="room" value="2">
+            <span class="opt"><b>C—03 모서리 방</b><small class="num">189,000원 / 1박 · 3인 기준</small></span>
+          </label>
+        </div>
+
+        <div class="form-table">
+          <div class="cell">
+            <label for="checkIn">체크인 Check-in</label>
+            <input type="date" id="checkIn">
+          </div>
+          <div class="cell">
+            <label for="checkOut">체크아웃 Check-out</label>
+            <input type="date" id="checkOut">
+          </div>
+          <div class="cell">
+            <label for="guests">인원 Guests</label>
+            <input type="number" id="guests" min="1" max="4" value="2">
+            <p class="hint" id="guestHint">작은 방은 최대 2인까지입니다.</p>
+          </div>
+          <div class="cell">
+            <label>숙박 Nights</label>
+            <p style="font-size:19px;font-weight:700;padding:4px 0 10px;border-bottom:2px solid var(--hair-light)" class="num" id="nightsOut">1박</p>
+            <p class="hint" id="weekendHint">주말 숙박 없음</p>
+          </div>
+        </div>
+
+        <div class="extra-rows">
+          <label class="extra-row">
+            <input type="checkbox" id="exParking" value="5000" data-per="night">
+            <span class="e-name">주차</span>
+            <span class="e-desc">건물 뒤편, 1대 기준</span>
+            <span class="e-price num">1박 5,000원</span>
+          </label>
+          <label class="extra-row">
+            <input type="checkbox" id="exEarly" value="20000" data-per="stay">
+            <span class="e-name">얼리 체크인</span>
+            <span class="e-desc">13:00부터 입실</span>
+            <span class="e-price num">20,000원</span>
+          </label>
+          <label class="extra-row">
+            <input type="checkbox" id="exMonitor" value="10000" data-per="stay">
+            <span class="e-name">모니터 대여</span>
+            <span class="e-desc">27인치, HDMI 케이블 포함</span>
+            <span class="e-price num">10,000원</span>
+          </label>
+        </div>
+
+        <table class="receipt" aria-live="polite">
+          <tr><th id="rRoom">A—01 작은 방 × 1박</th><td class="num" id="rRoomAmt">99,000원</td></tr>
+          <tr id="rWeekendRow" style="display:none"><th id="rWeekend">주말 추가</th><td class="num" id="rWeekendAmt"></td></tr>
+          <tr id="rGuestRow" style="display:none"><th id="rGuest">추가 인원</th><td class="num" id="rGuestAmt"></td></tr>
+          <tr id="rExtraRow" style="display:none"><th id="rExtra">선택 항목</th><td class="num" id="rExtraAmt"></td></tr>
+          <tr class="total"><th>합계 Total</th><td class="num" id="rTotal">99,000원</td></tr>
+        </table>
+
+        <p class="warn" id="warn"></p>
+
+        <div class="submit-row">
+          <p class="submit-note">이 표는 예시 템플릿의 계산기입니다. 버튼을 눌러도 실제 예약·결제는 진행되지 않습니다.</p>
+          <button type="submit" class="submit-btn">예약 신청 →</button>
+        </div>
+        <p class="done" id="done"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-grid">
+    <div class="f-brand">SOYO.</div>
+    <div class="f-col">소요스테이<br>머무는 데 필요한 만큼만</div>
+    <div class="f-col">체크인 15:00<br>체크아웃 11:00</div>
+    <div class="f-col"><a href="#rooms">객실</a> · <a href="#info">안내</a> · <a href="#booking">예약</a></div>
+  </div>
+  <p class="notice">이 페이지는 <b>예시 템플릿</b>입니다. 사진과 가격은 모두 <b>예시 사진/가격</b>이며 실제 숙소·실제 예약이 아닙니다. 실제 운영 시 숙소명, 가격, 취소 조건을 실제 정보로 교체해 사용하세요.</p>
+</footer>
+
+<img id="floatImg" alt="" aria-hidden="true">
+
+<script>
 (function(){
-var theme=document.body.dataset.gpTheme;
-var bar=document.createElement('div');bar.id='gp-progress';document.body.appendChild(bar);
-var toast=document.createElement('div');toast.id='gp-toast';document.body.appendChild(toast);
-var lb=document.createElement('div');lb.id='gp-lb';lb.innerHTML='<img alt="확대 사진">';document.body.appendChild(lb);
-var fab=document.createElement('a');fab.id='gp-fab';fab.href='#reserve';fab.textContent='예약하기';document.body.appendChild(fab);
-var tt;function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},3200)}
-window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(p*100)+'%';fab.classList.toggle('show',h.scrollTop>520);
-var hero=document.querySelector('.hero img,.hero-main img');if(hero&&theme!=='classic'&&h.scrollTop<900){hero.style.transform='translateY('+(h.scrollTop*.12)+'px) scale(1.06)'}},{passive:true});
-// stagger reveal (계단식)
-var els=document.querySelectorAll('section, .room, .card, .pcard, figure, .tl>div, details');
-els.forEach(function(el,i){if(!el.classList.contains('rv')){el.classList.add('gp-fx');el.style.setProperty('--d',((i%4)*.09)+'s')}});
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
-document.querySelectorAll('.gp-fx').forEach(function(el){io.observe(el)});
-// count up on view
-document.querySelectorAll('[data-n]').forEach(function(el){var done=false;var o=new IntersectionObserver(function(es){if(es[0].isIntersecting&&!done){done=true;var t=+el.dataset.n,i=1;el.textContent=1;var v=setInterval(function(){i++;el.textContent=Math.min(i,t);if(i>=t)clearInterval(v)},70);o.disconnect()}},{threshold:.4});o.observe(el)});
-// lightbox zoom
-document.querySelectorAll('figure img,.gal img,.gallery img').forEach(function(img){img.classList.add('gp-img');img.addEventListener('click',function(){lb.querySelector('img').src=img.src.replace(/w=\d+/,'w=1800');lb.classList.add('open')})});
-lb.addEventListener('click',function(){lb.classList.remove('open')});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
-// tilt (desktop only)
-if(matchMedia('(hover:hover)').matches){document.querySelectorAll('.room,.card,.pcard').forEach(function(c){c.classList.add('gp-tilt');c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(x*4)+'deg) rotateX('+(-y*4)+'deg) translateY(-3px)'});c.addEventListener('mouseleave',function(){c.style.transform=''})})}
-// toast on choices
-document.querySelectorAll('.dates button').forEach(function(b){b.addEventListener('click',function(){if(!b.disabled)showToast('날짜를 선택했어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('select,input[type="checkbox"],input[type="date"]').forEach(function(el){el.addEventListener('change',function(){showToast('선택이 반영됐어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('button').forEach(function(b){if(/예약|금액|확인/.test(b.textContent)){b.addEventListener('click',function(){showToast('예시 시안이에요. 실제 예약은 제작 시 연결됩니다.');if(theme==='kids'){burst(b)}})}});
-function burst(el){var r=el.getBoundingClientRect(),cols=['#f2b705','#35b6d9','#ff7a90','#7ac74f'];for(var i=0;i<18;i++){var d=document.createElement('span');d.className='gp-dot';d.style.background=cols[i%4];d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);var a=Math.random()*6.28,v=60+Math.random()*110;d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-40)+'px)',opacity:0}],{duration:750,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=(function(x){return function(){x.remove()}})(d)}}
-// scramble eyebrow (classic/editorial)
-if(theme==='classic'||theme==='editorial'){var eye=document.querySelector('.kicker,.eyebrow');if(eye&&/^[A-Z ·]+$/.test(eye.textContent.trim())){var txt=eye.textContent.trim(),chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ· ',f=0;var iv=setInterval(function(){f++;eye.textContent=txt.split('').map(function(c,i){return i<f*.7?c:(c===' '?' ':chars[Math.random()*chars.length|0])}).join('');if(f*.7>=txt.length){eye.textContent=txt;clearInterval(iv)}},42)}}
+  "use strict";
+  var ROOMS=[
+    {code:"A—01",name:"작은 방",price:99000,base:2,max:2,
+     img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"},
+    {code:"B—02",name:"긴 방",price:139000,base:2,max:3,
+     img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"},
+    {code:"C—03",name:"모서리 방",price:189000,base:3,max:4,
+     img:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80"}
+  ];
+  var WEEKEND=20000,EXTRA_GUEST=15000;
+  function fmt(n){return n.toLocaleString("ko-KR")+"원";}
+  function $(id){return document.getElementById(id);}
+
+  /* ---- room index: expand / collapse ---- */
+  var rows=Array.prototype.slice.call(document.querySelectorAll(".room-row"));
+  rows.forEach(function(row){
+    var line=row.querySelector(".room-line");
+    line.addEventListener("click",function(){
+      var willOpen=!row.classList.contains("open");
+      rows.forEach(function(r){
+        r.classList.remove("open");
+        r.querySelector(".room-line").setAttribute("aria-expanded","false");
+      });
+      if(willOpen){
+        row.classList.add("open");
+        line.setAttribute("aria-expanded","true");
+      }
+    });
+  });
+
+  /* ---- floating preview follows cursor over index (desktop) ---- */
+  var floatImg=$("floatImg"),index=$("roomIndex");
+  if(window.matchMedia("(hover:hover)").matches){
+    rows.forEach(function(row){
+      var line=row.querySelector(".room-line");
+      line.addEventListener("mouseenter",function(){
+        if(row.classList.contains("open"))return;
+        floatImg.src=ROOMS[+row.getAttribute("data-room")].img;
+        floatImg.style.opacity="1";
+      });
+      line.addEventListener("mouseleave",function(){floatImg.style.opacity="0";});
+    });
+    index.addEventListener("mousemove",function(e){
+      var x=Math.min(e.clientX+28,window.innerWidth-320);
+      var y=Math.max(10,Math.min(e.clientY-105,window.innerHeight-230));
+      floatImg.style.left=x+"px";
+      floatImg.style.top=y+"px";
+    });
+  }
+
+  /* ---- booking calc ---- */
+  var ci=$("checkIn"),co=$("checkOut"),guests=$("guests");
+  var radios=Array.prototype.slice.call(document.querySelectorAll('input[name="room"]'));
+  var extras=[$("exParking"),$("exEarly"),$("exMonitor")];
+  var extraNames={exParking:"주차",exEarly:"얼리 체크인",exMonitor:"모니터 대여"};
+
+  function selectedRoom(){
+    for(var i=0;i<radios.length;i++)if(radios[i].checked)return +radios[i].value;
+    return 0;
+  }
+  function toISO(d){
+    return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  }
+  function parseDate(v){
+    if(!v)return null;
+    var p=v.split("-");
+    return new Date(+p[0],+p[1]-1,+p[2]);
+  }
+  var today=new Date();today.setHours(0,0,0,0);
+  var tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+  ci.value=toISO(today);co.value=toISO(tomorrow);
+  ci.min=toISO(today);co.min=toISO(tomorrow);
+
+  function calc(){
+    var room=ROOMS[selectedRoom()];
+    var warn=$("warn");warn.style.display="none";
+    var dIn=parseDate(ci.value),dOut=parseDate(co.value);
+    var nights=1,weekendNights=0,valid=true,msg="";
+    if(!dIn||!dOut){valid=false;msg="체크인과 체크아웃 날짜를 입력해 주세요.";}
+    else{
+      nights=Math.round((dOut-dIn)/86400000);
+      if(nights<1){valid=false;msg="체크아웃은 체크인 다음 날 이후여야 합니다.";nights=1;}
+      else{
+        for(var i=0;i<nights;i++){
+          var d=new Date(dIn);d.setDate(d.getDate()+i);
+          if(d.getDay()===5||d.getDay()===6)weekendNights++;
+        }
+      }
+    }
+    var g=parseInt(guests.value,10);
+    if(isNaN(g)||g<1)g=1;
+    if(g>room.max){valid=false;msg=room.name+"은(는) 최대 "+room.max+"인까지 머무실 수 있습니다. 인원을 줄이거나 다른 객실을 골라 주세요.";}
+    var extraGuests=Math.max(0,g-room.base);
+
+    var roomAmt=room.price*nights;
+    var weekendAmt=weekendNights*WEEKEND;
+    var guestAmt=extraGuests*EXTRA_GUEST*nights;
+    var extraAmt=0,picked=[];
+    extras.forEach(function(x){
+      if(x.checked){
+        var amt=+x.value*(x.getAttribute("data-per")==="night"?nights:1);
+        extraAmt+=amt;
+        picked.push(extraNames[x.id]+(x.getAttribute("data-per")==="night"?" × "+nights+"박":""));
+      }
+    });
+    var total=roomAmt+weekendAmt+guestAmt+extraAmt;
+
+    $("nightsOut").textContent=nights+"박";
+    $("weekendHint").textContent=weekendNights?("주말 숙박 "+weekendNights+"박 포함"):"주말 숙박 없음";
+    $("guestHint").textContent=room.name+"은(는) "+room.base+"인 기준 · 최대 "+room.max+"인입니다.";
+
+    $("rRoom").textContent=room.code+" "+room.name+" × "+nights+"박";
+    $("rRoomAmt").textContent=fmt(roomAmt);
+    $("rWeekendRow").style.display=weekendAmt?"":"none";
+    $("rWeekend").textContent="주말 추가 ("+weekendNights+"박 × "+fmt(WEEKEND)+")";
+    $("rWeekendAmt").textContent=fmt(weekendAmt);
+    $("rGuestRow").style.display=guestAmt?"":"none";
+    $("rGuest").textContent="추가 인원 "+extraGuests+"명 × "+nights+"박";
+    $("rGuestAmt").textContent=fmt(guestAmt);
+    $("rExtraRow").style.display=extraAmt?"":"none";
+    $("rExtra").textContent=picked.join(" · ");
+    $("rExtraAmt").textContent=fmt(extraAmt);
+    $("rTotal").textContent=fmt(total);
+
+    rows.forEach(function(r,i){r.classList.toggle("selected",i===selectedRoom());});
+
+    if(!valid){warn.textContent=msg;warn.style.display="block";}
+    return {valid:valid,room:room,nights:nights,total:total,guests:g};
+  }
+
+  radios.concat([ci,co,guests]).concat(extras).forEach(function(el){
+    el.addEventListener("change",calc);
+    el.addEventListener("input",calc);
+  });
+  ci.addEventListener("change",function(){
+    var dIn=parseDate(ci.value);
+    if(dIn){
+      var next=new Date(dIn);next.setDate(next.getDate()+1);
+      co.min=toISO(next);
+      var dOut=parseDate(co.value);
+      if(!dOut||dOut<=dIn)co.value=toISO(next);
+      calc();
+    }
+  });
+
+  /* select from room index -> booking form */
+  document.querySelectorAll("[data-select]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var idx=+btn.getAttribute("data-select");
+      radios[idx].checked=true;
+      var room=ROOMS[idx];
+      if(parseInt(guests.value,10)>room.max)guests.value=room.max;
+      if(parseInt(guests.value,10)<1)guests.value=room.base;
+      calc();
+      document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+    });
+  });
+
+  $("bookForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var r=calc(),done=$("done");
+    if(!r.valid){done.style.display="none";return;}
+    done.innerHTML="<b>신청 내용이 정리됐습니다.</b> "+r.room.code+" "+r.room.name+" · "+
+      ci.value+"부터 "+r.nights+"박 · "+r.guests+"인 · 합계 "+fmt(r.total)+
+      ". 단, 이 페이지는 예시 템플릿이라 실제 예약은 접수되지 않았습니다.";
+    done.style.display="block";
+  });
+
+  calc();
 })();
 </script>
-</body></html>
+</body>
+</html>

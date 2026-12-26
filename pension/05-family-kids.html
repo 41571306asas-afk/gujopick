@@ -1,180 +1,549 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>뛰뛰하우스 — 키즈 풀펜션 예약</title>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뛰뛰하우스 — 아이랑 마음껏 뛰는 키즈 풀펜션</title>
+<meta name="description" content="미끄럼틀 풀장, 키즈룸, 넓은 잔디마당. 아이는 신나게, 부모는 편하게 쉬는 가족 전용 풀펜션 뛰뛰하우스 예시 템플릿입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-*{margin:0;box-sizing:border-box}body{font-family:Pretendard Variable,Pretendard,sans-serif;color:#17324f;background:#fff;letter-spacing:-.02em}a{color:inherit;text-decoration:none}img{display:block;width:100%;object-fit:cover}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:1140px;margin:auto}
-.logo{font-size:23px;font-weight:900}.logo span{color:#ff8a00}.logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffd43b;font-style:normal;margin-right:8px}
-.call{background:#17324f;color:#fff;padding:11px 16px;border-radius:99px;font-weight:800;font-size:14px}
-.hero{max-width:1140px;margin:auto;padding:10px 20px}
-.hero-card{background:#eaf6ff;border-radius:34px;padding:28px 22px 22px;overflow:hidden}
-.badge{display:inline-block;background:#fff;color:#087fbd;font-weight:900;font-size:13px;padding:8px 12px;border-radius:99px}
-h1{font-size:clamp(40px,11vw,74px);line-height:1.03;margin:16px 0}h1 em{color:#ff8a00;font-style:normal}
-.hero p{color:#47637c;line-height:1.7;font-size:17px;max-width:520px}
-.hero img{height:360px;border-radius:26px;margin-top:26px}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.quick div{background:#fff;border-radius:18px;padding:16px 10px;text-align:center}.quick b{display:block;font-size:20px;color:#087fbd}.quick span{font-size:12px;color:#6b8296;font-weight:700}
-section{max-width:1140px;margin:auto;padding:74px 20px}
-.kicker{color:#ff8a00;font-weight:900;letter-spacing:.13em;font-size:13px}h2{font-size:clamp(30px,7vw,46px);line-height:1.15;margin:12px 0 14px}
-.lead{color:#47637c;line-height:1.75;max-width:620px}
-.activities{display:grid;gap:14px;margin-top:30px}.act{border-radius:24px;overflow:hidden;background:#fff8ec}.act img{height:210px}.act div{padding:20px}.act h3{font-size:21px}.act p{color:#6b6252;line-height:1.65;margin-top:7px}
-.compare{margin-top:30px;border:1px solid #e2edf5;border-radius:24px;overflow:hidden}
-.compare table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:16px 12px;text-align:left;border-bottom:1px solid #eaf1f6}th{background:#f3f9fd}.compare b{color:#087fbd}
-.book{background:#17324f;color:#fff;border-radius:30px;padding:28px;display:grid;gap:14px}
-.book h2{color:#fff}.book p{color:#bcd2e4;line-height:1.7}.book label{font-size:12px;font-weight:800;color:#9fc3dd;display:block;margin-bottom:7px}
-.book input,.book select{width:100%;border:0;border-radius:13px;padding:14px;font:inherit;font-weight:700;background:#fff;color:#17324f}
-.book button{border:0;background:#ffd43b;color:#17324f;border-radius:14px;padding:16px;font:inherit;font-weight:900;cursor:pointer}
-#total{color:#d7e7f3}#total b{color:#fff;font-size:20px}
-footer{max-width:1140px;margin:auto;padding:0 20px 64px;color:#6b8296;line-height:1.8}
-@media(min-width:820px){.hero-card{padding:44px}.activities{grid-template-columns:repeat(3,1fr)}.book{grid-template-columns:1fr 1fr 1fr auto;align-items:end}.book .intro{grid-column:1/-1}}
-</style>
-<style id="premium">
-html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
-::selection{background:var(--pa);color:#fff}
-img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
-.room:hover img,.card:hover img{transform:scale(1.05)}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
-.psec{max-width:1120px;margin:auto;padding:84px 22px}
-.pgrid{display:grid;gap:14px;margin-top:36px}
-.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
-.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
-.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
-.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
-.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
-.gal figure:hover img{transform:scale(1.06)}
-.tl{margin-top:36px;border-top:1px solid #e8eae8}
-.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
-.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
-.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
-.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
-.ptable th{color:var(--pa);width:34%;font-weight:800}
-.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
-.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
-.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
-.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
-@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
-</style>
-
-<style id="gp-fx-style">
-:root{--fx:#f2b705}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --yellow:#FFD23F;--blue:#2B6BFF;--coral:#FF5A4E;--mint:#2ED3A6;--pink:#FF8FC7;
+  --ink:#111;--paper:#FFF8E7;--white:#fff;
+}
 html{scroll-behavior:smooth}
-#gp-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--fx);z-index:9998;transition:width .12s linear}
-.gp-fx{opacity:0;transform:translateY(26px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
-.gp-fx.on{opacity:1;transform:none}
-body[data-gp-theme="kids"] .gp-fx{transform:translateY(30px) scale(.97);transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
-body[data-gp-theme="hanok"] .gp-fx{transform:translateY(14px);transition-duration:1.15s}
-body[data-gp-theme="editorial"] .gp-fx{transform:translateX(-22px)}
-body[data-gp-theme="moon"] .gp-fx{transform:translateY(20px);filter:blur(4px)}
-body[data-gp-theme="moon"] .gp-fx.on{filter:none}
-.gp-img{cursor:zoom-in;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .7s}
-figure{overflow:hidden}
-figure:hover .gp-img{transform:scale(1.045)}
-#gp-lb{position:fixed;inset:0;background:rgba(8,12,16,.88);display:none;place-items:center;z-index:9999;padding:20px;cursor:zoom-out}
-#gp-lb.open{display:grid}
-#gp-lb img{max-width:min(1100px,96vw);max-height:90vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:gpZoom .45s cubic-bezier(.22,1,.36,1)}
-@keyframes gpZoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
-#gp-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#101820;color:#fff;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.45s cubic-bezier(.34,1.56,.64,1);z-index:9998;box-shadow:0 16px 40px rgba(0,0,0,.25);max-width:90vw;text-align:center}
-#gp-toast.show{opacity:1;transform:translate(-50%,0)}
-#gp-fab{position:fixed;right:18px;bottom:20px;z-index:9997;background:var(--fx);color:#fff!important;text-decoration:none;font-weight:800;padding:15px 22px;border-radius:999px;box-shadow:0 18px 42px rgba(0,0,0,.28);opacity:0;transform:translateY(24px) scale(.94);pointer-events:none;transition:.5s cubic-bezier(.34,1.56,.64,1)}
-#gp-fab.show{opacity:1;transform:none;pointer-events:auto}
-#gp-fab:active{transform:scale(.96)}
-.gp-tilt{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;will-change:transform}
-button,.btn,a[class*="btn"]{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s}
-button:active{transform:scale(.965)}
-.dates button.on{animation:gpPop .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes gpPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.hero img,.hero-main img{will-change:transform}
-body[data-gp-theme="classic"] .hero img{animation:gpKen 14s ease-in-out infinite alternate}
-@keyframes gpKen{from{transform:scale(1)}to{transform:scale(1.08)}}
-body[data-gp-theme="moon"] .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,235,190,.8) 1px,transparent 1.4px);background-size:130px 130px,190px 190px;background-position:10px 20px,70px 90px;opacity:.55;animation:gpTwinkle 3.4s ease-in-out infinite alternate}
-@keyframes gpTwinkle{from{opacity:.25}to{opacity:.7}}
-body[data-gp-theme="spa"] #gp-progress{background:linear-gradient(90deg,#f2a65a,#d96c3d,#8e4a7a)}
-body[data-gp-theme="pool"] #gp-progress,body[data-gp-theme="sea"] #gp-progress{background:linear-gradient(90deg,#35b6d9,var(--fx))}
-.gp-dot{position:fixed;width:9px;height:9px;border-radius:50%;z-index:9999;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.gp-fx{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important}}
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);background:var(--paper);overflow-x:hidden;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* NAV — 알약 버튼 나열 */
+header{position:sticky;top:0;z-index:50;background:var(--yellow);border-bottom:3px solid var(--ink)}
+.nav{display:flex;align-items:center;gap:14px;padding:14px 20px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.logo{font-weight:900;font-size:26px;letter-spacing:-.04em;display:flex;align-items:center;gap:9px;margin-right:auto}
+.logo .ball{width:38px;height:38px;border:3px solid var(--ink);border-radius:50%;background:var(--coral);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;color:#fff;font-size:18px;transform:rotate(-8deg)}
+.logo small{font-size:11px;font-weight:800;letter-spacing:.18em;background:var(--ink);color:var(--yellow);padding:3px 8px;border-radius:99px;transform:rotate(2deg)}
+.pills{display:flex;gap:9px;flex-wrap:wrap}
+.pills a{font-weight:800;font-size:14px;padding:8px 16px;border:3px solid var(--ink);border-radius:99px;background:#fff;box-shadow:3px 3px 0 var(--ink);transition:.15s}
+.pills a:nth-child(2){background:var(--pink)} .pills a:nth-child(3){background:var(--mint)}
+.pills a:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.pills a.cta{background:var(--blue);color:#fff}
+
+/* HERO — 원색 블록 콜라주 */
+.hero{background:var(--yellow);border-bottom:3px solid var(--ink);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#111 1.6px,transparent 1.7px);background-size:26px 26px;opacity:.14;pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:64px 20px 76px}
+.sticker{display:inline-block;font-weight:900;font-size:14px;padding:7px 16px;border:3px solid var(--ink);border-radius:99px;background:#fff;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
+h1{font-size:clamp(44px,7vw,84px);line-height:1.02;font-weight:900;letter-spacing:-.045em;margin:22px 0 18px}
+h1 .hl{background:var(--blue);color:#fff;padding:0 14px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:inline-block;transform:rotate(-1.5deg);border-radius:14px}
+h1 .hl2{color:var(--coral);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.hero p.lead{font-size:18px;font-weight:600;max-width:520px}
+.hero-cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.btn{font-weight:900;font-size:17px;padding:15px 28px;border:3px solid var(--ink);border-radius:99px;box-shadow:5px 5px 0 var(--ink);transition:.15s;background:#fff}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.coral{background:var(--coral);color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.hero-stats{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 18px;transform:rotate(-1deg)}
+.stat:nth-child(2){transform:rotate(1.5deg);background:var(--mint)}
+.stat:nth-child(3){transform:rotate(-2deg);background:var(--pink)}
+.stat b{font-size:24px;font-weight:900;letter-spacing:-.03em;display:block;line-height:1.1}
+.stat span{font-size:12.5px;font-weight:700}
+.hero-photo{position:relative}
+.hero-photo .frame{border:3px solid var(--ink);border-radius:28px;overflow:hidden;box-shadow:10px 10px 0 var(--ink);transform:rotate(2deg);background:#fff}
+.hero-photo img{height:520px;width:100%;object-fit:cover}
+.badge{position:absolute;font-weight:900;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;text-align:center;box-shadow:4px 4px 0 var(--ink);line-height:1.15;z-index:2}
+.badge.b1{width:118px;height:118px;background:var(--coral);color:#fff;top:-26px;left:-22px;transform:rotate(-12deg);font-size:16px;padding:12px}
+.badge.b2{width:104px;height:104px;background:#fff;bottom:34px;right:-16px;transform:rotate(10deg);font-size:14px;padding:10px}
+.badge.b3{background:var(--blue);color:#fff;border-radius:99px;padding:9px 18px;bottom:-18px;left:34px;transform:rotate(-4deg);font-size:15px}
+
+/* 물결 / 지그재그 구분선 */
+.wave{display:block;width:100%;height:34px;margin-bottom:-1px}
+.zig{height:16px;background:linear-gradient(135deg,var(--ink) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(225deg,var(--ink) 25%,transparent 25%) -8px 0/16px 16px;opacity:1}
+
+section{padding:84px 0}
+.sec-head{margin-bottom:44px}
+.sec-head .tag{display:inline-block;font-weight:900;font-size:13px;letter-spacing:.06em;padding:6px 14px;border:3px solid var(--ink);border-radius:99px;background:var(--pink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.sec-head h2{font-size:clamp(32px,4.6vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1.12;margin-top:18px}
+.sec-head p{margin-top:12px;font-weight:600;font-size:16.5px;max-width:620px}
+
+/* 놀이터 시설 — 스티커 카드 */
+.play{background:#fff}
+.play-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.play-card{border:3px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);background:#fff;transition:.18s}
+.play-card:nth-child(odd){transform:rotate(-1.2deg)} .play-card:nth-child(even){transform:rotate(1.2deg)}
+.play-card:hover{transform:rotate(0) translateY(-5px);box-shadow:8px 10px 0 var(--ink)}
+.play-card img{height:170px;width:100%;object-fit:cover;border-bottom:3px solid var(--ink)}
+.play-card .in{padding:18px}
+.play-card h3{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.play-card p{font-size:14px;font-weight:500;margin-top:6px;color:#333}
+.chip{display:inline-block;font-size:12px;font-weight:900;padding:3px 10px;border:2.5px solid var(--ink);border-radius:99px;margin-bottom:10px}
+.chip.y{background:var(--yellow)} .chip.b{background:var(--blue);color:#fff} .chip.c{background:var(--coral);color:#fff} .chip.m{background:var(--mint)}
+
+/* 객실 — 놀이기구 티켓 */
+.rooms{background:var(--blue);color:#fff}
+.rooms .sec-head p{color:#DCE8FF}
+.rooms .tag{background:var(--yellow);color:var(--ink)}
+.tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.ticket{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:.18s}
+.ticket:nth-child(1){transform:rotate(-1deg)} .ticket:nth-child(3){transform:rotate(1deg)}
+.ticket:hover{transform:rotate(0) translateY(-6px)}
+.ticket.selected{outline:5px solid var(--yellow);outline-offset:-1px}
+.ticket .ph{position:relative}
+.ticket .ph img{height:210px;width:100%;object-fit:cover}
+.ticket .no{position:absolute;top:14px;left:14px;background:var(--yellow);border:3px solid var(--ink);border-radius:99px;font-weight:900;font-size:13px;padding:4px 13px;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--ink)}
+.ticket .body{padding:22px 22px 8px;flex:1}
+.ticket h3{font-size:25px;font-weight:900;letter-spacing:-.03em}
+.ticket .sub{font-weight:700;color:var(--blue);font-size:14px;margin:3px 0 12px}
+.ticket ul{list-style:none;font-size:14px;font-weight:600;display:grid;gap:5px}
+.ticket ul li::before{content:"✓ ";font-weight:900;color:var(--coral)}
+/* 점선 절취선 + 구멍 */
+.perf{position:relative;border-top:3px dashed var(--ink);margin:20px 0 0}
+.perf::before,.perf::after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid var(--ink)}
+.perf::before{left:-16px}.perf::after{right:-16px}
+.ticket .stub{padding:16px 22px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price b{font-size:26px;font-weight:900;letter-spacing:-.03em}
+.price span{font-size:13px;font-weight:700;display:block;color:#555}
+.pick{font-weight:900;font-size:15px;padding:12px 20px;border:3px solid var(--ink);border-radius:99px;background:var(--yellow);box-shadow:4px 4px 0 var(--ink);transition:.15s;white-space:nowrap}
+.pick:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.ticket.selected .pick{background:var(--coral);color:#fff}
+
+/* 예약 계산 — 놀이판 */
+.book{background:var(--paper)}
+.book-board{background:#fff;border:3px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.book-top{background:var(--coral);color:#fff;padding:24px 30px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.book-top h3{font-size:27px;font-weight:900;letter-spacing:-.03em}
+.book-top .room-now{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:99px;font-weight:900;padding:7px 16px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.5deg);font-size:14.5px}
+.book-grid{display:grid;grid-template-columns:1.25fr .85fr}
+.book-form{padding:30px;display:grid;gap:26px}
+.field label.lab{font-weight:900;font-size:16px;display:block;margin-bottom:12px}
+.field label.lab em{font-style:normal;background:var(--yellow);border:2.5px solid var(--ink);border-radius:99px;padding:1px 10px;font-size:12.5px;margin-right:8px;box-shadow:2px 2px 0 var(--ink)}
+.dates{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.dates .arrow{font-weight:900;font-size:20px}
+input[type=date]{width:100%;font-family:inherit;font-weight:800;font-size:16px;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+.steppers{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stepper{border:3px solid var(--ink);border-radius:20px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.stepper.adult{background:#EAF0FF}.stepper.kid{background:#FFF0D6}
+.stepper .who{font-weight:900;font-size:16px}
+.stepper .hint{font-size:12.5px;font-weight:600;color:#555;margin-bottom:12px}
+.step-row{display:flex;align-items:center;justify-content:space-between}
+.step-btn{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:24px;font-weight:900;box-shadow:3px 3px 0 var(--ink);line-height:1;transition:.12s}
+.step-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.step-btn.plus{background:var(--blue);color:#fff}
+.step-num{font-size:32px;font-weight:900;min-width:70px;text-align:center}
+.step-num small{font-size:15px}
+.opts{display:grid;gap:11px}
+.opt{display:flex;align-items:center;gap:13px;border:3px solid var(--ink);border-radius:16px;padding:13px 16px;font-weight:800;cursor:pointer;background:#fff;transition:.13s}
+.opt:hover{transform:translateX(3px)}
+.opt input{appearance:none;width:26px;height:26px;border:3px solid var(--ink);border-radius:8px;background:#fff;flex:none;cursor:pointer;position:relative}
+.opt input:checked{background:var(--mint)}
+.opt input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:16px}
+.opt .p{margin-left:auto;font-weight:900;white-space:nowrap}
+.opt small{display:block;font-weight:600;color:#666;font-size:12.5px}
+.summary{background:var(--ink);color:#fff;padding:30px;display:flex;flex-direction:column}
+.summary h4{font-size:15px;font-weight:900;letter-spacing:.14em;color:var(--yellow);margin-bottom:20px}
+.sum-row{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px;padding:9px 0;border-bottom:2px dashed #444}
+.sum-row b{font-weight:800;white-space:nowrap}
+.sum-total{margin-top:auto;padding-top:24px}
+.sum-total span{font-size:13px;font-weight:800;letter-spacing:.1em;color:#bbb}
+.sum-total .total{font-size:clamp(34px,4vw,44px);font-weight:900;letter-spacing:-.03em;color:var(--yellow);line-height:1.15}
+.reserve{width:100%;margin-top:18px;font-weight:900;font-size:19px;padding:17px;border:3px solid #fff;border-radius:99px;background:var(--coral);color:#fff;box-shadow:5px 5px 0 #fff;transition:.15s}
+.reserve:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #fff}
+.book-msg{margin-top:14px;font-weight:700;font-size:14px;min-height:22px;color:var(--mint)}
+.book-note{font-size:12.5px;color:#999;font-weight:500;margin-top:6px}
+
+/* 하루 일정 — 스텝 블록 */
+.day{background:var(--mint);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.day .tag{background:#fff}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step-card{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:24px}
+.step-card:nth-child(even){transform:translateY(22px) rotate(1deg)}
+.step-card:nth-child(odd){transform:rotate(-1deg)}
+.step-card .time{display:inline-block;font-weight:900;background:var(--ink);color:var(--yellow);border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:14px}
+.step-card h3{font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:7px}
+.step-card p{font-size:14.5px;font-weight:500;color:#333}
+
+/* FAQ + 푸터 */
+.faq-list{display:grid;gap:14px;max-width:820px}
+details{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:19px 22px}
+summary{font-weight:900;font-size:16.5px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"Q. ";color:var(--coral)}
+details p{margin-top:10px;font-weight:500;font-size:15px;color:#333}
+footer{background:var(--ink);color:#fff;padding:56px 0 110px}
+.foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo{color:#fff}
+footer p{color:#aaa;font-size:13.5px;font-weight:500;max-width:560px;margin-top:14px}
+.disclaimer{display:inline-block;margin-top:18px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:13px;border:3px solid #fff;border-radius:99px;padding:7px 16px;transform:rotate(-1deg)}
+
+/* 컨페티 도트 */
+.dot{position:fixed;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);pointer-events:none;z-index:999;will-change:transform,opacity}
+
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;padding:48px 20px 64px}
+  .hero-photo img{height:380px}
+  .play-grid{grid-template-columns:1fr 1fr}
+  .tickets{grid-template-columns:1fr;max-width:520px}
+  .book-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step-card:nth-child(even){transform:rotate(1deg)}
+  section{padding:64px 0}
+}
+@media(max-width:560px){
+  .pills a{font-size:13px;padding:7px 13px}
+  .play-grid,.steps{grid-template-columns:1fr}
+  .steppers{grid-template-columns:1fr}
+  .dates{grid-template-columns:1fr}
+  .dates .arrow{transform:rotate(90deg);text-align:center}
+  .badge.b1{width:96px;height:96px;left:-6px;top:-20px;font-size:14px}
+  .badge.b2{right:-4px}
+  .book-form,.summary{padding:22px}
+  .hero-stats .stat{flex:1;min-width:calc(50% - 6px)}
+}
 </style>
-</head><body data-gp-theme="kids">
-<header><a class="logo"><i>🏠</i>뛰뛰<span>하우스</span></a><a class="call" href="#book">예약하기</a></header>
-<div class="hero"><div class="hero-card"><span class="badge">아이와 함께 · 실내 온수풀</span><h1>아이들은 뛰고<br>부모는 <em>쉬는</em> 집</h1><p>객실 안 온수풀과 놀이방이 붙어 있어요. 비 오는 날에도 하루 종일 놀 수 있어요.</p>
-<img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1500&q=80" alt="가족 리조트 풀">
-<div class="quick"><div><b>32도</b><span>온수풀 수온</span></div><div><b>3개</b><span>놀이 공간</span></div><div><b>11시</b><span>체크아웃</span></div></div></div></div>
+</head>
+<body>
 
-<section><div class="kicker">PLAY</div><h2>하루가 짧아지는<br>세 가지 놀이</h2><p class="lead">객실 밖으로 나가지 않아도 수영, 놀이, 바비큐가 이어져요.</p>
-<div class="activities">
-<article class="act"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80" alt="수영장"><div><h3>실내 온수풀</h3><p>유아 구명조끼와 튜브를 무료로 빌려드려요.</p></div></article>
-<article class="act"><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80" alt="밝은 거실 놀이 공간"><div><h3>놀이방</h3><p>미끄럼틀과 주방놀이가 있는 전용 공간이에요.</p></div></article>
-<article class="act"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=80" alt="가족 거실"><div><h3>패밀리 거실</h3><p>아이 재우고 부모끼리 쉬는 소파 공간이 따로 있어요.</p></div></article>
-</div></section>
+<header>
+  <nav class="nav">
+    <a class="logo" href="#top"><span class="ball">뛰</span>뛰뛰하우스<small>KIDS POOL</small></a>
+    <div class="pills">
+      <a href="#play">놀이터</a>
+      <a href="#rooms">객실 티켓</a>
+      <a href="#day">하루 일정</a>
+      <a href="#faq">궁금해요</a>
+      <a href="#book" class="cta">예약 계산하기</a>
+    </div>
+  </nav>
+</header>
 
-<section><div class="kicker">ROOMS</div><h2>가족 수에 맞춰 고르세요</h2>
-<div class="compare"><table><tr><th>객실</th><th>인원</th><th>구성</th><th>1박</th></tr>
-<tr><td><b>뛰뛰룸</b></td><td>3~4인</td><td>온수풀 + 놀이방</td><td>199,000원부터</td></tr>
-<tr><td><b>첨벙룸</b></td><td>4~5인</td><td>넓은 풀 + 침실 2개</td><td>249,000원부터</td></tr>
-<tr><td><b>온가족룸</b></td><td>6~8인</td><td>독채 + 마당 + 바비큐</td><td>329,000원부터</td></tr></table></div></section>
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="sticker">미끄럼틀 풀장 · 키즈룸 · 잔디마당</span>
+      <h1>아이랑<br><span class="hl">마음껏</span><br><span class="hl2">뛰어놀자!</span></h1>
+      <p class="lead">눈치 보지 말고 뛰세요. 객실마다 미끄럼틀과 장난감이 가득하고, 부모님은 풀장 옆 선베드에서 커피 한 잔 하시면 됩니다. 그게 뛰뛰하우스의 전부예요.</p>
+      <div class="hero-cta">
+        <button class="btn coral" data-confetti onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">객실 티켓 보기</button>
+        <button class="btn" data-confetti onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">우리 가족 금액 계산</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>32℃</b><span>사계절 온수 풀장</span></div>
+        <div class="stat"><b>최대 10명</b><span>대가족 객실 보유</span></div>
+        <div class="stat"><b>15시</b><span>입실 · 다음 날 11시 퇴실</span></div>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <span class="badge b1">온수풀<br>미끄럼틀!</span>
+      <div class="frame"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80" alt="야외 수영장이 있는 가족 풀펜션 전경"></div>
+      <span class="badge b2">튜브·구명조끼<br>무료 대여</span>
+      <span class="badge b3">키즈룸 있는 객실 3종</span>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 Q60,0 120,20 T240,20 T360,20 T480,20 T600,20 T720,20 T840,20 T960,20 T1080,20 T1200,20 T1320,20 T1440,20 L1440,34 L0,34 Z" fill="#ffffff"/></svg>
+</div>
 
-<section id="book"><form class="book"><div class="intro"><h2>날짜와 인원을 골라주세요</h2><p>아이 연령을 알려주시면 침구와 식기를 맞춰 준비해요.</p></div>
-<div><label>체크인</label><input type="date" id="in"></div>
-<div><label>객실</label><select id="roomSel"><option value="199000">뛰뛰룸 · 3~4인</option><option value="249000">첨벙룸 · 4~5인</option><option value="329000">온가족룸 · 6~8인</option></select></div>
-<div><label>아이</label><select><option>아이 1명</option><option>아이 2명</option><option>아이 3명 이상</option></select></div>
-<button type="button" onclick="calc()">예약 가능 확인</button><div id="total">1박 예상 금액 <b>199,000원</b></div></form></section>
+<section class="play" id="play">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">PLAYGROUND</span>
+      <h2>하루 종일 놀 거리가<br>끊이지 않아요</h2>
+      <p>물놀이하다 지치면 잔디에서 뛰고, 그래도 심심하면 키즈룸으로. 부모님이 따라다니지 않아도 되는 동선으로 만들었습니다.</p>
+    </div>
+    <div class="play-grid">
+      <article class="play-card">
+        <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80" alt="리조트 야외 수영장">
+        <div class="in"><span class="chip b">물놀이</span><h3>미끄럼틀 온수풀</h3><p>수심 0.6~1.1m, 유아존 분리. 튜브와 구명조끼는 크기별로 무료 대여합니다.</p></div>
+      </article>
+      <article class="play-card">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="잔디마당이 있는 펜션 건물">
+        <div class="in"><span class="chip y">야외</span><h3>잔디마당 &amp; 트램펄린</h3><p>공놀이, 비눗방울, 킥보드까지. 마당 전체가 아이들 운동장이에요.</p></div>
+      </article>
+      <article class="play-card">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80" alt="아늑한 거실 내부">
+        <div class="in"><span class="chip c">실내</span><h3>객실 키즈룸</h3><p>미끄럼틀, 주방놀이, 블록과 그림책. 비 오는 날에도 걱정 없습니다.</p></div>
+      </article>
+      <article class="play-card">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80" alt="바비큐 식사 테이블">
+        <div class="in"><span class="chip m">먹거리</span><h3>가족 바비큐존</h3><p>숯과 그릴은 준비돼 있어요. 고기만 사 오시면 아이들 몫까지 구워 드립니다.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
 
-<section class="psec" style="--pa:#1b6ac9"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
-<div class="pgrid"><div class="pcard"><i></i><b>키즈 풀</b><p>얕은 수심의 어린이 풀</p></div><div class="pcard"><i></i><b>실내 놀이방</b><p>미끄럼틀과 볼풀</p></div><div class="pcard"><i></i><b>패밀리 침대</b><p>아이와 함께 자는 침대</p></div><div class="pcard"><i></i><b>유아 용품</b><p>아기침대·식탁의자 대여</p></div><div class="pcard"><i></i><b>바비큐장</b><p>아이 보며 굽는 자리</p></div><div class="pcard"><i></i><b>세탁 공간</b><p>젖은 옷 바로 세탁</p></div></div>
-<div class="who"><h3>이런 분께 추천해요</h3><p>어린 아이와 함께하는 가족 여행에 맞아요.</p></div></section>
-<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1500&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=80" alt="뛰뛰하우스 공간 사진" loading="lazy"></figure></div></section>
-<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>놀이방부터 확인</p></div></div><div><b>16:00</b><div><h4>키즈 풀</h4><p>얕은 물에서 물놀이</p></div></div><div><b>18:00</b><div><h4>바비큐</h4><p>가족 저녁 식사</p></div></div><div><b>09:00</b><div><h4>아침 놀이</h4><p>체크아웃 전 한 번 더</p></div></div></div></section>
-<section class="psec" style="--pa:#1b6ac9;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
-<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
-<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
-<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
-<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
-<div class="faq">
-<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
-<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
-<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
-<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
-</div></section>
-<footer><b>뛰뛰하우스 키즈 풀펜션</b><br>경기 양평군 예시강변길 9 · 체크인 15시 / 체크아웃 11시<br>구조픽 견본용 예시 템플릿입니다. 사진·가격은 예시예요.</footer>
+<section class="rooms" id="rooms">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">ROOM TICKETS</span>
+      <h2>객실은 티켓처럼<br>골라 담으세요</h2>
+      <p>마음에 드는 티켓을 눌러 선택하면 아래 예약 계산기에 바로 반영됩니다. 가격은 1박 기준 예시 가격이에요.</p>
+    </div>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">BOOKING</span>
+      <h2>우리 가족은<br>얼마면 될까요?</h2>
+      <p>날짜와 인원만 정하면 끝. 추가 인원은 1인 1박 20,000원, 36개월 미만 아기는 무료입니다.</p>
+    </div>
+    <div class="book-board">
+      <div class="book-top">
+        <h3>예약 금액 계산기</h3>
+        <span class="room-now" id="roomNow">선택한 객실: 폴짝룸</span>
+      </div>
+      <div class="book-grid">
+        <div class="book-form">
+          <div class="field">
+            <label class="lab"><em>STEP 1</em>언제 오세요?</label>
+            <div class="dates">
+              <input type="date" id="checkin" aria-label="입실일">
+              <span class="arrow">→</span>
+              <input type="date" id="checkout" aria-label="퇴실일">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lab"><em>STEP 2</em>몇 분이 오세요?</label>
+            <div class="steppers">
+              <div class="stepper adult">
+                <div class="who">어른</div><div class="hint">중학생 이상</div>
+                <div class="step-row">
+                  <button class="step-btn" data-step="adults:-1" aria-label="어른 줄이기">−</button>
+                  <span class="step-num"><span id="adultsNum">2</span><small>명</small></span>
+                  <button class="step-btn plus" data-step="adults:1" aria-label="어른 늘리기">+</button>
+                </div>
+              </div>
+              <div class="stepper kid">
+                <div class="who">아이</div><div class="hint">36개월 이상 ~ 초등학생</div>
+                <div class="step-row">
+                  <button class="step-btn" data-step="kids:-1" aria-label="아이 줄이기">−</button>
+                  <span class="step-num"><span id="kidsNum">2</span><small>명</small></span>
+                  <button class="step-btn plus" data-step="kids:1" aria-label="아이 늘리기">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lab"><em>STEP 3</em>더 챙겨드릴까요?</label>
+            <div class="opts">
+              <label class="opt"><input type="checkbox" class="opt-check" value="30000" data-name="바비큐 세트"><span>바비큐 세트<small>숯·그릴·집게·가위, 1회 기준</small></span><span class="p">+30,000원</span></label>
+              <label class="opt"><input type="checkbox" class="opt-check" value="15000" data-name="조식 바구니 (2인)"><span>조식 바구니 (2인)<small>빵·계란·우유·과일을 문 앞까지</small></span><span class="p">+15,000원</span></label>
+              <label class="opt"><input type="checkbox" class="opt-check" value="20000" data-name="온수풀 단독 이용"><span>온수풀 단독 이용<small>저녁 7~9시, 우리 가족만</small></span><span class="p">+20,000원</span></label>
+              <label class="opt"><input type="checkbox" class="opt-check" value="10000" data-name="아기 용품 세트"><span>아기 용품 세트<small>아기침대·욕조·식탁의자</small></span><span class="p">+10,000원</span></label>
+            </div>
+          </div>
+        </div>
+        <aside class="summary">
+          <h4>금액 내역</h4>
+          <div class="sum-row"><span id="sumRoom">폴짝룸</span><b id="sumRoomPrice">0원</b></div>
+          <div class="sum-row"><span id="sumNights">1박</span><b id="sumPeople">어른 2 · 아이 2</b></div>
+          <div class="sum-row"><span>추가 인원</span><b id="sumExtra">0원</b></div>
+          <div class="sum-row"><span>추가 옵션</span><b id="sumOpts">0원</b></div>
+          <div class="sum-total">
+            <span>총 예상 금액</span>
+            <div class="total" id="total">0원</div>
+            <button class="reserve" id="reserveBtn">이 금액으로 예약 문의하기</button>
+            <p class="book-msg" id="bookMsg" role="status"></p>
+            <p class="book-note">예시 템플릿의 계산기입니다. 실제 예약·결제는 이루어지지 않습니다.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="day" id="day">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">ONE DAY</span>
+      <h2>뛰뛰하우스에서의 하루</h2>
+    </div>
+    <div class="steps">
+      <article class="step-card"><span class="time">15:00 입실</span><h3>짐 풀고 바로 풍덩</h3><p>체크인하자마자 수영복으로 갈아입으세요. 풀장은 객실 바로 앞입니다.</p></article>
+      <article class="step-card"><span class="time">17:30 간식</span><h3>잔디에서 아이스크림</h3><p>물놀이 후엔 마당 그늘에서 간식 타임. 부모님은 커피 한 잔 하세요.</p></article>
+      <article class="step-card"><span class="time">18:30 저녁</span><h3>가족 바비큐</h3><p>숯불에 고기 굽고, 아이들은 마시멜로 구워 먹는 재미까지 챙기세요.</p></article>
+      <article class="step-card"><span class="time">20:30 밤</span><h3>키즈룸에서 마무리</h3><p>씻고 그림책 읽고, 일찍 잠드는 게 목표입니다. 부모님 시간 시작이에요.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">FAQ</span>
+      <h2>부모님들이 자주 묻는 것</h2>
+    </div>
+    <div class="faq-list">
+      <details><summary>아기가 있는데 괜찮을까요?</summary><p>네, 36개월 미만은 인원 요금이 없고 아기침대·욕조·식탁의자 세트를 준비해 드립니다. 객실 바닥은 매트가 깔려 있어 기어다녀도 안전해요.</p></details>
+      <details><summary>수영복이랑 튜브를 챙겨야 하나요?</summary><p>튜브와 구명조끼는 크기별로 무료 대여합니다. 수영복과 아쿠아슈즈만 챙겨 오세요. 방수 기저귀는 매점에서 판매합니다.</p></details>
+      <details><summary>비가 오면 어떡하죠?</summary><p>온수풀은 비가 와도 이용 가능하고, 객실 키즈룸과 실내 놀이공간이 있어 하루 일정이 무너지지 않습니다.</p></details>
+      <details><summary>기준 인원을 넘으면 얼마인가요?</summary><p>추가 인원은 1인 1박 20,000원이며 침구와 수건이 함께 제공됩니다. 최대 인원을 넘는 예약은 안전상 받지 않습니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#top"><span class="ball">뛰</span>뛰뛰하우스</a>
+      <p>아이랑 마음껏 뛰는 키즈 풀펜션. 이 페이지는 홈페이지 제작 견본으로, 실제 펜션이 아닙니다.</p>
+      <span class="disclaimer">예시 템플릿 · 예시 사진/가격 · 실제 예약 아님</span>
+    </div>
+    <div>
+      <p><strong style="color:#fff">문의</strong><br>전화 010-0000-0000 (예시)<br>카카오톡 채널 @뛰뛰하우스 (예시)</p>
+      <p style="margin-top:16px"><strong style="color:#fff">오시는 길</strong><br>경기도 가평군 어딘가 (예시 주소)</p>
+    </div>
+  </div>
+</footer>
+
 <script>
-let x=new Date();x.setDate(x.getDate()+7);document.getElementById('in').value=x.toISOString().slice(0,10);
-function calc(){total.innerHTML=`1박 예상 금액 <b>${(+roomSel.value).toLocaleString()}원</b> · 예약 확정 전 최종 안내해요.`}
-roomSel.onchange=calc;
-</script><script>
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
+const ROOMS = [
+  {id:"poljjak", no:"TICKET 01", name:"폴짝룸", sub:"미끄럼틀 키즈룸 · 풀장 바로 앞", price:189000, base:4, max:6,
+   img:"https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+   alt:"밝은 객실 침실",
+   feats:["기준 4명 · 최대 6명","실내 미끄럼틀 + 주방놀이","퀸 침대 + 패밀리 침구","전용 테라스 바비큐"]},
+  {id:"dungdung", no:"TICKET 02", name:"둥둥룸", sub:"복층 구조 · 그물 놀이터", price:249000, base:5, max:8,
+   img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+   alt:"복층 느낌의 넓은 거실",
+   feats:["기준 5명 · 최대 8명","복층 그물 해먹 놀이터","침실 2개 · 화장실 2개","대형 빔프로젝터"]},
+  {id:"wagle", no:"TICKET 03", name:"와글와글룸", sub:"대가족 독채 · 단독 풀장", price:389000, base:8, max:12,
+   img:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+   alt:"수영장이 딸린 독채 건물",
+   feats:["기준 8명 · 최대 12명","단독 온수풀 + 미끄럼틀","침실 3개 · 거실 분리","단체 바비큐 데크"]}
+];
+const EXTRA_PER_PERSON = 20000;
+const state = {room: ROOMS[0], adults: 2, kids: 2};
+const fmt = n => n.toLocaleString("ko-KR") + "원";
+const $ = id => document.getElementById(id);
+
+/* 객실 티켓 렌더링 */
+$("tickets").innerHTML = ROOMS.map((r,i)=>`
+  <article class="ticket${i===0?" selected":""}" data-room="${r.id}">
+    <div class="ph"><img src="${r.img}" alt="${r.alt}"><span class="no">${r.no}</span></div>
+    <div class="body">
+      <h3>${r.name}</h3><p class="sub">${r.sub}</p>
+      <ul>${r.feats.map(f=>`<li>${f}</li>`).join("")}</ul>
+    </div>
+    <div class="perf"></div>
+    <div class="stub">
+      <div class="price"><span>1박 · 기준 ${r.base}명</span><b>${fmt(r.price)}</b></div>
+      <button class="pick" data-pick="${r.id}">${i===0?"선택됨 ✓":"이 객실 선택"}</button>
+    </div>
+  </article>`).join("");
+
+function selectRoom(id, btn){
+  state.room = ROOMS.find(r=>r.id===id);
+  document.querySelectorAll(".ticket").forEach(t=>t.classList.toggle("selected", t.dataset.room===id));
+  document.querySelectorAll("[data-pick]").forEach(b=>b.textContent = b.dataset.pick===id ? "선택됨 ✓" : "이 객실 선택");
+  calc();
+  if(btn) confetti(btn);
+}
+document.querySelectorAll("[data-pick]").forEach(b=>{
+  b.addEventListener("click", ()=>selectRoom(b.dataset.pick, b));
+});
+
+/* 날짜 기본값: 오늘 +7일, 1박 */
+function toISO(d){ return d.toISOString().slice(0,10); }
+const today = new Date(); today.setHours(0,0,0,0);
+const inD = new Date(today); inD.setDate(inD.getDate()+7);
+const outD = new Date(inD); outD.setDate(outD.getDate()+1);
+$("checkin").value = toISO(inD); $("checkin").min = toISO(today);
+$("checkout").value = toISO(outD); $("checkout").min = toISO(outD);
+$("checkin").addEventListener("change", ()=>{
+  const ci = new Date($("checkin").value), co = new Date($("checkout").value);
+  if(!(co > ci)){ const n = new Date(ci); n.setDate(n.getDate()+1); $("checkout").value = toISO(n); }
+  calc();
+});
+$("checkout").addEventListener("change", calc);
+
+/* 인원 스테퍼 */
+document.querySelectorAll("[data-step]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const [key, delta] = btn.dataset.step.split(":");
+    const min = key==="adults" ? 1 : 0;
+    state[key] = Math.max(min, Math.min(12, state[key] + Number(delta)));
+    $("adultsNum").textContent = state.adults;
+    $("kidsNum").textContent = state.kids;
+    calc();
+  });
+});
+document.querySelectorAll(".opt-check").forEach(c=>c.addEventListener("change", calc));
+
+function calc(){
+  const ci = new Date($("checkin").value), co = new Date($("checkout").value);
+  let nights = Math.round((co - ci) / 86400000);
+  if(!isFinite(nights) || nights < 1) nights = 1;
+  const people = state.adults + state.kids;
+  const over = Math.max(0, people - state.room.base);
+  const roomTotal = state.room.price * nights;
+  const extraTotal = over * EXTRA_PER_PERSON * nights;
+  let optTotal = 0;
+  document.querySelectorAll(".opt-check:checked").forEach(c=>optTotal += Number(c.value));
+  $("roomNow").textContent = "선택한 객실: " + state.room.name;
+  $("sumRoom").textContent = state.room.name + " × " + nights + "박";
+  $("sumRoomPrice").textContent = fmt(roomTotal);
+  $("sumNights").textContent = nights + "박 " + (nights+1) + "일";
+  $("sumPeople").textContent = "어른 " + state.adults + " · 아이 " + state.kids;
+  $("sumExtra").textContent = over > 0 ? fmt(extraTotal) + " (" + over + "명)" : "없음";
+  $("sumOpts").textContent = optTotal ? fmt(optTotal) : "없음";
+  $("total").textContent = fmt(roomTotal + extraTotal + optTotal);
+  const msg = $("bookMsg");
+  if(people > state.room.max){
+    msg.textContent = "⚠ " + state.room.name + " 최대 인원은 " + state.room.max + "명이에요. 더 큰 객실을 골라주세요.";
+    msg.style.color = "#FFD23F";
+  } else if(msg.dataset.done !== "1"){
+    msg.textContent = "";
+  }
+  return {nights, people, total: roomTotal + extraTotal + optTotal};
+}
+
+/* 컨페티 도트 버스트 */
+const COLORS = ["#FFD23F","#2B6BFF","#FF5A4E","#2ED3A6","#FF8FC7","#ffffff"];
+function confetti(el){
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for(let i=0;i<34;i++){
+    const d = document.createElement("span");
+    d.className = "dot";
+    d.style.background = COLORS[i % COLORS.length];
+    d.style.left = cx + "px"; d.style.top = cy + "px";
+    const s = 7 + Math.random()*8;
+    d.style.width = s + "px"; d.style.height = s + "px";
+    if(i % 3 === 0) d.style.borderRadius = "3px";
+    document.body.appendChild(d);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 70 + Math.random() * 170;
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist - 90;
+    d.animate([
+      {transform:"translate(-50%,-50%) rotate(0deg)", opacity:1},
+      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 190}px)) rotate(${Math.random()*540-270}deg)`, opacity:0}
+    ], {duration: 780 + Math.random()*420, easing:"cubic-bezier(.17,.67,.35,1)"}).onfinish = ()=>d.remove();
+  }
+}
+document.querySelectorAll("[data-confetti]").forEach(b=>b.addEventListener("click", ()=>confetti(b)));
+
+$("reserveBtn").addEventListener("click", e=>{
+  const {nights, people, total} = calc();
+  confetti(e.currentTarget);
+  const msg = $("bookMsg");
+  if(people > state.room.max){
+    msg.textContent = "인원이 최대 인원을 넘었어요. 객실을 바꿔주세요.";
+    msg.style.color = "#FFD23F"; msg.dataset.done = "";
+    return;
+  }
+  msg.dataset.done = "1";
+  msg.style.color = "#2ED3A6";
+  msg.textContent = "🎉 " + state.room.name + " " + nights + "박, " + people + "명, 총 " + fmt(total) + " — 예시 템플릿이라 실제 예약은 되지 않아요.";
+});
+
+calc();
 </script>
-<script id="gp-fx-script">
-(function(){
-var theme=document.body.dataset.gpTheme;
-var bar=document.createElement('div');bar.id='gp-progress';document.body.appendChild(bar);
-var toast=document.createElement('div');toast.id='gp-toast';document.body.appendChild(toast);
-var lb=document.createElement('div');lb.id='gp-lb';lb.innerHTML='<img alt="확대 사진">';document.body.appendChild(lb);
-var fab=document.createElement('a');fab.id='gp-fab';fab.href='#book';fab.textContent='예약하기';document.body.appendChild(fab);
-var tt;function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},3200)}
-window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(p*100)+'%';fab.classList.toggle('show',h.scrollTop>520);
-var hero=document.querySelector('.hero img,.hero-main img');if(hero&&theme!=='classic'&&h.scrollTop<900){hero.style.transform='translateY('+(h.scrollTop*.12)+'px) scale(1.06)'}},{passive:true});
-// stagger reveal (계단식)
-var els=document.querySelectorAll('section, .room, .card, .pcard, figure, .tl>div, details');
-els.forEach(function(el,i){if(!el.classList.contains('rv')){el.classList.add('gp-fx');el.style.setProperty('--d',((i%4)*.09)+'s')}});
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
-document.querySelectorAll('.gp-fx').forEach(function(el){io.observe(el)});
-// count up on view
-document.querySelectorAll('[data-n]').forEach(function(el){var done=false;var o=new IntersectionObserver(function(es){if(es[0].isIntersecting&&!done){done=true;var t=+el.dataset.n,i=1;el.textContent=1;var v=setInterval(function(){i++;el.textContent=Math.min(i,t);if(i>=t)clearInterval(v)},70);o.disconnect()}},{threshold:.4});o.observe(el)});
-// lightbox zoom
-document.querySelectorAll('figure img,.gal img,.gallery img').forEach(function(img){img.classList.add('gp-img');img.addEventListener('click',function(){lb.querySelector('img').src=img.src.replace(/w=\d+/,'w=1800');lb.classList.add('open')})});
-lb.addEventListener('click',function(){lb.classList.remove('open')});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
-// tilt (desktop only)
-if(matchMedia('(hover:hover)').matches){document.querySelectorAll('.room,.card,.pcard').forEach(function(c){c.classList.add('gp-tilt');c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(x*4)+'deg) rotateX('+(-y*4)+'deg) translateY(-3px)'});c.addEventListener('mouseleave',function(){c.style.transform=''})})}
-// toast on choices
-document.querySelectorAll('.dates button').forEach(function(b){b.addEventListener('click',function(){if(!b.disabled)showToast('날짜를 선택했어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('select,input[type="checkbox"],input[type="date"]').forEach(function(el){el.addEventListener('change',function(){showToast('선택이 반영됐어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('button').forEach(function(b){if(/예약|금액|확인/.test(b.textContent)){b.addEventListener('click',function(){showToast('예시 시안이에요. 실제 예약은 제작 시 연결됩니다.');if(theme==='kids'){burst(b)}})}});
-function burst(el){var r=el.getBoundingClientRect(),cols=['#f2b705','#35b6d9','#ff7a90','#7ac74f'];for(var i=0;i<18;i++){var d=document.createElement('span');d.className='gp-dot';d.style.background=cols[i%4];d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);var a=Math.random()*6.28,v=60+Math.random()*110;d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-40)+'px)',opacity:0}],{duration:750,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=(function(x){return function(){x.remove()}})(d)}}
-// scramble eyebrow (classic/editorial)
-if(theme==='classic'||theme==='editorial'){var eye=document.querySelector('.kicker,.eyebrow');if(eye&&/^[A-Z ·]+$/.test(eye.textContent.trim())){var txt=eye.textContent.trim(),chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ· ',f=0;var iv=setInterval(function(){f++;eye.textContent=txt.split('').map(function(c,i){return i<f*.7?c:(c===' '?' ':chars[Math.random()*chars.length|0])}).join('');if(f*.7>=txt.length){eye.textContent=txt;clearInterval(iv)}},42)}}
-})();
-</script>
-</body></html>
+</body>
+</html>

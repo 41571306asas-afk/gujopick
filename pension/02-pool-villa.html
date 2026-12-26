@@ -1,172 +1,332 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>블루아워 풀빌라 — 바다 앞 프라이빗 풀 예약</title>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블루아워 풀빌라 — 날짜부터 고르는 예약 | 예시 템플릿</title>
+<meta name="description" content="블루아워 풀빌라 예시 템플릿. 예시 사진·가격이며 실제 예약이 아닙니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-*{margin:0;box-sizing:border-box}body{font-family:Pretendard Variable,Pretendard,sans-serif;color:#0d1b2a;background:#fff;letter-spacing:-.02em}a{color:inherit;text-decoration:none}img{display:block;width:100%;object-fit:cover}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;max-width:1160px;margin:auto}
-.logo{font-weight:900;font-size:21px}.logo i{color:#0b76d1;font-style:normal}.call{background:#0d1b2a;color:#fff;padding:11px 16px;border-radius:99px;font-size:14px;font-weight:700}
-.wrap{max-width:1160px;margin:auto;padding:10px 22px 90px}
-.hero{display:grid;gap:14px}.hero-main{position:relative;border-radius:30px;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;color:#fff}
-.hero-main img{position:absolute;inset:0;height:100%}.hero-main:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(4,32,56,.78))}
-.hero-txt{position:relative;z-index:2;padding:30px}.badge{display:inline-block;background:#fff;color:#0b76d1;font-weight:800;font-size:13px;padding:8px 12px;border-radius:99px}
-h1{font-size:clamp(40px,10vw,72px);line-height:1.03;margin:16px 0}.hero-txt p{line-height:1.65;opacity:.94}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side img{height:180px;border-radius:24px}
-.reserve{margin-top:16px;border:1px solid #e2ecf5;border-radius:26px;padding:20px;box-shadow:0 18px 50px rgba(11,80,140,.10)}
-.reserve h2{font-size:24px;margin-bottom:6px}.reserve p{color:#5d7183;line-height:1.6}
-.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:18px 0}
-.dates button{border:1px solid #dbe7f1;background:#fff;border-radius:13px;padding:11px 2px;font:inherit;font-weight:700;cursor:pointer}
-.dates button small{display:block;color:#7b8fa1;font-size:11px;margin-top:3px}.dates button.on{background:#0b76d1;color:#fff;border-color:#0b76d1}.dates button.on small{color:#cfe9ff}.dates button:disabled{opacity:.32;text-decoration:line-through}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.total b{font-size:26px;color:#0b76d1}
-.cta{border:0;background:#0b76d1;color:#fff;border-radius:15px;padding:16px 24px;font:inherit;font-weight:800;cursor:pointer}
-section{padding:72px 0 0}.kicker{color:#0b76d1;font-weight:900;letter-spacing:.14em;font-size:13px}h2.big{font-size:clamp(30px,7vw,46px);line-height:1.15;margin:12px 0}
-.cards{display:grid;gap:16px;margin-top:28px}.card{border-radius:26px;overflow:hidden;border:1px solid #e2ecf5}.card img{height:240px}.card div{padding:22px}.card h3{font-size:22px}.card p{color:#5d7183;line-height:1.65;margin:8px 0 14px}.price{font-weight:900;font-size:20px}
-.amen{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}.amen div{background:#f3f8fc;border-radius:18px;padding:20px}.amen b{display:block;margin-bottom:6px}.amen span{color:#5d7183;line-height:1.55;font-size:14px}
-footer{margin-top:76px;background:#0d1b2a;color:#c9d9e8;border-radius:28px;padding:34px;line-height:1.8}
-@media(min-width:820px){.hero{grid-template-columns:1.55fr .8fr}.side{grid-template-columns:1fr}.side img{height:100%;min-height:270px}.cards{grid-template-columns:repeat(3,1fr)}.amen{grid-template-columns:repeat(4,1fr)}}
-</style>
-<style id="premium">
-html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased}
-::selection{background:var(--pa);color:#fff}
-img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.room,.card{transition:transform .45s,box-shadow .45s}.room:hover,.card:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.13)}
-.room:hover img,.card:hover img{transform:scale(1.05)}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
-.psec{max-width:1120px;margin:auto;padding:84px 22px}
-.pgrid{display:grid;gap:14px;margin-top:36px}
-.pcard{border:1px solid #e8eae8;border-radius:20px;padding:24px;background:#fff}
-.pcard b{font-size:17px;display:block;margin-bottom:7px}.pcard p{color:#68776d;line-height:1.65;font-size:14.5px}
-.pcard i{display:block;width:34px;height:3px;border-radius:99px;background:var(--pa);margin-bottom:16px}
-.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
-.gal figure{border-radius:20px;overflow:hidden;margin:0}.gal img{height:230px;width:100%;object-fit:cover}
-.gal figure:hover img{transform:scale(1.06)}
-.tl{margin-top:36px;border-top:1px solid #e8eae8}
-.tl div{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 4px;border-bottom:1px solid #e8eae8}
-.tl b{color:var(--pa);font-size:15px}.tl h4{font-size:17px;margin-bottom:4px}.tl p{color:#68776d;line-height:1.6;font-size:14.5px}
-.ptable{width:100%;border-collapse:collapse;margin-top:30px;font-size:14.5px}
-.ptable th,.ptable td{padding:15px 12px;border-bottom:1px solid #e8eae8;text-align:left;line-height:1.6}
-.ptable th{color:var(--pa);width:34%;font-weight:800}
-.faq{margin-top:30px}.faq details{border-bottom:1px solid #e8eae8;padding:18px 4px}
-.faq summary{font-weight:800;cursor:pointer;font-size:16px;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq p{color:#68776d;line-height:1.7;margin-top:10px;font-size:14.5px}
-.who{background:#f7f8f7;border-radius:26px;padding:36px 28px;margin-top:36px}
-.who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
-@media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
-</style>
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;background:#eef4ff;color:#191f28;overflow-x:hidden;line-height:1.55}
+img{display:block;max-width:100%;object-fit:cover}button{font-family:inherit;cursor:pointer}
+/* app top bar */
+.appbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #e5e8eb}
+.appbar-in{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3182f6,#00c2ff);display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px}
+.brand{font-weight:900;font-size:19px;letter-spacing:-.02em}.brand small{display:block;font-size:11px;color:#8b95a1;font-weight:500}
+.appbar nav{margin-left:auto;display:flex;gap:8px}
+.appbar nav a{color:#4e5968;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px}
+.appbar nav a:hover{background:#f2f4f6}
+.pill-cta{background:#3182f6;color:#fff!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.notice{margin:16px 0 0;background:#fff4d6;color:#7a5b00;border-radius:14px;padding:11px 16px;font-size:13px;font-weight:600}
+/* hero = booking panel */
+.hero{background:linear-gradient(135deg,#1b64da 0%,#3182f6 45%,#00a8ff 100%);border-radius:28px;margin:18px 0;padding:clamp(22px,4vw,44px);color:#fff;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero h1{font-size:clamp(28px,4.5vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.2;position:relative}
+.hero p{opacity:.92;margin:10px 0 24px;position:relative;font-size:15px}
+.booking{background:#fff;color:#191f28;border-radius:24px;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,40,100,.25)}
+.booking-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.booking-head b{font-size:17px}
+.legend{display:flex;gap:14px;font-size:12px;color:#8b95a1}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.cal-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.month h3{text-align:center;font-size:16px;margin-bottom:12px}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow span{font-size:12px;color:#8b95a1;font-weight:700;padding:6px 0}
+.dow span:first-child{color:#f04452}.dow span:last-child{color:#3182f6}
+.day{border:0;background:#f9fafb;border-radius:12px;padding:10px 0 7px;font-size:15px;font-weight:600;color:#333d4b;position:relative;min-height:52px}
+.day small{display:block;font-size:10px;color:#8b95a1;font-weight:500}
+.day:hover:not(:disabled){background:#e8f3ff}
+.day.weekend{color:#3182f6}.day.sun{color:#f04452}
+.day:disabled{background:transparent;color:#d1d6db;cursor:not-allowed;text-decoration:line-through}
+.day.empty{background:transparent;cursor:default}
+.day.inrange{background:#e8f3ff;border-radius:0}
+.day.sel{background:#3182f6!important;color:#fff;border-radius:12px}
+.day.sel small{color:#cfe6ff}
+.day .sold{color:#f04452;font-size:10px}
+.search-row{display:grid;grid-template-columns:1.2fr 1.2fr .8fr auto;gap:10px;margin-top:20px}
+.field{background:#f2f4f6;border-radius:16px;padding:11px 16px}
+.field label{font-size:11px;color:#8b95a1;font-weight:700;display:block}
+.field select,.field input{border:0;background:transparent;font:inherit;font-weight:700;font-size:15px;width:100%;outline:none;color:#191f28}
+.search-btn{background:#191f28;color:#fff;border:0;border-radius:16px;padding:0 30px;font-weight:800;font-size:15px}
+.search-btn:hover{background:#3182f6}
+.hint{font-size:13px;color:#6b7684;margin-top:12px}.hint b{color:#3182f6}
+/* layout with sticky summary */
+.layout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;padding-bottom:40px}
+section.card{background:#fff;border-radius:24px;padding:26px;margin-bottom:20px}
+section.card h2{font-size:22px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:#8b95a1;font-size:14px;margin-bottom:18px}
+/* room list rows */
+.room{display:grid;grid-template-columns:190px 1fr auto;gap:18px;padding:18px;border:2px solid #eef0f2;border-radius:20px;margin-bottom:14px;align-items:center;transition:border-color .15s}
+.room.on{border-color:#3182f6;background:#f5faff}
+.room img{width:190px;height:132px;border-radius:16px}
+.room h3{font-size:18px;font-weight:800}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.badges span{background:#e8f3ff;color:#1b64da;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.badges span.gray{background:#f2f4f6;color:#6b7684}
+.spec{font-size:13px;color:#6b7684;line-height:1.8}
+.room-side{text-align:right;min-width:132px}
+.room-side .per{font-size:12px;color:#8b95a1}
+.room-side .amt{font-size:21px;font-weight:900}
+.room-side .total-note{font-size:12px;color:#3182f6;font-weight:700;min-height:18px}
+.select-btn{margin-top:10px;border:0;border-radius:999px;padding:11px 22px;background:#e8f3ff;color:#1b64da;font-weight:800;font-size:14px;width:100%}
+.room.on .select-btn{background:#3182f6;color:#fff}
+/* gallery strip */
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.strip figure{flex:0 0 280px;scroll-snap-align:start}
+.strip img{width:280px;height:190px;border-radius:18px}
+.strip figcaption{font-size:12px;color:#8b95a1;margin-top:7px}
+/* options as toggle rows */
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid #f2f4f6;cursor:pointer}
+.opt:last-child{border-bottom:0}
+.opt b{font-size:15px}.opt p{font-size:13px;color:#8b95a1}
+.opt .right{display:flex;align-items:center;gap:12px;font-weight:800;white-space:nowrap}
+.opt input{width:22px;height:22px;accent-color:#3182f6;cursor:pointer}
+/* summary panel */
+.summary{position:sticky;top:86px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 36px rgba(25,31,40,.10)}
+.summary h2{font-size:18px;font-weight:900;margin-bottom:16px}
+.sum-img{width:100%;height:150px;border-radius:16px;margin-bottom:14px}
+.sum-room{font-weight:800;font-size:16px}
+.sum-dates{color:#6b7684;font-size:13px;margin:4px 0 16px}
+.line{display:flex;justify-content:space-between;font-size:14px;color:#4e5968;padding:7px 0}
+.line b{color:#191f28}
+.grand{border-top:1px solid #e5e8eb;margin-top:12px;padding-top:16px;display:flex;justify-content:space-between;align-items:end}
+.grand span{font-size:14px;font-weight:700}.grand strong{font-size:26px;font-weight:900;color:#1b64da}
+.reserve-btn{width:100%;margin-top:18px;background:#3182f6;color:#fff;border:0;border-radius:16px;padding:17px;font-size:16px;font-weight:900}
+.reserve-btn:hover{background:#1b64da}
+.fine{font-size:12px;color:#8b95a1;text-align:center;margin-top:12px;line-height:1.7}
+.msg{font-size:13px;color:#1b64da;font-weight:700;margin-top:12px;min-height:20px;text-align:center}
+footer{padding:10px 20px 110px;text-align:center;color:#8b95a1;font-size:12px;line-height:1.9}
+/* mobile bottom bar */
+.mobilebar{display:none}
+@media(max-width:960px){
+ .layout{grid-template-columns:1fr}.summary{display:none}
+ .cal-grid{grid-template-columns:1fr}.search-row{grid-template-columns:1fr 1fr}
+ .search-btn{grid-column:1/-1;padding:16px}
+ .room{grid-template-columns:110px 1fr}.room img{width:110px;height:110px}
+ .room-side{grid-column:1/-1;text-align:left;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+ .select-btn{width:auto;margin-top:0;margin-left:auto}
+ .appbar nav a:not(.pill-cta){display:none}
+ .mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#191f28;color:#fff;border-radius:20px;padding:14px 18px;align-items:center;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+ .mobilebar small{display:block;color:#b0b8c1;font-size:11px}
+ .mobilebar strong{font-size:19px}
+ .mobilebar button{margin-left:auto;background:#3182f6;color:#fff;border:0;border-radius:14px;padding:14px 22px;font-weight:900;font-size:15px;white-space:nowrap}
+}
+</style></head><body>
+<header class="appbar"><div class="appbar-in">
+ <div class="logo">B</div>
+ <div class="brand">블루아워 풀빌라<small>BLUE HOUR POOL VILLA · 예시 템플릿</small></div>
+ <nav><a href="#booking">날짜 선택</a><a href="#rooms">객실 비교</a><a href="#gallery">사진</a><a href="#options">옵션</a><a class="pill-cta" href="#booking">예약하기</a></nav>
+</div></header>
 
-<style id="gp-fx-style">
-:root{--fx:#0b6fa4}
-html{scroll-behavior:smooth}
-#gp-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--fx);z-index:9998;transition:width .12s linear}
-.gp-fx{opacity:0;transform:translateY(26px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
-.gp-fx.on{opacity:1;transform:none}
-body[data-gp-theme="kids"] .gp-fx{transform:translateY(30px) scale(.97);transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
-body[data-gp-theme="hanok"] .gp-fx{transform:translateY(14px);transition-duration:1.15s}
-body[data-gp-theme="editorial"] .gp-fx{transform:translateX(-22px)}
-body[data-gp-theme="moon"] .gp-fx{transform:translateY(20px);filter:blur(4px)}
-body[data-gp-theme="moon"] .gp-fx.on{filter:none}
-.gp-img{cursor:zoom-in;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .7s}
-figure{overflow:hidden}
-figure:hover .gp-img{transform:scale(1.045)}
-#gp-lb{position:fixed;inset:0;background:rgba(8,12,16,.88);display:none;place-items:center;z-index:9999;padding:20px;cursor:zoom-out}
-#gp-lb.open{display:grid}
-#gp-lb img{max-width:min(1100px,96vw);max-height:90vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:gpZoom .45s cubic-bezier(.22,1,.36,1)}
-@keyframes gpZoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
-#gp-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#101820;color:#fff;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.45s cubic-bezier(.34,1.56,.64,1);z-index:9998;box-shadow:0 16px 40px rgba(0,0,0,.25);max-width:90vw;text-align:center}
-#gp-toast.show{opacity:1;transform:translate(-50%,0)}
-#gp-fab{position:fixed;right:18px;bottom:20px;z-index:9997;background:var(--fx);color:#fff!important;text-decoration:none;font-weight:800;padding:15px 22px;border-radius:999px;box-shadow:0 18px 42px rgba(0,0,0,.28);opacity:0;transform:translateY(24px) scale(.94);pointer-events:none;transition:.5s cubic-bezier(.34,1.56,.64,1)}
-#gp-fab.show{opacity:1;transform:none;pointer-events:auto}
-#gp-fab:active{transform:scale(.96)}
-.gp-tilt{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;will-change:transform}
-button,.btn,a[class*="btn"]{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s}
-button:active{transform:scale(.965)}
-.dates button.on{animation:gpPop .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes gpPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.hero img,.hero-main img{will-change:transform}
-body[data-gp-theme="classic"] .hero img{animation:gpKen 14s ease-in-out infinite alternate}
-@keyframes gpKen{from{transform:scale(1)}to{transform:scale(1.08)}}
-body[data-gp-theme="moon"] .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,235,190,.8) 1px,transparent 1.4px);background-size:130px 130px,190px 190px;background-position:10px 20px,70px 90px;opacity:.55;animation:gpTwinkle 3.4s ease-in-out infinite alternate}
-@keyframes gpTwinkle{from{opacity:.25}to{opacity:.7}}
-body[data-gp-theme="spa"] #gp-progress{background:linear-gradient(90deg,#f2a65a,#d96c3d,#8e4a7a)}
-body[data-gp-theme="pool"] #gp-progress,body[data-gp-theme="sea"] #gp-progress{background:linear-gradient(90deg,#35b6d9,var(--fx))}
-.gp-dot{position:fixed;width:9px;height:9px;border-radius:50%;z-index:9999;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.gp-fx{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important}}
-</style>
-</head><body data-gp-theme="pool">
-<header><a class="logo">BLUE<i>HOUR</i> 풀빌라</a><a class="call" href="#reserve">예약 문의</a></header>
-<main class="wrap">
-<div class="hero"><div class="hero-main"><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80" alt="바다 앞 인피니티 풀"><div class="hero-txt"><span class="badge">전 객실 프라이빗 풀</span><h1>바다를 보며<br>수영하는 아침</h1><p>객실마다 따뜻한 개별 풀이 있어요. 날짜를 고르면 가능한 객실과 금액이 바로 보여요.</p></div></div>
-<div class="side"><img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=80" alt="풀빌라 객실"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80" alt="리조트 풀과 바다"></div></div>
+<div class="wrap">
+ <p class="notice">예시 템플릿입니다 · 예시 사진/가격 · 실제 예약이 아닙니다. 달력에서 날짜를 눌러 금액이 바뀌는 것을 확인해 보세요.</p>
 
-<div class="reserve" id="reserve"><h2>날짜 먼저 골라보세요</h2><p>체크인 날짜를 누르면 1박 기준 예상 금액이 계산돼요. 마감된 날짜는 선택할 수 없어요.</p>
-<div class="dates" id="dates"></div>
-<div class="row"><div class="total" id="total">날짜를 선택해 주세요</div><button class="cta" onclick="alert('견본 페이지예요. 실제 예약은 연결되지 않았어요.')">이 날짜로 예약하기</button></div></div>
+ <section class="hero" id="booking">
+  <h1>사진보다 먼저,<br>날짜부터 골라보세요</h1>
+  <p>블루아워는 예약 앱처럼 만들었습니다. 달력에서 체크인과 체크아웃을 누르면 객실별 총액이 바로 계산됩니다.</p>
+  <div class="booking">
+   <div class="booking-head"><b>날짜 선택</b>
+    <div class="legend"><span><i style="background:#3182f6"></i>선택</span><span><i style="background:#e8f3ff"></i>숙박 기간</span><span><i style="background:#f2f4f6"></i>마감</span></div>
+   </div>
+   <div class="cal-grid" id="cal"></div>
+   <div class="search-row">
+    <div class="field"><label>체크인</label><input id="ciText" readonly value="날짜를 눌러주세요"></div>
+    <div class="field"><label>체크아웃</label><input id="coText" readonly value="날짜를 눌러주세요"></div>
+    <div class="field"><label>인원</label><select id="guests"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <button class="search-btn" id="resetBtn" type="button">날짜 초기화</button>
+   </div>
+   <p class="hint" id="hint">첫 번째 클릭이 <b>체크인</b>, 두 번째 클릭이 <b>체크아웃</b>입니다. 주말 요금과 마감일이 달력에 표시됩니다. (예시)</p>
+  </div>
+ </section>
 
-<section><div class="kicker">VILLAS</div><h2 class="big">풀의 방향이 다른<br>세 가지 빌라</h2>
-<div class="cards">
-<article class="card"><img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1000&q=80" alt="인피니티 풀"><div><h3>오션 빌라</h3><p>풀 끝에서 바다가 이어져 보이는 대표 객실. 기준 2인, 최대 4인.</p><div class="price">289,000원부터</div></div></article>
-<article class="card"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=80" alt="호텔 침실"><div><h3>선셋 빌라</h3><p>침대에 누워 노을을 보는 구조. 커플 기념일에 가장 많이 골라요.</p><div class="price">319,000원부터</div></div></article>
-<article class="card"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80" alt="리조트 전경"><div><h3>패밀리 빌라</h3><p>거실과 침실이 분리되고 풀이 넓어요. 기준 4인, 최대 6인.</p><div class="price">389,000원부터</div></div></article>
-</div></section>
+ <div class="layout">
+  <main>
+   <section class="card" id="rooms">
+    <h2>객실 비교</h2><p class="sub">선택한 날짜 기준 총액까지 한눈에 비교하세요. 가격은 예시입니다.</p>
+    <div id="roomList"></div>
+   </section>
 
-<section><div class="kicker">INCLUDED</div><h2 class="big">예약하면 함께 준비돼요</h2>
-<div class="amen"><div><b>미온수 풀</b><span>계절에 맞춰 수온을 유지해요</span></div><div><b>조식 바구니</b><span>아침 8시 문 앞에 놓아드려요</span></div><div><b>바비큐 그릴</b><span>테라스에서 바로 구워 드세요</span></div><div><b>레이트 체크아웃</b><span>연박 시 12시까지 머물 수 있어요</span></div></div></section>
+   <section class="card" id="gallery">
+    <h2>사진으로 미리 보기</h2><p class="sub">옆으로 넘겨 보세요. 모두 분위기용 예시 사진입니다.</p>
+    <div class="strip">
+     <figure><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80" alt="풀빌라 수영장 예시"><figcaption>인피니티 풀 (예시 사진)</figcaption></figure>
+     <figure><img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80" alt="객실 예시"><figcaption>객실 내부 (예시 사진)</figcaption></figure>
+     <figure><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80" alt="리조트 풀 예시"><figcaption>야외 풀 (예시 사진)</figcaption></figure>
+     <figure><img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=80" alt="풀사이드 예시"><figcaption>풀사이드 데크 (예시 사진)</figcaption></figure>
+     <figure><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80" alt="다이닝 예시"><figcaption>다이닝 (예시 사진)</figcaption></figure>
+    </div>
+   </section>
 
-<section class="psec" style="--pa:#0b5fa5"><div class="kicker">AMENITIES</div><h2>머무는 동안<br>필요한 것들</h2>
-<div class="pgrid"><div class="pcard"><i></i><b>프라이빗 풀</b><p>객실마다 전용 수영장</p></div><div class="pcard"><i></i><b>온수 풀 옵션</b><p>계절 상관없이 따뜻하게</p></div><div class="pcard"><i></i><b>오션뷰 테라스</b><p>바다 보며 아침 식사</p></div><div class="pcard"><i></i><b>플로팅 조식</b><p>풀 위에서 즐기는 조식</p></div><div class="pcard"><i></i><b>노을 포토존</b><p>해 질 무렵 가장 예쁜 자리</p></div><div class="pcard"><i></i><b>어메니티</b><p>수건·가운·드라이어 완비</p></div></div>
-<div class="who"><h3>이런 분께 추천해요</h3><p>기념일 커플과 친구 모임, 사진 남기고 싶은 분께 맞아요.</p></div></section>
-<section class="psec" style="--pa:#0b5fa5;padding-top:0"><div class="kicker">GALLERY</div><h2>공간을 미리<br>둘러보세요</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80" alt="블루아워 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=80" alt="블루아워 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80" alt="블루아워 공간 사진" loading="lazy"></figure><figure><img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1000&q=80" alt="블루아워 공간 사진" loading="lazy"></figure></div></section>
-<section class="psec" style="--pa:#0b5fa5;padding-top:0"><div class="kicker">A DAY HERE</div><h2>하루의 흐름</h2><div class="tl"><div><b>15:00</b><div><h4>체크인</h4><p>풀에 물 온도 확인</p></div></div><div><b>16:00</b><div><h4>수영</h4><p>바다 보며 첫 수영</p></div></div><div><b>18:30</b><div><h4>노을</h4><p>테라스에서 해넘이</p></div></div><div><b>09:00</b><div><h4>플로팅 조식</h4><p>풀 위 아침 식사</p></div></div></div></section>
-<section class="psec" style="--pa:#0b5fa5;padding-top:0"><div class="kicker">GUIDE</div><h2>예약 전<br>확인하세요</h2>
-<table class="ptable"><tr><th>체크인 / 체크아웃</th><td>15:00 체크인 · 11:00 체크아웃 (얼리 체크인은 당일 문의)</td></tr>
-<tr><th>기준 인원</th><td>객실별 기준 인원 초과 시 1인 20,000원 추가 (예시)</td></tr>
-<tr><th>취소 규정</th><td>7일 전 전액 환불 · 3일 전 50% · 당일 환불 불가 (예시)</td></tr>
-<tr><th>주차</th><td>객실당 1대 무료 주차</td></tr></table>
-<div class="faq">
-<details><summary>예약은 어떻게 확정되나요?</summary><p>날짜와 객실을 고르고 신청하면, 확인 후 확정 안내를 보내드려요. 이 페이지는 구조픽 견본용 예시 템플릿입니다.</p></details>
-<details><summary>바비큐와 옵션은 언제 신청하나요?</summary><p>예약할 때 함께 신청하거나, 체크인 전날까지 말씀해 주시면 준비해 드려요.</p></details>
-<details><summary>인원이 바뀌면 어떻게 하나요?</summary><p>체크인 전날까지 알려주시면 추가 인원 요금만 정산해 드려요.</p></details>
-<details><summary>늦게 도착해도 되나요?</summary><p>네, 미리 알려주시면 비대면 체크인 방법을 안내해 드려요.</p></details>
-</div></section>
-<footer><b>블루아워 풀빌라</b><br>강원 강릉시 예시해변길 7 · 체크인 15시 / 체크아웃 11시<br>구조픽 견본용 예시 템플릿입니다. 사진·가격·날짜는 예시예요.</footer>
-</main>
+   <section class="card" id="options">
+    <h2>옵션 추가</h2><p class="sub">필요한 것만 골라 담으세요. 오른쪽 요약에 바로 반영됩니다. (예시 가격)</p>
+    <div id="optList"></div>
+   </section>
+
+   <section class="card">
+    <h2>이용 안내</h2><p class="sub">예시 안내 문구입니다.</p>
+    <div class="spec" style="font-size:14px">
+     체크인 15:00 · 체크아웃 11:00<br>
+     전 객실 프라이빗 풀 · 온수 풀은 옵션 선택 시 가동 (예시)<br>
+     기준 인원 초과 시 1인 1박 30,000원 추가 (예시)<br>
+     취소·환불 규정은 실제 운영 시 별도 고지가 필요합니다.
+    </div>
+   </section>
+  </main>
+
+  <aside class="summary" aria-label="가격 요약">
+   <h2>가격 요약</h2>
+   <img class="sum-img" id="sumImg" src="" alt="선택 객실 예시 사진">
+   <div class="sum-room" id="sumRoom">객실을 선택하세요</div>
+   <div class="sum-dates" id="sumDates">날짜를 선택하면 금액이 계산됩니다.</div>
+   <div id="sumLines"></div>
+   <div class="grand"><span>총 금액 (예시)</span><strong id="sumTotal">— 원</strong></div>
+   <button class="reserve-btn" id="reserveBtn" type="button">예약 신청하기 (예시)</button>
+   <p class="msg" id="msg" role="status"></p>
+   <p class="fine">예시 템플릿 · 예시 사진/가격<br>실제 예약·결제는 이루어지지 않습니다.</p>
+  </aside>
+ </div>
+</div>
+<footer>블루아워 풀빌라 — 예시 템플릿 · 예시 사진/가격 · 실제 예약이 아닙니다</footer>
+
+<div class="mobilebar">
+ <div><small id="mDates">날짜를 선택하세요</small><strong id="mTotal">— 원</strong></div>
+ <button id="mBtn" type="button">예약 신청 (예시)</button>
+</div>
+
 <script>
-const box=document.getElementById('dates'),total=document.getElementById('total'),days=['일','월','화','수','목','금','토'];
-for(let i=1;i<=14;i++){let d=new Date();d.setDate(d.getDate()+i);let b=document.createElement('button');b.innerHTML=`${d.getDate()}일<small>${days[d.getDay()]}요일</small>`;if(i===4||i===9)b.disabled=true;
-b.onclick=()=>{document.querySelectorAll('.dates button').forEach(x=>x.classList.remove('on'));b.classList.add('on');let weekend=[0,6].includes(d.getDay());let p=weekend?349000:289000;total.innerHTML=`${d.getMonth()+1}월 ${d.getDate()}일 1박 <b>${p.toLocaleString()}원</b>`};box.appendChild(b)}
-</script><script>
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
-</script>
-<script id="gp-fx-script">
-(function(){
-var theme=document.body.dataset.gpTheme;
-var bar=document.createElement('div');bar.id='gp-progress';document.body.appendChild(bar);
-var toast=document.createElement('div');toast.id='gp-toast';document.body.appendChild(toast);
-var lb=document.createElement('div');lb.id='gp-lb';lb.innerHTML='<img alt="확대 사진">';document.body.appendChild(lb);
-var fab=document.createElement('a');fab.id='gp-fab';fab.href='#reserve';fab.textContent='예약하기';document.body.appendChild(fab);
-var tt;function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},3200)}
-window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(p*100)+'%';fab.classList.toggle('show',h.scrollTop>520);
-var hero=document.querySelector('.hero img,.hero-main img');if(hero&&theme!=='classic'&&h.scrollTop<900){hero.style.transform='translateY('+(h.scrollTop*.12)+'px) scale(1.06)'}},{passive:true});
-// stagger reveal (계단식)
-var els=document.querySelectorAll('section, .room, .card, .pcard, figure, .tl>div, details');
-els.forEach(function(el,i){if(!el.classList.contains('rv')){el.classList.add('gp-fx');el.style.setProperty('--d',((i%4)*.09)+'s')}});
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
-document.querySelectorAll('.gp-fx').forEach(function(el){io.observe(el)});
-// count up on view
-document.querySelectorAll('[data-n]').forEach(function(el){var done=false;var o=new IntersectionObserver(function(es){if(es[0].isIntersecting&&!done){done=true;var t=+el.dataset.n,i=1;el.textContent=1;var v=setInterval(function(){i++;el.textContent=Math.min(i,t);if(i>=t)clearInterval(v)},70);o.disconnect()}},{threshold:.4});o.observe(el)});
-// lightbox zoom
-document.querySelectorAll('figure img,.gal img,.gallery img').forEach(function(img){img.classList.add('gp-img');img.addEventListener('click',function(){lb.querySelector('img').src=img.src.replace(/w=\d+/,'w=1800');lb.classList.add('open')})});
-lb.addEventListener('click',function(){lb.classList.remove('open')});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
-// tilt (desktop only)
-if(matchMedia('(hover:hover)').matches){document.querySelectorAll('.room,.card,.pcard').forEach(function(c){c.classList.add('gp-tilt');c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(x*4)+'deg) rotateX('+(-y*4)+'deg) translateY(-3px)'});c.addEventListener('mouseleave',function(){c.style.transform=''})})}
-// toast on choices
-document.querySelectorAll('.dates button').forEach(function(b){b.addEventListener('click',function(){if(!b.disabled)showToast('날짜를 선택했어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('select,input[type="checkbox"],input[type="date"]').forEach(function(el){el.addEventListener('change',function(){showToast('선택이 반영됐어요. 예상 금액을 확인해 보세요.')})});
-document.querySelectorAll('button').forEach(function(b){if(/예약|금액|확인/.test(b.textContent)){b.addEventListener('click',function(){showToast('예시 시안이에요. 실제 예약은 제작 시 연결됩니다.');if(theme==='kids'){burst(b)}})}});
-function burst(el){var r=el.getBoundingClientRect(),cols=['#f2b705','#35b6d9','#ff7a90','#7ac74f'];for(var i=0;i<18;i++){var d=document.createElement('span');d.className='gp-dot';d.style.background=cols[i%4];d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);var a=Math.random()*6.28,v=60+Math.random()*110;d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-40)+'px)',opacity:0}],{duration:750,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=(function(x){return function(){x.remove()}})(d)}}
-// scramble eyebrow (classic/editorial)
-if(theme==='classic'||theme==='editorial'){var eye=document.querySelector('.kicker,.eyebrow');if(eye&&/^[A-Z ·]+$/.test(eye.textContent.trim())){var txt=eye.textContent.trim(),chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ· ',f=0;var iv=setInterval(function(){f++;eye.textContent=txt.split('').map(function(c,i){return i<f*.7?c:(c===' '?' ':chars[Math.random()*chars.length|0])}).join('');if(f*.7>=txt.length){eye.textContent=txt;clearInterval(iv)}},42)}}
-})();
-</script>
-</body></html>
+var ROOMS=[
+ {id:'a',name:'블루 스위트 — 프라이빗 풀',weekday:320000,weekend:420000,base:2,max:4,size:'66㎡',pool:'프라이빗 풀 8m',bed:'킹 침대 1',tags:['프라이빗 풀','오션뷰'],img:'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1600&q=80',desc:'풀과 거실이 한눈에 이어지는 대표 객실'},
+ {id:'b',name:'아워 패밀리 — 복층 풀빌라',weekday:450000,weekend:580000,base:4,max:6,size:'92㎡',pool:'프라이빗 풀 10m',bed:'킹 1 · 퀸 1',tags:['복층','가족 추천'],img:'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80',desc:'두 가족이 함께 와도 넉넉한 복층 구조'},
+ {id:'c',name:'선셋 테라스 — 노을 뷰',weekday:380000,weekend:490000,base:2,max:4,size:'74㎡',pool:'테라스 풀 7m',bed:'킹 침대 1',tags:['노을 뷰','커플 추천'],img:'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80',desc:'해 질 무렵 테라스에서 보는 노을이 주인공'}
+];
+var OPTIONS=[
+ {id:'warm',name:'온수 풀 가동',desc:'체류 기간 내내 따뜻하게 (1박당)',price:60000,perNight:true},
+ {id:'bbq',name:'바비큐 세트',desc:'그릴 + 숯 + 기본 세팅 (1회)',price:50000,perNight:false},
+ {id:'breakfast',name:'조식 2인',desc:'아침 8시 객실 앞 배달 (1박당)',price:40000,perNight:true},
+ {id:'late',name:'레이트 체크아웃',desc:'13:00까지 여유롭게 (1회)',price:70000,perNight:false}
+];
+var state={checkin:null,checkout:null,room:0,guests:2,options:{}};
+function won(n){return n.toLocaleString('ko-KR')+'원'}
+function fmt(d){return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'}
+function isWeekend(d){return d.getDay()===5||d.getDay()===6}
+function key(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+/* deterministic sold-out demo dates: some upcoming days */
+var today=new Date();today.setHours(0,0,0,0);
+var soldOut={};[3,4,11,18,25].forEach(function(n){var d=new Date(today.getTime()+n*864e5);soldOut[key(d)]=true});
+
+function renderCal(){
+ var cal=document.getElementById('cal');cal.innerHTML='';
+ for(var m=0;m<2;m++){
+  var base=new Date(today.getFullYear(),today.getMonth()+m,1);
+  var box=document.createElement('div');box.className='month';
+  box.innerHTML='<h3>'+base.getFullYear()+'년 '+(base.getMonth()+1)+'월</h3>';
+  var dow=document.createElement('div');dow.className='dow';
+  '일월화수목금토'.split('').forEach(function(s){var sp=document.createElement('span');sp.textContent=s;dow.appendChild(sp)});
+  box.appendChild(dow);
+  var days=document.createElement('div');days.className='days';
+  for(var i=0;i<base.getDay();i++){var e=document.createElement('span');e.className='day empty';days.appendChild(e)}
+  var last=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  for(var dnum=1;dnum<=last;dnum++){
+   (function(){
+    var date=new Date(base.getFullYear(),base.getMonth(),dnum);
+    var btn=document.createElement('button');btn.type='button';btn.className='day';
+    if(date.getDay()===0)btn.classList.add('sun');else if(isWeekend(date))btn.classList.add('weekend');
+    var sold=!!soldOut[key(date)], past=date<today;
+    var priceNote=sold?'<small class="sold">마감</small>':'<small>'+(isWeekend(date)?'주말':'평일')+'</small>';
+    btn.innerHTML=dnum+priceNote;
+    if(past||sold)btn.disabled=true;
+    if(state.checkin&&state.checkout&&date>state.checkin&&date<state.checkout)btn.classList.add('inrange');
+    if((state.checkin&&key(date)===key(state.checkin))||(state.checkout&&key(date)===key(state.checkout)))btn.classList.add('sel');
+    btn.setAttribute('aria-label',fmt(date)+(sold?' 마감':''));
+    btn.addEventListener('click',function(){pickDate(date)});
+    days.appendChild(btn);
+   })();
+  }
+  box.appendChild(days);cal.appendChild(box);
+ }
+}
+function pickDate(date){
+ if(!state.checkin||(state.checkin&&state.checkout)||date<=state.checkin){
+  state.checkin=date;state.checkout=null;
+ }else{
+  /* if range contains sold-out night, restart */
+  var cur=new Date(state.checkin),blocked=false;
+  while(cur<date){if(soldOut[key(cur)])blocked=true;cur=new Date(cur.getTime()+864e5)}
+  if(blocked){state.checkin=date;state.checkout=null;document.getElementById('hint').innerHTML='선택 기간에 <b>마감일</b>이 있어 체크인을 다시 잡았습니다.';}
+  else state.checkout=date;
+ }
+ renderCal();update();
+}
+function nights(){if(!state.checkin||!state.checkout)return 0;return Math.round((state.checkout-state.checkin)/864e5)}
+function roomCost(r){
+ var n=nights();if(!n)return null;
+ var total=0,cur=new Date(state.checkin);
+ for(var i=0;i<n;i++){total+=isWeekend(cur)?r.weekend:r.weekday;cur=new Date(cur.getTime()+864e5)}
+ var extra=Math.max(0,state.guests-r.base)*30000*n;
+ return {room:total,extra:extra,total:total+extra};
+}
+function renderRooms(){
+ var list=document.getElementById('roomList');list.innerHTML='';
+ ROOMS.forEach(function(r,i){
+  var c=roomCost(r);
+  var el=document.createElement('article');el.className='room'+(state.room===i?' on':'');
+  el.innerHTML='<img src="'+r.img+'" alt="'+r.name+' 예시 사진">'
+   +'<div><h3>'+r.name+'</h3><div class="badges">'+r.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'<span class="gray">기준 '+r.base+'명 · 최대 '+r.max+'명</span></div>'
+   +'<p class="spec">'+r.desc+'<br>'+r.size+' · '+r.pool+' · '+r.bed+'</p></div>'
+   +'<div class="room-side"><div><div class="per">평일 1박 (예시)</div><div class="amt">'+won(r.weekday)+'</div>'
+   +'<div class="total-note">'+(c?nights()+'박 총 '+won(c.total):'날짜 선택 시 총액 표시')+'</div></div>'
+   +'<button type="button" class="select-btn">'+(state.room===i?'선택됨 ✓':'이 객실 선택')+'</button></div>';
+  el.querySelector('.select-btn').addEventListener('click',function(){state.room=i;update()});
+  list.appendChild(el);
+ });
+}
+function renderOptions(){
+ var list=document.getElementById('optList');list.innerHTML='';
+ OPTIONS.forEach(function(o){
+  var lab=document.createElement('label');lab.className='opt';
+  lab.innerHTML='<div><b>'+o.name+'</b><p>'+o.desc+'</p></div><div class="right"><span>'+won(o.price)+(o.perNight?' /박':'')+'</span><input type="checkbox" '+(state.options[o.id]?'checked':'')+'></div>';
+  lab.querySelector('input').addEventListener('change',function(e){state.options[o.id]=e.target.checked;update()});
+  list.appendChild(lab);
+ });
+}
+function update(){
+ state.guests=+document.getElementById('guests').value;
+ document.getElementById('ciText').value=state.checkin?fmt(state.checkin):'날짜를 눌러주세요';
+ document.getElementById('coText').value=state.checkout?fmt(state.checkout):'날짜를 눌러주세요';
+ renderRooms();renderOptions();
+ var r=ROOMS[state.room],n=nights(),c=roomCost(r);
+ document.getElementById('sumImg').src=r.img;
+ document.getElementById('sumRoom').textContent=r.name;
+ var lines='',total=0;
+ if(c){
+  document.getElementById('sumDates').textContent=fmt(state.checkin)+' → '+fmt(state.checkout)+' · '+n+'박 · '+state.guests+'명';
+  lines+='<div class="line"><span>객실 '+n+'박</span><b>'+won(c.room)+'</b></div>';
+  if(c.extra)lines+='<div class="line"><span>인원 추가</span><b>'+won(c.extra)+'</b></div>';
+  total=c.total;
+  OPTIONS.forEach(function(o){if(state.options[o.id]){var p=o.price*(o.perNight?n:1);total+=p;lines+='<div class="line"><span>'+o.name+'</span><b>'+won(p)+'</b></div>'}});
+ }else{
+  document.getElementById('sumDates').textContent=state.checkin?'체크아웃 날짜를 눌러주세요.':'날짜를 선택하면 금액이 계산됩니다.';
+  lines='<div class="line"><span>평일 1박</span><b>'+won(r.weekday)+'</b></div><div class="line"><span>주말 1박</span><b>'+won(r.weekend)+'</b></div>';
+ }
+ document.getElementById('sumLines').innerHTML=lines;
+ document.getElementById('sumTotal').textContent=c?won(total):'— 원';
+ document.getElementById('mTotal').textContent=c?won(total):'— 원';
+ document.getElementById('mDates').textContent=c?(fmt(state.checkin)+' · '+n+'박 · '+r.name.split(' —')[0]):'날짜를 선택하세요';
+ return {r:r,n:n,total:total,ready:!!c};
+}
+function reserve(){
+ var u=update(),m=document.getElementById('msg');
+ if(!u.ready){m.textContent='먼저 달력에서 체크인과 체크아웃을 선택해 주세요.';document.getElementById('booking').scrollIntoView({behavior:'smooth'});return}
+ m.textContent=u.r.name+' '+u.n+'박, 예시 금액 '+won(u.total)+'으로 신청이 접수된 것처럼 표시됩니다. (실제 예약 아님)';
+ alert('예시 템플릿입니다.\n'+u.r.name+' · '+u.n+'박 · '+won(u.total)+'\n실제 예약·결제는 이루어지지 않습니다.');
+}
+document.getElementById('guests').addEventListener('change',update);
+document.getElementById('resetBtn').addEventListener('click',function(){state.checkin=null;state.checkout=null;renderCal();update()});
+document.getElementById('reserveBtn').addEventListener('click',reserve);
+document.getElementById('mBtn').addEventListener('click',reserve);
+/* default: check in +7, out +9 (skip if sold out by shifting) */
+(function(){var s=7;while(soldOut[key(new Date(today.getTime()+s*864e5))]||soldOut[key(new Date(today.getTime()+(s+1)*864e5))])s++;
+ state.checkin=new Date(today.getTime()+s*864e5);state.checkout=new Date(today.getTime()+(s+2)*864e5);})();
+renderCal();update();
+</script></body></html>
