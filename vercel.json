@@ -5,6 +5,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/photo",
+      "destination": "/booth.html"
+    },
+    {
       "source": "/profile",
       "destination": "/profile.html"
     },
@@ -33,6 +37,9 @@
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"
+    },
+    "api/booth.js": {
+      "maxDuration": 180
     }
   }
 }

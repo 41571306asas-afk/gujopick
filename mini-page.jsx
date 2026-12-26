@@ -248,6 +248,7 @@ function Form({invite,onPreview}){
  <div className="tip">↔　예시 캐릭터를 상하좌우로 돌려보세요</div>
  <div className="flex justify-center gap-5 mt-4 text-sm font-bold"><a href={'/p/'+sample.slug}>완성 예시 ↗</a><a href="/p/minjun+yuna">친구와 함께 ↗</a></div></div></aside>
  <form onSubmit={submit} className="panel" id="create">
+ <a href="/photo" style={{display:'flex',alignItems:'center',gap:14,padding:12,background:'#eff4ff',borderRadius:18,textAlign:'left'}}><img src="/booth-sample.webp" alt="" style={{width:60,borderRadius:7,transform:'rotate(-4deg)'}}/><span><b>실사 네컷 찍기 ↗</b><small>같이 찍은 한 장 또는 친구 초대로</small></span></a>
  {invite&&<p className="notice">{invite.split('.')[0]}님의 초대 · 둘이 함께 서는 프로필</p>}
  <h2>내 프로필 만들기</h2>
  {!live&&<p className="notice">무료 데모 · 사진은 기기에만 남고 예시 캐릭터가 사용돼요. 주소 선점과 공개 등록은 준비 중이에요.</p>}
@@ -409,7 +410,7 @@ function Profile({people,preview,back,canInvite}){
  <p role="status">{note}</p></section>
  {people.filter(p=>p.shop).map(p=><section className="business" key={p.slug}><h2>사장님 가게 홈페이지도<br/>이렇게 만들어드려요.</h2><p>시안 먼저 보고 마음에 들 때만 99,000원</p><small>호스팅·도메인은 선택사항이며 비용은 별도입니다.</small>
  <a className="primary" href={'/order.html?'+new URLSearchParams({miniShop:p.shop,miniIndustry:p.industry})+'#/homepage'}>무료 시안 신청하기 →</a></section>)}
- <a className="sub" href="/profile">내 미니 프로필 만들기 →</a><Badge/></article>
+ <a className="sub" href="/photo">친구와 실사 네컷 찍기 ↗</a><a className="sub" href="/profile">내 미니 프로필 만들기 →</a><Badge/></article>
 }
 export default function Mini(){
  const [view,show]=useState(null),[invite,setInvite]=useState(''),[ready,start]=useState(false),[error,fail]=useState('')
