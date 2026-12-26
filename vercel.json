@@ -2,5 +2,31 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "node build.mjs",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/profile",
+      "destination": "/profile.html"
+    },
+    {
+      "source": "/p/minjun",
+      "destination": "/mini-minjun.html"
+    },
+    {
+      "source": "/p/yuna",
+      "destination": "/mini-yuna.html"
+    },
+    {
+      "source": "/p/minjun\\+yuna",
+      "destination": "/mini-minjun+yuna.html"
+    },
+    {
+      "source": "/p/yuna\\+minjun",
+      "destination": "/mini-yuna+minjun.html"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/api/mini?op=page&slug=:slug"
+    }
+  ]
 }

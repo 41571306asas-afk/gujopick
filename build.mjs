@@ -227,3 +227,7 @@ execFileSync('node',['--check',order]);
 
 
 
+
+addContact(order,'function kR({sampleId:e,onSampleChange:t,productionMethod:i,onProductionMethodChange:r}){let[a,n]=V(""),[o,l]=V("")','function kR({sampleId:e,onSampleChange:t,productionMethod:i,onProductionMethodChange:r}){const gpMini=new URLSearchParams(window.location.search);xe(()=>{if(gpMini.has("miniShop"))setTimeout(()=>document.getElementById("apply")?.scrollIntoView(),250)},[]);let[a,n]=V((gpMini.get("miniShop")||"").slice(0,40)),[o,l]=V((gpMini.get("miniIndustry")||"").slice(0,24))');
+execFileSync('node',['--check',order]);
+await import('./mini-export.mjs');
