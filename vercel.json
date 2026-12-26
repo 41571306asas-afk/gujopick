@@ -5,6 +5,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/menu-photo",
+      "destination": "/menu-photo.html"
+    },
+    {
       "source": "/photo",
       "destination": "/booth.html"
     },

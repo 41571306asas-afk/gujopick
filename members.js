@@ -1,3 +1,5 @@
+// Menu photo artifact moved to its own page; keep old hash links working.
+(()=>{const go=()=>{if(location.pathname!=='/menu-photo.html'&&location.hash.startsWith('#/photo'))location.replace('/menu-photo.html'+(location.hash.includes('jobs')?'#/my':'#/'))};addEventListener('hashchange',go);go()})();
 (()=>{
  async function call(op,args={}){
   const {token,...p}=args;
