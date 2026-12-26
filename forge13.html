@@ -7,7 +7,7 @@
 </style>
 <header><a href="#film" class="logo"><b>///</b>FORGE</a><nav><a href="#color">랩핑 컬러</a><a href="#finish">시공 전후</a><a href="#menu">서비스</a><a href="#cases">시공 사례</a><a href="#quote">견적</a><a class="cta" href="#book">예약하기 ↗</a></nav></header>
 <main><div id="film" class="track"><div class="stage"><div class="media"><video muted playsinline preload="auto" poster="g63-open.webp" aria-label="지바겐 폼 세차와 유광 랩핑 영상"><source media="(max-width: 760px)" src="g63-mobile.mp4" type="video/mp4"><source src="forge13.mp4?v=g63film" type="video/mp4"></video></div>
-<div class="copy"><small>G 63 &nbsp; / &nbsp; FORGE AUTO STUDIO</small><h1></h1><p></p></div>
+<div class="veil"></div><div class="copy"><small>G 63 &nbsp; / &nbsp; FORGE AUTO STUDIO</small><h1></h1><p></p></div>
 <div class="bar"><button id="play">▶ 영상 재생</button><div class="line"><i></i></div><span id="num"></span><a href="#about">SCROLL ↓</a></div></div></div>
 <section id="about" class="duo"><div><small>01 / FORGE AUTO STUDIO</small><h2>BLACK.<br><span>BY DESIGN.</span></h2><h3>검은색에도 표정이 있습니다.</h3><p>빛을 부드럽게 흩트리는 사틴, 주변 풍경까지 선명하게 담는 유광. 같은 차체에 두 가지 마감을 입혀 봤습니다. 지바겐의 각진 모서리에 조명이 어떻게 닿는지 살펴보세요.</p><a href="#color" class="link">컬러 선택하기 ↓</a></div><img loading="lazy" src="forge13-4.webp" alt="물방울과 조명이 비치는 지바겐 보닛"></section>
 <section id="color"><small>02 / WRAP CONFIGURATOR</small><h2>YOUR <span>COLOR.</span></h2><div class="duo">
@@ -67,7 +67,25 @@ details{border-top:1px solid #414645;padding:22px 0}summary{cursor:pointer;font-
 @media(prefers-reduced-motion:no-preference){.seen h2,.seen .duo>.tile:first-child{animation:arrive .7s ease-out both}@keyframes arrive{from{transform:translateY(25px);opacity:.25}to{transform:translateY(0);opacity:1}}}
 @media(max-width:850px){.duo,#cards{grid-template-columns:1fr;gap:24px}#cards{gap:40px}.row .tile,.row img{width:26%}.row button{font-size:13px}.row p{font-size:13px}.row{gap:12px}#about img{aspect-ratio:16/10}#reviewText{font-size:22px}nav a:not(.cta){display:none}nav a[href="#quote"]{display:inline-block}#steps button{padding:15px 0}form{grid-template-columns:1fr;gap:0}}
 @media(max-width:540px){.pair{grid-template-columns:1fr}.row{display:grid;grid-template-columns:1fr auto}.row .tile,.row img{grid-column:1/-1;width:100%;margin-bottom:8px}.row button{padding:12px 2px}.logo{font-size:21px}nav{font-size:12px}.cta{padding:12px}.actions button{font-size:16px}small{font-size:10px}}
-</style><script>
+</style><style>@media(max-aspect-ratio:1/1){
+ .stage{--vh:min(72vw,60svh);--mid:43%;--depth:0;isolation:isolate}
+ .stage:before,.stage:after{content:"";position:absolute;inset-inline:-3%;background-image:url(forge-tall.webp);background-repeat:no-repeat;pointer-events:none;z-index:-2}
+ .stage:before{top:0;height:calc(var(--mid) - var(--vh)*.26);background-size:100% 259%;background-position:50% 0;transform:scale(calc(1 + var(--depth)*.1));transform-origin:center bottom}
+ .stage:after{bottom:0;height:calc(100% - var(--mid) - var(--vh)*.26);background-size:100% 286%;background-position:50% 100%;transform:scale(calc(1 + var(--depth)*.16));transform-origin:center top}
+ .stage .media{height:var(--vh);top:var(--mid);z-index:-1;transform:translateY(-50%) scale(var(--zoom,1));-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 87%,transparent)}
+ .stage .media:after{display:none}
+ .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#020407aa,transparent 29%,transparent 53%,#02060991 68%,#010506dc 100%),linear-gradient(30deg,#01050891,transparent 43%);box-shadow:inset 0 0 48px #01040977}
+ .stage .copy{bottom:12%;text-shadow:0 2px 14px #000}
+ .stage h1{font-size:min(12vw,7svh);margin:10px 0 14px}
+ .stage h1 span{color:#071b1ad9;-webkit-text-stroke:1.3px var(--a)}
+ .stage .bar{bottom:3.5%}
+ .copy small{color:var(--a)}
+ .copy p{color:white}
+ .stage[data-sunset] .veil{background-color:#ff721423;mix-blend-mode:normal}
+ .stage .media{will-change:transform}
+}
+@media(min-aspect-ratio:3/4) and (max-aspect-ratio:1/1){.stage .copy{bottom:10%}.stage h1{font-size:5svh}}</style>
+<script>
 const $=s=>document.querySelector(s),v=$('video'),play=$('#play'),track=$('#film')
 const scenes=[
  [0,'FOAM','FIRST.','스크롤로 지바겐의 변화를 확인하세요.'],
@@ -78,7 +96,16 @@ const scenes=[
  [9.85,'KEYS BACK.','JAW DOWN.','이제, 다시 달릴 시간입니다.']]
 let idx=-1,playing=false,target=0,end=12,frame=0
 const distance=()=>Math.max(1,track.offsetHeight-$('.stage').offsetHeight)
+const stage=$('.stage'),portrait=matchMedia('(max-aspect-ratio:1/1)')
 function draw(t){
+ if(portrait.matches){
+  const ease=(a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)}
+  const close=(ease(2.35,2.7)-ease(4.15,4.52))+(ease(7.6,8.4)-ease(9.5,10.2))
+  const depth=ease(0,2)*.23+ease(4.5,8)*.77-ease(9,11)*.84
+  stage.style.setProperty('--depth',reduced.matches?0:depth)
+  stage.style.setProperty('--zoom',reduced.matches?1:1+close*.55+ease(9.85,11.9)*.21)
+  stage.toggleAttribute('data-sunset',t>=9.85)
+ }
  $('.line i').style.width=(100*t/end)+'%'
  const n=scenes.filter(x=>x[0]<=t).length-1
  if(n===idx)return
@@ -225,3 +252,4 @@ if('IntersectionObserver' in window){
  const io=new IntersectionObserver(items=>items.forEach(x=>{if(x.isIntersecting){x.target.classList.add('seen');io.unobserve(x.target)}}))
  document.querySelectorAll('section').forEach(el=>io.observe(el))
 }</script></html>
+
