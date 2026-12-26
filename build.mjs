@@ -9,15 +9,20 @@ let code=read(file).replace('var X=dm();','var X=window.connectGujopick(()=>Tt, 
 .replace('pe.linked||c?s("a",{href:"#/photo/jobs"','pe.id?null:pe.linked||c?s("a",{href:"#/photo/jobs"');
 if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw Error('Missing site adapter');
 write(file,code);
-if(!fs.existsSync('public/order.html'))fs.copyFileSync('public/index.html','public/order.html');
-fs.copyFileSync('main.html','public/index.html');
+
+for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public']);
+const scripts='<script src="/delivery.js"></script><script src="/members.js"></script>';
+for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
+write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
+write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
+const order='public/assets/index-e56e1dsf.js';
+let js=read(order).replace('function Zg(){let[e,t]=V("landing"),[i,r]=V(null)','function Zg(){let sample=Ce.find(v=>v.id===new URLSearchParams(location.search).get("sample"));let[e,t]=V(sample?"preview":"landing"),[i,r]=V(sample||null)').replace('var Li=Fh();','var Li=window.websiteActions(Rp,FR,()=>Jt);')
+.replace('href:"#top","aria-label":"구조픽 홈으로"','href:"/","aria-label":"구조픽 홈으로"');
+if(!js.includes('window.websiteActions('))throw Error('Unexpected order page');
+write(order,js);
+write(file,read(file).replace('children:[n("div",{children:[s("label",{htmlFor:"auth-email"', 'children:[s("p",{className:"text-sm text-[var(--dim)]",children:"계정과 신청 내역은 현재 브라우저에만 저장됩니다. 공용 기기에서는 비회원으로 신청해 주세요."}),n("div",{children:[s("label",{htmlFor:"auth-email"').replace('maxLength:8,placeholder:"','maxLength:24,placeholder:"').replace('다른 기기의 로그인은 종료됐습니다.','이 브라우저에 저장했습니다.').replace('회원가입 후 내 작업에 아래 연결 코드를 입력하면 이 신청이 내 계정에 연결됩니다.','이 브라우저에서 신청 내역을 확인할 수 있습니다.'));
 let app=read('public/app.js');
 let answer=app.slice(app.indexOf('const answer=q=>'),app.indexOf('const send=q=>',app.indexOf('정확한 상담은 신청 폼')));
 write('public/connect.js',read('connect.js')+'\nfunction consult(q){const SERVICES=[];'+answer+';return answer(q).text}');
-app=app.replace(/ if\(notifyStatus!=="sent"\)\{[\s\S]*?(?= const code=Math.random)/,' if(notifyStatus!=="sent"){sessionStorage.removeItem(dupKey);return null}\n')
-.replace('if(prev)return','if(prev?.notifyStatus==="sent")return')
-.replace('const chosen=new Set($$(".fOpt:checked")','if(!res){err.textContent="메일 발송을 확인할 수 없습니다. 입력 내용을 확인하고 다시 시도해 주세요.";return}\n  const chosen=new Set($$(".fOpt:checked")')
-.replace('$("#pResult").innerHTML=', 'if(!res){$("#pErr").textContent="전송 실패. 다시 시도해 주세요.";e.target.querySelector("button[type=submit]").disabled=false;return}$("#pResult").innerHTML=')
-.replace('if(seg.length===0)return viewHome();','if(seg.length===0)return location.replace("/");');
-write('public/app.js',app);
-for(const p of ['app.js','connect.js','assets/index-vf1xhrg0.js'])execFileSync('node',['--check','public/'+p]);
+
+for(const p of ['members.js','delivery.js','connect.js','assets/index-vf1xhrg0.js','assets/index-e56e1dsf.js'])execFileSync('node',['--check','public/'+p]);
