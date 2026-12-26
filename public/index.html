@@ -1,59 +1,16 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>구조픽 — 구조를 고르는 홈페이지</title>
-<meta name="description" content="시안 먼저 보고 마음에 들면 그때 결제하세요. 홈페이지 제작비 99,000원.">
+<title>구조픽 — 시안 먼저, 결제는 나중에</title>
+<meta name="description" content="시안 먼저 보고 마음에 들면 그때 결제하세요. 홈페이지 제작비 99,000원, 호스팅·도메인은 선택 사항.">
+<meta property="og:title" content="구조픽 — 구조를 고르는 홈페이지">
+<meta property="og:description" content="시안 2가지를 비교하고 마음에 들 때만 결제하세요. 제작비 99,000원.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='42' height='42' rx='10' fill='%238E99A9'/%3E%3Crect x='54' y='0' width='42' height='42' rx='10' fill='%231B4FCE'/%3E%3Crect x='4' y='54' width='42' height='42' rx='10' fill='%238E99A9'/%3E%3Crect x='54' y='54' width='42' height='42' rx='10' fill='%238E99A9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/styles.css">
 </head><body>
-<header><a class="logo" href="#"><span class="blocks"><i></i><i class="blue"></i><i></i><i></i></span>구조픽</a>
-<nav><a href="#services">서비스</a><a href="#samples">구조 견본</a><a href="#photo">구조픽 포토</a><a href="#apply" class="cta">시안 신청</a></nav></header>
-
-<section class="hero">
-<p class="badge">✓ 마음에 안 들면 결제 안 해도 돼요</p>
-<h1>시안 먼저 보고<br>마음에 들면<br><em>그때 결제하세요</em></h1>
-<p class="sub">홈페이지 제작비 <b>99,000원</b> · 호스팅·도메인은 선택 사항</p>
-<a class="btn" href="#apply">무료로 시안 신청하기</a>
-<div class="stats">
-<div><b data-count="12">1</b><span>구조 견본</span></div>
-<div><b data-count="99000" data-suffix="원">1</b><span>제작비 한 번</span></div>
-<div><b data-count="2">1</b><span>시안 비교 후 결정</span></div>
-<div><b data-count="5">1</b><span>바로 신청 가능</span></div>
-</div></section>
-
-<section id="services"><h2>대표 서비스</h2><div class="cards">
-<article><h3>웹사이트 제작</h3><p>구조를 골라 시안 2가지를 비교하고, 마음에 들 때만 결제합니다. 결제 후 구조 교체 1회 무료.</p><b>제작비 한 번 99,000원</b><a href="#apply">신청하기 →</a></article>
-<article><h3>네이버 플레이스 세팅</h3><p>검색에서 가게가 제대로 보이도록 플레이스 정보를 세팅합니다.</p><b>제작비 한 번 49,000원</b><a href="#apply">신청하기 →</a></article>
-<article><h3>메뉴 사진 변환</h3><p>찍은 메뉴 사진을 배경 교체·보정·포스터로 바꿔 드립니다.</p><b>장당 2,900원</b><a href="#photo">자세히 보기 →</a></article>
-</div>
-<p class="more">리뷰 관리 구독 월 19,900원 · 로고 제작 49,000원부터 · 릴스·쇼츠 29,000원부터 · 메뉴판·QR 메뉴 39,000원 · 인스타 시작 패키지 79,000원 · 월 구독 베이직 99,000원 / 스탠다드 199,000원 / 프리미엄 399,000원</p>
-</section>
-
-<section id="samples"><h2>구조 견본 12종</h2>
-<p>마음에 드는 구조는 업종이 달라도 바꿔서 주문할 수 있어요. 주문제작은 별도 문의입니다.</p>
-<div class="chips" id="sampleChips"></div></section>
-
-<section id="photo"><h2>구조픽 포토</h2>
-<p>메뉴 사진 최대 10장 업로드 → 배경 교체·배경 제거·밝게 보정·포스터 제작. 배경 제거 예시는 흰 배경으로 보여드리지만 실제 작업물은 투명 PNG 누끼로 드립니다.</p>
-<ul><li>1장 2,900원</li><li>10장 19,900원</li><li>월 50장 29,900원</li></ul>
-<a class="btn" href="#apply" data-type="메뉴 사진 변환">사진 변환 신청하기</a></section>
-
-<section id="apply"><h2>시안 신청</h2>
-<form id="applyForm">
-<input name="company_website" tabindex="-1" autocomplete="off" class="trap" aria-hidden="true">
-<label>신청 종류<select name="type"><option>홈페이지 제작</option><option>네이버 플레이스 세팅</option><option>메뉴 사진 변환</option><option>로고 제작</option><option>월 구독</option><option>주문제작 문의</option></select></label>
-<label>이름<input name="name" required></label>
-<label>연락처<input name="phone" required inputmode="tel" placeholder="010-0000-0000"></label>
-<label>가게명<input name="shop"></label>
-<label>업종<input name="industry" placeholder="예: 카페"></label>
-<label>선택 구조<select name="structure" id="structureSel"></select></label>
-<label class="check"><input type="checkbox" id="hosting"> 호스팅 연 39,000원 추가</label>
-<label class="check"><input type="checkbox" id="domain"> 도메인 대행 연 29,000원 추가</label>
-<p class="estimate">예상 첫 결제 <b id="estimate">99,000원</b></p>
-<label>요청사항<textarea name="message" rows="4"></textarea></label>
-<button class="btn" type="submit">신청하기</button>
-<p id="result" role="status"></p>
-</form></section>
-
-<footer><p>구조픽 · 시안 먼저, 결제는 나중에</p><p class="dim">사업자 정보는 확정 후 표기합니다.</p></footer>
+<div id="app"></div>
+<div id="chatRoot"></div>
+<script src="/samples.js"></script>
 <script src="/app.js"></script>
 </body></html>

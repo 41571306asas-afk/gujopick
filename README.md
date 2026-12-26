@@ -1,20 +1,39 @@
 # 구조픽 (gujopick)
 
 시안 먼저 보고 마음에 들면 그때 결제하는 소상공인 홈페이지 제작 서비스.
-회사 메인 + 홈페이지 신청 + 구조픽 포토를 하나의 일반 웹 프로젝트로 통합한 GitHub 이전본.
+원본 3개 사이트(회사 메인 / 홈페이지 신청 / 구조픽 포토)를 하나의 일반 웹 프로젝트로 재현한 GitHub 운영본.
+배포: https://gujopick.vercel.app (main 푸시 시 자동 반영)
+
+## 포함 기능
+- 회사 메인: 하이브리드 메인, 대표 서비스 3종 3D 가로 캐러셀, 서비스 전체보기 9종 캐러셀,
+  숫자 카운트업, 월 구독 3단계, 비용 계산기(호스팅·도메인 기본 꺼짐), 진행 과정, FAQ
+- 서비스 11종 전용 페이지 (로고 포트폴리오 20종·브랜드 보드, QR 메뉴 폰 목업, 릴스 예시 포함)
+- 홈페이지 신청: 구조 견본 12종(1번 서월주막 시네마틱, 12번 벨로라 모터스 3D 시네마틱),
+  견본 미리보기, 신청 폼(옵션 토글·예상 총액·주문제작·완료 후 업셀·연결 코드)
+- 구조픽 포토: 원본→결과 좌우 비교 슬라이더, 배경 제거 흰 배경 예시(실작업 투명 PNG),
+  사진 최대 10장 업로드 미리보기, 요금제 신청
+- 무료 검색 점검: 공개 웹 실제 검색 7개 항목 (확인됨/찾지 못함/확인 불가 + 근거 링크)
+- AI 상담: 전 페이지 플로팅, 실제 가격 기반 추천, 순위 보장 거부
+- 회원가입·로그인·마이페이지(신청 연결 코드, 말로 고치는 수정 요청, 검색 성적표 자리)
+- 관리자페이지: 신청 목록·상태 변경·메일 발송 상태, 수정 요청, 회원·권한
+  (관리자 계정: admin@ 으로 시작하는 이메일로 가입)
 
 ## 구조
-- `public/` — 정적 페이지 (index.html / styles.css / app.js)
-- `api/apply.js` — 신청 접수 + 알림 메일 서버리스 함수 (Vercel)
-  - `RESEND_API_KEY`가 있으면 Resend로, 없으면 FormSubmit으로 isk7136@nate.com에 발송
+- `public/` — index.html / styles.css / app.js / samples.js (견본·서비스·로고 데이터)
+- `api/apply.js` — 신청 접수 + 알림 메일 (isk7136@nate.com)
+  - `RESEND_API_KEY` 있으면 Resend, 없으면 서버 FormSubmit 시도 후 브라우저 FormSubmit 폴백
   - 수신 주소 변경: 환경변수 `NOTIFY_EMAIL`
+- `api/search-check.js` — 무료 검색 점검 (공개 웹 검색)
 
-## 배포 (무료, Vercel)
-1. https://vercel.com 로그인 (GitHub 계정으로 가입)
-2. Add New → Project → `41571306asas-afk/gujopick` Import
-3. Framework Preset: Other, Root Directory: `./` 그대로 Deploy
-4. 배포 후 `https://gujopick.vercel.app` 형태 주소 발급 (무료)
-5. (선택) Settings → Environment Variables에 `RESEND_API_KEY`, `NOTIFY_EMAIL` 등록 후 Redeploy
+## 데이터 저장에 대해 (솔직히)
+- 신청은 알림 메일로 즉시 수신됩니다.
+- 회원·신청·관리자 데이터는 현재 브라우저 localStorage에 저장됩니다.
+  기기 간 공유가 필요한 실운영 단계에서는 DB(Supabase 무료 등) 연결이 필요합니다.
+  코드 구조는 그대로 두고 저장 계층만 교체하면 됩니다.
+
+## 배포 (Vercel)
+- GitHub `41571306asas-afk/gujopick` main 브랜치 푸시 → 자동 배포
+- Framework Preset: Other, Root Directory: `./`, outputDirectory: `public`
 
 ## 도메인 연결
 1. 도메인 구매 후(예: gujopick.kr — 구매는 승인 후) Vercel Project → Settings → Domains → Add
@@ -23,9 +42,10 @@
 
 ## 카카오 연동 (고객 사이트 포함)
 - 카카오채널 상담 버튼: 채널 URL 링크만으로 가능 (심사 없음)
-- 알림톡: 고객 사업자 명의로 발신프로필 등록 + 템플릿 심사 필요. 코드는 `api/`에 함수 추가 방식으로 확장 가능
+- 알림톡: 고객 사업자 명의로 발신프로필 등록 + 템플릿 심사 필요. `api/`에 함수 추가 방식으로 확장
 
 ## 주의
 - 기존 resellze(itpick) 저장소와 무관하며 건드리지 않음
-- 사업자 정보는 확정 후 푸터에 표기
-- 신청 데이터는 현재 메일로만 수신. DB(Supabase 무료 등) 연결 시 관리자·회원 시스템 복원 가능
+- 사업자 정보는 확정 후 푸터에 표기 (기존 사업자와 겹치지 않게)
+- 견본·포트폴리오는 개념 작업으로 표기. 가짜 후기·실적 없음
+- 12번 견본 3D 모델 출처: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR)
