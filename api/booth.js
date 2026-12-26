@@ -26,7 +26,7 @@ function open(key,data){
  return Buffer.concat([c.update(b.subarray(28)),c.final()])
 }
 const likeness=`For image generation and photo editing, prioritize the identity in any reference photo I upload. Treat that photo as the primary source for appearance. Preserve the subject's face shape, eye shape and spacing, eyebrows, nose, lips, jawline, skin tone, age, hairline and hairstyle unless I explicitly request a change. Keep skin texture, facial proportions and expressions natural. Do not beautify the subject into a different person, reshape the face, enlarge the eyes, alter their ethnicity, or over-smooth skin. Change only the details I request, such as the outfit, background, lighting, framing or pose. For realistic photos, use believable anatomy, natural camera perspective and photographic lighting. When instructions conflict, prioritize likeness over generic beauty or style preferences. For photo edits, preserve everything outside the requested changes. If the reference is unclear, ask for a clearer image. Do not claim perfect identity matching; aim for the closest faithful result possible. Give me the image or a ready-to-use image prompt, whichever I ask for.`
-async function render(images,theme,solo){
+async function render(images,theme,solo,billing={}){
  const subject=solo
   ? 'Exactly ONE adult from the reference, alone throughout, no twin or reflection. In reading order: 1 original angle and expression, 2 lean slightly closer and raise a V beside the shoulder, 3 glance aside with a restrained smile, 4 relax the shoulders and look back into camera with a small smile.'
   : (images.length===1
@@ -51,7 +51,11 @@ async function render(images,theme,solo){
   if(err?.error?.code==='moderation_blocked'||err?.error?.code==='content_policy_violation')throw Error('unsuitable')
   throw Error('model '+r.status)
  }
- const image=(await r.json()).data?.[0]?.b64_json
+ const response=await r.json(), image=response.data?.[0]?.b64_json
+ const usage=response.usage,details=usage?.input_tokens_details
+ if([details?.image_tokens,details?.text_tokens,usage?.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0)){
+  billing.cost=details.image_tokens*8+details.text_tokens*5+usage.output_tokens*30
+ }
  if(!image)throw Error('unsuitable')
  return sharp(Buffer.from(image,'base64')).resize(1440,1920,{fit:'cover',position:'centre'}).jpeg({quality:91,mozjpeg:true}).toBuffer()
 }
@@ -78,16 +82,26 @@ export default async function handler(req,res){
   const daily=Number(env.BOOTH_DAILY_LIMIT??30),maximum=Number(env.MINI_DAILY_LIMIT??200)
   if(req.method!=='POST'||req.headers.origin!=='https://gujopick.com'||!req.headers['content-type']?.startsWith('application/json'))return fail('잘못된 요청이에요.',403)
   const {op,id,secret,photo,theme=0,consent}=req.body||{}
-  const admin=['report','viewprint','forgetprint'].includes(op)
+  const admin=['report','viewprint','forgetprint','online','insights'].includes(op)
   const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
   const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]
   if(admin&&!sid)return fail('대표 관리자 전용입니다.',403)
-  if(op==='siteview'){
+  if(op==='siteview'||op==='activity'){
    const {device,page}=req.body
    if(!hex(device)||!['home','booth','order','profile','card','sample','account','photo','other'].includes(page))return fail('invalid',400)
    const day=new Date(Date.now()+32400000).toISOString().slice(0,10)
    const visitor=createHash('sha256').update('traffic:'+day+':'+device).digest('hex')
-   await db({op,room:page,actor:visitor,ipkey:'',theme:0,blob_in:null,daily:0,maximum:0})
+   let action=op,info=null
+   if(op==='activity'){
+    const {event,screen,source,campaign,shared,proof}=req.body
+    if(!['beat','view','apply_click','applied','share','share_ig','share_threads','share_link','share_invite','share_talk','download','done'].includes(event)||
+      (screen!==page&&!['form','cinematic','listing','timetable','gym','profile','gallery','today','corporate','bar','restaurant','menu-board','supercar','detailing','fashion'].includes(screen))||
+      typeof source!=='string'||!/^(instagram|threads|kakao|naver|google|facebook|youtube|daum|share|qr|other|direct)(_ad)?$/.test(source)||
+      typeof campaign!=='string'||!/^[a-zA-Z가-힣0-9_-]{0,40}$/.test(campaign)||/[0-9]{8}/.test(campaign)||(event==='applied'&&!hex(proof)))return fail('invalid')
+    action=event==='view'?'sitehit':'activity'
+    info=JSON.stringify({event,screen,source,campaign,shared:shared===true,proof:event==='applied'?proof:undefined})
+   }
+   await db({op:action,room:page,actor:visitor,ipkey:'',theme:0,blob_in:info,daily:0,maximum:0})
    return res.status(204).end()
   }
   if(!admin&&op!=='local'&&(!['solo','invite','single','join','read','cancel'].includes(op)||![id,secret].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))))return fail('초대 주소를 확인해 주세요.')
@@ -106,8 +120,9 @@ export default async function handler(req,res){
   const archiveKey=rid=>Buffer.from(tag('gp-archive-v1',rid),'hex')
   if(admin){
    const date=req.body.date||''
-   if(op==='report'?(typeof date!=='string'||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)):!hex(id))return fail('잘못된 요청입니다.')
-   const r=await db({op,room:op==='report'?date:id,actor:createHash('sha256').update(sid).digest('hex'),ipkey:'',theme:0,blob_in:null,daily:0,maximum:0})
+   const overview=['report','online','insights'].includes(op)
+   if(overview?(typeof date!=='string'||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)):!hex(id))return fail('잘못된 요청입니다.')
+   const r=await db({op,room:overview?date:id,actor:createHash('sha256').update(sid).digest('hex'),ipkey:'',theme:0,blob_in:null,daily:0,maximum:0})
    if(r.state==='denied')return fail('대표 관리자 전용입니다.',403)
    if(op==='viewprint'){
     if(!r.data)return fail('만료된 사진입니다.',404)
@@ -120,7 +135,8 @@ export default async function handler(req,res){
   const ipkey=tag('booth-ip',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local')
   const visitor=tag('daily-print',new Date(Date.now()+32400000).toISOString().slice(0,10),hex(req.body.device)?req.body.device:ipkey)
   const opt=req.body.archive===true&&(!original||op==='local')
-  const rpc=(action,blob_in=null,preview=null)=>db({op:action,room,actor,ipkey:JSON.stringify({ip:ipkey,visitor,opt,kind:op==='local'?req.body.kind:op,preview}),theme,blob_in,daily,maximum})
+  const billing={}
+  const rpc=(action,blob_in=null,preview=null)=>db({op:action,room,actor,ipkey:JSON.stringify({ip:ipkey,visitor,opt,kind:op==='local'?req.body.kind:op,preview,cost:billing.cost}),theme,blob_in,daily,maximum})
   async function thumbnail(bytes){
    const small=await sharp(bytes,{limitInputPixels:4000000}).resize(648,864,{fit:'inside'}).jpeg({quality:78}).toBuffer()
    return small.length<250000?seal(archiveKey(room),small):null
@@ -153,7 +169,7 @@ export default async function handler(req,res){
     return res.json({state:'failed',reason:'이전 방식으로 만든 초대예요. 새 초대 링크를 받아 주세요.'})
    }
    const images=host?[original?host:host.subarray(7),input]:[input]
-   const output=original?await pairPrint(images):await render(images,r.theme,op==='solo')
+   const output=original?await pairPrint(images):await render(images,r.theme,op==='solo',billing)
    const preview=opt?await thumbnail(output).catch(()=>null):null
    if((await rpc('done',seal(key,output),preview)).state!=='saved')throw Error('storage')
    return res.json({state:'done',data:output.toString('base64')})
