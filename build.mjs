@@ -177,6 +177,7 @@ const JOIN_CSS=`
 .gj-buttons button[type=submit]{background:#2064e8;color:white;flex:1}
 .gj-buttons button:disabled{opacity:.55}
 .gj-login{margin-top:24px;color:#6b7684;text-align:center;font-size:15px}
+@media(max-width:800px){button[aria-label="AI 채팅 상담 열기"]{display:none!important}.gp-join input:is([type=radio],[type=checkbox]){min-width:20px;min-height:20px}.gp-join{padding-top:36px}.gp-join [role=progressbar]{margin-bottom:30px}.gj-sub{margin-bottom:24px}}
 @media(max-height:760px){.gp-join{padding-top:24px}.gp-join [role=progressbar]{margin-bottom:22px}.gj-sub,.gj-buttons{margin:16px 0}.gj-options label{min-height:43px}}
 @media(prefers-reduced-motion:reduce){.gp-join [role=progressbar] div{transition:none}}
 `;
