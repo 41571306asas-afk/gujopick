@@ -19,6 +19,30 @@ async function init(){
  seed=row.seed
 }
 const model='gemini-nano-banana-2.1'
+// Read only public sender records. Never include user data in DNS requests.
+let lastDNS
+async function senderDNS(){
+ if(lastDNS && Date.now()<lastDNS.until)return lastDNS.ready
+ async function record(host,type,check){
+  for(const base of ['https://dns.google/resolve','https://cloudflare-dns.com/dns-query']){
+   try{
+    const r=await fetch(base+'?name='+host+'.gujopick.com&type='+type,{headers:{accept:'application/dns-json'},signal:AbortSignal.timeout(3000)})
+    if(!r.ok)continue
+    const j=await r.json()
+    if(j.Status===3)return false
+    if(j.Status===0)return (j.Answer||[]).some(a=>check(String(a.data).replace(/["\s]/g,'')))
+   }catch{}
+  }
+  return null
+ }
+ const values=await Promise.all([
+  record('2611859._domainkey','TXT',v=>v.includes('p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A')&&v.endsWith('L0LRtb4Q123wIDAQAB')),
+  record('bounce-zem','CNAME',v=>v.toLowerCase().replace(/\.$/,'')==='cluster89.zeptomail.com')
+ ])
+ const ready=values.includes(false)?false:values.includes(null)?null:true
+ lastDNS={ready,until:Date.now()+(ready?300000:30000)}
+ return ready
+}
 let checked=0,lastStatus=0
 async function probe(){
  if(!env.GEMINI_API_KEY)return 0
@@ -78,8 +102,8 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  const active=env.MINI_LIVE!=='0'&&!!env.GEMINI_API_KEY&&!!env.ZOHO_CPAAS_API_KEY&&Number(env.MINI_DAILY_LIMIT??200)>0
  if(req.method==='GET'&&req.query.op==='status'){
-  const [dbReady,modelStatus]=await Promise.all([init().then(()=>true).catch(()=>false),probe().catch(()=>0)])
-  return res.json({active:active&&dbReady&&modelStatus===200,dbReady,modelStatus,mailConfigured:!!env.ZOHO_CPAAS_API_KEY})
+  const [dbReady,modelStatus,dnsReady]=await Promise.all([init().then(()=>true).catch(()=>false),probe().catch(()=>0),senderDNS()])
+  return res.json({dnsReady,active:active&&dnsReady===true&&dbReady&&modelStatus===200,dbReady,modelStatus,mailConfigured:!!env.ZOHO_CPAAS_API_KEY})
  }
  const page=req.method==='GET'&&req.query.op==='page'
  try{
@@ -109,6 +133,11 @@ export default async function handler(req,res){
    const token=slug+'.'+(Date.now()+86400000*7)
    return res.json({invite:token+'.'+sign('invite',token)})
   }
+  if(b.op==='email'){
+   const ready=await senderDNS()
+   if(ready===false)bad('구조픽의 발신 도메인 인증이 아직 끝나지 않아 메일을 보낼 수 없어요. 무료 생성 횟수는 그대로예요.')
+   if(ready===null)bad('발신 서버 확인이 지연되고 있어요. 잠시 후 다시 시도해 주세요.')
+  }
   await init()
   if(await probe()!==200)bad('생성 서버에 연결할 수 없어요.')
   const email=norm(b.email)
@@ -118,14 +147,14 @@ export default async function handler(req,res){
   if(!Number.isSafeInteger(cap)||cap<=0)bad('지금은 생성을 받을 수 없어요.')
   async function gate(code,s=null,secret_in=null){
    const result=await sup('/rest/v1/rpc/mini_gate','POST',{m,proof_in:sign('otp',m,code),ip,s,secret_in,cap})
-   if(result!=='ok')bad(({wait:'잠시 후 다시 요청해 주세요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이미 무료로 만들었어요.',code:'인증번호가 다르거나 만료됐어요.'})[result]||'다시 시도해 주세요.')
+   if(result!=='ok')bad(({wait:'인증번호는 60초마다 한 번, 이메일당 한 시간에 최대 5번 요청할 수 있어요. 요청이 많으면 더 오래 걸릴 수 있어요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이미 무료로 만들었어요.',code:'인증번호가 다르거나 만료됐어요.'})[result]||'다시 시도해 주세요.')
   }
   if(b.op==='email'){
    const code=String(randomInt(100000,1000000))
    await gate(code)
    const key=env.ZOHO_CPAAS_API_KEY.trim().replace(/^Zoho-enczapikey +/i,'')
    const r=await fetch('https://cpaas.zoho.com/v1.1/email',{method:'POST',headers:{Authorization:'Zoho-enczapikey '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({from:{address:env.MAIL_FROM||'hello@gujopick.com',name:'구조픽'},to:[{email_address:{address:email}}],subject:'구조픽 미니 프로필 인증번호',textbody:'10분 이내에 입력해 주세요. 인증번호 '+code}),signal:AbortSignal.timeout(10000)})
-   if(!r.ok)bad('인증 메일 전송에 실패했어요.')
+   if(!r.ok){console.warn('Zoho sender rejected request',r.status);bad('메일 발송 서비스에서 요청을 거절했어요. 무료 생성 횟수는 차감되지 않았어요.')}
    return res.json({ok:true})
   }
   if(b.op!=='create'||typeof b.photo!=='string'||b.photo.length>4000000||!/^\d{6}$/.test(b.code))bad('사진과 인증번호를 확인해 주세요.')
