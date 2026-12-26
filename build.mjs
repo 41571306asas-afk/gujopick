@@ -245,7 +245,7 @@ for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
  const target='public/'+name
  const page=read(target)
- if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=2"></script></head>'))
+ if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=3"></script></head>'))
 }
 
 addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")

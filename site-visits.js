@@ -1,5 +1,13 @@
 (()=>{
- if(window.top!==window||/bot\b|crawler|spider|headlesschrome|facebookexternalhit|preview/i.test(navigator.userAgent))return
+ if(window.top!==window){
+  try{
+   if(location.pathname==='/order.html'&&new URLSearchParams(location.search).has('gpForm')&&window.parent.location.origin===location.origin){
+    window.gpApplied=receipt=>window.parent.gpApplied?.(receipt)
+   }
+  }catch{}
+  return
+ }
+ if(/bot\b|crawler|spider|headlesschrome|facebookexternalhit|preview/i.test(navigator.userAgent))return
  const fresh=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
  const params=new URLSearchParams(location.search)
  const utm=(params.get('utm_source')||'').toLowerCase()
@@ -51,6 +59,18 @@
  document.addEventListener('focusin',e=>{
   if(location.pathname==='/order.html'&&e.target.closest('#apply')&&screen!=='form')window.gpScreen('form')
  })
+ if(location.pathname==='/order.html'){
+  let underlying=null
+  const modal=()=>{
+   if(document.querySelector('.gp-apply-pop')){
+    if(underlying===null){underlying=screen;window.gpScreen('form')}
+   }else if(underlying!==null){
+    const prev=underlying;underlying=null;window.gpScreen(prev)
+   }
+  }
+  new MutationObserver(modal).observe(document.body,{childList:true})
+  modal()
+ }
  const start=()=>send()
  addEventListener('hashchange',start)
  addEventListener('pageshow',e=>{if(e.persisted)last='';send()})
