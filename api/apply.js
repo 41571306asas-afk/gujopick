@@ -24,11 +24,14 @@ async function sendViaFormSubmit(subject, fields, photos) {
   const form = new FormData();
   for(const [k,v] of Object.entries({_subject:subject,_template:"table",...fields})) form.append(k,v);
   for(const p of photos) form.append("attachment",new Blob([p.bytes],{type:p.mime}),p.name);
+  const headers={Accept:"application/json",Referer:"https://gujopick.vercel.app/",Origin:"https://gujopick.vercel.app"};
+  if(!photos.length)headers["Content-Type"]="application/json";
   const r=await fetch("https://formsubmit.co/ajax/"+NOTIFY_EMAIL,{
-    method:"POST",headers:{Accept:"application/json",Referer:"https://gujopick.vercel.app/",Origin:"https://gujopick.vercel.app"},
-    body:form,signal:AbortSignal.timeout(12000)
+    method:"POST",headers,
+    body:photos.length?form:JSON.stringify(Object.fromEntries(form)),signal:AbortSignal.timeout(12000)
   });
   const result=await r.json().catch(()=>({}));
+  if(!r.ok || String(result.success)!=="true") console.warn("FormSubmit",r.status, /activation/i.test(result.message)?"activation":result.message?"rejected":"non-json");
   return r.ok && String(result.success)==="true";
 }
 
@@ -56,7 +59,7 @@ export default async function handler(req, res) {
     신청종류: clean(b.type, 400) || "홈페이지 제작",
     이름: name, 연락처: phone, 이메일: clean(b.email, 80),
     가게명: clean(b.shop, 80), 업종: clean(b.industry, 50),
-    선택구조: clean(b.structure, 80),
+    선택구조: clean(b.structure, 500),
     요청사항: clean(b.message, 2000),
     예상금액: clean(b.estimate, 50),
   };
