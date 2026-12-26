@@ -135,7 +135,11 @@ async function card(qr){
  g.font='bold 44px Arial';g.fillText('GUJOPICK   /   ME',65,1640)
  g.font='40px sans-serif';g.fillText(decodeURIComponent(url).replace('https://',''),65,1715,660)
  }
- const a=document.createElement('a');a.download=qr?'gujopick-me-qr.png':'gujopick-me-story.jpg';a.href=c.toDataURL(qr?'image/png':'image/jpeg',.94);a.click()
+ const urlData=c.toDataURL(qr?'image/png':'image/jpeg',.94)
+ modal(qr?'내 프로필 QR':'스토리 카드','<img id="output" style="margin:15px auto;max-height:48dvh;object-fit:contain" alt="저장할 이미지"><small>다운로드가 안 되면 이미지를 길게 눌러 저장하세요.</small><a id="download" class="btn wide">이미지 다운로드 ↓</a>')
+ $('output').src=urlData
+ $('download').href=urlData
+ $('download').download=qr?'gujopick-me-qr.png':'gujopick-me-story.jpg'
  }catch{toast('이미지 저장에 실패했어요. 다시 시도해 주세요.')}
 }
 
