@@ -30,6 +30,7 @@ if(mode==='invite'&&!hash.startsWith('room=')){
  }
 }
 const localPrint=()=>original&&!joining&&mode!=='invite'
+const archiveConsent=()=>$('archiveText').style.display!=='none'&&$('consent').checked
 const route=()=>'/photo?face='+(original?'original':'natural')+(mode==='solo'?'&mode=solo':mode==='invite'||joining?'&mode=invite':'')
 // Start a new document even when only the URL fragment would change.
 $('reset').onclick=e=>{
@@ -42,14 +43,14 @@ $('reset').onclick=e=>{
 }
 function clearPhotos(){
  version++;$("go").disabled=false
- $('archive').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
+ $('consent').checked=false;$('file').value='';$('preview').hidden=true
  if(photoURL)URL.revokeObjectURL(photoURL)
  $('edit').hidden=true;$('tiles').replaceChildren();shots=[]
 }
 function configure(){
  const local=localPrint()
- $('archiveRow').hidden=$('archiveRow').disabled=original&&!local
- $('archiveText').textContent='완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.'
+ $('archiveText').style.display=original&&!local?'none':'block'
+ $('archiveText').textContent='완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요. 최대 7일 보관돼요.'
  $('way').hidden=joining||mode==='invite'
  $('keep').setAttribute('aria-pressed',String(original))
  $('natural').setAttribute('aria-pressed',String(!original))
@@ -256,7 +257,7 @@ $('setup').onsubmit=async e=>{
   secret=random();remember()
  }catch{setup();message('브라우저 저장 공간을 허용해 주세요.');return}
  try{
-  const r=await request(mode,{photo:data,theme,device:dailyDevice(),archive:$('archive').checked,consent:$('consent').checked})
+  const r=await request(mode,{photo:data,theme,device:dailyDevice(),archive:archiveConsent(),consent:$('consent').checked})
   $('file').value='';$('preview').removeAttribute('src');URL.revokeObjectURL(photoURL)
   await handle(r)
  }catch(err){
@@ -289,7 +290,7 @@ async function finish(data){
  }
 
  if(!data){
-  const archive=$('archive').checked
+  const archive=archiveConsent()
   let photo
   if(archive){
    const thumb=canvas(648,864)

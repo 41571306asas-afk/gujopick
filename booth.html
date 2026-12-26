@@ -45,14 +45,9 @@
 <h3 id="label"></h3>
 <label class="upload"><input id="file" type="file" required accept="image/jpeg,image/png,image/webp"><img id="preview" hidden alt="내 사진"><span id="upload">＋ 사진 선택<small>JPG · PNG · WebP / 최대 15MB</small></span></label>
 <div id="edit" hidden><div id="tiles"></div><button type="button" id="fit">전체 보기</button><label for="zoom" id="which">확대</label><input type="range" min="1" max="3" step="0.01" id="zoom"><small>편집할 컷을 골라 확대하고 사진을 끌어 위치를 조절하세요.</small></div>
-<label class="check"><input id="consent" required type="checkbox"><span id="terms"></span></label>
+<label class="check"><input id="consent" required type="checkbox"><span><span id="terms"></span><span id="archiveText" style="display:block;margin-top:6px">완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요. 최대 7일 보관돼요.</span></span></label>
 <small id="privacy"></small>
 <small>이용 통계를 위해 매일 바뀌는 브라우저 번호와 유입 경로·페이지 이동·공유 클릭·촬영 기록을 30일간 보관해요.</small>
-<fieldset id="archiveRow" aria-describedby="archiveInfo">
-<legend>완성 사진 보관 <span>필수</span></legend>
-<small id="archiveInfo">최대 7일 보관돼요.</small>
-<label class="check"><input type="checkbox" id="archive" required><span id="archiveText">완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.</span></label>
-</fieldset>
 <button class="blue" id="go"></button>
 <small id="warning">성인 전용 · AI 결과는 실제 얼굴과 다를 수 있어요. 생성량이 많으면 일찍 마감돼요.</small>
 </form>
