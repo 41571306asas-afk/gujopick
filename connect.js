@@ -10,11 +10,11 @@ window.connectGujopick=(names,price)=>{
  async function apply(a){
   const photo=!!a.photos, count=a.photos?.length||0;
   const type=photo?'메뉴 사진 변환':a.services.map(id=>names()[id]||id).join(', ');
-  const result=await window.sendRequest({type,name:a.name,phone:a.phone,shop:a.shopName,industry:a.industry,
+  const result=await window.sendRequest({type,services:photo?["menu-photo"]:a.services,name:a.name,phone:a.phone,shop:a.shopName,industry:a.industry,
    structure:photo?[a.style,a.plan,a.usage].join(' / '):'',photos:a.photos,
    message:[a.message,a.desiredBackground,a.posterText].filter(Boolean).join(' / ')});
-  if(result.notifyStatus!=='sent')throw Error('메일 발송을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-  window.rememberRequest(a,result.receipt,photo?["menu-photo"]:a.services);return {id:result.receipt,claimCode:result.receipt,style:a.style,plan:a.plan,photoCount:count,...(photo?price(a.plan,count):{})};
+
+  return {id:result.receipt,claimCode:result.receipt,style:a.style,plan:a.plan,photoCount:count,...(photo?price(a.plan,count):{})};
  }
  const api={
   ...window.memberActions,

@@ -1,6 +1,8 @@
 // Use the activated site origin for FormSubmit. Never retry an uncertain response.
 window.sendRequest=async function(a){
- const receipt='GP-'+crypto.randomUUID().slice(0,13).toUpperCase();
+ const {photos,revision,...details}=a;
+ const {receipt}=await window.gpCall(revision?'submitRevisionRequest':'submit',revision||{...details,services:a.services||['homepage']});
+ try {
  const fields={_subject:'[구조픽] '+receipt+' '+a.type,_template:'table',접수번호:receipt,신청종류:a.type,이름:a.name,연락처:a.phone,이메일:a.email||'',가게명:a.shop,업종:a.industry||'',선택구조:a.structure||'',요청사항:a.message||'',예상금액:a.estimate||''};
  const headers={Accept:'application/json'};
  let body;
@@ -18,9 +20,11 @@ window.sendRequest=async function(a){
  if(d.success===false||d.success==='false'){
   const resp=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)});
   const info=await resp.json();
-  if(resp.ok&&info.notifyStatus==='sent')return info;
+  if(resp.ok&&info.notifyStatus==='sent')return {receipt,notifyStatus:'sent'};
  }
- throw Error('메일 발송을 확인하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.');
+ } catch {}
+ alert('신청 내역이 저장됐습니다. 메일 알림은 확인되지 않았습니다. 중복 신청하지 마세요. 접수번호 '+receipt);
+ return {receipt,notifyStatus:'failed'};
 };
 window.websiteActions=(describe,calc,options)=>{
  const sent=new Map();
@@ -36,7 +40,7 @@ window.websiteActions=(describe,calc,options)=>{
    estimate:custom?'별도 문의':totals.estimateTotal+'원 + 월 '+totals.monthlyTotal+'원'};
    const r=await sendRequest(payload);
    sent.set(r.receipt,payload);
-   window.rememberRequest?.(a,r.receipt,['homepage']);
+
    return {...r,id:r.receipt,receiptCode:r.receipt,productionMethod:a.productionMethod,...totals};
   },
   async requestAddon({applicationId,addonId}){
