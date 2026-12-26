@@ -23,4 +23,4 @@ for(const id of ['minjun','yuna','minjun+yuna','yuna+minjun']){
  fs.writeFileSync('public'+base+'.html',meta(html,list,origin+base+'-feed.jpg'))
 }
 
-for(const f of ['booth.html','booth-client.js','booth-sample.webp'])fs.copyFileSync(f,'public/'+f)
+for(const f of ['booth.html','booth-client.js','booth-sample.webp','booth-solo.webp'])fs.copyFileSync(f,'public/'+f)

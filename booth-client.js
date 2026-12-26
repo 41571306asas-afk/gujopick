@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),styles=['클래식','하이앵글','빈티지','흑백']
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')
 const hash=location.hash.slice(1),joining=hash.startsWith('join=')
-let id=hash.split('=')[1]||random(),secret='',mode=joining?'join':'single',theme=0,tick,poll,photoURL,started=Date.now(),storyFile
+let id=hash.split('=')[1]||random(),secret='',mode=joining?'join':new URLSearchParams(location.search).get('mode')==='solo'?'solo':'single',theme=0,tick,poll,photoURL,started=Date.now(),storyFile
 function message(s=''){$('message').textContent=s}
 function show(which){
  clearTimeout(poll);clearInterval(tick)
@@ -11,19 +11,28 @@ function show(which){
  $('reset').hidden=!['finish','notice'].includes(which)
  message()
 }
+const modes=['single','solo','invite']
+function intro(){
+ const solo=mode==='solo'
+ document.body.classList.toggle('solo',solo)
+ document.querySelector('aside h1').innerHTML=solo?'오늘의 나,<br><em>혼자서도 네컷.</em>':'멀리 있어도,<br><em>우리 같이 네컷.</em>'
+ document.querySelector('aside p').innerHTML=solo?'셀카 한 장으로 표정과 포즈가 다른<br>나만의 네컷을 만들어요.':'같이 찍은 한 장도, 따로 찍은 두 장도<br>AI로 한 프레임에 담아요.'
+ document.querySelector('figure img').src=solo?'/booth-solo.webp':'/booth-sample.webp'
+}
 function setup(){
+ intro()
  show('setup')
  const single=mode==='single'
  $('title').textContent=joining?'친구가 네컷에 초대했어요':'어떻게 찍을까요?'
  $('modes').hidden=$('choose').hidden=joining
- $('help').textContent=joining?'내 사진 한 장을 올리면 친구가 정한 콘셉트로 바로 촬영해요. 아는 사람이 보낸 링크인지 확인해 주세요.':single?'두 사람의 얼굴이 잘 보이는 사진을 골라 주세요.':'내 사진 한 장을 올리고 친구 한 명에게 링크를 보내세요. 초대는 30분 동안 유효해요.'
+ $('help').textContent=joining?'내 사진 한 장을 올리면 친구가 정한 콘셉트로 바로 촬영해요. 아는 사람이 보낸 링크인지 확인해 주세요.':mode==='solo'?'혼자 나온 사진 한 장을 골라 주세요. 정면에서 얼굴이 잘 보이면 좋아요.':single?'두 사람의 얼굴이 잘 보이는 사진을 골라 주세요.':'내 사진 한 장을 올리고 친구 한 명에게 링크를 보내세요. 초대는 30분 동안 유효해요.'
  $('label').textContent=single?'두 사람이 함께 나온 사진':'나만 나온 사진'
- $('terms').textContent=(single?'두 사람 모두 성인이며 사진 사용에 동의했어요. (가상 성인 예시도 가능)':'성인인 제 사진 또는 사용 권한이 있는 가상 성인 예시이며 친구와 완성본을 함께 보는 데 동의해요.')+' Google Gemini에 사진을 보내 AI 네컷을 만드는 데 동의해요.'
- $('privacy').textContent=(mode==='invite'?'내 사진은 암호화해 최대 30분 대기 후 만료되며 친구가 참여하면 대기 목록에서 즉시 삭제돼요. ':'')+'결과는 비공개로 1시간 보관해요. 만료된 데이터는 매분 정리해요.'
+ $('terms').textContent=single?'두 사람 모두 사진 사용에 동의했어요. 가상 네컷 사진을 만드는 데 동의해요':mode==='solo'?'내 사진을 사용해 가상 네컷 사진을 만드는 데 동의해요':'내 사진을 사용해 가상 네컷 사진을 만들고 친구와 완성본을 함께 보는 데 동의해요'
+ $('privacy').textContent='사진은 네컷 생성을 위해 Google Gemini로 전송돼요. '+(mode==='invite'?'내 사진은 암호화해 최대 30분 대기 후 만료되며 친구가 참여하면 대기 목록에서 즉시 삭제돼요. ':'')+'결과는 비공개로 1시간 보관해요. 만료된 데이터는 매분 정리해요.'
  $('go').textContent=mode==='invite'?'초대 링크 만들기 →':'무료로 네컷 만들기 →'
- Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(single===(i===0))))
+ Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===modes[i])))
 }
-Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{mode=i?'invite':'single';$('consent').checked=false;$('file').value='';$('preview').hidden=true;setup()})
+Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{if(mode===modes[i])return;mode=modes[i];history.replaceState(null,'',mode==='solo'?'/photo?mode=solo':'/photo');$('consent').checked=false;$('file').value='';$('preview').hidden=true;setup()})
 styles.forEach((s,i)=>{
  const b=document.createElement('button');b.type='button'
  b.innerHTML='<i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"></i>'+s
@@ -57,13 +66,13 @@ function busy(){
  show('busy')
  const update=()=>{
   const t=Math.max(0,Math.floor((Date.now()-started)/1000))
-  $('phase').textContent=mode==='invite'&&t<3?'초대 준비 중':t<4?'사진 확인 중':'둘만의 네컷 만드는 중'
+  $('phase').textContent=mode==='invite'&&t<3?'초대 준비 중':t<4?'사진 확인 중':mode==='solo'?'나만의 네컷 만드는 중':'둘만의 네컷 만드는 중'
   $('timer').textContent='약 1~2분 · '+t+'초 경과'
  };update();tick=setInterval(update,1000)
 }
 function remember(){
  sessionStorage.setItem('photo-'+id,secret)
- history.replaceState(null,'','#room='+id)
+ history.replaceState(null,'',location.pathname+(mode==='solo'?'?mode=solo':'')+'#room='+id)
 }
 function recover(){
  clearInterval(tick);$('refresh').hidden=false;$('reset').hidden=false
@@ -106,7 +115,7 @@ $('setup').onsubmit=async e=>{
   await handle(r)
  }catch(err){
   if(!err.known)return recover()
-  history.replaceState(null,'',joining?'#join='+id:location.pathname)
+  history.replaceState(null,'',joining?'#join='+id:location.pathname+location.search)
   sessionStorage.removeItem('photo-'+id);setup();message(err.message)
  }
 }
@@ -140,5 +149,5 @@ $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catc
 if(!/^[a-f0-9]{64}$/.test(id)||joining&&!hash.split('=')[1])stop('초대 주소를 확인해 주세요.')
 else if(hash.startsWith('room=')){
  try{secret=sessionStorage.getItem('photo-'+id)}catch{}
- if(secret){busy();read()}else stop('사진을 등록한 탭에서만 확인할 수 있어요.')
+ if(secret){intro();busy();read()}else stop('사진을 등록한 탭에서만 확인할 수 있어요.')
 }else setup()
