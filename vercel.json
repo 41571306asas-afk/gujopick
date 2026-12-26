@@ -82,7 +82,7 @@
     },
     {
       "source": "/@:handle",
-      "destination": "/me-view.html"
+      "destination": "/api/me?mehandle=:handle"
     }
   ],
   "functions": {
@@ -92,20 +92,15 @@
     },
     "api/booth.js": {
       "maxDuration": 180
+    },
+    "api/me.js": {
+      "includeFiles": "me.html",
+      "maxDuration": 30
     }
   },
   "headers": [
     {
       "source": "/p/:slug",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
-      "source": "/@:handle",
       "headers": [
         {
           "key": "X-Robots-Tag",

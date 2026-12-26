@@ -137,7 +137,7 @@ publish('/photo','무료 AI 실사네컷 · 혼자 또는 친구와 온라인 �
 const editor=fs.readFileSync('me.html','utf8')
 write('me.html',editor)
 write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujopick.com/search/me.jpg">').replace('<body>','<body class="public">'))
-publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','매거진, 미니멀, 포스터 세 가지 디자인으로 내 사진과 소개, 인스타그램, 포트폴리오를 담은 개인 사이트를 만들고 공유하세요.','',{file:'me.html',app:true,photo:'/assets/hair-main-f5w61w1r.jpg'})
+publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','사진, 영상, 상품, 예약 등 53종 블록을 조합해 무료 프로필 링크를 만들고, 판매자 결제 링크와 고객 접수함, 방문 통계를 한곳에서 관리하세요.','',{file:'me.html',app:true,photo:'/assets/hair-main-f5w61w1r.jpg'})
 publish('/profile','무료 미니 프로필 만들기 · AI 캐릭터와 QR 코드','사진으로 만든 캐릭터를 드래그해 돌려 보세요. 내 이름 주소에 소개와 인스타그램 링크를 담고 QR 코드와 스토리 카드로 공유하세요.','',{file:'profile.html',app:true,photo:'/mini-minjun-feed.jpg'})
 const modes=[
  ['solo','셀카 한 장으로 혼자 네컷 찍기','정면 얼굴이 선명한 사진을 선택하세요. 원본 그대로 모드에서는 최대 네 장의 구도를 직접 조정할 수 있고, 자연스럽게 모드에서는 한 장으로 AI가 다른 표정과 포즈를 만들어요.','/booth-solo.webp'],
