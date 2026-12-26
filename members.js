@@ -8,10 +8,6 @@
  }
  window.gpCall=call;
  const auth=async(op,a)=>{
-  if(op==='register'&&a.email.trim().toLowerCase()==='isk7136@nate.com'){
-   a.invite=prompt('관리자 이메일로 받은 일회용 인증번호를 입력해 주세요.')?.trim();
-   if(!a.invite)throw Error('관리자 인증번호를 입력해 주세요.');
-  }
   const d=await call(op,a);
   return {...d,token:crypto.randomUUID(),user:d.user?.role==='owner'?{...d.user,role:'staff'}:d.user};
  };
