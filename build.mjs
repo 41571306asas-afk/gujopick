@@ -259,3 +259,15 @@ fs.copyFileSync('me-service.html','public/me-service.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')
 execFileSync('node',['--check','public/me-templates.js'])
 await import('./search-pages.mjs')
+
+function resolveMeHost(){
+ const host=location.hostname.toLowerCase()
+ if(location.pathname!=='/'||['gujopick.com','www.gujopick.com','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
+ document.documentElement.style.visibility='hidden'
+ fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'host',d:{host}}),signal:AbortSignal.timeout(8000)})
+ .then(r=>r.json()).then(r=>{
+ if(!r.handle)throw Error()
+ location.replace('/@'+encodeURIComponent(r.handle)+location.search+location.hash)
+ }).catch(()=>location.replace('https://gujopick.com/me'))
+}
+write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
