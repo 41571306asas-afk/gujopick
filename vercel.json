@@ -75,6 +75,14 @@
     {
       "source": "/menu-photo/:slug",
       "destination": "/menu-photo/:slug.html"
+    },
+    {
+      "source": "/me",
+      "destination": "/me.html"
+    },
+    {
+      "source": "/@:handle",
+      "destination": "/me-view.html"
     }
   ],
   "functions": {
@@ -89,6 +97,15 @@
   "headers": [
     {
       "source": "/p/:slug",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/@:handle",
       "headers": [
         {
           "key": "X-Robots-Tag",

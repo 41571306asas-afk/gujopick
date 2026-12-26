@@ -51,7 +51,7 @@ for(const s of samples){
  if(!fs.existsSync('public'+s.photo))throw Error('Missing '+s.photo)
  s.label=s.category+' 홈페이지 견본';s.url='/examples/'+s.id
 }
-const hub=[{url:'/services',label:'제작 서비스',desc:'제작 범위와 비용'},{url:'/examples',label:'홈페이지 견본',desc:'업종별 실제 화면'},{url:'/pricing',label:'가격표',desc:'건별 비용과 월 구독'},{url:'/photo',label:'실사네컷',desc:'솔로·친구 초대'},{url:'/profile',label:'미니 프로필',desc:'사진으로 만드는 캐릭터'},{url:'/menu-photo',label:'메뉴 사진 변환',desc:'보정·포스터·배경 교체'},{url:'/faq',label:'자주 묻는 질문',desc:'신청부터 결제까지'}]
+const hub=[{url:'/services',label:'제작 서비스',desc:'제작 범위와 비용'},{url:'/examples',label:'홈페이지 견본',desc:'업종별 실제 화면'},{url:'/pricing',label:'가격표',desc:'건별 비용과 월 구독'},{url:'/photo',label:'실사네컷',desc:'솔로·친구 초대'},{url:'/me',label:'개인 홈페이지',desc:'사진·소개·포트폴리오'},{url:'/profile',label:'미니 프로필',desc:'사진으로 만드는 캐릭터'},{url:'/menu-photo',label:'메뉴 사진 변환',desc:'보정·포스터·배경 교체'},{url:'/faq',label:'자주 묻는 질문',desc:'신청부터 결제까지'}]
 const links='<nav class="gp-links" aria-label="구조픽 전체 서비스">'+[{url:'/',label:'구조픽 홈'},...hub,{url:'/terms',label:'이용약관'},{url:'/privacy',label:'개인정보처리방침'}].map(x=>a(x.url,x.label)).join('')+'</nav>'
 const simple='<style>.gp-links[hidden]{display:none!important}.gp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;padding:24px 16px 42px;background:#f6f8fc;font:500 13px/1.6 system-ui;letter-spacing:-.03em}.gp-links a{color:#41516a;text-decoration:none}.gp-links a:hover{text-decoration:underline}</style>'
 const css=`
@@ -134,6 +134,10 @@ const menuGroup=['/menu-photo','메뉴 사진 변환']
 publish('/menu-photo/pricing','메뉴 사진 변환 가격과 크레딧 요금제','한 장만 바꾸거나 여러 메뉴를 한꺼번에 손볼 때, 필요한 사진 수에 맞춰 비용과 장당 가격을 비교하세요.',credits.map(c=>h(c.name+' · '+c.price.toLocaleString('ko-KR')+'원')+p(c.desc+' · 장당 약 '+Math.round(c.price/c.credits).toLocaleString('ko-KR')+'원')).join('')+cta('/menu-photo#/pricing','요금제 선택하기'),{group:menuGroup})
 publish('/menu-photo/studio','배달앱 음식 사진 변환 방법',tips['menu-photo'],h('배경을 고르는 기준')+p('재료 색을 선명하게 보여주려면 밝은 스튜디오를, 식탁에 차린 분위기를 내고 싶다면 나무 테이블이나 한식 상차림을 선택하세요.')+h('사진을 보내는 순서')+list(['한 번에 사진을 최대 10장까지 선택하세요.','배경과 보정 옵션을 고르고 미리보기를 확인하세요.','메뉴명과 가격을 넣을 때는 오탈자를 확인한 후 신청하세요.'])+cta('/menu-photo#/studio','사진 변환 시작하기')+a('/menu-photo/pricing','요금제 비교','alt'),{group:menuGroup})
 publish('/photo','무료 AI 실사네컷 · 혼자 또는 친구와 온라인 포토부스','셀카 한 장, 둘이 찍은 사진 또는 친구 초대 링크로 네컷 사진을 만드세요. 프레임을 꾸미고 인스타그램 스토리와 Threads용 이미지를 저장할 수 있어요.','',{file:'booth.html',app:true,photo:'/booth-sample.webp'})
+const editor=fs.readFileSync('me.html','utf8')
+write('me.html',editor)
+write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujopick.com/search/me.jpg">').replace('<body>','<body class="public">'))
+publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','매거진, 미니멀, 포스터 세 가지 디자인으로 내 사진과 소개, 인스타그램, 포트폴리오를 담은 개인 사이트를 만들고 공유하세요.','',{file:'me.html',app:true,photo:'/assets/hair-main-f5w61w1r.jpg'})
 publish('/profile','무료 미니 프로필 만들기 · AI 캐릭터와 QR 코드','사진으로 만든 캐릭터를 드래그해 돌려 보세요. 내 이름 주소에 소개와 인스타그램 링크를 담고 QR 코드와 스토리 카드로 공유하세요.','',{file:'profile.html',app:true,photo:'/mini-minjun-feed.jpg'})
 const modes=[
  ['solo','셀카 한 장으로 혼자 네컷 찍기','정면 얼굴이 선명한 사진을 선택하세요. 원본 그대로 모드에서는 최대 네 장의 구도를 직접 조정할 수 있고, 자연스럽게 모드에서는 한 장으로 AI가 다른 표정과 포즈를 만들어요.','/booth-solo.webp'],
