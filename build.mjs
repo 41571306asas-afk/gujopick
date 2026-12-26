@@ -215,10 +215,13 @@ execFileSync('node',['--check',order]);
 for(const asset of ['forge-colors.webp','forge-stories.webp','g63-open.webp','g63-mobile.mp4','forge13.html','forge13.mp4',...Array.from({length:7},(_,i)=>'forge13-'+i+'.webp')]) fs.copyFileSync(asset,'public/'+asset);
 const forge={id:'detailing',name:'포지 오토 스튜디오',category:'자동차 랩핑 · 세차',headline:'지바겐, 새로운 빛을 입다',sub:'세차부터 전체 랩핑까지',desc:'스크롤에 맞춰 지바겐의 폼 세차부터 랩핑까지 영상으로 살펴보고, 랩핑 색상과 예상 견적을 확인해 보세요.',accent:'#087970',photo:'/forge13-1.webp',photoAlt:'스튜디오의 블랙 지바겐',structureLabel:'자동차 시공 영상 스크롤형 구조',layout:'detailing'};
 addContact(order,'structureLabel:"3D 시네마틱 스크롤형 구조"}];function Rp(e){','structureLabel:"3D 시네마틱 스크롤형 구조"},'+JSON.stringify(forge)+'];function Rp(e){');
+// Swap the two catalog positions without changing sample IDs or stored applications.
+addContact(order,'];function Rp(e){','];[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"supercar":return c("div"','case"detailing":case"supercar":return c("div"');
 addContact(order,'children:s(yg,{})','children:e.layout==="detailing"?s("iframe",{src:"/forge13.html?v=studio2",title:"포지 오토 스튜디오 견본",className:"block h-full w-full border-0"}):s(yg,{})');
 write(order,read(order).replaceAll('열두 가지','열세 가지'));
 execFileSync('node',['--check',order]);
+
 
 
 
