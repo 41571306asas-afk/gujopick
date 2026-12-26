@@ -15,6 +15,15 @@ function show(which){
 const modes=['single','solo','invite']
 const query=new URLSearchParams(location.search)
 let original=joining||hash.startsWith('room=')?query.get('face')==='original':query.get('face')!=='natural'
+// Retain the original consent for links and results created before the change.
+let preferredOriginal=original
+if(mode==='invite'&&!hash.startsWith('room=')){
+ original=false
+ if(query.get('face')!=='natural'){
+  query.set('face','natural')
+  history.replaceState(null,'',location.pathname+'?'+query+location.hash)
+ }
+}
 const localPrint=()=>original&&!joining&&mode!=='invite'
 const route=()=>'/photo?face='+(original?'original':'natural')+(mode==='solo'?'&mode=solo':mode==='invite'||joining?'&mode=invite':'')
 // Start a new document even when only the URL fragment would change.
@@ -22,6 +31,7 @@ $('reset').onclick=e=>{
  e.preventDefault()
  clearTimeout(poll);clearInterval(tick)
  const next=new URL(route(),location.origin)
+ if(joining||mode==='invite')next.searchParams.set('face','natural')
  next.searchParams.set('take',random().slice(0,12))
  location.assign(next.href)
 }
@@ -33,7 +43,7 @@ function clearPhotos(){
 }
 function configure(){
  const local=localPrint()
- $('way').hidden=joining
+ $('way').hidden=joining||mode==='invite'
  $('keep').setAttribute('aria-pressed',String(original))
  $('natural').setAttribute('aria-pressed',String(!original))
  $('choose').hidden=joining||original
@@ -61,8 +71,8 @@ function configure(){
  document.querySelector('aside small').textContent=original?'레이아웃 예시 · 실제로 올린 사진을 그대로 사용해요.':'AI 콘셉트 예시 · 선택한 한 가지 스타일로 네 컷이 나와요.'
 }
 for(const b of [$('keep'),$('natural')])b.onclick=()=>{
- if(original===(b===$('keep')))return
- original=b===$('keep');clearPhotos();history.replaceState(null,'',route());setup()
+ if(joining||mode==='invite'||original===(b===$('keep')))return
+ preferredOriginal=original=b===$('keep');clearPhotos();history.replaceState(null,'',route());setup()
 }
 let shots=[],selected=0,version=0
 function selectShot(i){
@@ -133,7 +143,7 @@ function setup(){
  configure()
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===modes[i])))
 }
-Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{if(mode===modes[i])return;mode=modes[i];history.replaceState(null,'',route());clearPhotos();setup()})
+Array.from($('modes').children).forEach((el,i)=>el.onclick=()=>{if(mode===modes[i])return;mode=modes[i];original=mode==='invite'?false:preferredOriginal;history.replaceState(null,'',route());clearPhotos();setup()})
 styles.forEach((s,i)=>{
  const b=document.createElement('button');b.type='button'
  b.innerHTML='<i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"></i>'+s
