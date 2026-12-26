@@ -49,10 +49,9 @@
 <small id="privacy"></small>
 <small>이용 통계를 위해 하루 단위로 브라우저를 구분하고 촬영 기록을 30일간 보관해요.</small>
 <fieldset id="archiveRow" aria-describedby="archiveInfo">
-<legend>완성 사진 보관 여부 <span>필수 선택</span></legend>
-<small id="archiveInfo">품질 확인용 축소본은 최대 7일 보관돼요. 대표 관리자만 볼 수 있고, 거절해도 촬영할 수 있어요.</small>
-<label class="check"><input type="radio" name="storageChoice" value="yes" id="archive" required><span id="archiveText"></span></label>
-<label class="check"><input type="radio" name="storageChoice" value="no" id="decline" required><span>보관하지 않아요.</span></label>
+<legend>완성 사진 보관 <span>필수</span></legend>
+<small id="archiveInfo">최대 7일 보관돼요.</small>
+<label class="check"><input type="checkbox" id="archive" required><span id="archiveText">완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.</span></label>
 </fieldset>
 <button class="blue" id="go"></button>
 <small id="warning">성인 전용 · AI 결과는 실제 얼굴과 다를 수 있어요. 생성량이 많으면 일찍 마감돼요.</small>

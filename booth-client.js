@@ -42,14 +42,14 @@ $('reset').onclick=e=>{
 }
 function clearPhotos(){
  version++;$("go").disabled=false
- $('archive').checked=$('decline').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
+ $('archive').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
  if(photoURL)URL.revokeObjectURL(photoURL)
  $('edit').hidden=true;$('tiles').replaceChildren();shots=[]
 }
 function configure(){
  const local=localPrint()
  $('archiveRow').hidden=$('archiveRow').disabled=original&&!local
- $('archiveText').textContent=(mode==='single'?'두 사람 모두 완성 사진 보관에 동의해요.':mode==='solo'?'완성 사진 보관에 동의해요.':'완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.')
+ $('archiveText').textContent='완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.'
  $('way').hidden=joining||mode==='invite'
  $('keep').setAttribute('aria-pressed',String(original))
  $('natural').setAttribute('aria-pressed',String(!original))
@@ -64,7 +64,7 @@ function configure(){
  $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 상의를 입지 않은 경우 검은색 반팔 티셔츠를 입혀요. 얼굴이나 옷이 달라질 수 있어요.'
  $('warning').textContent=local?'성인 전용 · 기기에서 바로 완성돼요.':'성인 전용 · 생성량이 많으면 일찍 마감돼요.'
  if(original){
-  $('privacy').textContent=local?'기기에서 편집하며 AI에 보내지 않아요. 선택 동의 시에만 축소본을 서버로 보내요.':'AI 서비스로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
+  $('privacy').textContent=local?'기기에서 편집하며 AI에 보내지 않아요. 완성 사진 축소본은 최대 7일 보관돼요.':'AI 서비스로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
   if(local){
    $('go').textContent='원본으로 네컷 만들기 →'
    $('help').textContent=mode==='solo'?'혼자 나온 사진을 골라 주세요.':'두 사람이 함께 나온 사진을 골라 주세요.'
