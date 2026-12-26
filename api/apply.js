@@ -6,7 +6,7 @@ function clean(v, max = 500) {
   return String(v ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
 }
 
-async function sendViaResend(subject, text) {
+async function sendViaResend(subject, text, photos) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return null;
   const r = await fetch("https://api.resend.com/emails", {
@@ -14,21 +14,22 @@ async function sendViaResend(subject, text) {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.MAIL_FROM || "구조픽 <onboarding@resend.dev>",
-      to: [NOTIFY_EMAIL], subject, text,
+      to: [NOTIFY_EMAIL], subject, text, attachments:photos.map(p=>({filename:p.name,content:p.content})),
     }),
   });
   return r.ok;
 }
 
-async function sendViaFormSubmit(subject, fields) {
-  // FormSubmit AJAX: 수신 주소 최초 1회 활성화 메일 클릭 필요 (isk7136@nate.com은 기존 활성화 이력 있음)
-  const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(NOTIFY_EMAIL)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ _subject: subject, _template: "table", ...fields }),
+async function sendViaFormSubmit(subject, fields, photos) {
+  const form = new FormData();
+  for(const [k,v] of Object.entries({_subject:subject,_template:"table",...fields})) form.append(k,v);
+  for(const p of photos) form.append("attachment",new Blob([p.bytes],{type:p.mime}),p.name);
+  const r=await fetch("https://formsubmit.co/ajax/"+NOTIFY_EMAIL,{
+    method:"POST",headers:{Accept:"application/json",Referer:"https://gujopick.vercel.app/",Origin:"https://gujopick.vercel.app"},
+    body:form,signal:AbortSignal.timeout(12000)
   });
-  const data = await r.json().catch(() => ({}));
-  return String(data.success) === "true";
+  const result=await r.json().catch(()=>({}));
+  return r.ok && String(result.success)==="true";
 }
 
 export default async function handler(req, res) {
@@ -38,10 +39,21 @@ export default async function handler(req, res) {
   const name = clean(b.name, 50), phone = clean(b.phone, 30);
   if (!name || !/^[0-9\-+ ]{9,}$/.test(phone)) return res.status(400).json({ ok: false, error: "이름과 연락처를 입력해 주세요" });
 
+  if(!/^[0-9]{9,15}$/.test(phone.replace(/\D/g,"")))return res.status(400).json({error:"연락처를 확인해 주세요."});
+  const photos=[];
+  if(b.photos){
+    if(!Array.isArray(b.photos)||!b.photos.length||b.photos.length>10)return res.status(400).json({error:"사진 수를 확인해 주세요."});
+    for(const p of b.photos){
+      const bytes=Buffer.from(String(p?.dataBase64||""),"base64");
+      const type=bytes.subarray(0,3).toString("hex")==="ffd8ff"?"jpeg":bytes.subarray(0,8).toString("hex")==="89504e470d0a1a0a"?"png":bytes.subarray(8,12).toString()==="WEBP"?"webp":null;
+      if(!type)return res.status(400).json({error:"JPG, PNG, WebP 사진만 첨부해 주세요."});
+      photos.push({name:"photo-"+(photos.length+1)+"."+type,mime:"image/"+type,bytes,content:bytes.toString("base64")});
+    }
+  }
   const receipt = "GP-" + Date.now().toString(36).toUpperCase();
   const fields = {
     접수번호: receipt,
-    신청종류: clean(b.type, 50) || "홈페이지 제작",
+    신청종류: clean(b.type, 400) || "홈페이지 제작",
     이름: name, 연락처: phone, 이메일: clean(b.email, 80),
     가게명: clean(b.shop, 80), 업종: clean(b.industry, 50),
     선택구조: clean(b.structure, 80),
@@ -52,9 +64,9 @@ export default async function handler(req, res) {
   const text = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
 
   let sent = false;
-  try { sent = (await sendViaResend(subject, text)) ?? false; } catch {}
-  if (!sent) { try { sent = await sendViaFormSubmit(subject, fields); } catch {} }
+  try { sent = (await sendViaResend(subject, text, photos)) ?? false; } catch {}
+  if (!sent) { try { sent = await sendViaFormSubmit(subject, fields, photos); } catch {} }
 
-  // 메일 실패해도 접수는 성공으로 응답하되 상태를 함께 반환 (관리자 재발송 판단용)
-  return res.status(200).json({ ok: true, receipt, notifyStatus: sent ? "sent" : "failed" });
+  if(!sent)return res.status(502).json({ok:false,notifyStatus:"failed",error:"메일 발송을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."});
+  return res.status(200).json({ok:true,receipt,notifyStatus:"sent"});
 }
