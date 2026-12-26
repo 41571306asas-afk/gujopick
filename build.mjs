@@ -30,7 +30,7 @@ for(const p of ['members.js','delivery.js','connect.js','assets/index-vf1xhrg0.j
 // Expose only the connected owner workflows. Member IDs are UUIDs.
 const adminCode=read(file)
 .replace('hR.map((Q)=>n("button"','hR.filter(Q=>["dashboard","applications","members","revisions"].includes(Q.id)).map((Q)=>n("button"')
-.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),JR()]})')
+.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),s("gp-booth-report",{}),JR()]})')
 .replace('${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}', '${z.receipt} ${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}')
 .replace('!["contracted","in_progress","completed"].includes(z.status)&&s("button"', 'false&&s("button"')
 .replace('n("select",{"aria-label":`${z.shopName} 담당자 배정`','n("select",{hidden:true,"aria-label":`${z.shopName} 담당자 배정`')
@@ -236,3 +236,6 @@ execFileSync('node',['--check',order]);
 addContact(order,'function kR({sampleId:e,onSampleChange:t,productionMethod:i,onProductionMethodChange:r}){let[a,n]=V(""),[o,l]=V("")','function kR({sampleId:e,onSampleChange:t,productionMethod:i,onProductionMethodChange:r}){const gpMini=new URLSearchParams(window.location.search);xe(()=>{if(gpMini.has("miniShop"))setTimeout(()=>document.getElementById("apply")?.scrollIntoView(),250)},[]);let[a,n]=V((gpMini.get("miniShop")||"").slice(0,40)),[o,l]=V((gpMini.get("miniIndustry")||"").slice(0,24))');
 execFileSync('node',['--check',order]);
 await import('./mini-export.mjs');
+if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth dashboard')
+fs.copyFileSync('booth-admin.js','public/booth-admin.js')
+write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=1"></script></head>'))

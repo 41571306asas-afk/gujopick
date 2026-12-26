@@ -41,12 +41,18 @@
 <div id="edit" hidden><div id="tiles"></div><button type="button" id="fit">전체 보기</button><label for="zoom" id="which">확대</label><input type="range" min="1" max="3" step="0.01" id="zoom"><small>편집할 컷을 골라 확대하고 사진을 끌어 위치를 조절하세요.</small></div>
 <label class="check"><input id="consent" required type="checkbox"><span id="terms"></span></label>
 <small id="privacy"></small>
+<small>이용 통계를 위해 하루 단위로 브라우저를 구분하고 촬영 기록을 30일간 보관해요.</small>
+<label class="check" id="archiveRow"><input type="checkbox" id="archive"><span id="archiveText"></span></label>
+<small id="archiveInfo">품질 확인을 위해 완성 사진 축소본을 구조픽 서버에 7일간 보관하고 대표 관리자만 확인해요. 동의하지 않아도 촬영할 수 있어요.</small>
 <button class="blue" id="go"></button>
 <small id="warning">성인 전용 · AI 결과는 실제 얼굴과 다를 수 있어요. 생성량이 많으면 일찍 마감돼요.</small>
 </form>
 <div id="wait" hidden><h2>친구를 기다리고 있어요</h2><p>한 사람에게만 링크를 보내세요.<br>친구가 사진을 올리면 자동으로 촬영해요.</p><input id="link" readonly aria-label="친구 초대 링크"><button id="send" class="blue">초대 링크 공유하기</button><div class="row"><button id="copy">링크 복사</button><button id="cancel">초대 취소</button></div><p id="clock"></p><small>이 창을 열어 두세요. 새로고침해도 같은 탭에서 결과를 확인할 수 있어요.</small></div>
 <div id="busy" hidden><div class="loader"></div><h2 id="phase">네컷 만드는 중</h2><p id="timer"></p><small>이 창을 열어 두고 프레임을 꾸며 보세요.</small></div>
-<div id="finish" hidden><h2>네컷이 도착했어요</h2><img id="result" alt="AI 실사 네컷"><a class="blue btn" id="download" download="GUJOPICK-four.jpg">네컷 저장 ↓</a><div class="row"><a class="btn" id="story" download="GUJOPICK-story.jpg">스토리 저장 ↓</a><button id="share">이미지 공유</button></div></div>
+<div id="finish" hidden><h2>네컷이 도착했어요</h2><img id="result" alt="AI 실사 네컷"><a class="blue btn" id="download" download="GUJOPICK-four.jpg">네컷 저장 ↓</a><div class="row"><a class="btn" id="story" download="GUJOPICK-story.jpg">스토리 저장 ↓</a><button id="share">이미지 공유</button></div>
+<div class="row" style="margin-top:8px"><button id="instagram" type="button" style="background:linear-gradient(110deg,#9838b8,#ce2559);color:white">인스타그램 공유</button><button id="threads" type="button" style="background:#15161a;color:white">Threads 공유</button></div>
+<small id="shareNote" role="status">공유창에서 앱을 선택해 주세요. 인스타그램은 스토리용, Threads는 네컷 사진을 보내요.</small>
+<div id="fallback" hidden><a id="saveSocial" class="btn">이미지 저장 ↓</a><a id="openSocial" class="btn" target="_blank" rel="noopener noreferrer"></a></div></div>
 <section id="decor" hidden>
 <div id="printer"><span>프레임 미리보기</span><div></div><canvas id="proof" width="432" height="606"></canvas></div>
 <h3 id="editorTitle">프레임 꾸미기</h3>
@@ -60,4 +66,4 @@
 <div id="notice" hidden><h2 id="reason"></h2></div>
 <p id="message" role="status"></p><button class="muted" hidden id="refresh">진행 상태 다시 확인</button><a class="btn blue" hidden id="reset" href="/photo">새로 시작하기 →</a>
 </section></main><footer><a href="/">구조픽으로 만들었어요 ↗</a></footer>
-<script src="/booth-client.js?v=frames1" defer></script></body></html>
+<script src="/booth-client.js?v=prints2" defer></script></body></html>

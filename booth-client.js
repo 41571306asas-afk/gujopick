@@ -42,19 +42,21 @@ $('reset').onclick=e=>{
 }
 function clearPhotos(){
  version++;$("go").disabled=false
- $('consent').checked=false;$('file').value='';$('preview').hidden=true
+ $('archive').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
  if(photoURL)URL.revokeObjectURL(photoURL)
  $('edit').hidden=true;$('tiles').replaceChildren();shots=[]
 }
 function configure(){
  const local=localPrint()
+ $('archiveRow').hidden=$('archiveInfo').hidden=original&&!local
+ $('archiveText').textContent='[선택] '+(mode==='single'?'두 사람 모두 완성 사진 보관에 동의해요.':mode==='solo'?'완성 사진 보관에 동의해요.':'완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.')
  $('way').hidden=joining||mode==='invite'
  $('keep').setAttribute('aria-pressed',String(original))
  $('natural').setAttribute('aria-pressed',String(!original))
  $('choose').hidden=joining||original
  $('file').multiple=local
  $('upload').innerHTML=local?'＋ 사진 1~4장 선택<small>JPG · PNG · WebP / 장당 최대 15MB</small>':'＋ 사진 선택<small>JPG · PNG · WebP / 최대 15MB</small>'
- $('retention').textContent=local?'사진을 서버에 보내지 않아요. 창을 닫기 전에 저장해 주세요.':'완성 후 1시간 동안 열 수 있어요. 기기에 저장해 주세요.'
+ $('retention').textContent=local?'창을 닫기 전에 저장해 주세요.':'완성 후 1시간 동안 열 수 있어요. 기기에 저장해 주세요.'
  $('tiles').setAttribute('aria-label','사진 구도 편집')
  $('result').alt=original?'원본 네컷':'AI 실사 네컷'
  $('reset').href=route()
@@ -62,7 +64,7 @@ function configure(){
  $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 상의를 입지 않은 경우 검은색 반팔 티셔츠를 입혀요. 얼굴이나 옷이 달라질 수 있어요.'
  $('warning').textContent=local?'성인 전용 · 기기에서 바로 완성돼요.':'성인 전용 · 생성량이 많으면 일찍 마감돼요.'
  if(original){
-  $('privacy').textContent=local?'사진은 이 기기에서만 편집해요. AI 서비스에 전송하지 않아요.':'AI 서비스로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
+  $('privacy').textContent=local?'기기에서 편집하며 AI에 보내지 않아요. 선택 동의 시에만 축소본을 서버로 보내요.':'AI 서비스로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
   if(local){
    $('go').textContent='원본으로 네컷 만들기 →'
    $('help').textContent=mode==='solo'?'혼자 나온 사진을 골라 주세요.':'두 사람이 함께 나온 사진을 골라 주세요.'
@@ -180,6 +182,14 @@ async function photo(){
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)
  return c.toDataURL('image/jpeg',.9).split(',')[1]
 }
+function dailyDevice(){
+ try{
+  const day=new Date(Date.now()+32400000).toISOString().slice(0,10)
+  const [stamp,value]=(localStorage.getItem('gp-print-day')||'').split(':')
+  if(day===stamp&&value)return value
+  const next=random();localStorage.setItem('gp-print-day',day+':'+next);return next
+ }catch{return null}
+}
 async function request(op,more={}){
  const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,original,provider:original?'local':'openai',...more}),signal:AbortSignal.timeout(175000)})
  const r=await res.json()
@@ -246,7 +256,7 @@ $('setup').onsubmit=async e=>{
   secret=random();remember()
  }catch{setup();message('브라우저 저장 공간을 허용해 주세요.');return}
  try{
-  const r=await request(mode,{photo:data,theme,consent:$('consent').checked})
+  const r=await request(mode,{photo:data,theme,device:dailyDevice(),archive:$('archive').checked,consent:$('consent').checked})
   $('file').value='';$('preview').removeAttribute('src');URL.revokeObjectURL(photoURL)
   await handle(r)
  }catch(err){
@@ -278,6 +288,16 @@ async function finish(data){
   const a=document.createElement('a');a.className='btn';a.href=one.canvas.toDataURL('image/jpeg',.95);a.download='GUJOPICK-'+(i+1)+'.jpg';a.textContent=(i+1)+'컷 ↓';$('cuts').append(a)
  }
 
+ if(!data){
+  const archive=$('archive').checked
+  let photo
+  if(archive){
+   const thumb=canvas(648,864)
+   tiles.forEach((tile,i)=>thumb.drawImage(tile,i%2*324,Math.floor(i/2)*432,324,432))
+   photo=thumb.canvas.toDataURL('image/jpeg',.78).split(',')[1]
+  }
+  fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'local',original:true,kind:mode,id:random(),device:dailyDevice(),archive,photo,consent:true})}).catch(()=>{})
+ }
  photos=tiles
  renderPrint()
  show('finish')
@@ -348,15 +368,31 @@ function renderPrint(){
  const s=canvas(1080,1920);s.fillStyle='#edf2ff';s.fillRect(0,0,1080,1920);s.drawImage(g.canvas,36,253,1008,1414)
  s.fillStyle='#205afa';s.textAlign='center';s.font='bold 35px Arial';s.fillText('gujopick.com/photo',540,1788)
  $('story').href=s.canvas.toDataURL('image/jpeg',.95)
- $('share').disabled=true
+ $('fallback').hidden=true
+ $('instagram').disabled=$('threads').disabled=$('share').disabled=true
  s.canvas.toBlob(blob=>{
  if(current!==revision||!blob)return
- $('share').disabled=false
+ $('instagram').disabled=$('threads').disabled=$('share').disabled=false
  storyFile=new File([blob],'GUJOPICK-story.jpg',{type:'image/jpeg'})
  $('share').hidden=!(navigator.share&&navigator.canShare?.({files:[storyFile]}))
  },'image/jpeg',.95)
 }
 $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catch(e){if(e.name!=='AbortError')message('스토리를 저장한 뒤 공유해 주세요.')}}
+for(const channel of ['instagram','threads'])$(channel).onclick=async()=>{
+ const ig=channel==='instagram',name=ig?'Instagram':'Threads'
+ const link=$(ig?'story':'download')
+ const save=$('saveSocial');save.href=link.href;save.download=link.download
+ const launch=$('openSocial')
+ launch.href=ig?'https://www.instagram.com/':'https://www.threads.com/'
+ launch.textContent=name+' 열기 ↗'
+ $('fallback').hidden=false
+ $('shareNote').textContent='공유창에서 '+name+'을 선택해 주세요. 앱이 없으면 이미지를 저장한 뒤 직접 첨부하세요.'
+ try{
+  const file=ig?storyFile:new File([Uint8Array.from(atob(link.href.split(',')[1]),c=>c.charCodeAt(0))],link.download,{type:'image/jpeg'})
+  if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
+  else $('shareNote').textContent='이 브라우저는 사진 공유를 지원하지 않아요. 저장 후 '+name+'에서 첨부하세요.'
+ }catch(e){if(e.name!=='AbortError')$('shareNote').textContent='이미지 저장 후 '+name+'에서 첨부하세요.'}
+}
 if(joining){
  try{secret=sessionStorage.getItem('photo-'+id)||''}catch{}
 }
