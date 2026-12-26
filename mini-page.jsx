@@ -3,7 +3,7 @@ import Head from 'next/head'
 import {examples,clean,card,norm,valid,reserved} from './mini-shared.mjs'
 import './mini.css'
 const blue='text-blue-600',initial={slug:'',name:'',en:'',job:'',bio:'',links:[''],shop:'',industry:'',about:''}
-const live=process.env.NEXT_PUBLIC_MINI_LIVE==='1'
+const enabled=process.env.NEXT_PUBLIC_MINI_LIVE==='1'
 async function call(body){
  const r=await fetch('/api/mini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
  const d=await r.json().catch(()=>({error:'잠시 후 다시 시도해 주세요.'}))
@@ -55,6 +55,7 @@ function Stage({people}){
 }
 function Badge(){return <a className="badge" href="/">구조픽으로 만들었어요 <b>↗</b></a>}
 function Form({invite,onPreview}){
+ const live=enabled&&!['minjun','yuna'].includes(invite)
  const [owner,mode]=useState(false),[p,set]=useState(initial),[file,photo]=useState(),[url,thumb]=useState(''),[check,state]=useState({}),[email,mail]=useState(''),[code,otp]=useState(''),[sent,send]=useState(false),[busy,wait]=useState(false),[err,error]=useState(''),[elapsed,sec]=useState(0),[loading,pending]=useState(false)
  const sample=owner?examples.yuna:examples.minjun
  const slug=norm(p.slug)
@@ -178,7 +179,7 @@ function Profile({people,preview,back}){
  <section className="share"><h2>프로필 공유하기</h2>
  {!preview&&<div className="two"><button className="yellow" onClick={share}>{process.env.NEXT_PUBLIC_KAKAO_JS_KEY?'카카오톡 공유':'카카오톡 · 공유'}</button><button onClick={()=>copy(url)}>링크 복사</button></div>}
  <div className="two"><button onClick={()=>save(1)} disabled={!images[1]}>스토리 저장 ↓<small>1080 × 1920</small></button><button onClick={()=>save(0)} disabled={!images[0]}>피드 저장 ↓<small>1080 × 1080</small></button></div>
- {!preview&&!pair&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋</button>}
+ {!preview&&!pair&&(example||sessionStorage.getItem('mini-owner-'+id))&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋</button>}
  {invite&&<p className="notice">초대 링크를 친구에게 보내세요. <a href={invite}>초대 화면 열기 ↗</a>{example&&<a className="block" href={'/p/'+id+'+'+(id==='yuna'?'minjun':'yuna')}>합본 예시 보기 ↗</a>}</p>}
  <p role="status">{note}</p></section>
  {people.filter(p=>p.shop).map(p=><section className="business" key={p.slug}><h2>사장님 가게 홈페이지도<br/>이렇게 만들어드려요.</h2><p>시안 먼저 보고 마음에 들 때만 99,000원</p><small>호스팅·도메인은 선택사항이며 비용은 별도입니다.</small>
@@ -193,7 +194,7 @@ export default function Mini(){
   if(location.pathname.startsWith('/p/')){
    let id=decodeURIComponent(location.pathname.slice(3)).replace(/\/$/,'')
    if(['minjun','yuna','minjun+yuna','yuna+minjun'].includes(id))show({people:id.split('+').map(k=>examples[k])})
-   else if(live)call({op:'get',slug:id}).then(d=>show({people:d.people})).catch(()=>fail('프로필을 찾을 수 없어요.'))
+   else if(enabled)call({op:'get',slug:id}).then(d=>show({people:d.people})).catch(()=>fail('프로필을 찾을 수 없어요.'))
    else fail('아직 공개되지 않은 주소예요.')
   }
   if(process.env.NEXT_PUBLIC_KAKAO_JS_KEY){
