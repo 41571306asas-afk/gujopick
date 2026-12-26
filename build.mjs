@@ -44,3 +44,25 @@ const adminCode=read(file)
 .replace('직원 권한을 회수하면 그 계정은 고객 계정으로 돌아가고 관리자 페이지에 들어올 수 없습니다. 담당자 실적과 수수료 기록은 그대로 남습니다.','사용을 중지하면 해당 회원의 모든 로그인 세션이 종료됩니다. 신청 내역은 유지됩니다.');
 write(file,adminCode);
 execFileSync('node',['--check',file]);
+
+// Publish the support mailbox separately from private application notifications.
+const support = 'hello@gujopick.com';
+const contactLink = 's("a",{href:"mailto:'+support+'",className:"font-semibold underline",children:"'+support+'"})';
+function addContact(bundle, before, after) {
+  const source = read(bundle);
+  if (source.split(before).length !== 2) throw Error('Unexpected contact markup in '+bundle);
+  write(bundle, source.replace(before, () => after));
+}
+for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포토 신청 폼']) {
+  const suffix = channel.startsWith('서비스') ? ' · 사업자 정보는 계약 시 계약서에 명시합니다' : '';
+  const attrs = suffix ? 'className:"mt-3",' : '';
+  addContact(file, 's("p",{'+attrs+'children:"상호 : 구조픽 · 문의 : '+channel+'으로 접수'+suffix+'"',
+    'n("p",{'+attrs+'children:["상호 : 구조픽 · 이메일 문의 ", '+contactLink+', " · '+channel+'으로도 접수 가능'+suffix+'"]');
+}
+addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
+  '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
+  '개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
+  'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
+for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
