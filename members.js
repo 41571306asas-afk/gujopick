@@ -155,3 +155,53 @@
   openApply(sampleId(el));
  },true);
 })();
+
+// Step-by-step apply form: 1 구조 > 2 가게 > 3 구성 > 4 연락처
+(()=>{
+ const style=document.createElement('style');
+ style.textContent=`.gp-steps{margin:0 0 22px}.gp-steps b{font-size:15px;color:#191f28}.gp-steps span{float:right;color:#6b7684;font-size:14px}.gp-steps i{display:block;height:5px;background:#edf1f6;border-radius:9px;margin-top:12px;overflow:hidden}.gp-steps i em{display:block;height:100%;background:#2975f9;border-radius:9px;transition:width .25s}.gp-stepnav{display:flex;gap:10px;margin-top:28px}.gp-stepnav button{height:56px;border-radius:16px;font-size:17px;font-weight:700;background:#f2f4f6;color:#4e5968;padding:0 24px}.gp-stepnav .gp-next{flex:1;background:#2064e8;color:#fff}.gp-hidden{display:none!important}`;
+ document.head.append(style);
+ let step=0;
+ const titles=['구조 고르기','가게 정보','구성 고르기','연락처'];
+ function group(el){
+  const t=el.textContent||'';
+  if(el.querySelector('[name=phone],[name=email],#consent')||el.type==='submit'||t.includes('신청과 시안 비교')||t.includes('주문제작 비용은 별도'))return 3;
+  if(t.includes('제작 방식을 골라')||t.includes('어떤 구조로 만들어'))return 0;
+  if(el.querySelector('[name=shopName],[name=businessType],[name=instagram],[name=message],[name=referenceSite],[name=requiredFeatures],[name=desiredSchedule]'))return 1;
+  return 2;
+ }
+ function valid(form){
+  for(const input of form.querySelectorAll('input,textarea,select')){
+   if(input.closest('.gp-hidden')||input.type==='hidden')continue;
+   if(!input.checkValidity()){input.reportValidity();input.focus();return false}
+  }
+  return true;
+ }
+ function render(){
+  const form=document.querySelector('#apply form');
+  if(!form)return;
+  if(!form.dataset.gpSteps){
+   form.dataset.gpSteps='1';
+   form.addEventListener('submit',e=>{if(step<3){e.preventDefault();e.stopPropagation();if(valid(form)){step++;render();form.scrollIntoView({block:'start'})}}},true);
+  }
+  [...form.children].forEach(el=>el.classList.toggle('gp-hidden',group(el)!==step));
+  let head=form.querySelector(':scope>.gp-steps');
+  if(!head){head=document.createElement('div');head.className='gp-steps';form.prepend(head)}
+  const headHtml=`<b>${step+1}. ${titles[step]}</b><span>${step+1} / 4</span><i><em style="width:${(step+1)*25}%"></em></i>`;if(head.innerHTML!==headHtml)head.innerHTML=headHtml;
+  let nav=form.querySelector(':scope>.gp-stepnav');
+  if(!nav){nav=document.createElement('div');nav.className='gp-stepnav';form.append(nav)}
+  const navHtml=(step?'<button type="button" class="gp-prev">이전</button>':'')+(step<3?'<button type="button" class="gp-next">다음</button>':'');if(nav.innerHTML!==navHtml)nav.innerHTML=navHtml;
+  const submit=form.querySelector('button[type=submit]');if(submit&&nav.nextElementSibling!==submit)form.insertBefore(nav,submit);
+  nav.classList.toggle('gp-hidden',step===3&&false);
+  const prev=nav.querySelector('.gp-prev'),next=nav.querySelector('.gp-next');
+  if(prev)prev.onclick=()=>{step--;render();form.scrollIntoView({block:'start'})};
+  if(next)next.onclick=()=>{if(valid(form)){step++;render();form.scrollIntoView({block:'start'})}};
+  if(step===3){ // move nav above submit area visually by keeping prev only
+   nav.style.marginTop='18px';
+  }
+ }
+ let queued=false;
+ const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;render()})};
+ new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
+})();
