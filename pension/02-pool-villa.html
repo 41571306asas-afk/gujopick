@@ -52,7 +52,46 @@ img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .who h3{font-size:24px;margin-bottom:10px}.who p{color:#5c6b61;line-height:1.75}
 @media(min-width:760px){.pgrid{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(4,1fr)}.gal img{height:260px}.tl div{grid-template-columns:110px 1fr}}
 </style>
-</head><body>
+
+<style id="gp-fx-style">
+:root{--fx:#0b6fa4}
+html{scroll-behavior:smooth}
+#gp-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--fx);z-index:9998;transition:width .12s linear}
+.gp-fx{opacity:0;transform:translateY(26px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
+.gp-fx.on{opacity:1;transform:none}
+body[data-gp-theme="kids"] .gp-fx{transform:translateY(30px) scale(.97);transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
+body[data-gp-theme="hanok"] .gp-fx{transform:translateY(14px);transition-duration:1.15s}
+body[data-gp-theme="editorial"] .gp-fx{transform:translateX(-22px)}
+body[data-gp-theme="moon"] .gp-fx{transform:translateY(20px);filter:blur(4px)}
+body[data-gp-theme="moon"] .gp-fx.on{filter:none}
+.gp-img{cursor:zoom-in;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .7s}
+figure{overflow:hidden}
+figure:hover .gp-img{transform:scale(1.045)}
+#gp-lb{position:fixed;inset:0;background:rgba(8,12,16,.88);display:none;place-items:center;z-index:9999;padding:20px;cursor:zoom-out}
+#gp-lb.open{display:grid}
+#gp-lb img{max-width:min(1100px,96vw);max-height:90vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:gpZoom .45s cubic-bezier(.22,1,.36,1)}
+@keyframes gpZoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+#gp-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#101820;color:#fff;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.45s cubic-bezier(.34,1.56,.64,1);z-index:9998;box-shadow:0 16px 40px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+#gp-toast.show{opacity:1;transform:translate(-50%,0)}
+#gp-fab{position:fixed;right:18px;bottom:20px;z-index:9997;background:var(--fx);color:#fff!important;text-decoration:none;font-weight:800;padding:15px 22px;border-radius:999px;box-shadow:0 18px 42px rgba(0,0,0,.28);opacity:0;transform:translateY(24px) scale(.94);pointer-events:none;transition:.5s cubic-bezier(.34,1.56,.64,1)}
+#gp-fab.show{opacity:1;transform:none;pointer-events:auto}
+#gp-fab:active{transform:scale(.96)}
+.gp-tilt{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;will-change:transform}
+button,.btn,a[class*="btn"]{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s}
+button:active{transform:scale(.965)}
+.dates button.on{animation:gpPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes gpPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.hero img,.hero-main img{will-change:transform}
+body[data-gp-theme="classic"] .hero img{animation:gpKen 14s ease-in-out infinite alternate}
+@keyframes gpKen{from{transform:scale(1)}to{transform:scale(1.08)}}
+body[data-gp-theme="moon"] .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,235,190,.8) 1px,transparent 1.4px);background-size:130px 130px,190px 190px;background-position:10px 20px,70px 90px;opacity:.55;animation:gpTwinkle 3.4s ease-in-out infinite alternate}
+@keyframes gpTwinkle{from{opacity:.25}to{opacity:.7}}
+body[data-gp-theme="spa"] #gp-progress{background:linear-gradient(90deg,#f2a65a,#d96c3d,#8e4a7a)}
+body[data-gp-theme="pool"] #gp-progress,body[data-gp-theme="sea"] #gp-progress{background:linear-gradient(90deg,#35b6d9,var(--fx))}
+.gp-dot{position:fixed;width:9px;height:9px;border-radius:50%;z-index:9999;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gp-fx{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important}}
+</style>
+</head><body data-gp-theme="pool">
 <header><a class="logo">BLUE<i>HOUR</i> 풀빌라</a><a class="call" href="#reserve">예약 문의</a></header>
 <main class="wrap">
 <div class="hero"><div class="hero-main"><img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80" alt="바다 앞 인피니티 풀"><div class="hero-txt"><span class="badge">전 객실 프라이빗 풀</span><h1>바다를 보며<br>수영하는 아침</h1><p>객실마다 따뜻한 개별 풀이 있어요. 날짜를 고르면 가능한 객실과 금액이 바로 보여요.</p></div></div>
@@ -97,4 +136,37 @@ b.onclick=()=>{document.querySelectorAll('.dates button').forEach(x=>x.classList
 </script><script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.psec,.room,.card').forEach(el=>{el.classList.add('rv');io.observe(el)});
-</script></body></html>
+</script>
+<script id="gp-fx-script">
+(function(){
+var theme=document.body.dataset.gpTheme;
+var bar=document.createElement('div');bar.id='gp-progress';document.body.appendChild(bar);
+var toast=document.createElement('div');toast.id='gp-toast';document.body.appendChild(toast);
+var lb=document.createElement('div');lb.id='gp-lb';lb.innerHTML='<img alt="확대 사진">';document.body.appendChild(lb);
+var fab=document.createElement('a');fab.id='gp-fab';fab.href='#reserve';fab.textContent='예약하기';document.body.appendChild(fab);
+var tt;function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},3200)}
+window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(p*100)+'%';fab.classList.toggle('show',h.scrollTop>520);
+var hero=document.querySelector('.hero img,.hero-main img');if(hero&&theme!=='classic'&&h.scrollTop<900){hero.style.transform='translateY('+(h.scrollTop*.12)+'px) scale(1.06)'}},{passive:true});
+// stagger reveal (계단식)
+var els=document.querySelectorAll('section, .room, .card, .pcard, figure, .tl>div, details');
+els.forEach(function(el,i){if(!el.classList.contains('rv')){el.classList.add('gp-fx');el.style.setProperty('--d',((i%4)*.09)+'s')}});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
+document.querySelectorAll('.gp-fx').forEach(function(el){io.observe(el)});
+// count up on view
+document.querySelectorAll('[data-n]').forEach(function(el){var done=false;var o=new IntersectionObserver(function(es){if(es[0].isIntersecting&&!done){done=true;var t=+el.dataset.n,i=1;el.textContent=1;var v=setInterval(function(){i++;el.textContent=Math.min(i,t);if(i>=t)clearInterval(v)},70);o.disconnect()}},{threshold:.4});o.observe(el)});
+// lightbox zoom
+document.querySelectorAll('figure img,.gal img,.gallery img').forEach(function(img){img.classList.add('gp-img');img.addEventListener('click',function(){lb.querySelector('img').src=img.src.replace(/w=\d+/,'w=1800');lb.classList.add('open')})});
+lb.addEventListener('click',function(){lb.classList.remove('open')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
+// tilt (desktop only)
+if(matchMedia('(hover:hover)').matches){document.querySelectorAll('.room,.card,.pcard').forEach(function(c){c.classList.add('gp-tilt');c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(x*4)+'deg) rotateX('+(-y*4)+'deg) translateY(-3px)'});c.addEventListener('mouseleave',function(){c.style.transform=''})})}
+// toast on choices
+document.querySelectorAll('.dates button').forEach(function(b){b.addEventListener('click',function(){if(!b.disabled)showToast('날짜를 선택했어요. 예상 금액을 확인해 보세요.')})});
+document.querySelectorAll('select,input[type="checkbox"],input[type="date"]').forEach(function(el){el.addEventListener('change',function(){showToast('선택이 반영됐어요. 예상 금액을 확인해 보세요.')})});
+document.querySelectorAll('button').forEach(function(b){if(/예약|금액|확인/.test(b.textContent)){b.addEventListener('click',function(){showToast('예시 시안이에요. 실제 예약은 제작 시 연결됩니다.');if(theme==='kids'){burst(b)}})}});
+function burst(el){var r=el.getBoundingClientRect(),cols=['#f2b705','#35b6d9','#ff7a90','#7ac74f'];for(var i=0;i<18;i++){var d=document.createElement('span');d.className='gp-dot';d.style.background=cols[i%4];d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);var a=Math.random()*6.28,v=60+Math.random()*110;d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-40)+'px)',opacity:0}],{duration:750,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=(function(x){return function(){x.remove()}})(d)}}
+// scramble eyebrow (classic/editorial)
+if(theme==='classic'||theme==='editorial'){var eye=document.querySelector('.kicker,.eyebrow');if(eye&&/^[A-Z ·]+$/.test(eye.textContent.trim())){var txt=eye.textContent.trim(),chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ· ',f=0;var iv=setInterval(function(){f++;eye.textContent=txt.split('').map(function(c,i){return i<f*.7?c:(c===' '?' ':chars[Math.random()*chars.length|0])}).join('');if(f*.7>=txt.length){eye.textContent=txt;clearInterval(iv)}},42)}}
+})();
+</script>
+</body></html>
