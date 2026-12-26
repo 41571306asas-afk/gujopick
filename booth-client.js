@@ -42,14 +42,14 @@ $('reset').onclick=e=>{
 }
 function clearPhotos(){
  version++;$("go").disabled=false
- $('archive').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
+ $('archive').checked=$('decline').checked=false;$('consent').checked=false;$('file').value='';$('preview').hidden=true
  if(photoURL)URL.revokeObjectURL(photoURL)
  $('edit').hidden=true;$('tiles').replaceChildren();shots=[]
 }
 function configure(){
  const local=localPrint()
- $('archiveRow').hidden=$('archiveInfo').hidden=original&&!local
- $('archiveText').textContent='[선택] '+(mode==='single'?'두 사람 모두 완성 사진 보관에 동의해요.':mode==='solo'?'완성 사진 보관에 동의해요.':'완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.')
+ $('archiveRow').hidden=$('archiveRow').disabled=original&&!local
+ $('archiveText').textContent=(mode==='single'?'두 사람 모두 완성 사진 보관에 동의해요.':mode==='solo'?'완성 사진 보관에 동의해요.':'완성 사진 보관에 동의해요. 둘 다 동의해야 보관돼요.')
  $('way').hidden=joining||mode==='invite'
  $('keep').setAttribute('aria-pressed',String(original))
  $('natural').setAttribute('aria-pressed',String(!original))

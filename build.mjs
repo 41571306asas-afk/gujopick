@@ -238,4 +238,12 @@ execFileSync('node',['--check',order]);
 await import('./mini-export.mjs');
 if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth dashboard')
 fs.copyFileSync('booth-admin.js','public/booth-admin.js')
-write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=1"></script></head>'))
+write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=2"></script></head>'))
+
+fs.copyFileSync('site-visits.js','public/site-visits.js')
+for(const name of fs.readdirSync('public',{recursive:true})){
+ if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
+ const target='public/'+name
+ const page=read(target)
+ if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=1"></script></head>'))
+}

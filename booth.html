@@ -26,6 +26,12 @@
 #decor label{display:flex;gap:6px}#caption{min-width:0;flex:1;padding:10px;border:1px solid #dce3f0;border-radius:12px;font-size:16px}
 #decor #date{padding:10px;color:#1759db}
 #decor #fonts{margin-top:8px}
+#archiveRow{min-width:0;border:none;margin:20px 0 0;padding:0}
+#archiveRow legend{padding:0;font-weight:700;font-size:15px}
+#archiveRow legend span{color:#174fd9;font-size:13px;margin-left:4px}
+#archiveRow .check{align-items:center;margin:7px 0;padding:10px;border-radius:12px;background:#f5f7fc;cursor:pointer}
+#archiveRow .check:has(:checked){box-shadow:inset 0 0 0 2px #205afa;background:#eff4ff}
+#archiveRow input{margin:0}
 </style></head><body>
 <header><a href="/"><b>구조픽 <em>photo</em></b></a><a href="/profile">미니미 만들기 ↗</a></header>
 <main><aside><div><strong>GUJOPICK PHOTO BOOTH</strong><h1>멀리 있어도,<br><em>우리 같이 네컷.</em></h1><p>같이 찍은 한 장도, 따로 찍은 두 장도<br>AI로 한 프레임에 담아요.</p></div><figure><img src="/booth-sample.webp" alt="네 가지 촬영 콘셉트의 AI 예시"><figcaption>GUJOPICK</figcaption></figure><small>AI 콘셉트 예시 · 선택한 한 가지 스타일로 네 컷이 나와요.</small></aside>
@@ -42,8 +48,12 @@
 <label class="check"><input id="consent" required type="checkbox"><span id="terms"></span></label>
 <small id="privacy"></small>
 <small>이용 통계를 위해 하루 단위로 브라우저를 구분하고 촬영 기록을 30일간 보관해요.</small>
-<label class="check" id="archiveRow"><input type="checkbox" id="archive"><span id="archiveText"></span></label>
-<small id="archiveInfo">품질 확인을 위해 완성 사진 축소본을 구조픽 서버에 7일간 보관하고 대표 관리자만 확인해요. 동의하지 않아도 촬영할 수 있어요.</small>
+<fieldset id="archiveRow" aria-describedby="archiveInfo">
+<legend>완성 사진 보관 여부 <span>필수 선택</span></legend>
+<small id="archiveInfo">품질 확인용 축소본은 최대 7일 보관돼요. 대표 관리자만 볼 수 있고, 거절해도 촬영할 수 있어요.</small>
+<label class="check"><input type="radio" name="storageChoice" value="yes" id="archive" required><span id="archiveText"></span></label>
+<label class="check"><input type="radio" name="storageChoice" value="no" id="decline" required><span>보관하지 않아요.</span></label>
+</fieldset>
 <button class="blue" id="go"></button>
 <small id="warning">성인 전용 · AI 결과는 실제 얼굴과 다를 수 있어요. 생성량이 많으면 일찍 마감돼요.</small>
 </form>
@@ -66,4 +76,4 @@
 <div id="notice" hidden><h2 id="reason"></h2></div>
 <p id="message" role="status"></p><button class="muted" hidden id="refresh">진행 상태 다시 확인</button><a class="btn blue" hidden id="reset" href="/photo">새로 시작하기 →</a>
 </section></main><footer><a href="/">구조픽으로 만들었어요 ↗</a></footer>
-<script src="/booth-client.js?v=prints2" defer></script></body></html>
+<script src="/booth-client.js?v=choice1" defer></script></body></html>
