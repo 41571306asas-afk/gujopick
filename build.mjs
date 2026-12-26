@@ -99,3 +99,91 @@ addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI �
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
+
+// Use the existing account mutation and return routes for the six-step signup.
+function StepJoin({fields,source,choose,agree,consent,pending,error,report,finish}) {
+  const [step,go]=y(0),[visible,reveal]=y(false);
+  const last=step===5;
+  const [label,title,hint,name,type,max,auto]=[
+    ['이메일','이메일을 입력해 주세요','name@example.com','email','email',120,'email'],
+    ['비밀번호','비밀번호를 만들어 주세요','8자 이상 입력해 주세요','password','password',72,'new-password'],
+    ['이름','이름을 알려주세요','홍길동','name','text',50,'name'],
+    ['연락처','연락처를 입력해 주세요','010-1234-5678','phone','tel',20,'tel'],
+    ['가게명','가게 이름이 무엇인가요?','예: 구름커피','shopName','text',80,'organization'],
+    ['가입 경로','구조픽을 찾은 이유','']
+  ][step];
+  const [value,set]=fields[step]||[];
+  function move(next){report('');reveal(false);go(next)}
+  function submit(event){
+    event.preventDefault();
+    if(pending)return;
+    if(last){
+      if(!source)return report('구조픽을 알게 된 경로를 선택해 주세요.');
+      if(!agree)return report('개인정보 수집·이용에 동의해 주세요.');
+      report('');finish();return;
+    }
+    if(!event.currentTarget.elements.namedItem(name))return;
+    if(!step&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))return report('이메일 주소를 정확히 입력해 주세요.');
+    if(step===1&&value.length<8)return report('비밀번호는 8자 이상으로 입력해 주세요.');
+    if(step===2&&!value.trim())return report('이름을 입력해 주세요.');
+    if(step===3&&(!/^[+0-9() -]+$/.test(value.trim())||!/^\d{9,15}$/.test(value.replace(/\D/g,''))))return report('연락처를 정확히 입력해 주세요.');
+    move(step+1);
+  }
+  return n('form',{className:'gp-join',onSubmit:submit,noValidate:true,'aria-label':'회원가입',children:[
+    s('style',{children:JOIN_CSS}),
+    n('div',{className:'gj-line',children:[s('strong',{children:'회원가입'}),n('span',{children:[s('b',{children:step+1}),' / 6']})]}),
+    s('div',{role:'progressbar','aria-label':'가입 진행 단계','aria-valuenow':step+1,'aria-valuemin':0,'aria-valuemax':6,children:s('div',{style:{width:(step+1)*100/6+'%'}})}),
+    s('h1',{'aria-live':'polite',children:title}),
+    s('p',{className:'gj-sub',children:['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
+    last?n('div',{children:[
+      s('div',{className:'gj-options',role:'radiogroup','aria-label':title,children:['네이버 검색','인스타그램','지인 추천','광고','기타'].map(item=>n('label',{children:[s('input',{type:'radio',name:'discoverySource',value:item,checked:source===item,disabled:pending,onChange:()=>{choose(item);report('')}}),item]},item))}),
+      n('label',{className:'gj-agree',children:[s('input',{type:'checkbox',checked:agree,disabled:pending,onChange:e=>{consent(e.target.checked);report('')}}),'[필수] 회원 서비스 제공을 위한 개인정보(이메일, 이름, 연락처, 가게명, 구조픽을 찾은 이유) 수집·이용에 동의합니다.']})
+    ]}):n('div',{children:[
+      s('label',{htmlFor:'gj-'+name,className:'gj-label',children:label+(step===4?' (선택)':'')}),
+      n('div',{className:'gj-box',children:[
+        s('input',{id:'gj-'+name,name,type:visible?'text':type,value,maxLength:max,autoComplete:auto,placeholder:hint,autoFocus:step>0,enterKeyHint:'next',required:step!==4,'aria-invalid':!!error,onChange:e=>{set(e.target.value);report('')}}),
+        step===1&&s('button',{type:'button',onClick:()=>reveal(!visible),children:visible?'숨기기':'보기'})
+      ]})
+    ]},name),
+    error&&s('p',{role:'alert',children:error}),
+    n('div',{className:'gj-buttons',children:[
+      step>0&&s('button',{type:'button',disabled:pending,onClick:()=>move(step-1),children:'이전'}),
+      s('button',{type:'submit',disabled:pending,children:pending?'가입 중…':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
+    ]}),
+    !step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
+  ]});
+}
+const JOIN_CSS=`
+.gp-join{width:min(100%,496px);margin:auto;padding:clamp(32px,9vh,100px) 24px 100px;min-height:85svh;color:#191f28;letter-spacing:-.025em;word-break:keep-all}
+.gj-line,.gj-buttons,.gj-box,.gj-agree,.gj-options label{display:flex;align-items:center;gap:12px}
+.gj-line{justify-content:space-between;color:#6b7684;font-size:15px}
+.gj-line b,.gj-login a,.gj-box button{color:#2264e6;font-weight:700}
+.gp-join [role=progressbar]{height:5px;margin:14px 0 42px;background:#edf1f6;border-radius:9px;overflow:hidden}
+.gp-join [role=progressbar] div{background:#2975f9;height:100%;border-radius:9px;transition:width .25s}
+.gp-join h1{font-size:clamp(25px,6.7vw,33px);font-weight:750;line-height:1.32;letter-spacing:-.05em}
+.gj-sub{margin:12px 0 36px;color:#626c79;font-size:16px;line-height:1.6}
+.gj-label{font-weight:600;font-size:14px;color:#4e5968}
+.gj-box,.gj-options label{background:#f5f7fa;border:2px solid transparent;border-radius:16px;padding:0 16px;margin-top:8px}
+.gj-box:focus-within,.gj-options label:has(:focus-visible){border-color:#2975f9;background:white}
+.gj-box input{border:0;outline:none;background:none;padding:17px 0;width:100%;min-width:0;font-size:18px}
+.gj-box button{flex:none;min-height:44px}
+.gj-options label{min-height:48px;font-size:16px;font-weight:600;cursor:pointer}
+.gj-options label:has(:checked){background:#edf5ff;color:#1459d1}
+.gj-agree{align-items:flex-start;font-size:14px;color:#4e5968;line-height:1.6;margin-top:20px;cursor:pointer}
+.gp-join input:is([type=radio],[type=checkbox]){width:19px;height:19px;flex:none;accent-color:#2264e6}
+.gp-join [role=alert]{margin-top:12px;font-size:14px;color:#c12c39}
+.gj-buttons{margin-top:34px}
+.gj-buttons button{height:56px;font-size:17px;font-weight:700;border-radius:16px;background:#f2f4f6;color:#4e5968;width:28%}
+.gj-buttons button[type=submit]{background:#2064e8;color:white;flex:1}
+.gj-buttons button:disabled{opacity:.55}
+.gj-login{margin-top:24px;color:#6b7684;text-align:center;font-size:15px}
+@media(max-height:760px){.gp-join{padding-top:24px}.gp-join [role=progressbar]{margin-bottom:22px}.gj-sub,.gj-buttons{margin:16px 0}.gj-options label{min-height:43px}}
+@media(prefers-reduced-motion:reduce){.gp-join [role=progressbar] div{transition:none}}
+`;
+const joinAnchor='B=r?.user;return s("div",{className:"bg-white"';
+const joinBody='B=r?.user,[source,choose]=y("");if(N&&!B)return t.isLoading?s("div",{className:"gp-join",children:"확인 중…"}):s(StepJoin,{fields:[[c,l],[d,o],[q,p],[f,G],[F,g]],source,choose,agree:u,consent:m,pending:h.isPending,error:R,report:O,finish:()=>h.mutate()});return s("div",{className:"bg-white"';
+addContact(file,'function E8({mode:e}){',StepJoin.toString().replace('JOIN_CSS',JSON.stringify(JOIN_CSS))+'\nfunction E8({mode:e}){');
+addContact(file,'discoverySource:document.getElementById("auth-source")?.value||""','discoverySource:source');
+addContact(file,joinAnchor,joinBody);
+addContact(file,'s(E8,{mode:l})','s(E8,{mode:l},l)');
+execFileSync('node',['--check',file]);
