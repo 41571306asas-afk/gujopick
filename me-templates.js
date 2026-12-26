@@ -3,7 +3,7 @@
 const P={
  hair:'/assets/hair-main-f5w61w1r.jpg',cafe:'/assets/cafe-space-7hs6xd2a.jpg',latte:'/assets/insta-latte-h0jc65fv.jpg',night:'/assets/cine-night-7c49ff8m.jpg',
  booth:'/booth-sample.webp',solo:'/booth-solo.webp',car:'/forge13-1.webp',car2:'/forge-colors.webp',studio:'/forge-stories.webp',tall:'/forge-tall.webp',
- fashion:'/fashion14-0.webp',fashion2:'/fashion14-1.webp',fashion3:'/fashion14-2.webp',fashion4:'/fashion14-3.webp',
+ fashion:'/meimg-0.jpg',fashion2:'/meimg-1.jpg',fashion3:'/meimg-2.jpg',fashion4:'/meimg-3.jpg',
  minjun:'/mini-minjun.webp',yuna:'/mini-yuna.webp',g63:'/g63-open.webp'
 };
 const CATS=[

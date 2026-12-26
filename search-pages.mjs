@@ -134,6 +134,10 @@ const menuGroup=['/menu-photo','메뉴 사진 변환']
 publish('/menu-photo/pricing','메뉴 사진 변환 가격과 크레딧 요금제','한 장만 바꾸거나 여러 메뉴를 한꺼번에 손볼 때, 필요한 사진 수에 맞춰 비용과 장당 가격을 비교하세요.',credits.map(c=>h(c.name+' · '+c.price.toLocaleString('ko-KR')+'원')+p(c.desc+' · 장당 약 '+Math.round(c.price/c.credits).toLocaleString('ko-KR')+'원')).join('')+cta('/menu-photo#/pricing','요금제 선택하기'),{group:menuGroup})
 publish('/menu-photo/studio','배달앱 음식 사진 변환 방법',tips['menu-photo'],h('배경을 고르는 기준')+p('재료 색을 선명하게 보여주려면 밝은 스튜디오를, 식탁에 차린 분위기를 내고 싶다면 나무 테이블이나 한식 상차림을 선택하세요.')+h('사진을 보내는 순서')+list(['한 번에 사진을 최대 10장까지 선택하세요.','배경과 보정 옵션을 고르고 미리보기를 확인하세요.','메뉴명과 가격을 넣을 때는 오탈자를 확인한 후 신청하세요.'])+cta('/menu-photo#/studio','사진 변환 시작하기')+a('/menu-photo/pricing','요금제 비교','alt'),{group:menuGroup})
 publish('/photo','무료 AI 실사네컷 · 혼자 또는 친구와 온라인 포토부스','셀카 한 장, 둘이 찍은 사진 또는 친구 초대 링크로 네컷 사진을 만드세요. 프레임을 꾸미고 인스타그램 스토리와 Threads용 이미지를 저장할 수 있어요.','',{file:'booth.html',app:true,photo:'/booth-sample.webp'})
+// Share the four original embedded fashion photos with ME.
+const fashionFrames=Array.from(fs.readFileSync('fashion14.html','utf8').matchAll(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/g),m=>m[1])
+if(fashionFrames.length<4)throw Error('Missing fashion template photos')
+fashionFrames.slice(0,4).forEach((src,i)=>write('meimg-'+i+'.jpg',Buffer.from(src,'base64')))
 const editor=fs.readFileSync('me.html','utf8')
 write('me.html',editor)
 write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujopick.com/search/me.jpg">').replace('<body>','<body class="public">'))

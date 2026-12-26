@@ -145,7 +145,7 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-templates.js"></script>
+<script src="/me-templates.js?v=me4"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1240,7 +1240,7 @@ async function changeSite(next,clone,dash){
  loadCfg(data?{title:data.config.title,summary:data.config.summary}:{})
  opened='';customized=!!clone;deck();switchTo(data?.theme||'mag');galleryView();siteMenu()
  }
- saved=snapshot()
+ saved=snapshot();resetHistory()
  if(siteRole==='analyst'||dash){dashView='stats';if(location.hash!=='#dashboard')location.hash='dashboard';else navigate()}
  else{location.hash='edit';navigate();panel('base');scrollTo(0,0)}
  }catch(e){toast(e.message)}finally{pageBusy=false}
@@ -1411,6 +1411,12 @@ if(pub){
  $('screen').textContent='프로필을 불러오고 있어요.'
  const show=d=>{document.title=d.config?.title||d.name+' · 구조픽 ME';draw(d,slug)}
  if(demo){
+ const preview=window.GP_ME_TEMPLATES?.find(t=>t.id===new URLSearchParams(location.search).get('preview'))
+ if(preview){
+  show(preview.doc)
+  for(const key of ['profileShare','qr'])$(key).parentElement.remove()
+  return
+ }
  const display=()=>show(location.hash==='#shop'?shopDemo():{...sample,theme:Object.hasOwn(themes,location.hash.slice(1))?location.hash.slice(1):'mag'})
  window.addEventListener('hashchange',display);display();return
  }
@@ -1581,6 +1587,7 @@ async function dashboard(){
 }
 function navigate(){
  $('dashBtn').hidden=siteRole==='analyst'
+ if(location.pathname==='/me/dashboard'&&location.hash==='#edit')history.replaceState(null,'','/me/editor#edit')
  if(siteRole==='analyst'&&location.hash!=='#dashboard'){location.hash='dashboard';return}
  if(location.hash==='#dashboard'){scrollTo(0,0);dashboard();return}
  enteredDash=false;$('dashboard').hidden=true;$('studio').hidden=false;$('preview').hidden=$('start').hidden=false;$('dashBtn').textContent='대시보드'
@@ -1655,7 +1662,22 @@ async function mine(h=''){
 }
 function login(){
  modal('구조픽 로그인','<p>공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
- async function after(){await mine();if(!logged)throw Error('로그인을 확인해 주세요.');$('modal').close();const pending=sessionStorage.getItem('gp-me-template');if(pending&&typeof importTemplate==='function'){await importTemplate(pending,true);return}if(enteredDash){dashboard();return}if(rev)toast('내 계정의 기존 사이트를 불러왔어요.');else publish()}
+ async function after(){
+  const draft=!enteredDash&&!rev?{doc:read(),handle:$('handle').value}:null
+  await mine();if(!logged)throw Error('로그인을 확인해 주세요.')
+  $('modal').close();resetHistory()
+  if(enteredDash){dashboard();return}
+  if(draft){
+   if(rev){
+    if(sites.filter(x=>x.role==='owner').length>=5)return toast('페이지가 5개라 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
+    await changeSite('',false,false)
+    if(rev)return
+   }
+   applyDoc(draft.doc);$('handle').value=draft.handle;refresh();resetHistory()
+   return publish()
+  }
+  toast('내 계정의 기존 사이트를 불러왔어요.')
+ }
  $('recheck').onclick=()=>after().catch(e=>$('error').textContent=e.message)
  $('signin').onsubmit=async e=>{e.preventDefault();try{
  const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'login',p:{email:$('mail').value,password:$('pw').value}})})
@@ -1672,6 +1694,11 @@ function confirmAction(title,desc,action){
 async function mutate(op,d){
  const r=await api(op,{h:$('handle').value,v:rev,d})
  if(r.login){logged=false;login();return}
+ if(op==='save'){
+  try{if(!rev)localStorage.removeItem('gp-me-new-draft');else sessionStorage.removeItem('gp-me-page:'+known+':'+rev)}catch{}
+  history.replaceState(null,'','/me/editor#edit')
+  resetHistory()
+ }
  rev=r.rev;$('modal').close()
  if(op==='remove'){location.replace('/me/editor');return}
  known=$('handle').value;published=op==='save'&&(siteRole==='owner'||published);manage(published)
@@ -1703,8 +1730,7 @@ $('remove').onclick=()=>confirmAction('사이트 삭제','이 사이트의 사�
 $('start').onclick=publish;$('builder').onsubmit=e=>{e.preventDefault();publish()}
 
 // --- 템플릿 불러오기 · 실행취소 · 자동 임시저장 · 소개 초안 ---
-const tplId=new URLSearchParams(location.search).get('template')||sessionStorage.getItem('gp-me-template')||''
-if(tplId)sessionStorage.setItem('gp-me-template',tplId)
+const tplId=new URLSearchParams(location.search).get('template')||''
 let undoStack=[],redoStack=[],lastSnap='',snapTimer
 function applyDoc(d){
  for(const k of fields)$(k).value=d[k]||''
@@ -1723,28 +1749,30 @@ async function hydrateImage(src,cover){
   if(x.length<(cover?420000:155000))return x
   w*=.8
  }
- return src
+ throw Error('사진 용량 초과')
 }
-async function importTemplate(id,ask){
+async function importTemplate(id){
  const t=(window.GP_ME_TEMPLATES||[]).find(x=>x.id===id)
  if(!t)return false
- if(ask&&rev&&!confirm('현재 페이지 내용을 “'+t.title+'” 예시 템플릿으로 바꿀까요?\n저장하기 전까지 공개 페이지는 바뀌지 않아요.')){sessionStorage.removeItem('gp-me-template');return false}
- const d=structuredClone(t.doc)
+ loading++;$('builder').inert=true
  try{
-  d.photo=await hydrateImage(d.photo,true)
-  d.gallery=await Promise.all(d.gallery.map(g=>hydrateImage(g,false)))
- }catch{}
- applyDoc(d)
- sessionStorage.removeItem('gp-me-template')
- toast('예시 템플릿을 불러왔어요. 사진과 문구를 내 정보로 바꿔 주세요.')
- return true
+  const d=structuredClone(t.doc)
+  let failed=false
+  const convert=(url,cover)=>hydrateImage(url,cover).catch(()=>{failed=true;return ''})
+  const [cover,...images]=await Promise.all([convert(d.photo,true),...d.gallery.map(x=>convert(x,false))])
+  d.gallery=images.filter(Boolean);d.photo=cover||d.gallery[0]||''
+  applyDoc(d)
+  toast(failed?'일부 사진을 가져오지 못했어요. 사진을 확인하고 다시 올려 주세요.':'예시 템플릿을 불러왔어요. 사진과 문구를 내 정보로 바꿔 주세요.')
+  return true
+ }finally{loading--;$('builder').inert=false}
 }
+function resetHistory(){clearTimeout(snapTimer);undoStack=[];redoStack=[];lastSnap=snapNow()}
 function snapNow(){try{return JSON.stringify(read())}catch{return ''}}
 function pushUndo(){
  const cur=snapNow();if(!cur||cur===lastSnap)return
  if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>40)undoStack.shift();redoStack=[]}
  lastSnap=cur
- try{localStorage.setItem('gp-me-draft',JSON.stringify({at:Date.now(),handle:$('handle').value,doc:JSON.parse(cur)}))}catch{}
+ try{(rev?sessionStorage:localStorage).setItem(rev?'gp-me-page:'+known+':'+rev:'gp-me-new-draft',JSON.stringify({at:Date.now(),handle:$('handle').value,doc:JSON.parse(cur)}))}catch{}
 }
 function restoreSnap(json){
  const d=JSON.parse(json);applyDoc(d);lastSnap=json;refresh()
@@ -1767,10 +1795,14 @@ mine().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).finall
  initial=false;$('builder').inert=false
  if(location.pathname==='/me/dashboard'&&location.hash!=='#dashboard')location.hash='dashboard'
  navigate();lastSnap=snapNow()
- if(tplId)await importTemplate(tplId,true)
- else if(!rev){
-  try{const draft=JSON.parse(localStorage.getItem('gp-me-draft')||'null')
-   if(draft&&Date.now()-draft.at<604800000&&draft.doc?.name&&confirm('자동 임시저장된 작성 중인 내용이 있어요. 불러올까요?')){applyDoc(draft.doc);if(draft.handle)$('handle').value=draft.handle;refresh()}
+ if(tplId&&window.GP_ME_TEMPLATES?.some(t=>t.id===tplId)){
+  if(rev&&sites.filter(x=>x.role==='owner').length<5)await changeSite('',false,false)
+  if(!rev)await importTemplate(tplId)
+  else toast('기존 페이지를 보호하기 위해 템플릿을 적용하지 않았어요. 새 페이지 공간을 확인해 주세요.')
+ }
+ else if(siteRole!=='analyst'&&location.hash!=='#dashboard'){
+  try{const draft=JSON.parse((rev?sessionStorage:localStorage).getItem(rev?'gp-me-page:'+known+':'+rev:'gp-me-new-draft')||'null')
+   if(draft&&Date.now()-draft.at<604800000&&draft.doc?.name&&confirm('자동 임시저장된 작성 중인 내용이 있어요. 불러올까요?')){applyDoc(draft.doc);if(!rev&&draft.handle)$('handle').value=draft.handle;refresh()}
   }catch{}
  }
  lastSnap=snapNow()
