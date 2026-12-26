@@ -45,6 +45,39 @@ const adminCode=read(file)
 write(file,adminCode);
 execFileSync('node',['--check',file]);
 
+// Premium white signup (시안 1안): Toss/Apple-style spacing, soft filled
+// inputs, blue point color, plus a required "구조픽을 찾은 이유" field whose
+// value is sent with the register request and shown in the admin member list.
+{
+  let auth = read(file);
+  const patch = (before, after) => {
+    if (auth.split(before).length !== 2) throw Error('Unexpected signup markup: ' + before.slice(0, 60));
+    auth = auth.replace(before, () => after);
+  };
+  patch('bg-[var(--surface-alt)]",children:n("div",{className:"mx-auto grid w-full max-w-[1120px] gap-0 px-5 py-10 sm:px-6 sm:py-16',
+    'bg-white",children:n("div",{className:"mx-auto grid w-full max-w-[1120px] gap-0 px-5 py-12 sm:px-6 sm:py-20');
+  patch('h-fit rounded-3xl border border-[var(--border)] bg-white p-6 shadow-[0_24px_60px_-32px_rgba(11,30,82,0.35)] sm:p-9',
+    'h-fit rounded-[28px] bg-white p-7 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_24px_64px_-24px_rgba(11,30,82,0.18)] ring-1 ring-black/[0.04] sm:p-10');
+  patch('className:"mt-8 space-y-5"', 'className:"mt-7 space-y-6"');
+  patch('var fr="h-[52px] w-full rounded-lg border border-[var(--border)] bg-white px-4 text-base outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15",kr="mb-2 block text-sm font-bold"',
+    'var fr="h-[56px] w-full rounded-2xl border border-transparent bg-[#f2f4f6] px-5 text-base font-medium text-[#191f28] outline-none transition placeholder:font-normal placeholder:text-[#b0b8c1] focus:border-[var(--accent)] focus:bg-white focus:ring-4 focus:ring-[var(--accent)]/10",kr="mb-2.5 block text-[13px] font-semibold text-[#4e5968]"');
+  patch('shopName:F.trim()})', 'shopName:F.trim(),discoverySource:document.getElementById("auth-source")?.value||""})');
+  patch('if(!u)return O("개인정보 수집·이용에 동의해 주세요.")',
+    'if(!document.getElementById("auth-source")?.value)return O("구조픽을 찾은 이유를 선택해 주세요.");if(!u)return O("개인정보 수집·이용에 동의해 주세요.")');
+  const consent = 'n("label",{className:"flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[var(--dim)]",children:[s("input",{type:"checkbox",checked:u';
+  const sourceField = 'n("div",{children:[s("label",{htmlFor:"auth-source",className:kr,children:"구조픽을 찾은 이유"}),n("select",{id:"auth-source",name:"discoverySource",required:!0,defaultValue:"",className:fr+" appearance-none",children:[s("option",{value:"",disabled:!0,children:"선택해 주세요"}),...["네이버 검색","인스타그램","지인 추천","광고","기타"].map((v)=>s("option",{value:v,children:v}))]})]}),';
+  patch(consent, sourceField + consent);
+  patch('개인정보(이메일, 이름, 연락처, 가게명) 수집·이용에 동의합니다.',
+    '개인정보(이메일, 이름, 연락처, 가게명, 구조픽을 찾은 이유) 수집·이용에 동의합니다.');
+  auth = auth.replace('className:"h-[54px] w-full rounded-lg bg-[var(--accent)] text-base font-bold text-white transition hover:bg-[var(--accent-strong)] disabled:opacity-60",children:h.isPending',
+    'className:"h-[56px] w-full rounded-2xl bg-[var(--accent)] text-base font-bold text-white transition hover:bg-[var(--accent-strong)] active:scale-[0.99] disabled:opacity-60",children:h.isPending');
+  if (!auth.includes('auth-source') || !auth.includes('discoverySource:document')) throw Error('Signup source field missing');
+  // Surface the source in the admin member list when the backend returns it.
+  auth = auth.replace('T.phone&&` · ${T.phone}`', 'T.phone&&` · ${T.phone}`,T.discoverySource&&` · 유입: ${T.discoverySource}`');
+  write(file, auth);
+  execFileSync('node', ['--check', file]);
+}
+
 // Publish the support mailbox separately from private application notifications.
 const support = 'hello@gujopick.com';
 const contactLink = 's("a",{href:"mailto:'+support+'",className:"font-semibold underline",children:"'+support+'"})';
