@@ -5,6 +5,27 @@
 @media(max-width:760px){header{height:65px}main{display:block;max-width:510px;padding:12px 0 35px}aside{display:grid;grid-template-columns:1fr 30%;text-align:left;align-items:center;gap:6px;margin:7px 0 24px}figure{width:100%;padding:5px;margin:0;transform:rotate(5deg)}figcaption{font-size:10px;text-align:center;margin:3px 0 0}h1{font-size:clamp(25px,7.5vw,38px);margin:8px 0}aside p{font-size:13px;margin:0}aside small{display:none}.box{padding:20px 16px}h2{font-size:22px}#looks{gap:4px}#looks button{font-size:12px}button,.btn{font-size:14px}strong{font-size:10px}}
 #modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#modes button{padding:14px 2px;font-size:clamp(12px,3.6vw,15px)}#modes[hidden]{display:none}body.solo #looks i{background-image:url(/booth-solo.webp)}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:15px 0}#tiles canvas{touch-action:none;width:100%;min-width:0;display:block;cursor:grab;border-radius:6px}#tiles [aria-pressed=true]{outline:3px solid #205afa}#zoom{display:block;width:100%;accent-color:#205afa;margin:10px 0}#explain{background:#f2f6fd;border-radius:12px;padding:12px;margin:12px 0;color:#40506b;font-size:14px}#edit label{font-weight:700}#fit{padding:5px 10px;font-size:13px;float:right}
+
+#busy{padding:0}#busy .loader{display:inline-block;width:18px;height:18px;border-width:3px;vertical-align:middle;margin:0 7px 3px 0}
+#busy h2{display:inline;font-size:19px}#timer{margin:5px 0 12px;font-size:14px}
+#decor{margin-top:20px;border-top:1px solid #e8ecf5;padding:18px 0 0}
+#decor h3{margin:0;font-size:19px}#decor small{margin:5px 0 0}
+#printer{position:relative;text-align:center;margin:0 auto 18px;padding-bottom:8px;background:linear-gradient(150deg,#f3f7ff,#eef0fa);border-radius:18px;overflow:hidden}
+#printer span{display:block;padding:10px 0;color:#536384;font-size:12px;font-weight:bold}
+#printer div{margin:auto;width:160px;border-radius:6px;background:#182340;height:10px;box-shadow:0 0 0 5px #dce3f3}
+#proof{display:block;width:136px;height:auto;margin:-5px auto 5px;box-shadow:0 6px 12px #15245424;animation:printout 1.6s ease-out}
+@keyframes printout{from{clip-path:inset(95% 0 0);transform:translateY(-95%)}to{clip-path:inset(0);transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#proof,.loader{animation:none}}
+#decor b{display:block;font-size:14px;margin:16px 0 8px}
+#decor [role=group]{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#decor button{font-size:13px;padding:11px 0;border-radius:12px}
+#colors button{background:var(--swatch);height:38px;border:3px solid white;outline:1px solid #dfe4ed}
+#colors button[aria-pressed=true]{outline:2px solid #205afa;box-shadow:none}
+#colors button:focus-visible{outline:3px dashed #1638b5}
+#colors button[aria-pressed=true]:after{content:"✓";color:var(--ink);font-size:17px;display:block;line-height:10px}
+#decor label{display:flex;gap:6px}#caption{min-width:0;flex:1;padding:10px;border:1px solid #dce3f0;border-radius:12px;font-size:16px}
+#decor #date{padding:10px;color:#1759db}
+#decor #fonts{margin-top:8px}
 </style></head><body>
 <header><a href="/"><b>구조픽 <em>photo</em></b></a><a href="/profile">미니미 만들기 ↗</a></header>
 <main><aside><div><strong>GUJOPICK PHOTO BOOTH</strong><h1>멀리 있어도,<br><em>우리 같이 네컷.</em></h1><p>같이 찍은 한 장도, 따로 찍은 두 장도<br>AI로 한 프레임에 담아요.</p></div><figure><img src="/booth-sample.webp" alt="네 가지 촬영 콘셉트의 AI 예시"><figcaption>GUJOPICK</figcaption></figure><small>AI 콘셉트 예시 · 선택한 한 가지 스타일로 네 컷이 나와요.</small></aside>
@@ -24,9 +45,19 @@
 <small id="warning">성인 전용 · AI 결과는 실제 얼굴과 다를 수 있어요. 생성량이 많으면 일찍 마감돼요.</small>
 </form>
 <div id="wait" hidden><h2>친구를 기다리고 있어요</h2><p>한 사람에게만 링크를 보내세요.<br>친구가 사진을 올리면 자동으로 촬영해요.</p><input id="link" readonly aria-label="친구 초대 링크"><button id="send" class="blue">초대 링크 공유하기</button><div class="row"><button id="copy">링크 복사</button><button id="cancel">초대 취소</button></div><p id="clock"></p><small>이 창을 열어 두세요. 새로고침해도 같은 탭에서 결과를 확인할 수 있어요.</small></div>
-<div id="busy" hidden><div class="loader"></div><h2 id="phase">네컷 만드는 중</h2><p id="timer"></p><small>이 창에서 잠시 기다려 주세요.</small></div>
-<div id="finish" hidden><h2>네컷이 도착했어요</h2><img id="result" alt="AI 실사 네컷"><a class="blue btn" id="download" download="GUJOPICK-four.jpg">네컷 저장 ↓</a><div class="row"><a class="btn" id="story" download="GUJOPICK-story.jpg">스토리 저장 ↓</a><button id="share">이미지 공유</button></div><h3>한 컷씩 저장</h3><div id="cuts"></div><button type="button" class="muted" hidden id="back">구도 다시 조절하기</button><p id="retention">완성 후 1시간 동안 열 수 있어요. 기기에 저장해 주세요.</p></div>
+<div id="busy" hidden><div class="loader"></div><h2 id="phase">네컷 만드는 중</h2><p id="timer"></p><small>이 창을 열어 두고 프레임을 꾸며 보세요.</small></div>
+<div id="finish" hidden><h2>네컷이 도착했어요</h2><img id="result" alt="AI 실사 네컷"><a class="blue btn" id="download" download="GUJOPICK-four.jpg">네컷 저장 ↓</a><div class="row"><a class="btn" id="story" download="GUJOPICK-story.jpg">스토리 저장 ↓</a><button id="share">이미지 공유</button></div></div>
+<section id="decor" hidden>
+<div id="printer"><span>프레임 미리보기</span><div></div><canvas id="proof" width="432" height="606"></canvas></div>
+<h3 id="editorTitle">프레임 꾸미기</h3>
+<small>이 기기에서 저장·공유하는 네컷과 스토리에 적용돼요.</small>
+<b>프레임 색상</b><div id="colors" role="group" aria-label="프레임 색상"></div>
+<b>스티커</b><div id="stickers" role="group" aria-label="스티커"></div>
+<b>한 줄 문구</b><label><input id="caption" aria-label="한 줄 문구" maxlength="24" placeholder="이름이나 기념일" autocomplete="off"><button type="button" id="date">오늘 날짜</button></label>
+<div id="fonts" role="group" aria-label="문구 글꼴"></div>
+</section>
+<div id="individual" hidden><h3>한 컷씩 저장 · 프레임 제외</h3><div id="cuts"></div><button type="button" class="muted" hidden id="back">구도 다시 조절하기</button><p id="retention">완성 후 1시간 동안 열 수 있어요. 기기에 저장해 주세요.</p></div>
 <div id="notice" hidden><h2 id="reason"></h2></div>
 <p id="message" role="status"></p><button class="muted" hidden id="refresh">진행 상태 다시 확인</button><a class="btn blue" hidden id="reset" href="/photo">새로 시작하기 →</a>
 </section></main><footer><a href="/">구조픽으로 만들었어요 ↗</a></footer>
-<script src="/booth-client.js?v=inviteai2" defer></script></body></html>
+<script src="/booth-client.js?v=frames1" defer></script></body></html>

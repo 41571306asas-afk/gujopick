@@ -8,6 +8,11 @@ function message(s=''){$('message').textContent=s}
 function show(which){
  clearTimeout(poll);clearInterval(tick)
  for(const el of ['setup','wait','busy','finish','notice'])$(el).hidden=el!==which
+ $('individual').hidden=which!=='finish'
+ $('decor').hidden=!['busy','wait','finish'].includes(which)
+ $('printer').hidden=which==='finish'
+ $('editorTitle').textContent=which==='finish'?'프레임 다시 꾸미기':'기다리는 동안 프레임 꾸미기'
+ if(!$('decor').hidden&&which!=='finish')drawFrame($('proof').getContext('2d'))
  $('refresh').hidden=true
  $('reset').hidden=!['finish','notice'].includes(which)
  message()
@@ -232,7 +237,7 @@ $('setup').onsubmit=async e=>{
   try{await finish(null);$('finish').scrollIntoView({block:'start'})}catch{message('네컷을 저장할 수 없어요. 다시 시도해 주세요.')}finally{$('go').disabled=false}
   return
  }
- started=Date.now();busy()
+ started=Date.now();busy();$('busy').scrollIntoView({block:'start'})
  let data
  try{data=await photo()}catch{setup();message('다른 사진을 선택해 주세요.');return}
  try{
@@ -263,24 +268,93 @@ function canvas(w,h){
 async function finish(data){
  const pic=new Image();if(data){pic.src='data:image/jpeg;base64,'+data;await pic.decode()}
  $('back').hidden=!!data
- const g=canvas(1440,2020);$('cuts').replaceChildren()
+ const tiles=[];$('cuts').replaceChildren()
  for(let i=0;i<4;i++){
   const one=canvas(684,912)
   if(!data)one.drawImage(shots[i].el,0,0)
   else if(original)one.drawImage(pic,720*(i%2)+18,960*Math.floor(i/2)+24,684,912,0,0,684,912)
   else one.drawImage(pic,720*(i%2)+9,960*Math.floor(i/2)+12,702,936,0,0,684,912)
-  g.drawImage(one.canvas,24+708*(i%2),24+936*Math.floor(i/2))
+  tiles.push(one.canvas)
   const a=document.createElement('a');a.className='btn';a.href=one.canvas.toDataURL('image/jpeg',.95);a.download='GUJOPICK-'+(i+1)+'.jpg';a.textContent=(i+1)+'컷 ↓';$('cuts').append(a)
  }
- g.textAlign='center';g.fillStyle='#101725';g.font='bold 42px Arial';g.fillText('G U J O P I C K',720,1964)
+
+ photos=tiles
+ renderPrint()
+ show('finish')
+}
+const palette=['#ffffff','#161820','#ffcadc','#b8d9ff','#ffe798','#bcf0cf']
+const faces=['bold 60px sans-serif','bold 60px serif','italic bold 60px cursive']
+const frame={colors:0,stickers:0,fonts:0}
+let photos,revision=0
+for(const [key,labels] of Object.entries({colors:['화이트','블랙','핑크','블루','옐로','그린'],stickers:['없음','하트','별','리본'],fonts:['고딕','명조','기울임']})){
+ labels.forEach((label,i)=>{
+  const btn=document.createElement('button')
+  btn.type='button';btn.setAttribute('aria-label',label);btn.setAttribute('aria-pressed',i===0)
+  if(key==='colors'){
+   btn.style.setProperty('--swatch',palette[i]);btn.style.setProperty('--ink',i===1?'white':'#182340')
+  }else btn.textContent=label
+  if(key==='fonts')btn.style.font=faces[i].replace('60px','13px')
+  btn.onclick=()=>{
+   $(key).children[frame[key]].setAttribute('aria-pressed','false')
+   frame[key]=i;btn.setAttribute('aria-pressed','true');updateFrame()
+  }
+  $(key).append(btn)
+ })
+}
+$('caption').oninput=updateFrame
+$('date').onclick=()=>{
+ $('caption').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()).replaceAll('-','.')
+ updateFrame()
+}
+function updateFrame(){
+ if($('finish').hidden)drawFrame($('proof').getContext('2d'))
+ else renderPrint()
+}
+function stamp(g,x,y,angle){
+ const n=frame.stickers
+ if(!n)return
+ g.save();g.translate(x,y);g.rotate(angle)
+ const path=new Path2D(['','M0 45 C-115 -25 -25 -80 0 -30 C25 -80 115 -25 0 45Z','M0 -57 L17 -18 58 -14 27 13 36 53 0 31 -36 53 -27 13 -58 -14 -17 -18Z','M0 0 Q-82 -83 -53 14 Q-50 30 -13 10 L-38 49 -11 44 0 9 11 44 38 49 13 10 Q50 30 53 14 Q82 -83 0 0Z'][n])
+ g.lineJoin='round';g.lineWidth=10;g.strokeStyle='white';g.stroke(path)
+ g.fillStyle=['','#ff456b','#ffbe10','#ac75ff'][n];g.fill(path);g.restore()
+}
+function drawFrame(g,tiles){
+ g.save();g.scale(g.canvas.width/1440,g.canvas.height/2020)
+ g.fillStyle=palette[frame.colors];g.fillRect(0,0,1440,2020)
+ g.textAlign='center'
+ for(let i=0;i<4;i++){
+  const x=24+708*(i%2),y=24+936*Math.floor(i/2)
+  if(tiles)g.drawImage(tiles[i],x,y)
+  else{
+   g.fillStyle=['#dae4ff','#bfceff','#b5c8fc','#d6defb'][i];g.fillRect(x,y,684,912)
+   g.fillStyle='#ffffffaa';g.font='bold 228px sans-serif';g.fillText('0'+(i+1),x+342,y+540)
+  }
+ }
+ stamp(g,85,88,-.25);stamp(g,1355,1810,.24)
+ const caption=$('caption').value.trim()
+ g.fillStyle=frame.colors===1?'#ffffff':'#101725'
+ if(caption){
+  g.font=faces[frame.fonts];g.fillText(caption,720,1959,1360)
+  g.font='bold 26px Arial';g.fillText('G U J O P I C K',720,2000)
+ }else{
+  g.font='bold 42px Arial';g.fillText('G U J O P I C K',720,1964)
+ }
+ g.restore()
+}
+function renderPrint(){
+ const current=++revision,g=canvas(1440,2020)
+ drawFrame(g,photos)
  $('download').href=$('result').src=g.canvas.toDataURL('image/jpeg',.95)
  const s=canvas(1080,1920);s.fillStyle='#edf2ff';s.fillRect(0,0,1080,1920);s.drawImage(g.canvas,36,253,1008,1414)
  s.fillStyle='#205afa';s.textAlign='center';s.font='bold 35px Arial';s.fillText('gujopick.com/photo',540,1788)
  $('story').href=s.canvas.toDataURL('image/jpeg',.95)
- const blob=await new Promise(ok=>s.canvas.toBlob(ok,'image/jpeg',.95))
+ $('share').disabled=true
+ s.canvas.toBlob(blob=>{
+ if(current!==revision||!blob)return
+ $('share').disabled=false
  storyFile=new File([blob],'GUJOPICK-story.jpg',{type:'image/jpeg'})
  $('share').hidden=!(navigator.share&&navigator.canShare?.({files:[storyFile]}))
- show('finish')
+ },'image/jpeg',.95)
 }
 $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catch(e){if(e.name!=='AbortError')message('스토리를 저장한 뒤 공유해 주세요.')}}
 if(joining){
