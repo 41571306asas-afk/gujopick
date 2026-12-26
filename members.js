@@ -59,10 +59,76 @@
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
 })();
 
-// Sample apply: open the application form in a same-window popup sheet.
+// Sample apply: popup shows the application form itself (#apply section of
+// order.html in form-only mode), never the landing page hero. The chosen
+// sample stays selected in the form via the sample query parameter.
 (()=>{
- function openApply(src){
+ const params=new URLSearchParams(location.search);
+ if(params.has('gpForm')){
+  // Inside the popup iframe: hide everything except the apply form.
+  const style=document.createElement('style');
+  style.textContent='#apply .reveal{opacity:1!important;transform:none!important}';
+  document.head.append(style);
+  const isolate=()=>{
+   const apply=document.getElementById('apply');
+   if(!apply)return false;
+   let node=apply;
+   while(node&&node!==document.body){
+    const parent=node.parentElement;
+    if(!parent)break;
+    for(const child of parent.children)
+     if(child!==node&&child.style.display!=='none')child.style.display='none';
+    node=parent;
+   }
+   apply.style.background='#fff';
+   const inner=apply.firstElementChild;
+   if(inner){inner.style.padding='20px 16px 36px';inner.style.maxWidth='760px';inner.style.margin='0 auto'}
+   const grid=inner?.firstElementChild;
+   if(grid){
+    grid.style.display='block';
+    const intro=grid.children[0];
+    if(intro&&intro.style.display!=='none')intro.style.display='none';
+   }
+   document.documentElement.style.background='#fff';
+   document.body.style.background='#fff';
+   return true;
+  };
+  let queued=false;
+  const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;isolate()})};
+  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
+  return;
+ }
+ const SAMPLES={
+  supercar:['벨로라 모터스','3D 시네마틱 스크롤형 구조'],
+  detailing:['포지 오토 스튜디오','3D 자동차 시공 전후 비교형 구조'],
+  cinematic:['서월주막','시네마틱 스크롤형 구조'],
+  car:['한빛중고차','매물 카드형 구조'],
+  pilates:['숨결 필라테스','프로그램 · 후기형 구조'],
+  gym:['온핏 피트니스','다크 멤버십형 구조'],
+  hair:['헤어살롱 온','룩북 컬렉션형 구조'],
+  nail:['온유네일','디자인 예약형 구조'],
+  bakery:['빵굽는집 소담','대표빵 컬렉션형 구조'],
+  company:['노바웍스','기업 랜딩형 구조'],
+  bar:['밤온도','무드 · 탭메뉴형 구조'],
+  restaurant:['온밥상','대표메뉴 · 후기형 구조'],
+  cafe:['로스팅하우스 연남','프랜차이즈 메뉴형 구조']
+ };
+ function sampleId(el){
+  try{
+   const fromHref=new URL(el.getAttribute('href')||'',location.href).searchParams.get('sample');
+   if(fromHref)return fromHref;
+  }catch{}
+  const fromPage=params.get('sample');
+  if(fromPage)return fromPage;
+  const label=el.getAttribute('aria-label')||'';
+  for(const [id,names] of Object.entries(SAMPLES))
+   if(names.some(name=>label.includes(name)))return id;
+  return '';
+ }
+ function openApply(sample){
   document.querySelector('.gp-apply-pop')?.remove();
+  const src='/order.html?gpForm=1'+(sample?'&sample='+encodeURIComponent(sample):'');
   const wrap=document.createElement('div');wrap.className='gp-apply-pop';
   wrap.innerHTML=`<style>
    .gp-apply-pop{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
@@ -71,7 +137,7 @@
    .gp-apply-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eef1f5}
    .gp-apply-head b{font-size:18px;letter-spacing:-.03em;color:#191f28}
    .gp-apply-head button{width:40px;height:40px;border-radius:14px;background:#f2f4f6;font-size:18px;color:#4e5968}
-   .gp-apply-sheet iframe{flex:1;width:100%;border:0}
+   .gp-apply-sheet iframe{flex:1;width:100%;border:0;background:#fff}
    @media(min-width:760px){.gp-apply-pop{align-items:center;padding:24px}.gp-apply-sheet{border-radius:28px}}
   </style><div class="gp-apply-sheet" role="dialog" aria-modal="true" aria-label="시안 신청">
    <div class="gp-apply-head"><b>이 구조로 시안 신청하기</b><button type="button" aria-label="닫기">✕</button></div>
@@ -86,9 +152,6 @@
   const el=e.target.closest('a,button');if(!el||el.closest('.gp-apply-pop'))return;
   if(!el.textContent.includes('이 구조로 신청'))return;
   e.preventDefault();e.stopPropagation();
-  let src=el.getAttribute('href')||'';
-  if(!src||src.startsWith('#'))src='/order.html'+(location.search||'')+'#/homepage';
-  else if(!src.includes('order.html'))src='/order.html#/homepage';
-  openApply(src);
+  openApply(sampleId(el));
  },true);
 })();

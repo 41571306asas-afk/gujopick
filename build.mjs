@@ -16,7 +16,7 @@ for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
 const order='public/assets/index-e56e1dsf.js';
-let js=read(order).replace('T.notifyStatus==="sent"){jr("sent");return}', 'T.notifyStatus==="sent"){jr("sent");return}if(T.notifyStatus==="failed"){jr("failed");return}').replace('function Zg(){let[e,t]=V("landing"),[i,r]=V(null)','function Zg(){let sample=Ce.find(v=>v.id===new URLSearchParams(location.search).get("sample"));let[e,t]=V(sample?"preview":"landing"),[i,r]=V(sample||null)').replace('var Li=Fh();','var Li=window.websiteActions(Rp,FR,()=>Jt);')
+let js=read(order).replace('T.notifyStatus==="sent"){jr("sent");return}', 'T.notifyStatus==="sent"){jr("sent");return}if(T.notifyStatus==="failed"){jr("failed");return}').replace('function Zg(){let[e,t]=V("landing"),[i,r]=V(null),[a,n]=V("")','function Zg(){let q=new URLSearchParams(location.search),sample=Ce.find(v=>v.id===q.get("sample")),formOnly=q.has("gpForm");let[e,t]=V(sample&&!formOnly?"preview":"landing"),[i,r]=V(sample||null),[a,n]=V(formOnly&&sample?sample.id:"")').replace('var Li=Fh();','var Li=window.websiteActions(Rp,FR,()=>Jt);')
 .replace('href:"#top","aria-label":"구조픽 홈으로"','href:"/","aria-label":"구조픽 홈으로"');
 if(!js.includes('window.websiteActions('))throw Error('Unexpected order page');
 write(order,js);
