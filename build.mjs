@@ -252,3 +252,5 @@ for(const name of fs.readdirSync('public',{recursive:true})){
 addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")
 addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
 for(const script of [order,'public/delivery.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
+
+await import('./search-pages.mjs')

@@ -35,6 +35,46 @@
     {
       "source": "/p/:slug",
       "destination": "/api/mini?op=page&slug=:slug"
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/examples",
+      "destination": "/examples.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/services/:slug",
+      "destination": "/services/:slug.html"
+    },
+    {
+      "source": "/examples/:slug",
+      "destination": "/examples/:slug.html"
+    },
+    {
+      "source": "/photo/:slug",
+      "destination": "/photo/:slug.html"
+    },
+    {
+      "source": "/menu-photo/:slug",
+      "destination": "/menu-photo/:slug.html"
     }
   ],
   "functions": {
@@ -45,5 +85,16 @@
     "api/booth.js": {
       "maxDuration": 180
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/p/:slug",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    }
+  ]
 }

@@ -12,5 +12,6 @@ export async function cards(people,sheets){
 export function meta(html,people,image){
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
  const title=escape(people.map(p=>p.name).join(' + ')+' · 구조픽 미니 프로필')
- return html.replace('</head>',()=>'<meta property="og:type" content="profile"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+escape(people.map(p=>p.bio).join(' · '))+'"><meta property="og:image" content="'+escape(image)+'"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary_large_image"></head>')
+ html=html.replace(/<!--gp-search-->[\s\S]*?<!--\/gp-search-->|<!--gp-nav-->[\s\S]*?<!--\/gp-nav-->|<title[^>]*>[\s\S]*?<\/title>/g,'')
+ return html.replace('</head>',()=>'<title>'+title+'</title><meta name="robots" content="noindex,follow"></head>').replace('</head>',()=>'<meta property="og:type" content="profile"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+escape(people.map(p=>p.bio).join(' · '))+'"><meta property="og:image" content="'+escape(image)+'"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary_large_image"></head>')
 }
