@@ -1443,8 +1443,21 @@ async function teamPanel(root,handle,mode={}){
  }
  }catch(e){root.textContent=e.message}
 }
+function domainPanel(s,h){
+ const state=s.domainCheck?.status||'pending'
+ const status={pending:'첫 확인 대기',txt:'소유권 확인 중',dns:'DNS 연결 확인 중',verify:'추가 인증 필요',operator:'운영자 설정 대기',conflict:'다른 연결 확인 필요',tls:'SSL 발급 확인 중',retry:'잠시 후 자동 재시도',live:'HTTPS 연결 완료'}[state]||'확인 중'
+ const host=esc(s.domain||''),url='https://gujopick.com/@'+encodeURIComponent(h)
+ const code=x=>'<code style="overflow-wrap:anywhere;white-space:normal">'+esc(x)+'</code>'
+ const label=state==='live'&&s.linked
+ return '<section class="panel"><b class="mePill">무료 · 기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujopick.com/@'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
+ '<section class="panel"><details '+(host?'open':'')+'><summary style="cursor:pointer;font-weight:750;font-size:19px">개인 도메인 연결 <small>선택</small></summary><p>이미 가지고 있는 주소를 쓰고 싶을 때만 설정하세요. 기존 홈페이지가 있다면 me.example.com 같은 새 서브도메인을 추천해요.</p><label>연결 주소<input id="myDomain" autocapitalize="none" value="'+host+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">'+(host?'주소 변경':'DNS 설정 보기')+'</button>'+
+ (host?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b role="status">'+status+'</b>'+(s.domainCheck?.checked?'<small>최근 확인 '+bizDate(s.domainCheck.checked)+'</small>':'')+(label?'<p><a href="https://'+host+'/" target="_blank" rel="noopener">'+host+' ↗</a></p>':'<p>창을 닫아도 자동 확인해요. 연결 전에는 위 기본 주소를 사용하세요.</p>')+
+ (state==='operator'||!s.domainReady?'<p>자동 등록을 위한 운영자 설정이 필요해요. 고객용 토큰은 필요 없어요.</p>':'')+(state==='conflict'?'<p>기존 연결을 확인한 뒤 구조픽에 문의하세요.</p>':'')+(s.domainCheck?.note?'<p>Vercel 추가 소유권 인증</p>'+code(s.domainCheck.note):'')+
+ '<details '+(label?'':'open')+'><summary>등록처에 추가할 DNS 레코드</summary><p>① TXT · 소유 확인</p>'+code('_gujopick.'+s.domain)+code('gp-me='+s.proof)+'<p>② 주소 연결 · 아래에서 해당하는 한 가지만 추가</p><small>기본 도메인 (example.com) · A</small>'+code('@ → 216.150.1.1')+'<small>서브도메인 (me.example.com) · CNAME</small>'+code(s.domain+' → 9c7496c890c09c0b.vercel-dns-016.com.')+'<p>등록처가 도메인을 자동으로 붙이면 호스트에 앞부분만 적으세요. 메일용 MX는 유지하고 기존 홈페이지 주소를 덮어쓰지 마세요. 연결을 유지하려면 TXT도 남겨 두세요.</p></details></div><button class="btn ghost" id="domainCheck">다시 확인 요청</button><button class="accent" id="domainRefresh">상태 새로고침</button>':'')+'</details></section>'
+}
+
 async function growth(root,h){
- if(!h){root.innerHTML='<div class="panel"><h3>내 페이지 연동 관리</h3><p>페이지를 저장한 뒤 소유자 계정으로 연동을 설정하세요.</p><h4>Google 스프레드시트</h4><p>개인정보 없이 최근 30일 접수 건수와 신청 금액을 가져올 수 있어요.</p><h4>개인 도메인</h4><p>사용할 주소를 등록하고 DNS 소유권을 확인하세요. 연결은 서버 설정 후 가능해요.</p><h4>인스타그램</h4><p>댓글 키워드와 답장 초안을 준비하세요. 자동 발송은 준비 중이에요.</p><a href="/me/editor">내 페이지 만들기 →</a></div>';return}
+ if(!h){root.innerHTML='<div class="panel"><h3>내 페이지 연동 관리</h3><p>페이지를 공개하면 gujopick.com/@아이디 주소가 생겨요. 기본 주소는 별도 DNS 설정 없이 바로 공유할 수 있어요.</p><h4>Google 스프레드시트</h4><p>개인정보 없이 최근 30일 접수 건수와 신청 금액을 가져올 수 있어요.</p><h4>개인 도메인</h4><p>보유한 도메인이 있을 때만 선택하세요. DNS를 설정하면 등록과 SSL 인증을 자동으로 확인해요.</p><h4>인스타그램</h4><p>댓글 키워드와 답장 초안을 준비하세요. 자동 발송은 준비 중이에요.</p><a href="/me/editor">내 페이지 만들기 →</a></div>';return}
  root.innerHTML='<div class="panel">연결 상태 확인 중…</div>'
  const call=(op,d={})=>api(op,{h,d})
  try{
@@ -1453,9 +1466,7 @@ async function growth(root,h){
  if(!s.proof)throw Error('페이지 소유자로 로그인해 주세요.')
  const rule=s.rule||{},active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
  root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
- '<section class="panel"><b class="mePill">'+(s.linked?'연결됨':s.domain?'인증 대기':'미연결')+'</b><h2>개인 도메인</h2><p>가지고 있는 도메인이나 서브도메인을 입력하세요. 기존 사이트가 있다면 별도 서브도메인을 권장해요.</p><label>주소<input id="myDomain" value="'+esc(s.domain||'')+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">연결 신청</button>'+
- (s.domain?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b>DNS 소유 확인</b><small>TXT 이름</small><code>_gujopick.'+esc(s.domain)+'</code><small>TXT 값</small><code>gp-me='+esc(s.proof)+'</code><p>등록처에서 TXT를 추가하세요. 기존 MX와 다른 레코드는 유지하세요. SSL 발급에는 Vercel 등록과 별도 DNS 연결이 필요해요.</p><button class="btn" id="domainCheck">소유 확인</button></div>':'')+
- '<small>'+(s.domainReady?'DNS 확인 후 연결 상태를 다시 검사하세요.':'자동 등록 대기 중 · 소유 확인 후 운영자 등록이 필요해요.')+'</small></section>'+
+ domainPanel(s,h)+
  '<section class="panel"><b class="mePill">'+(active?rule.enabled?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>게시물 한 개에 지정한 단어가 들어간 댓글이 달리면 비공개 답장을 보내요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
  (s.account?'<p>@'+esc(s.account)+' · 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
  '<button class="btn ghost wide" id="igDirect">판매자 Meta 앱 직접 연결</button>'+
@@ -1478,7 +1489,9 @@ async function growth(root,h){
   if(s.linked&&!confirm('기존 연결을 해제하고 새로 신청할까요?'))return false
   return call('domainSet',{host})
  })
- bind('domainCheck',()=>call('domainVerify'))
+ if($('copyBase'))$('copyBase').onclick=()=>copy('https://gujopick.com/@'+encodeURIComponent(h))
+ if($('domainRefresh'))$('domainRefresh').onclick=()=>growth(root,h)
+ bind('domainCheck',async()=>{await call('domainVerify');toast('확인을 요청했어요. 잠시 후 상태를 새로고침하세요.');return false})
  bind('domainOff',()=>confirm('이 페이지 연결을 해제할까요? 등록처 DNS는 직접 정리하세요.')?call('domainSet',{host:''}):false)
  bind('igLogin',async()=>{location.assign((await call('igStart')).url);return false})
  bind('igOff',()=>confirm('자동 DM을 중지하고 계정 연결을 지울까요?')?call('igOff'):false)
@@ -2109,7 +2122,7 @@ async function mutate(op,d){
  if(!published&&op==='save')return toast('비공개 상태로 저장했어요.')
  if(op==='hide')return toast('비공개로 변경했어요.')
  const url=location.origin+'/@'+encodeURIComponent(known)
- modal('내 사이트가 공개됐어요','<a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujopick.com/@'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
+ modal('내 사이트가 공개됐어요','<p>기본 주소는 DNS 설정 없이 바로 공유할 수 있어요.</p><a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujopick.com/@'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
  $('copy').onclick=()=>copy(url);$('share').onclick=()=>share(url)
 }
 async function publish(){
