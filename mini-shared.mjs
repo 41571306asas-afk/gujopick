@@ -15,6 +15,9 @@ export function clean(p){
  }
  out.slug=norm(out.slug)
  if(!valid(out.slug)||reserved.includes(out.slug)||!out.name||!/^[A-Za-z][A-Za-z .'-]*$/.test(out.en)||!out.bio||!out.job||!!out.shop!==!!out.industry)throw Error('이름, 영문 이름, 소개, 하는 일과 주소를 확인해 주세요.')
+ const handle=typeof p.instagram==='string'?p.instagram.trim():''
+ out.instagram=handle.replace(/^@/,'')
+ if(handle&&!/^(?!\.)(?!.*\.\.)(?!.*\.$)[A-Za-z0-9._]{1,30}$/.test(out.instagram))throw Error('인스타그램 아이디를 확인해 주세요. 링크 대신 영문, 숫자, 점, 밑줄로 입력해 주세요.')
  out.links=(p.links||[]).filter(Boolean).slice(0,3).map(v=>{
   let u;try{u=new URL(v)}catch{}
   if(!u||u.protocol!=='https:'||u.username||u.password||u.href.length>260)throw Error('https://로 시작하는 링크를 입력해 주세요.')

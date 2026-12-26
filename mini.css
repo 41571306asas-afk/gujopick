@@ -39,3 +39,8 @@ input:focus,.slug:focus-within,.upload:focus-within{border-color:var(--blue);box
 @media(max-width:850px){.creator{display:block;width:min(93%,550px);margin-top:10px}.top{height:60px}.pin{position:static;margin-bottom:25px}.creator h1{font-size:clamp(29px,8vw,39px)}.stage{aspect-ratio:1.1}.actors{inset:14% 0 7%}.orbit{right:8%}.extras .two{grid-template-columns:1fr}.panel,.share{padding:19px;border-radius:21px}.tip,.share button,.plink{font-size:13px}.profile .stage{aspect-ratio:1/1}.profile .duet .doll{height:90%}.profile .stage svg{top:5%}.pair .shop{padding:15px 7px}.pair .shop h2{font-size:18px}.creator input{padding-inline:10px}.slug input{padding-inline:0}.share .two{gap:7px}.panel h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.doll span{transition:none}}
 .slug b{white-space:nowrap;flex:none}.slug input{flex:1}
+.igLink{display:flex;gap:7px;align-items:center;justify-content:center}.igLink svg{flex:none}.igLink span{min-width:0;overflow-wrap:anywhere}
+.profileQR{margin-top:16px;border-top:1px solid #e4eaf4;padding-top:18px;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);text-align:left}
+.profileQR img,.profileQR>span{width:min(40%,144px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.profileQR b{font-size:clamp(14px,4vw,17px)}.profileQR small{display:block;word-break:keep-all;font-size:13px;line-height:1.5}
+.profileQR a{display:block;margin-top:10px;text-align:center;padding:12px 6px;font-weight:700;color:var(--blue);background:#eef4ff;border-radius:12px;font-size:14px}

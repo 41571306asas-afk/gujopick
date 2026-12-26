@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
 import Head from 'next/head'
-import {examples,clean,card,norm,valid,reserved} from './mini-shared.mjs'
+import {origin,examples,clean,card,norm,valid,reserved} from './mini-shared.mjs'
 import './mini.css'
-const blue='text-blue-600',initial={slug:'',name:'',en:'',job:'',bio:'',links:[''],shop:'',industry:'',about:''}
+const blue='text-blue-600',initial={slug:'',name:'',en:'',job:'',bio:'',instagram:'',links:[''],shop:'',industry:'',about:''}
 const enabled=process.env.NEXT_PUBLIC_MINI_LIVE==='1'
 async function call(body){
  const r=await fetch('/api/mini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -109,7 +109,8 @@ function Form({invite,onPreview}){
  {check.available===false&&check.ideas.map(x=><button type="button" key={x} onClick={()=>patch('slug',x)}>{x}</button>)}</div>
  {field('bio','한 줄 소개','좋아하는 일을 매일 조금씩',65)}{field('job','하는 일','디자이너, 바리스타 등',36)}
  {owner&&<><div className="two">{field('shop','가게 이름','오후의 커피',40)}{field('industry','업종','카페',24)}</div>{field('about','가게 소개 (선택)','어떤 공간인지 소개해 주세요.',160)}</>}
- <label>링크 (선택)</label>{p.links.map((v,i)=><div className="flex items-center gap-2" key={i}><input aria-label={'링크 '+(i+1)} value={v} type="url" maxLength={260} placeholder="https://instagram.com/…" onChange={e=>patch('links',p.links.map((x,j)=>i===j?e.target.value:x))}/>{i>0&&<button type="button" className="shrink-0" onClick={()=>patch('links',p.links.filter((x,j)=>i!==j))}>삭제</button>}</div>)}
+ <label>인스타그램 아이디 (선택)<input type="text" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} value={p.instagram} placeholder="@아이디 또는 아이디" onChange={e=>patch('instagram',e.target.value)}/></label>
+ <label>기타 링크 (선택)</label>{p.links.map((v,i)=><div className="flex items-center gap-2" key={i}><input aria-label={'링크 '+(i+1)} value={v} type="url" maxLength={260} placeholder="https://example.com" onChange={e=>patch('links',p.links.map((x,j)=>i===j?e.target.value:x))}/>{i>0&&<button type="button" className="shrink-0" onClick={()=>patch('links',p.links.filter((x,j)=>i!==j))}>삭제</button>}</div>)}
  {p.links.length<3&&<button type="button" className="sub" onClick={()=>patch('links',[...p.links,''])}>＋ 링크 추가</button>}
  <label className="upload">{url?<img src={url} alt="선택한 사진"/>:<b>＋</b>}<span>{file?'사진 바꾸기':'사진 한 장 올리기'+(live?'':' (선택)')}<small>얼굴이 잘 보이는 본인 사진 · JPG, PNG, WebP · 3MB 이하</small></span><input type="file" accept="image/jpeg,image/png,image/webp" required={live} onChange={e=>{const f=e.target.files[0];if(!f)return;if(f.size>3000000||!/^image\/(jpeg|png|webp)$/.test(f.type)){e.target.value='';photo(null);thumb('');error('3MB 이하의 JPG, PNG, WebP를 골라 주세요.');return}error('');photo(f)}}/></label>
  {live&&<><label>인증 이메일<input type="email" autoComplete="email" required readOnly={sent} value={email} onChange={e=>mail(e.target.value)}/></label>
@@ -119,6 +120,24 @@ function Form({invite,onPreview}){
  <button className="primary" disabled={loading}>{live?sent?'무료 캐릭터 만들기':loading?'전송 중…':'인증번호 받기':'예시 캐릭터로 미리보기'} →</button>
  <p className="legal">{live?'인증 이메일당 1회 무료':'사진 변환과 이메일 발송은 데모에서 꺼져 있어요.'}</p>
  </form></div>
+}
+function ProfileQR({id}){
+ const [png,setPng]=useState(''),[retry,again]=useState(0)
+ const target=origin+'/p/'+id.split('+').map(encodeURIComponent).join('+')
+ useEffect(()=>{
+  let mounted=true
+  setPng('')
+  import('qrcode').then(({default:qr})=>qr.toDataURL(target,{width:1080,margin:4,errorCorrectionLevel:'M',color:{dark:'#101C34',light:'#FFFFFF'}}))
+   .then(data=>{if(mounted)setPng(data)}).catch(()=>{if(mounted)setPng(null)})
+  return()=>{mounted=false}
+ },[target,retry])
+ if(png===null)return <button type="button" onClick={()=>again(i=>i+1)}>QR 코드 다시 만들기</button>
+ return <div className="profileQR">
+  {png?<img width="120" height="120" src={png} alt="프로필로 연결되는 QR 코드"/>:<span role="status">QR 생성 중…</span>}
+  <div><b>프로필 QR 코드</b><small>스캔하면 이 프로필이 열려요.</small>
+   {png&&<a download={'gujopick-'+id+'-QR.png'} href={png}>QR 코드 저장 ↓</a>}
+  </div>
+ </div>
 }
 function Profile({people,preview,back}){
  const [note,notify]=useState(''),[images,setImages]=useState([]),[invite,setInvite]=useState('')
@@ -173,6 +192,7 @@ function Profile({people,preview,back}){
  <div className="tip">AI로 만든 3D 캐릭터 · 드래그해서 돌려보세요</div>
  <div className={'bios '+(pair?'pair':'')}>{people.map((p,i)=><div key={i}>
  <h1>{p.name}</h1><b className={blue}>{p.job}</b><p>{p.bio}</p>
+ {p.instagram&&<a className="plink igLink" href={'https://www.instagram.com/'+encodeURIComponent(p.instagram)+'/'} target="_blank" rel="nofollow noopener noreferrer ugc"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".6"/></svg><span>@{p.instagram}</span>↗</a>}
  {p.links.map(link=><a className="plink" key={link} href={link} target="_blank" rel="nofollow noopener noreferrer ugc">{new URL(link).hostname}　↗</a>)}
  {p.shop&&<div className="shop"><small>{p.industry}</small><h2>{p.shop}</h2><p>{p.about||p.job}</p></div>}
  {pair&&!preview&&<a className="sub" href={'/p/'+p.slug}>개인 프로필 ↗</a>}
@@ -180,6 +200,7 @@ function Profile({people,preview,back}){
  <section className="share"><h2>프로필 공유하기</h2>
  {!preview&&<div className="two"><button className="yellow" onClick={share}>{process.env.NEXT_PUBLIC_KAKAO_JS_KEY?'카카오톡 공유':'카카오톡 · 공유'}</button><button onClick={()=>copy(url)}>링크 복사</button></div>}
  <div className="two"><button onClick={()=>save(1)} disabled={!images[1]}>스토리 저장 ↓<small>1080 × 1920</small></button><button onClick={()=>save(0)} disabled={!images[0]}>피드 저장 ↓<small>1080 × 1080</small></button></div>
+ {!preview&&<ProfileQR key={id} id={id}/> }
  {!preview&&!pair&&(example||sessionStorage.getItem('mini-owner-'+id))&&<button className="primary" onClick={together}>친구랑 같이 서기 ＋</button>}
  {invite&&<p className="notice">초대 링크를 친구에게 보내세요. <a href={invite}>초대 화면 열기 ↗</a>{example&&<a className="block" href={'/p/'+id+'+'+(id==='yuna'?'minjun':'yuna')}>합본 예시 보기 ↗</a>}</p>}
  <p role="status">{note}</p></section>
