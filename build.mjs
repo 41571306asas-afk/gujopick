@@ -253,4 +253,7 @@ addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision
 addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
 for(const script of [order,'public/delivery.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
+fs.copyFileSync('me-service.html','public/me-service.html')
+fs.copyFileSync('me-templates.js','public/me-templates.js')
+execFileSync('node',['--check','public/me-templates.js'])
 await import('./search-pages.mjs')

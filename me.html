@@ -117,7 +117,7 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 #ownerTools .panel{overflow-wrap:anywhere}
 @media(max-width:520px){dialog.library{padding:17px}.library .libTop{top:-17px}.library .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.library .pick button,.filters button{font-size:12px}.filters button{padding:6px 8px}.library .pick button{padding:11px 0}#dashboard .tabs button{padding:12px 4px;font-size:13px}.dates input{min-width:0}}
 </style></head><body>
-<header><a class="logo" href="/">구조픽<i>ME</i></a><div class="tools"><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
+<header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
 <div class="eyebrow">GUJOPICK &nbsp; / &nbsp; ME</div>
 <h1>나를 소개하는 한 페이지</h1><p class="muted">소개부터 상품 판매, 예약까지 한곳에 담아보세요.</p><p><a class="accent" href="/@demo#shop" target="_blank" rel="noopener">포토그래퍼 숍 예시 보기 ↗</a></p>
@@ -125,7 +125,7 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 <div class="row upload"><img id="portrait" alt="대표 사진 예시" src="/assets/hair-main-f5w61w1r.jpg"><div><label class="btn ghost" tabindex="0" for="cover">＋ 대표 사진 선택</label><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp"><small>본인 사진 · JPG, PNG, WebP · 15MB 이하</small></div></div>
 <div class="cols"><label>이름<input id="name" required maxlength="25" placeholder="서하린"></label><label>영문 이름<input id="en" required maxlength="36" placeholder="Harin Seo"></label></div>
 <label>하는 일<input id="job" maxlength="45" placeholder="포토그래퍼"></label>
-<label>한 줄 소개<textarea id="bio" rows="3" maxlength="240" placeholder="낯선 도시에서 익숙한 장면을 찾아요."></textarea></label>
+<div class="row"><label style="margin-bottom:0">한 줄 소개</label><button type="button" class="accent" id="bioDraft" style="font-size:13px">✦ 소개 초안 자동 작성</button></div><textarea id="bio" rows="3" maxlength="240" placeholder="낯선 도시에서 익숙한 장면을 찾아요."></textarea></label>
 <label>활동 지역<input id="city" maxlength="35" placeholder="Seoul, KR"></label>
 <label>키워드<input id="tags" maxlength="80" placeholder="여행, 필름, 커피"></label><small>쉼표로 나누면 태그가 돼요.</small></section>
 <section><div class="row"><h2>갤러리</h2><label class="accent" tabindex="0" for="gallery">＋ 사진 추가</label></div><input id="gallery" type="file" multiple hidden accept="image/jpeg,image/png,image/webp"><small>최대 6장 · 추가한 사진을 누르면 제거돼요.</small><div id="photos"></div></section>
@@ -141,10 +141,11 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 <label>Meta 픽셀<input id="cfg-meta" maxlength="24" inputmode="numeric" placeholder="숫자 ID" pattern="[0-9]{5,24}"></label>
 <label>TikTok 픽셀<input id="cfg-tt" maxlength="32" placeholder="영문 대문자와 숫자 ID" pattern="[A-Z0-9]{10,32}"></label></div></details><button class="btn wide" id="save">내 사이트 공개하기 ↗</button><small>무료 · 구조픽 계정당 5개 · 첫 공개 후 주소는 고정돼요.</small>
 <div id="manage" hidden><a id="visit" class="btn ghost wide" target="_blank" rel="noopener">내 사이트 열기 ↗</a><div class="row" style="margin-top:18px"><button type="button" id="hide">비공개로 전환</button><button type="button" id="remove" class="warn">사이트 삭제</button></div></div></section></form>
-<a href="/profile" class="accent">3D 캐릭터 미니 프로필 만들기 →</a></div>
+<p><a href="/me/cases" class="accent">예시 템플릿 36종에서 골라 시작하기 →</a></p><p><a href="/photo" class="accent">AI 네컷 사진 만들기 →</a> · <a href="/profile" class="accent">3D 캐릭터 미니 프로필 만들기 →</a></p><small>네컷·캐릭터는 링크 블록으로 내 페이지에 연결할 수 있어요. 비공개 사진은 동의 없이 공개되지 않아요.</small></div>
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
+<script src="/me-templates.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1654,7 +1655,7 @@ async function mine(h=''){
 }
 function login(){
  modal('구조픽 로그인','<p>공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
- async function after(){await mine();if(!logged)throw Error('로그인을 확인해 주세요.');$('modal').close();if(enteredDash){dashboard();return}if(rev)toast('내 계정의 기존 사이트를 불러왔어요.');else publish()}
+ async function after(){await mine();if(!logged)throw Error('로그인을 확인해 주세요.');$('modal').close();const pending=sessionStorage.getItem('gp-me-template');if(pending&&typeof importTemplate==='function'){await importTemplate(pending,true);return}if(enteredDash){dashboard();return}if(rev)toast('내 계정의 기존 사이트를 불러왔어요.');else publish()}
  $('recheck').onclick=()=>after().catch(e=>$('error').textContent=e.message)
  $('signin').onsubmit=async e=>{e.preventDefault();try{
  const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'login',p:{email:$('mail').value,password:$('pw').value}})})
@@ -1672,7 +1673,7 @@ async function mutate(op,d){
  const r=await api(op,{h:$('handle').value,v:rev,d})
  if(r.login){logged=false;login();return}
  rev=r.rev;$('modal').close()
- if(op==='remove'){location.replace('/me');return}
+ if(op==='remove'){location.replace('/me/editor');return}
  known=$('handle').value;published=op==='save'&&(siteRole==='owner'||published);manage(published)
  sites=[{handle:known,role:siteRole,visible:published},...sites.filter(s=>s.handle!==known)];siteMenu();saved=snapshot()
  if(!published&&op==='save')return toast('비공개 상태로 저장했어요.')
@@ -1700,8 +1701,79 @@ async function publish(){
 $('hide').onclick=()=>confirmAction('비공개로 전환','공유 주소로 들어와도 볼 수 없어요. 나중에 다시 공개할 수 있어요.',()=>mutate('hide'))
 $('remove').onclick=()=>confirmAction('사이트 삭제','이 사이트의 사진과 소개가 삭제되고 주소도 해제돼요. 되돌릴 수 없어요.',()=>mutate('remove'))
 $('start').onclick=publish;$('builder').onsubmit=e=>{e.preventDefault();publish()}
+
+// --- 템플릿 불러오기 · 실행취소 · 자동 임시저장 · 소개 초안 ---
+const tplId=new URLSearchParams(location.search).get('template')||sessionStorage.getItem('gp-me-template')||''
+if(tplId)sessionStorage.setItem('gp-me-template',tplId)
+let undoStack=[],redoStack=[],lastSnap='',snapTimer
+function applyDoc(d){
+ for(const k of fields)$(k).value=d[k]||''
+ photo=d.photo||'';gallery=d.gallery||[];blocks=sorted(structuredClone(d.blocks||[]));style=structuredClone(d.style||{...defaults})
+ customized=true;opened='';loadCfg(d.config||{});deck();switchTo(d.theme||'mag');galleryView()
+}
+async function hydrateImage(src,cover){
+ if(!src||src.startsWith('data:'))return src
+ const img=new Image();img.src=src;await img.decode()
+ const c=document.createElement('canvas'),ctx=c.getContext('2d')
+ let w=Math.min(1,(cover?1440:900)/Math.max(img.naturalWidth,img.naturalHeight))
+ for(let i=0;i<8;i++){
+  c.width=Math.max(1,Math.round(img.naturalWidth*w));c.height=Math.max(1,Math.round(img.naturalHeight*w))
+  ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height)
+  const x=c.toDataURL('image/jpeg',.87)
+  if(x.length<(cover?420000:155000))return x
+  w*=.8
+ }
+ return src
+}
+async function importTemplate(id,ask){
+ const t=(window.GP_ME_TEMPLATES||[]).find(x=>x.id===id)
+ if(!t)return false
+ if(ask&&rev&&!confirm('현재 페이지 내용을 “'+t.title+'” 예시 템플릿으로 바꿀까요?\n저장하기 전까지 공개 페이지는 바뀌지 않아요.')){sessionStorage.removeItem('gp-me-template');return false}
+ const d=structuredClone(t.doc)
+ try{
+  d.photo=await hydrateImage(d.photo,true)
+  d.gallery=await Promise.all(d.gallery.map(g=>hydrateImage(g,false)))
+ }catch{}
+ applyDoc(d)
+ sessionStorage.removeItem('gp-me-template')
+ toast('예시 템플릿을 불러왔어요. 사진과 문구를 내 정보로 바꿔 주세요.')
+ return true
+}
+function snapNow(){try{return JSON.stringify(read())}catch{return ''}}
+function pushUndo(){
+ const cur=snapNow();if(!cur||cur===lastSnap)return
+ if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>40)undoStack.shift();redoStack=[]}
+ lastSnap=cur
+ try{localStorage.setItem('gp-me-draft',JSON.stringify({at:Date.now(),handle:$('handle').value,doc:JSON.parse(cur)}))}catch{}
+}
+function restoreSnap(json){
+ const d=JSON.parse(json);applyDoc(d);lastSnap=json;refresh()
+}
+$('undoBtn').onclick=()=>{if(!undoStack.length)return toast('되돌릴 변경이 없어요.');redoStack.push(snapNow());restoreSnap(undoStack.pop())}
+$('redoBtn').onclick=()=>{if(!redoStack.length)return toast('다시 실행할 변경이 없어요.');undoStack.push(snapNow());restoreSnap(redoStack.pop())}
+$('builder').addEventListener('input',()=>{clearTimeout(snapTimer);snapTimer=setTimeout(pushUndo,700)})
+$('bioDraft').onclick=()=>{
+ const name=$('name').value.trim(),job=$('job').value.trim(),tags=$('tags').value.split(',').map(x=>x.trim()).filter(Boolean)
+ if(!job)return toast('하는 일을 먼저 입력해 주세요.')
+ const lines=[
+  (name?name+'입니다. ':'')+job+'로 활동하고 있어요.',
+  tags.length?tags.join(' · ')+'에 관심이 많고, 작은 디테일까지 챙기는 편이에요.':'맡은 일을 끝까지 책임지고, 결과로 보여드리려 해요.',
+  '궁금한 점은 아래 문의 버튼으로 편하게 남겨 주세요.'];
+ $('bio').value=lines.join('\n').slice(0,240);refresh();pushUndo();toast('소개 초안을 만들었어요. 내 말투로 다듬어 주세요.')
+}
 designInit();deck();panel('base');switchTo(theme)
 $('builder').inert=true
-mine().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).finally(()=>{initial=false;$('builder').inert=false;navigate()})
+mine().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).finally(async()=>{
+ initial=false;$('builder').inert=false
+ if(location.pathname==='/me/dashboard'&&location.hash!=='#dashboard')location.hash='dashboard'
+ navigate();lastSnap=snapNow()
+ if(tplId)await importTemplate(tplId,true)
+ else if(!rev){
+  try{const draft=JSON.parse(localStorage.getItem('gp-me-draft')||'null')
+   if(draft&&Date.now()-draft.at<604800000&&draft.doc?.name&&confirm('자동 임시저장된 작성 중인 내용이 있어요. 불러올까요?')){applyDoc(draft.doc);if(draft.handle)$('handle').value=draft.handle;refresh()}
+  }catch{}
+ }
+ lastSnap=snapNow()
+})
 })()
 </script><script defer src="/site-visits.js?v=4"></script></body></html>

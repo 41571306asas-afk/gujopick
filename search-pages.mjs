@@ -97,7 +97,7 @@ function publish(path,title,desc,body,options={}){
   html=html.replace('</body>',()=>nav+'</body>')
   if(path==='/profile')html=html.replace(head,'<!--gp-search-->'+head+'<!--/gp-search-->').replace(nav,'<!--gp-nav-->'+nav+'<!--/gp-nav-->')
  }else html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="stylesheet" href="/search/pages.css"><script defer src="/site-visits.js?v=4"></script></head><body><header>'+a('/','구조픽')+a('/#apply','제작 상담 신청 ↗')+'</header><main>'+content+'</main>'+links+'</body></html>'
- const target=file||path.slice(1)+'.html'
+ const target=options.target||file||path.slice(1)+'.html'
  write(target,html)
  pages.push({path,title,desc,url,card,photo,target})
 }
@@ -137,7 +137,14 @@ publish('/photo','무료 AI 실사네컷 · 혼자 또는 친구와 온라인 �
 const editor=fs.readFileSync('me.html','utf8')
 write('me.html',editor)
 write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujopick.com/search/me.jpg">').replace('<body>','<body class="public">'))
-publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','사진, 영상, 상품, 예약 등 53종 블록을 조합해 무료 프로필 링크를 만들고, 판매자 결제 링크와 고객 접수함, 방문 통계를 한곳에서 관리하세요.','',{file:'me.html',app:true,photo:'/assets/hair-main-f5w61w1r.jpg'})
+publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','사진, 영상, 상품, 예약 등 53종 블록을 조합해 무료 프로필 링크를 만들고, 판매자 결제 링크와 고객 접수함, 방문 통계를 한곳에서 관리하세요. 예시 템플릿 36종으로 바로 시작할 수 있어요.','',{file:'me-service.html',app:true,photo:'/assets/hair-main-f5w61w1r.jpg'})
+const meGroup=['/me','구조픽 ME']
+publish('/me/cases','구조픽 ME 활용사례 · 예시 템플릿 36종','프로필 링크, 디지털 명함, 포트폴리오, 공간 예약, 공동구매, 디지털 파일, 모바일 초대장 등 12개 카테고리 예시 템플릿 36종을 미리 보고 그 디자인으로 시작하세요. 실제 고객 사례가 아닌 예시입니다.','',{file:'me-service.html',target:'me/cases.html',group:meGroup,photo:'/assets/hair-main-f5w61w1r.jpg'})
+publish('/me/templates','구조픽 ME 디자인 템플릿 36종','업종별 예시 템플릿을 골라 편집기로 불러오세요. 모든 블록과 사진, 문구를 바꿀 수 있어요.','',{file:'me-service.html',target:'me/templates.html',group:meGroup,photo:'/assets/cafe-space-7hs6xd2a.jpg'})
+publish('/me/features','구조픽 ME 기능 소개','53종 블록, 12종 디자인 프리셋, 판매자 직접 결제, 고객 접수함, 방문 통계와 팀원 권한까지 현재 이용할 수 있는 기능과 준비 중인 기능을 구분해 안내해요.','',{file:'me-service.html',target:'me/features.html',group:meGroup,photo:'/assets/cine-night-7c49ff8m.jpg'})
+publish('/me/pricing','구조픽 ME 요금제','현재 제공 중인 기능은 무료로 이용할 수 있어요. 판매 수수료는 없고 결제는 판매자가 직접 받아요. 유료 플랜은 준비 중입니다.','',{file:'me-service.html',target:'me/pricing.html',group:meGroup,photo:'/assets/insta-latte-h0jc65fv.jpg'})
+publish('/me/guide','구조픽 ME 사용 가이드','템플릿 고르기부터 사진·소개 바꾸기, 블록 쌓기, 내 주소 공개와 QR 공유까지 5단계로 안내해요.','',{file:'me-service.html',target:'me/guide.html',group:meGroup,photo:'/booth-sample.webp'})
+for(const [slug,title] of [['profile','프로필 링크'],['card','디지털 명함'],['landing','랜딩페이지'],['portfolio','포트폴리오'],['brochure','브로슈어'],['space','공간 대여·예약'],['groupbuy','공동구매'],['digital','디지털 파일·전자책'],['invite','모바일 초대장'],['affiliate','제휴 마케팅'],['commission','커미션·재능 판매'],['promo','홍보·프로모션']])for(let n=1;n<=3;n++)publish('/me/cases/'+slug+'-'+n,'구조픽 ME '+title+' 예시 템플릿 '+n,title+' 예시 홈페이지를 모바일과 PC로 미리 보고, 이 디자인으로 편집기를 시작하세요. 실제 고객 사례가 아닌 예시 템플릿입니다.','',{file:'me-service.html',target:'me/cases/'+slug+'-'+n+'.html',group:['/me/cases','활용사례'],photo:'/assets/hair-main-f5w61w1r.jpg'})
 publish('/profile','무료 미니 프로필 만들기 · AI 캐릭터와 QR 코드','사진으로 만든 캐릭터를 드래그해 돌려 보세요. 내 이름 주소에 소개와 인스타그램 링크를 담고 QR 코드와 스토리 카드로 공유하세요.','',{file:'profile.html',app:true,photo:'/mini-minjun-feed.jpg'})
 const modes=[
  ['solo','셀카 한 장으로 혼자 네컷 찍기','정면 얼굴이 선명한 사진을 선택하세요. 원본 그대로 모드에서는 최대 네 장의 구도를 직접 조정할 수 있고, 자연스럽게 모드에서는 한 장으로 AI가 다른 표정과 포즈를 만들어요.','/booth-solo.webp'],

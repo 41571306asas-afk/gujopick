@@ -78,7 +78,39 @@
     },
     {
       "source": "/me",
+      "destination": "/me-service.html"
+    },
+    {
+      "source": "/me/editor",
       "destination": "/me.html"
+    },
+    {
+      "source": "/me/dashboard",
+      "destination": "/me.html"
+    },
+    {
+      "source": "/me/templates",
+      "destination": "/me/templates.html"
+    },
+    {
+      "source": "/me/cases",
+      "destination": "/me/cases.html"
+    },
+    {
+      "source": "/me/cases/:slug",
+      "destination": "/me/cases/:slug.html"
+    },
+    {
+      "source": "/me/features",
+      "destination": "/me/features.html"
+    },
+    {
+      "source": "/me/pricing",
+      "destination": "/me/pricing.html"
+    },
+    {
+      "source": "/me/guide",
+      "destination": "/me/guide.html"
     },
     {
       "source": "/@:handle",
