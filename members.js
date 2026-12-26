@@ -58,3 +58,37 @@
  addEventListener('hashchange',schedule);
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
 })();
+
+// Sample apply: open the application form in a same-window popup sheet.
+(()=>{
+ function openApply(src){
+  document.querySelector('.gp-apply-pop')?.remove();
+  const wrap=document.createElement('div');wrap.className='gp-apply-pop';
+  wrap.innerHTML=`<style>
+   .gp-apply-pop{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+   .gp-apply-sheet{background:#fff;width:min(760px,100%);height:min(92svh,900px);border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -12px 64px rgba(0,0,0,.25);animation:gpUp .28s ease}
+   @keyframes gpUp{from{transform:translateY(40px);opacity:.6}}
+   .gp-apply-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eef1f5}
+   .gp-apply-head b{font-size:18px;letter-spacing:-.03em;color:#191f28}
+   .gp-apply-head button{width:40px;height:40px;border-radius:14px;background:#f2f4f6;font-size:18px;color:#4e5968}
+   .gp-apply-sheet iframe{flex:1;width:100%;border:0}
+   @media(min-width:760px){.gp-apply-pop{align-items:center;padding:24px}.gp-apply-sheet{border-radius:28px}}
+  </style><div class="gp-apply-sheet" role="dialog" aria-modal="true" aria-label="시안 신청">
+   <div class="gp-apply-head"><b>이 구조로 시안 신청하기</b><button type="button" aria-label="닫기">✕</button></div>
+   <iframe title="시안 신청 폼" src="${src}"></iframe></div>`;
+  const close=()=>{wrap.remove();document.body.style.overflow=''};
+  wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
+  wrap.querySelector('button').onclick=close;
+  addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();removeEventListener('keydown',esc)}});
+  document.body.append(wrap);document.body.style.overflow='hidden';
+ }
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('a,button');if(!el||el.closest('.gp-apply-pop'))return;
+  if(!el.textContent.includes('이 구조로 신청'))return;
+  e.preventDefault();e.stopPropagation();
+  let src=el.getAttribute('href')||'';
+  if(!src||src.startsWith('#'))src='/order.html'+(location.search||'')+'#/homepage';
+  else if(!src.includes('order.html'))src='/order.html#/homepage';
+  openApply(src);
+ },true);
+})();
