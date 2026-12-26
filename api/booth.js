@@ -1,4 +1,4 @@
-import {createHmac,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
+import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
 import {getVercelOidcToken} from '@vercel/oidc'
 import sharp from 'sharp'
 const env=process.env, base='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/'
@@ -78,11 +78,15 @@ export default async function handler(req,res){
   const daily=Number(env.BOOTH_DAILY_LIMIT??30),maximum=Number(env.MINI_DAILY_LIMIT??200)
   if(req.method!=='POST'||req.headers.origin!=='https://gujopick.com'||!req.headers['content-type']?.startsWith('application/json'))return fail('잘못된 요청이에요.',403)
   const {op,id,secret,photo,theme=0,consent}=req.body||{}
-  if(!['solo','invite','single','join','read','cancel'].includes(op)||![id,secret].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)))return fail('초대 주소를 확인해 주세요.')
+  const admin=['report','viewprint','forgetprint'].includes(op)
+  const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
+  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]
+  if(admin&&!sid)return fail('대표 관리자 전용입니다.',403)
+  if(!admin&&op!=='local'&&(!['solo','invite','single','join','read','cancel'].includes(op)||![id,secret].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))))return fail('초대 주소를 확인해 주세요.')
   const original=req.body.original===true
   if(original&&op==='invite')return fail('친구 초대는 자연스럽게 모드로만 가능해요. 새로고침 후 다시 시작해 주세요.')
   if(original&&['solo','single'].includes(op))return fail('원본 네컷은 기기에서 만들어 주세요.')
-  const start=!['read','cancel'].includes(op)
+  const start=!admin&&!['read','cancel','local'].includes(op)
   if(start&&((!original&&!env.OPENAI_API_KEY?.trim())||env.MINI_LIVE==='0'||![daily,maximum].every(x=>Number.isSafeInteger(x)&&x>0)))return fail('지금은 촬영을 쉬고 있어요.')
   if(start&&!original&&req.body.provider!=='openai')return fail('촬영 방식이 변경됐어요. 새로고침 후 다시 동의해 주세요.')
   if(start&&(consent!==true||!Number.isInteger(theme)||!looks[theme]||typeof photo!=='string'||!photo||photo.length>4000000))return fail('사진과 동의를 확인해 주세요.')
@@ -91,9 +95,35 @@ export default async function handler(req,res){
    if(!/^[a-f0-9]{64}$/.test(row?.seed))throw Error()
    seed=row.seed
   }
-  const room=tag(original?'booth-original-room':'booth-room',id),actor=tag('booth-actor',id,secret),key=Buffer.from(tag('booth-data',id),'hex')
+  const archiveKey=rid=>Buffer.from(tag('gp-archive-v1',rid),'hex')
+  if(admin){
+   const date=req.body.date||''
+   if(op==='report'?(typeof date!=='string'||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)):!hex(id))return fail('잘못된 요청입니다.')
+   const r=await db({op,room:op==='report'?date:id,actor:createHash('sha256').update(sid).digest('hex'),ipkey:'',theme:0,blob_in:null,daily:0,maximum:0})
+   if(r.state==='denied')return fail('대표 관리자 전용입니다.',403)
+   if(op==='viewprint'){
+    if(!r.data)return fail('만료된 사진입니다.',404)
+    res.setHeader('Content-Type','image/jpeg')
+    return res.end(open(archiveKey(id),r.data))
+   }
+   return res.json(r)
+  }
+  const room=tag(op==='local'?'booth-local':original?'booth-original-room':'booth-room',id),actor=tag('booth-actor',id,secret),key=Buffer.from(tag('booth-data',id),'hex')
   const ipkey=tag('booth-ip',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local')
-  const rpc=(op,blob_in=null)=>db({op,room,actor,ipkey,theme,blob_in,daily,maximum})
+  const visitor=tag('daily-print',new Date(Date.now()+32400000).toISOString().slice(0,10),hex(req.body.device)?req.body.device:ipkey)
+  const opt=req.body.archive===true&&(!original||op==='local')
+  const rpc=(action,blob_in=null,preview=null)=>db({op:action,room,actor,ipkey:JSON.stringify({ip:ipkey,visitor,opt,kind:op==='local'?req.body.kind:op,preview}),theme,blob_in,daily,maximum})
+  async function thumbnail(bytes){
+   const small=await sharp(bytes,{limitInputPixels:4000000}).resize(648,864,{fit:'inside'}).jpeg({quality:78}).toBuffer()
+   return small.length<250000?seal(archiveKey(room),small):null
+  }
+  if(op==='local'){
+   if(!original||!hex(id)||!['solo','single'].includes(req.body.kind)||consent!==true||theme!==0)return fail('잘못된 요청입니다.')
+   if(opt&&(typeof photo!=='string'||photo.length>500000))return fail('사진을 확인해 주세요.')
+   const preview=opt?await thumbnail(Buffer.from(photo,'base64')):null
+   const r=await rpc('local',preview)
+   return res.json({state:r.state,archived:!!preview&&r.state==='saved'})
+  }
   let input
   if(start){
    try{
@@ -116,7 +146,8 @@ export default async function handler(req,res){
    }
    const images=host?[original?host:host.subarray(7),input]:[input]
    const output=original?await pairPrint(images):await render(images,r.theme,op==='solo')
-   if((await rpc('done',seal(key,output))).state!=='saved')throw Error('storage')
+   const preview=opt?await thumbnail(output).catch(()=>null):null
+   if((await rpc('done',seal(key,output),preview)).state!=='saved')throw Error('storage')
    return res.json({state:'done',data:output.toString('base64')})
   }catch(e){
    await rpc('failed').catch(()=>{})
