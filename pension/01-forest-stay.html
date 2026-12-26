@@ -1,217 +1,497 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>숲결스테이 — 숲속 독채 | 예시 템플릿</title>
+<title>숲결스테이 — 숲길 지도 | 예시 템플릿</title>
 <meta name="description" content="숲결스테이 예시 템플릿. 예시 사진·가격이며 실제 예약이 아닙니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:#f4f1e8;color:#23281f;font-family:"Noto Serif KR",serif;overflow-x:hidden;line-height:1.75}
-img{display:block;max-width:100%;object-fit:cover}a{color:inherit;text-decoration:none}
-.top{border-bottom:3px double #23281f;padding:18px 20px 14px;text-align:center;position:relative}
-.top .meta{display:flex;justify-content:space-between;max-width:1180px;margin:0 auto;font-family:"Noto Sans KR",sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#6b6a5e}
-.top h1{font-size:clamp(44px,9vw,92px);font-weight:900;letter-spacing:.08em;line-height:1.05;margin:10px 0 4px}
-.top .sub{font-size:13px;letter-spacing:.35em;color:#5c6650}
-nav{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #23281f;font-family:"Noto Sans KR",sans-serif;font-size:13px;letter-spacing:.12em}
-nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-.notice{margin:18px auto 0;max-width:1180px;padding:0 22px;font-family:"Noto Sans KR",sans-serif;font-size:12px;color:#7a6a3a}
-.notice span{border:1px solid #c9b978;padding:6px 12px;display:inline-block;background:#fff8dd}
-/* hero collage */
-.hero{padding:54px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:start}
-.kicker{font-family:"Noto Sans KR",sans-serif;font-size:12px;letter-spacing:.3em;color:#5c6650;margin-bottom:18px}
-.hero h2{font-size:clamp(38px,6vw,72px);line-height:1.18;font-weight:900;letter-spacing:-.02em}
-.hero h2 em{font-style:normal;color:#40513a;border-bottom:6px solid #d8c98a}
-.lede{margin-top:24px;font-size:17px;color:#3d4438;max-width:560px}
-.lede::first-letter{font-size:52px;float:left;line-height:.9;padding:6px 10px 0 0;font-weight:900}
-.collage{position:relative;min-height:560px}
-.collage .a{width:78%;height:460px}
-.collage .b{position:absolute;right:0;bottom:0;width:52%;height:300px;border:10px solid #f4f1e8;box-shadow:0 18px 40px rgba(0,0,0,.18)}
-.vert{writing-mode:vertical-rl;position:absolute;left:-6px;top:0;font-size:12px;letter-spacing:.4em;color:#6b6a5e}
-.caption{font-family:"Noto Sans KR",sans-serif;font-size:12px;color:#77735f;margin-top:10px}
-.rule{border:0;border-top:1px solid #23281f;margin:56px 0 0}
-.chapter{display:flex;align-items:baseline;gap:18px;padding:28px 0 8px}
-.chapter b{font-family:"Noto Sans KR",sans-serif;font-size:12px;letter-spacing:.3em;color:#8a7a45}
-.chapter h3{font-size:clamp(28px,4vw,44px);font-weight:900}
-.chapter p{margin-left:auto;max-width:340px;font-size:14px;color:#5a6052}
-/* story spread */
-.spread{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;padding:36px 0;align-items:center}
-.spread img{height:520px;width:100%}
-.spread .vert2{writing-mode:vertical-rl;float:right;font-size:12px;letter-spacing:.35em;color:#8a8570;height:220px}
-.spread h4{font-size:30px;line-height:1.35;margin-bottom:16px}
-.spread p{color:#3d4438;margin-bottom:14px}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #23281f;border-bottom:1px solid #23281f;margin:30px 0}
-.facts div{padding:20px 14px;border-left:1px solid #cfc9b4}.facts div:first-child{border-left:0}
-.facts strong{font-size:30px;display:block;line-height:1}.facts span{font-family:"Noto Sans KR",sans-serif;font-size:12px;color:#6b6a5e;letter-spacing:.1em}
-/* rooms as articles */
-.room{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;padding:54px 0;border-top:1px solid #b9b29a;align-items:start}
-.room:nth-child(even){grid-template-columns:.75fr 1.25fr}
-.room:nth-child(even) .ph{order:2}
-.room .ph{position:relative}.room .ph img{width:100%;height:520px}
-.room .no{position:absolute;top:-28px;left:-8px;font-size:88px;font-weight:900;color:transparent;-webkit-text-stroke:1.5px #40513a;line-height:1}
-.room .tag{font-family:"Noto Sans KR",sans-serif;font-size:11px;letter-spacing:.3em;color:#8a7a45}
-.room h4{font-size:38px;line-height:1.25;margin:10px 0 14px}
-.room p{color:#3d4438;margin-bottom:14px}
-.spec{font-family:"Noto Sans KR",sans-serif;font-size:13px;border-top:1px solid #cfc9b4;margin:18px 0}
-.spec li{list-style:none;display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e0dac6}
-.price{font-size:15px}.price b{font-size:28px}
-.pick{margin-top:16px;display:inline-block;border:1px solid #23281f;padding:11px 22px;font-family:"Noto Sans KR",sans-serif;font-size:13px;letter-spacing:.15em;background:transparent;cursor:pointer}
-.pick:hover,.pick.on{background:#23281f;color:#f4f1e8}
-/* day timeline - editorial list, not cards */
-.day{padding:20px 0 10px}
-.day li{list-style:none;display:grid;grid-template-columns:110px 1fr 1.4fr;gap:24px;padding:18px 0;border-bottom:1px solid #d8d2bd;align-items:baseline}
-.day time{font-size:22px;font-weight:900}.day b{font-size:17px}.day span{color:#5a6052;font-size:14px}
-/* paper form */
-.paper{background:#fffdf4;border:1px solid #23281f;box-shadow:8px 8px 0 #d8c98a;padding:44px clamp(20px,5vw,56px);margin:44px 0 70px;position:relative}
-.paper:before{content:"RESERVATION FORM";position:absolute;top:14px;right:18px;font-family:"Noto Sans KR",sans-serif;font-size:10px;letter-spacing:.35em;color:#a39a78}
-.paper h3{font-size:34px;font-weight:900}.paper .desc{color:#5a6052;font-size:14px;margin:8px 0 28px}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px 36px}
-label{font-family:"Noto Sans KR",sans-serif;font-size:12px;letter-spacing:.15em;color:#6b6a5e;display:block}
-input,select{width:100%;border:0;border-bottom:1.5px solid #23281f;background:transparent;padding:10px 2px;font-family:"Noto Serif KR",serif;font-size:17px;color:#23281f;border-radius:0;outline:none}
-input:focus,select:focus{border-bottom-color:#8a7a45;background:#fff8dd}
-.opts{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px;font-family:"Noto Sans KR",sans-serif;font-size:14px}
-.opts label{display:flex;gap:8px;align-items:center;letter-spacing:0;font-size:14px;color:#23281f;cursor:pointer}
-.opts input{width:auto;accent-color:#40513a}
-.total{margin-top:34px;border-top:3px double #23281f;padding-top:20px;display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px}
-.total small{font-family:"Noto Sans KR",sans-serif;color:#6b6a5e;display:block;line-height:1.7}
-.total .amt{font-size:clamp(30px,5vw,46px);font-weight:900;line-height:1}
-.submit{background:#40513a;color:#fff;border:0;padding:16px 34px;font-family:"Noto Sans KR",sans-serif;font-size:15px;letter-spacing:.1em;cursor:pointer}
-.submit:hover{background:#23281f}
-.msg{margin-top:16px;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#40513a;min-height:22px}
-footer{border-top:3px double #23281f;padding:28px 22px 44px;text-align:center;font-family:"Noto Sans KR",sans-serif;font-size:12px;color:#77735f;line-height:2}
-@media(max-width:820px){
- .top .meta{font-size:9px}.hero,.spread,.room,.room:nth-child(even){grid-template-columns:1fr}
- .room:nth-child(even) .ph{order:0}.collage{min-height:420px}.collage .a{height:340px}.collage .b{height:220px}
- .spread img,.room .ph img{height:340px}.facts{grid-template-columns:1fr 1fr}.facts div{border-top:1px solid #cfc9b4}
- .day li{grid-template-columns:74px 1fr}.day span{grid-column:2}.fgrid{grid-template-columns:1fr}
- .chapter{flex-wrap:wrap}.chapter p{margin-left:0}.vert{display:none}
+:root{--cream:#f7f5ec;--paper:#fffdf6;--ink:#1e2b1f;--pine:#2e5c3e;--pine2:#173d27;--moss:#7fa36b;--sage:#dfe8d2;--line:#d8dcc8;--amber:#c98a2d;--muted:#68745f}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:"Noto Sans KR",sans-serif;overflow-x:hidden;line-height:1.7;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;object-fit:cover}a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ── 상단: 국립공원 안내판 ── */
+.signbar{position:sticky;top:0;z-index:50;background:var(--pine2);color:#eef3e4}
+.signbar .in{max-width:1120px;margin:0 auto;padding:0 22px;height:58px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em;font-size:17px;white-space:nowrap}
+.logo .mark{width:30px;height:30px;border:2px solid #cfe0b8;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#cfe0b8}
+.signbar nav{display:flex;gap:22px;margin-left:auto;font-size:13.5px;font-weight:500}
+.signbar nav a{opacity:.85}.signbar nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.signbar .cta{background:#e9d28a;color:#22301c;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+@media(max-width:760px){.signbar nav{display:none}.signbar .cta{margin-left:auto}}
+
+/* ── 히어로: 트레일헤드 지도 ── */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#eef2df 0%,var(--cream) 78%)}
+.contours{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hero .in{position:relative;max-width:1120px;margin:0 auto;padding:64px 22px 0;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:var(--pine);letter-spacing:.06em}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}
+.hero h1{font-size:clamp(40px,6.4vw,74px);line-height:1.12;font-weight:900;letter-spacing:-.03em;margin:22px 0 18px}
+.hero h1 .hl{color:var(--pine);position:relative;white-space:nowrap}
+.hero h1 .hl svg{position:absolute;left:0;bottom:-8px;width:100%;height:12px}
+.hero p.lede{font-size:16.5px;color:#46523f;max-width:480px}
+.hero .acts{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:15px 26px;font-weight:700;font-size:15px;border:1.5px solid var(--pine2);transition:.2s}
+.btn.solid{background:var(--pine2);color:#f2f5e8}.btn.solid:hover{background:var(--pine);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--pine2)}.btn.ghost:hover{background:#fff}
+.coord{margin-top:26px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.mapcard{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 30px 60px rgba(30,60,35,.16);transform:rotate(1.2deg)}
+.mapcard img.main{width:100%;height:400px;border-radius:14px}
+.mapcard .pin{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.14);display:flex;gap:7px;align-items:center}
+.mapcard .pin b{color:var(--pine)}
+.pin.p1{top:34px;left:-14px}.pin.p2{bottom:96px;right:-12px}.pin.p3{bottom:26px;left:22px}
+.mapcard .cap{display:flex;justify-content:space-between;padding:12px 4px 2px;font-size:12px;color:var(--muted)}
+.notice{max-width:1120px;margin:34px auto 0;padding:0 22px;position:relative}
+.notice span{display:block;background:#fff8dd;border:1px dashed #c9b978;color:#7a6a3a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:500;text-align:center}
+.stats{position:relative;max-width:1120px;margin:26px auto 0;padding:0 22px 54px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+.stat strong{font-size:34px;font-weight:900;color:var(--pine2);line-height:1;display:block}
+.stat strong small{font-size:16px;color:var(--amber)}
+.stat span{font-size:13px;color:var(--muted)}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr;padding-top:44px}.mapcard{transform:none}.mapcard img.main{height:300px}.pin.p1{left:8px}.pin.p2{right:8px}.stats{grid-template-columns:1fr 1fr}}
+
+/* ── 트레일 본문: 세로 숲길 ── */
+.trail{position:relative;max-width:1120px;margin:0 auto;padding:30px 22px 10px}
+.trail-line{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:3px dashed #b9c9a2;transform:translateX(-50%)}
+.trail-fill{position:absolute;top:0;left:50%;width:3px;height:0;background:var(--pine);transform:translateX(-50%);border-radius:3px;transition:height .15s linear}
+.stop{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;padding:52px 0}
+.stop .dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid var(--pine);display:grid;place-items:center;font-weight:900;color:var(--pine2);z-index:2;box-shadow:0 8px 20px rgba(30,60,35,.18);font-size:14px}
+.stop .ph{border-radius:22px;overflow:hidden;box-shadow:0 24px 48px rgba(30,60,35,.16)}
+.stop .ph img{width:100%;height:380px;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.stop:hover .ph img{transform:scale(1.05)}
+.stop:nth-child(even) .ph{order:2}
+.stop .tag{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--amber)}
+.stop h2{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.25;margin:10px 0 14px}
+.stop p{color:#46523f;font-size:15.5px;max-width:440px}
+.stop ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.stop ul li{background:var(--sage);color:var(--pine2);font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px}
+.stop .dist{margin-top:20px;font-size:12px;color:var(--muted);letter-spacing:.1em}
+@media(max-width:860px){
+ .trail-line,.trail-fill{left:26px}
+ .stop{grid-template-columns:1fr;gap:22px;padding:40px 0 40px 58px}
+ .stop .dot{left:26px;top:64px;transform:translate(-50%,0);width:44px;height:44px}
+ .stop:nth-child(even) .ph{order:0}.stop .ph img{height:260px}
 }
+
+/* 섹션 공통 */
+.sec{max-width:1120px;margin:0 auto;padding:84px 22px 10px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head .tag{font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--amber)}
+.sec-head h2{font-size:clamp(30px,4.4vw,48px);font-weight:900;letter-spacing:-.02em;line-height:1.2;margin-top:8px}
+.sec-head p{color:var(--muted);max-width:380px;font-size:15px}
+
+/* 객실: 베이스캠프 3곳 */
+.camps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.camp{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.camp:hover{transform:translateY(-6px);box-shadow:0 28px 52px rgba(30,60,35,.16)}
+.camp .ph{position:relative}.camp .ph img{width:100%;height:230px}
+.camp .badge{position:absolute;top:14px;left:14px;background:rgba(23,61,39,.88);color:#eef3e4;font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:999px;letter-spacing:.06em}
+.camp .body{padding:24px 24px 26px;display:flex;flex-direction:column;flex:1}
+.camp h3{font-size:21px;font-weight:900;letter-spacing:-.01em}
+.camp .sub{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.camp p{font-size:14.5px;color:#46523f;flex:1}
+.elev{margin:18px 0 4px}
+.elev svg{width:100%;height:44px;display:block}
+.elev .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.05em}
+.spec{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);border-top:1px solid #ecefe0;padding-top:16px;margin-top:14px}
+.spec b{color:var(--ink)}
+.camp .foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.price{font-size:13px;color:var(--muted)}.price b{font-size:23px;color:var(--pine2);font-weight:900}
+.pick{background:var(--pine2);color:#f2f5e8;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:13.5px;transition:.2s}
+.pick:hover{background:var(--pine)}.pick.on{background:var(--amber);color:#2a1f08}
+@media(max-width:900px){.camps{grid-template-columns:1fr}.camp .ph img{height:250px}}
+
+/* 경험/어메니티 */
+.exp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.exp .item{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;transition:.25s}
+.exp .item:hover{border-color:var(--moss);transform:translateY(-4px)}
+.exp .ic{width:48px;height:48px;border-radius:14px;background:var(--sage);display:grid;place-items:center;margin-bottom:16px}
+.exp .ic svg{width:26px;height:26px;stroke:var(--pine2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.exp h3{font-size:16.5px;font-weight:900;margin-bottom:6px}
+.exp p{font-size:13.5px;color:var(--muted)}
+.exp .when{margin-top:12px;font-size:11.5px;font-weight:700;color:var(--amber);letter-spacing:.08em}
+@media(max-width:900px){.exp{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.exp{grid-template-columns:1fr}}
+
+/* 갤러리 */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:14px}
+.gal figure{border-radius:18px;overflow:hidden;position:relative;cursor:zoom-in}
+.gal img{width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.gal figure:hover img{transform:scale(1.07)}
+.gal figcaption{position:absolute;left:12px;bottom:12px;background:rgba(23,61,39,.82);color:#eef3e4;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.gal .big{grid-column:span 2;grid-row:span 2}
+.gal .wide{grid-column:span 2}
+@media(max-width:760px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:150px}}
+.lightbox{position:fixed;inset:0;background:rgba(14,26,17,.92);z-index:100;display:none;place-items:center;padding:22px}
+.lightbox.open{display:grid}
+.lightbox img{max-width:min(1000px,100%);max-height:84vh;border-radius:16px}
+.lightbox .x{position:absolute;top:20px;right:22px;background:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:18px;font-weight:900}
+
+/* 예약 안내 + 계산기: 트레일 패스 */
+.pass{background:var(--pine2);border-radius:28px;color:#eef3e4;overflow:hidden;display:grid;grid-template-columns:.92fr 1.08fr}
+.pass .guide{padding:46px clamp(24px,4vw,48px)}
+.pass .guide .tag{font-size:12px;font-weight:700;letter-spacing:.24em;color:#e9d28a}
+.pass .guide h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;line-height:1.25;margin:10px 0 28px;letter-spacing:-.02em}
+.steps{list-style:none;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:16px 0;border-top:1px solid rgba(238,243,228,.16)}
+.steps .n{width:34px;height:34px;border:1.5px solid #9db98a;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#cfe0b8}
+.steps b{display:block;font-size:15.5px}
+.steps span{font-size:13.5px;color:#b9c8a8}
+.pass .formside{background:var(--paper);color:var(--ink);padding:46px clamp(24px,4vw,48px);position:relative}
+.pass .formside:before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;border-left:2px dashed #c3cdb0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:7px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;transition:.15s}
+.field input:focus,.field select:focus{border-color:var(--pine);box-shadow:0 0 0 3px var(--sage)}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.stepper button{width:46px;height:49px;border:0;background:#f1f4e6;font-size:19px;font-weight:900;color:var(--pine2)}
+.stepper input{border:0!important;text-align:center;box-shadow:none!important}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.opts label{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:500;cursor:pointer;transition:.15s}
+.opts label:has(input:checked){border-color:var(--pine);background:#f0f5e4}
+.opts input{accent-color:var(--pine);width:17px;height:17px}
+.opts .op{font-weight:700;color:var(--pine2);white-space:nowrap}
+.receipt{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.receipt .row{display:flex;justify-content:space-between;font-size:13.5px;color:#46523f;padding:4px 0}
+.receipt .row.total{border-top:2px dashed var(--line);margin-top:12px;padding-top:14px;align-items:baseline}
+.receipt .row.total b{font-size:29px;font-weight:900;color:var(--pine2)}
+.submit{width:100%;margin-top:18px;background:var(--pine2);color:#f2f5e8;border:0;border-radius:14px;padding:17px;font-size:16px;font-weight:900;transition:.2s}
+.submit:hover{background:var(--pine)}
+.msg{margin-top:14px;font-size:14px;color:var(--pine);font-weight:500;min-height:22px}
+@media(max-width:900px){.pass{grid-template-columns:1fr}.pass .formside:before{display:none}}
+@media(max-width:560px){.fgrid,.opts{grid-template-columns:1fr}}
+
+/* FAQ */
+.faq{max-width:820px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.faq summary{padding:20px 24px;font-weight:700;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{width:28px;height:28px;flex:none;border-radius:50%;background:var(--sage);display:grid;place-items:center;font-weight:900;color:var(--pine2);transition:.25s}
+.faq details[open] summary .pm{transform:rotate(45deg);background:var(--pine);color:#fff}
+.faq .a{padding:0 24px 22px;color:#46523f;font-size:14.5px}
+
+footer{margin-top:90px;background:var(--pine2);color:#b9c8a8;padding:52px 22px 44px;text-align:center}
+footer .fl{font-size:22px;font-weight:900;color:#eef3e4;margin-bottom:10px}
+footer p{font-size:13px;line-height:2}
+footer .disc{display:inline-block;margin-top:16px;border:1px dashed #7d9470;border-radius:999px;padding:7px 18px;font-size:12.5px;color:#e9d28a}
+
+/* 등장 애니메이션 */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style></head><body>
-<header class="top">
- <div class="meta"><span>Vol. 07 — Forest Issue</span><span id="today">—</span><span>₩ Example Only</span></div>
- <h1>숲결스테이</h1><div class="sub">숲 속 독 채 · 필 드 저 널</div>
-</header>
-<nav><a href="#story">머무는 법</a><a href="#rooms">객실 기사</a><a href="#day">하루의 기록</a><a href="#reserve">예약 신청서</a></nav>
-<p class="notice"><span>예시 템플릿입니다 · 예시 사진/가격 · 실제 예약이 아닙니다</span></p>
 
-<main class="wrap">
- <section class="hero">
-  <div>
-   <p class="kicker">CHAPTER 01 — 숲으로 들어가는 문장</p>
-   <h2>도시의 소음이<br>끝나는 곳에서<br><em>숲의 결</em>을 읽다</h2>
-   <p class="lede">숲결스테이는 화려한 시설 목록으로 설명되는 집이 아닙니다. 아침이면 창호 너머로 안개가 먼저 도착하고, 저녁이면 데크 아래 흙냄새가 올라오는 독채 세 채. 이 페이지는 그 하루를 잡지처럼 천천히 넘겨 보는 기록입니다.</p>
-   <p class="caption">체크인 15:00 · 체크아웃 11:00 · 독채 3채 · 반려동물 동반은 객실별 상이 (예시 안내)</p>
-  </div>
-  <div class="collage">
-   <span class="vert">숲결스테이 — 아침 여섯 시의 창</span>
-   <img class="a" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80" alt="숲길">
-   <img class="b" src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=80" alt="숲속 독채">
-   <p class="caption">사진은 분위기를 전하기 위한 예시 사진입니다. 실제 객실과 다를 수 있습니다.</p>
-  </div>
- </section>
+<header class="signbar"><div class="in">
+ <a class="logo" href="#top"><span class="mark">숲</span>숲결스테이</a>
+ <nav><a href="#trail">숲길 여정</a><a href="#rooms">베이스캠프</a><a href="#exp">경험</a><a href="#gallery">갤러리</a><a href="#faq">자주 묻는 질문</a></nav>
+ <a class="cta" href="#reserve">예약 금액 계산</a>
+</div></header>
 
- <div class="facts">
-  <div><strong>3채</strong><span>하루 세 팀만</span></div>
-  <div><strong>420m</strong><span>해발 고도 (예시)</span></div>
-  <div><strong>15:00</strong><span>체크인</span></div>
-  <div><strong>11:00</strong><span>체크아웃</span></div>
+<section class="hero" id="top">
+ <svg class="contours" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+  <g fill="none" stroke="#b9c9a2" stroke-width="1.4">
+   <path d="M-40 620 C240 520 380 660 640 560 C900 460 1040 580 1260 480"/>
+   <path d="M-40 540 C240 440 380 580 640 480 C900 380 1040 500 1260 400"/>
+   <path d="M-40 460 C240 360 380 500 640 400 C900 300 1040 420 1260 320"/>
+   <path d="M-40 380 C240 280 380 420 640 320 C900 220 1040 340 1260 240"/>
+   <path d="M-40 300 C240 200 380 340 640 240 C900 140 1040 260 1260 160"/>
+   <path d="M-40 220 C240 120 380 260 640 160 C900 60 1040 180 1260 80"/>
+  </g>
+ </svg>
+ <div class="in">
+  <div class="rv in">
+   <span class="eyebrow"><i></i>FOREST TRAIL STAY · 독채 3채</span>
+   <h1>체크인은<br>숲길의 <span class="hl">첫 이정표<svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 9 C60 3 140 3 198 8" fill="none" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/></svg></span>에서<br>시작됩니다</h1>
+   <p class="lede">숲결스테이는 방을 빌리는 곳이 아니라, 숲길을 따라 걷는 하루를 빌리는 곳입니다. 입구에서 불멍존까지 — 스크롤을 내리며 오늘의 여정을 먼저 걸어 보세요.</p>
+   <div class="acts"><a class="btn solid" href="#trail">숲길 따라 걷기 ↓</a><a class="btn ghost" href="#rooms">베이스캠프 보기</a></div>
+   <p class="coord mono">TRAILHEAD · 해발 420m · 체크인 15:00 — 체크아웃 11:00 (예시 안내)</p>
+  </div>
+  <div class="mapcard rv in d1">
+   <img class="main" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=80" alt="숲길 예시 사진">
+   <span class="pin p1">📍 <b>입구</b> 주차장</span>
+   <span class="pin p2">🏕 <b>베이스캠프</b> 독채 3채</span>
+   <span class="pin p3">🔥 <b>불멍존</b> 데크 화로</span>
+   <div class="cap"><span class="mono">MAP No.01 — 숲결 트레일</span><span>예시 사진</span></div>
+  </div>
  </div>
+ <p class="notice"><span>예시 템플릿입니다 · 예시 사진/가격 · 실제 예약이 아닙니다</span></p>
+ <div class="stats">
+  <div class="stat rv"><strong><span class="count" data-to="3">1</span><small> 채</small></strong><span>하루 세 팀만 머무는 독채</span></div>
+  <div class="stat rv d1"><strong><span class="count" data-to="420">1</span><small> m</small></strong><span>해발 고도 (예시)</span></div>
+  <div class="stat rv d2"><strong><span class="count" data-to="1200">1</span><small> 평</small></strong><span>숲 마당과 산책로 (예시)</span></div>
+  <div class="stat rv d3"><strong><span class="count" data-to="40">1</span><small> 분</small></strong><span>숙소 뒤 숲길 한 바퀴</span></div>
+ </div>
+</section>
 
- <hr class="rule">
- <div class="chapter" id="story"><b>CHAPTER 02</b><h3>머무는 법</h3><p>빠르게 소비하는 여행이 아니라, 한 문장씩 읽어 내려가는 체류에 대하여.</p></div>
- <section class="spread">
-  <img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1600&q=80" alt="창가 휴식 공간">
-  <div><span class="vert2">빛은 천천히, 커피는 뜨겁게</span>
-   <h4>아무것도 하지 않아도<br>하루가 차오르는 집</h4>
-   <p>거실의 큰 창은 숲을 액자처럼 걸어 두지 않습니다. 계절마다 바뀌는 잎의 색과 비 오는 날의 소리까지 그대로 들여보냅니다. 책 한 권, 따뜻한 차 한 잔이면 오전이 지나갑니다.</p>
-   <p>저녁에는 데크에서 장작을 피우고, 밤에는 조명을 낮춰 별을 봅니다. 시설보다 리듬을 설계한 공간 — 그것이 숲결스테이가 제안하는 방식입니다.</p>
-   <p class="caption">공용 시설(예시): 숲 산책로 · 장작 화로 · 야외 족욕탕 · 작은 서재</p>
+<!-- 숲길 여정 -->
+<div class="trail" id="trail">
+ <div class="trail-line"></div><div class="trail-fill" id="trailFill"></div>
+
+ <section class="stop rv">
+  <span class="dot mono">01</span>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1400&q=80" alt="안개 낀 숲 입구 예시 사진"></div>
+  <div><p class="tag mono">STOP 01 — TRAILHEAD</p><h2>입구, 도시의 소음이<br>끝나는 지점</h2>
+  <p>주차장에 차를 세우고 나무 이정표를 지나면, 아스팔트 소리가 흙 밟는 소리로 바뀝니다. 체크인은 현관이 아니라 이 숲길의 시작에서 이미 시작됩니다.</p>
+  <ul><li>전용 주차</li><li>짐 운반 카트</li><li>웰컴 드립백</li></ul>
+  <p class="dist mono">입구 → 마당 · 도보 2분</p></div>
+ </section>
+
+ <section class="stop rv">
+  <span class="dot mono">02</span>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1400&q=80" alt="숲속 독채와 마당 예시 사진"></div>
+  <div><p class="tag mono">STOP 02 — THE YARD</p><h2>마당, 아무것도<br>하지 않아도 되는 잔디</h2>
+  <p>독채마다 전용 마당이 있습니다. 해먹에 누워 나뭇잎 사이로 하늘을 보거나, 아이와 배드민턴 한 판. 일정표에 없는 시간이 이 집의 메인 프로그램입니다.</p>
+  <ul><li>전용 마당</li><li>해먹</li><li>야외 테이블</li></ul>
+  <p class="dist mono">마당 → 거실 · 도보 1분</p></div>
+ </section>
+
+ <section class="stop rv">
+  <span class="dot mono">03</span>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1400&q=80" alt="창가 거실 예시 사진"></div>
+  <div><p class="tag mono">STOP 03 — LIVING ROOM</p><h2>거실, 숲을 통째로<br>들여놓은 큰 창</h2>
+  <p>거실의 큰 창은 숲을 액자처럼 걸어 두지 않습니다. 계절마다 바뀌는 잎의 색과 비 오는 날의 소리까지 그대로 들여보냅니다. 책 한 권, 따뜻한 차 한 잔이면 오전이 지나갑니다.</p>
+  <ul><li>통창 거실</li><li>작은 서재</li><li>블루투스 스피커</li></ul>
+  <p class="dist mono">거실 → 침실 · 실내 이동</p></div>
+ </section>
+
+ <section class="stop rv">
+  <span class="dot mono">04</span>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1400&q=80" alt="침실 예시 사진"></div>
+  <div><p class="tag mono">STOP 04 — BEDROOM</p><h2>침실, 마지막 소리가<br>자연이 되는 밤</h2>
+  <p>조명을 낮추면 창밖이 먼저 어두워지고, 바람에 잎이 스치는 소리가 자장가가 됩니다. 호텔식 침구와 암막 커튼으로 아침 늦잠까지 보장합니다.</p>
+  <ul><li>호텔식 침구</li><li>암막 커튼</li><li>숲 전망 욕실</li></ul>
+  <p class="dist mono">침실 → 불멍존 · 데크 이동</p></div>
+ </section>
+
+ <section class="stop rv">
+  <span class="dot mono">05</span>
+  <div class="ph"><img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1400&q=80" alt="밤하늘 아래 캠프 예시 사진"></div>
+  <div><p class="tag mono">STOP 05 — FIRE DECK</p><h2>불멍존, 여정이<br>가장 깊어지는 곳</h2>
+  <p>데크 화로에 장작을 올리고 담요를 두르면, 별이 하나씩 켜집니다. 오늘 걸은 숲길의 마지막 이정표는 이 불빛 앞에 있습니다.</p>
+  <ul><li>장작 화로</li><li>담요 · 랜턴</li><li>별 보기 데크</li></ul>
+  <p class="dist mono">불멍존 · 여정 종료 — 내일 아침 다시 입구로</p></div>
+ </section>
+</div>
+
+<!-- 객실 -->
+<section class="sec" id="rooms">
+ <div class="sec-head rv"><div><p class="tag mono">BASECAMPS</p><h2>오늘 밤 머물<br>베이스캠프 세 곳</h2></div>
+ <p>숲길 갈림길마다 독채 한 채씩. 마음에 드는 캠프를 고르면 아래 예약 패스에 바로 반영됩니다. 가격은 모두 예시입니다.</p></div>
+ <div class="camps" id="campList"></div>
+</section>
+
+<!-- 경험 -->
+<section class="sec" id="exp">
+ <div class="sec-head rv"><div><p class="tag mono">ON THE TRAIL</p><h2>길 위에서 만나는 경험</h2></div>
+ <p>시설 목록이 아니라, 하루의 시간표에 맞춰 준비되는 경험들입니다. (예시 구성)</p></div>
+ <div class="exp">
+  <div class="item rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 5-6 8-8 2.5-1.7 6-2 8-2-1 3-2 7-5 9-3.2 2.2-8 2-11 1Z"/><path d="M4 19c2-4 6-8 11-10"/></svg></div><h3>숲 산책로</h3><p>숙소 뒤로 이어지는 왕복 40분 코스. 계절마다 다른 숲의 표정을 만납니다.</p><p class="when mono">07:00 — 아침 추천</p></div>
+  <div class="item rv d1"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.6-3.8C13.6 7 13 5 12 3Z"/><path d="M5 21h14M7 17.5 17 21M17 17.5 7 21"/></svg></div><h3>장작 화로 · 불멍</h3><p>데크 화로와 장작 세트로 저녁을 여는 시간. 마시멜로 꼬치도 함께 드립니다.</p><p class="when mono">19:00 — 저녁 추천</p></div>
+  <div class="item rv d2"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h16M6 12v3a6 6 0 0 0 12 0v-3"/><path d="M9 8c0-1.5 1.5-1.5 1.5-3M14 8c0-1.5 1.5-1.5 1.5-3"/></svg></div><h3>야외 족욕탕</h3><p>숲을 바라보며 발을 담그는 오후. 서재에서 빌린 책 한 권과 함께하세요.</p><p class="when mono">16:00 — 오후 추천</p></div>
+  <div class="item rv d3"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h11v16H5zM16 8l3-1v12l-3 1"/><path d="M8 8h5M8 12h5"/></svg></div><h3>작은 서재 · 드립 커피</h3><p>산과 숲에 관한 책들과 드립백, 주전자가 준비되어 있습니다.</p><p class="when mono">ALL DAY — 언제든</p></div>
+ </div>
+</section>
+
+<!-- 갤러리 -->
+<section class="sec" id="gallery">
+ <div class="sec-head rv"><div><p class="tag mono">TRAIL GALLERY</p><h2>숲길에서 찍은 장면들</h2></div>
+ <p>사진을 누르면 크게 볼 수 있습니다. 모두 분위기를 전하기 위한 예시 사진입니다.</p></div>
+ <div class="gal rv" id="gal">
+  <figure class="big"><img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1400&q=80" alt="햇살 드는 숲 예시 사진"><figcaption>STOP 01 · 입구 숲길</figcaption></figure>
+  <figure><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=80" alt="호숫가 집 예시 사진"><figcaption>베이스캠프 B</figcaption></figure>
+  <figure><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80" alt="커피 예시 사진"><figcaption>아침 드립 커피</figcaption></figure>
+  <figure class="wide"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1400&q=80" alt="짙은 숲 예시 사진"><figcaption>산책로 · 왕복 40분</figcaption></figure>
+  <figure><img src="https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?auto=format&fit=crop&w=1000&q=80" alt="안개 숲 예시 사진"><figcaption>새벽 안개</figcaption></figure>
+  <figure><img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80" alt="거실 예시 사진"><figcaption>STOP 03 · 거실</figcaption></figure>
+  <figure class="wide"><img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1400&q=80" alt="호수 예시 사진"><figcaption>근처 호수 · 차로 10분 (예시)</figcaption></figure>
+ </div>
+</section>
+<div class="lightbox" id="lightbox" role="dialog" aria-label="사진 크게 보기"><button class="x" id="lbClose" aria-label="닫기">✕</button><img id="lbImg" src="" alt="크게 본 예시 사진"></div>
+
+<!-- 예약 안내 + 계산기 -->
+<section class="sec" id="reserve">
+ <div class="pass rv">
+  <div class="guide">
+   <p class="tag mono">TRAIL PASS — 예약 안내</p>
+   <h2>숲길 패스<br>발급받는 법</h2>
+   <ol class="steps">
+    <li><span class="n mono">1</span><div><b>베이스캠프와 날짜 고르기</b><span>독채 3채 중 한 곳, 체크인 15:00 · 체크아웃 11:00 (예시)</span></div></li>
+    <li><span class="n mono">2</span><div><b>인원과 옵션 선택</b><span>기준 인원 초과 시 1인 1박 20,000원 추가 (예시)</span></div></li>
+    <li><span class="n mono">3</span><div><b>금액 확인 후 신청</b><span>오른쪽 패스에서 총액이 자동 계산됩니다</span></div></li>
+    <li><span class="n mono">4</span><div><b>확인 안내 받기</b><span>실제 운영 시 확정 문자와 입구 안내가 발송됩니다 (예시)</span></div></li>
+   </ol>
+   <p style="margin-top:24px;font-size:13px;color:#b9c8a8">취소·변경 규정은 실제 운영 정책에 따라 달라질 수 있습니다. 이 페이지는 디자인 견본입니다.</p>
   </div>
- </section>
-
- <hr class="rule">
- <div class="chapter" id="rooms"><b>CHAPTER 03</b><h3>객실 기사</h3><p>세 채의 독채를 기사처럼 소개합니다. 마음에 드는 객실을 고르면 아래 신청서에 반영됩니다.</p></div>
- <div id="roomList"></div>
-
- <hr class="rule">
- <div class="chapter" id="day"><b>CHAPTER 04</b><h3>하루의 기록</h3><p>숲결에서의 하루는 이렇게 흘러갑니다. (예시 일정)</p></div>
- <ul class="day">
-  <li><time>07:00</time><b>안개와 커피</b><span>창을 열면 숲 냄새가 먼저 들어옵니다. 드립백과 주전자가 준비되어 있습니다.</span></li>
-  <li><time>10:30</time><b>숲 산책</b><span>숙소 뒤 산책로를 한 바퀴. 왕복 40분, 운동화를 권합니다.</span></li>
-  <li><time>16:00</time><b>족욕과 독서</b><span>야외 족욕탕에 발을 담그고 서재에서 빌린 책을 읽는 시간.</span></li>
-  <li><time>19:00</time><b>장작과 저녁</b><span>데크 화로에 불을 붙이고 준비해 온 음식을 천천히 굽습니다.</span></li>
-  <li><time>22:00</time><b>별 보기</b><span>조명을 끄면 하늘이 열립니다. 담요를 챙겨 데크에 누워 보세요.</span></li>
- </ul>
-
- <section class="paper" id="reserve">
-  <h3>예약 신청서</h3>
-  <p class="desc">종이 양식에 적듯 천천히 채워 주세요. 아래 금액은 예시 가격으로 자동 계산되며, 실제 예약·결제는 이루어지지 않습니다.</p>
-  <form id="form">
-   <div class="fgrid">
-    <div><label for="room">객실</label><select id="room"></select></div>
-    <div><label for="guests">인원 (기준 초과 시 1인 20,000원)</label><input id="guests" type="number" min="1" max="8" value="2"></div>
-    <div><label for="checkin">체크인</label><input id="checkin" type="date"></div>
-    <div><label for="checkout">체크아웃</label><input id="checkout" type="date"></div>
-    <div><label for="name">신청자 이름</label><input id="name" type="text" placeholder="홍길동"></div>
-    <div><label for="phone">연락처</label><input id="phone" type="tel" placeholder="010-0000-0000"></div>
-   </div>
-   <div style="margin-top:26px"><label>추가 옵션 (예시)</label>
-    <div class="opts">
-     <label><input type="checkbox" class="opt" value="30000" data-label="장작 화로 세트"> 장작 화로 세트 30,000원</label>
-     <label><input type="checkbox" class="opt" value="25000" data-label="조식 바구니"> 조식 바구니 25,000원</label>
-     <label><input type="checkbox" class="opt" value="40000" data-label="레이트 체크아웃"> 레이트 체크아웃 40,000원</label>
+  <div class="formside">
+   <form id="form" novalidate>
+    <div class="fgrid">
+     <div class="field"><label for="room">베이스캠프 (객실)</label><select id="room"></select></div>
+     <div class="field"><label for="guests">인원</label>
+      <div class="stepper"><button type="button" id="gMinus" aria-label="인원 줄이기">−</button><input id="guests" type="number" min="1" max="8" value="2"><button type="button" id="gPlus" aria-label="인원 늘리기">+</button></div>
+     </div>
+     <div class="field"><label for="checkin">체크인</label><input id="checkin" type="date"></div>
+     <div class="field"><label for="checkout">체크아웃</label><input id="checkout" type="date"></div>
+     <div class="field"><label for="name">신청자 이름</label><input id="name" type="text" placeholder="홍길동" autocomplete="name"></div>
+     <div class="field"><label for="phone">연락처</label><input id="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel"></div>
     </div>
-   </div>
-   <div class="total">
-    <div><small id="detail">날짜를 선택해 주세요.</small><div class="amt" id="amount">— 원</div></div>
-    <button class="submit" type="submit">신청서 제출 (예시)</button>
-   </div>
-   <p class="msg" id="msg" role="status"></p>
-  </form>
- </section>
-</main>
-<footer>숲결스테이 — 예시 템플릿 · 예시 사진/가격 · 실제 예약이 아닙니다<br>이 페이지는 디자인 견본이며 실제 숙소 정보와 무관합니다.</footer>
+    <div class="field" style="margin-top:20px"><label>길 위의 옵션 (예시 가격)</label>
+     <div class="opts">
+      <label><span><input type="checkbox" class="opt" value="30000" data-label="장작 화로 세트"> 장작 화로 세트</span><span class="op">30,000원</span></label>
+      <label><span><input type="checkbox" class="opt" value="25000" data-label="조식 바구니"> 조식 바구니</span><span class="op">25,000원</span></label>
+      <label><span><input type="checkbox" class="opt" value="40000" data-label="레이트 체크아웃"> 레이트 체크아웃</span><span class="op">40,000원</span></label>
+      <label><span><input type="checkbox" class="opt" value="20000" data-label="반려동물 동반"> 반려동물 동반</span><span class="op">20,000원</span></label>
+     </div>
+    </div>
+    <div class="receipt" aria-live="polite">
+     <div class="row"><span id="rRoom">객실</span><span id="rRoomAmt">—</span></div>
+     <div class="row" id="rExtraRow" style="display:none"><span>인원 추가</span><span id="rExtraAmt">—</span></div>
+     <div class="row" id="rOptRow" style="display:none"><span id="rOpt">옵션</span><span id="rOptAmt">—</span></div>
+     <div class="row total"><span>예시 총액</span><b id="amount">— 원</b></div>
+    </div>
+    <button class="submit" type="submit">트레일 패스 신청 (예시)</button>
+    <p class="msg" id="msg" role="status"></p>
+   </form>
+  </div>
+ </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq">
+ <div class="sec-head rv"><div><p class="tag mono">TRAIL FAQ</p><h2>출발 전에<br>자주 묻는 질문</h2></div>
+ <p>아래 답변은 예시 템플릿용 안내입니다. 실제 숙소 정책과 다를 수 있습니다.</p></div>
+ <div class="faq rv">
+  <details><summary>체크인·체크아웃 시간은 어떻게 되나요?<span class="pm">+</span></summary><p class="a">예시 안내 기준 체크인 15:00, 체크아웃 11:00입니다. 레이트 체크아웃 옵션을 선택하면 13:00까지 머무를 수 있는 구성으로 계산됩니다.</p></details>
+  <details><summary>기준 인원을 넘으면 추가 요금이 있나요?<span class="pm">+</span></summary><p class="a">네, 예시 가격 기준으로 기준 인원 초과 시 1인 1박 20,000원이 자동 계산에 반영됩니다. 최대 인원을 넘는 예약은 선택할 수 없게 제한됩니다.</p></details>
+  <details><summary>바비큐와 불멍이 가능한가요?<span class="pm">+</span></summary><p class="a">데크 화로에서 장작 불멍이 가능한 구성입니다. 장작 화로 세트 옵션을 선택하면 장작과 착화 도구, 마시멜로 꼬치가 준비되는 예시입니다. 산불 조심 기간에는 제한될 수 있습니다.</p></details>
+  <details><summary>반려동물과 함께 갈 수 있나요?<span class="pm">+</span></summary><p class="a">객실별 정책이 다를 수 있어, 이 견본에서는 반려동물 동반 옵션을 선택하는 방식으로 표현했습니다. 실제 운영 시 객실별 가능 여부를 명시하는 것을 권장합니다.</p></details>
+  <details><summary>이 페이지에서 바로 예약이 확정되나요?<span class="pm">+</span></summary><p class="a">아니요. 이 페이지는 예시 템플릿이며 예시 사진·가격을 사용합니다. 실제 예약·결제는 이루어지지 않고, 금액 계산 기능만 체험할 수 있습니다.</p></details>
+ </div>
+</section>
+
+<footer>
+ <div class="fl">숲결스테이</div>
+ <p>숲길 지도형 펜션 홈페이지 견본 · 구조픽 예시 템플릿<br>사진과 가격은 모두 예시이며 실제 숙소 정보와 무관합니다.</p>
+ <span class="disc">예시 템플릿 · 예시 사진/가격 · 실제 예약이 아닙니다</span>
+</footer>
 
 <script>
 var ROOMS=[
- {id:'sol',no:'01',tag:'PINE HOUSE',name:'솔결채 — 소나무 아래 독채',price:180000,base:2,max:4,size:'42㎡',bed:'퀸 침대 1 · 토퍼 2',img:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=80',body:'소나무 그늘이 지붕 위로 드리우는 가장 조용한 채입니다. 거실 창 전체가 숲을 향해 열리고, 작은 데크에서는 아침 커피가 하루의 첫 문장이 됩니다. 두 사람이 책을 읽고 낮잠을 자기 좋은 크기입니다.',body2:'욕실에는 숲을 바라보는 창이 있고, 주방에는 간단한 요리가 가능한 인덕션과 식기가 준비되어 있습니다.'},
- {id:'byeol',no:'02',tag:'STAR HOUSE',name:'별결채 — 하늘이 가까운 복층',price:240000,base:3,max:6,size:'58㎡',bed:'퀸 침대 2 · 복층 다락',img:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80',body:'복층 다락 창문으로 밤하늘이 쏟아지는 채입니다. 가족이나 친구 셋이 모여도 각자의 자리가 있고, 높은 천장 덕에 비 오는 날에도 답답하지 않습니다.',body2:'넓은 데크와 화로가 있어 저녁 모임의 중심이 됩니다. 아이와 함께라면 다락이 가장 먼저 찜해지는 자리입니다.'},
- {id:'mul',no:'03',tag:'STREAM HOUSE',name:'물결채 — 계곡 소리 곁의 집',price:210000,base:2,max:5,size:'50㎡',bed:'퀸 침대 1 · 싱글 1',img:'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=80',body:'창을 열면 계곡 물소리가 배경음악처럼 깔리는 채입니다. 침대에 누워서도 물소리가 들려, 잠들기 전 마지막 소리가 자연이 됩니다.',body2:'전용 족욕 공간과 해먹이 있어 오후의 시간이 가장 길게 느껴지는 집입니다. 여름에는 계곡에 발을 담그는 것만으로 충분합니다.'}
+ {id:'sol',badge:'CAMP A · 소나무 아래',name:'솔결채',sub:'가장 조용한 갈림길의 독채',price:180000,base:2,max:4,size:'42㎡',bed:'퀸 침대 1 · 토퍼 2',img:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=80',body:'소나무 그늘이 지붕 위로 드리우는 채입니다. 거실 창 전체가 숲을 향해 열리고, 작은 데크에서는 아침 커피가 하루의 첫 이정표가 됩니다.',elev:'M0 36 C40 30 70 12 120 18 C170 24 210 6 260 10 C300 13 330 20 360 14',elevLab:['입구 420m','데크 428m']},
+ {id:'byeol',badge:'CAMP B · 하늘이 가까운',name:'별결채',sub:'복층 다락에서 별이 쏟아지는 독채',price:240000,base:3,max:6,size:'58㎡',bed:'퀸 침대 2 · 복층 다락',img:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=80',body:'다락 창문으로 밤하늘이 쏟아지는 채입니다. 가족이나 친구 셋이 모여도 각자의 자리가 있고, 넓은 데크가 저녁 모임의 중심이 됩니다.',elev:'M0 38 C50 34 80 8 130 14 C180 20 220 4 270 8 C310 11 340 16 360 10',elevLab:['입구 420m','다락 435m']},
+ {id:'mul',badge:'CAMP C · 계곡 소리 곁',name:'물결채',sub:'창을 열면 물소리가 깔리는 독채',price:210000,base:2,max:5,size:'50㎡',bed:'퀸 침대 1 · 싱글 1',img:'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80',body:'침대에 누워서도 계곡 물소리가 들려, 잠들기 전 마지막 소리가 자연이 됩니다. 전용 족욕 공간과 해먹으로 오후가 가장 길게 느껴지는 집입니다.',elev:'M0 20 C50 26 90 38 140 32 C190 26 230 36 280 28 C320 22 345 26 360 22',elevLab:['입구 420m','계곡 412m']}
 ];
 function won(n){return n.toLocaleString('ko-KR')+'원'}
-var list=document.getElementById('roomList'),sel=document.getElementById('room');
+var list=document.getElementById('campList'),sel=document.getElementById('room');
 ROOMS.forEach(function(r,i){
- var el=document.createElement('article');el.className='room';
- el.innerHTML='<div class="ph"><span class="no">'+r.no+'</span><img src="'+r.img+'" alt="'+r.name+' 예시 사진"><p class="caption">예시 사진 · '+r.tag+'</p></div>'
- +'<div><p class="tag">'+r.tag+' — 독채</p><h4>'+r.name+'</h4><p>'+r.body+'</p><p>'+r.body2+'</p>'
- +'<ul class="spec"><li><span>면적</span><b>'+r.size+'</b></li><li><span>침구</span><b>'+r.bed+'</b></li><li><span>기준 / 최대 인원</span><b>'+r.base+'명 / '+r.max+'명</b></li></ul>'
- +'<p class="price">1박 <b>'+won(r.price)+'</b> <span style="color:#77735f">(예시 가격)</span></p>'
- +'<button type="button" class="pick" data-i="'+i+'">이 객실로 신청서 쓰기</button></div>';
+ var el=document.createElement('article');el.className='camp rv d'+i;
+ el.innerHTML='<div class="ph"><img src="'+r.img+'" alt="'+r.name+' 예시 사진"><span class="badge">'+r.badge+'</span></div>'
+ +'<div class="body"><h3>'+r.name+'</h3><p class="sub">'+r.sub+'</p><p>'+r.body+'</p>'
+ +'<div class="elev"><svg viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="'+r.elev+'" fill="none" stroke="#2e5c3e" stroke-width="2.5" stroke-linecap="round"/><path d="'+r.elev+' L360 44 L0 44 Z" fill="#dfe8d2" opacity=".65"/></svg>'
+ +'<div class="lab mono"><span>'+r.elevLab[0]+'</span><span>고도 프로필 (예시)</span><span>'+r.elevLab[1]+'</span></div></div>'
+ +'<div class="spec"><span>면적 <b>'+r.size+'</b></span><span>'+r.bed+'</span><span>기준 <b>'+r.base+'명</b> · 최대 <b>'+r.max+'명</b></span></div>'
+ +'<div class="foot"><p class="price">1박 <b>'+won(r.price)+'</b><br>예시 가격</p>'
+ +'<button type="button" class="pick" data-i="'+i+'">이 캠프 선택</button></div></div>';
  list.appendChild(el);
- var o=document.createElement('option');o.value=i;o.textContent=r.name+' — '+won(r.price)+'/박';sel.appendChild(o);
+ var o=document.createElement('option');o.value=i;o.textContent=r.name+' — '+won(r.price)+'/박 (기준 '+r.base+'명)';sel.appendChild(o);
 });
-function iso(d){return d.toISOString().slice(0,10)}
+
+/* 날짜 기본값 */
+function iso(d){var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 var ci=document.getElementById('checkin'),co=document.getElementById('checkout'),gu=document.getElementById('guests');
-var t=new Date();ci.value=iso(t);var t2=new Date(t.getTime()+864e5*2);co.value=iso(t2);
-ci.min=iso(t);
-document.getElementById('today').textContent=t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일 발행';
+var today=new Date();ci.min=iso(today);ci.value=iso(today);
+co.value=iso(new Date(today.getTime()+864e5*2));
+
 function calc(){
- var r=ROOMS[+sel.value],a=new Date(ci.value),b=new Date(co.value);
- var nights=Math.round((b-a)/864e5),amtEl=document.getElementById('amount'),det=document.getElementById('detail');
- document.querySelectorAll('.pick').forEach(function(p,i){p.classList.toggle('on',i===+sel.value)});
- if(!ci.value||!co.value||isNaN(nights)||nights<1){amtEl.textContent='— 원';det.textContent='체크아웃은 체크인보다 뒤 날짜여야 합니다.';return null}
- var guests=Math.max(1,Math.min(r.max,+gu.value||1));gu.value=guests;gu.max=r.max;
- var extra=Math.max(0,guests-r.base)*20000*nights, roomTotal=r.price*nights, optTotal=0,optNames=[];
+ var r=ROOMS[+sel.value];
+ var a=new Date(ci.value+'T00:00:00'),b=new Date(co.value+'T00:00:00');
+ var nights=Math.round((b-a)/864e5);
+ document.querySelectorAll('.pick').forEach(function(p,i){
+  p.classList.toggle('on',i===+sel.value);
+  p.textContent=i===+sel.value?'선택됨 ✓':'이 캠프 선택';
+ });
+ var amt=document.getElementById('amount');
+ if(!ci.value||!co.value||isNaN(nights)||nights<1){
+  amt.textContent='— 원';
+  document.getElementById('rRoom').textContent='체크아웃은 체크인보다 뒤 날짜여야 합니다.';
+  document.getElementById('rRoomAmt').textContent='—';
+  document.getElementById('rExtraRow').style.display='none';
+  document.getElementById('rOptRow').style.display='none';
+  return null;
+ }
+ var guests=Math.max(1,Math.min(r.max,parseInt(gu.value,10)||1));
+ gu.value=guests;gu.max=r.max;
+ var roomTotal=r.price*nights;
+ var extra=Math.max(0,guests-r.base)*20000*nights;
+ var optTotal=0,optNames=[];
  document.querySelectorAll('.opt:checked').forEach(function(o){optTotal+=+o.value;optNames.push(o.dataset.label)});
+ document.getElementById('rRoom').textContent=r.name+' · '+nights+'박 · '+guests+'명';
+ document.getElementById('rRoomAmt').textContent=won(roomTotal);
+ document.getElementById('rExtraRow').style.display=extra?'flex':'none';
+ if(extra)document.getElementById('rExtraAmt').textContent=won(extra);
+ document.getElementById('rOptRow').style.display=optTotal?'flex':'none';
+ if(optTotal){document.getElementById('rOpt').textContent='옵션 · '+optNames.join(', ');document.getElementById('rOptAmt').textContent=won(optTotal)}
  var total=roomTotal+extra+optTotal;
- det.innerHTML=r.name+' · '+nights+'박 · '+guests+'명<br>객실 '+won(roomTotal)+(extra?' + 인원 추가 '+won(extra):'')+(optTotal?' + 옵션('+optNames.join(', ')+') '+won(optTotal):'')+' · 예시 금액';
- amtEl.textContent=won(total);
+ amt.textContent=won(total);
  return {r:r,nights:nights,guests:guests,total:total};
 }
-document.querySelectorAll('.pick').forEach(function(p){p.addEventListener('click',function(){sel.value=p.dataset.i;calc();document.getElementById('reserve').scrollIntoView({behavior:'smooth'})})});
+document.querySelectorAll('.pick').forEach(function(p){
+ p.addEventListener('click',function(){sel.value=p.dataset.i;calc();document.getElementById('reserve').scrollIntoView({behavior:'smooth'})});
+});
 [sel,ci,co,gu].forEach(function(e){e.addEventListener('change',calc);e.addEventListener('input',calc)});
 document.querySelectorAll('.opt').forEach(function(o){o.addEventListener('change',calc)});
-document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();var c=calc();var m=document.getElementById('msg');
+document.getElementById('gMinus').addEventListener('click',function(){gu.value=Math.max(1,(parseInt(gu.value,10)||1)-1);calc()});
+document.getElementById('gPlus').addEventListener('click',function(){gu.value=(parseInt(gu.value,10)||1)+1;calc()});
+document.getElementById('form').addEventListener('submit',function(e){
+ e.preventDefault();var c=calc();var m=document.getElementById('msg');
  if(!c){m.textContent='날짜를 먼저 확인해 주세요.';return}
  var name=document.getElementById('name').value.trim();
- m.textContent=(name?name+'님, ':'')+c.r.name+' '+c.nights+'박 '+c.guests+'명, 예시 금액 '+won(c.total)+'으로 신청서가 작성되었습니다. (예시 템플릿 — 실제 예약이 아닙니다)';});
+ m.textContent=(name?name+'님, ':'')+c.r.name+' '+c.nights+'박 '+c.guests+'명, 예시 총액 '+won(c.total)+'으로 트레일 패스가 작성되었습니다. (예시 템플릿 — 실제 예약이 아닙니다)';
+});
 calc();
+
+/* 등장 애니메이션 + 카운트업(1부터) */
+function countUp(el){
+ var to=+el.dataset.to,start=null,dur=1400;
+ function step(ts){
+  if(!start)start=ts;
+  var p=Math.min(1,(ts-start)/dur),ease=1-Math.pow(1-p,3);
+  el.textContent=Math.max(1,Math.round(1+(to-1)*ease)).toLocaleString('ko-KR');
+  if(p<1)requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+}
+var io=new IntersectionObserver(function(entries){
+ entries.forEach(function(en){
+  if(en.isIntersecting){
+   en.target.classList.add('in');
+   en.target.querySelectorAll('.count').forEach(function(c){if(!c.dataset.done){c.dataset.done=1;countUp(c)}});
+   io.unobserve(en.target);
+  }
+ });
+},{threshold:.15});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+
+/* 트레일 진행선 */
+var trail=document.getElementById('trail'),fill=document.getElementById('trailFill');
+function onScroll(){
+ var r=trail.getBoundingClientRect(),vh=window.innerHeight;
+ var done=Math.min(Math.max(vh*0.55-r.top,0),r.height);
+ fill.style.height=done+'px';
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+onScroll();
+
+/* 갤러리 라이트박스 */
+var lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg');
+document.querySelectorAll('#gal figure').forEach(function(f){
+ f.addEventListener('click',function(){lbImg.src=f.querySelector('img').src;lb.classList.add('open')});
+});
+function closeLb(){lb.classList.remove('open');lbImg.src=''}
+document.getElementById('lbClose').addEventListener('click',closeLb);
+lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
 </script></body></html>
