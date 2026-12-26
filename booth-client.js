@@ -44,10 +44,10 @@ function configure(){
  $('result').alt=original?'원본 네컷':'AI 실사 네컷'
  $('reset').href=route()
  $('reset').textContent=mode==='invite'||joining?'친구와 다시 찍기 · 새 초대 만들기 →':'한 번 더 찍기 →'
- $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 얼굴이 달라질 수 있어요.'
+ $('explain').textContent=original?(local?'표정과 피부, 조명을 그대로 두고 구도만 조절해요. 사진이 4장보다 적으면 순서대로 반복해요.':'두 사람의 사진을 위아래 또는 좌우에 나란히 배치해요. 서로의 사진이 배경까지 보이니 공유해도 되는 사진만 골라 주세요.'):'AI가 원래 이목구비와 분위기를 최대한 유지하며 표정과 포즈를 조금씩 바꿔요. 상의를 입지 않은 경우 검은색 반팔 티셔츠를 입혀요. 얼굴이나 옷이 달라질 수 있어요.'
  $('warning').textContent=local?'성인 전용 · 기기에서 바로 완성돼요.':'성인 전용 · 생성량이 많으면 일찍 마감돼요.'
  if(original){
-  $('privacy').textContent=local?'사진은 이 기기에서만 편집해요. Google Gemini에 전송하지 않아요.':'Google Gemini로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
+  $('privacy').textContent=local?'사진은 이 기기에서만 편집해요. AI 서비스에 전송하지 않아요.':'AI 서비스로 전송하지 않아요. 초대 사진은 암호화해 최대 30분간 대기하고 참여하면 대기 목록에서 삭제돼요. 완성본은 1시간 후 만료돼요.'
   if(local){
    $('go').textContent='원본으로 네컷 만들기 →'
    $('help').textContent=mode==='solo'?'혼자 나온 사진을 골라 주세요.':'두 사람이 함께 나온 사진을 골라 주세요.'
@@ -128,7 +128,7 @@ function setup(){
  $('help').textContent=joining?'내 사진 한 장을 올리면 친구가 정한 콘셉트로 바로 촬영해요. 아는 사람이 보낸 링크인지 확인해 주세요.':mode==='solo'?'혼자 나온 사진 한 장을 골라 주세요. 정면에서 얼굴이 잘 보이면 좋아요.':single?'두 사람의 얼굴이 잘 보이는 사진을 골라 주세요.':'내 사진 한 장을 올리고 친구 한 명에게 링크를 보내세요. 초대는 30분 동안 유효해요.'
  $('label').textContent=single?'두 사람이 함께 나온 사진':'나만 나온 사진'
  $('terms').textContent=single?'두 사람 모두 사진 사용에 동의했어요. 가상 네컷 사진을 만드는 데 동의해요':mode==='solo'?'내 사진을 사용해 가상 네컷 사진을 만드는 데 동의해요':'내 사진을 사용해 가상 네컷 사진을 만들고 친구와 완성본을 함께 보는 데 동의해요'
- $('privacy').textContent='사진은 네컷 생성을 위해 Google Gemini로 전송돼요. '+(mode==='invite'?'내 사진은 암호화해 최대 30분 대기 후 만료되며 친구가 참여하면 대기 목록에서 즉시 삭제돼요. ':'')+'결과는 비공개로 1시간 보관해요. 만료된 데이터는 매분 정리해요.'
+ $('privacy').textContent='사진은 네컷 생성을 위해 OpenAI로 전송돼요. '+(mode==='invite'?'내 사진은 암호화해 최대 30분 대기 후 만료되며 친구가 참여하면 대기 목록에서 즉시 삭제돼요. ':'')+'구조픽에서 결과는 비공개로 1시간 보관해요. 만료된 데이터는 매분 정리해요.'
  $('go').textContent=mode==='invite'?'초대 링크 만들기 →':'무료로 네컷 만들기 →'
  configure()
  Array.from($('modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===modes[i])))
@@ -166,7 +166,7 @@ async function photo(){
  return c.toDataURL('image/jpeg',.9).split(',')[1]
 }
 async function request(op,more={}){
- const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,original,...more}),signal:AbortSignal.timeout(150000)})
+ const res=await fetch('/api/booth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,secret,original,provider:original?'local':'openai',...more}),signal:AbortSignal.timeout(175000)})
  const r=await res.json()
  if(r.error)throw Object.assign(Error(r.error),{known:res.status===400||res.status===409,used:r.code==='room_used'||r.error==='이미 참여했거나 사용된 초대예요.'})
  return r
