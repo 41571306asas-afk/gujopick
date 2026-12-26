@@ -95,7 +95,7 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
@@ -238,12 +238,16 @@ execFileSync('node',['--check',order]);
 await import('./mini-export.mjs');
 if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth dashboard')
 fs.copyFileSync('booth-admin.js','public/booth-admin.js')
-write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=2"></script></head>'))
+write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=3"></script></head>'))
 
 fs.copyFileSync('site-visits.js','public/site-visits.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
  const target='public/'+name
  const page=read(target)
- if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=1"></script></head>'))
+ if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=2"></script></head>'))
 }
+
+addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")
+addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
+for(const script of [order,'public/delivery.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])

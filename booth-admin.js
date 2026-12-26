@@ -4,10 +4,91 @@
   if(!r.ok)throw Error(r.status===403?'대표 관리자 계정으로 다시 로그인해 주세요.':'불러오지 못했어요. 다시 시도해 주세요.')
   return op==='viewprint'?r.blob():r.json()
  }
+ const channel={instagram:'인스타그램',threads:'Threads',kakao:'카카오톡',naver:'네이버',google:'구글',facebook:'페이스북',youtube:'유튜브',daum:'다음',share:'공유 링크',qr:'QR',other:'기타 유입',direct:'직접·출처 미상'}
+ const source=s=>(channel[s.replace(/_ad$/,'')]||'기타')+(s.endsWith('_ad')?' 광고':'')
+ const views={home:'메인',card:'공유 프로필',profile:'프로필',order:'홈페이지 제작',account:'계정',photo:'사진 서비스',booth:'실사네컷',sample:'견본',other:'기타 메뉴',form:'신청서 작성',detailing:'지바겐 견본',fashion:'패션 견본',supercar:'스포츠카 견본',listing:'매물 견본',timetable:'시간표 견본',gym:'헬스장 견본',gallery:'갤러리 견본',cinematic:'시네마틱 견본',corporate:'기업 견본',bar:'바 견본',restaurant:'음식점 견본',today:'오늘의 메뉴 견본','menu-board':'메뉴판 견본'}
+ const action={apply_click:'신청 클릭',applied:'신청 접수 완료',share:'공유 클릭',share_ig:'인스타 공유 클릭',share_threads:'Threads 공유 클릭',share_talk:'카카오 공유 클릭',share_invite:'초대 공유 클릭',share_link:'링크 복사 클릭',download:'저장 클릭',done:'결과 확인'}
+ const time=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'})
+ function el(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n}
+ function showPeople(box,list,live){
+  const opened=new Set(Array.from(box.querySelectorAll('details[open]'),x=>x.dataset.vid))
+  box.replaceChildren()
+  if(!list.length)box.append(el('p',live?'지금 접속 중인 방문자가 없어요.':'기록된 방문이 없어요.'))
+  for(const a of list){
+   const item=document.createElement('details'),sec=Math.max(0,Math.floor((Date.parse(a.seen)-Date.parse(a.since))/1000))
+   item.dataset.vid=a.label;item.open=opened.has(a.label)
+   const title=el('summary','#'+a.label.slice(0,6)+' · '+source(a.source)+' → '+views[a.page]+' · '+(live?Math.floor(sec/60)+'분 '+sec%60+'초':time(a.seen)))
+   item.append(title,el('small','첫 화면 · '+views[a.entry]+'　최근 신호 · '+time(a.seen)))
+   for(const h of a.history)item.append(el('div',time(h.at)+'　'+views[h.screen]+(action[h.event]?' · '+action[h.event]:'')))
+   box.append(item)
+  }
+ }
+ function tracking(root,days){
+  const host=document.createElement('section')
+  host.innerHTML=`<style>
+   #liveTitle{color:#00785c} .paths details{border-bottom:1px solid #ecf0f8;padding:2px;overflow-wrap:anywhere}
+   .paths details div{margin:6px 0;color:#3c5576;font-size:13px}
+   .paths{max-height:350px;overflow:auto;margin-bottom:14px}
+   #channels td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:170px}
+  </style>
+  <header><h2 id="liveTitle">실시간 접속 확인 중</h2><button>새로고침</button></header>
+  <small>15초마다 갱신 · 최근 40초 내 열린 화면 기준 · 최대 100명 표시</small>
+  <div class="paths" id="nowList"></div>
+  <div class="tools"><h2>유입 및 신청 전환</h2><select aria-label="유입 분석 날짜"></select></div>
+  <div id="channelReport"></div>
+  <details><summary>최근 방문 경로 30명</summary><div class="paths" id="past"></div></details>
+  <details><summary>광고 링크 만들기</summary><p>공유할 공개 페이지와 유입 채널을 골라 주세요.</p>
+   <div class="tools"><select aria-label="광고 페이지" id="dest"><option value="/">메인</option><option value="/photo">실사네컷</option><option value="/profile">미니프로필</option><option value="/order.html#/homepage">홈페이지 제작</option></select>
+   <select aria-label="광고 채널" id="src"></select><input placeholder="캠페인 코드 예: winter" maxlength="40" style="max-width:100%;padding:8px">
+   <button id="makeUrl">광고 링크 복사</button></div><p style="overflow-wrap:anywhere" id="urlMsg"></p></details><hr style="border:0;border-top:1px solid #e0e6ef;margin:22px 0">`
+  root.prepend(host)
+  const q=s=>host.querySelector(s),dates=q('select'),box=q('#channelReport')
+  for(const d of days)dates.add(new Option(d.day,d.day))
+  for(const k of ['instagram','threads','kakao','naver','google','facebook','youtube','daum'])q('#src').add(new Option(channel[k],k))
+  q('#makeUrl').onclick=async()=>{
+   const name=q('input').value.trim(),msg=q('#urlMsg')
+   if(!/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(name)||/[0-9]{8}/.test(name)){msg.textContent='개인정보 없이 한글·영문·숫자·하이픈·밑줄로 입력해 주세요.';return}
+   const url=new URL(q('#dest').value,'https://gujopick.com')
+   url.search=new URLSearchParams({utm_source:q('#src').value,utm_medium:'paid',utm_campaign:name})
+   try{await navigator.clipboard.writeText(url.href);msg.textContent='복사했어요 · '+url.href}catch{msg.textContent=url.href}
+  }
+  let fetching=false
+  async function live(){
+   if(fetching||document.hidden||!host.isConnected)return
+   fetching=true
+   try{
+    const r=await call('online')
+    q('#liveTitle').textContent='● 현재 접속 '+r.count+'명'
+    showPeople(q('#nowList'),r.people,true)
+   }catch(e){q('#liveTitle').textContent=e.message;q('#nowList').replaceChildren()}finally{fetching=false}
+  }
+  async function load(){
+   const date=dates.value
+   try{
+    const r=await call('insights',{date})
+    if(date!==dates.value)return
+    box.innerHTML=`<div class="metrics"></div><div class="table"><table><thead><tr><th>첫 유입 · 캠페인</th><th>방문</th><th>신청</th><th>전환율</th></tr></thead><tbody id="channels"></tbody></table></div>
+    <small>일별 첫 유입 기준 · 전환율은 방문 브라우저 중 한 번 이상 신청한 비율이에요. 공유 유입은 공유 링크로 방문한 브라우저 수예요.</small>`
+    for(const [title,n] of [['방문자',r.visits],['접수 완료',r.leads],['공유 클릭',r.shares],['공유 유입',r.shared],['네컷 방문',r.booth],['견본 방문',r.sample],['네컷 → 견본',r.boothSample],['네컷 → 접수',r.via]]){
+     const card=el('div',title);card.append(el('strong',n));q('.metrics').append(card)
+    }
+    for(const t of r.sources){
+     const row=q('#channels').insertRow()
+     for(const val of [source(t.source)+(t.campaign?' · '+t.campaign:''),t.visitors,t.leads,(100*t.buyers/t.visitors).toFixed(1)+'%'])row.insertCell().textContent=val
+    }
+    const c=r.cost,usd=v=>'$'+(v/1e6).toFixed(3)
+    box.append(el('p','네컷 AI 원가 추정 '+(c.measured?usd(c.micro):'—')+' ('+c.measured+'/'+c.total+'건 측정) · 네컷 경유 신청당 '+(c.measured&&c.measured===c.total&&r.via?usd(c.micro/r.via):'—')),el('small','성공한 생성의 토큰 정가 기준 · 광고비, 세금, 할인 제외'))
+    showPeople(q('#past'),r.recent,false)
+   }catch(e){box.textContent=e.message;q('#past').replaceChildren()}
+  }
+  dates.onchange=load;q('button').onclick=()=>{load();live()}
+  live();load()
+  return setInterval(live,15000)
+ }
  class BoothReport extends HTMLElement{
   constructor(){super();this.attachShadow({mode:'open'});this.urls=[];this.version=0}
   clear(){
-   this.version++
+   clearInterval(this.liveTimer);this.version++
    this.urls.forEach(u=>URL.revokeObjectURL(u));this.urls=[]
    this.shadowRoot.replaceChildren()
   }
@@ -59,6 +140,7 @@
     const data=await call('report',{date:day})
     if(v!==this.version)return
     this.day=data.selected
+    this.liveTimer=tracking(root,data.days)
     if(data.traffic){
      const labels={home:'메인',card:'공유 프로필',profile:'프로필 생성',order:'홈페이지 신청',account:'로그인·회원',photo:'사진 서비스',booth:'실사네컷',sample:'견본·기타',other:'기타 메뉴'}
      const stats=data.days.map(({day})=>data.traffic.find(t=>t.day===day&&t.page===null)||{day,views:0,visitors:0})

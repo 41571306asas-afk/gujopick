@@ -225,7 +225,7 @@ async function read(){
 async function handle(r){
  if(r.state==='waiting'){
   show('wait')
-  $('link').value=location.origin+'/photo?face='+(original?'original':'natural')+'#join='+id
+  $('link').value=location.origin+'/photo?face='+(original?'original':'natural')+'&utm_source=share&utm_medium=share&utm_campaign=booth_invite#join='+id
   $('send').hidden=!navigator.share
   const clock=()=>{const s=Math.max(0,Math.ceil((Date.parse(r.expires)-Date.now())/1000));$('clock').textContent='초대 남은 시간 '+Math.floor(s/60)+'분 '+s%60+'초'}
   clock();tick=setInterval(clock,1000);poll=setTimeout(read,6000)
@@ -301,6 +301,7 @@ async function finish(data){
  photos=tiles
  renderPrint()
  show('finish')
+ window.gpActivity?.('done')
 }
 const palette=['#ffffff','#161820','#ffcadc','#b8d9ff','#ffe798','#bcf0cf']
 const faces=['bold 60px sans-serif','bold 60px serif','italic bold 60px cursive']
@@ -376,6 +377,10 @@ function renderPrint(){
  storyFile=new File([blob],'GUJOPICK-story.jpg',{type:'image/jpeg'})
  $('share').hidden=!(navigator.share&&navigator.canShare?.({files:[storyFile]}))
  },'image/jpeg',.95)
+}
+$('shareBooth').onclick=async()=>{
+ const url=location.origin+'/photo?utm_source=share&utm_medium=share&utm_campaign=booth'
+ try{await navigator.clipboard.writeText(url);$('shareNote').textContent='네컷 만들기 링크를 복사했어요. 사진은 포함되지 않아요.'}catch{window.prompt('링크를 복사하세요.',url)}
 }
 $('share').onclick=async()=>{try{await navigator.share({files:[storyFile]})}catch(e){if(e.name!=='AbortError')message('스토리를 저장한 뒤 공유해 주세요.')}}
 for(const channel of ['instagram','threads'])$(channel).onclick=async()=>{

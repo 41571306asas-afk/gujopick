@@ -47,7 +47,7 @@
 <div id="edit" hidden><div id="tiles"></div><button type="button" id="fit">전체 보기</button><label for="zoom" id="which">확대</label><input type="range" min="1" max="3" step="0.01" id="zoom"><small>편집할 컷을 골라 확대하고 사진을 끌어 위치를 조절하세요.</small></div>
 <label class="check"><input id="consent" required type="checkbox"><span id="terms"></span></label>
 <small id="privacy"></small>
-<small>이용 통계를 위해 하루 단위로 브라우저를 구분하고 촬영 기록을 30일간 보관해요.</small>
+<small>이용 통계를 위해 매일 바뀌는 브라우저 번호와 유입 경로·페이지 이동·공유 클릭·촬영 기록을 30일간 보관해요.</small>
 <fieldset id="archiveRow" aria-describedby="archiveInfo">
 <legend>완성 사진 보관 <span>필수</span></legend>
 <small id="archiveInfo">최대 7일 보관돼요.</small>
@@ -60,7 +60,7 @@
 <div id="busy" hidden><div class="loader"></div><h2 id="phase">네컷 만드는 중</h2><p id="timer"></p><small>이 창을 열어 두고 프레임을 꾸며 보세요.</small></div>
 <div id="finish" hidden><h2>네컷이 도착했어요</h2><img id="result" alt="AI 실사 네컷"><a class="blue btn" id="download" download="GUJOPICK-four.jpg">네컷 저장 ↓</a><div class="row"><a class="btn" id="story" download="GUJOPICK-story.jpg">스토리 저장 ↓</a><button id="share">이미지 공유</button></div>
 <div class="row" style="margin-top:8px"><button id="instagram" type="button" style="background:linear-gradient(110deg,#9838b8,#ce2559);color:white">인스타그램 공유</button><button id="threads" type="button" style="background:#15161a;color:white">Threads 공유</button></div>
-<small id="shareNote" role="status">공유창에서 앱을 선택해 주세요. 인스타그램은 스토리용, Threads는 네컷 사진을 보내요.</small>
+<button id="shareBooth" type="button" style="width:100%;margin-top:8px">친구에게 네컷 만들기 링크 복사</button><small id="shareNote" role="status">공유창에서 앱을 선택해 주세요. 인스타그램은 스토리용, Threads는 네컷 사진을 보내요.</small>
 <div id="fallback" hidden><a id="saveSocial" class="btn">이미지 저장 ↓</a><a id="openSocial" class="btn" target="_blank" rel="noopener noreferrer"></a></div></div>
 <section id="decor" hidden>
 <div id="printer"><span>프레임 미리보기</span><div></div><canvas id="proof" width="432" height="606"></canvas></div>
@@ -75,4 +75,4 @@
 <div id="notice" hidden><h2 id="reason"></h2></div>
 <p id="message" role="status"></p><button class="muted" hidden id="refresh">진행 상태 다시 확인</button><a class="btn blue" hidden id="reset" href="/photo">새로 시작하기 →</a>
 </section></main><footer><a href="/">구조픽으로 만들었어요 ↗</a></footer>
-<script src="/booth-client.js?v=choice1" defer></script></body></html>
+<script src="/booth-client.js?v=tracking1" defer></script></body></html>

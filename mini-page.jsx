@@ -188,7 +188,7 @@ function Friends({people}){
  {stats.counts.map((row,k)=><div key={k} className="votes"><b>{quiz[k][0]}</b>{row.map((n,j)=><div key={j} style={{'--pct':n/stats.votes*100+'%'}}><span>{quiz[k][j+1]}</span>{n}표</div>)}</div>)}
  <PhotoStrip people={people} stats={stats}/></details>:<p>첫 번째 투표를 기다리고 있어요.</p>}
  <button className="primary" onClick={async()=>{
- const url=location.origin+'/p/'+p.slug+'#friends'
+ const url=location.origin+'/p/'+p.slug+'?utm_source=share&utm_medium=share&utm_campaign=vote#friends'
  try{if(navigator.share)await navigator.share({title:'나의 첫인상을 골라 줘!',url})
  else {await navigator.clipboard.writeText(url);say('투표 링크를 복사했어요.')}}catch(e){if(e.name!=='AbortError')window.prompt('투표 링크를 복사해 주세요.',url)}
  }}>친구에게 투표 부탁하기 ↗</button>
@@ -311,12 +311,13 @@ function Sharing({url,people,images,copy,save,note,notify}){
   dialog.current.showModal()
  }
  async function send(kind){
+  window.gpActivity?.(kind==='talk'?'share_talk':'share')
   notify('')
   try{
    if(kind==='talk'&&window.Kakao&&process.env.NEXT_PUBLIC_KAKAO_JS_KEY&&images[0]){
     const k=window.Kakao
     if(!k.isInitialized())k.init(process.env.NEXT_PUBLIC_KAKAO_JS_KEY)
-    k.Share.sendDefault({objectType:'feed',content:{title,description:people[0].bio,imageUrl:new URL(images[0],location.href).href,link:{webUrl:url,mobileWebUrl:url}}})
+    k.Share.sendDefault({objectType:'feed',content:{title,description:people[0].bio,imageUrl:new URL(images[0],location.href).href,link:{webUrl:url.replace('source=share','source=kakao'),mobileWebUrl:url.replace('source=share','source=kakao')}}})
     return
    }
    const payload=kind==='story'?(story?{files:[story]}:null):{title,url}
@@ -351,7 +352,7 @@ function Sharing({url,people,images,copy,save,note,notify}){
 }
 function Profile({people,preview,back,canInvite}){
  const [note,notify]=useState(''),[images,setImages]=useState([]),[invite,setInvite]=useState('')
- const id=people.map(p=>p.slug).join('+'),pair=people.length===2,example=people.every(p=>examples[p.slug]),url=location.origin+'/p/'+id
+ const id=people.map(p=>p.slug).join('+'),pair=people.length===2,example=people.every(p=>examples[p.slug]),url=location.origin+'/p/'+id+'?utm_source=share&utm_medium=share&utm_campaign=profile'
  useEffect(()=>{
   let active=true,urls=[]
   async function render(){
@@ -372,11 +373,11 @@ function Profile({people,preview,back,canInvite}){
   render().catch(()=>notify('카드를 불러오지 못했어요. 새로고침해 주세요.'))
   return()=>{active=false;urls.forEach(u=>URL.revokeObjectURL(u))}
  },[id])
- async function copy(link){try{await navigator.clipboard.writeText(link);notify('링크를 복사했어요.')}catch{window.prompt('링크를 복사해 주세요.',link)}}
+ async function copy(link){window.gpActivity?.('share_link');try{await navigator.clipboard.writeText(link);notify('링크를 복사했어요.')}catch{window.prompt('링크를 복사해 주세요.',link)}}
  async function together(){
   try{
    let token=example?id:(await call({op:'invite',slug:id,owner:sessionStorage.getItem('mini-owner-'+id)})).invite
-   let link=location.origin+'/profile?join='+encodeURIComponent(token)
+   let link=location.origin+'/profile?utm_source=share&utm_medium=share&utm_campaign=pair&join='+encodeURIComponent(token)
    setInvite(link);await copy(link)
   }catch(e){notify(e.message)}
  }
