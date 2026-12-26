@@ -1,4 +1,4 @@
-import {createHmac,randomBytes,randomInt} from 'node:crypto'
+import {createHmac,randomBytes} from 'node:crypto'
 import {clean,valid,norm,reserved,origin} from '../mini-shared.mjs'
 const env=process.env, db='https://glwjgiqoozvvdztflwfp.supabase.co'
 const pub=db+'/storage/v1/object/public/mini-public/'
@@ -145,18 +145,25 @@ export default async function handler(req,res){
   const m=sign('mail',email),ip=sign('ip',req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'local')
   const cap=Number(env.MINI_DAILY_LIMIT??200)
   if(!Number.isSafeInteger(cap)||cap<=0)bad('지금은 생성을 받을 수 없어요.')
+  // Derive the same six digits for this email and issuance without storing plaintext.
+  const digits=nonce=>String(100000+parseInt(sign('mini-otp-v2',m,nonce).slice(0,12),16)%900000)
   async function gate(code,s=null,secret_in=null){
    const result=await sup('/rest/v1/rpc/mini_gate','POST',{m,proof_in:sign('otp',m,code),ip,s,secret_in,cap})
-   if(result!=='ok')bad(({wait:'인증번호는 60초마다 한 번, 이메일당 한 시간에 최대 5번 요청할 수 있어요. 요청이 많으면 더 오래 걸릴 수 있어요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이미 무료로 만들었어요.',code:'인증번호가 다르거나 만료됐어요.'})[result]||'다시 시도해 주세요.')
+   if(s===null&&/^issued:[a-f0-9]{48}:[0-9]+$/.test(result))return result.split(':')
+   if(result!=='ok')bad(({wait:'인증번호는 60초마다 한 번, 이메일당 한 시간에 최대 5번 요청할 수 있어요. 요청이 많으면 더 오래 걸릴 수 있어요.',limit:'오늘 생성 한도가 다 찼어요.',taken:'이미 선점된 주소예요',used:'이미 무료로 만들었어요.',code:'인증번호가 일치하지 않아요. 가장 최근 구조픽 메일의 숫자 6자리를 확인해 주세요.',expired:'인증번호가 만료되었거나 이미 사용됐어요. 재발송을 눌러 주세요.',locked:'입력 오류가 5회 누적됐어요. 새 번호를 요청해 주세요.'})[result]||'다시 시도해 주세요.')
   }
   if(b.op==='email'){
-   const code=String(randomInt(100000,1000000))
-   await gate(code)
+   const candidate=randomBytes(24).toString('hex')
+   const [,nonce,until]=await gate(digits(candidate),null,'issue:'+candidate)
+   const code=digits(nonce)
+   const expires=new Date(Number(until)*1000)
+   const clock=expires.toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
    const key=env.ZOHO_CPAAS_API_KEY.trim().replace(/^Zoho-enczapikey +/i,'')
-   const r=await fetch('https://cpaas.zoho.com/v1.1/email',{method:'POST',headers:{Authorization:'Zoho-enczapikey '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({from:{address:env.MAIL_FROM||'hello@gujopick.com',name:'구조픽'},to:[{email_address:{address:email}}],subject:'구조픽 미니 프로필 인증번호',textbody:'10분 이내에 입력해 주세요. 인증번호 '+code}),signal:AbortSignal.timeout(10000)})
+   const r=await fetch('https://cpaas.zoho.com/v1.1/email',{method:'POST',headers:{Authorization:'Zoho-enczapikey '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({from:{address:env.MAIL_FROM||'hello@gujopick.com',name:'구조픽'},to:[{email_address:{address:email}}],subject:'구조픽 미니 프로필 인증번호 · '+clock+'까지',textbody:'인증번호 '+code+'\n한국 시간 '+clock+'까지 유효해요. 타인에게 알려주지 마세요.'}),signal:AbortSignal.timeout(10000)})
    if(!r.ok){console.warn('Zoho sender rejected request',r.status);bad('메일 발송 서비스에서 요청을 거절했어요. 무료 생성 횟수는 차감되지 않았어요.')}
-   return res.json({ok:true})
+   return res.json({ok:true,clock})
   }
+  b.code=String(b.code??'').normalize('NFKC').replace(/[\s-]/g,'')
   if(b.op!=='create'||typeof b.photo!=='string'||b.photo.length>4000000||!/^\d{6}$/.test(b.code))bad('사진과 인증번호를 확인해 주세요.')
   const p=clean(b.data),owner=randomBytes(32).toString('hex'),key=sign('owner',owner)
   let host=null,friend=null
@@ -182,6 +189,9 @@ export default async function handler(req,res){
    p.cards=base
    if(!(await rest(filter,'PATCH',{data:p,photo_key,host,duo})).length)throw Error('expired')
    return res.json({owner,path:host?host+'+'+p.slug:p.slug})
-  }catch(e){await rest(filter,'DELETE');throw e}
+  }catch(e){
+   await rest(filter,'DELETE')
+   bad((e.safe?e.message:'캐릭터 생성 도중 오류가 발생했어요.')+' 이메일 인증은 통과했어요. 새 번호를 받아 다시 시도해 주세요.')
+  }
  }catch(e){return res.status(page?404:e.safe?400:503).json({error:e.safe?e.message:'처리에 실패했어요. 잠시 후 다시 시도해 주세요.'})}
 }
