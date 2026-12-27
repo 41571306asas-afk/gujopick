@@ -1,3 +1,4 @@
+import {loopSources} from './loop.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,t)=>fs.writeFileSync(f,t)
@@ -28,7 +29,7 @@ swap(js.slice(a,b),`s("div",{className:"gp-stage",children:n("div",{className:"g
 const metricsStart=js.indexOf('function qA({to:e,suffix:r=""})')
 const metricsEnd=js.indexOf('function RA({onApply:e})',metricsStart)
 if(metricsStart<0||metricsEnd<metricsStart)throw Error('Missing home metrics')
-swap(js.slice(metricsStart,metricsEnd),read('experience/film.js')+'\n'+read('experience/counter.js'))
+swap(js.slice(metricsStart,metricsEnd),read('experience/film.js').replace('__LOOP_SOURCES__',JSON.stringify(loopSources('public/assets')))+'\n'+read('experience/counter.js'))
 write(file,js)
 const assets=['ui.js','ui.css'].map(f=>{
  const text=read('experience/'+f).replace('/*BAR*/',()=>read('experience/bar.js')),name='gp-'+hash(text)+'.'+f.split('.')[1]
