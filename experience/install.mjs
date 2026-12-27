@@ -13,14 +13,24 @@ const hero=read('experience/hero.html')
 const a=js.indexOf('n("div",{className:`${tr} grid items-center gap-8 pb-8 pt-8')
 const b=js.indexOf('s("div",{className:tr,children:s("dl"',a)
 if(a<0||b<a)throw Error('Missing home')
-// Use the existing brand film and its mobile source with inline playback controls.
+// Same 621 frames, capped peak bitrate. Keep original sources as fallbacks.
+const [normal,lite]=['brand','brand-lite'].map(name=>{
+ const bytes=fs.readFileSync('experience/'+name+'.mp4')
+ const url='/assets/video-brand-'+hash(bytes)+'.mp4'
+ write('public'+url,bytes)
+ return url
+})
 swap(js.slice(a,b),`s("div",{className:"gp-stage",children:n("div",{className:"gp-intro",children:[
  s("div",{className:"gp-words",dangerouslySetInnerHTML:{__html:${JSON.stringify(hero)}},onClick:q=>{if(q.target.closest("[data-start]"))e()}}),
- n("div",{className:"gp-visual",children:[
- n("video",{className:"gp-film",poster:oR,muted:!0,autoPlay:!matchMedia("(prefers-reduced-motion: reduce)").matches,loop:!0,playsInline:!0,controls:!0,preload:"metadata","aria-label":"구조픽 브랜드 영상",children:[
- s("source",{src:$R,media:"(max-width: 760px)",type:"video/mp4"}),s("source",{src:dR,type:"video/mp4"})]}),
- s("div",{className:"gp-pixels","aria-hidden":!0})]})
+ s("div",{className:"gp-visual",children:n("video",{className:"gp-film",poster:oR,muted:!0,autoPlay:!matchMedia("(prefers-reduced-motion: reduce)").matches,loop:!0,playsInline:!0,controls:!0,preload:matchMedia("(prefers-reduced-motion: reduce)").matches?"metadata":"auto","aria-label":"구조픽 브랜드 영상",children:[
+ s("source",{src:navigator.connection?.saveData||navigator.connection?.downlink<=3||navigator.hardwareConcurrency<=4||matchMedia("(max-width: 600px)").matches?"${lite}":"${normal}",type:"video/mp4"}),
+ s("source",{src:$R,type:"video/mp4"}),s("source",{src:dR,type:"video/mp4"})]})})
 ]})}),`)
+// Keep its live values and accessible labels. Start only once the row is visible.
+const metricsStart=js.indexOf('function qA({to:e,suffix:r=""})')
+const metricsEnd=js.indexOf('function RA({onApply:e})',metricsStart)
+if(metricsStart<0||metricsEnd<metricsStart)throw Error('Missing home metrics')
+swap(js.slice(metricsStart,metricsEnd),read('experience/counter.js'))
 write(file,js)
 const assets=['ui.js','ui.css'].map(f=>{
  const text=read('experience/'+f).replace('/*BAR*/',()=>read('experience/bar.js')),name='gp-'+hash(text)+'.'+f.split('.')[1]
