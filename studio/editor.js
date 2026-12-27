@@ -5,7 +5,7 @@ function editor(o){
  bizFields.map(([k,label,len],i)=>'<label>'+label+(i<5?' *':'')+(['intro','items','team'].includes(k)?'<textarea name="'+k+'" maxlength="'+len+'">'+h(p[k])+'</textarea>':'<input maxlength="'+len+'" name="'+k+'" value="'+h(p[k])+'" '+(editing&&['registration','shop'].includes(k)?'readonly ':'')+(i<5?'required':'')+'>')+'</label>').join('')+
  '<h3>03　사진 배치</h3><small>직접 사용할 권리가 있는 사진만 선택하세요. 빈 칸은 등록한 상품 사진을 순서대로 재사용합니다.</small>'+
  slots.map((k,i)=>'<label>'+labels[i]+'<input type="file" name="'+k+'" accept="image/jpeg,image/png,image/webp"></label>'+(o?.images[k]?'<label><input type="checkbox" name="remove'+k+'"> 현재 사진 삭제</label>':'')).join('')+
- '</div><div class="stickyPreview"><strong>실시간 미리보기</strong><iframe sandbox="allow-scripts" title="선택한 원본 시안"></iframe><button type="button" data-expand="1">크게 보기</button><p data-error role="alert"></p></div></div>'+
+ '</div><div class="stickyPreview"><strong>실시간 미리보기</strong><small data-motion></small><iframe sandbox="allow-scripts" title="선택한 원본 시안"></iframe><button type="button" data-expand="1">크게 보기</button><p data-error role="alert"></p></div></div>'+
  consent('업체 정보와 사진을 인터넷에 공개하며 게시 권한이 있습니다.')+'<p>사업자번호당 최초 1시간 무료 · 입금 확인 후 정식 운영 · 제작비 99,000원 · 자동 결제 없음</p><button type="submit">'+(editing?'변경 내용 게시':'무료 홈페이지 게시')+'</button></form></details>'
 }
 function projectSite(o,a){
@@ -28,6 +28,7 @@ function ownerOfForm(f){return db.rows[f.closest('article')?.dataset.i]}
 function paint(f){
  const o=ownerOfForm(f),b=Object.fromEntries(new FormData(f)),pics={}
  const state=previews.get(f)||{}
+ f.querySelector('[data-motion]').textContent=b.template==='dealer-3d'?'3D 전시관의 벽면에 상품 사진이 전시됩니다.':['detailing','supercar','bike','cinematic'].includes(b.template)?'견본의 전용 영상과 입체 모델은 등록한 사진으로 표시됩니다.':''
  for(const k of slots){
   if(state[k])pics[k]=state[k]
   else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k
