@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구조픽 바이크 · 중고 오토바이 매장 견본</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--k:#0a0b0d;--ink:#15161a;--dim:#62656d;--line:#d9dadd;--red:#c4281a;--lamp:#ffd9a0;--g:clamp(18px,4.2vw,56px);--r:50px;--h:"IBM Plex Sans KR","Pretendard Variable","Noto Sans CJK KR",sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html{background:var(--k);-webkit-text-size-adjust:100%;height:100%}
+body{font:16px/1.65 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;color:#fff;background:var(--k);height:100%;overflow:hidden;word-break:keep-all;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,h3{font-family:var(--h);font-weight:700;letter-spacing:-.05em;line-height:1.18;text-wrap:balance}
+h2{font-size:clamp(31px,4.6vw,58px)}
+.wrap{max-width:1280px;margin:auto;padding:0 var(--g)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+/* 첫 화면 구조: 작은 창이 커져서 첫 화면이 된다 */
+#hero{position:relative;height:100vh;height:100dvh;min-height:480px;overflow:hidden;background:var(--k);color:#fff}
+#win{position:absolute;inset:0;overflow:hidden;background:#0d0e11}
+#win picture{position:absolute;inset:0;transition:opacity .5s}
+#win img{width:100%;height:100%;object-fit:cover}
+#lit{opacity:0}#all{opacity:0}
+.go #lit{opacity:1}.day #all{opacity:1}
+#win::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0b0db8,#0a0b0d00 20%,#0a0b0d00 54%,#0a0b0dd9 82%,#0a0b0df2)}
+#edge{position:absolute;z-index:3;border:1.5px solid #fff;pointer-events:none;opacity:0}
+#plate{position:absolute;z-index:4;left:50%;top:50%;translate:-50% -50%;font:700 24px/1 var(--h);letter-spacing:-.05em;white-space:nowrap;opacity:0;pointer-events:none}
+#say{position:absolute;inset:auto 0 0;z-index:5;padding:0 calc(var(--g) + var(--r)) clamp(26px,5vh,54px) var(--g);display:grid;gap:16px}
+#say h1{font-size:clamp(38px,6.6vw,92px)}
+#say p{max-width:29em}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border:0;background:var(--red);color:#fff;font-weight:750;text-decoration:none}
+.btn.o{background:#0a0b0d8c;box-shadow:inset 0 0 0 1.5px #ffffffb8}
+.js:not(.done) #track,.js:not(.done) #home{overflow:hidden}
+.js:not(.go) #win,.js:not(.go) #say{visibility:hidden}
+
+#plate{font-size:34px}
+#ride{position:absolute;inset:0;width:100%;height:100%;z-index:2;background:var(--k)}
+#skip{position:absolute;z-index:6;right:var(--g);bottom:22px;min-height:44px;border:0;background:none;color:#ffffffb8;font-weight:600;padding:0}
+#vroom{justify-self:start;border:0;background:none;padding:0;min-height:44px;margin:-6px 0 -10px;font-weight:600;color:#e2e3e6;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#ffffff66}
+/* 병풍 구조: 페이지가 옆으로 넘어가고 메뉴는 오른쪽에 서 있다 */
+#track{display:flex;height:100vh;height:100dvh;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#track::-webkit-scrollbar,.p::-webkit-scrollbar{display:none}
+.p{flex:0 0 100%;height:100%;overflow:hidden auto;scrollbar-width:none;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:var(--k);border-left:1px solid #ffffff24;overscroll-behavior-y:contain}
+.p:focus{outline:0}#home{border:0}
+.in{max-width:1300px;margin:auto;padding:0 calc(var(--g) + var(--r)) 0 var(--g)}#stock>.in,.in.pad{position:relative}
+.pad{padding-block:clamp(44px,7vw,92px)}
+#rail{position:fixed;z-index:20;inset:0 0 0 auto;width:var(--r);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#fff;text-shadow:0 0 3px #0a0b0d,0 0 10px #0a0b0dd9,0 1px 18px #0a0b0d;transition:transform .5s cubic-bezier(.2,.7,.2,1),color .25s,opacity .2s,visibility .2s}#rail>button,#rail nav button{pointer-events:auto}#rail.ink{color:var(--ink);text-shadow:0 0 6px #ececee,0 0 12px #ececee}
+.js:not(.done) #rail{transform:translateX(100%)}
+#rail button{border:0;background:none;color:inherit;text-shadow:inherit;padding:0;width:100%;display:grid;place-items:center}
+#rail nav span{writing-mode:vertical-rl;text-orientation:upright}
+
+#rail nav{margin-top:auto;padding-bottom:16px;width:100%}
+#rail nav button{min-height:44px;font-size:15px;font-weight:700;line-height:1}
+#rail nav span{letter-spacing:.04em;padding:8px 0}
+#rail [aria-current=page] span{box-shadow:inset -2px 0 var(--red);padding-inline:0;padding-right:7px;margin-right:-7px}
+#rail :focus-visible{outline-offset:-3px}
+@media(max-height:610px){#rail nav button{min-height:40px}#rail nav span{padding:5px 0;font-size:12px}#rail nav{padding-bottom:8px}}
+
+/* 공통 */
+.lead{color:#c6c8cd;max-width:35em;margin-top:14px}
+.pic{width:100%;object-fit:cover;background:#15161a}
+.rows{list-style:none;padding:0;margin-top:26px}
+.rows li{display:grid;gap:3px;padding:16px 0;border-top:1px solid #ffffff2b;color:#c6c8cd}.rows b{color:#fff;font-size:18px}
+.two{display:grid;gap:36px}
+.steps{list-style:none;padding:0;margin-top:26px}
+.steps li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:0 18px;padding-bottom:26px;position:relative;color:#c6c8cd}
+.steps li::before{content:"";position:absolute;left:5.2em;top:12px;bottom:-12px;width:1px;background:#ffffff3d}.steps li:last-child::before{display:none}
+.steps li::after{content:"";position:absolute;left:calc(5.2em - 4px);top:9px;width:9px;height:9px;background:var(--lamp)}
+.steps time,.steps i{font:700 16px/1.65 var(--h);font-style:normal;color:var(--lamp)}.steps div{padding-left:14px}.steps b{display:block;color:#fff;font-size:18px}
+.next{display:flex;align-items:center;gap:16px;width:100%;border:0;border-top:1px solid #ffffff2b;background:#15161a;color:#fff;padding:22px calc(var(--g) + var(--r)) 22px var(--g);text-align:left;font:700 22px/1.3 var(--h);letter-spacing:-.04em}
+.next i{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--red);font-style:normal;letter-spacing:0}.next small{display:block;font:500 14px/1.4 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;color:#b9bcc3;letter-spacing:0}
+.next:hover{background:#1e2025}
+.note{font-size:14px;color:#a6a9b0;margin-top:18px}
+.tb{width:100%;border-collapse:collapse;margin-top:22px;font-variant-numeric:tabular-nums}.tb th,.tb td{text-align:left;vertical-align:top;padding:13px 0;border-top:1px solid #ffffff2b;font-weight:500}.tb th{color:#a6a9b0;width:7.5em;padding-right:14px}.tb td{font-weight:650}
+
+/* 옆 페이지의 가로 메뉴(휴대폰) */
+.top{display:none}
+@media(max-width:699px){#way,#ask{--r:0px}#rail.side{opacity:0;visibility:hidden}
+.top{display:flex;gap:22px;position:sticky;top:0;z-index:5;background:#0a0b0d;padding:0 var(--g);border-bottom:1px solid #ffffff2b}.top button{border:0;background:none;padding:0;min-height:54px;font-weight:650;color:#b9bcc3}.top [aria-current]{color:#fff;box-shadow:inset 0 -3px var(--red)}
+#ask .top{background:#ececee;border-color:#c3c5ca}#ask .top button{color:#4d5058}#ask .top [aria-current]{color:var(--ink)}
+.opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.opt button{padding:0 4px}}
+
+/* 홈 */
+#pick{display:grid;gap:22px}#pick img{aspect-ratio:16/9}
+.doors{border-top:1px solid #ffffff2b;margin-top:26px}
+.doors button{display:grid;gap:2px;width:100%;text-align:left;border:0;border-bottom:1px solid #ffffff2b;background:none;padding:18px 0;color:#c6c8cd}.doors b{font:700 24px/1.3 var(--h);letter-spacing:-.045em;color:#fff}.doors button:hover b{color:var(--lamp)}
+
+/* 매물 */
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+#chips button{min-height:46px;padding:0 15px;border:0;background:#1e2025;font-weight:650}
+#chips [aria-pressed=true]{background:#fff;color:var(--ink)}
+#list{display:grid;gap:48px 28px;margin-top:28px}
+#list article{display:grid;align-content:start}
+#list .ph{border:0;background:#15161a;padding:0;display:block;overflow:hidden}
+#list img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}#list .ph:hover img{transform:scale(1.035)}
+#list h3{font-size:clamp(24px,2.6vw,32px);margin-top:16px}
+.meta{color:var(--lamp);font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
+.won{font:700 30px/1.3 var(--h);letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-top:6px}
+#list .chk{margin-top:8px;border-top:1px solid #ffffff2b;padding-top:10px;color:#c6c8cd}
+#list .row{margin-top:14px}.btn.s{min-height:46px;padding:0 16px;background:#26282e}.btn.s:hover{background:#34373e}
+
+/* 검수 */
+#cpic{height:clamp(200px,42vw,560px)}
+#which{appearance:none;background:#1e2025;border:0;border-radius:0;color:#fff;min-height:52px;padding:0 44px 0 16px;font-weight:650;width:100%;max-width:360px;margin-top:22px;background-image:linear-gradient(45deg,#0000 50%,#fff 50%),linear-gradient(-45deg,#0000 50%,#fff 50%);background-size:7px 7px;background-position:calc(100% - 23px) 23px,calc(100% - 17px) 23px;background-repeat:no-repeat}
+#sheet{margin-top:22px;display:grid;column-gap:44px}
+#sheet div{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid #ffffff2b}
+#sheet dt{color:#a6a9b0}#sheet dd{font-weight:650}#sheet .no{color:var(--lamp)}
+
+/* 회사소개 */
+#about .top{position:relative}#about .top img{height:clamp(300px,58vw,680px);object-position:42% 60%}
+#about .top::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#0a0b0d00,#0a0b0d)}
+#about h2{position:relative;z-index:1}.over{margin-top:-64px}
+.duo{display:grid;gap:12px}.duo img{aspect-ratio:3/2}
+
+/* 오시는길 */
+#way .in{padding-block:clamp(30px,5vw,64px)}
+#by{display:flex;gap:0;margin-top:20px;border:1px solid #ffffff52}
+#by button{flex:1;min-height:48px;border:0;background:none;font-weight:650;padding:0 6px}#by button+button{border-left:1px solid #ffffff52}#by [aria-pressed=true]{background:#fff;color:var(--ink)}
+#mapbox{margin-top:12px;background:#121317;position:relative}
+#map{display:block;width:100%;height:auto}#map text{font:600 12.5px "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;fill:#b9bcc3}#map .me{font-weight:750;font-size:15px;fill:#fff}
+#walk{list-style:none;padding:0;margin-top:14px}
+#walk button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid #ffffff2b;background:none;padding:14px 0;color:#a6a9b0;transition:color .3s}
+#walk i{grid-row:1/3;width:30px;height:30px;display:grid;place-items:center;font:700 15px/1 var(--h);font-style:normal;background:#26282e;color:#fff;transition:background .3s,color .3s}#walk b{font-size:17px;color:#d6d8dc}
+#walk .hit i{background:var(--lamp);color:var(--ink)}#walk .hit b{color:#fff}
+#route{display:flex;flex-direction:column}#route>div:first-child{display:contents}#took{order:1}#mapbox{order:2}#walk{order:3}
+#took{font:700 clamp(24px,3vw,34px)/1.3 var(--h);letter-spacing:-.045em;margin-top:18px}
+#now{display:inline-flex;align-items:center;gap:8px;font-weight:650}#now::before{content:"";width:9px;height:9px;background:#7c7f87}#now.on::before{background:#5fd08a}
+
+/* 상담문의 */
+#ask{background:#ececee;color:var(--ink)}#ask .lead{color:#4d5058}
+#kind{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;background:#d8d9dd}#kind button{min-height:52px;border:0;background:none;font-weight:700;padding:0 4px}#kind [aria-pressed=true]{background:var(--ink);color:#fff}
+form{display:grid;gap:16px;background:#fff;padding:clamp(18px,3vw,34px);align-content:start}
+form label,fieldset{display:grid;gap:6px;font-weight:650;border:0;padding:0}legend{padding:0;margin-bottom:6px}
+form input,form select,form textarea{min-height:52px;border:0;background:#ececee;padding:0 14px;width:100%;font-size:16px;font-weight:500;border-radius:0;color:var(--ink)}form select{appearance:none;padding-right:40px;background:linear-gradient(45deg,#0000 50%,#15161a 50%) calc(100% - 21px) 23px/7px 7px no-repeat,linear-gradient(-45deg,#0000 50%,#15161a 50%) calc(100% - 15px) 23px/7px 7px no-repeat #ececee}form textarea{padding:13px 14px;min-height:96px;resize:vertical;line-height:1.5;font-family:inherit}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;flex-wrap:wrap;gap:6px}.opt button{min-height:46px;min-width:46px;padding:0 11px;border:0;background:#ececee;font-weight:600;font-variant-numeric:tabular-nums}.opt [aria-pressed=true]{background:var(--ink);color:#fff}
+#sum{font-weight:650}#fm:empty{display:none}
+details{border-top:1px solid #c3c5ca}details:last-of-type{border-bottom:1px solid #c3c5ca}summary{cursor:pointer;list-style:none;padding:16px 34px 16px 0;font-weight:700;font-size:17px;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:6px;top:24px;width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg}[open]>summary::after{rotate:225deg;top:28px}details p{padding-bottom:18px;color:#3f424a;max-width:38em}
+.call{display:grid;gap:2px;margin-top:26px}.call a{font:700 clamp(30px,4.4vw,46px)/1.2 var(--h);letter-spacing:-.04em;text-decoration:none;font-variant-numeric:tabular-nums}
+#ask .rows li{border-color:#c3c5ca;color:#4d5058}#ask .rows b{color:var(--ink)}
+footer{color:#4d5058;border-top:1px solid #c3c5ca;font-size:14px;padding:22px calc(var(--g) + var(--r)) 30px var(--g);display:grid;gap:4px}
+footer button{background:none;border:0;color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0;justify-self:start}
+@media(max-width:699px){#pick .pk,#list .ph,.duo{width:auto;margin:0 calc((var(--g) + var(--r))*-1) 0 calc(var(--g)*-1)}#pick{padding-top:0}.duo{gap:3px}}
+@media(min-width:700px){:root{--r:72px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr 1fr}.over{margin-top:-110px}#rail nav button{font-size:18px;min-height:52px}}
+@media(min-width:1000px){.two{grid-template-columns:1fr 1fr;gap:72px}#pick{grid-template-columns:1.35fr 1fr;align-items:end;gap:44px}#route{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:56px;align-items:start}#route>div:first-child{display:block}#mapbox{margin-top:20px;order:0}#way .in{padding-top:48px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div id="rail"><nav aria-label="메뉴"><button type="button" data-go="0" id="hm" hidden><span>홈</span></button><button type="button" data-go="4"><span>오시는길</span></button><button type="button" data-go="5"><span>상담문의</span></button></nav></div>
+
+<main id="track">
+<section class="p" id="home" aria-label="홈" tabindex="-1">
+<section id="hero">
+  <div id="win">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/moto-hero-m-0.webp"><img id="off" src="img/moto-hero-0.webp" alt="벌집 모양 조명 아래 서 있는 검은 로드스터 오토바이" fetchpriority="high"></picture>
+    <picture id="lit"><source media="(max-aspect-ratio:1/1)" srcset="img/moto-hero-m-a.webp"><img src="img/moto-hero-a.webp" alt=""></picture>
+    <picture id="all"><source media="(max-aspect-ratio:1/1)" srcset="img/moto-hero-m-b.webp"><img src="img/moto-hero-b.webp" alt=""></picture>
+  </div>
+  <canvas id="ride" aria-hidden="true" hidden></canvas><button id="skip" type="button" hidden>건너뛰기</button><div id="edge"></div><div id="plate" aria-hidden="true">구조픽 바이크</div>
+  <div id="say"><h1>시동부터<br>걸어 보세요</h1><p>중고 오토바이는 식은 엔진으로 봐야 합니다. 오시는 날엔 미리 데워 두지 않습니다.</p><div class="row"><button class="btn" type="button" data-go="1">매물 보기</button><button class="btn o" id="sw" type="button" aria-pressed="false">천장 불 켜기</button></div><button id="vroom" type="button">배기음 켜고 오프닝 다시 보기</button></div>
+</section>
+<div class="in pad" id="pick"><button type="button" class="pk" data-see="4" aria-label="로드스터 900 검수표 보기" style="border:0;padding:0;background:none"><img class="pic" src="img/moto-4.webp" alt="빨간 로드스터 900 옆모습" width="1200" height="675"></button><div><h2>이번 주에 들어온<br>로드스터 900</h2><p class="lead">2019년식, 33,700km. 2만 km에 엔진 상부를 한 번 정비한 차라 냉간 소음이 조용합니다. 뒤 브레이크 패드는 저희가 갈아서 내보냅니다.</p><p class="won">845만 원</p><div class="row" style="margin-top:16px"><button class="btn s" type="button" data-see="4">검수표 보기</button><button class="btn s" type="button" data-ride="4">시승 예약</button></div></div></div>
+<section id="stock" aria-label="매물"><div class="in pad"><h2>지금 매장에 있는 매물</h2><p class="lead">사진은 모두 매장 조명 아래에서 같은 자리에 세우고 찍었습니다.</p><div id="chips" role="group" aria-label="배기량"></div><div id="list"></div></div>
+<div class="in pad two" style="padding-top:0"><div><h2>가격에 들어 있어요</h2><ul class="rows"><li><b>출고 전 정비</b>검수표에 노란 글씨로 적힌 교체 항목까지 포함입니다.</li><li><b>엔진오일과 필터</b>주행거리와 상관없이 새로 갈아 내보냅니다.</li><li><b>서류와 번호판 대행</b>구청에 가지 않으셔도 됩니다.</li></ul></div><div><h2>따로 드는 돈</h2><ul class="rows"><li><b>취득세와 번호판값</b>차 가격과 배기량에 따라 달라 계약 전에 금액을 적어드려요.</li><li><b>책임보험료</b>나이와 경력에 따라 다릅니다. 가입하신 뒤에 번호판을 달 수 있어요.</li><li><b>지방 탁송비</b>직접 타고 가시면 없습니다.</li></ul></div></div>
+</section>
+<div class="in pad" style="padding-top:0"><h2>사는 날은 이렇게 흘러갑니다</h2><ol class="steps">
+<li><i>오기 전</i><div><b>볼 차를 골라 예약</b>한 시간에 한 팀만 받습니다. 예약한 차는 그 시간까지 시동을 걸지 않아요.</div></li>
+<li><i>도착</i><div><b>식은 엔진부터 확인</b>직접 시동을 걸어 보세요. 첫 소리와 연기를 같이 봅니다.</div></li>
+<li><i>20분</i><div><b>매장 뒤 도로에서 시승</b>면허증을 가져오시고, 헬멧과 장갑은 빌려드립니다.</div></li>
+<li><i>30분</i><div><b>검수표를 보며 계약</b>고치기로 한 곳은 계약서에 함께 적습니다.</div></li>
+<li><i>이틀 뒤</i><div><b>번호판 달고 출고</b>책임보험을 드시면 사용신고는 저희가 대신 다녀옵니다.</div></li></ol></div>
+<section id="check" aria-label="검수"><img id="cpic" class="pic" src="img/moto-0.webp" alt=""><div class="in pad"><h2>나쁜 것도 적어 둡니다</h2><p class="lead">들어온 날 뜯어보고 적은 그대로입니다. 고칠 곳은 노란 글씨로 표시했어요.</p><select id="which" aria-label="검수표를 볼 매물"></select><dl id="sheet"></dl><div class="row" style="margin-top:22px"><button class="btn" type="button" id="ridethis">이 차 시승 예약</button></div></div>
+<img class="pic" src="img/moto-tank.webp" alt="검은 로드스터의 연료 탱크와 엔진. 탱크에 천장 조명이 비친다" style="height:clamp(230px,44vw,600px)">
+<div class="in pad two"><div><h2>내놓기까지<br>나흘 걸립니다</h2><ol class="steps">
+<li><i>1일째</i><div><b>식은 상태로 시동</b>밤새 세워 둔 뒤 첫 시동 소리와 연기를 봅니다.</div></li><li><i>2일째</i><div><b>덮개를 열고 점검</b>포크, 브레이크, 체인, 배선을 차례로 봅니다.</div></li><li><i>3일째</i><div><b>20km 시험 주행</b>오르막과 급제동을 섞어 타고 다시 누유를 확인합니다.</div></li><li><i>4일째</i><div><b>표를 쓰고 사진 촬영</b>흠집은 가까이서 한 장 더 찍습니다.</div></li></ol></div>
+<div><h2>판 다음에도<br>봐드립니다</h2><table class="tb"><tr><th scope="row">엔진·변속기</th><td>3개월 또는 3,000km 무상 수리</td></tr><tr><th scope="row">전기 장치</th><td>1개월 무상 수리</td></tr><tr><th scope="row">첫 점검</th><td>출고 후 1,000km에 무료</td></tr><tr><th scope="row">검수표와 다르면</th><td>7일 안에 전액 환불</td></tr><tr><th scope="row">제외</th><td>타이어, 패드, 체인 같은 소모품과 넘어져 생긴 고장</td></tr></table></div></div>
+</section>
+
+<section id="about" aria-label="회사소개"><div class="top"><img class="pic" src="img/moto-room.webp" alt="벌집 모양 조명이 켜진 매장 안. 가운데 스크램블러가 서 있고 오른쪽에 공구 벽이 이어진다"></div>
+<div class="in over"><h2>고칠 줄 아는 사람이<br>골라서 팝니다</h2><p class="lead">구조픽 바이크는 정비소에서 시작했습니다. 다른 데서 산 중고를 고치러 오는 분이 많았고, 대부분 살 때 이미 있던 고장이었어요. 그래서 고친 차를 직접 내놓기로 했습니다.</p><p class="lead">한 번에 열 대 넘게 세워 두지 않습니다. 한 대를 제대로 뜯어보려면 그 정도가 맞습니다.</p></div>
+<div class="in pad"><div class="duo"><img class="pic" src="img/moto-row.webp" alt="공구 벽 앞에 나란히 서 있는 오토바이들"><img class="pic" src="img/moto-eng.webp" alt="클래식 오토바이의 공랭 엔진과 배기관"></div></div>
+<div class="in pad two" style="padding-top:0"><div><h2>지키는 세 가지</h2><ul class="rows"><li><b>모르는 이력은 모른다고 씁니다</b>전 주인에게 듣지 못한 기록은 빈칸으로 두지 않고 ‘확인 안 됨’이라고 적어요.</li><li><b>주행거리를 손대지 않습니다</b>계기판을 바꾼 차는 바꾼 날짜와 그때 거리를 함께 적습니다.</li><li><b>표시한 가격이 마지막 가격입니다</b>깎아 달라고 말씀하지 않으셔도 됩니다. 누구에게나 같아요.</li></ul></div>
+<div><h2>매장에서 만날 사람</h2><ul class="rows"><li><b>매입 담당</b>전화로 사진을 보고 금액을 말씀드리고, 직접 차를 가지러 갑니다.</li><li><b>정비 담당 두 명</b>한 명이 고치고 다른 한 명이 다시 봅니다. 검수표에 두 사람이 모두 서명해요.</li><li><b>상담 담당</b>시승 길을 같이 가고, 보험과 번호판까지 끝까지 챙깁니다.</li></ul></div></div>
+<div class="in pad" style="padding-top:0"><h2>가게 정보</h2><table class="tb"><tr><th scope="row">상호</th><td>구조픽 바이크</td></tr><tr><th scope="row">하는 일</th><td>중고 오토바이 매입, 정비, 판매</td></tr><tr><th scope="row">영업시간</th><td>화–일 10:00–19:30, 월요일 쉼</td></tr><tr><th scope="row">사업자번호</th><td>000-00-00000</td></tr></table></div>
+</section>
+<button class="next" type="button" data-go="4"><span>오시는길<small>벌집 조명만 찾으세요</small></span></button><button class="next" type="button" data-go="5"><span>상담문의<small>사고, 타 보고, 팔고 싶을 때</small></span></button></section>
+
+<section class="p" id="way" aria-label="오시는길" tabindex="-1"><nav class="top" aria-label="메뉴"><button type="button" data-go="0">홈</button><button type="button" data-go="4" aria-current=page>오시는길</button><button type="button" data-go="5">상담문의</button></nav><div class="in"><h2>벌집 조명만 찾으세요</h2><p class="lead">서울 중랑구 구조로 27, 1층. 큰길에서 천장 조명이 바로 보입니다.</p>
+<div id="route"><div><div id="by" role="group" aria-label="오는 방법"></div><p id="took" aria-live="polite"></p><ol id="walk"></ol></div>
+<div id="mapbox"><svg id="map" viewBox="0 0 320 380" role="img" aria-label="구조픽 바이크 약도">
+<g fill="#1d2026"><path d="M0 0h54v303H0zM66 0h113v140H66zM66 160h113v143H66zM201 160h67v143h-67zM201 0h67v36h-67zM201 54h67v86h-67zM0 317h54v63H0zM66 317h113v63H66zM201 317h67v63h-67z"/></g>
+<path d="M282 0h38v380h-26c10-60-4-120 4-190s-8-120-16-190z" fill="#16242e"/>
+<g stroke="#3a3e47" fill="none"><path d="M190 0V380" stroke-width="22"/><path d="M0 150H282" stroke-width="20"/><path d="M0 310H275M60 0V380M190 45H268" stroke-width="13"/><path d="M275 0V380" stroke-width="14"/></g>
+<path d="M190 0V136M190 164V380M66 150H176M204 150H268" stroke="#6d717b" stroke-width="1" stroke-dasharray="6 7" fill="none"/>
+<rect x="206" y="66" width="56" height="44" fill="#2b2115" stroke="#ffd9a0" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="1.6" id="hexs"></g>
+<rect x="238" y="38" width="16" height="15" fill="#4c78d8"/><text x="246" y="50" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:750">P</text>
+<circle cx="60" cy="310" r="10" fill="#fff"/><text x="60" y="314.500" text-anchor="middle" style="fill:#15161a;font-size:12px;font-weight:750">2</text>
+<rect x="103" y="143" width="14" height="14" fill="#5fd08a"/>
+<text class="me" x="170" y="80" text-anchor="end">구조픽</text><text class="me" x="170" y="99" text-anchor="end">바이크</text>
+<text x="170" y="180" text-anchor="end">벌집사거리</text><text x="110" y="133" text-anchor="middle">버스정류장</text><text x="74" y="336">구조역 2번 출구</text><text x="212" y="250">구조로</text><text transform="translate(300 290) rotate(90)" text-anchor="middle">하천</text><text transform="translate(262 205) rotate(90)" text-anchor="middle">강변도로</text>
+<path id="lane" fill="none" stroke="#c4281a" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>
+<g id="dot"><path d="M0 0L44-17Q50 0 44 17Z" fill="url(#beam)"/><circle r="7" fill="#ffd9a0"/><circle r="3.200" fill="#fff"/></g>
+<defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="48"><stop stop-color="#ffd9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
+</svg></div></div>
+<div class="row" style="margin-top:22px"><button class="btn" type="button" id="copy">주소 복사</button><a class="btn s" style="min-height:52px" href="tel:020000000">길 물어보기</a></div><p class="note" id="cm" role="status">약도와 주소는 예시입니다.</p></div>
+<img class="pic" src="img/moto-hero-b.webp" alt="밤에도 켜져 있는 매장의 벌집 모양 천장 조명" style="height:clamp(230px,44vw,600px);object-position:60% 40%">
+<div class="in two"><div><h2>도착하기 전에</h2><table class="tb"><tr><th scope="row">영업시간</th><td>화–일 10:00–19:30<br><span id="now"></span></td></tr><tr><th scope="row">쉬는 날</th><td>월요일, 설날과 추석 당일</td></tr><tr><th scope="row">주차</th><td>매장 뒤 4대, 오토바이는 매장 앞</td></tr><tr><th scope="row">전화</th><td>02-000-0000</td></tr></table></div>
+<div><h2>챙겨 오세요</h2><ul class="rows"><li><b>면허증</b>시승하려면 꼭 필요합니다. 125cc가 넘으면 2종 소형이어야 해요.</li><li><b>발목을 덮는 신발</b>슬리퍼로는 시승할 수 없습니다.</li><li><b>파실 차의 서류</b>사용신고필증과 신분증이면 그 자리에서 금액을 드립니다.</li></ul></div></div>
+<button class="next" type="button" data-go="5"><span>상담문의<small>사고, 타 보고, 팔고 싶을 때</small></span></button></section>
+
+<section class="p" id="ask" aria-label="상담문의" tabindex="-1"><nav class="top" aria-label="메뉴"><button type="button" data-go="0">홈</button><button type="button" data-go="4">오시는길</button><button type="button" data-go="5" aria-current=page>상담문의</button></nav><div class="in pad two"><div><h2>무엇을<br>도와드릴까요</h2><p class="lead">영업시간에 남기시면 두 시간 안에 문자로 답합니다.</p><div class="call"><span>바로 통화하기</span><a href="tel:020000000">02-000-0000</a></div>
+<div id="kind" role="group" aria-label="상담 종류"><button type="button">구매 상담</button><button type="button">시승 예약</button><button type="button">팔기 상담</button></div>
+<form id="f" autocomplete="off"><label data-k="01">관심 있는 매물<select id="f-bike"></select></label>
+<fieldset data-k="1"><legend>날짜</legend><div class="opt" id="f-day"></div></fieldset><fieldset data-k="1"><legend>시간</legend><div class="opt" id="f-time"></div></fieldset>
+<label data-k="2">모델<input id="f-model" placeholder="예: 로드스터 650"></label><div class="half" data-k="2"><label>연식<input id="f-year" inputmode="numeric" placeholder="2021"></label><label>주행거리(km)<input id="f-km" inputmode="numeric" placeholder="14,000"></label></div>
+<label data-k="0">궁금한 점<textarea id="f-msg" placeholder="예: 키 165cm인데 발이 닿을까요?"></textarea></label>
+<label>연락받을 번호<input id="f-tel" inputmode="tel" required placeholder="010-0000-0000"></label><p id="sum" aria-live="polite"></p><button class="btn" type="submit" id="send"></button><p id="fm" role="status"></p></form></div>
+<div><h2>자주 묻는 것</h2><div style="margin-top:22px">
+<details open><summary>자동차 면허만 있어도 탈 수 있나요?</summary><p>125cc 이하는 1종이나 2종 보통 면허로 탈 수 있습니다. 125cc가 넘으면 2종 소형 면허가 필요해요.</p></details>
+<details><summary>처음 타는데 어떤 차가 좋을까요?</summary><p>발이 바닥에 편하게 닿고 가벼운 차부터 보세요. 매장에서 여섯 대를 모두 앉아 볼 수 있습니다.</p></details>
+<details><summary>할부가 되나요?</summary><p>제휴 금융사로 연결해 드립니다. 금리와 한도는 심사 뒤에 정해지고, 매장 수수료는 받지 않아요.</p></details>
+<details><summary>멀리 사는데 보내 주시나요?</summary><p>전국으로 탁송합니다. 보내기 전에 영상 통화로 시동과 흠집을 같이 확인합니다.</p></details>
+<details><summary>타던 차를 팔고 바꿀 수 있나요?</summary><p>매입가를 먼저 정하고 차액만 받습니다. 두 차의 서류도 한 번에 처리해요.</p></details>
+<details><summary>검수표에 없던 고장이 나오면요?</summary><p>7일 안이면 환불, 그 뒤에는 보증 범위 안에서 무상으로 고칩니다.</p></details></div>
+<h2 style="margin-top:56px">팔 때는 이렇게</h2><ul class="rows"><li><b>사진 네 장</b>좌우, 계기판, 흠집 난 곳이면 충분합니다.</li><li><b>두 시간 안에 금액</b>영업시간에 보내시면 매입가를 먼저 알려드려요.</li><li><b>출장 확인 후 바로 입금</b>수도권은 저희가 가지러 갑니다.</li><li><b>준비할 서류</b>사용폐지증명서, 양도증명서, 신분증. 폐지 신고는 구청이나 주민센터에서 합니다.</li></ul></div></div>
+<footer><span>구조픽 견본입니다. 구조픽 바이크는 가상 매장이며 매물, 가격, 보증 조건, 주소, 연락처는 모두 예시예요.</span><button id="again" type="button">오프닝 다시 보기</button></footer></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ── 매물(예시): 이름, 연식, 주행, 배기량, 만원, 한 줄, 검수표 ── */
+const BIKES=[
+['로드스터 650',2022,12400,649,789,'금색 도립식 포크, 앞 타이어 새것',['이상 없음','누유 없음','원래 각도 그대로','앞 100%, 뒤 60%','앞뒤 70%','장력 정상','2건, 모두 소모품','!왼쪽 덮개에 3cm 긁힘']],
+['스크램블러 400',2022,8600,398,562,'첫 주인이 출퇴근만 했습니다',['이상 없음','누유 없음','원래 각도 그대로','앞뒤 80%','앞 85%, 뒤 75%','장력 정상','기록 없음','눈에 띄는 흠집 없음']],
+['클래식 350',2020,21800,349,398,'체인과 스프로킷 새것입니다',['이상 없음','!오른쪽 포크에서 조금 샘, 출고 전 교체','원래 각도 그대로','앞 50%, 뒤 40%','앞뒤 60%','새것으로 교체','1건, 제자리 넘어짐','!오른쪽 소음기에 눌린 자국']],
+['시티 125',2023,5400,124,268,'2종 소형 없이 탈 수 있습니다',['이상 없음','누유 없음','원래 각도 그대로','앞뒤 85%','앞뒤 90%','장력 정상','기록 없음','눈에 띄는 흠집 없음']],
+['로드스터 900',2019,33700,889,845,'2만 km에 엔진 상부를 정비했습니다',['이상 없음','누유 없음','원래 각도 그대로','앞 70%, 뒤 30%','!뒤 패드 25%, 출고 전 교체','장력 정상','3건, 모두 소모품','!연료 탱크 위 잔기스']],
+['카페레이서 650',2021,15300,649,698,'낮은 핸들, 시트고 795mm',['이상 없음','누유 없음','원래 각도 그대로','앞뒤 65%','앞뒤 70%','장력 정상','1건, 핸들 레버 교환','!왼쪽 스텝 안쪽 갈림']]];
+const ROWS=['냉간 시동','앞 포크','프레임','타이어 남은 양','브레이크 패드','체인','사고·수리 기록','외관'];
+const KIND=[['전체',()=>1],['125cc 이하',b=>b[3]<=125],['126–400cc',b=>b[3]>125&&b[3]<=400],['400cc 초과',b=>b[3]>400]];
+/* ── 첫 화면 ── */
+const light=on=>{R.classList.toggle('day',on);$('sw').textContent=on?'천장 불 끄기':'천장 불 켜기';$('sw').setAttribute('aria-pressed',on)};
+/* ── 오프닝 1막: 차고 끝에서 시동을 걸고 화면 밖으로 달려 나온다 ──
+   사진 36장(6×6 한 장)을 순서대로 그린다. 0번은 불 꺼진 정지, 1번부터 달리기 */
+const T1={crank:.35,lit:.72,go:2.0,end:3.57},ease=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)},bump=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+const rpm=t=>t<T1.lit?0:1350+3600*bump(t,1.08,.13)+5000*bump(t,1.6,.17)+(t>T1.go-.1?1400+5200*ease(T1.go-.1,T1.end,t):0);
+/* 4K: 서 있는 두 장(불 꺼짐·켜짐)은 사진, 달리는 1.6초는 영상. 영상이 막히면 작은 연속 사진으로 대신한다 */
+const mem={};const pic=n=>mem[n]||=(()=>{const i=new Image;i.src=`img/${n}.webp`;return i.decode().then(()=>i,()=>(mem[n]=null))})();
+const film=v=>mem['v'+v]||=new Promise(ok=>{const m=document.createElement('video');m.muted=m.playsInline=true;m.setAttribute('playsinline','');m.setAttribute('muted','');m.preload='auto';m.oncanplaythrough=()=>ok(m);m.onerror=()=>ok(null);m.src=`img/ride-${v}.mp4`;m.load()});
+let snd=false,ac=null,src=null;
+/* 배기음: 270도 트윈의 폭발을 하나씩 찍어 만든다(녹음 파일 없음) */
+const engine=sr=>{const n=Math.floor(sr*4.7),L=new Float32Array(n),R=new Float32Array(n),tau=2*Math.PI;let ph=0,e1=0,e2=0,p1=0,lp=0,lo=0,seed=7,dc=0;const rnd=()=>(seed=seed*16807%2147483647)/1073741823.5-1;
+  for(let i=0;i<n;i++){const t=i/sr,past=Math.max(0,t-T1.end+.06),dist=t<T1.go?13:Math.max(.9,13*(1-((t-T1.go)/(T1.end-T1.go))**1.9)),dop=past?1-.2*Math.min(1,past*7):1+.06*ease(T1.go,T1.end,t),r=t<T1.end?rpm(t):7600-1500*past;let x=0;
+    if(r>0){const f=r/120*dop,o=ph;ph+=f/sr;const hit=(o<.375&&ph>=.375)||ph>=1;if(ph>=1)ph-=1;if(hit){e1=1;e2=1;p1=0}const load=.55+.45*Math.min(1,(r-1300)/5000);
+      e1*=Math.exp(-1/(sr*.011));e2*=Math.exp(-1/(sr*.0035));p1+=1/sr;x=e1*(Math.sin(tau*96*p1)*.9+Math.sin(tau*188*p1)*.5+Math.sin(tau*392*p1)*.42+Math.sin(tau*770*p1)*.2)+e2*rnd()*.55*load;x*=load}
+    if(t>T1.crank&&t<T1.lit){const k=(t-T1.crank)*13%1;x+=(Math.sin(tau*420*t)*.05+rnd()*.10)*(1-k)}
+    lp+=(x-lp)*(.12+.38/(1+dist*.35));dc+=(lp-dc)*.002;let y=lp-dc;const g=(t<T1.go?.62:.62+.75/(dist*.55+.4))*(past?Math.exp(-past*3.4):1)*ease(0,.02,t)*(1-ease(4.3,4.65,t));y=Math.tanh(y*1.9*g);lo+=(y-lo)*.9;const pan=past?Math.min(.75,past*3):0;L[i]=lo*.8*(1+pan*.25);R[i]=lo*.8*(1-pan)}
+  return[L,R]};
+const roar=()=>{try{ac||=new(window.AudioContext||webkitAudioContext)();ac.resume();const[a,b]=roar.b||=engine(ac.sampleRate),buf=ac.createBuffer(2,a.length,ac.sampleRate);buf.copyToChannel(a,0);buf.copyToChannel(b,1);src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start()}catch{}};
+const hush=()=>{try{src?.stop()}catch{}src=null};
+let skip=null;
+async function ride(me){const cv=$('ride'),W=$('hero').clientWidth,H=$('hero').clientHeight,v=W<H?'p':'l',done=()=>{cv.hidden=$('skip').hidden=true};hush();
+  cv.hidden=false;const all=await Promise.race([Promise.all([pic(`ride-${v}-0`),pic(`ride-${v}-1`),film(v)]),wait(5000)]);if(me!==run)return false;
+  let[a,b,m]=all||[],im=null;if(m){m.currentTime=0;m.pause()}if(!a||!b||!m){im=await Promise.race([pic('ride-'+v),wait(3000)]);if(me!==run)return false;if(!im){done();return true}}
+  const q=Math.min(devicePixelRatio||1,3);cv.width=W*q;cv.height=H*q;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+  const lay=(src,sx0,sy0,sw,sh_,al,sx,sy)=>{const k=Math.max(cv.width/sw,cv.height/sh_)*1.02,w=sw*k,h=sh_*k;c.globalAlpha=al;c.drawImage(src,sx0,sy0,sw,sh_,(cv.width-w)/2+sx*q,(cv.height-h)/2+sy*q,w,h)};
+  const put=(f,al,sx,sy)=>{if(im){const fw=im.naturalWidth/6,fh=im.naturalHeight/6;lay(im,f%6*fw,(f/6|0)*fh,fw,fh,al,sx,sy)}else if(f<2){const p=f?b:a;lay(p,0,0,p.naturalWidth,p.naturalHeight,al,sx,sy)}else lay(m,0,0,m.videoWidth,m.videoHeight,al,sx,sy)};
+  $('skip').hidden=false;let cut=false;$('skip').onclick=()=>{cut=true};if(snd)roar();
+  const t0=performance.now();let went=0;
+  await new Promise(ok=>{const f=n=>{let t=(n-t0)/1000;if(me!==run||cut){m?.pause();return ok()}
+    if(!im&&t>=T1.go){if(!went){went=t;m.play().catch(async()=>{im=await pic('ride-'+v);if(!im)cut=true})}else if(!m.ended&&t-went<3.2)t=T1.go+Math.max(.001,m.currentTime);else t=Math.max(t-went+T1.go,T1.end+.001)}
+    const r=rpm(t),run01=ease(T1.go,T1.end,t),sh=t<T1.crank?0:t<T1.lit?.8:.35+r/6500*1.5+run01*5,sx=Math.sin(t*97)*sh*.6,sy=Math.sin(t*131+1)*sh;
+    c.globalAlpha=1;c.fillStyle='#0a0b0d';c.fillRect(0,0,cv.width,cv.height);const x=Math.max(0,(t-T1.go)/(T1.end-T1.go))**.85*34,i=Math.min(34,x|0);
+    if(t<T1.go){put(0,ease(0,.3,t),sx,sy);const on=t<T1.crank?0:t<T1.lit?(Math.sin(t*71)>.55?.5:0):Math.min(1,.72+r/9000);if(on)put(1,on,sx,sy)}else if(im){put(1+i,1,sx,sy);if(i<34)put(2+i,x-i,sx,sy)}else put(m.currentTime>0?2:1,1,sx,sy)
+    // 지나가는 순간 헤드라이트가 화면을 덮는다
+    const w=.72*bump(t,T1.end-.03,.08);if(w>.01){c.globalAlpha=w;c.fillStyle='#fff3df';c.fillRect(0,0,cv.width,cv.height)}
+    const b=ease(T1.end+.02,T1.end+.3,t);if(b){c.globalAlpha=b;c.fillStyle='#0a0b0d';c.fillRect(0,0,cv.width,cv.height)}
+    t>T1.end+.3?ok():requestAnimationFrame(f)};requestAnimationFrame(f)});
+  if(me!==run)return false;if(cut){hush();done();R.classList.add('go','done');light(true);return false}done();return true}
+const wait=t=>new Promise(r=>setTimeout(r,t));let run=0;
+async function open(){
+  const me=++run;jump(0);R.classList.remove('go','done','day');light(false);
+  await Promise.race([Promise.all([...document.querySelectorAll('#win img')].map(i=>i.decode?.().catch(()=>{}))),wait(2200)]);if(me!==run)return;
+  if(calm){R.classList.add('go','done');light(true);return}
+  const W=$('hero').clientWidth,H=$('hero').clientHeight,box=(w,h)=>{const x=(W-w)/2,y=(H-h)/2;return[x,y]},b0=box(4,44),b1=box(292,88),k=W<H?[W*.62,H*.42]:[W*.46,H*.46],b2=box(...k),ins=b=>`inset(${b[1]}px ${b[0]}px)`,px=b=>({left:b[0]+'px',right:b[0]+'px',top:b[1]+'px',bottom:b[1]+'px'}),z=[-2,-2];
+  const ez='cubic-bezier(.7,0,.2,1)';
+  if(!await ride(me))return;
+  // 1. 가는 선이 간판만 한 네모로 벌어진다
+  $('edge').animate([{...px(b0),opacity:0},{...px(b0),opacity:1,offset:.2,easing:ez},{...px(b1),opacity:1}],{duration:620,fill:'forwards'});
+  $('plate').animate([{opacity:0,clipPath:'inset(0 50%)'},{opacity:1,clipPath:'inset(0 0)'}],{duration:420,delay:230,easing:ez,fill:'both'});
+  await wait(1450);if(me!==run)return;
+  // 2. 네모가 창이 되고, 창이 화면이 된다
+  R.classList.add('go');$('lit').style.transition=$('all').style.transition='none';$('lit').style.opacity=0;
+  const o={duration:1900,fill:'forwards'},kf=[{o:0},{o:.46},{o:1}];
+  $('edge').animate([{...px(b1),opacity:1,easing:ez},{...px(b2),opacity:1,offset:.44,easing:ez},{...px(z),opacity:1}],o);
+  const c=$('win').animate([{clipPath:ins(b1),easing:ez},{clipPath:ins(b2),offset:.44,easing:ez},{clipPath:'inset(0px 0px)'}],o);
+  $('win').querySelectorAll('img').forEach(i=>i.animate([{transform:'scale(1.32)'},{transform:'none'}],{duration:2300,easing:'cubic-bezier(.3,.1,.15,1)'}));
+  $('plate').animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});
+  // 3. 헤드라이트가 두 번 깜빡이고 켜진다
+  $('lit').animate([{opacity:0},{opacity:.9,offset:.10},{opacity:.12,offset:.2},{opacity:.1,offset:.42},{opacity:1,offset:.52},{opacity:.55,offset:.62},{opacity:1}],{duration:760,delay:820,fill:'forwards'});
+  // 4. 벌집 조명이 형광등처럼 두어 번 튀다가 켜진다
+  $('all').animate([{opacity:0},{opacity:.55,offset:.07},{opacity:.05,offset:.14},{opacity:.05,offset:.36},{opacity:.8,offset:.42},{opacity:.3,offset:.5},{opacity:1,offset:.62},{opacity:1}],{duration:820,delay:1720,fill:'forwards'});
+  [...$('say').children].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:700,delay:1420+i*100,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
+  await wait(2580);if(me!==run)return;light(true);R.classList.add('done');[$('win'),$('lit'),$('all'),$('edge'),$('plate')].forEach(e=>{e.getAnimations().forEach(a=>a.cancel())});$('lit').style.cssText='';$('all').style.cssText=''}
+$('sw').onclick=()=>light(!R.classList.contains('day'));
+/* ── 랜딩은 아래로, 오시는길과 상담문의는 옆으로. 번호: 매물 1, 검수 2, 회사소개 3, 오시는길 4, 상담문의 5 ── */
+const T=$('track'),P=[...T.children],SEC=['stock','check','about'].map($);let at=0,tm=0;
+const top3=e=>e.getBoundingClientRect().top-P[0].getBoundingClientRect().top+P[0].scrollTop;
+const mark=i=>{at=i;$('hm').hidden=!i;$('rail').classList.toggle('side',i>0);$('rail').classList.toggle('ink',i===2);document.querySelectorAll('#rail nav button').forEach(b=>+b.dataset.go===i+3?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+const settle=()=>{P.forEach((p,i)=>p.inert=i!==at);try{history.replaceState(null,'',at?'#'+P[at].id:location.pathname+location.search)}catch{}if(at===1)arrive()};
+const jump=n=>{const i=Math.max(0,n-3);P.forEach(p=>p.scrollTop=0);T.scrollLeft=i*T.clientWidth;if(n&&n<4)P[0].scrollTop=top3(SEC[n-1]);mark(i);settle()};
+const go=n=>{const i=Math.max(0,n-3),y=n&&n<4?top3(SEC[n-1]):0,b=calm?'auto':'smooth';P[i].inert=false;if(i===at){P[i].scrollTo({top:y,behavior:b});return}P[i].scrollTop=y;T.scrollTo({left:i*T.clientWidth,behavior:b});P[i].focus({preventScroll:true})};
+T.addEventListener('scroll',()=>{if(!hold)mark(Math.round(T.scrollLeft/T.clientWidth));clearTimeout(tm);tm=setTimeout(settle,140)},{passive:true});
+let hold=0;new ResizeObserver(()=>{hold=1;T.scrollLeft=at*T.clientWidth;setTimeout(()=>hold=0,60)}).observe(T);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-see],[data-ride]');if(!b)return;const d=b.dataset;if(d.see){cur=+d.see;sheet();go(2)}else if(d.ride){book(+d.ride)}else go(+d.go)});
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||!R.classList.contains('done'))return;const i=at+(e.key==='ArrowRight')-(e.key==='ArrowLeft');if(i!==at&&P[i]){P[i].inert=false;T.scrollTo({left:i*T.clientWidth,behavior:calm?'auto':'smooth'})}});
+T.addEventListener('pointerdown',()=>P.forEach((p,i)=>{if(Math.abs(i-at)<2)p.inert=false}),{passive:true});
+const HS=['','#stock','#check','#about','#way','#ask'];addEventListener('hashchange',()=>{const i=HS.indexOf(location.hash);if(i>0)go(i)});
+$('again').onclick=open;$('vroom').onclick=()=>{snd=true;open()};addEventListener('message',e=>{if(e.data==='replay')open()});
+/* ── 매물 목록과 검수표 ── */
+let kind=0,cur=0;const list=()=>{$('chips').innerHTML=KIND.map((k,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===kind}">${k[0]} ${BIKES.filter(k[1]).length}</button>`).join('');
+  $('list').innerHTML=BIKES.map((b,i)=>KIND[kind][1](b)?`<article><button class="ph" type="button" data-see="${i}" aria-label="${b[0]} 검수표 보기"><img src="img/moto-${i}.webp" alt="${b[0]} 옆모습" loading="lazy" width="2560" height="1440"></button><h3>${b[0]}</h3><p class="meta">${b[1]}년 · ${b[2].toLocaleString()}km · ${b[3]}cc</p><p class="won">${b[4]}만 원</p><p class="chk">${b[5]}</p><div class="row"><button class="btn s" type="button" data-see="${i}">검수표</button><button class="btn s" type="button" data-ride="${i}">시승 예약</button></div></article>`:'').join('')};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){kind=+b.dataset.k;list()}};
+const sheet=()=>{$('cpic').src=`img/moto-${cur}.webp`;$('cpic').alt=BIKES[cur][0]+' 옆모습';$('which').innerHTML=BIKES.map((b,i)=>`<option value="${i}" ${i===cur?'selected':''}>${b[0]}, ${b[1]}년</option>`).join('');$('sheet').innerHTML=ROWS.map((r,i)=>{const t=BIKES[cur][6][i],n=t[0]==='!';return`<div><dt>${r}</dt><dd${n?' class="no"':''}>${n?t.slice(1):t}</dd></div>`}).join('')};
+$('which').onchange=e=>{cur=+e.target.value;sheet()};$('ridethis').onclick=()=>book(cur);list();sheet();
+/* ── 오시는길: 꺾이는 점과 안내(점 번호, 제목, 설명) ── */
+const WAY=[['지하철','구조역에서 걸어서 7분',[[72,310],[190,310],[190,150],[190,90],[204,90]],[[0,'구조역 2번 출구로 나오기','계단을 오르면 오른쪽으로 걷습니다.'],[1,'큰길에서 왼쪽','편의점이 있는 모퉁이예요. 구조로를 따라 올라옵니다.'],[2,'벌집사거리 건너기','횡단보도를 건너 그대로 직진합니다.'],[4,'오른쪽 1층, 벌집 조명','유리문이 무거우니 당겨 주세요.']]],
+['버스','정류장에서 걸어서 2분',[[110,150],[190,150],[190,90],[204,90]],[[0,'벌집사거리 정류장에서 내리기','내린 방향 그대로 사거리까지 걷습니다.'],[1,'사거리에서 왼쪽','건너편 인도로 건너오시면 편합니다.'],[3,'오른쪽 1층, 벌집 조명','정류장에서도 조명이 조금 보여요.']]],
+['차·오토바이','강변도로에서 3분',[[275,372],[275,150],[190,150],[190,45],[232,45]],[[0,'강변도로를 타고 북쪽으로','벌집사거리 표지판이 보이면 속도를 줄입니다.'],[1,'벌집사거리 방향으로 좌회전','다음 신호까지 100m 남짓입니다.'],[2,'사거리에서 우회전','오른쪽에 매장이 보이면 지나쳐 주세요.'],[4,'첫 골목으로 들어와 주차','매장 뒤에 네 자리가 있습니다. 자리가 없으면 전화 주세요.']]]];
+$('hexs').innerHTML=[[222,80],[234,87],[246,80],[222,94],[246,94]].map(([x,y])=>`<path d="M${[0,1,2,3,4,5].map(k=>(x+7*Math.cos(k*Math.PI/3)).toFixed(1)+' '+(y+7*Math.sin(k*Math.PI/3)).toFixed(1)).join('L')}Z"/>`).join('');
+let by=0,pos=0,raf=0,came=false;
+const cum=p=>{let a=[0];for(let i=1;i<p.length;i++)a.push(a[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return a};
+const put=d=>{pos=d;const p=WAY[by][2],a=cum(p),L=a.at(-1);let i=1;while(i<p.length-1&&a[i]<d)i++;const t=Math.min(1,(d-a[i-1])/(a[i]-a[i-1])),x=p[i-1][0]+(p[i][0]-p[i-1][0])*t,y=p[i-1][1]+(p[i][1]-p[i-1][1])*t,r=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])*180/Math.PI;
+  $('dot').setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);$('lane').setAttribute('stroke-dashoffset',1-d/L);[...$('walk').children].forEach((li,k)=>li.classList.toggle('hit',d>=a[WAY[by][3][k][0]]-.5))};
+const drive=to=>{cancelAnimationFrame(raf);if(calm)return put(to);const s=pos,t0=performance.now(),D=Math.max(350,Math.abs(to-s)*9);const f=n=>{const t=Math.min(1,(n-t0)/D);put(s+(to-s)*(t<.5?2*t*t:1-2*(1-t)*(1-t)));if(t<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const route=(k,play)=>{cancelAnimationFrame(raf);by=k;const w=WAY[k];$('by').innerHTML=WAY.map((x,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===k}">${x[0]}</button>`).join('');$('took').textContent=w[1];$('walk').innerHTML=w[3].map((x,i)=>`<li><button type="button" data-i="${i}"><i>${i+1}</i><b>${x[1]}</b><span>${x[2]}</span></button></li>`).join('');$('lane').setAttribute('d','M'+w[2].map(q=>q.join(' ')).join('L'));put(0);if(play)drive(cum(w[2]).at(-1))};
+const arrive=()=>{if(!came){came=true;route(by,true)}};
+$('by').onclick=e=>{const b=e.target.closest('button');if(b){const k=+b.dataset.w;route(k,true);$('by').children[k].focus({preventScroll:true})}};$('walk').onclick=e=>{const b=e.target.closest('button');if(b)drive(cum(WAY[by][2])[WAY[by][3][+b.dataset.i][0]])};route(0);
+$('copy').onclick=async()=>{const t='서울 중랑구 구조로 27, 1층';let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}$('cm').textContent=ok?'주소를 복사했습니다. 견본이라 실제 주소는 아니에요.':'복사가 막혀 있어요. 주소는 '+t+'입니다.'};
+/* ── 영업 중인지: 서울 시각 기준 ── */
+const seoul=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));
+{const n=seoul(),m=n.getHours()*60+n.getMinutes(),on=n.getDay()!==1&&m>=600&&m<1170;$('now').textContent=on?'지금 영업 중':'지금은 닫혀 있어요';$('now').classList.toggle('on',on)}
+/* ── 상담문의 ── */
+let kd=0,day=0,hour=1;const DAYS=[],HRS=['10:30','11:30','13:30','14:30','15:30','16:30','17:30'];for(let i=1;DAYS.length<6;i++){const d=seoul();d.setDate(d.getDate()+i);if(d.getDay()!==1)DAYS.push(d)}
+const nm=d=>`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+$('f-bike').innerHTML=BIKES.map((b,i)=>`<option value="${i}">${b[0]}, ${b[4]}만 원</option>`).join('');
+const ask=()=>{[...$('kind').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===kd));document.querySelectorAll('#f [data-k]').forEach(e=>e.hidden=!e.dataset.k.includes(kd));
+  $('f-day').innerHTML=DAYS.map((d,i)=>`<button type="button" aria-pressed="${i===day}" aria-label="${nm(d)}">${d.getMonth()+1}/${d.getDate()} ${'일월화수목금토'[d.getDay()]}</button>`).join('');$('f-time').innerHTML=HRS.map((h,i)=>`<button type="button" aria-pressed="${i===hour}">${h}</button>`).join('');
+  $('sum').hidden=kd!==1;$('sum').textContent=`${nm(DAYS[day])} ${HRS[hour]}, ${BIKES[$('f-bike').value][0]} 시승`;$('send').textContent=['구매 상담 남기기','시승 예약하기','매입가 물어보기'][kd];$('fm').textContent=''};
+const pickIn=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=[...$(id).children].indexOf(b);f(i);ask();$(id).children[i].focus({preventScroll:true})};
+pickIn('kind',i=>kd=i);pickIn('f-day',i=>day=i);pickIn('f-time',i=>hour=i);$('f-bike').onchange=ask;
+const book=i=>{$('f-bike').value=i;kd=1;ask();go(5);setTimeout(()=>P[2].scrollTo({top:$('kind').offsetTop-20,behavior:calm?'auto':'smooth'}),calm?0:650)};ask();
+$('f').onsubmit=e=>{e.preventDefault();$('fm').textContent='견본이라 실제로 전송되지는 않았어요. 매장에 맞춰 만들 때 문자나 카카오톡으로 연결합니다.'};
+/* 주소에 #way처럼 적혀 있으면 오프닝 없이 그 페이지로 */
+{const i=HS.indexOf(location.hash);if(i>0){R.classList.add('go','done');light(true);requestAnimationFrame(()=>jump(i))}else open()}
+}
+</script>
+</body>
+</html>

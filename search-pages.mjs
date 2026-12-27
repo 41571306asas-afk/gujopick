@@ -25,7 +25,7 @@ const fashion=data(bundle,'Ce.push(')
 if(fashion.photo.startsWith('data:')){
  write('search/fashion.jpg',Buffer.from(fashion.photo.split(',')[1],'base64'));fashion.photo='/search/fashion.jpg'
 }
-samples.push(fashion)
+samples.push(fashion,...JSON.parse(fs.readFileSync('samples-extra.json','utf8')))
 ;[samples[1],samples[12]]=[samples[12],samples[1]]
 const src=read(main).replaceAll('견본 구조 11종','견본 구조 '+samples.length+'종')
 write(main,src)
@@ -194,7 +194,7 @@ function refresh(){
 }
 addEventListener('hashchange',()=>setTimeout(refresh,100));addEventListener('load',()=>setTimeout(refresh,250));refresh()
 })()`)
-for(const f of ['forge13.html','fashion14.html']){
+for(const f of ['forge13.html','fashion14.html','bike15/index.html','stay16/index.html']){
  write(f,read(f).replace(/<head>/i,'<head><meta name="robots" content="noindex,follow">'))
 }
 const feed=pages.filter(x=>!['/privacy','/terms'].includes(x.path))

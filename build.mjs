@@ -225,7 +225,13 @@ const fashion={id:'fashion',name:'모노 옷장',category:'패션 · 의류 쇼�
 addContact(order,'];[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){','];Ce.push('+JSON.stringify(fashion)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"detailing":case"supercar":return c("div"','case"fashion":case"detailing":case"supercar":return c("div"');
 addContact(order,'children:e.layout==="detailing"?s("iframe",{src:"/forge13.html?v=fullbleed",title:"포지 오토 스튜디오 견본",className:"block h-full w-full border-0"}):s(yg,{})','children:e.layout==="fashion"?s("iframe",{src:"/fashion14.html",title:"모노 옷장 견본",className:"block h-full w-full border-0"}):e.layout==="detailing"?s("iframe",{src:"/forge13.html?v=fullbleed",title:"포지 오토 스튜디오 견본",className:"block h-full w-full border-0"}):s(yg,{})');
-write(order,read(order).replaceAll('열두 가지','열네 가지').replaceAll('열세 가지','열네 가지'));
+// Samples 15 and 16 are standalone pages shown in a frame, listed in samples-extra.json.
+const extra=JSON.parse(read('samples-extra.json'));
+addContact(order,'[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',extra.map(x=>'Ce.push('+JSON.stringify(x)+');').join('')+'[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
+addContact(order,'case"fashion":case"detailing":case"supercar":return c("div"',extra.map(x=>'case"'+x.layout+'":').join('')+'case"fashion":case"detailing":case"supercar":return c("div"');
+addContact(order,'children:e.layout==="fashion"?s("iframe"','children:e.frame?s("iframe",{src:e.frame,title:e.name+" 견본",allow:"autoplay; clipboard-write",className:"block h-full w-full border-0"}):e.layout==="fashion"?s("iframe"');
+for(const dir of ['bike15','stay16'])fs.cpSync(dir,'public/'+dir,{recursive:true});
+write(order,read(order).replaceAll('열두 가지','열여섯 가지').replaceAll('열세 가지','열여섯 가지').replaceAll('열네 가지','열여섯 가지'));
 execFileSync('node',['--check',order]);
 
 
