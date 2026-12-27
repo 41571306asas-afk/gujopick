@@ -11,6 +11,13 @@
  ['상담문의','/contact','M4 4H20Q22 4 22 7V15Q22 18 19 18H11L5 22V18H4Q2 18 2 15V7Q2 4 4 4ZM7 11H7.1M12 11H12.1M17 11H17.1'],
  ['홈','/','M2 11L12 3L22 11M5 9V21H10V15H14V21H19V9']
  ]
+ const sample=document.body.dataset.gpSample||document.body.dataset.gpDemo
+ if(sample){
+  const pkg=/^(phone|hair|pet)-(.+)$/.exec(sample)
+  const edit=pkg?'/maker.html?sample='+encodeURIComponent(pkg[2])+'#/new':'/projects.html?sample='+encodeURIComponent(sample)
+  links.unshift(['직접 만들기',edit,'M4 16L16 4L20 8L8 20H4ZM14 6L18 10'])
+ }
+ if(sample)links.splice(2,0,['이 구조로 신청','/order.html?gpForm=1&sample='+encodeURIComponent(sample),'M5 4H19V20H5ZM8 12L11 15L16 9'])
  root.innerHTML=`<style>
  :host{all:initial;position:fixed;z-index:39;right:14px;top:48%;transform:translateY(-50%);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#172339}
  :host([hidden]){display:none}

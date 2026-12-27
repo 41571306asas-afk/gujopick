@@ -347,6 +347,12 @@ for(const name of fs.readdirSync('public',{recursive:true})){
 
 addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")
 addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
+// Dedicated sample documents mount the existing renderer without the order landing page.
+addContact(order,'children:s(Zg,{})',`children:document.body.dataset.gpDemo?s(yR,{
+ sample:Ce.find(v=>v.id===document.body.dataset.gpDemo),
+ onBack:()=>location.assign('/examples'),
+ onApply:id=>location.assign('/order.html?gpForm=1&sample='+encodeURIComponent(id))
+}):s(Zg,{})`)
 for(const script of [order,'public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
 fs.copyFileSync('me-service.html','public/me-service.html')
@@ -354,7 +360,9 @@ fs.copyFileSync('me-templates.js','public/me-templates.js')
 execFileSync('node',['--check','public/me-templates.js'])
 const catalog=await import('./search-pages.mjs')
 const {examplesPage}=await import('./portfolio/page.mjs')
-await examplesPage({samples:[...catalog.samples,...pensions,dealer,...framed],esc:catalog.esc,fee:catalog.fee})
+const {samplePages}=await import('./portfolio/sample-pages.mjs')
+const directSamples=samplePages([...catalog.samples,...pensions,dealer,...framed],catalog.esc)
+await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
 
 // 검색용 정적 페이지에도 펜션 카테고리를 반영한다 (search-pages는 기존 14종만 읽음).
 {

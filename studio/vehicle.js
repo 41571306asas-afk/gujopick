@@ -1,7 +1,7 @@
 // The media below is a design demonstration, never a claim about a seller's inventory.
 if(pBiz.originalMotion){
  const movie=(id,a,b,track)=>{
-  const video=document.getElementById(id)
+  const video=id==='video'?document.querySelector('#film video'):document.getElementById(id)
   if(!video||!track)return
   video.src=matchMedia('(orientation: portrait)').matches?b:a
   video.muted=true;video.playsInline=true;video.preload='metadata'

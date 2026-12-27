@@ -82,7 +82,7 @@ export function makeFrames(path){
    code=read('studio/velora-bind.js').replace('/* ORIGINAL */',()=>[...lines.slice(836,855),...lines.slice(1091,1232),...lines.slice(1320,1326)].join('\n'))
   }
   if(i===14||i===15){
-   const car=i===15?original(file,path).split('/* ================= 3D STUDIO')[1].split('*/').slice(1).join('*/').split('</script>')[0].replace('assets/huracan-evo.glb',asset('huracan-evo')):''
+   const car=i===15?original(file,path).split('/* ================= 3D STUDIO')[1].split('*/').slice(1).join('*/').split('</script>')[0].replace(String.raw`].join("\\n")`,String.raw`].join("\n")`).replace('assets/huracan-evo.glb',asset('huracan-evo')):''
    code+='\n;'+read('studio/vehicle.js').replace('/*SOURCES*/',()=>JSON.stringify(media)).replace('/*CAR3D*/',()=>car)
   }
   const output='(()=>{const gpFrame='+JSON.stringify({id,css,html:d.body.innerHTML})+';\n'+runtime+'\n;(()=>{\n'+code+'\n})();gpSync();})();'
