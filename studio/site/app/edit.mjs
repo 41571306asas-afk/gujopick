@@ -1,10 +1,11 @@
 // 고객 편집기. 화면은 게시 화면과 같은 렌더러로 그리고, 고객이 바꾸는 것은 데이터뿐이다.
-import {$,$$,h,ic,svg,api,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,styles,media,infoField} from './kit.mjs'
+import {$,$$,h,ic,svg,api,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField} from './kit.mjs'
 import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,review,cleanInfo,words,fill,palette,link} from '../model.mjs'
 import {blocks,isEmpty,looks} from '../blocks.mjs'
 import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
 import {can} from '../package.mjs'
 import {industries} from '../../../templates/registry.mjs'
+import {tradeOf} from '../trade.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
 const CANVAS=`html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}[data-s],[data-s] *{cursor:pointer}[data-e]{cursor:text!important;min-width:1em;min-height:1em}[data-e].blank-t::before{content:attr(data-ph);opacity:.45}[data-e][contenteditable]{outline:3px solid #2563eb;outline-offset:4px;background:#2563eb14;border-radius:3px;-webkit-user-select:text;user-select:text}
 [data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}
@@ -19,7 +20,7 @@ export async function openEditor(app,id,{templates,thumb}){
  let got;try{got=await api('site.open',{id})}catch(e){toast(e.message);return null}
  const E={id,rev:got.rev,doc:normalize(got.draft),schema:got.schema,site:got.site,live:got.live,history:got.history,leads:got.leads,same:got.same,past:[],next:[],tab:got.tpl?'text':'sections',sel:null,mode:innerWidth<901?'m':'pc',list:'items',dirty:false,saving:null,last:'',timer:0,gone:false}
  const KEY='gp-maker-'+id,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({rev:E.rev,doc:E.doc}))}catch{}},drop=()=>{try{localStorage.removeItem(KEY)}catch{}}
- const pack=()=>industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
+ const pack=()=>tradeOf(E.doc.ind)||industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
  app.innerHTML=`<div class="ed"><header class="bar"><a class="ic" href="#/" aria-label="내 홈페이지 목록">${svg('back')}</a><b data-name></b><span class="st" role="status">저장됨</span><span class="sp"></span>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">게시</button></header>
  <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${(got.tpl?ORIG_TABS:TABS).map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
  <div class="stage">${got.tpl?'<div class="seg modes" role="group" aria-label="화면 쓰임"><button type="button" data-xmode="edit" aria-pressed="true">고치기</button><button type="button" data-xmode="browse" aria-pressed="false">둘러보기</button></div>':''}<div class="holder">${got.tpl?'':'<iframe class="frame" title="편집 화면"></iframe>'}</div><div class="selbar" hidden></div></div></div></div>`
@@ -27,7 +28,7 @@ export async function openEditor(app,id,{templates,thumb}){
  const status=(t,bad)=>{st.textContent=t;st.classList.toggle('err',!!bad)}
  // ---- 캔버스
  if(frame){const ready=new Promise(r=>frame.onload=r)
- frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" id="font"><style id="vars"></style><style>${BASE_CSS}${(styles[E.doc.tpl.style]||'').replaceAll('</','<\\/')}${CANVAS}</style></head><body></body></html>`
+ frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" id="font"><style id="vars"></style><style>${BASE_CSS}${(styles[E.doc.tpl.style]||'').replaceAll('</','<\\/')}${CANVAS}</style></head><body></body></html>`
  await ready}
  const fd=()=>frame.contentDocument
  let edit=null,stale=0
@@ -257,7 +258,7 @@ export async function openEditor(app,id,{templates,thumb}){
   })
  }
  // ---- 전후 비교와 미리보기
- const withFrame=async(el,doc,tpl)=>{if(doc.kind)el.setAttribute('sandbox','allow-scripts allow-forms');el.srcdoc=await pageOf(doc,{tpl:tpl||X?.tpl})}
+ const withFrame=async(el,doc,tpl)=>{el.setAttribute('sandbox','allow-scripts allow-forms');el.srcdoc=await pageOf(doc,{tpl:tpl||X?.tpl})}
  async function compareWith(v,label,restore){
   endText();try{const {doc,tpl}=await api('site.version',{id,v}),d=dialog(`<header class="bar"><b>변경 전후 비교</b><span class="sp"></span><div class="seg only-m"><button type="button" data-c="0" aria-pressed="true">전</button><button type="button" data-c="1" aria-pressed="false">후</button></div>${restore?'<button type="button" class="ghost" data-back>이 상태로 되돌리기</button>':''}${ic('x','닫기','data-close')}</header><div class="cmp"><div class="on"><p>${h(label)}</p><iframe sandbox="allow-scripts" title="변경 전"></iframe></div><div><p>지금 작성 중인 화면</p><iframe sandbox="allow-scripts" title="변경 후"></iframe></div></div>`,'full'),[a,b]=$$('iframe',d)
    withFrame(a,normalize(doc),tpl);withFrame(b,E.doc)
@@ -266,8 +267,8 @@ export async function openEditor(app,id,{templates,thumb}){
   }catch(e){toast(e.message)}
  }
  function preview(){
-  endText();const d=dialog(`<header class="bar"><b>게시 전 미리보기</b><span class="sp"></span><div class="seg wide"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div><button type="button" class="go" data-p>게시</button>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="미리보기"></iframe></div>`,'full'),m=v=>{$('.pv',d).classList.toggle('m',v==='m');$$('.seg button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v))}
-  withFrame($('iframe',d),E.doc);m(E.mode);$('.seg',d).onclick=e=>e.target.dataset.m&&m(e.target.dataset.m);$('[data-p]',d).onclick=()=>{d.close();publish()}
+  endText();const d=dialog(`<header class="bar"><b>게시 전 미리보기</b><span class="sp"></span><div class="seg wide"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div>${ic('full','전체화면','data-full')}<button type="button" class="go" data-p>게시</button>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="미리보기"></iframe></div>`,'full'),m=v=>{$('.pv',d).classList.toggle('m',v==='m');$$('.seg button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v))}
+  withFrame($('iframe',d),E.doc);m(E.mode);$('.seg',d).onclick=e=>e.target.dataset.m&&m(e.target.dataset.m);$('[data-full]',d).onclick=()=>fullscreen($('.pv',d));$('[data-p]',d).onclick=()=>{d.close();publish()}
  }
  // ---- 게시
  const orderLink=o=>location.origin+(o.publicKey?'/site/'+o.publicKey:'/api/projects?trial='+o.key)
@@ -275,8 +276,8 @@ export async function openEditor(app,id,{templates,thumb}){
   endText();X?.closePop();const r=X?X.review():review(E.doc,pack()),o=E.site.order
   if(o&&!o.open)return dialog(`<div class="dlg"><h2>체험 시간이 끝났습니다</h2><p>작성한 내용은 그대로 저장되어 있습니다. 내 프로젝트에서 정식 운영을 신청하면 입금 확인 뒤 바로 다시 열립니다.</p><div class="acts"><button type="button" data-close>닫기</button><a class="btnlike" href="/projects.html">내 프로젝트로 이동</a></div></div>`)
   if(r.block.length){const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>게시하려면 필요한 정보가 있습니다</h2><p>사업자 정보는 홈페이지 하단에 표시됩니다.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`);$('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));publish()};return}
-  const d=dialog(`<form class="dlg"><h2>${o?'바뀐 내용을 게시할까요?':'홈페이지를 게시할까요?'}</h2><p>${o?.paid?'정식 운영 중인 홈페이지에 바로 반영됩니다.':o?'체험 중인 주소에 바로 반영됩니다. 체험 시간은 늘어나지 않습니다.':'지금부터 1시간 동안 무료 임시 주소로 열립니다. 상호와 사업자등록번호는 게시한 뒤에는 관리자만 바꿀 수 있습니다.'}</p>${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">견본 문구 그대로인 곳 ${r.facts.length}군데</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">게시</button></div></form>`)
-  $$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();X.jump(r.facts[+b.dataset.fx])})
+  const d=dialog(`<form class="dlg"><h2>${o?'바뀐 내용을 게시할까요?':'홈페이지를 게시할까요?'}</h2><p>${o?.paid?'정식 운영 중인 홈페이지에 바로 반영됩니다.':o?'체험 중인 주소에 바로 반영됩니다. 체험 시간은 늘어나지 않습니다.':'지금부터 1시간 동안 무료 임시 주소로 열립니다. 상호와 사업자등록번호는 게시한 뒤에는 관리자만 바꿀 수 있습니다.'}</p>${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">게시</button></div></form>`)
+  $$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
   $('form',d).onsubmit=async e=>{
    e.preventDefault();const b=$('.go',d);b.disabled=true;b.textContent='게시하는 중'
    try{

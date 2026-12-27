@@ -68,7 +68,7 @@ async function serveSite(o,res,{host,key,canonical}){
   res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujopick.com':''))
   return res.send(renderOriginal(tpl,doc,{nonce,canonical,trial:!paid,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:timer}))
  }
- res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
  const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,lead,image:shot})
  return res.send(page.replace('</body>',()=>timer+'</body>'))
 }

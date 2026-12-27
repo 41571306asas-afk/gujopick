@@ -213,14 +213,14 @@ export function samples(doc){
 }
 // 게시 전 점검. block은 게시 불가, warn은 안내만.
 export function review(doc,pack){
- const block=[],warn=[]
+ const block=[],warn=[],facts=[]
  try{cleanInfo(doc.info,true)}catch(e){block.push(e.message)}
  const same=(a,b)=>JSON.stringify((a||[]).map(x=>[x.name||x.title,x.body||x.desc]))===JSON.stringify((b||[]).map(x=>[x.name||x.title,x.body||x.desc]))
  if(pack){
-  if(same(doc.data.items,pack.items))warn.push('상품·서비스가 업종 기본 문구 그대로입니다. 실제 품목과 가격으로 바꿔 주세요.')
+  if(same(doc.data.items,pack.items)){warn.push('상품·서비스가 업종 기본 문구 그대로입니다. 실제 품목과 가격으로 바꿔 주세요.');if(pack.auto&&doc.data.items.some(x=>/\d/.test(x.price||'')))facts.push({kind:'items',text:'상품·서비스 '+doc.data.items.length+'개의 이름과 금액이 예시 그대로입니다'})}
   if(same(doc.data.steps,pack.steps)&&doc.sections.some(s=>s.type==='steps'&&!s.hide))warn.push('진행 과정이 기본 문구입니다. 실제 운영 방식과 맞는지 확인하세요.')
  }
  const n=samples(doc);if(n)warn.push('업종 기본 사진이 '+n+'장 남아 있습니다. 실제 사진으로 바꾸면 더 정확합니다. 다른 매장의 내부 사진은 정식 운영 화면에서 자동으로 빠집니다.')
  if(!doc.info.address)warn.push('주소가 없어 길찾기 버튼이 표시되지 않습니다.')
- return {block,warn}
+ return {block,warn,facts}
 }

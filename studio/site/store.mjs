@@ -5,7 +5,8 @@ import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder} from '../self-orders.mjs'
-import {normalize,compose,switchTemplate,matchIndustry,cleanInfo,images,samples,review,INFO} from './model.mjs'
+import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
+import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
 import {isOrig,fit,composeOrig,reviewOrig} from './orig-model.mjs'
@@ -30,8 +31,8 @@ export async function purgeLeads(at=Date.now()){
 // 원본 견본 문서는 만들 때의 편집 묶음과 맞춰 걸러 낸다.
 const tplOf=async doc=>{const t=await pinned(doc.tpl.id,doc.tpl.version);must(t,'견본 정보를 찾을 수 없습니다. 고객센터에 알려 주세요.');return t}
 const tidy=async raw=>{const doc=normalize(raw);return isOrig(doc)?fit(doc,await tplOf(doc)):doc}
-const start=(pkg,pack,{label,info})=>pkg.kind==='orig'?composeOrig(pkg,{label:label||pkg.category,info}):compose(pkg,pack,{label:label||pack.label,info})
-const packOf=doc=>industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
+const start=(pkg,pack,{label,info})=>pkg.kind==='orig'?composeOrig(pkg,{label:label||pkg.category,info,pack}):compose(pkg,pack,{label:label||pack.label,info})
+const packOf=doc=>tradeOf(doc.ind)||industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
 export const short=k=>k.slice(4,24)
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,n)
 
@@ -84,8 +85,9 @@ export async function siteAction(u,b){
  if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
  if(act==='create'){
   const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.')
-  const pack=matchIndustry(industries,b.industry),info=cleanInfo(b.info||{},false)
-  const doc=start(pkg,pack,{label:text(b.industry,30),info})
+  // 업종 한 줄로 문구, 상품, 사진, 양식을 정한다. 알 수 없는 업종은 추측하지 않고 화면에서 되묻는다.
+  const got=understand(text(b.industry,30),text(b.choice,40));must(got.pack,got.ask?.q?'업종을 조금 더 알려 주세요. '+got.ask.q:'업종을 입력해 주세요.')
+  const pack=got.pack,info=cleanInfo(b.info||{},false),doc=start(pkg,pack,{label:got.label,info})
   const id='ST-'+randomUUID(),row={id,uid:u.id,rev:1,draft:doc,base:doc,schema:pkg.schema||null,live:null,history:[],at:now}
   const s0=(await read()).value;must(s0.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&Date.now()-Date.parse(o.date)<86400000).length<10,'오늘 만들 수 있는 홈페이지 수를 넘었습니다. 기존 홈페이지를 이어서 수정해 주세요.')
   if(pkg.kind==='orig')await pin(pkg)
@@ -109,7 +111,7 @@ export async function siteAction(u,b){
   must(b.consent===true,'업체 정보와 사진 공개에 동의해 주세요.')
   const row=await load();must(row.rev===b.rev,'저장이 끝나지 않았습니다. 잠시 뒤 다시 게시해 주세요.')
   const orig=isOrig(row.draft),doc=normalize(row.draft,{strict:true}),r=orig?reviewOrig(doc,await tplOf(doc),{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
-  if(orig){must(!r.facts.length||b.facts===true,'견본 문구가 우리 업체와 맞는지 확인해 주세요.');if(r.facts.length)doc.facts=true}
+  must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   publishState(structuredClone(state),u,id,doc,now) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now);return {}})
@@ -121,7 +123,7 @@ export async function siteAction(u,b){
  if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections}});return {rev:r.rev,draft:r.draft}}
  if(act==='switch'){
   const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');if(pkg.kind==='orig')await pin(pkg)
-  const r=await update(row=>{const d=row.draft;row.draft=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:pkg.kind==='orig'?'':d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=row.draft;row.schema=pkg.schema||null})
+  const r=await update(row=>{const d=row.draft;row.draft=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=row.draft;row.schema=pkg.schema||null})
   await change(s=>{own(s,u,id).tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};return {}})
   return {rev:r.rev,draft:r.draft,schema:pkg.schema||null}
  }

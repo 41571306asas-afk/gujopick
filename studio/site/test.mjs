@@ -71,7 +71,8 @@ d.sections[0].d.image={src:mine,fx:20,fy:30,z:1.2};d.data.items[0].price='300,00
 r=await api('a',{action:'site.save',id,rev:o.rev,doc:d})
 await api('a',{action:'site.publish',id,rev:r.rev,consent:false},409)
 await api('a',{action:'site.publish',id,rev:r.rev-1,consent:true},409)
-let p=await api('a',{action:'site.publish',id,rev:r.rev,consent:true});const key=p.order.key
+await api('a',{action:'site.publish',id,rev:r.rev,consent:true},409) // 예시로 채운 상품과 금액은 확인해야 게시된다
+let p=await api('a',{action:'site.publish',id,rev:r.rev,consent:true,facts:true});const key=p.order.key
 let v=await visit({trial:key});assert.equal(v.status,200);assert(v.body.includes('값부터 확인')&&v.body.includes('300,000원')&&v.body.includes('noindex'));assert.match(v.head['x-robots-tag'],/noindex/);assert(v.head['content-security-policy'].startsWith('sandbox allow-scripts')&&!v.head['content-security-policy'].includes('allow-same-origin'))
 const shot=v.body.match(/asset=([a-f0-9]+)/)[1];assert.equal((await visit({trial:key,asset:shot})).status,200);assert.equal((await visit({trial:key,asset:'constructor'})).status,404)
 console.log('PASS create, sanitize, ownership, conflict, publish')
@@ -79,7 +80,7 @@ console.log('PASS create, sanitize, ownership, conflict, publish')
 // 3. 작성본과 게시본 분리, 버전 복구, 초기화
 d.sections[0].d.title='게시 전 문구';r=await api('a',{action:'site.save',id,rev:p.rev,doc:d});assert((await visit({trial:key})).body.includes('값부터 확인'))
 d.info.shop='다른상호';r=await api('a',{action:'site.save',id,rev:r.rev,doc:d});await api('a',{action:'site.publish',id,rev:r.rev,consent:true},409);d.info.shop='시험전자'
-r=await api('a',{action:'site.save',id,rev:r.rev,doc:d});p=await api('a',{action:'site.publish',id,rev:r.rev,consent:true});assert((await visit({trial:key})).body.includes('게시 전 문구'))
+r=await api('a',{action:'site.save',id,rev:r.rev,doc:d});p=await api('a',{action:'site.publish',id,rev:r.rev,consent:true,facts:true});assert((await visit({trial:key})).body.includes('게시 전 문구'))
 o=await api('a',{action:'site.open',id});assert.deepEqual(o.history.map(h=>h.v),[1]);assert.equal(o.live.v,2)
 r=await api('a',{action:'site.restore',id,rev:o.rev,v:1});assert.equal(r.draft.sections[0].d.title,'값부터 확인')
 r=await api('a',{action:'site.reset',id,rev:r.rev});assert.equal(r.draft.sections[0].d.title,'{cHeadline}');assert.equal(r.draft.data.items[0].price,'300,000원')
@@ -106,7 +107,7 @@ await act('a','extendTrial',{hours:2},403);await act('owner','extendTrial',{hour
 await act('a','selfEdit',{consent:true,profile:{}},409)
 await act('a','accept',{price:99000,signer:'시험 고객',consent:true});await act('a','paid',{price:99000,note:'x'},403);await act('owner','paid',{price:99000,note:'qa-'+randomUUID()})
 const pub=(await svc()).publicKey;assert.equal((await svc()).status,'정식 운영');v=await visit({trial:pub});assert.equal(v.status,200);assert(!v.body.includes('무료 체험'));for(const [n,m] of Object.entries(media))if(m.scope==='sample')assert(!v.body.includes('/tpl/media/'+n));assert(!v.body.includes('index,follow'),'시험 주문은 색인하지 않음')
-o=await api('a',{action:'site.open',id});o.draft.sections[0].d.title='정식 운영 문구';o.draft.data.items[0].image={src:mine,fx:50,fy:50,z:1};r=await api('a',{action:'site.save',id,rev:o.rev,doc:o.draft});await api('a',{action:'site.publish',id,rev:r.rev,consent:true});assert((await visit({trial:pub})).body.includes('정식 운영 문구'))
+o=await api('a',{action:'site.open',id});o.draft.sections[0].d.title='정식 운영 문구';o.draft.data.items[0].image={src:mine,fx:50,fy:50,z:1};r=await api('a',{action:'site.save',id,rev:o.rev,doc:o.draft});await api('a',{action:'site.publish',id,rev:r.rev,consent:true,facts:true});assert((await visit({trial:pub})).body.includes('정식 운영 문구'))
 await change(s=>{s.orders.find(o=>o.site===id).test=false;return {}});v=await visit({trial:pub});assert(v.body.includes('rel="canonical" href="https://gujopick.com/site/'+pub));assert.match(v.head['x-robots-tag'],/index, follow/);assert((await visit({trial:pub,map:'1'})).body.includes('<urlset'))
 await act('a','requestDomain',{domain:'store.example.com'})
 await change(s=>{s.orders.find(o=>o.site===id).custom.active=true;return {}});v=await visit({website:'store.example.com'});assert(v.body.includes('https://store.example.com/')&&v.body.includes('data-lead="/lead"')&&v.body.includes('/image/'));assert.equal((await lead({lead:'host',website:'store.example.com'},{...q,message:'도메인 문의'})).status,200)
@@ -121,9 +122,9 @@ await api('owner',{action:'tpl.meta',id:'slip-cafe',patch:{public:true}},409)
 for(const bad of [p=>{p.components={x:'alert(1)'}},p=>{p.manifest.script='x'},p=>{p.manifest.style='custom'},p=>{p.defaults.sections[0].type='iframe'},p=>{p.defaults.sections[0].d.title='<script>'},p=>{p.defaults.sections=p.defaults.sections.filter(s=>s.type!=='hero')}]){const x=structuredClone(pkg);bad(x);await api('owner',{action:'tpl.save',pkg:x},409)}
 pkg.defaults.sections[0].d.title='카페 전용 문구';pkg.manifest.category='카페';await api('owner',{action:'tpl.save',pkg});assert.equal((await api('owner',{action:'tpl.release',id:'slip-cafe'})).version,'1.0.0')
 await api('owner',{action:'tpl.meta',id:'slip-cafe',patch:{public:true,flags:['recommended'],order:1,price:'paid'}});const cat=(await api('b',{action:'site.catalog'})).templates;assert.equal(cat[0].id,'slip-cafe');assert.deepEqual(cat[0].flags,['recommended'])
-const c=await api('b',{action:'site.create',template:'slip-cafe',industry:'카페',info:{...info,shop:'느린오후',registration:'1111111111'}});let co=await api('b',{action:'site.open',id:c.id});let cp=await api('b',{action:'site.publish',id:c.id,rev:co.rev,consent:true})
+const c=await api('b',{action:'site.create',template:'slip-cafe',industry:'카페',info:{...info,shop:'느린오후',registration:'1111111111'}});let co=await api('b',{action:'site.open',id:c.id});let cp=await api('b',{action:'site.publish',id:c.id,rev:co.rev,consent:true,facts:true})
 pkg.defaults.sections[0].d.title='바뀐 견본 문구';await api('owner',{action:'tpl.save',pkg});assert.equal((await api('owner',{action:'tpl.release',id:'slip-cafe'})).version,'1.0.1');assert((await visit({trial:cp.order.key})).body.includes('카페 전용 문구'))
-await api('owner',{action:'tpl.rollback',id:'slip-cafe',version:'1.0.0'});await api('owner',{action:'tpl.remove',id:'slip-cafe'});assert((await visit({trial:cp.order.key})).body.includes('카페 전용 문구'));co=await api('b',{action:'site.open',id:c.id});co.draft.sections[0].d.title='삭제 뒤 수정';r=await api('b',{action:'site.save',id:c.id,rev:co.rev,doc:co.draft});await api('b',{action:'site.publish',id:c.id,rev:r.rev,consent:true});assert((await visit({trial:cp.order.key})).body.includes('삭제 뒤 수정'))
+await api('owner',{action:'tpl.rollback',id:'slip-cafe',version:'1.0.0'});await api('owner',{action:'tpl.remove',id:'slip-cafe'});assert((await visit({trial:cp.order.key})).body.includes('카페 전용 문구'));co=await api('b',{action:'site.open',id:c.id});co.draft.sections[0].d.title='삭제 뒤 수정';r=await api('b',{action:'site.save',id:c.id,rev:co.rev,doc:co.draft});await api('b',{action:'site.publish',id:c.id,rev:r.rev,consent:true,facts:true});assert((await visit({trial:cp.order.key})).body.includes('삭제 뒤 수정'))
 await api('b',{action:'site.create',template:'slip-cafe',industry:'카페',info},409)
 r=await api('b',{action:'site.switch',id:c.id,rev:r.rev+1,template:'mall'});assert.equal(r.draft.tpl.id,'mall');assert.equal(r.draft.info.shop,'느린오후')
 const pk=structuredClone(packages['slip@'+latest.slip]);pk.manifest.id='from-file';await api('owner',{action:'tpl.import',pkg:pk});assert((await api('owner',{action:'tpl.list'})).rows.some(x=>x.id==='from-file'&&x.draft))

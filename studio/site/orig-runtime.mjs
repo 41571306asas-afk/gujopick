@@ -48,7 +48,7 @@ export function boot(D){
   info:D.info,
   map:()=>D.info.address?'https://map.naver.com/p/search/'+encodeURIComponent(D.info.address):'#gp-law',
   // 전화, 카카오톡이라고 적힌 버튼은 그쪽으로, 나머지는 문의 창으로 보낸다.
-  go(l){l=String(l||'');if(/전화/.test(l)&&D.info.tel){location.href='tel:'+D.info.tel;return}if(/카카오|카톡/.test(l)&&D.info.kakao){w.open(D.info.kakao,'_blank','noopener');return}gp.ask()},
+  go(l){l=String(l||'');if(/전화/.test(l)&&D.info.tel){if(location.protocol==='about:'){parent.postMessage({gpPreview:'tel'},'*');return}location.href='tel:'+D.info.tel;return}if(/카카오|카톡/.test(l)&&D.info.kakao){w.open(D.info.kakao,'_blank','noopener');return}gp.ask()},
   async send(v){
    if(!D.lead)throw Error(D.edit?'편집 화면에서는 접수되지 않습니다. 게시하면 문의함으로 들어옵니다.':'미리보기 화면에서는 접수되지 않습니다.')
    const r=await fetch(D.lead,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...v,consent:true})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'접수하지 못했습니다. 전화로 문의해 주세요.');return j

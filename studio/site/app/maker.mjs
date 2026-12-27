@@ -1,12 +1,12 @@
-// 고객 시작 화면: 내 홈페이지 목록 → 견본 → 업종 → 정보 → 사진 → 자동 구성
-import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,thumb,infoField} from './kit.mjs'
-import {INFO,compose,matchIndustry,cleanInfo,fill,words} from '../model.mjs'
+// 고객 시작 화면: 내 홈페이지 목록 → 견본 → 업종 → 완성된 모습 확인 → 업체명과 연락처 → 편집. 사진은 원하는 고객만 먼저 넣는다.
+import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField} from './kit.mjs'
+import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
+import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {blocks} from '../blocks.mjs'
-import {industries} from '../../../templates/registry.mjs'
 import {openEditor} from './edit.mjs'
 const app=$('#app');let me,templates,W=null,editor=null
-const blank=()=>({step:1,tpl:null,pkg:null,industry:'',info:{},photos:{},logoColor:true,color:null})
+const blank=()=>({step:1,tpl:null,pkg:null,industry:'',choice:'',info:{},photos:{},logoColor:true,color:null})
 const packages=new Map()
 async function pkgOf(id){if(!packages.has(id))packages.set(id,(await api('site.template',{template:id})).pkg);return packages.get(id)}
 const bar=(title,back)=>`<header class="bar">${back?`<a class="ic" href="${back}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a>`:''}<b>${h(title)}</b><span class="sp"></span><a href="/projects.html">내 프로젝트</a></header>`
@@ -26,7 +26,7 @@ async function route(){
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb});if(!editor)location.hash='#/';return}
  if(page==='new'){
   if(!W){W=blank();const t=templates.find(t=>t.id===id&&t.engine===2) // 견본 화면에서 바로 온 경우 그 견본을 골라 둔다
-   if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.step=W.pkg.kind==='orig'?3:2}catch{}}
+   if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.step=2}catch{}}
   return wizard()}
  return home()
 }
@@ -40,29 +40,32 @@ async function home(){
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
 // ---- 단계별 입력
-const steps=['견본','업종','업체 정보','사진'],orig=()=>W?.pkg?.kind==='orig' // 원본 견본은 업종과 사진 단계 없이 바로 편집으로 간다
-function frame(title,lead,body,{next='다음',ready=true}={}){
- app.innerHTML=bar('새 홈페이지',W.step===1?'#/':'')+`<main class="page"><div class="steps" role="img" aria-label="${steps[W.step-1]}">${steps.filter((_,i)=>!orig()||i===0||i===2).map((_,i)=>`<i class="${i<(orig()&&W.step===3?2:W.step)?'on':''}"></i>`).join('')}</div><h1>${title}</h1><p>${lead}</p>${body}</main>
- <div class="foot">${W.step>1?'<button type="button" class="ghost" data-prev>이전</button>':'<span></span>'}<button type="button" class="go" data-next ${ready?'':'disabled'}>${next}</button></div>`
- $('[data-prev]')?.addEventListener('click',()=>{W.step-=orig()&&W.step===3?2:1;wizard()});$('[data-next]').onclick=advance;scrollTo(0,0)
+const steps=['견본','업종','확인','업체 정보'],orig=()=>W?.pkg?.kind==='orig'
+function frame(title,lead,body,{next='다음',ready=true,extra='',wide=false}={}){
+ app.innerHTML=bar('새 홈페이지',W.step===1?'#/':'')+`<main class="page${wide?' see':''}"><div class="steps" role="img" aria-label="${steps.length}단계 중 ${Math.min(W.step,4)}단계 ${steps[W.step-1]||'사진'}">${steps.map((_,i)=>`<i class="${i<W.step?'on':''}"></i>`).join('')}</div><h1>${title}</h1><p>${lead}</p>${body}</main>
+ <div class="foot">${W.step>1?'<button type="button" class="ghost" data-prev>이전</button>':'<span></span>'}${extra}<button type="button" class="go" data-next ${ready?'':'disabled'}>${next}</button></div>`
+ $('[data-prev]')?.addEventListener('click',()=>{if(W.step===4)readInfo();W.step--;wizard()});$('[data-next]').onclick=advance;scrollTo(0,0)
 }
-const pack=()=>matchIndustry(industries,W.industry)
-function wizard(){[pickTemplate,pickIndustry,fillInfo,fillPhotos][W.step-1]()}
+const got=()=>understand(W.industry,W.choice),pack=()=>got().pack
+// 미리보기와 서버가 같은 함수로 만들므로 여기서 본 모습이 그대로 만들어진다.
+const SAMPLE={shop:'우리 가게',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00'}
+const make=(pkg,p,label,info)=>pkg.kind==='orig'?composeOrig(pkg,{label,info,pack:p}):compose(pkg,p,{label,info})
+function wizard(){[pickTemplate,pickIndustry,seeResult,fillInfo,fillPhotos][W.step-1]()}
 async function advance(){
  try{
   if(W.step===1){if(!W.tpl)throw Error('견본을 골라 주세요.');W.pkg=await pkgOf(W.tpl)}
-  if(W.step===2&&!W.industry.trim())throw Error('업종을 고르거나 직접 입력해 주세요.')
-  if(W.step===3){readInfo();if(!W.info.shop)throw Error('업체명을 입력해 주세요.');const bad=badInfo();if(bad)throw Error(bad)}
-  if(W.step===4||W.step===3&&orig())return create()
-  W.step+=W.step===1&&orig()?2:1;wizard()
+  if(W.step===2){if(!W.industry.trim())throw Error('업종을 입력해 주세요.');if(!pack())return askMore(got())}
+  if(W.step===4){readInfo();if(!W.info.shop)throw Error('업체명을 입력해 주세요.');const bad=badInfo();if(bad)throw Error(bad);return create()}
+  if(W.step===5)return create()
+  W.step++;wizard()
  }catch(e){toast(e.message)}
 }
 let cat='',find=''
 function pickTemplate(){
- const cats=[...new Set(templates.map(t=>t.category))]
- frame('어떤 모습으로 만들까요','업종이 달라도 괜찮습니다. 고른 견본에 맞춰 문구와 구성을 업종에 맞게 바꿔 드립니다.',`<div class="tools"><input type="search" placeholder="견본 이름이나 업종으로 찾기" aria-label="견본 찾기" value="${h(find)}"><select aria-label="카테고리"><option value="">모든 카테고리</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${h(c)}</option>`).join('')}</select></div><div class="tpls"></div>`,{ready:!!W.tpl})
+ const label=Object.fromEntries(trades().map(t=>[t.id,t.label])),cats=[...new Set(templates.map(t=>t.category))]
+ frame('어떤 모습으로 만들까요','업종과 달라도 괜찮아요. 모양만 고르면 사진과 문구는 업종에 맞게 바꿔 드립니다.',`<div class="tools"><input type="search" placeholder="견본 이름이나 업종으로 찾기" aria-label="견본 찾기" value="${h(find)}"><select aria-label="카테고리"><option value="">모든 카테고리</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${h(c)}</option>`).join('')}</select></div><div class="tpls"></div>`,{ready:!!W.tpl})
  const draw=()=>{
-  const q=find.trim().toLowerCase(),name=id=>industries.find(p=>p.id===id)?.label||''
+  const q=find.trim().toLowerCase(),name=id=>label[id]||''
   const list=templates.filter(t=>(!cat||t.category===cat)&&(!q||[t.title,t.category,t.summary,...(t.industries||[]).map(name)].join(' ').toLowerCase().includes(q)))
   $('.tpls').innerHTML=list.map(t=>`<div class="tcell"><button type="button" class="tpl ${t.engine===2?'':'old'}" data-t="${h(t.id)}" aria-pressed="${W.tpl===t.id}"><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${(t.flags||[]).map(f=>`<em>${flags[f]||''}</em>`).join('')}${t.price==='paid'?'<em>유료</em>':''}<p>${h(t.engine===2?t.category:t.category+' · 기존 편집 화면')}</p></button>${t.engine===2?`<button type="button" class="link" data-p="${h(t.id)}">미리보기</button>`:''}</div>`).join('')||'<p>찾는 견본이 없습니다. 다른 낱말로 찾아보세요.</p>'
  }
@@ -73,35 +76,57 @@ function pickTemplate(){
   if(p)return preview(p.dataset.p)
   if(!b)return;const t=templates.find(x=>x.id===b.dataset.t)
   if(t.engine!==2){if(await ask('기존 편집 화면으로 이동합니다','이 견본은 아직 새 편집기로 옮기지 않았습니다. 내 프로젝트의 셀프 홈페이지 만들기에서 쓸 수 있습니다.','이동'))location.href='/projects.html';return}
-  W.tpl=t.id;$$('.tpl').forEach(x=>x.setAttribute('aria-pressed',x===b));$('[data-next]').disabled=false
+  W.tpl=t.id;$$('.tpl').forEach(x=>x.setAttribute('aria-pressed',x===b));$('[data-next]').disabled=false;advance()
  }
 }
+// 화면 크기에 맞춰 줄여 보여준다. PC는 1280, 모바일은 390 너비로 그린다.
+const SEG='<div class="seg" role="group" aria-label="화면 크기"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div>'
+function viewer(box,seg,mode=innerWidth<700?'m':'pc'){
+ const f=$('iframe',box),fit=()=>{const m=mode==='m',W0=box.clientWidth,H=box.clientHeight,w=m?390:Math.max(1280,W0),k=m?Math.min(1,W0/w):W0/w;box.classList.toggle('m',m);f.style.cssText=`width:${w}px;height:${H/k}px;transform:scale(${k});transform-origin:0 0;margin-left:${m?Math.max(0,(W0-w*k)/2):0}px`;$$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
+ seg.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;fit()}});const o=new ResizeObserver(fit);o.observe(box);fit();return f
+}
+const PV='<div class="pv fit"><iframe sandbox="allow-scripts allow-forms" title="홈페이지 미리보기"></iframe></div>'
 async function preview(id){
  try{
-  const pkg=await pkgOf(id),O=pkg.kind==='orig',d=dialog(`<header class="bar"><b>${h(O?pkg.title:pkg.manifest.title)}</b><span class="sp"></span><select ${O?'hidden':''} aria-label="업종 바꿔 보기" style="width:auto;margin:0">${industries.filter(p=>p.id!=='general').map(p=>`<option value="${p.id}">${h(p.label)}</option>`).join('')}</select><div class="seg"><button type="button" data-m="pc" aria-pressed="true">PC</button><button type="button" data-m="m" aria-pressed="false">모바일</button></div>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="견본 미리보기"></iframe></div>`,'full')
-  const draw=async()=>{if(O){$('iframe',d).setAttribute('sandbox','allow-scripts allow-forms');$('iframe',d).srcdoc=await pageOf(composeOrig(pkg,{info:{shop:pkg.info?.shop?.[0]||pkg.title,phone:'02-000-0000'}}),{tpl:pkg});return}const p=industries.find(x=>x.id===$('select',d).value);$('iframe',d).srcdoc=await pageOf(compose(pkg,p,{info:{shop:'업체명',phone:'02-000-0000',address:'서울 중구 세종대로 1',hours:'평일 10:00–19:00'}}))}
-  const first=pkg.manifest?.industries?.[0];if(first)$('select',d).value=first
-  $('select',d).onchange=draw;$('.seg',d).onclick=e=>{const b=e.target.closest('button');if(!b)return;$('.pv',d).classList.toggle('m',b.dataset.m==='m');$$('.seg button',d).forEach(x=>x.setAttribute('aria-pressed',x===b))}
-  if(innerWidth<700)$('.seg',d).hidden=true
-  draw()
+  const pkg=await pkgOf(id),O=pkg.kind==='orig',d=dialog(`<header class="bar"><b>${h(O?pkg.title:pkg.manifest.title)}</b><span class="sp"></span>${SEG}${ic('full','전체화면','data-full')}${ic('x','닫기','data-close')}</header>${PV}`,'full'),f=viewer($('.pv',d),$('.seg',d))
+  $('[data-full]',d).onclick=()=>fullscreen($('.pv',d))
+  const shown=pack()&&W.industry?make(pkg,pack(),got().label,SAMPLE):O?composeOrig(pkg,{info:{...SAMPLE,shop:pkg.info?.shop?.[0]||pkg.title}}):make(pkg,understand(HOME[pkg.manifest.industries?.[0]]||'미용실').pack,'',SAMPLE)
+  f.srcdoc=await pageOf(shown,{tpl:pkg})
  }catch(e){toast(e.message)}
 }
+const HOME={phone:'중고폰 매입',pet:'애견미용',hair:'미용실',cafe:'카페',company:'기업'},HOT=['미용실','카페','한식당','펜션','중고차','인테리어','마트','학원','네일샵','중고폰 매입','사무실 임대','부동산','헬스장','청소','애견미용','법률사무소']
+// 적는 동안 비슷한 업종을 보여준다.
+function hints(v){const q=norm(v);if(q.length<1)return [];const all=trades(),W1=tradeWords();return all.map(t=>{const l=norm(t.label),k=W1.get(t.id)||[];return [t.label,l===q?0:l.startsWith(q)?1:l.includes(q)?2:k.some(x=>x.startsWith(q))?3:9]}).filter(x=>x[1]&&x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])}
 function pickIndustry(){
- frame('어떤 업종인가요','고르거나 직접 입력하세요. 품목, 문의 양식, 진행 과정이 업종에 맞게 준비됩니다.',`<div class="box"><div class="chips">${industries.filter(p=>p.id!=='general').map(p=>`<button type="button" data-v="${h(p.label)}" aria-pressed="${W.industry===p.label}">${h(p.label)}</button>`).join('')}</div><label>직접 입력<input id="ind" maxlength="30" value="${h(W.industry)}" placeholder="예: 중고폰 매입, 반려견 유치원, 인테리어"></label><p class="hint" id="as" style="margin-top:10px"></p></div>`)
- const say=()=>{const p=pack();$('#as').textContent=!W.industry.trim()?'':p.id==='general'?'일반 매장 구성으로 시작합니다. 품목과 문구는 편집기에서 바꿀 수 있습니다.':`${p.label} 구성으로 시작합니다. 문의 버튼은 “${p.vocab.action}”로 준비됩니다.`}
- $('#ind').oninput=e=>{W.industry=e.target.value;$$('.chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===W.industry));say()}
- $('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#ind').value=b.dataset.v;$('#ind').oninput({target:$('#ind')})}
- say()
+ frame('어떤 업종인가요','업종만 적으면 사진과 문구, 상품, 문의 양식까지 맞춰서 만들어 드려요.',`<div class="box one"><input id="ind" class="big" maxlength="30" autocomplete="off" enterkeyhint="next" value="${h(W.industry)}" placeholder="예: 미용실, 중고노트북 매입, 펜션" aria-label="업종"><div class="chips" id="hot"></div><div id="more"></div></div>`,{ready:!!W.industry.trim()})
+ const el=$('#ind'),hot=()=>{const l=hints(el.value),list=l.length?l:el.value.trim()?[]:HOT;$('#hot').innerHTML=list.map(x=>`<button type="button" data-v="${h(x)}">${h(x)}</button>`).join('')}
+ el.oninput=()=>{W.industry=el.value;W.choice='';$('[data-next]').disabled=!el.value.trim();$('#more').innerHTML='';hot()};el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();advance()}}
+ $('#hot').onclick=e=>{const b=e.target.closest('button');if(b){W.industry=b.dataset.v;W.choice='';advance()}}
+ hot();if(innerWidth>700)el.focus()
 }
-const first=['shop','phone','address','hours'],more=['slogan','intro','closed','kakao','place','instagram','youtube','blog','booking','store','email','owner','registration']
+// 업종을 알 수 없으면 한 가지만 되묻는다.
+function askMore({ask:q}){
+ if(!q?.options?.length)return toast('업종을 입력해 주세요.')
+ $('#hot').innerHTML='';$('#more').innerHTML=`<h2 class="q">${h(q.q)}</h2><div class="opts">${q.options.map(o=>`<button type="button" data-c="${h(o.id)}"><b>${h(o.label)}</b>${o.desc?`<small>${h(o.desc)}</small>`:''}</button>`).join('')}</div>`
+ $('#more').scrollIntoView({behavior:'smooth',block:'nearest'});$('#more').onclick=e=>{const b=e.target.closest('[data-c]');if(b){W.choice=b.dataset.c;advance()}}
+}
+// 업종만으로 완성된 홈페이지를 먼저 보여준다.
+async function seeResult(){
+ const g=got();if(!g.pack){W.step=2;return wizard()}
+ frame(`${h(g.label)} 홈페이지가 준비됐어요`,'마음에 들면 업체 이름만 넣고 시작하세요. 사진과 글은 나중에 모두 바꿀 수 있습니다.',`<div class="seebar">${SEG}<span class="sp"></span><button type="button" class="link" data-t>다른 견본</button><button type="button" class="ghost" data-full>전체화면</button></div>${PV}`,{next:'이대로 시작하기',wide:true})
+ const f=viewer($('.pv'),$('.seg'));$('[data-full]').onclick=()=>fullscreen($('.pv'));$('[data-t]').onclick=()=>{W.step=1;wizard()}
+ try{f.srcdoc=await pageOf(make(W.pkg,g.pack,g.label,{...SAMPLE,...Object.fromEntries(Object.entries(W.info).filter(([,v])=>v))}),{tpl:W.pkg})}catch(e){toast(e.message)}
+}
+const first=['shop','phone'],more=['address','hours','slogan','intro','closed','kakao','place','instagram','youtube','blog','booking','store','email','owner','registration']
 function fillInfo(){
- frame('업체 정보를 알려주세요','지금은 업체명만 있어도 됩니다. 나머지는 편집하면서 채워도 되고, 대표자명과 사업자등록번호는 게시할 때 필요합니다.',`<form class="box">${first.map(k=>infoField(k,W.info[k])).join('')}<details style="margin-top:20px"><summary>더 입력하기</summary>${more.map(k=>infoField(k,W.info[k])).join('')}</details></form>`,orig()?{next:'홈페이지 만들기'}:{})
+ frame('업체 이름을 알려주세요','이름과 연락처가 홈페이지 곳곳에 자동으로 들어갑니다.',`<form class="box">${first.map(k=>infoField(k,W.info[k])).join('')}<details style="margin-top:20px"><summary>주소, 영업시간 더 입력하기</summary>${more.map(k=>infoField(k,W.info[k])).join('')}</details></form>`,{next:'홈페이지 만들기',extra:orig()?'':'<button type="button" class="link" data-photos>사진 먼저 넣기</button>'})
  $('form').onsubmit=e=>{e.preventDefault();advance()};$('form').onchange=readInfo
+ $('[data-photos]')?.addEventListener('click',()=>{readInfo();if(!W.info.shop)return toast('업체명을 입력해 주세요.');const bad=badInfo();if(bad)return toast(bad);W.step=5;wizard()})
 }
 function readInfo(){for(const x of $$('form [name]'))W.info[x.name]=x.value.trim()}
 function badInfo(){for(const [k,v] of Object.entries(W.info))if(v&&!cleanInfo({[k]:v})[k])return INFO[k].label+' 입력을 확인해 주세요.';if(W.info.phone&&!/^\d{8,12}$/.test(W.info.phone.replace(/\D/g,'')))return '대표 연락처를 확인해 주세요.';if(W.info.registration&&W.info.registration.replace(/\D/g,'').length!==10)return '사업자등록번호는 숫자 10자리입니다.'}
 function slots(){
- const p=pack(),v={...p.vocab,...W.info,label:W.industry},used=new Set(W.pkg.defaults.sections.flatMap(s=>Object.entries(s.d||{}).filter(([k,x])=>blocks[s.type].fields[k]?.type==='image'&&typeof x==='string').map(([,x])=>x)))
+ const p=pack(),v={...p.vocab,...W.info,label:got().label},used=new Set(W.pkg.defaults.sections.flatMap(s=>Object.entries(s.d||{}).filter(([k,x])=>blocks[s.type].fields[k]?.type==='image'&&typeof x==='string').map(([,x])=>x)))
  return [['logo','로고','배경이 투명한 PNG가 좋습니다',{logo:true}],used.has('hero')&&['hero','대표 사진','가로 1600px 이상',{min:[1600,1000]}],used.has('product')&&['product','첫 배너 사진',p.id==='phone'?'제품이 잘 보이는 사진':'대표로 보여줄 사진',{min:[1000,800],cut:p.id==='phone'}],used.has('scene1')&&['scene1','넓은 배경 사진','가로 1600px 이상',{min:[1600,900]}],...p.items.map((x,i)=>['item'+i,fill(x.name,v),'상품·서비스',{min:[800,600],cut:p.id==='phone'}]),used.has('process')&&['process',fill('{steps}',v),'작업하는 모습',{min:[1000,1200]}],used.has('store')&&['store','매장 사진','입구나 내부',{min:[1200,900]}]].filter(Boolean)
 }
 function fillPhotos(){
@@ -110,18 +135,18 @@ function fillPhotos(){
  ${W.photos.more?.length?`<p class="hint" style="margin-top:12px">갤러리에 ${W.photos.more.length}장이 들어갑니다.</p>`:''}<ul class="notes">${list.flatMap(([k,l])=>(W.photos[k]?.notes||[]).map(t=>`<li>${h(l)} · ${h(t)}</li>`)).join('')}</ul>${W.color?`<label class="tog"><input type="checkbox" id="lc" ${W.logoColor?'checked':''}> 로고 색을 대표색으로 쓰기 <i class="dot" style="background:${W.color}"></i></label>`:''}`,{next:n?'홈페이지 만들기':'사진 없이 만들기'})
  $('#lc')?.addEventListener('change',e=>W.logoColor=e.target.checked)
  const run=async(k,file,spec)=>{const el=$(`[data-k="${k}"]`);el?.querySelector('span')?.replaceChildren('처리하는 중');const r=await addPhoto(file,spec);W.photos[k]=r;if(k==='logo')W.color=r.color}
- $('.drops').onchange=async e=>{const el=e.target.closest('.drop'),f=e.target.files[0];if(!f)return;const s=list.find(x=>x[0]===el.dataset.k);try{await run(s[0],f,s[3])}catch(x){toast(x.message)}if(W?.step===4)fillPhotos()}
+ $('.drops').onchange=async e=>{const el=e.target.closest('.drop'),f=e.target.files[0];if(!f)return;const s=list.find(x=>x[0]===el.dataset.k);try{await run(s[0],f,s[3])}catch(x){toast(x.message)}if(W?.step===5)fillPhotos()}
  $('#many').onchange=async e=>{
   const files=[...e.target.files].slice(0,20),free=list.filter(([k])=>k!=='logo'&&!W.photos[k]);let ok=0
   $('[data-next]').disabled=true
   for(const f of files){toast(`사진 ${ok+1} / ${files.length} 처리 중`);try{const s=free.shift();if(s)await run(s[0],f,s[3]);else (W.photos.more??=[]).push(await addPhoto(f,{}));ok++}catch(x){toast(f.name+' · '+x.message)}}
-  if(W?.step===4)fillPhotos();toast(ok+'장을 넣었습니다. 자리가 다르면 칸을 눌러 바꿔 주세요.')
+  if(W?.step===5)fillPhotos();toast(ok+'장을 넣었습니다. 자리가 다르면 칸을 눌러 바꿔 주세요.')
  }
 }
 async function create(){
  const b=$('[data-next]');b.disabled=true;b.textContent='만드는 중'
  try{
-  const {id}=await api('site.create',{template:W.tpl,industry:orig()?'':W.industry,info:W.info}),P=W.photos
+  const {id}=await api('site.create',{template:W.tpl,industry:W.industry,choice:W.choice,info:W.info}),P=W.photos
   if(Object.keys(P).length){
    const o=await api('site.open',{id}),doc=o.draft
    for(const s of W.pkg.defaults.sections)for(const [k,v] of Object.entries(s.d||{}))if(typeof v==='string'&&P[v]&&blocks[s.type].fields[k]?.type==='image'){const t=doc.sections.find(x=>x.id===s.id);if(t)t.d[k]=P[v].value}
