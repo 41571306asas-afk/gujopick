@@ -5,8 +5,8 @@ const W=(l,o={})=>({native,...o,l:{...shop,...l},n:{'STORE.free':0,...o.n},css:c
 export default {
  fashion:W({T:['items',{0:'{t}',1:'{won}',2:'{g}',$pic:'@item'}],B:['opts',{0:'{t}',1:'{won}',2:'추가',$pic:'@gallery'}]},{css:'#siz{display:none!important}.row img{border-radius:18px;object-fit:cover!important}'}),
  'wear-denim':W({HB:['=',[{0:'천천히'},{0:'보통'},{0:'빠르게'}]],CT:['items',{0:'{t}',1:'{d}',2:'{w}'},3],TX:['flow',{1:'{t}',2:'{d}'}],G1:['=',[{c0:'@hero',c1:'@process',c2:'@store'},{c0:'@gallery',c1:'@gallery',c2:'@gallery'}]],G2:['feats',{c0:'{t}',c1:'{d}'}]},{css:'#yr,#sz{display:none!important}'}),
- 'wear-hood':W({C:['points',{0:'{t}',1:'{accent}'}],G1:['=',[{c0:'@hero'},{c0:'@process'},{c0:'@store'}]],G2:['feats',{c0:'@gallery',c1:'{t}',c2:'{label}'}]},{n:{'STORE.hero.p':'{won1}',left:0,total:1},css:'#tm,#stock,section[data-gps="6"],#sz,#cs,header a[href="#stock"]{display:none!important}'}),
+ 'wear-hood':W({C:['points',{0:'{t}',1:'{accent}'}],G1:['=',[{c0:'@hero'},{c0:'@process'},{c0:'@store'}]],G2:['feats',{c0:'@gallery',c1:'{t}',c2:'{label}'}]},{n:{'STORE.hero.p':'{won1}',left:0,total:1},css:'#tm,#stock,section[data-gps="6"],#sz,#cs,header a[href="#stock"]{display:none!important}#shut .big{font-size:min(43vw,38svh,calc(88vw / var(--gp-n,2)))!important;line-height:1.05!important;white-space:nowrap}'}),
  'wear-knit':W({S0:['=',[{5:[{0:'{s1}',1:'{sd1}'},{0:'{s2}',1:'{sd2}'},{0:'{s3}',1:'{sd3}'}]},{5:[{0:'{s1}',1:'{sd1}'},{0:'{s2}',1:'{sd2}'},{0:'{s3}',1:'{sd3}'}]},{5:[{0:'{s1}',1:'{sd1}'},{0:'{s2}',1:'{sd2}'},{0:'{s3}',1:'{sd3}'}]}]],G1:['feats',{c0:'{t}',c1:'{d}'}]}),
- 'wear-tailor':W({G1:['steps',{c0:'{n}. {t}',c1:'{d}'},3]},{n:{'STORE.hero.p':'{won1}'},css:'#lo,#ln,#sc,#cm,#ui label{display:none!important}'}),
+ 'wear-tailor':W({G1:['steps',{c0:'{n}. {t}',c1:'{d}'},3]},{n:{'STORE.hero.p':'{won1}'},css:'#lo,#ln,#sc,#cm,#ui label{display:none!important}#fg{inset:0!important;translate:none!important;width:100%!important;height:100%!important;aspect-ratio:auto!important}#fg #tp{height:100%;object-fit:cover}'}),
  'wear-used':W({}),
 }

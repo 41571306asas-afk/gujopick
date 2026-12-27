@@ -2,6 +2,7 @@
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
 import {car,device,DEVICE_CSS} from './velora/make.mjs'
+import solo from './solo.mjs'
 import {html as dealerHtml,modules as dealerModules,opts as D} from './dealer/make.mjs'
 const pension={category:'펜션 · 숙소',schema:'LodgingBusiness'}
 const ROOMS=(cols={},o={})=>({label:'객실',main:'name',...o,cols:{name:'객실 이름',price:{label:'1박 가격',unit:'원'},weekday:{label:'평일 1박',unit:'원'},weekend:{label:'주말 1박',unit:'원'},base:{label:'기준 인원',unit:'명'},max:{label:'최대 인원',unit:'명'},alt:false,...cols}})
@@ -46,7 +47,7 @@ const LIST={
   lists:{ROOMS:ROOMS({no:'번호',en:'영문 이름',spec:{label:'객실 정보',cols:{0:'항목',1:'내용'}}}),G1:{label:'첫 화면 넘김 사진',fix:1},G2:{label:'머무는 동안',cols:{c1:'영문 제목',c3:'설명'}},G3:{label:'하루 시간표',cols:{c0:'시간'}},G4:FAQ}},
  'pension-07':{...pension,thumb:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80',file:'pension/07-moonlit-garden.html',title:'달빛정원',brand:{shop:['달빛정원']},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({'G2.c0':'대표 사진','G2.c2':'작은 제목','G2.c3':'소개','G2.c4':'특징 (한 줄에 하나)'}),G1:{label:'밤의 순서'}}},
- 'pension-08':{...pension,css:'body .hero h1{font-size:min(clamp(64px,23.5vw,400px),calc(94vw / var(--gp-n,4)))}',thumb:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',file:'pension/08-soyo-stay.html',title:'소요스테이',brand:{shop:['소요스테이']},words:['SOYO'],set:{'. 단, 이 페이지는 예시 템플릿이라 실제 예약은 접수되지 않았습니다.':'.'},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
+ 'pension-08':{...pension,css:'body .hero h1{font-size:min(clamp(64px,23.5vw,400px),calc(94vw / var(--gp-n,4)))}body footer .notice{display:none}',thumb:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',file:'pension/08-soyo-stay.html',title:'소요스테이',brand:{shop:['소요스테이']},words:['SOYO'],set:{'. 단, 이 페이지는 예시 템플릿이라 실제 예약은 접수되지 않았습니다.':'.'},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({code:'객실 기호','G2.c2':'영문 이름'}),G1:{label:'하지 않는 것'}}},
  'pension-09':{...pension,thumb:'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80',file:'pension/09-sea-forest-resort.html',title:'바다숲',brand:{shop:['바다숲']},words:['BADASUP','Badasup'],nums:{EXTRA:'인원 추가 1명 1박',weekend:'주말에 더하는 비율(%)',bf:'조식 바구니 1박',bbq:'바비큐 1회',pool:'온수풀 1박'},
   patch:[['WEEKEND = 0.2','WEEKEND = $gp.n("weekend",20)/100'],['var bf = 32000 *','var bf = $gp.n("bf",32000) *'],['won(59000)]); total += 59000','won($gp.n("bbq",59000))]); total += $gp.n("bbq",59000)'],['var pf = 40000 *','var pf = $gp.n("pool",40000) *']],
@@ -101,6 +102,8 @@ const order={
  set:{'후기는 견본 예시입니다. 실제 작업 때는 스튜디오 후기로 바꿉니다.':'','후기는 견본 예시입니다. 실제 작업 때는 헬스장 후기로 바꿉니다.':'','후기는 견본 예시입니다. 실제 작업 때는 사장님 가게 후기로 바꿉니다.':''},
  patch:[
   // 코드에 박혀 있던 상호 글자와 숫자도 편집 자리로 꺼낸다.
+  ['children:i.map((r)=>c("div",{className:`','children:i.filter((r)=>r.value).map((r)=>c("div",{className:`'],
+  ['["싼타페","벤츠",','["싼타페",$gp.t("IR:a1","벤츠"),'],
   ['children:["NOVA",s("span",{className:"text-sky-300",children:"WORKS"})]}),c("nav"','children:[$gp.t("qR:a1","NOVA"),s("span",{className:"text-sky-300",children:"WORKS"})]}),c("nav"'],['children:["NOVA",s("span",{className:"text-sky-300",children:"WORKS"})]}),c("p"','children:[$gp.t("qR:a2","NOVA"),s("span",{className:"text-sky-300",children:"WORKS"})]}),c("p"'],['{to:320,suffix:"곳+"','{to:$gp.n("qR:brands",320),suffix:"곳+"'],['["ROASTED",','[$gp.t("fR:a1","ROASTED"),'],['children:"西"','children:$gp.t("TR:a1","西")'],['children:"月"','children:$gp.t("TR:a2","月")'],['children:"西月"','children:$gp.t("TR:a3","西月")'],
   ['function xt({sample:e,onBack:t,onApply:i}){return ','function xt({sample:e,onBack:t,onApply:i}){return null;return '],['function Tt({sample:e,onApply:t,dark:i=!1}){return ','function Tt({sample:e,onApply:t,dark:i=!1}){return null;return '],
   ['s("p",{className:"mt-1 text-sm text-white/45",children:"구조픽 견본 미리보기 · 가상의 가게 예시입니다."})',''],['children:["내 가게도 이렇게 만들기",','children:["문의 남기기",'],
@@ -126,4 +129,5 @@ Object.assign(LIST,{$order:order,
  pilates:O('숨결 필라테스','필라테스 · 요가',{address:'서울 성동구 성수이로 일대',hours:'평일 07:00 – 22:00 · 토 09:00 – 15:00',closed:'일요일 휴무'},{schema:'HealthClub',hide:['preview-reviews'],lists:{'xR:children.nav':{label:'위쪽 메뉴',fix:1},menu:{label:'수업과 가격',main:'name',max:60,cols:{photoAlt:false}},'xR:r':{label:'목적별 프로그램',cols:{alt:false}},'xR:a':{label:'회원 후기',fact:1},'xR:n':{label:'시간표',cols:{day:'요일',rows:{label:'수업',cols:{0:'시각',1:'수업 이름'}}}},'xR:children.children.children.children':{label:'수업 약속'}}}),
  restaurant:O('온밥상','음식점',{address:'서울 성동구 성수이로 일대',hours:'수–월 11:00 – 21:00 (브레이크 15:00 – 17:00)',closed:'화요일 휴무'},{schema:'Restaurant',hide:['preview-reviews'],lists:{'WR:children.nav':{label:'위쪽 메뉴',fix:1},'WR:m':{label:'손님 후기',fact:1}}})
 })
+for(const id in solo)LIST[id].patch=[...(LIST[id].patch||[]),...solo[id]]
 export default LIST

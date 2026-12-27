@@ -15,15 +15,19 @@ export const textOf=(tpl,doc,k)=>slotText(tpl,doc,k)
 export const rowsOf=(tpl,doc,k)=>doc.l?.[k]||tpl.l[k].rows
 // 카드에 든 글자는 그 줄의 값에서 가져온다. {{price#}} 는 쉼표를 넣은 금액이다.
 const won=v=>typeof v==='number'?v.toLocaleString('en-US'):v??''
-export const template=(t,row)=>t.replace(/\{\{([^}#]+)(#?)\}\}/g,(_,k,f)=>f?won(row[k]):String(row[k]??''))
-export function cardText(tpl,k,row){const s=tpl.t[k];if(s.g[2]==='#')return s.v;if(s.d)return template(s.d,row);const [,,c,j]=s.g,v=row[c];return j===undefined?v??'':v?.[j]??''}
-export function slotText(tpl,doc,k){const s=tpl.t[k];if(!s.g||!doc.l?.[s.g[0]])return doc.t?.[k]??s.v;const row=doc.l[s.g[0]].find(r=>r.$===s.g[1]&&!r.$c);return row?cardText(tpl,k,row):s.v}
+export const template=(t,row)=>t.replace(/\{\{([^}#₩]+)([#₩]?)\}\}/g,(_,k,f)=>f==='₩'?Number(row[k])?won(row[k])+'원':'상담 후 안내':f?won(row[k]):String(row[k]??''))
+// 업종 자동 구성에서는 숙박 단위(1박, 기준 인원)가 붙은 틀을 업종에 맞는 틀로 바꿔 쓴다.
+const shape=(tpl,doc,d)=>doc?.auto&&(tpl.auto?.d?.[d]??(doc.auto.one?tpl.auto?.d1?.[d]:undefined))||d
+export function cardText(tpl,k,row,doc){const s=tpl.t[k];if(s.g[2]==='#')return s.v;if(s.d)return template(shape(tpl,doc,s.d),row);const [,,c,j]=s.g,v=row[c];return j===undefined?v??'':v?.[j]??''}
+export function slotText(tpl,doc,k){const s=tpl.t[k];if(!s.g||!doc.l?.[s.g[0]])return doc.t?.[k]??s.v;const row=doc.l[s.g[0]].find(r=>r.$===s.g[1]&&!r.$c);return row?cardText(tpl,k,row,doc):doc.auto?'':s.v}
+// 업종 자동 구성에서 빠진 줄은 화면에서 지워지기 전에도 견본 글과 사진을 싣지 않는다.
+const dropped=(M,doc,k)=>{const g=M[k].g;return !!(doc.auto&&g&&doc.l?.[g[0]]&&!doc.l[g[0]].some(r=>r.$===g[1]&&!r.$c))}
 const slotCell=(M,doc,k)=>{const g=M[k].g,row=g&&doc.l?.[g[0]]?.find(r=>r.$===g[1]&&!r.$c);return row?row[g[2]]:undefined}
 const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
- const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
+ const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
  for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
@@ -42,7 +46,7 @@ function cards(tpl,doc,put,url){
   const rows=doc.l?.[G.l];if(!rows)continue;const n=tpl.l[G.l].rows.length,pic=v=>PIC(v)?url(v):v
   for(const [c,r,t,k] of G.cells)if(t==='u'){const row=rows.find(x=>x.$===r&&!x.$c);if(row&&JSON.stringify(row[c])!==JSON.stringify(tpl.l[G.l].rows[r][c]))u[k]=(row[c]||[]).map(put)}
   if(rows.length===n&&rows.every((r,i)=>r.$===i&&!r.$c))continue
-  const q=G.cells.filter(x=>x[2]==='q');g.push({id,attrs:G.attrs,...(q.length?{q:q.map(x=>[x[1],x[3],x[4]])}:{}),rows:rows.map(r=>({$:r.$,o:tpl.l[G.l].rows[r.$].$key,k:r.$key,...(r.$c?{c:1,v:G.cells.filter(x=>x[1]===r.$&&x[2]!=='q').map(([c,,t,k])=>[t,k,t==='t'?(tpl.t[k].g?put(cardText(tpl,k,r)):put(doc.t?.[k]??tpl.t[k].v)):t==='i'?pic(r[c]):t==='n'?r[c]:(r[c]||[]).map(put)])}:{})}))})
+  const q=G.cells.filter(x=>x[2]==='q');g.push({id,attrs:G.attrs,...(q.length?{q:q.map(x=>[x[1],x[3],x[4]])}:{}),rows:rows.map(r=>({$:r.$,o:tpl.l[G.l].rows[r.$].$key,k:r.$key,...(r.$c?{c:1,v:G.cells.filter(x=>x[1]===r.$&&x[2]!=='q').map(([c,,t,k])=>[t,k,t==='t'?(tpl.t[k].g?put(cardText(tpl,k,r,doc)):put(doc.t?.[k]??tpl.t[k].v)):t==='i'?pic(r[c]):t==='n'?r[c]:(r[c]||[]).map(put)])}:{})}))})
  }
  return {...(g.length?{g}:{}),...(Object.keys(u).length?{u}:{})}
 }
@@ -77,16 +81,20 @@ function swap(html,doc,o){
 export function render(tpl,doc,o={}){
  o=withMedia(o)
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
+ // 업종 자동 구성에서 숨긴 구역(후기 등)은 편집 화면이 아니면 견본 글과 사진을 아예 싣지 않는다.
+ const mute=s=>doc.auto&&!o.edit&&(s.s>=0&&doc.hide?.includes(s.s)||s.off&&!s.a&&doc.auto.one&&/\d박|\d[인명]|\d원/.test(s.v))
  for(const p of tpl.parts){
   if(typeof p==='string'){out.push(p);continue}
+  if(p.t&&mute(tpl.t[p.t]))continue
+  if(p.i&&!p.full&&mute(tpl.i[p.i])){out.push('data:,');continue}
   if(p.t){const near=tpl.t[p.t].g&&doc.l?.[tpl.t[p.t].g[0]]
    const v=say(textOf(tpl,doc,p.t),w)
    if(!p.c){out.push(esc(v.replace(/\n/g,' ')));continue}
    const x=p.svg?esc(v.replace(/\n/g,' ')):esc(v).replace(/\n/g,'<br>');out.push((o.edit||near)&&!p.svg?`<!--gp:${p.t}-->${x||'\u200b'}<!--/gp-->`:x)
-  }else if(p.i){const q=tpl.i[p.i].g?slotCell(tpl.i,doc,p.i):doc.i?.[p.i],own=q!==undefined&&q!==tpl.i[p.i].v,u=own?PIC(q)?o.image?.(q.src):q:'';if(p.full)out.push(u?'':`${p.full}="${p.d}"`);else out.push(u?esc(u):p.d)}
+  }else if(p.i){const q=tpl.i[p.i].g?slotCell(tpl.i,doc,p.i):doc.i?.[p.i],own=q!==undefined&&q!==tpl.i[p.i].v,u=own?PIC(q)?o.image?.(q.src):q:'';if(p.full)out.push(u?'':`${p.full}="${p.d}"`);else out.push(u?esc(u):dropped(tpl.i,doc,p.i)?'data:,':p.d)}
   else if(p.mark)out.push(o.edit||tpl.i[p.mark].g&&doc.l?.[tpl.i[p.mark].g[0]]?`data-gpi="${p.mark}" `:'')
   else if(p.nmark)out.push(doc.l?.[tpl.n[p.nmark].g?.[0]]?`data-gpn="${p.nmark}" `:'')
-  else if(p.sync)out.push(tpl.g&&Object.keys(tpl.g).length?`<script${nonce}>$gp.sync()</script>`:'')
+  else if(p.sync)out.push(tpl.g&&Object.keys(tpl.g).length||doc.auto&&tpl.auto?.at?`<script${nonce}>$gp.sync()</script>`:'')
   else if(p.c)out.push(doc.theme?.c?.[p.c]||tpl.c[p.c].v)
   else if(p.n)out.push(String((tpl.n[p.n].g?slotCell(tpl.n,doc,p.n):doc.n?.[p.n])??tpl.n[p.n].v))
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
@@ -96,6 +104,7 @@ export function render(tpl,doc,o={}){
  }
  if(!doc.auto)return out.join('')
  let html=swap(out.join(''),doc,o);for(const u of tpl.auto?.mute||[])html=html.split(u).join('data:,') // 업종과 맞지 않는 견본 영상은 내려받지 않는다
+ for(const [,a] of tpl.auto?.at||[])html=html.replace(new RegExp(a==='value'?'(<option value=")[^"]*[가-힣][^"]*(?=")':'(\\s'+a+'=")[^"]*[가-힣][^"]*(?=")','g'),'$1') // 이름표는 화면이 열릴 때 보이는 글자로 다시 채운다
  if(tpl.auto?.app)html=html.replace(new RegExp('src="'+tpl.auto.app[0]+'[^"]*"'),()=>'src="'+root(tpl.auto.app[1])+'"').replace(/<script[^>]*src="[^"]*three-kit[^"]*"><\/script>/,'')
  return html
 }

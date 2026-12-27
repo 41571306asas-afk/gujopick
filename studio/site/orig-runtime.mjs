@@ -40,10 +40,12 @@ export function boot(D){
      return e})
     for(const k in card)card[k].remove();for(const e of list){mark.before(e);for(const x of [e,...e.querySelectorAll('[data-gpnew]')])if(x.dataset.gpnew){const [a,v]=x.dataset.gpnew.split('|');x.setAttribute(a,v);delete x.dataset.gpnew}}mark.remove()
    }
+   // 화면 글자를 따라가야 하는 숨은 이름표(사진 제목, 옵션 이름)를 새 글자에 맞춘다.
+   for(const [q,a,from] of D.at||[])for(const e of d.querySelectorAll(q)){let v=from;if(from[0]!=='='){const b=from[0]==='^'?e.closest('label')?.querySelector(from.slice(1)):from==='.'?e:e.querySelector(from),t=b&&d.createTreeWalker(b,4);v='';while(t&&!v&&t.nextNode())v=t.currentNode.nodeValue.replace(/\u200b/g,'').trim()}else v=from.slice(1);if(v)e.setAttribute(a,v)}
   },
   pick(rows,at){const got=at.map(n=>rows.find(r=>r.$===n)).filter(Boolean);return got.length?got:rows.slice(0,at.length)},
   own:s=>/^(data:|https?:|\/(api|image|assets|tpl|originals)\/)/.test(s||''),
-  or:(a,b)=>D.auto?b:a,u:p=>D.auto?D.m?.[p.slice(1)]||p:p,won:(n,s)=>D.free&&!n?'상담 후 안내':s,
+  or:(a,b)=>D.auto?b:a,u:p=>D.auto?D.m?.[p.slice(1)]||p:p,won:(n,s,all)=>!n&&(D.free||all&&D.auto)?'상담 후 안내':s,unit:(n,s)=>D.free&&!n?'':s,solo:(a,b)=>D.solo?b:a,x:k=>D.x?.[k]||'',
   law:()=>D.law.map(x=>x.replace(/[<>&]/g,'')).join(' · '),
   info:D.info,
   map:()=>D.info.address?'https://map.naver.com/p/search/'+encodeURIComponent(D.info.address):'#gp-law',

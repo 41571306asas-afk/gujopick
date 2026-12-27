@@ -32,6 +32,9 @@ export function lexicon(p,label){
 const INFO=/\{(shop|shopHead|shopInitial|shopSecond|shopTail|shopA|shopB|owner|registration|phone|email|address|hours|closed|slogan|intro|tel)(\|[가-힣]{1,2})?\}/g
 // 업체 정보 자리를 남겨 두고 업종 낱말만 채운다.
 export function pour(v,W){const keep=[];const x=String(v).replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`);const y=fill(x,Object.fromEntries(Object.entries(W).map(([k,s])=>[k,typeof s==='string'?s.replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`):s])));return y.replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[i])}
+// 금액이 정해지지 않은 업종에서는 금액을 계산해 준다는 말 대신 상담을 안내한다.
+const FREE=[[/^(\S+ )?(예상 )?금액 계산기$/,'상담 신청서'],[/^예상 금액 계산$/,'상담 신청'],[/^(예상 )?금액 (보기|살펴보기|계산하기)$/,'상담 신청하기'],[/로 (계산하기|견적 보기)/g,'로 상담하기'],[/^날짜 골라 금액 보기$/,'날짜 골라 상담하기'],[/^날짜를 고르면,?\n(예상 )?금액이 바로 \S+$/,'편한 날짜를\n알려 주세요'],[/^표에 적으면\n금액이 나옵니다$/,'표에 적으면\n상담을 준비합니다'],[/계산기에 바로 반영됩니다/g,'신청서에 바로 담깁니다'],[/[^.\n]*(금액|총액|합계)[^.\n]*(계산|비교|반영|바뀝|보입|나옵|확인해 보|표시)[^.\n]*\.?/g,'고른 내용으로 상담을 준비합니다.']]
+export const noPrice=v=>FREE.reduce((x,[a,b])=>x.replace(a,b),v)
 function source(name,p){
  const row=(t,d,x={})=>({t,d,w:'',g:'',won:0,k:'',...x,man:String(Math.max(0,Math.round((x.won||0)/1e4)))})
  const S={items:()=>p.items.map(x=>row(x.name,x.desc,{w:x.price,g:x.group,won:x.won})),feats:()=>p.feats.map(([a,b])=>row(a,b,{g:p.label})),steps:()=>p.steps.map(x=>row(x.title,x.body)),faq:()=>p.faq.map(x=>row(x.title,x.body)),flow:()=>p.flow.map(([k,a,b])=>row(a,b,{k})),opts:()=>p.opts.map(([a,b,w])=>row(a,b,{w:won(w),won:w})),points:()=>p.points.map(x=>row(x,'')),groups:()=>[...new Set(p.items.map(x=>x.group))].map(g=>row(g,p.items.filter(x=>x.group===g).map(x=>x.name).join(', ')))}
@@ -48,11 +51,12 @@ export function autoOrig(tpl,pack,{label='',take}={}){
  for(const [k,s] of Object.entries(tpl.i)){if(s.g)continue;const want=R.i?.[k]??order[at]??'gallery';at++;if(want==='-')continue;if(want[0]==='='){if(i[want.slice(1)])i[k]=i[want.slice(1)];continue}const x=shot(A.get(want));if(x){i[k]=x;alts.push(stockAlt(x.src.slice(6))||W.label)}}
  for(const [url,want] of Object.entries(R.m||{})){const x=shot(A.get(want));if(x)m[url]=x}
  for(let j=0;j<6;j++)W['alt'+(j+1)]=alts[j]||W.label+' 사진'
+ const solo=pack.kind!=='stay',quiet=pack.items.every(x=>!x.won)?noPrice:v=>v
  const pic1=(v,j)=>shot(v==='@item'?A.item(j):A.get(v.slice(1)))
  const put=(v,x)=>typeof v==='string'?/^@[a-z]+$/.test(v)?pic1(v,x.j):pour(v,{...W,...x}):Array.isArray(v)?v.map(y=>put(y,x)).filter(y=>y!==''):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,put(y,x)])):v
  for(const [k,s] of Object.entries(tpl.t)){
-  if(s.off||s.g&&s.g[2]!=='#')continue;const v=R.t?.[k]??R.v?.[s.v.trim()];if(v===undefined)continue
-  const x=v==='-'?'':cut(pour(v,W).trim(),s.m);if(x||v==='-')t[k]=x
+  if(s.off||s.g&&s.g[2]!=='#')continue;const v=R.t?.[k]??(solo&&R.sv?.[s.v.trim()]||R.v?.[s.v.trim()]);if(v===undefined)continue
+  const x=v==='-'?'':cut(quiet(pour(v,W).trim()),s.m);if(x||v==='-')t[k]=x
  }
  const cast=(v,s)=>s.t==='bool'?v===true||v==='true':s.t==='num'||s.t==='fig'?Number(String(v).replace(/[^\d.-]/g,''))||0:s.t==='text'&&typeof v==='string'?cut(v,s.max):s.t==='nums'?(Array.isArray(v)?v:[v]).map(x=>Number(x)||0):s.t==='strs'?(Array.isArray(v)?v:[v]).filter(Boolean):s.t==='rows'&&Array.isArray(v)?v.map((r,i)=>({$:i,...Object.fromEntries(Object.entries(r).map(([k,y])=>{const f=s.f.find(([c])=>String(c)===k);return [k,f?cast(y,f[2]):y]}))})):v
  for(const [k,[src,map,count,skip=0]] of Object.entries(R.l||{})){

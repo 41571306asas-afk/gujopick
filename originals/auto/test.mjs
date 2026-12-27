@@ -19,7 +19,8 @@ if(understand('  ').pack)say('빈 업종')
 const FAMILY={stay:[/^pension|^stay/,/객실|숙박|체크인|체크아웃|투숙|노천탕|풀빌라|미끄럼틀|바비큐|한옥/],wear:[/^wear|^fashion/,/바지|니트|후드|청바지|기장|수선|코디|옷장|치수표/],car:[/^car$|^bike|^detail|^super|^dealer/,/시승|주행거리|랩핑|오토바이|배기|매물|차량|엔진/],food:[/^bakery|^bar$|^cafe|^cinematic|^restaurant/,/반죽|원두|갈비|전통주|칵테일|바텐더|주막|연남|웨이팅/],body:[/^gym|^hair|^nail|^pilates/,/필라테스|헬스|멤버십|젤네일|커트|체형|트레이너|룩북/]}
 const info={shop:'바람결상회',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00',owner:'홍길동',registration:'000-00-00000'}
 const packs=[...trades().map(t=>[t.label,trade(t.id)]),...['침대 매입','요트 대여','사주','애견용품 판매','커피 원두 납품','노트북 수리','타투 학원'].map(q=>[q,understand(q).pack])].filter(x=>x[1])
-let made=0
+const DEEP=new Set(['미용실','법률사무소','인테리어','중고 노트북 매입','카페','캠핑장','학원','꽃집'])
+let made=0,deep=0
 for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json')){
  const tpl={kind:'orig',...JSON.parse(fs.readFileSync(new URL(f,D),'utf8'))};tpl.auto=rules(tpl.id,tpl);if(!tpl.auto){say(tpl.id,'업종 연결 규칙이 없습니다');continue}
  const [kind,[,word]]=Object.entries(FAMILY).find(([,[re]])=>re.test(tpl.id))||[0,[0,null]]
@@ -37,7 +38,15 @@ for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json
   if(word)for(const m of all.matchAll(new RegExp(word,'g')))if(!own.includes(m[0])){const i=all.indexOf(m[0]);say(who,'다른 업종 낱말',m[0],'“'+all.slice(Math.max(0,i-12),i+14).replace(/\n/g,' ')+'”');break}
   const pics=[...Object.entries(doc.i).filter(([k])=>tpl.auto.i?.[k]?.[0]!=='=').map(([,v])=>v),...Object.values(doc.l),...Object.values(doc.m||{})],src=[...JSON.stringify(pics).matchAll(/"src":"media:([a-z0-9-]+)"/g)].map(m=>m[1]),dup=src.filter((x,i)=>src.indexOf(x)!==i);if(dup.length)say(who,'같은 사진 반복',dup.join())
   for(const n of src)if(!stock[n]&&!/^(cut-|pet-|phone-|hair-|cafe-|biz-)/.test(n))say(who,'없는 사진',n)
-  if(label==='미용실'||label==='법률사무소'){const html=render(tpl,doc,{nonce:'n'});if(/\{(items?|h1a|action|label)\}/.test(html))say(who,'화면에 남은 자리');for(const u of tpl.auto.mute||[])if(html.includes(u))say(who,'견본 영상이 남음',u)}
+  if(DEEP.has(label)){
+   const html=render(tpl,doc,{nonce:'n'}),text=html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,'\n');deep++
+   if(/\{(items?|h1a|action|label)\}/.test(html))say(who,'화면에 남은 자리');for(const u of tpl.auto.mute||[])if(html.includes(u))say(who,'견본 영상이 남음',u)
+   // 화면에서 지워지는 줄까지 포함해, 내보내는 HTML 어디에도 견본의 글과 사진이 없어야 한다
+   const mine=new Set([...out,...Object.values(doc.t)].map(x=>String(x).trim())),kept=new Set(Object.entries(tpl.t).filter(([k,x])=>!shown(x)||doc.t[k]===undefined&&!(x.g&&doc.l[x.g[0]])).map(([,x])=>x.v.trim())),joined=[...mine].join('\n')
+   for(const [k,x] of Object.entries(tpl.t)){const v=x.v.trim();if(x.j||!shown(x)||v.replace(/[^가-힣]/g,'').length<5||kept.has(v)||KEEP.has(v)||joined.includes(v))continue;if(text.includes('>'+v+'<')||text.includes('"'+v+'"'))say(who,'HTML에 남은 견본 글',k,v.slice(0,30))}
+   for(const [k,x] of Object.entries(tpl.i))if(x.g&&doc.l[x.g[0]]&&text.includes('src="'+x.v.replace(/&/g,'&amp;')+'"'))say(who,'HTML에 남은 견본 사진',k)
+   if(doc.auto.one){const m=/>[^<>]*(\d박|기준 \d+[인명]|\d+인 기준|(?<![\d,])0원)[^<>]*</.exec(text);if(m&&!own.includes(m[1]))say(who,'업종과 맞지 않는 단위',m[0].slice(1,40).trim())}
+  }
   if(label==='미용실'&&!reviewOrig(doc,tpl).facts.length&&Object.keys(doc.auto.l).length)say(who,'예시 금액을 확인하지 않고 게시할 수 있음')
  }
 }
