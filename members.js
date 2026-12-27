@@ -134,6 +134,7 @@
   'hair-panels':['한 장씩','전체 화면 한 장씩형 구조']
  };
  function sampleId(el){
+  if(document.body.dataset.gpDemo)return document.body.dataset.gpDemo;
   try{
    const fromHref=new URL(el.getAttribute('href')||'',location.href).searchParams.get('sample');
    if(fromHref)return fromHref;
