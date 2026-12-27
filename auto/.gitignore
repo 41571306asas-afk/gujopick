@@ -5,3 +5,4 @@ studio/render/f/
 studio/out/
 studio/tex/*.png
 __pycache__/
+studio/render/scr/

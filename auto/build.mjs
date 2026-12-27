@@ -56,10 +56,13 @@ swap('</style>\n</head>',`
   .panel img.pos-aurelion,.panel img.pos-noctis,.panel img.pos-kairos{object-position:50% 22%;}
   .studio-sticky::after{content:""; position:absolute; inset:0; z-index:3; pointer-events:none; background:linear-gradient(90deg,rgba(8,9,11,.78),rgba(8,9,11,.30) 30%,transparent 46%);}
   @media (max-width:760px){ .studio-sticky::after{background:linear-gradient(180deg,rgba(8,9,11,.70),transparent 46%);} }
-  @media (min-width:761px){ .spec-rows{max-width:min(640px,35vw);} }
+  /* 원근 이동 때문에 넓은 화면에서 글자가 왼쪽 끝에 붙는 것을 로고 줄에 맞춘다 */
+  @media (min-width:761px){ .spec-rows{max-width:min(640px,35vw);} .hero-phase{left:calc(var(--pad) + 2.9vw);} .cockpit-ui{left:3.3vw;} }
+  @media (max-width:760px){ .hero-phase{left:calc(var(--pad) + 12px); right:calc(var(--pad) + 12px);} .cockpit-ui{padding-left:calc(var(--pad) + 16px); padding-right:calc(var(--pad) + 16px);} }
   #phase1 .label,#phase2 .label,.cockpit-ui .label{color:#e6e3db; text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.85);}
   .hero-lede{text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 18px rgba(0,0,0,.7);}
   #phase1::before{content:""; position:absolute; z-index:-1; left:-90px; top:-90px; bottom:-120px; width:min(860px,120vw); pointer-events:none; background:radial-gradient(closest-side,rgba(4,5,7,.62),rgba(4,5,7,.36) 55%,transparent);}
+  .cockpit-speed::before{content:""; position:absolute; z-index:-1; inset:-34px -40px -46px -34px; background:radial-gradient(closest-side,rgba(4,5,7,.72),rgba(4,5,7,.5) 60%,transparent);}
   .swatch{width:46px; height:46px;} .swatch::after{box-shadow:none;}
   .hero-lede,.manifesto-text,.cockpit-ui p,.info-row p,.apply-desc,.anno p,.panel-sub{word-break:keep-all;}
 </style>
