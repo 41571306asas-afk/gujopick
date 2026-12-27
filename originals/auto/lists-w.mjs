@@ -1,6 +1,6 @@
 // 의류 쇼핑몰 견본 6종. 진열, 담기, 문의서는 그대로 쓰고 옷에만 맞는 칸(치수, 배송비, 남은 수량)은 감춘다.
 const native={packs:['fashion']},shop={'STORE.notice':['=',[{0:'{band}'},{0:'{f1} · {f2}'}]],'STORE.cats':['groups',{0:'{t}'}],'STORE.items':['items',{n:'{t}',p:'{won}',c:'{g}',v:[{0:'{g}',1:'{accent}',2:'@item'}],z:'one',d:'{d}',m:'{trust}',s:'0',t:'',o:''}]}
-const css='#sh-gd dl>div:nth-child(2),.sh-sm .sh-ba,.sh-sm p:not(.t),.sh-sm small,.sh-dt details:last-child{display:none!important}'
+const css='#sh-gd dl>div:nth-child(2),.sh-sm .sh-ba,.sh-sm p:not(.t),.sh-sm small,.sh-dt details:last-child{display:none!important}#hero{overflow-x:clip}'
 const W=(l,o={})=>({native,...o,l:{...shop,...l},n:{'STORE.free':0,...o.n},css:css+(o.css||'')})
 export default {
  fashion:W({T:['items',{0:'{t}',1:'{won}',2:'{g}',$pic:'@item'}],B:['opts',{0:'{t}',1:'{won}',2:'추가',$pic:'@gallery'}]},{css:'#siz{display:none!important}.row img{border-radius:18px;object-fit:cover!important}'}),
