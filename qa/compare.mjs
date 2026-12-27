@@ -8,7 +8,7 @@ export function pairs(samples){
   const apparel=Object.hasOwn(wearKeys,id)
   const items=id==='bike'?['도심형 | 120만원 | 출퇴근용 | 2025 | 5000 | 125 | 정상,정상,정상,80%,70%,정상,없음,양호','투어링 | 320만원 | 장거리용 | 2026 | 900 | 500']:id==='stay'?['독채 | 190000 | 1박 | 250000']:id.startsWith('pension')?['가든 | 180000 | 정원 전망 | 220000 | 2 | 4 | 15000','포레스트 | 220000 | 숲 전망 | 260000 | 2 | 6 | 20000','테라스 | 250000 | 가족 객실 | 300000 | 4 | 8 | 20000','바비큐 | 30000 | 1회','조식 | 20000 | 1회']:id==='dealer-3d'?['296 | 가격 문의 | 차량 전시 | 레드']:id==='car'?['세단 | 36000000 | 점검 예시 | 세단 | 2024 | 30000km | 전기 | 81,82,83,84,85']:apparel?Array.from({length:8},(_,i)=>name+' '+(i+1)+' | 80000 | 소재 안내 | '+(i%2?'하의':'상의')+' | S,M,L | 화이트,블랙 | 10'):Array.from({length:5},(_,i)=>industry+' '+(i+1)+' | 35,000원 | 상세 안내')
   const profile=business({template:id,industry,shop:'테스트 매장',representative:'시험대표',registration:'0000000000',phone:'01000000000',intro:'견본 비교용 가상 매장입니다.',tagline:industry,items:items.join('\n'),hours:'매일 10시 – 18시',address:'서울 강남구',highlights:'3 | 개 | 객실 수\n2 | 명 | 기준 인원\n4 | 명 | 최대 인원\n1 | 층 | 안내 데스크'})
-  const img=sample.photo?.startsWith('/')?sample.photo:'/tpl/media/hair-room.webp'
+  const img=typeof sample.photo==='string'&&sample.photo.startsWith('/')?sample.photo:'/tpl/media/hair-room.webp'
   fs.writeFileSync('public/compare-'+id+'.html',businessPage(profile,apparel?{}:{cover:img,second:img,third:img}))
   list.push([id,name,sample.url,'/compare-'+id+'.html'])
  }

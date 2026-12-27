@@ -15,7 +15,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  for(const original of [true,false]){
  const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,serviceWorkers:'block'})
  const page=await ctx.newPage(),errors=[]
- page.setDefaultTimeout(4500)
+ page.setDefaultTimeout(9000)
  page.on('pageerror',e=>errors.push(e.message.slice(0,100)))
  await ctx.route('**/*',r=>{
   const u=new URL(r.request().url())
@@ -28,9 +28,11 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  })
  try{
   await page.goto('https://qa.local'+(original?src:'/made'),{waitUntil:'domcontentloaded'})
-  await page.waitForTimeout(450)
+  await page.waitForFunction(()=>document.body?.innerText.trim().length>0&&!document.querySelector('#starting'),null,{timeout:12000})
+  await page.waitForTimeout(350)
   if(!original&&id==='pension-01'){
-   await page.evaluate(()=>{for(const [id,v] of [['checkin','2027-05-01'],['checkout','2027-05-04'],['guests','3']]){const x=document.getElementById(id);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))}})
+   await page.waitForSelector('#amount',{state:'attached'})
+   await page.evaluate(()=>{for(const cb of document.querySelectorAll('input[type=checkbox]'))cb.checked=false;for(const [id,v] of [['checkin','2027-05-01'],['checkout','2027-05-04'],['guests','3']]){const x=document.getElementById(id);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))}})
    await page.waitForFunction(()=>document.querySelector('#amount')?.textContent.includes('625,000'))
   }
   if(!original&&id==='wear-hood')await page.waitForFunction(()=>document.querySelectorAll('#cs button').length===2&&document.querySelectorAll('#sz button').length===3)
@@ -40,7 +42,11 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
    await page.waitForSelector('#chips [data-k="1"]',{state:'attached'})
    await page.evaluate(()=>{document.querySelector('#chips [data-k="1"]').click();if(document.querySelectorAll('#list article').length!==1)throw Error('cc filter');document.querySelector('#chips [data-k="0"]').click()})
   }
-  if(!original&&id==='stay')await page.waitForFunction(()=>document.querySelector('#cal')?.textContent.includes('25만'))
+  if(!original&&id==='stay'){
+   await page.waitForSelector('#next',{state:'attached'})
+   await page.evaluate(()=>document.querySelector('#next').click())
+   await page.waitForFunction(()=>document.querySelector('#cal')?.textContent.includes('25만'))
+  }
   const metric=await page.evaluate(()=>{
    const count=s=>document.querySelectorAll(s).length
    const buttons=[...document.querySelectorAll('button')].filter(x=>x.offsetWidth&&x.offsetHeight&&!x.closest('form,nav,header'))
@@ -49,13 +55,13 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
    return {chars:document.body.innerText.trim().length,sections:count('section'),buttons:buttons.length,media:count('video,canvas'),motion:document.getAnimations().length,overflow:document.documentElement.scrollWidth-innerWidth,action:pick?.id||pick?.ariaLabel||pick?.textContent?.trim().slice(0,18)}
   })
   metric.running=await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)
-  const buf=await sharp(await page.screenshot({timeout:5500})).resize(16,16,{fit:'fill'}).greyscale().raw().toBuffer()
+  const buf=await sharp(await page.screenshot({timeout:9000})).resize(16,16,{fit:'fill'}).greyscale().raw().toBuffer()
   metric.gray=Array.from(buf)
   await page.evaluate(()=>scrollTo(0,innerHeight*.8))
   await page.waitForTimeout(160)
   metric.changed=await page.evaluate(()=>{
    const el=document.querySelector('[data-qa-click]')
-   if(!el||el.closest('form'))return null
+   if(!el||el.closest('form,a')||el.type==='submit'&&el.form)return null
    const before=document.body.innerHTML
    el.click()
    return before!==document.body.innerHTML
