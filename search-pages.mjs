@@ -262,7 +262,7 @@ const faq=[['웹제작 비용은 얼마인가요?','구조픽 간편웹제작 �
 publish('/faq','웹제작 비용·사이트제작 자주 묻는 질문','웹제작과 홈페이지 제작 신청 전에 결제 시점, 호스팅 비용과 업종별 견본 선택 방법을 확인하세요.',faq.map(([q,r])=>'<article>'+h(q)+p(r)+'</article>').join('')+h('서비스 바로가기')+cards(hub.slice(0,-1)),{questions:faq})
 for(const [id,x] of Object.entries(legal))publish('/'+id,x.title,'구조픽 서비스 이용과 개인정보 처리에 관한 '+x.title+'입니다. '+x.sections.map(([t])=>t).join(', ')+' 항목을 확인하세요.',x.sections.map(([title,body])=>h(title)+p(body)).join(''))
 await (await import('./guide/pages.mjs')).guides({publish,esc,write})
-;(await import('./portfolio/page.mjs')).portfolio({publish,esc,read,write,origin})
+;await (await import('./portfolio/page.mjs')).portfolio({publish,esc,read,write,origin})
 
 const map=Object.fromEntries(pages.map(x=>[x.path,[x.title,x.desc,x.card]]))
 write('search/routes.js',`(()=>{

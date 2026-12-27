@@ -1,0 +1,44 @@
+body:has([role=dialog][aria-modal=true],dialog[open],[aria-label="구조픽 AI 채팅 상담"]) gp-quick{display:none}
+.gp-intro{width:min(86%,1260px);margin:auto}
+.gp-stage{background:#fff;position:relative;overflow:hidden}
+.gp-intro{display:grid;grid-template-columns:41% 55%;gap:4%;padding:clamp(68px,6vw,112px) 0;align-items:center;letter-spacing:-.04em}
+.gp-words,.gp-visual{position:relative;animation:gp-appear .7s ease-out both}
+/* Keep the shadow and rounded clip stationary while the video surface updates. */
+.gp-visual{animation-delay:.12s;border-radius:clamp(16px,1.8vw,29px);box-shadow:0 26px 55px -17px #16284e55;contain:layout paint;isolation:isolate;overflow:hidden}
+@keyframes gp-appear{from{opacity:0;transform:translateY(15px)}}
+.gp-words h1{font-size:clamp(45px,4.85vw,77px);line-height:1.15;font-weight:860;letter-spacing:-.075em;margin:19px 0 23px;color:#101a33}
+.gp-words em{font-style:normal;color:#1b58e8}
+.gp-words p{font-size:clamp(15px,1.22vw,19px);line-height:1.65;color:#455574}
+.gp-actions{display:flex;align-items:center;gap:22px;margin:30px 0 16px}
+.gp-actions button,.gp-actions a{display:inline-flex;align-items:center;font-weight:700;font-size:16px;gap:20px;transition:.2s}
+.gp-actions button{padding:16px 24px;background:#205af4;color:white;border-radius:14px;box-shadow:0 6px 18px #175de022}
+.gp-actions button:hover{background:#1344cb;transform:translateY(-2px)}
+.gp-actions a:hover{color:#1852d8}
+.gp-words small{font-size:13px;color:#566783}
+.gp-film{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#101520;transform:translateZ(0)}
+@media(min-width:1171px) and (max-width:1580px){#video-ads.wrap,.more.wrap,.case.wrap{width:84%;margin-left:6%}.gp-intro{width:84%;margin-left:6%}}
+@media(max-width:1023px){.gp-intro{width:90%}.gp-actions{gap:14px}.gp-actions button,.gp-actions a{font-size:14px;gap:10px}.gp-actions button{padding:14px 16px}}
+@media(max-width:850px){.gp-intro{display:flex;flex-direction:column;gap:32px;padding:44px 0 50px;max-width:590px;align-items:stretch}.gp-words h1{font-size:clamp(43px,11.8vw,60px);margin:14px 0 17px}.gp-words p{font-size:15px}.gp-actions{margin:23px 0 13px;gap:20px}.gp-kicker{font-size:14px}.gp-words small{font-size:12px}.sample p,#report>div{padding-right:12px}}
+@media(max-width:375px){.gp-actions{gap:14px}.gp-actions a,.gp-actions button{font-size:13px}.gp-actions button{padding:13px 12px}.gp-words small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.gp-words,.gp-visual,.gp-kicker span{animation:none}}
+html:has(.gp-unified){scroll-padding-top:94px}
+.gp-unified{--gp-space:92px}
+.gp-unified .gp-bar,.gp-unified>header,.gp-unified[data-gp-layout="tools"] #__next>header,.gp-unified[data-gp-layout="order"] header:has(nav[aria-label="페이지 목차"]){display:none!important}
+.gp-unified:is([data-gp-layout="order"],[data-gp-layout="tools"],[data-gp-layout="simple"]){padding-top:var(--gp-space)}
+.gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)){padding-top:var(--gp-space)}
+body:has([role=dialog][aria-modal=true],dialog[open]) gp-header{display:none}
+.gp-unified .gp-stage{padding-top:76px}
+.gp-kicker{contain:layout;display:flex;align-items:center;gap:.28em;color:#162547;font-size:clamp(18px,1.55vw,24px);font-weight:700;letter-spacing:-.05em;white-space:nowrap}
+.gp-kicker mark{background:#ffed69;border-radius:5px;display:inline-block;position:relative;overflow:hidden;color:#112043;line-height:1.48}
+.gp-kicker span{display:block;white-space:nowrap;padding:0 .3em;text-align:center;line-height:1.48;font-weight:820}
+@media(max-width:650px){.gp-unified{--gp-space:74px}.gp-unified .gp-stage{padding-top:63px}.gp-kicker{font-size:clamp(15px,4.5vw,20px)}}
+#top dl[aria-label="구조픽 숫자 지표"]{border-top:0}
+#top .gp-pending{position:relative;border-top:0;padding-top:18px}
+#top .gp-pending:before{content:"";position:absolute;inset:0 0 auto;height:2px;transform:scaleX(0);transform-origin:left;background:#235bfa}
+#top .gp-pending dd,#top .gp-pending dt{opacity:0;font-variant-numeric:tabular-nums}
+#top .gp-count:before{animation:gp-line .95s cubic-bezier(.18,.8,.2,1) both}
+#top .gp-count dd{animation:gp-rise .66s cubic-bezier(.19,.9,.25,1) both}
+#top .gp-count dt{animation:gp-rise .58s .16s ease-out both}
+@keyframes gp-line{0%{transform:scaleX(0)}62%{transform:scaleX(1);background:#235bfa}100%{transform:scaleX(1);background:#101a33}}
+@keyframes gp-rise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#top .gp-pending :is(dd,dt),#top .gp-pending:before{animation:none;transform:none;opacity:1}}

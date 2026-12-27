@@ -432,3 +432,4 @@ const mainNew=main.replace(anchor,'s("a",{href:"/menu-photo#/my",className:"bloc
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
+await import('./experience/install.mjs')
