@@ -20,18 +20,18 @@ jobs:
           const a=s.indexOf('_i=[{id:',s.indexOf('종이 압인 · 한글 자모 심볼')-5000)
           console.log(s.slice(a,a+4100))
           NODE
-          python3 - <<'PY'
-          from PIL import Image,ImageOps
-          import glob,base64,io
-          out=Image.new('RGB',(800,800))
-          files=sorted(glob.glob('/tmp/catalog/assets/logo-*.jpg'))
-          for i,f in enumerate(files[:25]):
-              name=f.split('/')[-1].split('-')[1]
-              newer=glob.glob('logos/logo-'+name+'-2612.jpg')
-              print(i,name)
-              out.paste(ImageOps.fit(Image.open((newer or [f])[0]),(160,160)),(i%5*160,i//5*160))
-          b=io.BytesIO()
-          out.save(b,format='JPEG',quality=78)
-          v=base64.b64encode(b.getvalue()).decode()
-          for i in range(0,len(v),3000):print('sheet=',v[i:i+3000])
-          PY
+          npm install --prefix /tmp/catalog sharp@0.34.5 --no-audit --no-fund
+          cd /tmp/catalog
+          node <<'NODE'
+          const sharp=require('sharp'),fs=require('fs')
+          ;(async()=>{
+          const files=fs.readdirSync('assets').filter(f=>/^logo-.*jpg$/.test(f)).sort().slice(0,25)
+          const inputs=await Promise.all(files.map(async(f,i)=>{
+          const name=f.split('-')[1],newer=process.env.GITHUB_WORKSPACE+'/logos/logo-'+name+'-2612.jpg'
+          console.log(i,name)
+          return {input:await sharp(fs.existsSync(newer)?newer:'assets/'+f).resize(200,170).toBuffer(),left:i%5*200,top:Math.floor(i/5)*170}
+          }))
+          const v=(await sharp({create:{width:1000,height:850,channels:3,background:'white'}}).composite(inputs).jpeg({quality:80}).toBuffer()).toString('base64')
+          for(let i=0;i<v.length;i+=3000)console.log('sheet=',v.slice(i,i+3000))
+          })()
+          NODE
