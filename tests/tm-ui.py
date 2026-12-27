@@ -5,13 +5,13 @@ def mock(route):
     global rows,logged
     url=route.request.url
     if '/api/' not in url:
-        route.fulfill(path=Path('public')/url.split('/')[-1]);return
+        route.fulfill(path=Path('public')/url.split('/')[-1].split('?')[0]);return
     data=route.request.post_data_json
     op=data['op']; p=data.get('p',{})
     if op=='login': logged=True
     if op=='save': rows=[dict(id='one',data=p['data'],version=1)]
-    if op=='sent':rows[0]['data']['sms']='발송 기록'
-    route.fulfill(json=dict(id='one',who='유상덕',owner=False,events=[],rows=rows,sender='01000000000',optout='0800000000') if logged else dict(auth=False))
+    if op=='smsSend':rows[0]['data']['sms']='미동의'; rows[0]['data']['proof']=''
+    route.fulfill(json=dict(enabled=True,state='접수',used=0,month='2026-12',log={'one':{'state':'접수'}},id='one',who='유상덕',owner=False,events=[],rows=rows,sender='01000000000',optout='0800000000') if logged else dict(auth=False))
 with sync_playwright() as w:
     b=w.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
     for width in [360,1280]:
@@ -25,11 +25,12 @@ with sync_playwright() as w:
         a.click('.primary');a.click('#new')
         for k,v in dict(name='샘플 <업체>',source='자체 신청',phone='01000000000',next='2026-12-28T12:00',amount='99000',proof='요청 12/27').items():fill(k,v)
         for k,v in dict(deal='계약',call='재통화',sms='1회 동의').items():a.select_option('[name='+k+']',label=v)
+        assert a.is_checked('#auto')
         a.click('.primary')
-        assert a.get_attribute('#draft','href').startswith('sms:01000000000?body=')
-        assert a.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        a.click('#sent');a.wait_for_selector('.line')
-        assert '발송 기록' in a.inner_text('.line') and '99,000원' in a.inner_text('.line')
+        a.wait_for_selector('#error:text("저장 완료 · 문자 접수")')
+        assert not a.is_checked('#auto')
+        a.click('#back');a.wait_for_selector('.line')
+        assert '접수' in a.inner_text('.line') and '99,000원' in a.inner_text('.line')
         assert not a.query_selector('#issue')
         assert a.evaluate('document.documentElement.scrollWidth<=innerWidth')
         a.click('.line');a.select_option('[name=call]',label='수신거부')

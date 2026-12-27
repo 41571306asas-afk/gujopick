@@ -7,7 +7,7 @@ export default async function handler(req,res){
  try{
   const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-tm',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({op,p,sid:cookie('__Host-gp'),staff:cookie('__Host-gptm')}),signal:AbortSignal.timeout(15000)})
+   body:JSON.stringify({op,p,sid:cookie('__Host-gp'),staff:cookie('__Host-gptm')}),signal:AbortSignal.timeout(28000)})
   const data=await r.json()
   if(!r.ok)throw Error()
   if(data.token||op==='logout'){

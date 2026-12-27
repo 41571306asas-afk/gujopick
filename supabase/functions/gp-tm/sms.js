@@ -1,0 +1,73 @@
+const hex=buf=>Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')
+const enc=s=>new TextEncoder().encode(s)
+async function sol(c,path,body){
+ const date=new Date().toISOString(),salt=crypto.randomUUID().replaceAll('-','')
+ const key=await crypto.subtle.importKey('raw',enc(c.secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ const signature=hex(await crypto.subtle.sign('HMAC',key,enc(date+salt)))
+ const r=await fetch('https://api.solapi.com'+path,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(6500),
+ headers:{Authorization:'HMAC-SHA256 apiKey='+c.key+', date='+date+', salt='+salt+', signature='+signature,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+ if(!r.ok)throw Error('provider')
+ return r.json()
+}
+async function denied(c){
+ const numbers=[]
+ let startKey=''
+ for(let i=0;i<40;i++){
+  const q=new URLSearchParams({senderNumber:c.from,limit:'100'})
+  if(startKey)q.set('startKey',startKey)
+  const page=await sol(c,'/iam/v1/black/?'+q)
+  if(!Array.isArray(page.blackList))throw Error()
+  for(const row of page.blackList){
+   const num=String(row.recipientNumber).replaceAll('-','')
+   if(!/^0\d{8,10}$/.test(num))throw Error()
+   numbers.push(num)
+  }
+  startKey=page.nextKey
+  if(!startKey)return numbers
+ }
+ throw Error()
+}
+export async function gateway(op,p,db){
+ const info=await db('overview',{})
+ if(info.error)return info
+ if(op==='smsSetup'){
+  if(p.off==='yes')return db('configure',{off:'yes'})
+  const c={key:p.key,secret:p.secret,from:p.from}
+  try{
+   const ids=await sol(c,'/senderid/v1/numbers/active')
+   if(!ids.some(x=>x.phoneNumber===c.from&&x.status==='ACTIVE'))throw Error()
+   const numbers=await denied(c)
+   const r=await db('configure',c)
+   return r.error?r:db('sync',{from:c.from,numbers})
+  }catch{return {error:'연결 실패 · 활성 발신번호, API 키와 차단 조회 권한을 확인하세요.'}}
+ }
+ if(!info.enabled)return op==='smsOverview'?info:{error:'솔라피 미연결'}
+ const c=await db('credentials',{})
+ if(!c?.key||!c.secret)return {error:'솔라피 설정을 확인하세요.'}
+ try{
+  const numbers=await denied(c)
+  const result=await db('sync',{from:c.from,numbers})
+  if(result.error)throw Error()
+ }catch{return {error:'수신거부 조회 실패 · 발송을 중단했습니다.'}}
+ if(op==='smsOverview'){
+  await Promise.allSettled(c.pending.map(async gid=>{
+   const r=await sol(c,'/messages/v4/list?groupId='+encodeURIComponent(gid))
+   const item=Object.values(r.messageList).find(x=>x.groupId===gid)
+   const code=String(item?.statusCode)
+   if(/^[45]\d{3}$/.test(code))await db('receipt',{gid,state:code==='4000'?'전송 성공':'실패 '+code})
+  }))
+  return db('overview',{})
+ }
+ if(op!=='smsSend')throw Error()
+ const body='(광고) 구조픽 '+c.from+'\n요청하신 홈페이지 제작 안내입니다. 시안 2가지 확인 후 결제 가능하며 제작비는 99,000원입니다. 호스팅·도메인 별도 선택\nhttps://gujopick.com\n무료수신거부 080-500-4233'
+ const r=await db('reserve',{id:p.id,version:p.version,from:c.from,body})
+ if(r.error)return r
+ if(!r.job||!/^010\d{8}$/.test(r.to))throw Error()
+ try{
+  const reply=await sol(c,'/messages/v4/send-many/detail',{messages:[{type:'LMS',from:c.from,to:r.to,subject:'(광고) 구조픽 '+c.from,text:body}]})
+  const gid=reply.groupInfo?.groupId
+  const state=reply.failedMessageList?.length?'접수 실패':gid&&Array.isArray(reply.failedMessageList)?'접수':'결과 미확인'
+  await db('finish',{job:r.job,gid,state})
+  return {state}
+ }catch{return {state:'결과 미확인 · 재발송 전 솔라피에서 확인하세요.'}}
+}

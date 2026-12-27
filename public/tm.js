@@ -26,7 +26,7 @@ function login(first=false){
  $('form').onsubmit=run(async e=>{await api(first?'activate':'login',Object.fromEntries(new FormData(e.target)));await load()})
 }
 async function load(){
- try{db=await api('list')}catch(e){if(!db&&$('form.login'))return; if(!db)login();throw e}
+ try{const smsInfo=await api('smsOverview').catch(e=>({error:e.message}));db=await api('list');db.gateway=smsInfo}catch(e){if(!db&&$('form.login'))return; if(!db)login();throw e}
  $('#user').innerHTML=esc(db.who)+(db.owner?'　<a href="/#/admin">대표 관리자</a>':'　<button id="logout">로그아웃</button>')
  if(!db.owner)$('#logout').onclick=run(async()=>{await api('logout');login()})
  list()
@@ -35,16 +35,18 @@ function list(){
  err.textContent=''
  const today=time(Date.now()).slice(0,10),now=time(Date.now()).replace(" ","T")
  const conditions=[()=>true,d=>d.next?.startsWith(today),d=>d.next&&d.next<now,d=>['계약','입금 완료'].includes(d.deal)]
+ const g=db.gateway
  const groups=conditions.map(f=>db.rows.filter(r=>f(r.data)))
  app.innerHTML='<div class="bar"><h1>TM 영업관리</h1><div><button id="reload">새로고침</button> <button id="new" class="primary">＋ 업체 등록</button></div></div>'+
  '<div class="stats">'+['전체 업체','오늘 재통화','기한 지남','계약·입금'].map((v,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'active':'')+'">'+v+'<strong>'+groups[i].length+'</strong></button>').join('')+'</div>'+
  '<p><small>한국 시간 기준 · 계약 및 입금 합계 '+groups[3].reduce((n,r)=>n+Number(r.data.amount),0).toLocaleString()+'원 · 수동 기록</small></p>'+
+ '<p class="panel">'+(g.error?esc(g.error):'솔라피 · '+(g.enabled?'연결됨':'발송 꺼짐')+'　'+esc(g.month)+' 한도 사용 '+Number(g.used).toLocaleString()+' / 50,000원<br><small>장문 1건 50원 기준 · 실패 및 결과 미확인 포함 · 공용 080-500-4233<br>차단 목록 확인 '+esc(time(g.sync)||'대기')+'</small>')+'</p>'+
  '<div class="filters"><input id="q" placeholder="업체명, 번호, 업종, 지역" value="'+esc(query)+'"><select id="call">'+opt(['통화 전체',...calls],call)+'</select><select id="deal">'+opt(['계약 전체',...deals],deal)+'</select><select id="sms">'+opt(['문자 전체','미동의','1회 동의','발송 기록','수신거부'],sms)+'</select></div><section class="panel" id="rows"></section>'+
- (db.owner?'<details><summary>직원 계정 및 문자 설정</summary><p id="account">유상덕 · 7127 · '+esc(db.account)+'</p><button id="issue">일회용 코드 발급</button> <button id="stop">계정 정지</button><p id="code"></p><form class="grid"><label>실제 발신 번호<input required name="sender" value="'+esc(db.sender)+'"></label><label>연결된 무료 수신거부 080 번호<input required name="optout" value="'+esc(db.optout)+'"></label><button>문자 설정 저장</button></form></details>':'')
+ (db.owner?'<details><summary>직원 계정 및 문자 설정</summary><p id="account">유상덕 · 7127 · '+esc(db.account)+'</p><button id="issue">일회용 코드 발급</button> <button id="stop">계정 정지</button><p id="code"></p><form class="grid" autocomplete="off"><label>솔라피 등록 발신번호<input required name="from" pattern="0[0-9]{8,10}" value="'+esc(g.from)+'"></label><label>API Key<input required type="password" name="key" autocomplete="off"></label><label>API Secret<input required type="password" name="secret" autocomplete="off"></label><button>인증 확인 후 자동 발송 켜기</button></form><button id="off">자동 발송 중지</button></details>':'')
  function render(){
   let rows=groups[mode].filter(({data:d})=>(!call||call===d.call)&&(!deal||deal===d.deal)&&(!sms||sms===d.sms)&&[d.name,d.phone,d.industry,d.region].join(' ').toLowerCase().includes(query.trim().replaceAll('-','').toLowerCase()))
   if(mode===1||mode===2)rows.sort((a,b)=>a.data.next.localeCompare(b.data.next))
-  $('#rows').innerHTML=rows.map(({data:d},i)=>'<button class="line" data-row="'+i+'"><span>'+esc(d.name)+'<small>'+esc(d.phone)+' · '+esc(d.industry)+'</small></span><span>'+esc(d.call)+'<small>문자 '+esc(d.sms)+'</small></span><span>'+esc(d.deal)+'<small>'+Number(d.amount).toLocaleString()+'원</small></span><span class="'+(d.next&&d.next<now?'red':'')+'"><small>다음 통화</small>'+esc(d.next?.replace('T',' ')||'미정')+'</span></button>').join('')||'<p>표시할 업체가 없습니다.</p>'
+  $('#rows').innerHTML=rows.map(({data:d},i)=>'<button class="line" data-row="'+i+'"><span>'+esc(d.name)+'<small>'+esc(d.phone)+' · '+esc(d.industry)+'</small></span><span>'+esc(d.call)+'<small>문자 '+esc(d.sms)+' · '+esc(g.log?.[rows[i].id]?.state||'발송 이력 없음')+'</small></span><span>'+esc(d.deal)+'<small>'+Number(d.amount).toLocaleString()+'원</small></span><span class="'+(d.next&&d.next<now?'red':'')+'"><small>다음 통화</small>'+esc(d.next?.replace('T',' ')||'미정')+'</span></button>').join('')||'<p>표시할 업체가 없습니다.</p>'
   document.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>edit(rows[b.dataset.row]))
  }
  $('#q').oninput=e=>{query=e.target.value;render()}
@@ -60,7 +62,8 @@ function list(){
    $('#code').textContent=r.code?'24시간 이내 직원에게 안전하게 전달하세요. 일회용 코드 '+r.code:'정지 완료'
    $('#account').textContent='유상덕 · 7127 · '+(r.code?'코드 발급됨':'비활성')
   })
-  $('form').onsubmit=run(async e=>{await api('config',Object.fromEntries(new FormData(e.target)));await load()})
+  $('form').onsubmit=run(async e=>{await api('smsSetup',Object.fromEntries(new FormData(e.target)));await load()})
+  $('#off').onclick=run(async()=>{await api('smsSetup',{off:'yes'});await load()})
  }
  render()
 }
@@ -73,26 +76,39 @@ function edit(r={}){
  '<form class="grid">'+inp('name','업체명','required maxlength=100')+inp('phone','전화번호','type=tel required '+(r.id?'readonly':''))+inp('industry','업종')+inp('region','지역')+inp('source','연락처 출처','required')+inp('basis','전화 가능 근거 · 상담 요청 시점 등')+
  sel('call','통화 결과',calls)+inp('next','재통화 일시 · 한국 시간','type=datetime-local')+sel('deal','계약 상태',deals)+inp('amount','계약 금액(원)','type=number min=0 max=99999999999')+
  sel('sms','광고 문자',blocked?['수신거부']:['미동의','1회 동의',...(d.sms==='발송 기록'?['발송 기록']:[]),'수신거부'])+inp('proof','문자 동의 일시 및 경로')+
- '<label class="wide">상담 메모<textarea rows="3" name="memo" maxlength="1500">'+esc(d.memo)+'</textarea></label><button class="primary wide">저장</button></form><section id="send"></section><section id="history"></section>'
+ '<label class="wide">상담 메모<textarea rows="3" name="memo" maxlength="1500">'+esc(d.memo)+'</textarea></label><label class="wide" id="hint" hidden><input style="width:auto;display:inline" id="auto" type="checkbox"> 저장과 동시에 구조픽 제작 안내 장문 1건 발송 (한도 50원 사용)</label><button class="primary wide">저장</button></form><section id="send"></section><section id="history"></section>'
  window.scrollTo(0,0);$('#back').onclick=list
  $('form').onsubmit=run(async e=>{
   const data=Object.fromEntries(new FormData(e.target));data.amount=data.amount||'0'
   if(!blocked&&(['거절','수신거부'].includes(data.call)||data.sms==='수신거부')&&!confirm('이 번호를 수신거부로 등록하고 재통화 일정을 삭제합니다. 계속할까요?'))return
-  const saved=await api('save',{...ref,data});await load();edit(db.rows.find(x=>x.id===saved.id));err.textContent='저장 완료'
+  const sendNow=eligible()&&$('#auto').checked
+  const saved=await api('save',{...ref,data})
+  let msg='저장 완료'
+  if(sendNow){
+   try{
+    const result=await api('smsSend',{id:saved.id,version:(r.version||0)+1})
+    msg+=' · 문자 '+result.state
+   }catch(ex){msg+=' · '+ex.message+' 재발송 전 내역을 확인하세요.'}
+  }
+  await load();edit(db.rows.find(x=>x.id===saved.id));err.textContent=msg
  })
+ const f=$('form'),g=db.gateway
+ const eligible=()=>!!g.enabled&&f.elements.sms.value==='1회 동의'&&['통화 완료','자료 요청','재통화','관심'].includes(f.elements.call.value)&&/^010[0-9]{8}$/.test(f.elements.phone.value.replace(/[^0-9]/g,''))&&f.elements.proof.value.trim().length>=3
+ const update=()=>{
+  const yes=eligible()
+  $('#hint').style.display=yes?'block':'none'
+  if(!yes)$('#auto').checked=false
+  else if(d.sms!=='1회 동의'&&!$('#auto').dataset.changed)$('#auto').checked=true
+  $('.primary.wide').textContent=yes&&$('#auto').checked?'저장 및 문자 발송':'저장'
+  $('#send').textContent=(g.log?.[r.id]?.state||'')+' '+(yes?'09~20시 · 99,000원 홈페이지 안내 및 무료 수신거부 번호 포함':g.enabled?'010 번호, 통화 결과, 1회 동의와 동의 일시·경로를 입력하면 발송할 수 있습니다.':'자동 발송 꺼짐')
+ }
+ $('#auto').onchange=()=>{$('#auto').dataset.changed='1';update()}
+ f.oninput=e=>{if(e.target.id==='auto')e.target.dataset.changed='1';update()}
+ update()
  if(!r.id)return
- $('form').oninput=()=>{$('#send').innerHTML='<p>수정 사항을 저장한 후 문자를 준비하세요.</p>'}
- const send=$('#send')
- if(d.sms==='1회 동의'&&db.sender&&db.optout&&/^010\d{8}$/.test(d.phone)){
-  const body='(광고) 구조픽\n'+d.name+' 대표님, 요청하신 홈페이지 제작 안내입니다.\n제작비 99,000원 · 시안 2가지 확인 후 결제\n호스팅·도메인 별도 선택\nhttps://gujopick.com\n문의 '+db.sender+'\n무료수신거부 '+db.optout
-  send.className='panel'
-  send.innerHTML='<h2>문자 1회 발송</h2><textarea readonly rows="7"></textarea><p>등록한 발신 번호의 휴대폰에서 전송하세요. 통신 요금이 발생할 수 있습니다. 문자 앱에서 직접 보낸 뒤 기록하세요.</p><div class="bar"><a class="btn" id="draft">문자 앱 열기</a><button id="sent">발송 완료 기록</button></div>'
-  $('#draft').href='sms:'+d.phone+'?body='+encodeURIComponent(body);$('#send textarea').value=body
-  $('#sent').onclick=run(async()=>{if(confirm('휴대폰에서 실제로 전송했나요? 1회 동의가 소진됩니다.')){await api('sent',{...ref,body});await load()}})
- }else send.textContent=blocked?'':d.sms==='1회 동의'?'대표의 발신·080 번호 설정과 010 휴대폰 번호가 필요합니다.':'광고 문자 발송은 별도 1회 동의를 저장한 경우에만 가능합니다.'
  const h=$('#history')
  api('history',ref).then(({events})=>{
-  h.className='panel';h.innerHTML='<h2>활동 이력</h2>'+events.map(e=>'<div class="history"><small>'+esc(time(e.created)+' · '+e.actor)+'</small><br>'+esc(e.kind==='sent'?e.data.body:[e.data.call,e.data.deal,Number(e.data.amount).toLocaleString()+'원',e.data.next,e.data.sms,e.data.proof].filter(Boolean).join(' · ')+'\n'+(e.data.memo||''))+'</div>').join('')
+  h.className='panel';h.innerHTML='<h2>활동 이력</h2>'+events.map(e=>'<div class="history"><small>'+esc(time(e.created)+' · '+e.actor)+'</small><br>'+esc(['sent','auto'].includes(e.kind)?(e.kind==='auto'?'발송 요청 · '+e.data.proof+' / ':'')+e.data.body:[e.data.call,e.data.deal,Number(e.data.amount).toLocaleString()+'원',e.data.next,e.data.sms,e.data.proof].filter(Boolean).join(' · ')+'\n'+(e.data.memo||''))+'</div>').join('')
  }).catch(e=>h.textContent=e.message)
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
