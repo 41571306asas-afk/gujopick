@@ -2,7 +2,7 @@
 import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,thumb,infoField} from './kit.mjs'
 import {INFO,compose,matchIndustry,cleanInfo,fill,words} from '../model.mjs'
 import {blocks} from '../blocks.mjs'
-import {industries} from '../../../templates/registry.mjs'
+import {industries,packages as builtins,latest} from '../../../templates/registry.mjs'
 import {openEditor} from './edit.mjs'
 const app=$('#app');let me,templates,W=null,editor=null
 const blank=()=>({step:1,tpl:null,pkg:null,industry:'',info:{},photos:{},logoColor:true,color:null})
@@ -20,8 +20,16 @@ async function boot(){
 async function route(){
  $('.toast')?.remove()
  if(editor){const ok=await editor.close();editor=null;if(!ok)return}
- if(!await boot())return
  const [,page,id]=location.hash.split('/')
+ if(page==='sample'){
+  const [kind,key]=String(id).split('-')
+  const label=({phone:'중고 전자제품',pet:'애견미용실',hair:'헤어샵'})[kind]
+  const pkg=builtins[key+'@'+latest[key]]
+  if(!pkg||!label||pkg.manifest.public===false){location.hash='#/new';return}
+  W={...blank(),step:3,industry:label,pkg,tpl:key,sample:id}
+  return wizard()
+ }
+ if(!await boot())return
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb});if(!editor)location.hash='#/';return}
  if(page==='new'){
   if(!W){W=blank();const t=templates.find(t=>t.id===id&&t.engine===2) // 견본 화면에서 바로 온 경우 그 견본을 골라 둔다
@@ -43,7 +51,7 @@ const steps=['견본','업종','업체 정보','사진']
 function frame(title,lead,body,{next='다음',ready=true}={}){
  app.innerHTML=bar('새 홈페이지',W.step===1?'#/':'')+`<main class="page"><div class="steps" role="img" aria-label="${W.step}단계 / 4단계 ${steps[W.step-1]}">${steps.map((_,i)=>`<i class="${i<W.step?'on':''}"></i>`).join('')}</div><h1>${title}</h1><p>${lead}</p>${body}</main>
  <div class="foot">${W.step>1?'<button type="button" class="ghost" data-prev>이전</button>':'<span></span>'}<button type="button" class="go" data-next ${ready?'':'disabled'}>${next}</button></div>`
- $('[data-prev]')?.addEventListener('click',()=>{W.step--;wizard()});$('[data-next]').onclick=advance;scrollTo(0,0)
+ $('[data-prev]')?.addEventListener('click',()=>{if(W.sample&&W.step===2){location.assign('/examples');return}if(W.step===3)readInfo();W.step--;wizard()});$('[data-next]').onclick=advance;scrollTo(0,0)
 }
 const pack=()=>matchIndustry(industries,W.industry)
 function wizard(){[pickTemplate,pickIndustry,fillInfo,fillPhotos][W.step-1]()}
@@ -52,6 +60,21 @@ async function advance(){
   if(W.step===1){if(!W.tpl)throw Error('견본을 골라 주세요.');W.pkg=await pkgOf(W.tpl)}
   if(W.step===2&&!W.industry.trim())throw Error('업종을 고르거나 직접 입력해 주세요.')
   if(W.step===3){readInfo();if(!W.info.shop)throw Error('업체명을 입력해 주세요.');const bad=badInfo();if(bad)throw Error(bad)}
+  if(W.step===3&&W.sample&&!me){
+   const form=$('form')
+   try{
+    const r=await api('site.catalog')
+    if(!form.isConnected)return
+    if(!r.templates.some(t=>t.engine===2&&t.id===W.tpl))throw Error('현재 이용할 수 없는 견본입니다.')
+    W.pkg=await pkgOf(W.tpl)
+    if(!form.isConnected)return
+    templates=r.templates;me=r.user
+   }catch(e){
+    if(e.status!==401)throw e
+    const login=$('[data-login]',form)
+    login.hidden=false;login.scrollIntoView({block:'center'});return
+   }
+  }
   if(W.step===4)return create()
   W.step++;wizard()
  }catch(e){toast(e.message)}
@@ -95,6 +118,20 @@ function pickIndustry(){
 const first=['shop','phone','address','hours'],more=['slogan','intro','closed','kakao','place','instagram','youtube','blog','booking','store','email','owner','registration']
 function fillInfo(){
  frame('업체 정보를 알려주세요','지금은 업체명만 있어도 됩니다. 나머지는 편집하면서 채워도 되고, 대표자명과 사업자등록번호는 게시할 때 필요합니다.',`<form class="box">${first.map(k=>infoField(k,W.info[k])).join('')}<details style="margin-top:20px"><summary>더 입력하기</summary>${more.map(k=>infoField(k,W.info[k])).join('')}</details></form>`)
+ if(W.sample){
+  const form=$('form')
+  form.insertAdjacentHTML('afterbegin','<strong>'+h(W.pkg.manifest.title)+'</strong><iframe sandbox="allow-scripts" title="선택한 견본" style="width:100%;height:30vh;border:0;margin:12px 0;border-radius:12px"></iframe>')
+  form.insertAdjacentHTML('beforeend','<p hidden data-login>사진을 추가하고 저장하려면 <a class="btnlike" href="/menu-photo#/auth" target="_blank" rel="noopener">로그인 · 회원가입 ↗</a> 후 이 화면에서 다음을 눌러 주세요.</p>')
+  const view=$('iframe',form)
+  let timer
+  function draw(){
+   if(!form.isConnected)return
+   readInfo()
+   pageOf(compose(W.pkg,pack(),{label:W.industry,info:cleanInfo(W.info,false)})).then(html=>view.srcdoc=html).catch(e=>toast(e.message))
+  }
+  form.oninput=()=>{clearTimeout(timer);timer=setTimeout(draw,300)}
+  draw()
+ }
  $('form').onsubmit=e=>{e.preventDefault();advance()};$('form').onchange=readInfo
 }
 function readInfo(){for(const x of $$('form [name]'))W.info[x.name]=x.value.trim()}

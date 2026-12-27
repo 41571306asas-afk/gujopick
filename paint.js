@@ -67,16 +67,31 @@ const swatches=()=>`<div class="gp-sw" role="group" aria-label="배경색">${SW.
 const wire=(e,after)=>{e.addEventListener('click',x=>{const b=x.target.closest('[data-gpc]');if(b){x.preventDefault();x.stopPropagation();choose(b.dataset.gpc);after()}});e.addEventListener('input',x=>{if(x.target.type==='color'){x.stopPropagation();choose(x.target.value)}})}
 let pop
 const EDIT={'/wear/mono':'mono','/wear/hood':'hood','/wear/knit':'knit','/wear/tailor':'tailor','/wear/used':'used','/wear/denim':'denim'}
-const show=()=>{if(pop){pop.remove();pop=null;return}pop=document.createElement('div');pop.className='gp-bgp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','배경색 고르기');const src=(standalone?location.pathname:back()?.closest('.fixed')?.parentElement?.querySelector('main iframe')?.getAttribute('src')||'').replace(/\.html.*/,''),ed=EDIT[src];const maker=standalone&&location.pathname.startsWith('/sites/')?standalone.split('-')[1]:''
- const fill=()=>{pop.innerHTML=`<b>배경색 고르기</b>${swatches()}<p>고른 색은 신청서에 함께 적힙니다. 사진과 영상은 바뀌지 않아요.</p>${ed?`<a href="/wear/edit.html?s=${ed}${color?'&bg='+color.slice(1):''}">글자, 상품, 사진도 직접 꾸미기</a>`:''}${maker?`<a href="/maker.html#/new/${maker}">직접 만들기</a>`:''}`};fill();wire(pop,fill);document.body.append(pop)}
+const show=()=>{if(pop){pop.remove();pop=null;return}pop=document.createElement('div');pop.className='gp-bgp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','배경색 고르기');const src=(standalone?location.pathname:back()?.closest('.fixed')?.parentElement?.querySelector('main iframe')?.getAttribute('src')||'').replace(/\.html.*/,''),ed=EDIT[src]
+ const fill=()=>{pop.innerHTML=`<b>배경색 고르기</b>${swatches()}<p>고른 색은 신청서에 함께 적힙니다. 사진과 영상은 바뀌지 않아요.</p>${ed?`<a href="/wear/edit.html?s=${ed}${color?'&bg='+color.slice(1):''}">글자, 상품, 사진도 직접 꾸미기</a>`:''}`};fill();wire(pop,fill);document.body.append(pop)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){pop.remove();pop=null;document.querySelector('.gp-bgb')?.focus()}})
 addEventListener('pointerdown',e=>{if(pop&&!e.target.closest?.('.gp-bgp,.gp-bgb')){pop.remove();pop=null}},true)
 const dot=()=>color?`style="background:${color}"`:'class="gp-bgn"'
+function direct(q){
+ const id=standalone||document.body.dataset.gpDemo
+ if(!id||window!==window.top||q.parentElement.querySelector('.gp-direct'))return
+ const button=document.createElement('button')
+ button.type='button'
+ button.className='gp-direct'
+ button.textContent='직접 만들기'
+ button.onclick=()=>{
+  const shop=EDIT[location.pathname.replace(/\.html$/,'')]
+  if(shop)return location.assign('/wear/edit.html?s='+shop+(color?'&bg='+color.slice(1):''))
+  if(location.pathname.startsWith('/sites/'))return location.assign('/maker.html#/sample/'+encodeURIComponent(id))
+  location.assign('/projects.html?sample='+encodeURIComponent(id))
+ }
+ q.after(button)
+}
 function sync(){
  const b=back()
  document.documentElement.classList.toggle('gp-preview',!!b)
  if(!b){pop?.remove();pop=null}
- else{b.closest('.fixed')?.classList.add('gp-tools');let q=b.parentElement.querySelector('.gp-bgb');if(!q){q=document.createElement('button');q.type='button';q.className='gp-bgb';q.onclick=show;b.parentElement.lastElementChild.before(q)}const h=`<i ${dot()}></i><span>배경색 변경</span>`;if(q.dataset.c!==color+'.'){q.dataset.c=color+'.';q.innerHTML=h;q.setAttribute('aria-label','배경색 변경')}}
+ else{b.closest('.fixed')?.classList.add('gp-tools');let q=b.parentElement.querySelector('.gp-bgb');if(!q){q=document.createElement('button');q.type='button';q.className='gp-bgb';q.onclick=show;b.parentElement.lastElementChild.before(q)}direct(q);const h=`<i ${dot()}></i><span>배경색 변경</span>`;if(q.dataset.c!==color+'.'){q.dataset.c=color+'.';q.innerHTML=h;q.setAttribute('aria-label','배경색 변경')}}
  // 신청서 첫 단계
  if(standalone)return
  const form=document.querySelector('#apply form');if(form){let f=form.querySelector(':scope>.gp-bgf');if(!f){f=document.createElement('div');f.className='gp-bgf';f.dataset.gpStep='0';let d;try{d=JSON.parse(localStorage.getItem('gp-design')||'null')}catch{}f.dataset.note=d?.text&&new URLSearchParams(location.search).get('sample')===d.sample?'직접 꾸민 내용이 이 신청에 함께 담깁니다.':'';wire(f,()=>{});const s=[...form.children].find(c=>/어떤 구조로 만들어/.test(c.textContent))||form.querySelector('.gp-stepnav');s?form.insertBefore(f,s):form.append(f)}if(f.dataset.c!==color+'.'){f.dataset.c=color+'.';f.innerHTML=`<b>홈페이지 배경색${color?' '+color:''}</b>${swatches()}${f.dataset.note?`<p>${f.dataset.note}</p>`:'<p>제작 중에도 바꿀 수 있어요.</p>'}`}}
