@@ -1,13 +1,27 @@
 const hex=buf=>Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')
 const enc=s=>new TextEncoder().encode(s)
+async function rpc(method,data){
+ const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+ const r=await fetch(Deno.env.get('SUPABASE_URL')+'/rest/v1/rpc/'+method,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(4000)})
+ if(!r.ok)throw Error('gateway')
+ return r.json()
+}
 async function sol(c,path,body){
  const date=new Date().toISOString(),salt=crypto.randomUUID().replaceAll('-','')
  const key=await crypto.subtle.importKey('raw',enc(c.secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
  const signature=hex(await crypto.subtle.sign('HMAC',key,enc(date+salt)))
- const r=await fetch('https://api.solapi.com'+path,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(6500),
- headers:{Authorization:'HMAC-SHA256 apiKey='+c.key+', date='+date+', salt='+salt+', signature='+signature,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
- if(!r.ok)throw Error('provider')
- return r.json()
+ const auth='HMAC-SHA256 apiKey='+c.key+', date='+date+', salt='+salt+', signature='+signature
+ const task=await rpc('gp_seoul_enqueue',{payload:{path,body,auth}})
+ if(!task)throw Error('offline')
+ const until=Date.now()+15000
+ while(Date.now()<until){
+  await new Promise(resolve=>setTimeout(resolve,450))
+  const r=await rpc('gp_seoul_read',{task})
+  if(!r)continue
+  if(!r.ok)throw Error('provider')
+  return r.value
+ }
+ throw Error('timeout')
 }
 async function denied(c){
  const numbers=[]
@@ -39,7 +53,7 @@ export async function gateway(op,p,db){
    const numbers=await denied(c)
    const r=await db('configure',c)
    return r.error?r:db('sync',{from:c.from,numbers})
-  }catch{return {error:'연결 실패 · 활성 발신번호, API 키와 차단 조회 권한을 확인하세요.'}}
+  }catch{return {error:'서울 서버 연결 및 활성 발신번호, API 키와 차단 조회 권한을 확인하세요.'}}
  }
  if(!info.enabled)return op==='smsOverview'?info:{error:'솔라피 미연결'}
  const c=await db('credentials',{})

@@ -9,7 +9,15 @@ const db=async(op,p)=>{
  if(op==='reserve')return blocked?{error:'blocked'}:{job:'one',to:'01000000001'}
  return {}
 }
-global.fetch=async (url,o)=>{
+global.Deno={env:{get:()=> 'mock'}}
+let queued
+global.fetch=async (url,options)=>{
+ const data=JSON.parse(options.body)
+ if(url.endsWith('/gp_seoul_enqueue')){queued=data.payload;return Response.json('job')}
+ assert.ok(url.endsWith('/gp_seoul_read'))
+ return Response.json({ok:true,value:await (await provider(queued.path,{headers:{Authorization:queued.auth},method:queued.body?'POST':'GET',body:JSON.stringify(queued.body)})).json()})
+}
+async function provider(url,o){
  assert.match(o.headers.Authorization,/signature=[a-f0-9]{64}$/)
  if(o.method==='POST'){
   posts++
