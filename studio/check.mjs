@@ -4,7 +4,7 @@ import {confirm} from './payments.mjs'
 import {searchReport} from './reports.mjs'
 import {randomUUID} from 'node:crypto'
 const db=initial()
-const a={role:'owner',id:'admin'},b={id:'buyer'},c={id:'other'}
+const a={role:'owner',id:'admin'},b={id:'buyer',role:'customer'},c={id:'other',role:'customer'}
 const doIt=(u,op,fields={})=>apply(db,u,{op,...fields})
 const item=doIt(b,'buy',{plan:'pack10',key:randomUUID()})
 assert.throws(()=>doIt(b,'paid',{id:item.receipt}))
@@ -55,3 +55,40 @@ assert.throws(()=>apply(db,b,cmd))
 apply(db,a,cmd);apply(db,a,cmd)
 assert.equal(view(db,b).reports.length,1);assert.equal(view(db,c).reports.length,0)
 console.log('PASS permissions, idempotent credits and payments, delivery, revisions, ME, drafts, mocked Toss and Search Console')
+const {google,credential}=await import('./google.mjs')
+const {randomBytes}=await import('node:crypto')
+const fs=await import('node:fs')
+const dir=fs.mkdtempSync('/tmp/gp-oauth-')
+process.env.GP_TEST_DB=dir+'/gp-test.sqlite'
+process.env.GP_GSC_VAULT=randomBytes(32).toString('base64')
+process.env.GP_GSC_REDIRECT='https://sample.invalid/api/search-console'
+const admin={role:'owner',id:randomUUID()}
+const incoming={method:'POST',headers:{origin:'https://sample.invalid',host:'sample.invalid','content-type':'application/json'}}
+const res={setHeader(k,v){this[k]=v},json(v){this.data=v},redirect(code){this.code=code}}
+await assert.rejects(()=>google(incoming,res,b))
+await google(incoming,res,admin)
+const state=new URL(res.data.url).searchParams.get('state')
+const callback={method:'GET',headers:{...incoming.headers,cookie:res['Set-Cookie'].split(';')[0]},query:{state,code:'code'}}
+const real=global.fetch
+try{
+ global.fetch=async()=>({ok:true,json:async()=>({refresh_token:'fixture',scope:'https://www.googleapis.com/auth/webmasters.readonly'})})
+ await google(callback,res,admin)
+ assert.equal(await credential(admin),'fixture')
+ assert.equal(await credential(b),null)
+ await assert.rejects(()=>google(callback,res,admin))
+ await google({...incoming,body:{unlink:true}},res,admin)
+ assert.equal(await credential(admin),null)
+}finally{global.fetch=real;fs.rmSync(dir,{recursive:true,force:true})}
+console.log('PASS consent callback, replay rejection and disconnect with stub provider')
+const l=doIt(b,'list',{price:12000,title:'시안 작업'})
+assert.throws(()=>doIt(b,'activate',{id:l.listing,active:true}))
+doIt(a,'activate',{id:l.listing,active:true})
+const sale=doIt(c,'me',{...l,qty:2,key:randomUUID(),pay:100}).receipt
+doIt(a,'paid',{id:sale,method:'입금 확인'})
+doIt(a,'status',{id:sale,status:'완료'})
+const statement={id:sale,fee:1300,pg:700,refund:2000}
+doIt(a,'settle',statement)
+assert.throws(()=>doIt(a,'settle',statement))
+assert.equal(view(db,b).settlements[0].net,20000)
+assert(!view(db,c).settlements.length)
+console.log('PASS seller isolation, quantity, net and duplicate checks')

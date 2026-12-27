@@ -18,7 +18,7 @@ async function allowed(req:Request) {
 Deno.serve(async req=>{
  if(req.method!=='POST'||!await allowed(req))return new Response(null,{status:403})
  const {id,op,rev,data}=await req.json()
- if(!/^(state|(?:session-|qa-|img-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op))return new Response(null,{status:400})
+ if(!/^(state|(?:session-|qa-|img-|gsc-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op))return new Response(null,{status:400})
  const base=Deno.env.get("SUPABASE_URL")+"/rest/v1/gp_studio_preview_v1"
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
  const headers={apikey:key,authorization:"Bearer "+key,"content-type":"application/json",Prefer:"return=representation"}

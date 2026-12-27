@@ -87,6 +87,7 @@ export function apply(s,u,b){
  }
  const o=[...s.orders,...s.creditOrders].find(t=>t.receipt===id)
  scope(u,o)
+ if(o.linked)check(op==='report','기존 관리자에서 상태를 변경하세요.')
  if(op==='settle'||op==='reconcile'){
   isAdmin();check(o.kind==='me'&&o.seller&&o.paid&&o.status==='완료','결제와 납품을 확인하세요.')
   const existing=s.settlements.find(t=>t.receipt===id)

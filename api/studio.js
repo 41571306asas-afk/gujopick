@@ -1,8 +1,9 @@
+import {configured,credential} from '../studio/google.mjs'
 import {identity,qaAuth,guestOrder} from '../studio/identity.mjs'
 import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import {paymentKeys,confirm} from '../studio/payments.mjs'
-import {searchReport} from '../studio/reports.mjs'
+import {searchReport,collectMonthly} from '../studio/reports.mjs'
 import sharp from 'sharp'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -19,6 +20,21 @@ export default async function handler(req,res){
   if(op==='state'&&!user)return res.json({...info,user:null})
   check(user,'로그인이 필요합니다.',401)
   if(user.role==='guest')check(['state','website'].includes(op),'시험 계정으로 로그인해 주세요.',401)
+  if(op==='state'&&user.role==='owner'&&configured())info.google=!!await credential(user)
+  if(op==='website')check(preview,'홈페이지 제작 신청서를 이용하세요.')
+  if(op==='monthly'){
+   const {month,commands,failed}=await collectMonthly((await read()).value,user)
+   if(!commands.length)return res.json({month,failed,saved:0})
+   const {saved}=await change(s=>{
+    let count=0
+    for(const cmd of commands){
+     if(s.reports.some(t=>t.month===month&&t.source==='Google'&&t.id===cmd.id))continue
+     apply(s,user,cmd);count++
+    }
+    return {saved:count}
+   })
+   return res.json({month,failed,saved})
+  }
   if(op==='state')return res.json({...info,...view((await read()).value,user)})
   if(get){
    const id=req.query.id

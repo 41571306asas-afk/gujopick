@@ -12,3 +12,10 @@ window.registerItem=e=>{e.preventDefault();const f=e.target.elements;return muta
 window.toggleListing=(id,active)=>mutate({id,active,op:'activate'})
 window.settle=(e,id)=>{e.preventDefault();const f=e.target.elements;return mutate({id,op:'settle',pg:+f.pg.value,fee:+f.fee.value,refund:+f.refund.value})}
 window.reconcile=id=>{const reference=prompt('시험 대조 번호');if(reference)mutate({id,op:'reconcile',reference})}
+window.googleConnect=unlink=>run(async()=>{
+ const r=await fetch('/api/search-console',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unlink})})
+ const v=await r.json()
+ if(!r.ok)throw Error(v.error)
+ if(v.url)location.assign(v.url)
+ else{await refresh();render()}
+})

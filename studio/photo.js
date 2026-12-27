@@ -109,6 +109,12 @@ async function load(){
    if(params.checkout==='ok')await api({op:'confirm',orderId:params.orderId,paymentKey:params.paymentKey,amount:params.amount})
   }
   await refresh();render()
+  if(db.google&&location.hash==='#/admin'&&!window.gpMonthStarted){
+   window.gpMonthStarted=true
+   const r=await api({op:'monthly'})
+   if(r.saved&&location.hash==='#/admin'){await refresh();render()}
+   if(r.failed)error(Error(r.month+' Google 통계를 가져오지 못한 신청이 있습니다.'))
+  }
   if(db.test&&!document.getElementById('studio-notice')){
    const note=document.createElement('div')
    note.id='studio-notice';note.style='background:#edf5ff;color:#205599;padding:9px 14px;text-align:center;font-size:13px'
