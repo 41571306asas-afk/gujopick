@@ -143,6 +143,34 @@
     {
       "source": "/pension-homepage",
       "destination": "/pension-homepage.html"
+    },
+    {
+      "source": "/web-design",
+      "destination": "/web-design.html"
+    },
+    {
+      "source": "/easy-web-design",
+      "destination": "/easy-web-design.html"
+    },
+    {
+      "source": "/site-making",
+      "destination": "/site-making.html"
+    },
+    {
+      "source": "/web-making",
+      "destination": "/web-making.html"
+    },
+    {
+      "source": "/web-design-cost",
+      "destination": "/web-design-cost.html"
+    },
+    {
+      "source": "/homepage-checklist",
+      "destination": "/homepage-checklist.html"
+    },
+    {
+      "source": "/pension-homepage",
+      "destination": "/pension-homepage.html"
     }
   ],
   "functions": {
@@ -165,6 +193,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/(robots.txt|sitemap.xml|llms.txt|llms-full.txt)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     }
