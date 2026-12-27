@@ -28,6 +28,8 @@ for(const [a,b] of [
  bundle=bundle.replace(a,()=>b)
 }
 write(main,bundle)
+// Changed JS/CSS needs a fresh key even for returning visitors with immutable assets.
+const revisions=new Map([main,'search/guide.css','search/browse.js','site-visits.js'].map(f=>[f,createHash('sha256').update(read(f)).digest('hex').slice(0,12)]))
 const poster=bundle.match(/assets\/video-brand-poster-[\w-]+\.jpg/)[0]
 write('index.html',read('index.html').replace('<head>','<head><link rel="preload" as="image" fetchpriority="high" href="/'+poster+'">'))
 const brand=process.env.GP_PUBLIC_BUSINESS==='yes'&&JSON.parse(process.env.GP_BUSINESS_JSON||'{}')
@@ -39,7 +41,7 @@ const next={},esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').re
 const articles=JSON.parse(fs.readFileSync('seo/articles.json'))
 for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujopick.com(\/[^<]*))<\/loc>/g)){
  const f=file(path)
- let html=read(f).replace(/site-visits[.]js[?]v=[34]/g,'site-visits.js?v=5')
+ let html=read(f).replace(/((?:src|href)="[.]?\/)(assets\/index-vf1xhrg0[.]js|search\/guide[.]css|search\/browse[.]js|site-visits[.]js)(?:[?]v=[a-f0-9]+)?"/g,(_,prefix,asset)=>prefix+asset+'?v='+revisions.get(asset)+'"')
  write(f,html)
  if(brand&&html.includes('class="gp-links"')){
   const footer='<small>'+[brand.name,'대표 '+brand.owner,'사업자등록번호 '+brand.number].map(esc).join(' · ')+'</small>'+brand.social.map(u=>'<a href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join('')
