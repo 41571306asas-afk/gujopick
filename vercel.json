@@ -3,7 +3,7 @@
   "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
   "framework": null,
   "regions": ["icn1"],
-  "buildCommand": "node build.mjs",
+  "buildCommand": "node build.mjs && node direct-test.mjs",
   "outputDirectory": "public",
   "rewrites": [
     {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},

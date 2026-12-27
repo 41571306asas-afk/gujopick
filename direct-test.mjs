@@ -1,0 +1,72 @@
+import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {createRequire} from 'node:module'
+import {resolve,extname} from 'node:path'
+import {packages,latest} from './templates/registry.mjs'
+if(process.env.VERCEL_ENV!=='preview')throw Error('QA preview only')
+const dir='/tmp/gp-qa'
+execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','@sparticuz/chromium@131.0.1','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
+const req=createRequire(dir+'/index.js'),chromium=req('@sparticuz/chromium')
+const browser=await req('playwright-core').chromium.launch({args:chromium.args,executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
+const pages=[]
+for(const path of fs.readdirSync('public',{recursive:true})){
+ if(!path.endsWith('.html'))continue
+ const id=fs.readFileSync('public/'+path,'utf8').match(/<body[^>]* data-gp-(?:sample|demo)="([^"]+)"/)?.[1]
+ if(id)pages.push([path,id])
+}
+console.log('SAMPLES',pages.length)
+if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
+const ctx=await browser.newContext()
+await ctx.route('**/*',async r=>{
+ const a=r.request(),u=new URL(a.url())
+ if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
+ if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
+ await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
+})
+let failures=0
+for(const w of [390,1440]){
+ const p=await ctx.newPage()
+ await p.setViewportSize({width:w,height:860})
+ p.setDefaultTimeout(2400)
+ let errors=[]
+ p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
+ let ok=0
+ for(const [path,id] of pages){
+  errors=[]
+  try{
+   await p.goto('https://qa.local/'+path,{waitUntil:'domcontentloaded'})
+   await p.waitForSelector('.gp-direct')
+   const good=await p.evaluate(()=>{
+    const btn=[...document.querySelectorAll('.gp-tools button')]
+    return btn.length===4&&btn.every((b,i)=>{
+     const r=b.getBoundingClientRect()
+     return r.x>=0&&r.right<=innerWidth+0.5&&r.height>=38&&r.top>=0&&r.bottom<=62&&(!i||btn[i-1].getBoundingClientRect().right<=r.x+.1)&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })
+   })
+   if(!good)throw Error('bounds '+await p.locator('.gp-tools button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.offsetLeft,b.offsetWidth])))
+   await p.locator('.gp-direct').click()
+   if(path.startsWith('wear/')){
+    await p.waitForSelector('#sel',{state:'attached'})
+    const shop=path.split('/').pop().split('.')[0]
+    if(await p.inputValue('#sel')!==shop)throw Error('wear id')
+    await p.waitForFunction(shop=>document.querySelector('#fr')?.src.includes('/'+shop+'.html'),shop)
+   }else if(path.startsWith('sites/')){
+    const key=id.split('-')[1],title=packages[key+'@'+latest[key]].manifest.title
+    await p.fill('input[name=shop]','QA Store')
+    if(await p.innerText('form strong')!==title)throw Error('site id')
+    await p.waitForFunction(()=>document.querySelector('form iframe')?.srcdoc.includes('QA Store'))
+   }else{
+    const f='form[data-action=selfPublish]'
+    await p.fill(f+' input[name=shop]','QA Store')
+    if(await p.inputValue(f+' select')!==id)throw Error('legacy id')
+    await p.waitForFunction(id=>{const s=document.querySelector('.builder iframe')?.srcdoc;return s?.includes('QA Store')&&s.includes('"template":"'+id+'"')},id)
+   }
+   ok++
+  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++}
+ }
+ console.log('DIRECT PASS',w,ok,'/41')
+ await p.close()
+}
+await browser.close()
+if(failures)throw Error('Failed '+failures)
