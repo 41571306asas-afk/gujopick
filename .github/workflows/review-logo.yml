@@ -1,0 +1,33 @@
+name: Check logo portfolio
+on:
+  push:
+    branches: [review/brand-covers-1228]
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/logos sharp@0.34.5 --no-audit --no-fund
+          node <<'NODE'
+          const sharp=require('/tmp/logos/node_modules/sharp')
+          ;(async()=>{
+          const ins=[]
+          for(const [i,id] of ['bunjive','loopla','mongreek','ongyeol','gyeolseung'].entries()){
+           const s=sharp('portfolio/identity/'+id+'.png')
+           const {width,height}=await s.metadata()
+           console.log(id,width,height)
+           ins.push({input:await s.resize(240,720,{fit:'fill'}).toBuffer(),left:i*240,top:0})
+          }
+          const raw=(await sharp({create:{width:1200,height:720,channels:3,background:'white'}}).composite(ins).jpeg().toBuffer()).toString('base64')
+          for(let i=0;i<raw.length;i+=3000)console.log('sheet=',raw.slice(i,i+3000))
+          })()
+          NODE
