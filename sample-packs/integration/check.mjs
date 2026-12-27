@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import {parseHTML} from 'linkedom'
+import {bind,prepare} from './bind.mjs'
+import {compose} from '../../studio/site/model.mjs'
+import {packages,latest,industries} from '../../templates/registry.mjs'
 import {assignments} from './assignments.mjs'
 import {checkDelivery,toInquiry} from './bridge.mjs'
 assert.equal(new Set(assignments.map(x=>x.reference)).size,41)
@@ -25,7 +29,18 @@ for(const [team,n] of [['claude',21],['muse',20]]){
   continue
  }
  const result=checkDelivery(team,JSON.parse(fs.readFileSync(base+'handoff.json','utf8')),{complete:process.argv.includes('--complete')})
- for(const {entry} of result.ready)assert(fs.statSync(entry).isFile(),entry)
+ // Probe the actual markup without running designer code or making remote requests.
+ const baseDoc=compose(packages['class@'+latest.class],industries[0],{info:{shop:'검수용',phone:'010-0000-0000'}})
+ for(const {entry,id,name,form} of result.ready){
+  const content=entry.replace(/index\.html$/,'content.json')
+  const data=JSON.parse(fs.readFileSync(content,'utf8'))
+  assert(data&&typeof data==='object',content)
+  const {document}=parseHTML(fs.readFileSync(entry,'utf8'))
+  const {doc}=prepare(team,{id,name,questions:form},baseDoc)
+  const report=bind(document,doc,()=>'/tpl/media/probe.webp')
+  assert(report.bound.length,'No data-field bindings in '+entry)
+  console.log(id,'bound',report.bound.length,'unpopulated in probe',report.missing)
+ }
  console.log(team,'delivered',result.ready.length,'pending',result.missing)
 }
 console.log('PASS 41 assignment and mock inquiry cases')

@@ -1,5 +1,5 @@
 // 게시된 화면에서 도는 동작. 고객 데이터나 계정에 접근하지 않고, 이 함수 밖의 값을 참조하지 않는다.
-export function runtime(win){
+export function runtime(win,estimate){
  const d=win.document,$=(s,r=d)=>[...r.querySelectorAll(s)]
  const motion=d.body.hasAttribute('data-motion')&&!win.matchMedia('(prefers-reduced-motion:reduce)').matches
  d.documentElement.classList.add('js')
@@ -82,6 +82,14 @@ export function runtime(win){
  $('[data-compare]').forEach(f=>{const r=f.querySelector('input');if(r)r.oninput=()=>f.style.setProperty('--at',r.value+'%')})
  $('form[data-lead]').forEach(form=>{
   const msg=form.querySelector('.q-msg'),btn=form.querySelector('button[type=submit]'),say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad)}
+  const output=form.querySelector('[data-estimate]')
+  const refresh=()=>{
+   if(!output)return
+   const result=estimate(JSON.parse(output.dataset.estimate),Object.fromEntries(new win.FormData(form)))
+   output.textContent=result.error||result.rows.map(([k,v])=>k+' '+v).join(' · ')
+   return result.error
+  }
+  if(output){form.addEventListener('input',refresh);refresh()}
   const shrink=file=>new Promise((ok,no)=>{const im=new win.Image(),u=win.URL.createObjectURL(file)
    im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=d.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);win.URL.revokeObjectURL(u)
     let s=c.toDataURL('image/jpeg',.8);if(s.length>900000)s=c.toDataURL('image/jpeg',.55);ok(s)};im.onerror=()=>no(Error('사진을 읽지 못했습니다. JPG나 PNG로 다시 골라 주세요.'));im.src=u})
@@ -89,6 +97,7 @@ export function runtime(win){
    e.preventDefault();if(!form.dataset.lead||btn.disabled)return
    const bad=$('input,select,textarea',form).find(x=>!x.checkValidity())
    if(bad){bad.focus();say(bad.name==='consent'?'개인정보 전달에 동의해 주세요.':'필수 항목을 입력해 주세요.',true);return}
+   const error=refresh();if(error){say(error,true);return}
    const v={answers:{}};new win.FormData(form).forEach((x,k)=>{if(typeof x!=='string')return;if(/^q\d+$/.test(k))v.answers[k]=x;else v[k]=k==='item'&&v.item?v.item+', '+x:x})
    btn.disabled=true;say('보내는 중입니다.')
    try{

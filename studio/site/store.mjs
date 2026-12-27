@@ -5,7 +5,8 @@ import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder} from '../self-orders.mjs'
-import {normalize,compose,switchTemplate,matchIndustry,cleanInfo,images,samples,review,INFO} from './model.mjs'
+import {estimate} from './quote.mjs'
+import {words,fill,normalize,compose,switchTemplate,matchIndustry,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
@@ -154,9 +155,29 @@ export async function receiveLead(req,res){
  if(b.consent!=='on'&&b.consent!==true)return no('개인정보 전달에 동의해 주세요.')
  const doc=(await read(rowId(o.site))).value?.live?.doc
  if(!doc?.sections.some(x=>x.type==='inquiry'&&!x.hide))return no('문의 접수를 받지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
- const rows=(await read(leadId(o.site))).value?.rows||[],hour=Date.now()-3600000
- if(rows.filter(x=>Date.parse(x.at)>hour).length>=20||rows.length>=500)return no('문의가 많아 잠시 접수를 멈췄습니다. 전화로 문의해 주세요.',429)
- if(rows.some(x=>x.phone===phone&&x.message===text(b.message,500)&&Date.now()-Date.parse(x.at)<120000))return no('방금 접수한 문의입니다.',409)
+ const answers=[],w=words(doc),message=text(b.message,500),item=text(b.item,60)
+ for(const [i,f] of doc.form.entries()){
+  if(f.type==='photos')continue
+  const raw=b.answers?.['q'+i]??'',label=fill(f.label,w)
+  if(typeof raw!=='string'||raw.length>80)return no(label+' 입력 내용을 확인해 주세요.')
+  const v=raw.trim()
+  if(!v){if(f.req)return no(label+' 항목을 입력해 주세요.');continue}
+  if(f.type==='select'&&!f.opts.some(x=>fill(x,w).trim()===v))return no(label+' 선택지를 확인해 주세요.')
+  if(f.type==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))return no('날짜를 확인해 주세요.')
+  answers.push([label,v])
+ }
+ if(doc.quote){
+  const result=estimate(doc.quote,b)
+  if(result.error)return no(result.error)
+  answers.push(...result.rows)
+ }
+ function available(r){
+  const rows=r?.rows||[],now=Date.now()
+  check(!r?.gone,'접수가 종료되었습니다.',410)
+  check(rows.length<500&&rows.filter(x=>Date.parse(x.at)>now-3600000).length<20,'문의가 많아 잠시 접수를 멈췄습니다. 전화로 문의해 주세요.',429)
+  check(!rows.some(x=>now-Date.parse(x.at)<120000&&x.phone.replace(/\D/g,'')===phone.replace(/\D/g,'')&&x.message===message&&x.item===item&&JSON.stringify(x.answers)===JSON.stringify(answers)),'방금 접수한 문의입니다.',409)
+ }
+ available((await read(leadId(o.site))).value)
  const photos=[]
  if(Array.isArray(b.photos)&&b.photos.length&&doc.form.some(f=>f.type==='photos')){
   const {default:sharp}=await import('sharp')
@@ -168,8 +189,12 @@ export async function receiveLead(req,res){
   }
  }
  const at=new Date().toISOString(),id=randomUUID().slice(0,8).toUpperCase()
- const answers=doc.form.map((f,i)=>[f.label,text(b.answers?.['q'+i],80)]).filter(x=>x[1])
- await change(r=>{r=r?.rows?r:{rows:[]};r.rows.push({id,at,name,phone,item:text(b.item,60),answers,message:text(b.message,500),photos,status:'신규'});return {value:r}},leadId(o.site))
+ await change(r=>{
+  available(r)
+  const value=r?.rows?r:{rows:[]}
+  value.rows.push({id,at,name,phone,item,answers,message,photos,status:'신규'})
+  return {value}
+ },leadId(o.site))
  await change(s=>{const x=s.orders.find(y=>y.receipt===o.receipt),site=s.orders.find(y=>y.receipt===o.site)
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})

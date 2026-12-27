@@ -212,12 +212,20 @@ function ask(c,s,chips){
     if(x.type==='select')return `<label><span>${label}</span><select name="${id}"${rq}><option value="">선택</option>${x.opts.map(o=>`<option>${esc(fill(o,c.w))}</option>`).join('')}</select></label>`
     return `<label><span>${label}</span><input name="${id}" type="${x.type==='date'?'date':'text'}" maxlength="80" placeholder="${esc(fill(x.ph,c.w))}"${rq}></label>`}).join('')
    const names=c.doc.data.items.map(x=>fill(x.name,c.w)).slice(0,40)
+   const q=c.doc.quote
+   const dates=q&&(q.unit==='박'||q.schedule)
+   const calc=q?`
+   ${dates?`<label><span>${q.unit==='박'?'입실일':'희망일'}</span><input required name="start" type="date"></label>`:''}
+   ${q.unit==='박'?'<label><span>퇴실일</span><input required name="end" type="date"></label>':`
+    ${dates&&q.times.length?`<label><span>희망 시간</span><select required name="slot"><option value="">선택</option>${q.times.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>`:''}
+    <label><span>수량 (${esc(q.unit)})</span><input required type="number" min="1" max="${q.limit}" name="units" value="1"></label>`}
+   <div class="wide"><output aria-live="polite" data-estimate="${esc(JSON.stringify(q))}"></output><br><small>문의 접수 후 담당자가 금액과 일정을 확정합니다.</small></div>`:''
    const who='<label><span>성함</span><input name="name" maxlength="30" autocomplete="name" required></label><label><span>연락처</span><input name="phone" inputmode="tel" maxlength="18" autocomplete="tel" required></label>'
    const pick=chips&&names.length?`<fieldset class="wide chips"><legend><i>1</i>${esc(fill('{item}',c.w))} <small>여러 개 고를 수 있습니다</small></legend>${names.map(n=>`<label><input type="checkbox" name="item" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')}</fieldset>`:names.length?`<label class="wide"><span>${esc(fill('{item}',c.w))}</span><select name="item"><option value="">선택</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label>`:''
    return `${open(s,'inquiry'+(chips?' inquiry-steps':''))}<div class="wrap inq"><div>${head(c,s)}<ul class="ways">${ways.map(([h,l])=>`<li><a href="${esc(h)}"${out(h)}>${l}</a></li>`).join('')}</ul>${i.phone?`<p class="tel"><a href="${esc(target(c,'call'))}">${esc(i.phone)}</a></p>`:''}</div>
    <form class="paper" data-lead="${esc(c.lead||'')}" data-done="${esc(fill(s.d.done||'접수했습니다. 확인 후 연락드리겠습니다.',c.w))}" novalidate>
    ${chips?pick+fields+`<p class="wide st-h"><i>${step+1}</i>연락처</p>`+who:who+pick+fields}
-   <label class="wide"><span>남기실 말씀</span><textarea name="message" rows="3" maxlength="500"></textarea></label>
+   ${calc}<label class="wide"><span>남기실 말씀</span><textarea name="message" rows="3" maxlength="500"></textarea></label>
    <label class="hp" aria-hidden="true">비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label>
    <label class="wide agree"><input type="checkbox" name="consent" required><span>문의 답변을 위해 성함, 연락처, 문의 내용을 ${esc(i.shop||'업체')}에 전달하는 데 동의합니다. 90일 뒤 삭제합니다.</span></label>
    <p class="wide q-note">이 양식은 문의 접수용입니다. 예약이나 금액은 업체가 연락드린 뒤 확정됩니다.</p>

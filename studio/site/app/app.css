@@ -41,3 +41,11 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,560px);max-height:92
 .bar .seg button{white-space:nowrap;min-width:56px}.grip{letter-spacing:-.34em;font-size:18px}
 .dlg .hint+.seg{margin-top:12px}
 @media(max-width:900px){.stage,.stage.m{padding:0}.drops{grid-template-columns:1fr 1fr}}
+
+.gp-questions fieldset{min-width:0;border:1px solid #dce1eb;border-radius:12px;padding:14px;margin:12px 0}
+.gp-questions label{display:block;margin:8px 0}
+.gp-questions [hidden]{display:none}
+.gp-questions :is(input:not([type=checkbox]),select,textarea),[data-leads]>:is(input,select){display:block;width:100%;border:1px solid #bbc3cf;border-radius:8px;padding:10px;margin:5px 0;background:white;color:#172134}
+.gp-questions .acts{flex-wrap:wrap}
+.gp-questions .acts button{padding:8px 12px}
+.gp-questions [data-add-question],[data-export]{padding:10px;color:#174ab0}

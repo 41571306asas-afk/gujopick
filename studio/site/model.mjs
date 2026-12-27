@@ -1,5 +1,6 @@
 // 고객 홈페이지 문서 모델. 서버와 브라우저가 같은 파일을 쓴다. 외부 의존성 없음.
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
+import {quoteConfig} from './quote.mjs'
 import {blocks,looks} from './blocks.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
@@ -115,6 +116,7 @@ export function normalize(raw,{strict=false}={}){
   tpl:{id:clean(raw.tpl.id,40),version:clean(raw.tpl.version,20),title:clean(raw.tpl.title,40),style:clean(raw.tpl.style,40)},
   ind:{id:clean(raw.ind?.id,20)||'general',label:clean(raw.ind?.label,30)||'매장'},
   vocab:Object.fromEntries(Object.entries(raw.vocab||{}).slice(0,60).map(([k,v])=>[clean(k,20),clean(v,120)]).filter(([k])=>/^[a-zA-Z]+$/.test(k))),
+  ...(raw.quote?.enabled?{quote:quoteConfig(raw.quote)}:{}),
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
@@ -188,7 +190,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
 }
 // 견본만 바꾸고 콘텐츠는 유지
 export function switchTemplate(doc,pkg,pack){
- return compose(pkg,pack,{label:doc.ind.label,info:doc.info,data:doc.data,logo:doc.logo})
+ return normalize({...compose(pkg,pack,{label:doc.ind.label,info:doc.info,data:doc.data,logo:doc.logo}),form:doc.form,quote:doc.quote})
 }
 export function images(doc){
  const out=new Set(),add=v=>{if(v)for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}

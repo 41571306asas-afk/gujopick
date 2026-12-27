@@ -1,6 +1,7 @@
 // 홈페이지 문서 → 완성된 HTML. 서버에서 만들어 검색엔진이 첫 응답만으로 내용을 읽을 수 있다.
 import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
+import {estimate} from './quote.mjs'
 import {runtime} from './runtime.mjs'
 const FONT_CSS={
  plex:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
@@ -114,6 +115,6 @@ ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robo
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
 <link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>:root{${themeVars(doc.theme)}}${BASE_CSS}${o.css||''}</style></head>
 <body data-tpl="${esc(doc.tpl.id)}"${doc.theme.motion?' data-motion':''}>${o.trial?'<p class="trial">무료 체험 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
-${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}</body></html>`
+${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window${doc.quote?','+estimate.toString():''})</script>`}</body></html>`
 }
 export {FONT_CSS,blocks}
