@@ -11,7 +11,7 @@
  topRoot.innerHTML=`<style>
  :host{all:initial;position:fixed;top:16px;left:50%;transform:translateX(-50%);display:block;width:min(1300px,calc(100% - 40px));z-index:48;font:650 14px/1.35 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.04em;color:#141d30}
  :host([hidden]),[hidden]{display:none!important}
- *{box-sizing:border-box}nav{display:flex;align-items:center;gap:30px;padding:9px 10px 9px 28px;height:60px;background:#fffffff2;border-radius:44px;box-shadow:0 7px 26px #1a386910,0 1px 2px #293b5908;backdrop-filter:blur(20px)}
+ *{box-sizing:border-box}nav{display:flex;align-items:center;gap:30px;padding:9px 10px 9px 28px;height:60px;border-radius:44px;box-shadow:0 7px 26px #1a386910,0 1px 2px #293b5908;background:#fff}
  a,button{font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;height:42px;border:none;background:none;padding:0}
  a:hover,button:hover,[aria-current]{color:#205ef4}
  .logo{font-weight:850;font-size:22px;gap:6px;letter-spacing:-.075em;color:#111827}.logo img{width:24px}
@@ -88,7 +88,10 @@
   const start=mark.offsetWidth
   mark.replaceChildren(next)
   const end=mark.offsetWidth
-  mark.animate([{width:start+'px'},{width:end+'px'}],{duration:360,easing:'ease-out'})
+  // Move the suffix on the compositor instead of laying out the grid on every frame.
+  const suffix=mark.nextElementSibling
+  const move={duration:360,easing:'ease-out'}
+  suffix?.animate([{transform:'translateX('+(start-end)+'px)'},{transform:'none'}],move)
   Object.assign(old.style,{position:'absolute',inset:'0',margin:'auto'})
   mark.append(old)
   const opt={duration:410,easing:'cubic-bezier(.22,.75,.24,1)',fill:'both'}
