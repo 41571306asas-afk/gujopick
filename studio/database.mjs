@@ -1,6 +1,22 @@
 import {initial,digest} from './workflow.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
 let db
+// 시험 저장소도 운영(studio/live.sql)과 같은 규칙을 따른다: 정해진 묶음만 저장, 줄 삭제 없음, 활동 기록은 내용이 곧 이름.
+const steady=v=>Array.isArray(v)?v.map(steady):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,steady(v[k])])):v
+export function liveRules(old,next){
+ const out={wallet:{...old?.wallet}}
+ for(const part of ['orders','creditOrders','files','audit']){
+  const name=x=>part==='audit'?JSON.stringify(steady(x)):part==='files'?x.id:x.receipt
+  const rows=new Map((old?.[part]||[]).map(x=>[name(x),x])),fresh=[]
+  if(!Array.isArray(next[part]))throw Error('Live store: '+part)
+  for(const x of next[part]){const k=name(x);if(!k)throw Error('Live store key: '+part);if(rows.has(k))rows.set(k,x);else{rows.set(k,x);fresh.push(k)}}
+  const kept=[...rows].filter(([k])=>!fresh.includes(k)).map(x=>x[1]),added=fresh.map(k=>rows.get(k))
+  out[part]=part==='audit'?[...kept,...added]:[...added,...kept]
+ }
+ for(const [k,v] of Object.entries(next.wallet||{})){if(!Number.isInteger(v)||v<0)throw Error('Live store wallet');out.wallet[k]=v}
+ const codes=out.creditOrders.map(x=>x.bankCode).filter(Boolean);if(new Set(codes).size!==codes.length)throw Error('Live store bankCode')
+ return out
+}
 async function local(op,b){
  if(!db){
   const {DatabaseSync}=await import('node:sqlite')
@@ -9,6 +25,7 @@ async function local(op,b){
  }
  if(op==='remove'){db.prepare("DELETE FROM records WHERE id=?").run(b.id);return true}
  if(op==='read')return db.prepare('SELECT rev,data FROM records WHERE id=?').get(b.id)
+ if(b.id==='state'){const row=db.prepare('SELECT data FROM records WHERE id=?').get('state');b={...b,data:JSON.stringify(liveRules(row&&JSON.parse(row.data),JSON.parse(b.data)))}}
  const stmt=b.rev===0?db.prepare('INSERT OR IGNORE INTO records VALUES(?,1,?)'):db.prepare('UPDATE records SET rev=rev+1,data=? WHERE id=? AND rev=?')
  return (b.rev===0?stmt.run(b.id,b.data):stmt.run(b.data,b.id,b.rev)).changes===1
 }

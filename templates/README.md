@@ -65,8 +65,9 @@ node --no-warnings qa/maker-server.mjs 4173   # 다른 창에서: python3 qa/mak
 ## 운영에 켜는 순서
 
 1. `studio/docs.sql` 적용
-2. `studio/gateway.ts` 배포
-3. `customer-host` 재배포
-4. 환경변수 `GP_TEMPLATES=enabled`
+2. `studio/gateway.ts` 배포 (Supabase 함수 이름 `gp-studio-live`)
+3. main 반영
+4. 고객 도메인을 연결하려면 `customer-host` 배포와 `GP_SITES_*` 환경변수
+5. 사진 30일, 문의 90일 자동 정리를 켜려면 환경변수 `CRON_SECRET`
 
-앞 단계가 끝나기 전에는 편집기가 열리지 않습니다.
+급히 끌 때는 환경변수 `GP_TEMPLATES=disabled` 를 넣고 다시 배포합니다. 작성한 내용은 남습니다.

@@ -117,9 +117,24 @@
   cafe:['로스팅하우스 연남','프랜차이즈 메뉴형 구조'],
   'dealer-3d':['구조픽 모터스','중고차 3D 전시관형 구조'],
   bike:['구조픽 바이크','주행 오프닝형 구조'],
-  stay:['물낯','낮밤 전환 스크롤형 구조']
+  stay:['물낯','낮밤 전환 스크롤형 구조'],
+  'wear-hood':['자정상회','셔터 오픈 한정 판매형 구조'],
+  'wear-knit':['한코','짜임 돋보기형 구조'],
+  'wear-tailor':['가위집','기장 맞춤 주문형 구조'],
+  'wear-used':['하나뿐인 옷','한 벌씩 넘겨 찜하는 구조'],
+  'wear-denim':['물빠짐','시간 눈금 변화형 구조'],
+  'phone-gauge':['오늘의 값','기종 선택 금액 조회형 구조'],
+  'phone-fork':['두 갈래','판매 · 구매 갈림길형 구조'],
+  'phone-mall':['새로고침','배너 · 상품 진열 쇼핑몰형 구조'],
+  'pet-class':['첫 수업','빠른 메뉴 · 선택 상담형 구조'],
+  'pet-wave':['물결','물결 배너 · 지점 안내형 구조'],
+  'hair-towns':['동네마다','흑백 화보 · 지역별 매장형 구조'],
+  'hair-look':['하얀 룩북','가운데 로고 · 화보 격자형 구조'],
+  'hair-margin':['여백','여백 · 큰 사진 넘김형 구조'],
+  'hair-panels':['한 장씩','전체 화면 한 장씩형 구조']
  };
  function sampleId(el){
+  if(document.body.dataset.gpDemo)return document.body.dataset.gpDemo;
   try{
    const fromHref=new URL(el.getAttribute('href')||'',location.href).searchParams.get('sample');
    if(fromHref)return fromHref;
@@ -175,6 +190,7 @@
  let step=0;
  const titles=['구조 고르기','가게 정보','구성 고르기','연락처'];
  function group(el){
+  if(el.dataset.gpStep)return +el.dataset.gpStep;
   const t=el.textContent||'';
   if(el.querySelector('[name=phone],[name=email],#consent')||el.type==='submit'||t.includes('신청과 시안 비교')||t.includes('주문제작 비용은 별도'))return 3;
   if(t.includes('제작 방식을 골라')||t.includes('어떤 구조로 만들어'))return 0;

@@ -59,7 +59,7 @@ console.log('PASS templates x industries, tokens, contrast, SEO')
 assert((await api('a',{action:'site.catalog'})).templates.some(t=>t.id==='mall'))
 const {id}=await api('a',{action:'site.create',template:'mall',industry:'중고폰 매입',info})
 let o=await api('a',{action:'site.open',id});assert.equal(o.draft.ind.id,'phone');assert.equal(o.live,null)
-await api('b',{action:'site.open',id},404);await api('owner',{action:'site.open',id},403)
+await api('b',{action:'site.open',id},404);await api('owner',{action:'site.open',id},404)
 const evil=structuredClone(o.draft);evil.sections[0].d.title='<img src=x onerror=alert(1)>';evil.sections[0].d.cta={label:'x',to:'javascript:alert(1)'};evil.sections[0].script='x';evil.theme.accent='red;}body{display:none';evil.info.kakao='https://evil.example/'
 let r=await api('a',{action:'site.save',id,rev:o.rev,doc:evil});o=await api('a',{action:'site.open',id})
 assert.equal(o.draft.sections[0].d.cta,undefined);assert.equal(o.draft.sections[0].script,undefined);assert.equal(o.draft.theme.accent,'#ff4a1c');assert.equal(o.draft.info.kakao,undefined)
@@ -133,4 +133,10 @@ console.log('PASS admin templates, code rejection, version pinning, deletion saf
 await change(s=>{for(const f of s.files)f.date=new Date(Date.now()-3*86400000).toISOString();return {}});await cleanup()
 assert.equal((await visit({trial:pub,asset:shot})).status,200);assert.equal((await img(mine)('a')).status,200)
 await change(s=>{s.orders.find(o=>o.receipt===dup.id).touched=new Date(Date.now()-31*86400000).toISOString();return {}});await cleanup();await api('b',{action:'site.open',id:dup.id},404);assert((await read('doc-'+digest('site|'+dup.id))).value.gone)
+// 손님 문의는 업체가 열어 보지 않아도 90일이 지나면 지운다.
+{const key='doc-'+digest('leads|'+id),before=(await read(key)).value.rows.length;assert(before>0)
+ await change(r=>{r.rows.push({...r.rows[0],id:'OLD00001',at:new Date(Date.now()-91*86400000).toISOString(),photos:[]});return {value:r}},key)
+ const {purgeLeads}=await import('./store.mjs');assert.equal(await purgeLeads(),1);const left=(await read(key)).value.rows;assert.equal(left.length,before);assert(!left.some(x=>x.id==='OLD00001'))}
+// 대표 계정도 자기 홈페이지를 만들어 볼 수 있고, 남의 홈페이지는 열 수 없다.
+{const mineOwner=await api('owner',{action:'site.create',template:'mall',industry:'카페',info:{...info,shop:'대표시험',registration:'1111111119'}});assert((await api('owner',{action:'site.open',id:mineOwner.id})).draft);await api('a',{action:'site.open',id:mineOwner.id},404);await api('owner',{action:'site.remove',id:mineOwner.id})}
 console.log('PASS retention')

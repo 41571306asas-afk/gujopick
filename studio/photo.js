@@ -31,6 +31,12 @@ window.buyPlan=id=>run(async()=>{
  await api({op:'buy',...planKey});planKey=null
  await refresh();location.hash='#/my';render();window.scrollTo(0,0)
 })
+// 홈페이지 편집기에서 로그인하러 온 경우 원래 화면으로 돌려보낸다. 이동할 곳은 편집기 한 곳으로 고정한다.
+function toMaker(){
+ if(new URLSearchParams(location.search).get('next')!=='maker')return false
+ let back='';try{back=sessionStorage.getItem('gp-maker-next')||'';sessionStorage.removeItem('gp-maker-next')}catch{}
+ location.replace('/maker.html'+(/^#\/[a-zA-Z0-9\/-]{0,80}$/.test(back)?back:''));return true
+}
 window.doAuth=(e,mode)=>{
  e.preventDefault()
  const data=Object.fromEntries(new FormData(e.target))
@@ -40,6 +46,7 @@ window.doAuth=(e,mode)=>{
   if(!d?.user||typeof d.user!=='object')throw Error('인증을 완료하지 못했습니다.')
   await refresh()
   if(!user||user.email?.toLowerCase()!==data.email.trim().toLowerCase())throw Error('로그인 상태를 확인해 주세요.')
+  if(toMaker())return
   location.hash=user.role==='owner'?'#/admin':returnTo;returnTo='#/studio';render()
  })
 }
@@ -108,6 +115,7 @@ async function load(){
  try{
   if(!user&&!db.user&&['#/admin','#/my','#/jobs'].includes(location.hash))returnTo=location.hash
   await refresh()
+  if(user&&user.role!=='guest'&&toMaker())return
   if(!user&&['#/admin','#/my','#/jobs'].includes(location.hash)){location.hash='#/auth';return}
   render()
   if(db.test&&!document.getElementById('studio-notice')){

@@ -30,6 +30,18 @@ window.sendRequest=async function(a){
  alert('신청 내역이 저장됐습니다. 메일 알림은 확인되지 않았습니다. 중복 신청하지 마세요. 접수번호 '+receipt);
  return {receipt,notifyStatus:'failed'};
 };
+// 꾸민 시안 전체(글자, 상품, 사진)를 파일로 한 통 더 보낸다. 실패해도 접수에는 영향이 없다.
+async function sendDesign({key},receipt){
+ const db=await new Promise((r,j)=>{const q=indexedDB.open('gp-wear',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=j});
+ const draft=await new Promise((r,j)=>{const q=db.transaction('d').objectStore('d').get(key);q.onsuccess=()=>r(q.result);q.onerror=j});
+ if(!draft)return;
+ let text=JSON.stringify({gujopick:1,key,draft});
+ if(text.length>8e6)text=JSON.stringify({gujopick:1,key,draft},(k,v)=>typeof v==='string'&&v.startsWith('data:')?undefined:v);
+ const f=new FormData();
+ f.append('_subject','[구조픽] '+receipt+' 꾸민 시안 파일');f.append('_template','table');f.append('접수번호',receipt);f.append('여는 방법','gujopick.com/wear/edit.html 의 글자 메뉴에서 파일 불러오기');
+ f.append('attachment',new Blob([text],{type:'application/json'}),receipt+'-design.json');
+ await fetch('https://formsubmit.co/ajax/isk7136@nate.com',{method:'POST',headers:{Accept:'application/json'},body:f,signal:AbortSignal.timeout(60000)});
+}
 window.websiteActions=(describe,calc,options)=>{
  const sent=new Map();
  return {
@@ -38,12 +50,17 @@ window.websiteActions=(describe,calc,options)=>{
    const custom=a.productionMethod==='custom';
    const totals=calc(Object.fromEntries((a.options||[]).map(o=>[o.id,o.qty])));
    const extras=(a.options||[]).map(v=>options().find(x=>x.id===v.id)?.name+' × '+v.qty).join(', ');
+   // 고른 배경색과 직접 꾸민 시안을 함께 접수한다
+   let design=null;
+   try{const d=JSON.parse(localStorage.getItem('gp-design')||'null');if(!custom&&d?.sample===a.sampleId)design=d}catch{}
+   const bg=window.gpBackground?.()||'',look=[bg&&!design?.text?.includes('배경색')?'배경색 '+bg:'',design?.text&&'[직접 꾸민 시안] '+design.text];
    const payload={name:a.shopName,shop:a.shopName,phone:a.phone,email:a.email,industry:a.businessType,
    type:custom?'홈페이지 주문제작':'홈페이지 구조 제작',structure:custom?'주문제작':describe(a.sampleId),
-   message:[a.message,a.instagram&&'인스타그램 '+a.instagram,a.referenceSite&&'참고 '+a.referenceSite,a.requiredFeatures,a.desiredSchedule,a.undecided?'옵션 미정':extras].filter(Boolean).join(' / '),
+   message:[a.message,...look,a.instagram&&'인스타그램 '+a.instagram,a.referenceSite&&'참고 '+a.referenceSite,a.requiredFeatures,a.desiredSchedule,a.undecided?'옵션 미정':extras].filter(Boolean).join(' / '),
    estimate:custom?'별도 문의':totals.estimateTotal+'원 + 월 '+totals.monthlyTotal+'원'};
    const r=await sendRequest(payload);
    sent.set(r.receipt,payload);
+   if(design?.text)sendDesign(design,r.receipt).catch(()=>{});
 
    return {...r,id:r.receipt,receiptCode:r.receipt,productionMethod:a.productionMethod,...totals};
   },

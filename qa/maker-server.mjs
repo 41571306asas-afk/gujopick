@@ -13,6 +13,7 @@ const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'te
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
+ const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&typeof v==='string'?v.replace('__Host-gp-qa=','qa=').replace(' Secure;',''):v) // 로컬은 http라 쿠키 이름만 바꾼다
  r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
  try{
   if(path==='/qa/login'){ // 시험 계정 만들기: ?who=customer|owner
@@ -31,9 +32,10 @@ const server=http.createServer(async(q,r)=>{
   const list=assets(),f=path.slice(1)
   if(f==='maker/photo-process.mjs'){r.setHeader('Content-Type',type.mjs);return r.end(photoModule())}
   if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
-  const src=list[f]||(f==='projects.html'?'studio/projects.html':null)
+  const login={'menu-photo':'menu-photo.html','studio-photo.js':'studio/photo.js','studio-session.js':'studio/session.js','members.js':'members.js'}[f]
+  const src=list[f]||login||(f==='projects.html'?'studio/projects.html':null)
   if(!src)return r.status(404).end('not found')
-  r.setHeader('Content-Type',type[f.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
+  r.setHeader('Content-Type',type[src.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
  }catch(e){console.error(e);if(!r.headersSent)r.status(500).json({error:String(e.message)})}
 })
 server.listen(port,()=>console.log('ready http://localhost:'+port+'/maker.html'))

@@ -1,6 +1,7 @@
 import {health,updateHealth} from '../studio/health.mjs'
 import {broadcast,reminders} from '../studio/notices.mjs'
 import {cleanup,change,read,preview} from '../studio/database.mjs'
+import {purgeLeads} from '../studio/site/store.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  if(req.method!=='GET'||!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
@@ -9,6 +10,7 @@ export default async function handler(req,res){
   const {changed}=await change(s=>updateHealth(s,status))
   if(changed)await broadcast((await read()).value,null,true).catch(()=>console.warn('Site alert unavailable'))
  }
+ await purgeLeads()
  const result=await cleanup()
  const {ids}=await change(s=>reminders(s))
  if(!preview&&ids.length){

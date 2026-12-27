@@ -21,7 +21,7 @@ function data(src,marker){
  }
  return unpack(parseExpressionAt(src,start+marker.length,{ecmaVersion:'latest'}))
 }
-const samples=data(bundle,'var Ce=')
+export const samples=data(bundle,'var Ce=')
 const fashion=data(bundle,'Ce.push(')
 if(fashion.photo.startsWith('data:')){
  write('search/fashion.jpg',Buffer.from(fashion.photo.split(',')[1],'base64'));fashion.photo='/search/fashion.jpg'
@@ -39,7 +39,7 @@ for(const item of services){
  item.url=item.id==='homepage'?'/order.html':item.id==='menu-photo'?'/menu-photo':'/services/'+item.id
 }
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
-const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'구조픽은 소상공인을 위한 간편 웹제작·홈페이지 제작, 영상제작, 광고물 제작·마케팅 서비스입니다. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','영상제작','광고 영상 제작','릴스·쇼츠 영상제작','광고물 제작','광고물제작','인쇄 광고물 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:{'@type':'ImageObject',url:origin+'/icon-512.png',width:512,height:512},image:origin+'/icon-512.png'}
 const website={'@type':'WebSite','@id':origin+'/#website',name:'구조픽',alternateName:['GUJOPICK','gujopick.com'],url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
@@ -123,8 +123,8 @@ const root=/<div\s+data-generated-space-root=""\s*>/
 const directory=h('제작 서비스와 이용 요금')+cards(services)
 const serviceGroup=['/services','제작 서비스'],sampleGroup=['/examples','홈페이지 견본']
 const home=regular[0],photo=regular.find(x=>x.id==='menu-photo')
-const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
-const allSamples='업종별 홈페이지 견본 '+(samples.length+13)+'종'
+export const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
+const allSamples='업종별 홈페이지 견본 '+(samples.length+27)+'종'
 const cta=(link,label)=>a(link,label,'cta')
 const webGuide=h('웹제작, 간편하게 시작하는 방법')+p('구조픽의 간편웹제작은 사이트제작이 처음인 소상공인도 부담 없이 웹만들기를 시작할 수 있게 만든 방식이에요. 업종별 견본에서 원하는 구조를 고르면 두 가지 시안을 먼저 비교할 수 있고, 마음에 들 때만 기본 제작비 99,000원을 결제해요.')+list(['웹제작 비용: 기본 제작비 99,000원. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.','사이트제작 순서: 견본 구조 선택 → 두 가지 시안 비교 → 마음에 드는 시안 선택 후 결제 → 가게 사진·문구 반영.','웹만들기가 처음이어도 가게 소개, 대표 사진, 전화·예약 링크만 준비하면 시작할 수 있어요.'])
 publish('/','소상공인 홈페이지 제작 99,000원 · 시안 먼저 보고 결정','구조픽은 소상공인 홈페이지 제작, 영상제작, 광고물 제작을 한곳에서 만듭니다. 시안 두 가지를 비교하고 마음에 들 때 결제하세요. 기본 제작비 99,000원.',cards(hub)+webGuide+directory+h(allSamples)+cards(samples),{file:'index.html',slot:root,items:hub})
@@ -231,7 +231,7 @@ const categoryPages=[
  ['company-homepage','회사·기업 홈페이지 제작','기업 홈페이지 제작,회사 사이트 제작,법인 홈페이지','회사 소개와 사업 영역을 보고 문의로 이어져야 해요. 회사 소개, 서비스·제품, 연혁, 문의 경로 구성이 중요합니다.',['회사 소개와 핵심 사업 영역','제품·서비스 안내','연혁·인증 등 신뢰 정보','문의 전화·이메일·주소'],'회사 소개 문구, 사업 영역, 대표 이미지','/examples/company','기업 랜딩형 견본','회사 홈페이지에 문의 양식을 넣을 수 있나요?','전화·이메일 등 실제로 확인하는 문의 경로를 연결할 수 있어요. 필요한 기능 범위는 상담으로 정합니다.'],
  ['car-detailing-homepage','자동차 디테일링·랩핑 홈페이지 제작','자동차 시공 홈페이지,랩핑 홈페이지 제작,세차 홈페이지','시공 전후 사진을 보고 견적 문의로 이어져야 해요. 시공 종류, 전후 비교 사진, 가격 안내, 예약 버튼이 중요합니다.',['랩핑·PPF·디테일링 시공 종류','시공 전후 비교 사진','시공 가격 안내','예약·견적 문의 버튼과 위치'],'시공 사진, 가격표, 예약 방법','/examples/detailing','자동차 시공형 견본','자동차 시공 홈페이지에 전후 사진을 넣을 수 있나요?','네. 실제 시공 사진으로 전후 비교 구성을 만들 수 있어요.'],
  ['supercar-homepage','수입차·슈퍼카 홈페이지 제작','자동차 브랜드 홈페이지 제작,수입차 사이트 제작','차량의 존재감을 보여주고 상담으로 이어져야 해요. 큰 차량 사진·영상, 모델 소개, 상담 버튼 구성이 중요합니다.',['모델별 대표 사진·영상','차량 스펙과 가격 안내','시승·상담 신청 버튼','전시장 위치와 영업시간'],'차량 사진, 모델 정보, 상담 방법','/examples/supercar','3D 시네마틱 자동차 견본','수입차 홈페이지에 모델별 페이지를 만들 수 있나요?','견본 구조를 모델 소개에 맞게 바꿀 수 있어요. 페이지 수와 범위는 상담으로 정합니다.'],
- ['fashion-mall-homepage','의류 쇼핑몰 홈페이지 제작','패션 홈페이지 제작,의류 사이트 제작,쇼핑몰 제작','옷을 보고 구매·문의로 이어져야 해요. 상품 사진, 가격, 코디 제안, 구매 경로 안내 구성이 중요합니다.',['상품 사진과 가격','코디·세트 제안','사이즈·배송·교환 안내','구매 링크와 문의 버튼'],'상품 사진, 가격, 구매 방법','/examples/fashion','3D 행거 스와이프 패션 견본','의류 쇼핑몰 홈페이지에서 바로 결제까지 되나요?','견본은 상품을 보여주는 구조예요. 결제·주문 기능 범위는 신청 시 상담으로 정하고, 스마트스토어 등 실제 판매 채널 링크 연결도 가능합니다.'],
+ ['fashion-mall-homepage','의류 쇼핑몰 홈페이지 제작','패션 홈페이지 제작,의류 사이트 제작,쇼핑몰 제작','옷을 보고 구매·문의로 이어져야 해요. 상품 사진, 가격, 코디 제안, 구매 경로 안내 구성이 중요합니다.',['상품 사진과 가격','코디·세트 제안','사이즈·배송·교환 안내','구매 링크와 문의 버튼'],'상품 사진, 가격, 구매 방법','/examples/fashion','위아래 코디 맞춤 패션 견본','의류 쇼핑몰 홈페이지에서 바로 결제까지 되나요?','견본은 상품을 보여주는 구조예요. 결제·주문 기능 범위는 신청 시 상담으로 정하고, 스마트스토어 등 실제 판매 채널 링크 연결도 가능합니다.'],
  ['traditional-bar-homepage','전통주점·주막 홈페이지 제작','한옥 주막 홈페이지,전통주 홈페이지 제작','공간 분위기와 대표 메뉴를 보고 예약으로 이어져야 해요. 한옥 공간 사진, 전통주·안주 메뉴, 예약 안내가 중요합니다.',['한옥 공간 사진','전통주·대표 안주 메뉴와 가격','예약 안내와 단체 이용 정보','주소, 영업시간, 주차'],'공간 사진, 메뉴 가격, 예약 방법','/examples/cinematic','한옥 주막 시네마틱 견본','전통주점 홈페이지 분위기를 살릴 수 있나요?','네. 시네마틱 스크롤 견본처럼 공간 사진을 크게 보여주는 구조를 쓸 수 있어요.'],
 ]
 const categoryLinks=cards([...categoryPages.map(([slug,kw])=>({url:'/'+slug,label:kw,desc:'구성·비용·견본'})),{url:'/pension-homepage',label:'펜션 홈페이지·사이트·웹 제작',desc:'예약 구조 견본 10종'}])
@@ -262,7 +262,7 @@ const faq=[['웹제작 비용은 얼마인가요?','구조픽 간편웹제작 �
 publish('/faq','웹제작 비용·사이트제작 자주 묻는 질문','웹제작과 홈페이지 제작 신청 전에 결제 시점, 호스팅 비용과 업종별 견본 선택 방법을 확인하세요.',faq.map(([q,r])=>'<article>'+h(q)+p(r)+'</article>').join('')+h('서비스 바로가기')+cards(hub.slice(0,-1)),{questions:faq})
 for(const [id,x] of Object.entries(legal))publish('/'+id,x.title,'구조픽 서비스 이용과 개인정보 처리에 관한 '+x.title+'입니다. '+x.sections.map(([t])=>t).join(', ')+' 항목을 확인하세요.',x.sections.map(([title,body])=>h(title)+p(body)).join(''))
 await (await import('./guide/pages.mjs')).guides({publish,esc,write})
-;(await import('./portfolio/page.mjs')).portfolio({publish,esc,read,write,origin})
+;await (await import('./portfolio/page.mjs')).portfolio({publish,esc,read,write,origin})
 
 const map=Object.fromEntries(pages.map(x=>[x.path,[x.title,x.desc,x.card]]))
 write('search/routes.js',`(()=>{

@@ -8,11 +8,23 @@ import {businessOrder} from '../self-orders.mjs'
 import {normalize,compose,switchTemplate,matchIndustry,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
-export const siteOn=()=>!!preview||process.env.GP_TEMPLATES==='enabled'
+// 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
+export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
 export const docId=(kind,key)=>'doc-'+digest(kind+'|'+key)
 const rowId=id=>docId('site',id),leadId=id=>docId('leads',id)
 const KEEP=10,LEAD_DAYS=90
+// 손님 문의는 90일 뒤 지운다. 업체가 문의함을 열지 않아도 매일 정리한다.
+export async function purgeLeads(at=Date.now()){
+ const cut=at-LEAD_DAYS*86400000,s=(await read()).value;let removed=0
+ for(const o of s.orders.filter(o=>o.kind==='site'&&o.order&&!o.wiped)){
+  const old=(await read(leadId(o.receipt))).value?.rows?.filter(x=>Date.parse(x.at)<cut)||[];if(!old.length)continue
+  const ids=new Set(old.map(x=>x.id)),shots=new Set(old.flatMap(x=>x.photos||[]))
+  await change(r=>{r.rows=r.rows.filter(x=>!ids.has(x.id));return {value:r}},leadId(o.receipt));removed+=old.length
+  if(shots.size)await change(s=>{const x=s.orders.find(y=>y.receipt===o.receipt);x.photos=x.photos.filter(p=>!shots.has(p.dataUrl));return {}})
+ }
+ return removed
+}
 const packOf=doc=>industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
 export const short=k=>k.slice(4,24)
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,n)
@@ -62,7 +74,7 @@ export async function siteAction(u,b){
  const act=b.action.slice(5),now=new Date().toISOString()
  if(act==='catalog')return {templates:await catalog(),user:{role:u.role,email:u.email,shop:u.shopName||''}}
  if(act==='template'){const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');return {pkg}}
- must(u.role==='customer','고객 계정으로 이용하세요.',403)
+ must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
  if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
  if(act==='create'){
   const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.')

@@ -13,7 +13,7 @@ const flags={new:'신규',popular:'인기',recommended:'추천'}
 async function boot(){
  if(me)return true
  try{const r=await api('site.catalog');me=r.user;templates=r.templates;return true}catch(e){
-  if(e.status===401){app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="/menu-photo#/auth">로그인 · 회원가입</a></p><p class="hint">로그인을 마친 뒤 이 화면으로 돌아와 새로고침해 주세요.</p></main>';return false}
+  if(e.status===401){app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="/menu-photo?next=maker#/auth">로그인 · 회원가입</a></p><p class="hint">로그인을 마치면 이 화면으로 돌아옵니다.</p></main>';try{sessionStorage.setItem('gp-maker-next',location.hash)}catch{}return false}
   app.innerHTML=bar('홈페이지 만들기')+`<main class="page box"><h1>지금은 열 수 없습니다</h1><p>${h(e.message)}</p><button type="button" class="go" onclick="location.reload()">다시 시도</button></main>`;return false
  }
 }
@@ -22,9 +22,11 @@ async function route(){
  if(editor){const ok=await editor.close();editor=null;if(!ok)return}
  if(!await boot())return
  const [,page,id]=location.hash.split('/')
- if(me.role!=='customer'){app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>고객 계정으로 이용하세요</h1><p>관리자 계정은 견본 관리 화면을 쓸 수 있습니다.</p><p><a href="/maker-admin.html">홈페이지 견본 관리</a></p></main>';return}
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb});if(!editor)location.hash='#/';return}
- if(page==='new'){W??=blank();return wizard()}
+ if(page==='new'){
+  if(!W){W=blank();const t=templates.find(t=>t.id===id&&t.engine===2) // 견본 화면에서 바로 온 경우 그 견본을 골라 둔다
+   if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.step=2}catch{}}
+  return wizard()}
  return home()
 }
 async function home(){
@@ -33,7 +35,7 @@ async function home(){
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 게시 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open){const m=Math.max(0,Math.ceil((Date.parse(o.until)-Date.now())/60000));return '무료 체험 · '+(m>=60?Math.floor(m/60)+'시간 ':'')+m%60+'분 남음'}return '체험 종료 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&(o.publicKey?'/site/'+o.publicKey:'/api/projects?trial='+o.key)
  app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>견본을 고르고 업체 정보를 넣으면 홈페이지가 자동으로 구성됩니다. 게시하면 1시간 동안 무료로 확인할 수 있습니다.</p>
- <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a></p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order&&!s.order.paid?'<a href="/projects.html">정식 운영 신청</a>':''}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order&&!s.order.paid?'<a href="/projects.html">정식 운영 신청</a>':''}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
 // ---- 단계별 입력
