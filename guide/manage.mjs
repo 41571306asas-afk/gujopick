@@ -90,9 +90,26 @@ function serve(){
  }).listen(4876,'127.0.0.1',()=>console.log('http://'+host))
 }
 const mode=process.argv[2]
-if(mode==='review')serve()
+if(mode==='daemon'){
+ // Run in one dedicated private checkout. All times are in Korea.
+ const cycle=async()=>{
+  try{
+   await exclusive(async()=>{
+    const now=Date.now(),today=day(now),stamp='.guide-collected'
+    if(new Date(now+32400000).getUTCHours()>=9&&(!fs.existsSync(stamp)||fs.readFileSync(stamp,'utf8')!==today)){
+     try{await collect();fs.writeFileSync(stamp,today)}catch(e){audit('수집 확인',today);console.error(e.message.slice(0,100))}
+    }
+    await publish()
+   })
+  }catch(e){console.error(e.message.slice(0,140))}
+  finally{setTimeout(cycle,15*60*1000)}
+ }
+ serve()
+ await cycle()
+}
+else if(mode==='review')serve()
 else if(['collect','publish','tick'].includes(mode))await exclusive(async()=>{
  if(mode!=='publish')await collect()
  if(mode!=='collect')await publish()
 })
-else throw Error('collect | review | publish | tick')
+else throw Error('collect | review | publish | tick | daemon')

@@ -114,7 +114,7 @@ function publish(path,title,desc,body,options={}){
   html=html.replace('</body>',()=>nav+'</body>')
   if(path==='/profile')html=html.replace(head,'<!--gp-search-->'+head+'<!--/gp-search-->').replace(nav,'<!--gp-nav-->'+nav+'<!--/gp-nav-->')
  }else html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="stylesheet" href="/search/pages.css"><script defer src="/site-visits.js?v=5"></script></head><body><header>'+a('/','구조픽')+a('/#apply','제작 상담 신청 ↗')+'</header><main>'+content+'</main>'+links+'</body></html>'
- if(options.guide)html=html.replace('/search/pages.css','/search/guide.css').replace('</head>','<script defer src="/search/browse.js"></script></head>').replace('<body>',options.post?'<body class="post">':'<body>').replace('<header>'+a('/','구조픽'),'<header>'+a('/','구조픽')+a('/insights','가이드')).replace('서비스 안내</small>','마케팅</small>')
+ if(options.guide)html=html.replace(a('/#apply','제작 상담 신청 ↗'),a('/services','서비스 선택 ↗')).replace('/search/pages.css','/search/guide.css').replace('</head>','<script defer src="/search/browse.js"></script></head>').replace('<body>',options.post?'<body class="post">':'<body>').replace('<header>'+a('/','구조픽'),'<header>'+a('/','구조픽')+a('/insights','가이드')).replace('서비스 안내</small>','마케팅</small>')
  const target=options.target||file||path.slice(1)+'.html'
  write(target,html)
  pages.push({path,title,desc,url,card,photo,target})
