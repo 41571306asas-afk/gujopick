@@ -1,0 +1,23 @@
+name: Review logo catalog
+on:
+  push:
+    branches: [review/logo-catalog-1228]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p /tmp/catalog
+          for archive in media{1..6}.tar; do tar xf "$archive" -C /tmp/catalog; done
+          node <<'NODE'
+          const s=require('fs').readFileSync('/tmp/catalog/assets/index-vf1xhrg0.js','utf8')
+          for(const m of s.matchAll(/\.\/assets\/logo-[\w-]+\.jpg/g))console.log(s.slice(m.index-10,m.index+m[0].length+1))
+          let i=s.indexOf('종이 압인 · 한글 자모 심볼')
+          console.log(s.slice(i-1100,i+10000))
+          NODE
