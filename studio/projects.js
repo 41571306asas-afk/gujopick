@@ -32,7 +32,6 @@ function assessment(){
 
 async function api(data){
  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
- if(r.status===401&&directSample){root.querySelector('[data-login]').hidden=false;throw Error('로그인 후 다시 시도해 주세요.')}
  if(r.status===401){root.innerHTML='<section><h2>내 프로젝트</h2><p>구조픽 포토에서 로그인한 뒤 이 화면으로 돌아와 새로고침해 주세요.</p><a href="/menu-photo#/auth">로그인하기 →</a></section>';assessment();throw Error('')}
  const d=await r.json()
  if(!r.ok)throw Error(d.error)
@@ -145,28 +144,7 @@ function render(){
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));link.download='projects.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  }
 }
-// Reuse the standard builder without touching an existing customer project.
-let directSample=new URLSearchParams(location.search).get('sample')
-if(!enabled.includes(directSample))directSample=null
-function directBuilder(){
- db={rows:[],guest:true}
- root.innerHTML='<a href="/examples">← 견본 목록</a><section>'+editor(null)+'</section>'
- const form=root.querySelector('form[data-action=selfPublish]')
- form.elements.template.value=directSample
- try{
-  const key='gp-compose-'+directSample,seed=JSON.parse(sessionStorage.getItem(key))
-  if(seed?.template===directSample){
-   sessionStorage.removeItem(key)
-   form.gpSeed=seed
-   for(const [k] of bizFields)if(typeof seed[k]==='string')form.elements.namedItem(k).value=seed[k]
-  }
- }catch{}
- form.insertAdjacentHTML('afterbegin','<p><a href="/maker.html#/sample/'+directSample+'">업종 다시 선택</a></p>')
- form.closest('details').open=true
- form.querySelector('[type=submit]').insertAdjacentHTML('beforebegin','<p data-login hidden>게시하려면 <a href="/menu-photo#/auth" target="_blank" rel="noopener">로그인 · 회원가입 ↗</a> 후 이 화면에서 다시 게시해 주세요.</p>')
-}
 async function load(){
- if(directSample)return directBuilder()
  db=await api({action:'list',month:metricMonth||undefined});render()
 }
 root.onsubmit=async e=>{
@@ -177,15 +155,6 @@ root.onsubmit=async e=>{
  for(const k of (['selfEdit','selfPublish','saveDraft','sendDraft'].includes(action)?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(directSample&&action==='selfPublish'){
-  const login=f.querySelector('[data-login]')
-  try{
-   const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'list'})})
-   if(r.status===401){login.hidden=false;login.scrollIntoView({block:'center'});return}
-   if(!r.ok)throw Error()
-  }catch{msg.textContent='로그인 상태를 확인할 수 없습니다. 다시 시도해 주세요.';return}
-  if(busy)return
- }
  if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button[type=submit]').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
@@ -202,7 +171,6 @@ root.onsubmit=async e=>{
    }
   }
   const {id}=await api({...b,action,token,source:new URLSearchParams(location.search).get('utm_source'),id:o?.receipt,version:o?.version})
-  if(directSample){directSample=null;history.replaceState(null,'',location.pathname)}
   filter='';await load()
   root.querySelector('article[data-i="'+db.rows.findIndex(x=>x.receipt===id)+'"]')?.scrollIntoView()
  }catch(err){msg.textContent=err.message}finally{busy=false;f.querySelector('button[type=submit]').disabled=false}
@@ -255,7 +223,7 @@ root.onclick=async e=>{
  if(!db.admin&&o.delivery&&e.target.href===o.delivery)api({action:'opened',token:crypto.randomUUID(),id:o.receipt,version:o.version}).then(()=>{o.version++;o.log.push({label:"납품 링크 열기",by:"고객",date:new Date().toISOString()})}).catch(()=>{msg.textContent='열람 기록을 갱신하려면 새로고침하세요.'})
 }
 setInterval(async()=>{
- if(document.hidden||busy||!db||db.guest)return
+ if(document.hidden||busy||!db)return
  try{
   const next=await api({action:'list',month:metricMonth||undefined})
   if(!busy&&next.rows.some(o=>!db.rows.some(x=>x.receipt===o.receipt&&x.version===o.version)))msg.textContent='새 진행 내역이 있습니다. 작성 중인 내용을 확인한 뒤 새로고침하세요.'

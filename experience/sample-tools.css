@@ -19,11 +19,9 @@ html .gp-bgp .gp-bgr{margin-top:10px;min-height:40px;background:#f1f4fa;color:#1
 html .gp-apply-pop{box-sizing:border-box;z-index:2147483602!important;color:#101828;text-align:left;font:15px/1.4 Pretendard,sans-serif}
 html .gp-apply-pop iframe{display:block;position:static;width:100%;min-height:0}
 html .gp-apply-head button{padding:0;border:0;background:#f2f4f6;color:#182139;cursor:pointer}
-html .gp-tools.fixed button.gp-direct{color:#154cca;background:#eaf1ff}
-@media(max-width:600px){
- html .gp-tools.fixed>div{gap:clamp(3px,1vw,6px);padding:0 4px}
- html .gp-tools.fixed button{height:42px;padding:0 clamp(4px,1.45vw,10px);gap:3px;font-size:clamp(11px,3.25vw,14px)}
- html .gp-tools.fixed button.gp-bgb i{width:12px;height:12px}
+@media(max-width:480px){
+ html .gp-tools.fixed>div{gap:clamp(4px,1.4vw,7px)}
+ html .gp-tools.fixed button{height:40px;padding:0 clamp(7px,2.55vw,13px);gap:4px;font-size:clamp(11px,3.43vw,14px)}
+ html .gp-tools.fixed button.gp-bgb i{width:13px;height:13px}
 }
-@media(max-width:420px){html .gp-tools.fixed button:first-child:before{display:none}}
-@media(max-width:359px){html .gp-tools.fixed button.gp-bgb i{display:none}}
+@media(max-width:350px){html .gp-tools.fixed button:first-child:before{display:none}}

@@ -25,7 +25,7 @@ export async function purgeLeads(at=Date.now()){
  }
  return removed
 }
-const packOf=doc=>matchIndustry(industries,doc.ind.label)
+const packOf=doc=>industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
 export const short=k=>k.slice(4,24)
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,n)
 

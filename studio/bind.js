@@ -1,7 +1,7 @@
 const {profile:gpCompany,images:gpPics,trial:gpTrial}=JSON.parse(document.querySelector('#gp-payload').textContent)
 const gpDesign=Ce.find(v=>v.id===gpCompany.template)
 const gpMobile=/휴대폰|스마트폰|중고폰|핸드폰|아이폰/.test(gpCompany.industry)
-const gpAction=gpCompany.action?gpCompany.action:gpMobile?'중고폰 매입 상담':/구매|판매|쇼핑/.test(gpCompany.industry)?'구매 문의':/예약|미용|뷰티|숙박|식당|네일/.test(gpCompany.industry)?'예약 문의':'상담 문의'
+const gpAction=gpMobile?'중고폰 매입 상담':/구매|판매|쇼핑/.test(gpCompany.industry)?'구매 문의':/예약|미용|뷰티|숙박|식당|네일/.test(gpCompany.industry)?'예약 문의':'상담 문의'
 const gpCollection=gpMobile?'취급 기종':gpCompany.industry+' 안내'
 const gpLegal='대표 '+gpCompany.representative+' · 사업자등록번호 '+gpCompany.registration+(gpCompany.email?' · '+gpCompany.email:'')
 const gpTel='tel:'+gpCompany.phone.replace(/\D/g,'')
@@ -18,23 +18,13 @@ function gpSocial(){
 const gpPhotos=['cover','second','third','fourth','fifth'].map(k=>gpPics[k]).filter(Boolean)
 const gpPhoto=j=>gpPhotos[j%gpPhotos.length]||gpPics.logo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700"><rect width="100%" height="100%" fill="'+gpDesign.accent+'"/></svg>')
 const gpLines=txt=>txt.split('\n').filter(v=>v.trim()).map(line=>line.split('|').map(v=>v.trim()))
-const gpOffers=gpLines(gpCompany.items||gpCompany.industry).map(([name,price,desc,group,...details],i)=>({details,name,price:price||'문의',desc:desc||'',photo:gpPhoto(i),photoAlt:name,alt:name,group:group||gpCompany.industry}))
-function gpInspection(v){
- const scores=(v.details[3]||'').split(',')
- return ['엔진','미션','하체','외관','실내'].flatMap((label,i)=>/^([0-9]{1,2}|100)$/.test(scores[i]?.trim())?[{label,score:Number(scores[i])}]:[])
-}
-function gpPrice(item,count){
- const m=item.price.replace(/[,\s]/g,'').match(/^(\d{1,10})(만)?원?$/)
- if(!m)return item.price
- const price=Number(m[1])*(m[2]?10000:1)
- return Math.round(count>=36?price/count:price*count).toLocaleString('ko-KR')+'원'
-}
+const gpOffers=gpLines(gpCompany.items||gpCompany.industry).map(([name,price,desc,group],i)=>({name,price:price||'문의',desc:desc||'',photo:gpPhoto(i),photoAlt:name,alt:name,group:group||gpCompany.industry}))
 const gpStaff=gpLines(gpCompany.team||gpCompany.representative+'|대표|'+gpCompany.phone).map(([name,role,desc],i)=>({name,role,desc,photo:gpPics['staff'+(i+1)]||gpPics.logo||gpPhoto(i),alt:name}))
 const gpSteps=(gpMobile?[['기종 확인','모델명과 저장 용량을 알려주세요.'],['상태 확인','화면과 본체 상태, 수리 이력을 알려주세요.'],['매입 상담','가격과 거래 방법을 문의하세요.']]:[['항목 선택',gpCollection],['문의',gpCompany.phone],['이용 안내',gpCompany.hours||gpCompany.shop]]).map(([title,desc])=>({title,desc}))
 const gpInfo=gpSteps.map(v=>({tag:v.title,text:v.desc,who:v.title}))
 const gpCounts=[{to:gpOffers.length,label:"항목",suffix:""},{to:gpStaff.length,label:"담당자",suffix:"명"}]
 const gpSample={...gpDesign,cardAction:gpAction,name:gpCompany.shop,category:gpCompany.industry,headline:gpCompany.tagline||gpCompany.shop,sub:gpCompany.intro||(gpCompany.tagline?gpCompany.shop:gpCompany.industry),about:gpCompany.intro||gpCompany.industry,aboutTitle:gpCompany.shop,
- photo:gpPhoto(0),detailPhoto:gpPhoto(1),spacePhoto:gpPics.space||gpPhoto(2),photoAlt:gpCompany.shop,spaceAlt:gpCompany.shop,detailAlt:gpCompany.industry,menu:gpCompany.template==="car"?gpOffers.map(v=>({...v,meta:[v.details[0]||'—',v.details[1]||'—',v.details[2]||'—'],detail:v.desc})):gpOffers,
+ photo:gpPhoto(0),detailPhoto:gpPhoto(1),spacePhoto:gpPics.space||gpPhoto(2),photoAlt:gpCompany.shop,spaceAlt:gpCompany.shop,detailAlt:gpCompany.industry,menu:gpCompany.template==="car"?gpOffers.map(v=>({...v,meta:["1","전화",gpCompany.phone],detail:v.desc})):gpOffers,
  menuTitle:gpMobile?'중고폰 매입 안내':gpCompany.industry+' · 가격 안내',menuSub:gpMobile?'기종과 용량, 기기 상태에 따라 매입 금액이 달라질 수 있습니다.':gpCompany.tagline||gpCompany.industry,
  gallery:Array.from({length:Math.max(gpOffers.length,gpPhotos.length)},(_,i)=>gpOffers[i]||{name:gpCompany.industry,alt:gpCompany.industry,photo:gpPhoto(i)}),
  team:gpStaff,features:[{title:'문의',desc:gpCompany.phone},{title:'영업시간',desc:gpCompany.hours||'전화 문의'},{title:'위치',desc:gpCompany.address||'전화 문의'}],

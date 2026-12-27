@@ -15,7 +15,6 @@ export const BASE_CSS='.pic img{object-position:var(--fx,50%) var(--fy,50%);tran
 export function mediaUrl(src,big,{media={},paid=false,base=''}={}){
  const name=/^media:([a-z0-9-]+)$/.exec(src||'')?.[1]
  if(!name)return null
- if(name==='stay-cover'&&!paid)return base+'/stay/card.webp'
  const m=media[name]
  if(!m||paid&&m.scope!=='customer')return ''
  return base+'/tpl/media/'+name+(big?'':'-s')+'.webp'

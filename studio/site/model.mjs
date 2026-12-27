@@ -151,58 +151,14 @@ export function palette(accent){
 }
 
 // ---- 견본 + 업종 + 업체 정보 → 새 문서
-// Explicit categories take precedence over shared words like 미용 and 마트.
-const sectors=[
- ['stay','펜션',/펜션|팬션|풀빌라|숙박|리조트|게스트하우스|민박|독채스테이|호텔|글램핑|^스테이$/, '객실 예약 문의','머물고 싶은 하루','날짜와 인원을 알려주시면 이용 가능한 객실과 요금을 안내해 드려요.','객실 안내,이용 요금,부대시설,입실과 퇴실','숙박 날짜 선택,인원과 객실 문의,예약 가능 여부 확인','stay-cover'],
- ['pet','애견미용',/(애견|반려동물|반려견|강아지|펫|고양이)(전문)?(미용|살롱|스파)/],
- ['pets','반려동물 용품점',/애견샵|애견숍|펫샵|펫숍|펫스토어|애견용품|반려동물용품|강아지용품/,'용품 문의','우리 아이에게 맞는 용품','반려동물의 나이와 생활 습관에 맞는 제품을 문의해 주세요.','사료,간식,산책용품,위생용품','제품 찾기,재고 확인,방문 안내','pet-smile'],
- ['hair','헤어샵',/헤어|미용실|미장원|미용원|미용숍|미용샵|바버|이발소|머리방|hairsalon/],
- ['nail','네일샵',/네일|네일아트|패디큐어/,'시술 예약 문의','손끝에 담는 작은 변화','원하는 디자인과 방문 날짜를 알려주세요.','네일 케어,젤 네일,페디큐어,젤 제거','디자인 상담,예약 확인,방문 시술'],
- ['retail','마트',/(?<!스)마트(?!폰)|슈퍼마켓|수퍼마켓|편의점|식자재|슈퍼$/,'상품 재고 문의','오늘 필요한 장보기','찾는 상품의 재고와 행사 내용을 매장에 문의하세요.','신선식품,가공식품,음료,생활용품','상품 선택,재고 문의,매장 방문'],
- ['company','기업',/사무실|사무소|오피스|법인|회사|기업/],
- ['fitness','운동 시설',/필라테스|피트니스|헬스장|요가|퍼스널트레이닝|^pt$/,'수업 상담','내게 맞는 운동을 찾아보세요','운동 목표와 원하는 시간에 맞춰 수업을 안내합니다.','개인 레슨,그룹 수업,이용권,체험 수업','운동 목표 상담,수업과 시간 선택,방문 예약'],
- ['auto','자동차 관리',/세차|랩핑|디테일링|광택|정비소|썬팅|틴팅/,'시공 견적 문의','차량에 필요한 관리','차종과 작업 부위에 맞는 시공 방법을 안내합니다.','외장 관리,실내 관리,보호 시공,관리 상담','차량 상태 확인,작업 견적,일정 조율'],
- ['car','차량 판매',/중고차|자동차|슈퍼카|오토바이|바이크|모터스|이륜차/,'차량 상담','원하는 차량을 찾아보세요','모델과 예산을 알려주시면 상담을 도와드립니다.','보유 매물,차량 정보,구매 상담,시승 문의','조건 문의,차량 확인,방문 상담'],
- ['fashion','의류 쇼핑몰',/의류|옷가게|패션|편집숍|편집샵|옷장|청바지|니트|구제/,'상품 문의','취향에 맞는 한 벌','상품의 소재와 사이즈, 재고를 문의하세요.','상의,하의,아우터,액세서리','상품 선택,옵션 확인,주문 문의'],
- ['food','음식점',/식당|음식점|분식|술집|레스토랑|고깃집|한식|주막|횟집|치킨|피자|일식|중식/,'방문 예약 문의','함께 즐기는 한 끼','메뉴와 방문 인원을 알려주시면 예약을 안내합니다.','대표 메뉴,곁들임 메뉴,음료,단체 예약','메뉴 보기,날짜와 인원 선택,예약 확인'],
- ['bread','베이커리',/베이커리|빵집|제과점|제빵/,'제품 예약 문의','오늘의 빵을 만나보세요','원하는 빵과 방문 시간을 알려주세요.','식사빵,페이스트리,구움과자,케이크','제품 선택,수량 확인,방문 수령','cafe-room']
-]
-export const sectorLabels=['펜션','헤어샵','마트','사무실','중고 전자제품','애견미용','애견샵','카페','음식점','네일샵','필라테스','의류 쇼핑몰','중고차','세차','베이커리']
-function extraPack(base,[id,label,,action,headline,lead,list,steps,image]){
- const stay=id==='stay',retail=['pets','retail','bread','fashion'].includes(id)
- const names=list.split(',')
- const fields=stay?[{k:'checkin',label:'입실일',type:'date',req:true},{k:'checkout',label:'퇴실일',type:'date',req:true},{k:'guests',label:'숙박 인원',type:'text',ph:'성인 2명, 아동 1명',req:true}]:[{k:'request',label:retail?'상품명과 수량':'문의 내용',type:'text'}]
- const title=stay?'객실과 시설':retail?'취급 상품':label+' 안내'
- return {...base,id,label,schema:stay?'LodgingBusiness':retail?'Store':'LocalBusiness',
-  vocab:{...base.vocab,action,inquiry:action,items:title,item:stay?'객실':retail?'상품':'항목',steps:stay?'예약 방법':'이용 방법',sell:action,buy:'자세히 보기'},
-  copy:{...base.copy,kicker:'{label}',headline,lead,items:title,itemsLead:lead,quickAsk:action,price:stay?'숙박 요금':'이용 안내',priceNote:lead,steps:stay?'예약 방법':'이용 방법',inquiry:action,inquiryLead:lead,sceneOne:headline,sceneTwo:lead,bannerOne:headline,bannerTwo:lead,side:headline,trust:lead,band:action},
-  media:image?{hero:image,store:image,process:image,product:image,product2:image,product3:image,scene1:image,scene2:image,scene3:image,detail:image,items:[image],gallery:[image]}:{},
-  modules:['inquiry','visit','search','price',...(image?['photos']:[])],form:fields,
-  items:names.map(name=>({name,group:title,price:'문의',desc:name+'에 대해 문의해 주세요.'})),
-  steps:steps.split(',').map(title=>({title,body:''})),faq:[],gallery:[]}
-}
 export function matchIndustry(packs,text){
- const q=clean(text,40).normalize('NFKC').toLowerCase().replace(/[\s·._()-]/g,'')
+ const q=clean(text,40).toLowerCase().replace(/\s/g,'')
  if(!q)return packs.find(p=>p.id==='general')
- if(/스마트폰|휴대폰/.test(q))return packs.find(p=>p.id==='phone')
- const sector=sectors.find(row=>row[2].test(q))
- if(sector)return packs.find(p=>p.id===sector[0])||extraPack(packs.find(p=>p.id==='general'),sector)
  let best=null,score=0
  for(const p of packs)for(const m of [p.label,...(p.match||[])]){
   const k=m.toLowerCase().replace(/\s/g,'')
-  const s=q===k?100+k.length:k.length>1&&(!/^[a-z]+$/.test(k)||!/[a-z]/.test(q.replace(k,'')))&&q.includes(k)?10+k.length:0
-  if(p.id==='hair'&&['뷰티','속눈썹','메이크업','피부관리'].includes(m)||p.id==='pet'&&['애견','반려견','애견 유치원'].includes(m))continue
+  const s=q===k?100+k.length:q.includes(k)?10+k.length:k.includes(q)&&q.length>1?5+q.length:0
   if(s>score){score=s;best=p}
- }
- // Keep the electronics schema while composing laptop-specific sample content.
- if(best?.id==='phone'&&/(노트북|맥북)/.test(q)&&/매입/.test(q)&&!/(휴대폰|중고폰|스마트폰|태블릿)/.test(q)){
-  return {...best,label:'중고 노트북 매입',
-   vocab:{...best.vocab,item:'모델',action:'노트북 매입 견적',inquiry:'노트북 매입 문의',gallery:'노트북 살펴보기'},
-   copy:{...best.copy,headline:'내 노트북,\n얼마에 팔 수 있을까요?',kicker:'{label}',lead:'모델명과 사양, 사용 상태를 알려주시면 예상 매입가를 안내해 드립니다.',items:'매입 가능한 노트북',price:'노트북 매입 안내',inquiry:'노트북 견적 문의',gallery:'노트북 살펴보기',bannerTwo:'모델명과 사양으로\n견적을 문의하세요',side:'사용하지 않는 노트북이 있나요?'},
-   media:{...best.media,hero:'phone-macbook',product:'cut-macbook',product2:'cut-desk',product3:'cut-macbook',scene1:'phone-macbook',scene2:'phone-desk',scene3:'phone-macbook',detail:'phone-macbook',store:'phone-desk',items:['cut-macbook'],gallery:['phone-macbook']},
-   gallery:[{title:'노트북 상태 확인',desc:'화면과 키보드, 외관이 보이는 사진을 준비해 주세요.'}],
-   items:[['맥북','칩과 메모리, 저장 용량을 알려주세요.'],['일반 노트북','모델명과 CPU, 메모리 용량을 알려주세요.'],['게이밍 노트북','그래픽카드와 화면 사양을 함께 알려주세요.']].map(([name,desc])=>({name,desc,group:'노트북',price:'상태별 견적'})),
-   form:best.form.map(f=>f.k==='model'?{...f,label:'모델명 · 사양',ph:'예: 맥북 에어 M2, 16GB, 512GB'}:f)}
  }
  return best||packs.find(p=>p.id==='general')
 }

@@ -450,11 +450,6 @@ write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(
 
 import {makeFrames} from './studio/frame-build.mjs'
 makeFrames('public')
-import {makeWear} from './studio/wear-build.mjs'
-makeWear('public')
-fs.mkdirSync('public/maker',{recursive:true})
-fs.copyFileSync('studio/self.mjs','public/maker/self.mjs')
-write('public/maker/links.mjs','export const samples='+JSON.stringify(Object.fromEntries(directSamples.map(s=>[s.id,s.url]))))
 write('public/photo-motion.js',read('studio/photo-motion.js'))
 import {preview as demoPreview} from './studio/demo.mjs'
 import {photoPreview} from './studio/photo-demo.mjs'
