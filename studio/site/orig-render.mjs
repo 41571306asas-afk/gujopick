@@ -10,6 +10,16 @@ const halves=v=>{const w=v.trim().split(/\s+/);if(w.length>1)return [w[0],w.slic
 export const words=i=>({...i,shop:i.shop||'업체명',shopHead:[...(i.shop||'업체명')].slice(0,-1).join(''),shopInitial:[...(i.shop||'업')][0],shopSecond:[...(i.shop||'업체명').replace(/\s/g,'')][1]||'',shopTail:[...(i.shop||'업체명')].at(-1),shopA:halves(i.shop||'업체명')[0],shopB:halves(i.shop||'업체명')[1],tel:(i.phone||'').replace(/[^\d+]/g,'')})
 // 비어 있는 업체 정보 자리에 남는 가운뎃점을 정리한다.
 export const say=(v,w)=>{const t=fill(v,w);return t===v?t:t.replace(/(?:\s*[·|]\s*){2,}/g,' · ').replace(/^[ \t]*[·|][ \t]*|[ \t]*[·|][ \t]*$/gm,'').replace(/^(문의|전화|주소|이메일)[ \t]*$/gm,'')}
+// 업체명과 연락처만 넣은 상태에서도 빈칸이 보이지 않게, 아직 없는 정보를 가리키는 말을 바꾼다. 정보를 넣으면 원래 말로 돌아온다. 새로 만든 문서(gap)에만 쓴다.
+const GAP=[['address',{'오시는 길':'문의하기','오시는길':'문의하기','찾아오는 길':'문의하기','방문 안내':'연락 안내','지도 보기':'업체 정보 보기'}],['kakao',{'카카오톡으로 문의하기':'문의 남기기','카카오톡 상담':'문의 남기기','카카오톡 채널 @{shop}':'문의는 아래 문의 남기기로 받습니다'}],['email',{'이메일로 문의하기':'문의 남기기'}]]
+const gaps=doc=>{const m=new Map();if(doc.gap)for(const [k,v] of GAP)if(!doc.info[k])for(const a in v)m.set(a,v[a]);return v=>typeof v==='string'&&m.get(v.trim())||v}
+const blank=(v,info)=>typeof v==='string'&&/^(?:\{(?:address|hours|closed)\}\s*)+$/.test(v)&&!v.match(/\w+/g).some(k=>info[k])
+const LATER='전화나 문의 양식으로 편한 시간을 남겨 주시면 맞춰 안내합니다.',HOW=[['문의 방법','전화 또는 문의 남기기'],['연락처','{phone}']]
+function filled(tpl,doc,k,rows){
+ if(!doc.gap||!JSON.stringify(rows).match(/\{(address|hours|closed)\}/))return rows;const src=tpl.auto?.l?.[k]?.[0];let n=JSON.stringify(rows).includes('{phone}')?-1:0
+ const out=rows.map(r=>{if(!Object.values(r).some(v=>blank(v,doc.info)))return r;const o={...r},E=Object.keys(r).filter(c=>c[0]!=='$');if(src==='faq'){for(const c of E)if(blank(r[c],doc.info))o[c]=LATER;return o}
+  const at=E.find(c=>/^(위치|주소|영업시간|휴무)$/.test(r[c]));if(!at)return r;const h=HOW[n<0?0:Math.min(n++,1)];let used=0;o[at]=h[0];for(const c of E)if(blank(r[c],doc.info)){o[c]=used?'':h[1];used=1}return o});return out.some((r,i)=>r!==rows[i])?out:rows
+}
 const json=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')
 export const textOf=(tpl,doc,k)=>slotText(tpl,doc,k)
 export const rowsOf=(tpl,doc,k)=>doc.l?.[k]||tpl.l[k].rows
@@ -27,14 +37,14 @@ const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
- const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
+ const w=words(doc.info),gap=gaps(doc),put=v=>flat(say(gap(v),w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.gap&&['address','hours','closed','registration','owner','email'].some(k=>!doc.info[k])?{gap:1}:{}),...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
  for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
  for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])
  const cell=v=>PIC(v)?url(v):typeof v==='string'?put(v):Array.isArray(v)?v.map(cell):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='$'||k==='$c'||k==='$key'?x:cell(x)])):v
  for(const [k,s] of Object.entries(tpl.l)){
-  if(s.kind==='g'||!doc.l?.[k]&&!s.changed)continue;const rows=rowsOf(tpl,doc,k)
+  if(s.kind==='g')continue;const own=rowsOf(tpl,doc,k),rows=filled(tpl,doc,k,own);if(!doc.l?.[k]&&!s.changed&&rows===own)continue
   D.l[k]=rows.map(r=>{return cell(r)})
  }
  Object.assign(D,cards(tpl,doc,put,url));return D
@@ -53,7 +63,7 @@ function cards(tpl,doc,put,url){
 
 const pos=(u,v)=>{const a=`img[src="${u.replace(/["\\]/g,'\\$&')}"]`,z=v.z>1?`;transform:scale(${v.z});transform-origin:${v.fx}% ${v.fy}%`:'';return `${a}{object-position:${v.fx}% ${v.fy}%!important${z}}`+(v.mx!==undefined?`@media(max-width:900px){${a}{object-position:${v.mx}% ${v.my}%!important}}`:'')}
 function spots(doc,o){const out=[],seen=new Set();(function go(v){if(PIC(v)){const u=o.image?.(v.src);if(u&&!seen.has(u)&&(v.fx!==50||v.fy!==50||v.z>1||v.mx!==undefined)){seen.add(u);out.push(pos(u,v))}}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return out.join('')}
-export function hideCss(tpl,doc){return (doc.hide||[]).map(n=>{const s=tpl.s[n];if(!s)return '';return `${s.path||`[data-gps="${n}"]`}{display:none!important}`+(s.id?`a[href="#${s.id}"]{display:none!important}`:'')}).join('')}
+export function hideCss(tpl,doc){return [...new Set([...(doc.hide||[]),...(doc.gap&&!doc.info?.address&&tpl.auto?.map||[])])].map(n=>{const s=tpl.s[n];if(!s)return '';return `${s.path||`[data-gps="${n}"]`}{display:none!important}`+(s.id?`a[href="#${s.id}"]{display:none!important}`:'')}).join('')}
 export function meta(tpl,doc,o={}){
  const i=doc.info,w=words(i),region=(i.address||'').split(' ').slice(0,2).map(x=>x.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')).join(' ').trim(),label=doc.ind?.label||tpl.category
  const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>fill(textOf(tpl,doc,k),w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
@@ -80,6 +90,7 @@ function swap(html,doc,o){
 }
 export function render(tpl,doc,o={}){
  o=withMedia(o)
+ const gap=gaps(doc),view=doc.gap?{...doc,l:{...doc.l,...Object.fromEntries(Object.keys(tpl.l).flatMap(k=>{const own=rowsOf(tpl,doc,k),v=filled(tpl,doc,k,own);return v===own?[]:[[k,v]]}))}}:doc
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
  // 업종 자동 구성에서 숨긴 구역(후기 등)은 편집 화면이 아니면 견본 글과 사진을 아예 싣지 않는다.
  const mute=s=>doc.auto&&!o.edit&&(s.s>=0&&doc.hide?.includes(s.s)||s.off&&!s.a&&doc.auto.one&&/\d박|\d[인명]|\d원/.test(s.v))
@@ -88,7 +99,7 @@ export function render(tpl,doc,o={}){
   if(p.t&&mute(tpl.t[p.t]))continue
   if(p.i&&!p.full&&mute(tpl.i[p.i])){out.push('data:,');continue}
   if(p.t){const near=tpl.t[p.t].g&&doc.l?.[tpl.t[p.t].g[0]]
-   const v=say(textOf(tpl,doc,p.t),w)
+   const v=say(gap(textOf(tpl,view,p.t)),w)
    if(!p.c){out.push(esc(v.replace(/\n/g,' ')));continue}
    const x=p.svg?esc(v.replace(/\n/g,' ')):esc(v).replace(/\n/g,'<br>');out.push((o.edit||near)&&!p.svg?`<!--gp:${p.t}-->${x||'\u200b'}<!--/gp-->`:x)
   }else if(p.i){const q=tpl.i[p.i].g?slotCell(tpl.i,doc,p.i):doc.i?.[p.i],own=q!==undefined&&q!==tpl.i[p.i].v,u=own?PIC(q)?o.image?.(q.src):q:'';if(p.full)out.push(u?'':`${p.full}="${p.d}"`);else out.push(u?esc(u):dropped(tpl.i,doc,p.i)?'data:,':p.d)}

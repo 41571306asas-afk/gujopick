@@ -141,3 +141,8 @@ await change(s=>{s.orders.find(o=>o.receipt===dup.id).touched=new Date(Date.now(
 // 대표 계정도 자기 홈페이지를 만들어 볼 수 있고, 남의 홈페이지는 열 수 없다.
 {const mineOwner=await api('owner',{action:'site.create',template:'mall',industry:'카페',info:{...info,shop:'대표시험',registration:'1111111119'}});assert((await api('owner',{action:'site.open',id:mineOwner.id})).draft);await api('a',{action:'site.open',id:mineOwner.id},404);await api('owner',{action:'site.remove',id:mineOwner.id})}
 console.log('PASS retention')
+// 편집기가 불러오는 모듈은 모두 공개 목록에 있어야 한다. 하나라도 빠지면 만들기 화면 전체가 열리지 않는다.
+{const fs=await import('node:fs'),{assets}=await import('./assets.mjs'),list=assets(),bad=[]
+ for(const [to,src] of Object.entries(list))if(/^maker\/.*\.mjs$|^templates\/.*\.mjs$/.test(to))for(const m of fs.readFileSync(src,'utf8').matchAll(/(?:^|[;\n])\s*(?:import|export)\s[^;\n]*?from\s*'(\.[^']+)'|import\('(\.[^']+)'\)/g)){const x=new URL(m[1]||m[2],'http://x/'+to).pathname.slice(1);if(!list[x]&&x!=='maker/photo-process.mjs')bad.push(to+' → '+x)}
+ assert.deepEqual(bad,[],'공개 목록에 없는 모듈')}
+console.log('PASS modules')

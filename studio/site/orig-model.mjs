@@ -1,7 +1,11 @@
-// 원본 견본으로 만든 고객 문서. 원본과 달라진 값만 저장하고, 저장 전에 편집 자리 목록과 맞춰 걸러 낸다.
+// 원본 견본으로 만든 고객 문서. gap 은 아직 없는 업체 정보 자리를 채우거나 지우라는 표시로, 새로 만드는 문서에만 붙는다(이미 만든 홈페이지는 그대로 둔다).
+// 원본과 달라진 값만 저장하고, 저장 전에 편집 자리 목록과 맞춰 걸러 낸다.
 import {cleanInfo,image,fail,fill} from './model.mjs'
-import {autoOrig,mark} from './orig-auto.mjs'
+import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
+import {naming} from './orig-names.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),KEY=/^[\w$가-힣:.-]{1,120}$/,PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
+// {shop} 같은 자리표는 글자 수에 넣지 않는다. 짧은 자리에서 자리표가 잘려 화면에 그대로 보이는 일을 막는다.
+const room=(v,n)=>n+(String(v??'').match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]).join('').length
 const num=v=>Number.isFinite(+v)&&v!==''&&v!==null?Math.min(1e10,Math.max(-1e6,+v)):undefined
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():undefined
 export const isOrig=d=>d?.kind==='orig'
@@ -13,13 +17,13 @@ export function normalizeOrig(raw,{strict=false}={}){
  const cell=(v,d=0)=>PIC(v)?image(v)||undefined:typeof v==='string'?text(v):typeof v==='number'?num(v):typeof v==='boolean'?v:Array.isArray(v)&&d<4?v.slice(0,80).map(x=>cell(x,d+1)).filter(x=>x!==undefined):v&&typeof v==='object'&&d<4?pairs(v,x=>cell(x,d+1),60):undefined
  return {v:2,kind:'orig',tpl:{id:clean(raw.tpl.id,40),version:clean(raw.tpl.version,20),title:clean(raw.tpl.title,40)},ind:{id:/^[a-z0-9-]{2,40}$/.test(raw.ind?.id)?raw.ind.id:'general',label:clean(raw.ind?.label,30)||'매장'},info:cleanInfo(raw.info,strict),
   theme:{c:pairs(raw.theme?.c,hex,40)},t:pairs(raw.t,v=>typeof v==='string'?text(v):undefined,800),n:pairs(raw.n,num,80),i:pairs(raw.i,v=>image(v)||undefined,120),
-  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...(raw.facts===true?{facts:true}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
+  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...(raw.facts===true?{facts:true}:{}),...(raw.gap===1?{gap:1}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
 }
 // 견본에 있는 자리만, 정해진 종류의 값으로 남긴다.
 export function fit(raw,tpl){
  const doc=normalizeOrig(raw);if(doc.tpl.id!==tpl.id||doc.tpl.version!==tpl.version)fail('견본 정보가 다릅니다. 새로고침해 주세요.')
  const keep=(o,M,f)=>{for(const k of Object.keys(o)){const s=Object.hasOwn(M,k)?M[k]:null,v=s&&f(o[k],s);if(v===undefined||v===null)delete o[k];else o[k]=v}}
- keep(doc.t,tpl.t,(v,s)=>s.g&&s.g[2]!=='#'&&tpl.l[s.g[0]]?undefined:clean(v,s.m)===s.v?undefined:clean(v,s.m));keep(doc.n,tpl.n,(v,s)=>s.g||v===s.v?undefined:v);keep(doc.i,tpl.i,(v,s)=>s.g?undefined:v);keep(doc.theme.c,tpl.c,(v,s)=>v===s.v?undefined:v)
+ keep(doc.t,tpl.t,(v,s)=>s.g&&s.g[2]!=='#'&&tpl.l[s.g[0]]?undefined:clean(v,room(v,s.m))===s.v?undefined:clean(v,room(v,s.m)));keep(doc.n,tpl.n,(v,s)=>s.g||v===s.v?undefined:v);keep(doc.i,tpl.i,(v,s)=>s.g?undefined:v);keep(doc.theme.c,tpl.c,(v,s)=>v===s.v?undefined:v)
  if(doc.m)keep(doc.m,Object.fromEntries((tpl.auto?Object.keys(tpl.auto.m||{}):Object.keys(doc.m)).map(k=>[k,1])),v=>v)
  doc.hide=doc.hide.filter(n=>tpl.s[n]&&!tpl.s[n].lock).sort((a,b)=>a-b)
  // 견본에서는 고칠 수 없던 사진과 사진 설명도, 자동으로 채운 문서에서는 업종 사진으로 바꾼다.
@@ -27,14 +31,14 @@ export function fit(raw,tpl){
  const cell=(v,s,b)=>{
   if(s.t==='id')return undefined
   if(s.opts)return s.opts.some(o=>o[0]===v)?v:undefined
-  if(s.t==='text')return typeof v==='string'||typeof v==='number'?clean(v,s.max||200):undefined
+  if(s.t==='text')return typeof v==='string'||typeof v==='number'?clean(v,room(v,s.max||200)):undefined
   if(s.t==='date')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined
   if(s.t==='num')return num(v);if(s.t==='bool')return v===true||v===false?v:undefined;if(s.t==='color')return hex(v)
   if(s.t==='fig'){const x=num(v);return x!==undefined&&x>=s.lo&&x<=s.hi?x:undefined}
   if(s.t==='figs')return Array.isArray(v)&&v.length===s.n&&v.every(x=>typeof x==='number'&&x>=s.lo&&x<=s.hi)?v:undefined
   if(s.t==='nums')return Array.isArray(v)?(b||v).map((x,i)=>num(v[i])??x).slice(0,12):undefined
   if(s.t==='img')return PIC(v)?image(v):typeof v==='string'&&v===b?v:undefined
-  if(s.t==='strs')return Array.isArray(v)?v.map(x=>clean(x,s.max||60)).filter(Boolean).slice(0,40):undefined
+  if(s.t==='strs')return Array.isArray(v)?v.map(x=>clean(x,room(x,s.max||60))).filter(Boolean).slice(0,40):undefined
   if(s.t==='rows')return Array.isArray(v)?v.map(r=>row(r,s,b?.find(x=>x.$===r.$)??b?.[0])).filter(Boolean).slice(0,80):undefined
   if(s.t==='tuple'||s.t==='obj')return v&&typeof v==='object'?row(v,s,b):undefined
  }
@@ -55,7 +59,7 @@ export function fit(raw,tpl){
 }
 export function composeOrig(tpl,{label,info={},pack}={}){
  const auto=pack?autoOrig(tpl,pack,{label}):null
- const doc=fit({v:2,kind:'orig',tpl:{id:tpl.id,version:tpl.version,title:tpl.title},ind:{id:pack?.id,label:label||tpl.category},info,hide:tpl.off||[],...auto},tpl)
+ const own=pack&&!auto?brand(tpl,pack,label):{},doc=fit({v:2,kind:'orig',tpl:{id:tpl.id,version:tpl.version,title:tpl.title},ind:{id:pack?.id,label:label||tpl.category},info,hide:tpl.off||[],gap:1,...own,...auto},tpl)
  if(auto)doc.auto.l=Object.fromEntries(Object.keys(auto.auto.l).filter(k=>doc.l[k]).map(k=>[k,mark(doc.l[k])]))
  return doc
 }
@@ -67,20 +71,21 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  try{cleanInfo(i,true)}catch(e){block.push(e.message)}
  const shown=s=>!(s.s>=0&&doc.hide.includes(s.s)),say=(kind,key,text)=>({kind,key,text:text.replace(/\s+/g,' ').slice(0,60)}),old=(tpl.info?.shop||[])
  // 원본 상호나 영문 이름이 그대로 남은 자리
- const names=[...(tpl.words||[])],hit=v=>names.some(n=>v.includes(n)),left=[]
+ const N=naming(tpl,doc),names=[...(tpl.words||[])],hit=v=>names.some(n=>v.includes(n)),left=[]
  for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.blank||!shown(s)||s.g)continue;const v=doc.t[k]??s.v;if(hit(v))left.push(say('t',k,v));if(doc.t[k]===undefined&&FACT.test(v)&&v.length>5)facts.push(say('t',k,v))}
  for(const [k,L] of Object.entries(tpl.l)){
-  if(!shown(L)||!L.rows.length)continue;if(doc.auto?.l[k]&&doc.l[k]&&mark(doc.l[k])===doc.auto.l[k])facts.push({...say('l',k,L.label+' '+doc.l[k].length+'개는 업종에 맞춰 자동으로 채운 예시입니다. 실제 내용과 금액으로 바꿔 주세요'),list:1});const same=!doc.l[k];if(L.fact&&same){facts.push({...say('l',k,L.label+' '+L.rows.length+'개'),list:1,must:L.mz!==undefined?!doc.hide.includes(L.mz):/후기/.test(L.label)});continue}
+  if(!shown(L)||!L.rows.length)continue;if(doc.auto?.l[k]&&doc.l[k]&&mark(doc.l[k])===doc.auto.l[k])facts.push({...say('l',k,N.list(k)+' '+doc.l[k].length+'개는 업종에 맞춰 자동으로 채운 예시입니다. 실제 내용과 금액으로 바꿔 주세요'),list:1});const same=!doc.l[k];if(L.fact&&same){facts.push({...say('l',k,L.label+' '+L.rows.length+'개'),list:1,must:L.mz!==undefined?!doc.hide.includes(L.mz):/후기/.test(L.label)});continue}
   if(same&&(L.main!==undefined||L.rows.length>2&&L.f.some(([,,s])=>s.t==='num')))facts.push({...say('l',k,L.label+' '+L.rows.length+'개가 견본 내용 그대로입니다'),list:1})
   const now=doc.l[k]||L.rows;for(const [c,,s] of L.f)if(s.t==='text')for(const r of now)if(typeof r[c]==='string'&&hit(r[c])){left.push(say('l',k,r[c]));break}
  }
+ if(Object.entries(tpl.l).some(([k,L])=>shown(L)&&doc.l[k]&&JSON.stringify(doc.l[k]).includes(ASK)))block.push('후기 구역에 안내 문구가 그대로 있습니다. 받은 후기를 적거나 그 구역을 숨겨 주세요.')
  if(left.length)(paid?block:warn).push('견본에 있던 이름이 '+left.length+'곳에 남아 있습니다. ('+left.slice(0,3).map(x=>x.text).join(' / ')+')')
  // 법으로 표시해야 하거나 견본 번호로 두면 안 되는 칸
  const need=[];for(const [k,L] of Object.entries(tpl.l))for(const [c,n,s] of L.f)if(s.need||s.bad)for(const r of doc.l[k]||L.rows){const v=r[c],sample=s.t==='img'?!PIC(v):s.bad&&typeof v==='string'&&new RegExp(s.bad).test(v);if(s.need&&(v===undefined||v===null||v==='')||sample)need.push([r[L.main??L.f[0][0]],n])}
  if(need.length)(paid?block:warn).push('꼭 표시해야 하는 항목이 비어 있거나 견본 값입니다. '+need.slice(0,4).map(([a,b])=>a+' '+b).join(', ')+(need.length>4?' 등 '+need.length+'곳':''))
  const fake=facts.filter(x=>x.must);if(fake.length)block.push('견본 후기가 그대로 있습니다. 실제 후기로 바꾸거나 그 구역을 숨겨 주세요.')
  // 바뀐 이름이나 금액이 다른 문구에 옛 값으로 남아 있는지
- for(const [k,s] of Object.entries(tpl.n))if(doc.n[k]!==undefined&&s.v>=1000){const o=s.v.toLocaleString('en-US');for(const [q,x] of Object.entries(tpl.t))if(!x.a&&!x.g&&!x.off&&(doc.t[q]??x.v).includes(o)){warn.push('‘'+s.label+'’ 금액을 바꿨는데 “'+(doc.t[q]??x.v).slice(0,40)+'” 문구에는 '+o+'원이 남아 있습니다.');break}}
+ for(const [k,s] of Object.entries(tpl.n))if(doc.n[k]!==undefined&&s.v>=1000){const o=s.v.toLocaleString('en-US');for(const [q,x] of Object.entries(tpl.t))if(!x.a&&!x.g&&!x.off&&(doc.t[q]??x.v).includes(o)){warn.push('‘'+(N.num(k)||s.label)+'’ 금액을 바꿨는데 “'+(doc.t[q]??x.v).slice(0,40)+'” 문구에는 '+o+'원이 남아 있습니다.');break}}
  const n=sampleCount(doc,tpl);if(n)warn.push('견본 사진이 '+n+'장 남아 있습니다. 실제 사진으로 바꾸면 더 정확합니다. 남아 있으면 하단에 예시 이미지라고 표시합니다.')
  if(!i.address)warn.push('주소가 없어 주소가 들어갈 자리가 비어 있습니다.')
  return {block,warn,facts,left}

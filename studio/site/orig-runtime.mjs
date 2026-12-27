@@ -43,6 +43,16 @@ export function boot(D){
    // 화면 글자를 따라가야 하는 숨은 이름표(사진 제목, 옵션 이름)를 새 글자에 맞춘다.
    for(const [q,a,from] of D.at||[])for(const e of d.querySelectorAll(q)){let v=from;if(from[0]!=='='){const b=from[0]==='^'?e.closest('label')?.querySelector(from.slice(1)):from==='.'?e:e.querySelector(from),t=b&&d.createTreeWalker(b,4);v='';while(t&&!v&&t.nextNode())v=t.currentNode.nodeValue.replace(/\u200b/g,'').trim()}else v=from.slice(1);if(v)e.setAttribute(a,v)}
   },
+  // 주소나 영업시간이 아직 없을 때 홀로 남는 가운뎃점과 이름표를 지운다. 흐르는 띠처럼 같은 말이 되풀이되는 줄은 그대로 둔다.
+  tidy(root){
+   const text=e=>(e?.textContent||'').replace(/[\s\u200b]/g,''),SEP=/^[\s·|]+$/,k0=d.createTreeWalker(root,4),L=[];let n;while(n=k0.nextNode())if(/[·|]\s*$|^\s*[·|]/.test(n.data)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement?.tagName))L.push(n)
+   const side=(n,k)=>{const only=SEP.test(n.data);let e=n;while(e.parentElement&&e.parentElement!==d.body&&text(e.parentElement)===text(e)&&(only||w.getComputedStyle(e.parentElement).display==='inline'))e=e.parentElement;for(let x=e[k];x;x=x[k])if(text(x)&&!/^[·|]+$/.test(text(x)))return true;return false}
+   const loop=n=>{const a=text(n.parentElement).split(/[·|]/).filter(Boolean);return a.length>2&&new Set(a).size<a.length||!!n.parentElement.closest('[aria-hidden="true"]')}
+   for(const n of [...L].reverse()){if(!n.isConnected||loop(n))continue
+    if(SEP.test(n.data)){if(!side(n,'nextSibling')||!side(n,'previousSibling'))n.data=''}
+    else if(/[·|]\s*$/.test(n.data)&&!side(n,'nextSibling'))n.data=n.data.replace(/(\s*[·|])+\s*$/,'');else if(/^\s*[·|]/.test(n.data)&&!side(n,'previousSibling'))n.data=n.data.replace(/^\s*([·|]\s*)+/,'')}
+   for(const t of root.querySelectorAll('dt,th[scope=row]'))if(/^(주소|위치|영업시간|운영시간|휴무|쉬는 날|사업자번호|대표|이메일)$/.test(t.textContent.trim())&&!text(t.nextElementSibling)){const b=t.parentElement;(b.tagName==='DL'?[t,t.nextElementSibling]:[b]).forEach(x=>x?.style.setProperty('display','none'))}
+  },
   pick(rows,at){const got=at.map(n=>rows.find(r=>r.$===n)).filter(Boolean);return got.length?got:rows.slice(0,at.length)},
   own:s=>/^(data:|https?:|\/(api|image|assets|tpl|originals)\/)/.test(s||''),
   or:(a,b)=>D.auto?b:a,u:p=>D.auto?D.m?.[p.slice(1)]||p:p,won:(n,s,all)=>!n&&(D.free||all&&D.auto)?'상담 후 안내':s,unit:(n,s)=>D.free&&!n?'':s,solo:(a,b)=>D.solo?b:a,x:k=>D.x?.[k]||'',
@@ -95,6 +105,7 @@ export function boot(D){
  // 하루만 고르면 되는 업종: 끝나는 날은 다음 날로 맞추고, 쓰지 않는 칸은 감춘다.
  const away=e=>{let p=e;const own=e.closest('label')||e;while(p.parentElement&&!/^(FORM|SECTION|ARTICLE|MAIN|BODY|DIALOG)$/.test(p.parentElement.tagName)&&[...p.parentElement.querySelectorAll('input,select,textarea,button')].every(x=>own.contains(x)||p.contains(x)||x.tagName==='BUTTON'&&p.parentElement.querySelectorAll('input,select,textarea').length===1))p=p.parentElement;p.style.setProperty('display','none','important')}
  if(D.cal){const two=()=>{const s=w.state;if(!s?.checkin||s.checkout&&s.checkout-s.checkin<13e7)return;const a=new Date(s.checkin),t=new Date(a);t.setDate(t.getDate()+1);if(s.checkout)w.pickDate(a);w.pickDate(t)};w.addEventListener('click',e=>{if(e.target.closest?.('.days'))two()});d.addEventListener('DOMContentLoaded',()=>setTimeout(two,0))}
+ if(D.gap){const go=()=>{try{gp.tidy(d.body)}catch{}};d.addEventListener('DOMContentLoaded',()=>{go();let t=0;new MutationObserver(()=>{t||=setTimeout(()=>{t=0;go()},60)}).observe(d.body,{childList:true,subtree:true})})}
  if(D.one||D.gone){const next=()=>{const [a,b]=(D.one||[]).map(s=>d.querySelector(s));if(!a||!b||!a.value)return null;const t=new Date(a.value+'T12:00:00');t.setDate(t.getDate()+1);const v=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(b.value===v)return null;b.min='';b.value=v;return b}
   for(const e of ['input','change'])w.addEventListener(e,x=>{if(D.one&&x.target.matches?.(D.one[0]))next()},true)
   d.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{const b=D.one&&d.querySelector(D.one[1]);if(b)away(b);const c=next();if(c)for(const e of ['input','change'])c.dispatchEvent(new Event(e,{bubbles:true}));for(const s of D.gone||[]){const e=d.querySelector(s);if(e)away(e)}},0))}

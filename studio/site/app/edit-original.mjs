@@ -4,6 +4,7 @@ import {$,$$,h,ic,url,photoData,putPhoto} from './kit.mjs'
 import {fill,INFO} from '../model.mjs'
 import {fit,reviewOrig} from '../orig-model.mjs'
 import {laptopMaker} from './laptop.mjs'
+import {naming} from '../orig-names.mjs'
 import {render,textOf,rowsOf,say,words,hideCss} from '../orig-render.mjs'
 const clone=v=>structuredClone(v),PIC=v=>v&&typeof v==='object'&&typeof v.src==='string',J=a=>h(JSON.stringify(a)),flatText=v=>String(v||'').replace(/\s+/g,' ').trim()
 const INFO_ONLY=/^\s*\{(shop|phone|address|hours|closed|registration|owner|email)\}\s*$/
@@ -12,6 +13,8 @@ export function originalEditor(E,tpl,T){
  // T: edit.mjs 가 넘기는 도구 {commit,photoForm,tab,show,toast,holder,panel,swap,stage}
  // 상품, 객실, 매물처럼 이름이 있는 큰 목록을 먼저 보여 준다
  const lists=Object.keys(tpl.l).sort((a,b)=>(tpl.l[a].main===undefined)-(tpl.l[b].main===undefined)),X={tpl,list:lists[0]||'#n',zone:null,y:0,mode:'edit',busy:0}
+ let N=null
+ const names=()=>{if(!N){N=naming(tpl,E.doc);setTimeout(()=>{N=null},0)}return N} // 한 번 그리는 동안만 기억한다
  let win=null,seq=0,pop=null,late=0
  const post=m=>win?.contentWindow?.postMessage(m,'*'),W=()=>words(E.doc.info)
  X.fit=d=>fit(d,tpl)
@@ -34,14 +37,15 @@ export function originalEditor(E,tpl,T){
   const [k,a,...r]=JSON.parse(path);if(k==='t'||k==='i'||k==='n')return [E.doc[k],a];if(k==='c')return [E.doc.theme.c,a]
   let o=write?(E.doc.l[a]??=clone(tpl.l[a].rows)):(E.doc.l[a]||tpl.l[a].rows);for(const x of r.slice(0,-1)){if(write&&o[x]===undefined)o[x]=typeof x==='number'?{}:{};o=o?.[x]??{}}return [o,r.at(-1)]
  }
- const shapeOf=path=>{const [k,a,...r]=JSON.parse(path);if(k==='i')return {t:'img',...tpl.i[a]};if(k!=='l')return {};if(r.at(-1)==='$pic')return {t:'img',label:tpl.l[a].pic};let s=tpl.l[a],c;for(const x of r.slice(1)){if(s.t==='rows'&&typeof x==='number')continue;c=s.f?.find(f=>String(f[0])===String(x));if(!c)break;s=c[2]}return {...s,label:c?.[1]||tpl.l[a].label}}
+ const shapeOf=path=>{const [k,a,...r]=JSON.parse(path);if(k==='i')return {t:'img',...tpl.i[a],label:names().pic(a)};if(k!=='l')return {};if(r.at(-1)==='$pic')return {t:'img',label:tpl.l[a].pic};let s=tpl.l[a],c;for(const x of r.slice(1)){if(s.t==='rows'&&typeof x==='number')continue;c=s.f?.find(f=>String(f[0])===String(x));if(!c)break;s=c[2]}return {...s,label:(names().auto?s.t==='img'?'사진':'':c?.[1])||names().list(a)}}
  X.spec=path=>{const s=shapeOf(path);return {label:s.label||'사진',ratio:X.ratio?.[path]||'4/3',min:[1200,900]}}
  // 견본에 {상호} 자리가 있던 문구는 고객이 고쳐도 상호가 따라 바뀌게 되돌려 넣는다.
  const token=(def,v)=>{let out=v;for(const m of String(def).match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]){const x=fill(m,W());if(x&&out.includes(x))out=out.replace(x,()=>m)}return out}
  const shown=v=>say(String(v??''),W())
  // ---- 입력 칸
- const label=(l,s)=>h(l||'내용')+(s.unit?` <small>${h(s.unit)}</small>`:'')
- const picBox=(path,v,s,l)=>{const u=PIC(v)?X.data[v.src]||url(v.src):typeof v==='string'?(s.base&&!/^[/h]/.test(v)?s.base+v+(s.ext||''):v):'';return `<div class="px"><button type="button" class="pb" data-photo="${J(path)}"><i style="${u?`background-image:url('${h(u)}')`:''}"></i><span>${h(l||'사진')}<small class="${PIC(v)?'':'warn'}">${PIC(v)?'내 사진':'견본 사진'}</small></span></button></div>`}
+ const label=(l,s)=>h(l||'내용')+(s.unit&&(!names().auto||/^(만?원|%|초|분|시간)$/.test(s.unit))?` <small>${h(s.unit)}</small>`:'')
+ const mine=v=>PIC(v)&&!/^media:/.test(v.src)
+ const picBox=(path,v,s,l)=>{const u=PIC(v)?X.data[v.src]||url(v.src):typeof v==='string'?(s.base&&!/^[/h]/.test(v)?s.base+v+(s.ext||''):v):'';return `<div class="px"><button type="button" class="pb" data-photo="${J(path)}"><i style="${u?`background-image:url('${h(u)}')`:''}"></i><span>${h(l||'사진')}<small class="${mine(v)?'':'warn'}">${mine(v)?'내 사진':PIC(v)?'예시 사진':'견본 사진'}</small></span></button></div>`}
  const input=(path,v,s,l)=>{
   const x=`data-x="${J(path)}"`
   if(s.made||s.t==='fig'||s.t==='figs')return ''
@@ -53,8 +57,8 @@ export function originalEditor(E,tpl,T){
   if(s.t==='nums')return `<label>${label(l,s)}<input ${x} data-k="nums" value="${h((v||[]).join(', '))}"><small>${h(s.hint||'쉼표로 나눠 적습니다')}</small></label>`
   if(s.opts)return `<label>${label(l,s)}<select ${x} data-k="text">${s.opts.map(([a,b])=>`<option value="${h(a)}" ${a===v?'selected':''}>${h(b)}</option>`).join('')}</select></label>`
   if(s.t==='strs')return `<label>${label(l,s)}<textarea ${x} data-k="strs" rows="${Math.min(8,Math.max(2,(v||[]).length+1))}">${h((v||[]).map(shown).join('\n'))}</textarea></label>`
-  if(s.t==='tuple'||s.t==='obj')return s.f.map(([k,n,q])=>q.t==='id'?'':input([...path,k],v?.[k],q,n||l)).join('')
-  if(s.t==='rows')return `<fieldset class="sub"><legend>${h(l||'항목')}</legend>${(v||[]).map((r,i)=>`<div class="sr">${s.f.map(([k,n,q])=>q.t==='id'?'':input([...path,i,k],r[k],q,n||(s.kind==='s'?l:''))).join('')}${(v||[]).length>1?`<button type="button" class="link bad" data-srm="${J([...path,i])}">빼기</button>`:''}</div>`).join('')}<button type="button" class="link" data-sadd="${J(path)}">더하기</button></fieldset>`
+  if(s.t==='tuple'||s.t==='obj')return s.f.map(([k,n,q])=>q.t==='id'||names().auto&&v?.[k]===undefined?'':input([...path,k],v?.[k],q,names().inner(n,q)||l)).join('')
+  if(s.t==='rows')return `<fieldset class="sub"><legend>${h(l||'항목')}</legend>${(v||[]).map((r,i)=>`<div class="sr">${s.f.map(([k,n,q])=>q.t==='id'||names().auto&&r[k]===undefined?'':input([...path,i,k],r[k],q,names().inner(n,q)||(s.kind==='s'?l:''))).join('')}${(v||[]).length>1?`<button type="button" class="link bad" data-srm="${J([...path,i])}">빼기</button>`:''}</div>`).join('')}<button type="button" class="link" data-sadd="${J(path)}">더하기</button></fieldset>`
   if(s.ref&&tpl.l[s.ref])return `<label>${label(l,s)}<select ${x} data-k="text">${[...new Set([...rowsOf(tpl,E.doc,s.ref).map(r=>shown(r[0])),shown(v)])].filter(Boolean).map(o=>`<option ${o===shown(v)?'selected':''}>${h(o)}</option>`).join('')}</select></label>`
   const t=shown(v),m=s.max||s.m||200;return `<label>${label(l,s)}${m>54||/\n/.test(t)||s.lines?`<textarea ${x} data-k="text" maxlength="${m}" rows="${Math.min(7,Math.max(2,Math.ceil(t.length/28)))}">${h(t)}</textarea>`:`<input ${x} data-k="text" maxlength="${m}" value="${h(t)}">`}</label>`
  }
@@ -62,29 +66,32 @@ export function originalEditor(E,tpl,T){
  const lapBox=(k,i,r)=>{const u=PIC(r.thumb)?X.data[r.thumb.src]||url(r.thumb.src):r.thumb;return `<div class="px"><button type="button" class="pb" data-lap="${J([k,i])}"><i style="background-image:url('${h(u)}')"></i><span>노트북 사진으로 3D 만들기<small class="${PIC(r.deck)?'':'warn'}">${PIC(r.deck)?'내 사진':'견본 사진'}</small></span></button></div>`}
  const nameOf=(k,r,i)=>{const L=tpl.l[k],c=L.main??L.f.find(([,,s])=>s.t==='text')?.[0];return shown(typeof r[c]==='string'?r[c]:'').replace(/\n/g,' ').slice(0,40)||(L.f.find(([,,s])=>s.t==='date')?r[0]:'')||(i+1)+'번째'}
  const thumbOf=(k,r)=>{const L=tpl.l[k];if(L.pic)return PIC(r.$pic)?X.data[r.$pic.src]||url(r.$pic.src):'';const find=(f,o)=>{for(const [c,,s] of f){if(s.t==='img'){const v=o?.[c];if(PIC(v))return X.data[v.src]||url(v.src);if(typeof v==='string')return s.base&&!/^[/h]/.test(v)?s.base+v+(s.ext||''):v}if(s.t==='rows'&&o?.[c]?.[0]){const u=find(s.f,o[c][0]);if(u)return u}}return ''};return find(L.f,r)}
- const rowBody=(k,i,r)=>{const L=tpl.l[k],R=E.doc.l[k]||L.rows;return `${L.laptop?lapBox(k,i,r):''}${L.pic?picBox(['l',k,i,'$pic'],r.$pic,{},L.pic):''}${L.f.map(([c,n,s])=>s.t==='id'?'':input(['l',k,i,c],r[c]??(L.rows[r.$]?.[c]),s,n)).join('')}${L.fix?'':`<div class="acts"><button type="button" data-xdup="${J([k,i])}">복제</button>${R.length>Math.max(1,L.min||0)||!L.rows.length?`<button type="button" class="bad" data-xrm="${J([k,i])}">삭제</button>`:''}</div>`}`}
+ // 자동으로 채운 문서는 쓰지 않는 칸을 빼고, 같은 값이 들어가는 칸은 하나만 보여 준다.
+ const fieldsOf=(k,r)=>{const L=tpl.l[k],Q=names(),j=r.$||0,m=Q.rule(k,j)||{},twin=new Set(Object.values(Q.twins(k,j,r)).flat().map(String)),used={};return L.f.filter(([c,,s])=>s.t!=='id'&&!twin.has(String(c))).map(([c,n,s])=>[c,Q.field(k,m[c],n,s,r[c]),s]).filter(([,n])=>n!==null).map(([c,n,s])=>{const x=Q.auto?(used[n]=(used[n]||0)+1):1;return [c,x>1?n+' '+x:n,s]})}
+ const rowBody=(k,i,r)=>{const L=tpl.l[k],R=E.doc.l[k]||L.rows;return `${L.laptop?lapBox(k,i,r):''}${L.pic?picBox(['l',k,i,'$pic'],r.$pic,{},L.pic):''}${fieldsOf(k,r).map(([c,n,s])=>input(['l',k,i,c],r[c]??(names().auto?undefined:L.rows[r.$]?.[c]),s,n)).join('')}${L.fix?'':`<div class="acts"><button type="button" data-xdup="${J([k,i])}">복제</button>${R.length>Math.max(1,L.min||0)||!L.rows.length?`<button type="button" class="bad" data-xrm="${J([k,i])}">삭제</button>`:''}</div>`}`}
+ const nums=()=>Object.entries(tpl.n).filter(([,s])=>!s.g).map(([q,s])=>[q,s,names().num(q)]).filter(x=>x[2]!==null)
  const listBody=k=>{
-  if(k==='#n')return Object.entries(tpl.n).filter(([,s])=>!s.g).map(([q,s])=>input(['n',q],E.doc.n[q]??s.v,{t:'num'},s.label)).join('')||'<p>이 견본에는 따로 계산하는 금액이 없습니다.</p>'
+  if(k==='#n')return nums().map(([q,s,n])=>input(['n',q],E.doc.n[q]??s.v,{t:'num'},n)).join('')||'<p>이 견본에는 따로 계산하는 금액이 없습니다.</p>'
   const L=tpl.l[k],R=E.doc.l[k]||L.rows
-  return `${L.hint?`<p class="hint">${h(L.hint)}</p>`:''}${L.fix?'<p class="hint">화면 모양과 묶여 있어 개수와 순서는 고정입니다. 내용은 바꿀 수 있습니다.</p>':''}<ul class="rows" ${L.fix||R.length<2?'':`data-sort="x:${h(k)}"`}>${R.map((r,i)=>{const u=thumbOf(k,r);return `<li data-i="${i}">${L.fix||R.length<2?'':`<button type="button" class="grip" aria-label="${h(nameOf(k,r,i))} 순서 바꾸기">⋮⋮</button>`}<details class="item"><summary>${u?`<i class="th" style="background-image:url('${h(u)}')"></i>`:''}<span>${h(nameOf(k,r,i))}</span></summary><div class="in">${rowBody(k,i,r)}</div></details></li>`}).join('')}</ul>${L.fix||R.length>=L.max?'':`<button type="button" class="go" data-xadd="${h(k)}">${h(L.label)} 추가</button>`}`
+  return `${L.hint?`<p class="hint">${h(L.hint)}</p>`:''}${L.fix?'<p class="hint">화면 모양과 묶여 있어 개수와 순서는 고정입니다. 내용은 바꿀 수 있습니다.</p>':''}<ul class="rows" ${L.fix||R.length<2?'':`data-sort="x:${h(k)}"`}>${R.map((r,i)=>{const u=thumbOf(k,r);return `<li data-i="${i}">${L.fix||R.length<2?'':`<button type="button" class="grip" aria-label="${h(nameOf(k,r,i))} 순서 바꾸기">⋮⋮</button>`}<details class="item"><summary>${u?`<i class="th" style="background-image:url('${h(u)}')"></i>`:''}<span>${h(nameOf(k,r,i))}</span></summary><div class="in">${rowBody(k,i,r)}</div></details></li>`}).join('')}</ul>${L.fix||R.length>=L.max?'':`<button type="button" class="go" data-xadd="${h(k)}">${h(names().auto?'항목':L.label)} 추가</button>`}`
  }
- const listsOf=z=>Object.entries(tpl.l).filter(([,L])=>L.s===z)
+ const listsOf=z=>Object.entries(tpl.l).filter(([k,L])=>L.s===z&&names().listOn(k))
  const texts=z=>Object.entries(tpl.t).filter(([,s])=>!s.a&&!s.off&&!s.blank&&!s.g&&(s.s??-1)===z&&!INFO_ONLY.test(s.v)&&!(s.j&&z<0&&[...s.v].length<4)&&!(s.tiny))
  const textField=([k,s])=>input(['t',k],textOf(tpl,E.doc,k),{t:'text',max:s.m+20,lines:s.lines},s.n||(s.h?'제목':[...s.v].length>40?'본문':'문구'))
- const zoneBody=i=>{const T=texts(i),L=listsOf(i);return `${L.map(([k,l])=>`<button type="button" class="link" data-golist="${h(k)}">${h(l.label)} 고치기</button>`).join('')}${T.map(textField).join('')}`||'<p class="hint">이 구역의 글자는 업체 정보에서 자동으로 들어갑니다.</p>'}
+ const zoneBody=i=>{const T=texts(i),L=listsOf(i);return `${L.map(([k,l])=>`<button type="button" class="link" data-golist="${h(k)}">${h(names().auto?names().kind(k):l.label)} 고치기</button>`).join('')}${T.map(textField).join('')}`||'<p class="hint">이 구역의 글자는 업체 정보에서 자동으로 들어갑니다.</p>'}
  X.P={
   text(){
-   return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p><ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(s.label)}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',s.label+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
+   return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p><ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock||!names().zoneOn(i)?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(names().zone(i))}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',names().zone(i)+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
   },
   lists(){
-   const nums=Object.values(tpl.n).some(s=>!s.g),K=lists.filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id'));if(X.list!=='#n'&&!tpl.l[X.list])X.list=K[0]||'#n'
-   if(!K.length&&!nums)return '<h2>목록</h2><p>이 견본에는 목록이 없습니다. 문구 메뉴에서 고쳐 주세요.</p>'
-   return `<h2>목록</h2><p>이름과 가격을 여기서 고치면 화면 곳곳에 함께 반영됩니다.</p><label>고칠 내용<select data-xlist>${K.map(k=>`<option value="${h(k)}" ${k===X.list?'selected':''}>${h(tpl.l[k].label)} (${(E.doc.l[k]||tpl.l[k].rows).length})</option>`).join('')}${nums?`<option value="#n" ${X.list==='#n'?'selected':''}>금액과 할인 규칙</option>`:''}</select></label><div style="margin-top:14px">${listBody(X.list)}</div>`
+   const money=nums().length>0,K=lists.filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id')&&names().listOn(k)&&names().zoneOn(tpl.l[k].s));if(X.list!=='#n'&&!K.includes(X.list))X.list=K[0]||'#n'
+   if(!K.length&&!money)return '<h2>목록</h2><p>이 견본에는 목록이 없습니다. 문구 메뉴에서 고쳐 주세요.</p>'
+   return `<h2>목록</h2><p>이름과 가격을 여기서 고치면 화면 곳곳에 함께 반영됩니다.</p><label>고칠 내용<select data-xlist>${K.map(k=>`<option value="${h(k)}" ${k===X.list?'selected':''}>${h(names().list(k))} (${(E.doc.l[k]||tpl.l[k].rows).length})</option>`).join('')}${money?`<option value="#n" ${X.list==='#n'?'selected':''}>금액과 할인 규칙</option>`:''}</select></label><div style="margin-top:14px">${listBody(X.list)}</div>`
   },
   photos(){
-   const out=[];for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,s.label])
-   const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
-   for(const [k,L] of Object.entries(tpl.l))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n]);go(k,L,r,i,L.f,['l',k,i],r,n)})
+   const out=[];for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,names().pic(k)])
+   const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made||names().auto&&o?.[c]===undefined)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'&&!names().auto?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
+   for(const [k,L] of Object.entries(tpl.l))if(names().listOn(k)&&names().zoneOn(L.s))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n]);go(k,L,r,i,L.f,['l',k,i],r,n)})
    return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
@@ -123,7 +130,7 @@ export function originalEditor(E,tpl,T){
  function openPop(f,m){
   pop=document.createElement('div');pop.className='pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','바로 고치기')
   const L=f.l&&tpl.l[f.l],body=f.t?input(['t',f.t],textOf(tpl,E.doc,f.t),{t:'text',max:tpl.t[f.t].m+20,lines:tpl.t[f.t].lines},tpl.t[f.t].n||'문구'):rowBody(f.l,f.i,(E.doc.l[f.l]||L.rows)[f.i])
-  pop.innerHTML=`<div class="ph"><b>${h(f.t?'문구 고치기':L.label+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
+  pop.innerHTML=`<div class="ph"><b>${h(f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
   T.stage.append(pop);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
   if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+10,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
   const c=f.c!==undefined&&$(`[data-x="${CSS.escape(JSON.stringify(['l',f.l,f.i,f.c]))}"]`,pop)||$('textarea,input:not([type=checkbox]):not([type=color])',pop);if(c){c.scrollIntoView({block:'nearest'});if(innerWidth>900||f.t){c.focus();c.select?.()}}
@@ -139,7 +146,7 @@ export function originalEditor(E,tpl,T){
   if(v===undefined&&t.dataset.k==='num'){if(!t.value.trim())return}
   if(typeof old==='string'&&typeof v==='string')v=token(old,v)
   if(a[0]==='l'){ // 이름이 다른 목록의 고르기 칸과 이어져 있으면 함께 바꾼다
-   const L=a[1];T.commit(()=>{const [o,k]=X.spot(path,true);if(v===undefined)delete o[k];else o[k]=v;if(typeof old==='string'&&a.length===4&&a[3]===0)for(const [q,M] of Object.entries(tpl.l))for(const [c,,s] of M.f)if(s.ref===L&&(E.doc.l[q]||M.rows).some(r=>r[c]===old)){E.doc.l[q]??=clone(M.rows);E.doc.l[q].forEach(r=>{if(r[c]===old)r[c]=v})}},{key:path,soft:true,quiet:true})
+   const L=a[1];T.commit(()=>{const [o,k]=X.spot(path,true),twin=a.length===4?naming(tpl,E.doc).twins(L,o.$||0,o)[a[3]]||[]:[];for(const c of [k,...twin])if(v===undefined)delete o[c];else o[c]=v;if(typeof old==='string'&&a.length===4&&a[3]===0)for(const [q,M] of Object.entries(tpl.l))for(const [c,,s] of M.f)if(s.ref===L&&(E.doc.l[q]||M.rows).some(r=>r[c]===old)){E.doc.l[q]??=clone(M.rows);E.doc.l[q].forEach(r=>{if(r[c]===old)r[c]=v})}},{key:path,soft:true,quiet:true})
    if(typeof old==='string'&&typeof v==='string')post({gp:'swap',a:shown(old),b:shown(v)})
    return later(typeof v==='string'?1800:600)
   }
@@ -154,7 +161,7 @@ export function originalEditor(E,tpl,T){
  const list=(k,fn)=>T.commit(()=>{E.doc.l[k]??=clone(tpl.l[k].rows);fn(E.doc.l[k])})
  X.click=D=>{
   if('popx' in D){closePop();return true}
-  if(D.tback){const k=D.tback;T.commit(d=>{delete d.t[k]});closePop();return true}
+  if(D.tback){const k=D.tback;closePop();if(!E.doc.auto)T.commit(d=>{delete d.t[k]});else T.base().then(b=>T.commit(d=>{if(b.t?.[k]===undefined)delete d.t[k];else d.t[k]=b.t[k]})).catch(e=>T.toast(e.message));return true}
   if(D.cback){T.commit(d=>{delete d.theme.c[D.cback]});return true}
   if(D.golist){X.list=D.golist;T.tab('lists');return true}
   if(D.lap){makeLaptop(...JSON.parse(D.lap));return true}

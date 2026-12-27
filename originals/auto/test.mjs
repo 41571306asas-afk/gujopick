@@ -10,7 +10,7 @@ import {packages,latest} from '../../templates/registry.mjs'
 import {rules} from './index.mjs'
 const D=new URL('../dist/',import.meta.url),bad=[],say=(...a)=>bad.push(a.join(' ')),KEEP=new Set(JSON.parse(fs.readFileSync(new URL('./keep.json',import.meta.url),'utf8')))
 // ---- 업종 알아듣기
-const same=[['미용실','hair'],['헤어숍','hair'],['헤어샵','hair'],['헤어 살롱','hair'],['미용원','hair'],['마트','mart'],['동네마트','mart'],['슈퍼마켓','mart'],['펜션','pension'],['팬션','pension'],['풀빌라','pension'],['중고차','usedcar'],['중고차 매매','usedcar'],['공유오피스','office'],['사무실 임대','office'],['중고노트북 매입','laptop'],['맥북 매입','laptop'],['아이폰 매입','phone'],['카페 인테리어','interior'],['보일러 수리','repair'],['골프 레슨','gym'],['세무사 사무소','tax'],['이불 빨래방','laundry'],['바','bar'],['바버샵','barber'],['까페','cafe'],['빵가게','bakery']]
+const same=[['슈퍼카','usedcar'],['스포츠카','usedcar'],['수입차 매매','usedcar'],['아파트 매매','realestate'],['간판 제작','design'],['에어컨 청소','clean'],['샐러드 가게','western'],['PT샵','gym'],['렌터카','kind-stay-usedcar'],['중국집','kind-food'],['방탈출 카페','kind-stay-gym'],['보험설계사','kind-book-tax'],['운전면허학원','kind-class-usedcar'],['미용실','hair'],['헤어숍','hair'],['헤어샵','hair'],['헤어 살롱','hair'],['미용원','hair'],['마트','mart'],['동네마트','mart'],['슈퍼마켓','mart'],['펜션','pension'],['팬션','pension'],['풀빌라','pension'],['중고차','usedcar'],['중고차 매매','usedcar'],['공유오피스','office'],['사무실 임대','office'],['중고노트북 매입','laptop'],['맥북 매입','laptop'],['아이폰 매입','phone'],['카페 인테리어','interior'],['보일러 수리','repair'],['골프 레슨','gym'],['세무사 사무소','tax'],['이불 빨래방','laundry'],['바','bar'],['바버샵','barber'],['까페','cafe'],['빵가게','bakery']]
 for(const [q,id] of same){const r=understand(q);if(r.pack?.id!==id)say('업종 이해',q,'→',r.pack?.id||'질문',id)}
 for(const [q,id] of [['노트북 수리','kind-quote-laptop'],['침대 매입','kind-buy-furniture'],['요트 대여','kind-stay-camp'],['사주','kind-book-space'],['정수기 렌탈','kind-stay']]){const r=understand(q);if(r.pack?.id!==id)say('업종 이해',q,'→',r.pack?.id||'질문',id)}
 for(const q of ['사무실','스튜디오','센터','수리','블라블라']){const r=understand(q);if(!r.ask?.options?.length)say('되묻지 않음',q);else for(const o of r.ask.options)if(!understand(q,o.id).pack)say('답을 골라도 업종이 정해지지 않음',q,o.id)}
@@ -26,7 +26,7 @@ for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json
  const [kind,[,word]]=Object.entries(FAMILY).find(([,[re]])=>re.test(tpl.id))||[0,[0,null]]
  for(const [label,pack] of packs){
   const doc=composeOrig(tpl,{label,info,pack}),who=tpl.id+' × '+label;made++
-  if(native(tpl,pack,label)){if(Object.keys(doc.t).length)say(who,'같은 업종인데 원본 문구가 바뀜');continue}
+  if(native(tpl,pack,label)){{const N=tpl.words||[],x=Object.keys(doc.t).find(k=>!N.some(n=>tpl.t[k].v.includes(n)));if(x)say(who,'같은 업종인데 원본 문구가 바뀜',x);const y=reviewOrig(doc,tpl).left.find(x=>x.kind==='t'||N.includes(x.text.replace(/\W+$/,'')));if(y)say(who,'견본 상표가 남음',y.text)};continue}
   if(!doc.auto||doc.ind.id!==pack.id)say(who,'업종 기록 없음')
   // 저장했다가 다시 열어도 그대로여야 한다
   if(JSON.stringify(fit(normalizeOrig(JSON.parse(JSON.stringify(doc))),tpl))!==JSON.stringify(doc))say(who,'저장 뒤 달라짐')

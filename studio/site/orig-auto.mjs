@@ -8,9 +8,10 @@ const won=n=>n?n.toLocaleString('en-US')+'원':'상담 후 안내'
 const one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim()
 // 정해진 길이를 넘으면 문장, 낱말 순서로 자연스러운 곳에서 끊는다.
 export function cut(v,max){
+ const tok=(v.match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]).join('').length;if(max)max+=tok // {shop} 같은 자리표는 글자 수에 넣지 않고, 중간에서 자르지도 않는다
  if(!max||v.length<=max)return v
  const s=v.match(/[^.!?\n]+[.!?]?\s*/g)||[v];let out='';for(const x of s){if((out+x).trim().length>max)break;out+=x}
- if(out.trim())return out.trim();const w=v.slice(0,max+1),at=Math.max(w.lastIndexOf(' '),w.lastIndexOf('\n'));return w.slice(0,at>max*.5?at:max).replace(/[\s·,]+$/,'')
+ if(out.trim())return out.trim();const w=v.slice(0,max+1),at=Math.max(w.lastIndexOf(' '),w.lastIndexOf('\n'));return w.slice(0,at>max*.5?at:max).replace(/\{[^}]*$/,'').replace(/[\s·,]+$/,'')
 }
 const half=v=>{const a=String(v||'').split(/\s*\n\s*/).filter(Boolean);if(a.length>1)return [a[0],a.slice(1).join(' ')];const w=one(v).split(' ');if(w.length<2)return [one(v),''];let best=1,gap=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<gap){gap=d;best=i}}return [w.slice(0,best).join(' '),w.slice(best).join(' ')]}
 // 업종 팩에서 틀이 쓰는 낱말표를 만든다. 업체 정보({shop} 등)는 그대로 남겨 나중에 채운다.
@@ -42,6 +43,12 @@ function source(name,p){
  return S[name]()
 }
 export function native(tpl,pack,label=''){const n=tpl.auto?.native;return !!n&&(n.packs||[]).includes(pack.id)&&(!n.words||new RegExp(n.words).test(label))}
+// 업종이 같아 원본 문구를 그대로 쓰는 견본도, 견본 상표가 적힌 자리는 업체 이름으로 바꾼다.
+export function brand(tpl,pack,label){const N=tpl.words||[],R=tpl.auto||{},W=lexicon(pack,label),t={};if(N.length)for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.g||!N.some(n=>s.v.includes(n)))continue;const v=R.t?.[k]??R.v?.[s.v.trim()];t[k]=v!==undefined?pour(v,W).trim():N.reduce((x,n)=>x.split(n).join('{shop}'),s.v)}
+ const l={};for(const [k,L] of Object.entries(tpl.l)){let hit=0;const rows=L.rows.map(r=>{const o={...r};for(const c in r)if(typeof r[c]==='string'&&N.includes(r[c].replace(/[.·\s]+$/,'').trim())){o[c]=N.reduce((x,n)=>x.split(n).join('{shop}'),r[c]);hit=1}return o});if(hit)l[k]=rows}
+ return {t,l}}
+// 다른 업종의 견본 후기를 보이지 않게, 후기 목록은 안내 문구로 비워 둔다. 안내 문구가 남은 채로는 게시되지 않는다.
+export const ASK='받은 후기를 여기에 적어 주세요'
 export function autoOrig(tpl,pack,{label='',take}={}){
  const R=tpl.auto;if(!R||native(tpl,pack,label))return null
  const W=lexicon(pack,label),A=allot(pack),shot=n=>n?{src:'media:'+n,fx:50,fy:50,z:1}:undefined,t={},l={},i={},n={},m={},alts=[]
@@ -78,6 +85,7 @@ export function autoOrig(tpl,pack,{label='',take}={}){
    return o
   })
  }
+ for(const [k,L] of Object.entries(tpl.l))if(!l[k]&&/후기/.test(L.label)){const long=L.f.filter(([,,s])=>s.t==='text').sort((a,b)=>String(L.rows[0]?.[b[0]]||'').length-String(L.rows[0]?.[a[0]]||'').length)[0]?.[0];l[k]=L.rows.slice(0,L.fix?L.rows.length:Math.max(3,L.min||0)).map((r,j)=>({$:j,...Object.fromEntries(L.f.map(([c,,s])=>[c,c===long?ASK:s.t==='text'?'고객':r[c]]))}))}
  const x=R.x?Object.fromEntries(Object.entries(R.x).map(([k,v])=>[k,cut(pour(v,W),300)])):null
  const single=pack.kind!=='stay',nums={...(single?R.n0:{}),...R.n}
  for(const [k,v] of Object.entries(nums))if(tpl.n[k])n[k]=typeof v==='string'?Number(pour(v,W).replace(/[^\d.]/g,''))||0:v
