@@ -101,15 +101,10 @@ const concepts={
   "타원 안에 펜으로 서명하듯 Mieline을 써 넣었습니다. 크림색 종이와 가는 남색 선의 조합을 빵 봉투부터 선물 상자까지 이어갔습니다.",
   "베이커리 간판과 빵 봉투, 선물 상자와 컵"
  ],
- "yeou": [
-  "여우 코끝에서 떨어지는 한 방울",
-  "주황색 면을 접은 듯 뾰족한 귀와 흰 볼을 만들었습니다. 코 아래로 떨어지는 짙은 갈색 한 방울이 여우와 커피를 연결합니다.",
-  "카페 외부 간판, 커피 컵과 원두 봉투, 앞치마"
- ],
  "shim": [
-  "커피 한 잔만큼의 쉼표",
-  "가게 이름 뒤에 커다란 주황색 쉼표를 찍었습니다. 짧은 곡선 두 개를 그 위에 더해 따뜻한 커피에서 피어오르는 김을 표현했습니다.",
-  "카페 사인과 종이컵, 포장지와 직원 앞치마"
+  "잠깐 쉬어 가는 커피 한 잔",
+  "위에서 내려다본 커피잔에 꼬리를 달아 쉼표를 만들었습니다. 잔 안에 흐르는 물결을 그리고, 파란색의 농도를 달리해 잔과 여백을 구분했습니다.",
+  "쉼표커피 매장과 라테 잔, 원두 포장, 테이블 사인, 앞치마와 컵"
  ],
  "cheongchun": [
   "찻잔 위로 떠오르는 해",
@@ -140,6 +135,31 @@ const concepts={
   "붉은 바탕에 피어난 연꽃",
   "가운데 꽃잎에서 바깥쪽으로 금빛 선을 한 겹씩 펼쳤습니다. 둥근 문양과 간결한 두 글자가 메뉴 표지와 선물 상자에 함께 놓입니다.",
   "중식당의 간판과 메뉴판, 식기와 선물 상자"
+ ],
+ "onepercent": [
+  "한 잔의 차이를 만드는 1%",
+  "숫자 1 옆에 원두 두 알을 놓아 퍼센트 기호를 만들었습니다. 짙은 녹색과 아이보리 두 색만 사용해 간판에서 작은 컵까지 같은 인상을 남깁니다.",
+  "일퍼센트 매장 간판과 커피 컵, 원두 패키지와 앞치마"
+ ],
+ "bunjive": [
+  "걸음마다 리듬을 담은 버거",
+  "성큼 걷는 버거의 보폭에 맞춰 글자의 높낮이를 달리했습니다. 둥근 번과 흘러내리는 치즈의 곡선을 글자 끝에도 담았습니다.",
+  "버거 간판과 포장지, 음료 컵, 유니폼과 포장 상자"
+ ],
+ "loopla": [
+  "한 번 더, 부드럽게 이어지는 맛",
+  "첫 글자 L에는 요거트가 봉긋하게 쌓이는 모습을 담았습니다. 두 개의 o를 한 획으로 이어 한 스푼 더 떠먹고 싶은 마음을 표현했습니다.",
+  "루플라 유리창과 요거트 컵, 캐리어, 냅킨, 모자와 간판"
+ ],
+ "mongreek": [
+  "한 스푼에 담긴 포근함",
+  "꾸덕한 그릭요거트를 숟가락으로 뜬 모양에서 양의 곱슬털을 떠올렸습니다. 양이 두 앞발을 올린 한글도 모서리를 둥글게 다듬었습니다.",
+  "몽그릭 요거트 용기와 가방, 입간판, 스티커, 보냉 상자와 앞치마"
+ ],
+ "ongyeol": [
+  "치아를 감싸는 두 손",
+  "두 손을 포개듯 곡선을 겹쳐 그 사이에 치아 모양을 남겼습니다. 간판과 진료복에서 모두 선명하게 보이도록 잔선을 덜어냈습니다.",
+  "온결치과 야간 외벽 간판과 진료복, 접수대, 명함, 구강 관리 키트와 출입문"
  ]
 }
 const excluded={12:'limit',13:'him',17:'onsot',19:'hophouse',20:'barrel'}
@@ -149,8 +169,8 @@ const img=(src,alt)=>'<img style="display:block;width:100%;height:auto;margin:0"
 function story(w,i){
  if(w.full)return img(w.full,w.name+' 로고 제작 의도와 색상, 활용 목업')
  const [title,body,alt]=concepts[w.id]
- const colors=[w.fg,w.accent,'#f6f3ec'].map(x=>'<div style="flex:1"><div style="height:54px;background:'+x+'"></div><div style="font-size:12px;font-weight:700;letter-spacing:.05em;margin-top:9px">'+x.toUpperCase()+'</div></div>').join('')
- return '<section style="background:#fff;color:#191918;text-align:left;letter-spacing:-.02em;word-break:keep-all"><div style="padding:18px 5%;font-size:11px;font-weight:800;letter-spacing:.14em;display:flex;justify-content:space-between"><span>GUJOPICK</span><span>CONCEPT PROJECT　'+number(i+1)+'</span></div>'+img(w.image,w.alt)+'<div style="padding:8% 6%"><div style="font:700 11px Arial;letter-spacing:.15em">'+w.en+'　 /　 IDENTITY</div><div style="font-size:clamp(22px,3vw,35px);line-height:1.3;font-weight:850;margin:16px 0">'+title+'</div><div style="font-size:clamp(15px,1.5vw,18px);line-height:1.8;color:#444">'+body+'</div><div style="display:flex;gap:6px;margin:32px 0">'+colors+'</div><div style="border-top:1px solid #ddd;padding-top:19px;font-size:12px;font-weight:750;letter-spacing:.1em">응용 시안　 /　 '+w.name+'</div></div>'+img(w.mock,alt)+'<div style="padding:23px;text-align:center;font:bold 12px Arial;letter-spacing:.3em">GUJOPICK</div></section>'
+ const colors=[w.fg,w.accent,w.paper||'#f6f3ec'].map(x=>'<div style="flex:1"><div style="height:54px;background:'+x+'"></div><div style="font-size:12px;font-weight:700;letter-spacing:.05em;margin-top:9px">'+x.toUpperCase()+'</div></div>').join('')
+ return '<section style="background:#fff;color:#191918;text-align:left;letter-spacing:-.02em;word-break:keep-all"><div style="padding:18px 5%;font-size:11px;font-weight:800;letter-spacing:.14em;display:flex;justify-content:space-between"><span>GUJOPICK</span><span>CONCEPT PROJECT　'+number(i+1)+'</span></div>'+img(w.hero||w.image,w.heroAlt||w.alt)+'<div style="padding:8% 6%"><div style="font:700 11px Arial;letter-spacing:.15em">'+w.en+'　 /　 IDENTITY</div><div style="font-size:clamp(22px,3vw,35px);line-height:1.3;font-weight:850;margin:16px 0">'+title+'</div><div style="font-size:clamp(15px,1.5vw,18px);line-height:1.8;color:#444">'+body+'</div><div style="display:flex;gap:6px;margin:32px 0">'+colors+'</div><div style="border-top:1px solid #ddd;padding-top:19px;font-size:12px;font-weight:750;letter-spacing:.1em">응용 시안　 /　 '+w.name+'</div></div>'+img(w.mock,alt)+'<div style="padding:23px;text-align:center;font:bold 12px Arial;letter-spacing:.3em">GUJOPICK</div></section>'
 }
 export async function install(file){
  let js=fs.readFileSync(file,'utf8')
@@ -170,20 +190,63 @@ export async function install(file){
   fs.writeFileSync('public'+path,data)
   return path
  }
+ // Source rectangles in the original portfolio boards. Keep the clean hero separate from card photography.
+ const panels={
+  bunjive:[1169,2111,'#452414'],loopla:[982,2125,'#ffffff'],
+  mongreek:[1092,2125,'#ffffff'],ongyeol:[985,2122,'#ffffff']
+ }
+ const covers={
+  ongyeol:[214,986,355,355,'온결치과 야간 외벽 간판'],
+  gyeolseung:[421,1880,239,239,'결승태권도 원목 안내 데스크'],
+  deungbul:[516,516,504,504,'등불 검정 앞치마 자수'],
+  taegun:[4,4,504,504,'태건건설 외벽 입체 간판'],
+  deundeun:[4,4,504,504,'든든국밥 입구 가림막'],
+  hongyeon:[4,4,504,504,'홍연 원형 돌출 간판'],
+  bullfit:[4,4,504,504,'불핏 체육관 벽면 로고']
+ }
+ const source=id=>'portfolio/identity/'+id+'.png'
+ async function card(w){
+  if(!covers[w.id])return
+  const [left,top,width,height,alt]=covers[w.id]
+  w.heroAlt=w.alt
+  w.alt=alt
+  w.image=await save(w.id+'-cover',sharp(source(w.id)).extract({left,top,width,height}))
+ }
+ async function panel(w,start,end,top,bottom){
+  const file=source(w.id)
+  const {width,height}=await sharp(file).metadata()
+  const band=(y,limit)=>sharp(file).extract({left:0,top:y,width,height:limit-y})
+  w.hero=await save(w.id+'-hero',band(start,end))
+  w.mock=await save(w.id+'-mock',band(top,bottom||height))
+  const [r,g,b]=await sharp(file).extract({left:3,top:start,width:1,height:1}).removeAlpha().raw().toBuffer()
+  const extra=(width-end+start)/2
+  w.image=await save(w.id+'-card',band(start,end).extend({top:Math.ceil(extra),bottom:Math.floor(extra),left:0,right:0,background:{r,g,b}}))
+ }
  for(const [id,name,en,category,style,fg,accent,text,n,h] of additions){
-  const source='portfolio/identity/'+id+'.png'
-  const full=await save(id,sharp(source))
-  const {width,height}=await sharp(source).metadata()
-  const top=Math.round(50*height/2172),hh=Math.round(h*height/2172)-top
-  const [r,g,b]=await sharp(source).extract({left:3,top,width:1,height:1}).removeAlpha().raw().toBuffer()
-  const image=await save(id+'-card',sharp(source).extract({left:0,top,width,height:hh}).extend({top:Math.ceil((width-hh)/2),bottom:Math.floor((width-hh)/2),left:0,right:0,background:{r,g,b}}))
-  logos.push({id,name,en,category,style,fg,accent,text,image,full,alt:name+' '+style+' 로고'})
+  const w={id,name,en,category,style,fg,accent,text,alt:name+' '+style+' 로고'}
+  if(panels[id]){
+   const [top,bottom,paper]=panels[id]
+   w.paper=paper
+   await panel(w,52,h,top,bottom)
+  }else w.full=await save(id,sharp(source(id)))
+  await card(w)
+  logos.push(w)
  }
  for(const [i,w] of old.entries()){
   if(excluded[i+1])continue
-  if(!concepts[w.id]||!fs.existsSync('public'+w.image))throw Error(w.id)
+  if(w.id==='yeou'){
+   Object.assign(w,{id:'onepercent',name:'일퍼센트',en:'ONE PERCENT COFFEE',style:'원두 두 알과 1% 심볼',fg:'#103e2b',accent:'#f7f0dc',paper:'#ffffff',alt:'일퍼센트 커피 원두 심볼'})
+   await panel(w,0,502,507)
+  }else if(w.id==='shim'){
+   Object.assign(w,{style:'커피잔을 담은 파란 쉼표',fg:'#00299f',accent:'#cceaff',paper:'#ffffff',alt:'커피잔과 쉼표를 결합한 쉼표커피 로고'})
+   await panel(w,0,464,469)
+  }else{
+   if(!fs.existsSync('public'+w.image))throw Error(w.id)
+   w.hero=w.image
+   w.mock=await save(w.id,sharp(source(w.id)).resize({width:1024,withoutEnlargement:true}))
+   await card(w)
+  }
   w.text=concepts[w.id][1]
-  w.mock=await save(w.id,sharp('portfolio/identity/'+w.id+'.png').resize({width:1024,withoutEnlargement:true}))
   logos.push(w)
  }
  if(new Set(logos.map(w=>w.id)).size!==20)throw Error('Logo count')
