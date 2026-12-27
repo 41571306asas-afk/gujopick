@@ -9,12 +9,12 @@ const cases=JSON.parse(fs.readFileSync('public/qa-paths.json','utf8')).map(([id,
 if(cases.length!==41||new Set(cases.map(c=>c[1])).size!==41||cases.some(x=>!x[1]))throw Error('Check gallery mapping '+cases.map(c=>c.slice(0,2)))
 const packaged=process.env.QA_DEPS?get('@sparticuz/chromium'):null
 const executablePath=packaged?await packaged.executablePath():process.env.TEST_CHROME
-const browser=await chromium.launch({executablePath,args:[...(packaged?packaged.args.filter(x=>x!=='--single-process'):[]),'--no-sandbox','--disable-dev-shm-usage','--disable-webgl']})
+const browser=await chromium.launch({executablePath,args:[...(packaged?packaged.args.filter(x=>x!=='--single-process'):[]),'--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-accelerated-video-decode']})
 const result=[]
 for(const width of [390,1440])for(const [id,src,html] of cases){
  const row=[id,width]
  for(const original of [true,false]){
- const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,serviceWorkers:'block'})
+ const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},isMobile:width===390,hasTouch:width===390,serviceWorkers:'block'})
  const page=await ctx.newPage(),errors=[]
  page.setDefaultTimeout(9000)
  page.on('pageerror',e=>errors.push(e.message.slice(0,100)))
@@ -24,7 +24,15 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
   if(u.pathname==='/made')return r.fulfill({body:html,contentType:'text/html; charset=utf-8'})
   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
   if(!file.startsWith(root+'/')||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return r.abort()
-  if(file.endsWith('.mp4'))return r.abort()
+  if(file.endsWith('.mp4')){
+   const size=fs.statSync(file).size,m=/bytes=(\d+)-(\d*)/.exec(r.request().headers().range||'')
+   if(m){const a=Number(m[1]),b=Math.min(size-1,m[2]?Number(m[2]):size-1,a+2097151)
+    if(a>b)return r.fulfill({status:416})
+    const fd=fs.openSync(file,'r'),body=Buffer.alloc(b-a+1)
+    try{fs.readSync(fd,body,0,body.length,a)}finally{fs.closeSync(fd)}
+    return r.fulfill({status:206,body,headers:{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Range':'bytes '+a+'-'+b+'/'+size,'Access-Control-Allow-Origin':'*'}})
+   }
+  }
   return r.fulfill({path:file,headers:{'Access-Control-Allow-Origin':'*'}})
  })
  try{
@@ -56,7 +64,24 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
    return {chars:document.body.innerText.trim().length,sections:count('section'),buttons:buttons.length,media:count('video,canvas'),motion:document.getAnimations().length,overflow:document.documentElement.scrollWidth-innerWidth,action:pick?.id||pick?.ariaLabel||pick?.textContent?.trim().slice(0,18)}
   })
   metric.running=await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)
-  const buf=await sharp(await page.screenshot({timeout:9000})).resize(16,16,{fit:'fill'}).greyscale().raw().toBuffer()
+  await page.waitForTimeout(['bike','detailing','supercar','dealer-3d'].includes(id)?1800:300)
+  const shot=await page.screenshot({timeout:15000})
+  if(process.env.QA_SHOTS)await sharp(shot).resize(width===390?180:400).jpeg({quality:72}).toFile(process.env.QA_SHOTS+'/'+id+'-'+width+'-'+Number(!original)+'.jpg')
+  metric.video=await page.evaluate(async()=>{
+   const v=[...document.querySelectorAll('video')],before=v.map(x=>x.currentTime)
+   if(v.length)await new Promise(r=>setTimeout(r,420))
+   return v.map((x,i)=>[x.readyState,x.error?.code||0,x.currentTime>before[i],x.videoWidth])
+  })
+  if(id==='supercar'){
+   await page.evaluate(()=>{document.querySelector('#studio')?.scrollIntoView();document.querySelector('#swatches button:last-child')?.click()})
+   await page.waitForTimeout(2400)
+  }
+  metric.gl=await page.evaluate(()=>[...document.querySelectorAll('canvas')].filter(c=>c.width&&c.height).map(c=>[c.width,c.height,!!c.getContext('webgl2')||!!c.getContext('webgl')]))
+  if(width===390&&await page.locator('[data-qa-click]').count()){
+   try{await page.locator('[data-qa-click]').first().tap({timeout:1300});metric.tap=true}catch{metric.tap=false}
+   await page.evaluate(()=>document.querySelector('[data-qa-click]')?.removeAttribute('data-qa-click'))
+  }
+  const buf=await sharp(shot).resize(16,16,{fit:'fill'}).greyscale().raw().toBuffer()
   metric.gray=Array.from(buf)
   await page.evaluate(()=>scrollTo(0,innerHeight*.8))
   await page.waitForTimeout(160)
