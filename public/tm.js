@@ -31,18 +31,63 @@ async function load(){
  if(!db.owner)$('#logout').onclick=run(async()=>{await api('logout');login()})
  list()
 }
+async function inbox(phone='',notice=''){
+ const view=db
+ const data=await api('mailList',{phone})
+ if(view!==db)return
+ const title=phone||'1555 문자함'
+ app.innerHTML='<div class="bar"><h1>'+esc(title)+'</h1><div><button id="return">← '+(phone?'문자함':'영업관리')+'</button> <button id="refresh">새로고침</button></div></div>'+
+ '<p>대표번호 '+esc(data.line)+' · '+(phone?'최근 대화부터 표시':'받은 문자와 답장을 최신순으로 표시')+'</p>'+
+ '<p role="status" id="mailNotice"></p><section class="panel" id="mail"></section><button id="more">이전 문자 보기</button>'
+ $('#mailNotice').textContent=notice
+ $('#return').onclick=run(()=>phone?inbox():list())
+ $('#refresh').onclick=run(()=>inbox(phone))
+ const box=$('#mail'),more=$('#more')
+ let before
+ function renderMail(rows){
+  if(!box.childElementCount&&!rows.length)box.textContent='문자가 없습니다.'
+  for(const m of rows){
+   const b=document.createElement(phone?'article':'button')
+   b.style.cssText='display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px;overflow-wrap:anywhere;white-space:pre-wrap'
+   const meta=document.createElement('small')
+   meta.textContent=(m.actor?m.actor+' → ':'')+m.phone+' · '+time(m.created)+' · '+m.state
+   b.append(meta,document.createElement('br'),document.createTextNode(m.body))
+   if(!phone)b.onclick=run(()=>inbox(m.phone))
+   box.append(b)
+   before=m.seq
+  }
+  more.hidden=rows.length<50
+ }
+ renderMail(data.rows)
+ more.onclick=run(async()=>renderMail((await api('mailList',{phone,before})).rows))
+ const latest=data.rows[0]
+ if(!phone||!latest||latest.actor)return
+ const form=document.createElement('form')
+ form.innerHTML='<label>문의 답장<textarea required maxlength="1000" rows="3" placeholder="고객이 문의한 내용에만 답장해 주세요."></textarea></label><small>광고 발송 금지 · 문의 한 건당 답장 한 번 · 문자 요금 별도</small> <button class="primary">답장 보내기</button>'
+ box.before(form)
+ form.onsubmit=run(async e=>{
+  const btn=form.querySelector('button'),body=form.querySelector('textarea').value.trim()
+  if(btn.disabled||!body||!confirm(data.line+' → '+phone+'\n'+body+'\n\n이 내용으로 답장을 발송할까요?'))return
+  btn.disabled=true
+  try{
+   const out=await api('mailReply',{id:latest.seq,body})
+   await inbox(phone,out.state==='접수'?'답장을 접수했어요.':'결과 미확인 · 발송 기록을 확인해 주세요.')
+  }catch(ex){if(form.isConnected)btn.disabled=false;throw ex}
+ })
+}
 function list(){
  err.textContent=''
  const today=time(Date.now()).slice(0,10),now=time(Date.now()).replace(" ","T")
  const conditions=[()=>true,d=>d.next?.startsWith(today),d=>d.next&&d.next<now,d=>['계약','입금 완료'].includes(d.deal)]
  const g=db.gateway
  const groups=conditions.map(f=>db.rows.filter(r=>f(r.data)))
- app.innerHTML='<div class="bar"><h1>TM 영업관리</h1><div><button id="reload">새로고침</button> <button id="new" class="primary">＋ 업체 등록</button></div></div>'+
+ app.innerHTML='<div class="bar"><h1>TM 영업관리</h1><div>'+(db.inbox?'<button id="inbox">1555 문자함</button> ':'')+'<button id="reload">새로고침</button> <button id="new" class="primary">＋ 업체 등록</button></div></div>'+
  '<div class="stats">'+['전체 업체','오늘 재통화','기한 지남','계약·입금'].map((v,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'active':'')+'">'+v+'<strong>'+groups[i].length+'</strong></button>').join('')+'</div>'+
  '<p><small>한국 시간 기준 · 계약 및 입금 합계 '+groups[3].reduce((n,r)=>n+Number(r.data.amount),0).toLocaleString()+'원 · 수동 기록</small></p>'+
  '<p class="panel">'+(g.error?esc(g.error):'솔라피 · '+(g.enabled?'연결됨':'발송 꺼짐')+'　'+esc(g.month)+' 한도 사용 '+Number(g.used).toLocaleString()+' / 50,000원<br><small>장문 1건 50원 기준 · 실패 및 결과 미확인 포함 · 공용 080-500-4233<br>차단 목록 확인 '+esc(time(g.sync)||'대기')+'</small>')+'</p>'+
  '<div class="filters"><input id="q" placeholder="업체명, 번호, 업종, 지역" value="'+esc(query)+'"><select id="call">'+opt(['통화 전체',...calls],call)+'</select><select id="deal">'+opt(['계약 전체',...deals],deal)+'</select><select id="sms">'+opt(['문자 전체','미동의','1회 동의','발송 기록','수신거부'],sms)+'</select></div><section class="panel" id="rows"></section>'+
  (db.owner?'<details><summary>직원 계정 및 문자 설정</summary><p id="account">유상덕 · 7127 · '+esc(db.account)+'</p><button id="issue">일회용 코드 발급</button> <button id="stop">계정 정지</button><p id="code"></p><form class="grid" autocomplete="off"><label>솔라피 등록 발신번호<input required name="from" pattern="0[0-9]{8,10}" value="'+esc(g.from)+'"></label><label>API Key<input required type="password" name="key" autocomplete="off"></label><label>API Secret<input required type="password" name="secret" autocomplete="off"></label><button>인증 확인 후 자동 발송 켜기</button></form><button id="off">자동 발송 중지</button></details>':'')
+ if(db.inbox)$('#inbox').onclick=run(()=>inbox())
  function render(){
   let rows=groups[mode].filter(({data:d})=>(!call||call===d.call)&&(!deal||deal===d.deal)&&(!sms||sms===d.sms)&&[d.name,d.phone,d.industry,d.region].join(' ').toLowerCase().includes(query.trim().replaceAll('-','').toLowerCase()))
   if(mode===1||mode===2)rows.sort((a,b)=>a.data.next.localeCompare(b.data.next))
