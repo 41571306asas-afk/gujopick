@@ -143,34 +143,6 @@
     {
       "source": "/pension-homepage",
       "destination": "/pension-homepage.html"
-    },
-    {
-      "source": "/web-design",
-      "destination": "/web-design.html"
-    },
-    {
-      "source": "/easy-web-design",
-      "destination": "/easy-web-design.html"
-    },
-    {
-      "source": "/site-making",
-      "destination": "/site-making.html"
-    },
-    {
-      "source": "/web-making",
-      "destination": "/web-making.html"
-    },
-    {
-      "source": "/web-design-cost",
-      "destination": "/web-design-cost.html"
-    },
-    {
-      "source": "/homepage-checklist",
-      "destination": "/homepage-checklist.html"
-    },
-    {
-      "source": "/pension-homepage",
-      "destination": "/pension-homepage.html"
     }
   ],
   "functions": {
@@ -197,25 +169,334 @@
       ]
     },
     {
-      "source": "/(robots.txt|sitemap.xml|llms.txt|llms-full.txt)",
+      "source": "/me/editor",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/me/dashboard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(robots.txt|sitemap.xml|llms.txt|llms-full.txt|feed.xml)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
         }
       ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/search/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ],
   "redirects": [
     {
+      "source": "/services/",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/examples/",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/examples.html",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/pricing.html",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/terms/",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/faq.html",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/web-design/",
+      "destination": "/web-design",
+      "permanent": true
+    },
+    {
+      "source": "/web-design.html",
+      "destination": "/web-design",
+      "permanent": true
+    },
+    {
+      "source": "/easy-web-design/",
+      "destination": "/easy-web-design",
+      "permanent": true
+    },
+    {
+      "source": "/easy-web-design.html",
+      "destination": "/easy-web-design",
+      "permanent": true
+    },
+    {
+      "source": "/site-making/",
+      "destination": "/site-making",
+      "permanent": true
+    },
+    {
+      "source": "/site-making.html",
+      "destination": "/site-making",
+      "permanent": true
+    },
+    {
+      "source": "/web-making/",
+      "destination": "/web-making",
+      "permanent": true
+    },
+    {
+      "source": "/web-making.html",
+      "destination": "/web-making",
+      "permanent": true
+    },
+    {
+      "source": "/web-design-cost/",
+      "destination": "/web-design-cost",
+      "permanent": true
+    },
+    {
+      "source": "/web-design-cost.html",
+      "destination": "/web-design-cost",
+      "permanent": true
+    },
+    {
+      "source": "/homepage-checklist/",
+      "destination": "/homepage-checklist",
+      "permanent": true
+    },
+    {
+      "source": "/homepage-checklist.html",
+      "destination": "/homepage-checklist",
+      "permanent": true
+    },
+    {
+      "source": "/pension-homepage/",
+      "destination": "/pension-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/pension-homepage.html",
+      "destination": "/pension-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/me/",
+      "destination": "/me",
+      "permanent": true
+    },
+    {
+      "source": "/me/cases/",
+      "destination": "/me/cases",
+      "permanent": true
+    },
+    {
+      "source": "/me/cases.html",
+      "destination": "/me/cases",
+      "permanent": true
+    },
+    {
+      "source": "/me/templates/",
+      "destination": "/me/templates",
+      "permanent": true
+    },
+    {
+      "source": "/me/templates.html",
+      "destination": "/me/templates",
+      "permanent": true
+    },
+    {
+      "source": "/me/features/",
+      "destination": "/me/features",
+      "permanent": true
+    },
+    {
+      "source": "/me/features.html",
+      "destination": "/me/features",
+      "permanent": true
+    },
+    {
+      "source": "/me/pricing/",
+      "destination": "/me/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/me/pricing.html",
+      "destination": "/me/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/me/guide/",
+      "destination": "/me/guide",
+      "permanent": true
+    },
+    {
+      "source": "/me/guide.html",
+      "destination": "/me/guide",
+      "permanent": true
+    },
+    {
+      "source": "/photo/",
+      "destination": "/photo",
+      "permanent": true
+    },
+    {
+      "source": "/photo.html",
+      "destination": "/photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/",
+      "destination": "/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo.html",
+      "destination": "/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/profile/",
+      "destination": "/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile.html",
+      "destination": "/profile",
+      "permanent": true
+    },
+    {
+      "source": "/order",
+      "destination": "/order.html",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/me-service.html",
+      "destination": "/me",
+      "permanent": true
+    },
+    {
+      "source": "/pension/index.html",
+      "destination": "/pension/",
+      "permanent": true
+    },
+    {
+      "source": "/services/:slug.html",
+      "destination": "/services/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/examples/:slug.html",
+      "destination": "/examples/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/me/cases/:slug.html",
+      "destination": "/me/cases/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:slug.html",
+      "destination": "/photo/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:slug.html",
+      "destination": "/menu-photo/:slug",
+      "permanent": true
+    },
+    {
       "source": "/pension",
       "destination": "/pension/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/dealer",
       "destination": "/dealer/",
-      "permanent": false
+      "permanent": true
     }
   ]
 }

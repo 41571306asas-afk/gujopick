@@ -317,25 +317,39 @@ await import('./search-pages.mjs')
  write(file,read(file).replaceAll('견본 구조 14종','견본 구조 25종'));
 }
 
-// 펜션 시안 SEO: sitemap·llms.txt 반영 + canonical/OG 보완 (딜러 시안은 noindex라 제외)
+// 펜션 시안 SEO: sitemap(이미지 포함)·llms 반영 + canonical/OG/Twitter/구조화 데이터 보완 (딜러 시안은 noindex라 제외)
 {
+ const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const today=new Date().toISOString().slice(0,10);
  const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
- let sm=read('public/sitemap.xml');
- for(const u of pensionUrls)if(!sm.includes('<loc>'+u+'</loc>'))sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>');
+ let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 25종');
+ for(const [i,u] of pensionUrls.entries())if(!sm.includes('<loc>'+u+'</loc>')){
+  const v=pensions[i-1],img=v?v.photo:'https://gujopick.com/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
+  sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><lastmod>'+today+'</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
+ }
  write('public/sitemap.xml',sm);
- let llms=read('public/llms.txt').replaceAll('견본 14종','견본 25종');
- if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))
-  llms+='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
-   +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujopick.com'+v.src+'): '+v.desc).join('\n')+'\n';
- write('public/llms.txt',llms);
- const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('"','&quot;');
- const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 사진·가격은 예시입니다.'],
-  ...pensions.map(v=>['public'+v.src,'https://gujopick.com'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.'])];
- for(const [file,url,title,desc] of targets){
+ const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
+  +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujopick.com'+v.src+'): '+v.desc).join('\n')+'\n';
+ for(const f of ['public/llms.txt','public/llms-full.txt']){
+  let llms=read(f).replaceAll('견본 14종','견본 25종');
+  if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))llms+=pensionLlms;
+  write(f,llms);
+ }
+ const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 사진·가격은 예시입니다.','https://gujopick.com/search/pension-homepage.jpg'],
+  ...pensions.map(v=>['public'+v.src,'https://gujopick.com'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.',v.photo])];
+ for(const [file,url,title,desc,img] of targets){
   let html=read(file);
   if(html.includes('rel="canonical"'))continue;
-  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
-   +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'">';
+  // 제목·설명을 OG와 일치시켜 검색 결과 표기를 통일한다 (화면 디자인은 그대로)
+  html=html.replace(/<title[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+escA(title)+'</title>')
+   .replace(/<meta\s+name="description"[^>]*>/i,()=>'<meta name="description" content="'+escA(desc)+'">');
+  const ld={'@context':'https://schema.org','@graph':[
+   {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'ko-KR',isPartOf:{'@id':'https://gujopick.com/#website'},primaryImageOfPage:{'@type':'ImageObject',url:img}},
+   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'구조픽',item:'https://gujopick.com/'},{'@type':'ListItem',position:2,name:'펜션 견본 10종',item:'https://gujopick.com/pension/'},...(url.endsWith('/pension/')?[]:[{'@type':'ListItem',position:3,name:title,item:url}])]}]};
+  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujopick.com/feed.xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
+   +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'"><meta property="og:image" content="'+escA(img)+'"><meta property="og:image:alt" content="'+escA(title)+'">'
+   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escA(title)+'"><meta name="twitter:description" content="'+escA(desc)+'"><meta name="twitter:image" content="'+escA(img)+'">'
+   +'<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>';
   if(!/<\/head>/i.test(html))throw Error('Pension head missing in '+file);
   write(file,html.replace(/<\/head>/i,()=>meta+'</head>'));
  }

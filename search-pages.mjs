@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {createRequire} from 'node:module'
 import {createCanvas,GlobalFonts,loadImage} from '@napi-rs/canvas'
 const {parseExpressionAt}=createRequire(import.meta.url)('next/dist/compiled/acorn')
-const origin='https://gujopick.com',read=p=>fs.readFileSync('public/'+p,'utf8')
+const origin='https://gujopick.com',today=new Date().toISOString().slice(0,10),read=p=>fs.readFileSync('public/'+p,'utf8')
 function write(p,x){fs.mkdirSync('public/'+p.split('/').slice(0,-1).join('/'),{recursive:true});fs.writeFileSync('public/'+p,x)}
 const main='assets/index-vf1xhrg0.js',order='assets/index-e56e1dsf.js'
 const bundle=read(order)
@@ -74,7 +74,7 @@ function publish(path,title,desc,body,options={}){
  const card='/search/'+(path.slice(1).replaceAll('/','-').replace('.html','')||'home')+'.jpg'
  const tags=[org,website,{'@type':items?'CollectionPage':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'ko-KR',isPartOf:{'@id':website['@id']},primaryImageOfPage:{'@type':'ImageObject',url:origin+card}}]
  if(path!=='/'){
-  const crumbs=[['/','구조픽'],...(group?[group]:[]),[path,title]]
+  const crumbs=[['/','구조픽'],...(group&&group[0]!==path?[group]:[]),[path,title]]
   tags.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([u,n],i)=>({'@type':'ListItem',position:i+1,name:n,item:origin+u}))})
  }
  if(items)tags.push({'@type':'ItemList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.label,url:origin+x.url}))})
@@ -82,12 +82,12 @@ function publish(path,title,desc,body,options={}){
  if(app)tags.push({'@type':'WebApplication',name:title,url,description:desc,applicationCategory:'MultimediaApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'KRW'}})
  if(questions)tags.push({'@type':'FAQPage',mainEntity:questions.map(([q,r])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:r}}))})
  const full=title+' | 구조픽'
- const head='<meta name="keywords" content="웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 제작,홈페이지 만들기,소상공인 홈페이지,펜션 홈페이지 제작,구조픽"><meta name="author" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
+ const head='<meta name="keywords" content="웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 제작,홈페이지 만들기,소상공인 홈페이지,펜션 홈페이지 제작,구조픽"><meta name="author" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujopick.com/feed.xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
  const intro='<small>'+a('/','구조픽')+'　/　'+(group?a(...group):'서비스 안내')+'</small><h1>'+esc(title)+'</h1><p class="lead">'+esc(desc)+'</p>'
  const content='<div>'+(options.hero?'<div class="hero"><div>'+intro+options.hero+'</div><img src="'+esc(photo)+'" alt="'+esc(title)+'"></div>':intro)+body+'</div>'
  let html
  if(file){
-  html=read(file).replace(/<head[^>]*>[\s\S]*?<\/head>/i,x=>x.replace(/<title[^>]*>[\s\S]*?<\/title>|<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link rel="canonical"[^>]*>/gi,'').replace('</head>',()=>head+'<script defer src="/search/routes.js"></script></head>'))
+  html=read(file).replace(/<head[^>]*>[\s\S]*?<\/head>/i,x=>x.replace(/<title[^>]*>[\s\S]*?<\/title>|<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link rel="canonical"[^>]*>|<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/gi,'').replace('</head>',()=>head+'<script defer src="/search/routes.js"></script></head>'))
   if(path==='/menu-photo')html=html.replace('</head>','<style>.layout>*,.opts>*{min-width:0}.upload input{max-width:100%}@media(max-width:760px){.gp-links{padding-bottom:104px}}</style></head>')
   if(slot){
    if(!slot.test(html))throw Error('No content root '+file)
@@ -126,7 +126,7 @@ for(const s of services){
 }
 for(const [i,s] of samples.entries()){
  const demo='/order.html?sample='+s.id+'#/homepage'
- publish(s.url,s.label+' · '+s.structureLabel,s.desc,
+ publish(s.url,s.label+' · '+s.structureLabel,s.desc+' 구조픽 '+s.structureLabel+'로, 우리 가게 사진과 문구에 맞춰 바꿀 수 있어요.',
   h(s.name+'에서 살펴볼 구성')+p(s.sub)+p('구조픽이 만든 가상 매장 예시예요. 견본에 보이는 브랜드명과 연락처, 위치는 실제 업체 정보가 아니에요.')+
   h('우리 가게에 적용하려면')+p('견본 상단의 ‘이 구조로 신청하기’를 누르면 '+s.structureLabel+'를 선택한 상태로 신청할 수 있어요. 다른 업종에도 적용할 수 있으며 문구와 사진은 가게에 맞춰 바꿔요.')+p(fee)+cta(demo,'견본에서 시안 신청하기')+
   h('다른 구성 둘러보기')+cards([1,2,3].map(j=>samples[(i+j)%samples.length])),{group:sampleGroup,photo:s.photo,hero:cta(demo,'실제 견본 열어보기 ↗')+a('/examples','전체 견본','alt')})
@@ -236,11 +236,13 @@ for(const f of ['forge13.html','fashion14.html']){
  write(f,read(f).replace(/<head>/i,'<head><meta name="robots" content="noindex,follow">'))
 }
 const feed=pages.filter(x=>!['/privacy','/terms'].includes(x.path))
-write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+pages.map(x=>'  <url><loc>'+esc(x.url)+'</loc><lastmod>2026-12-27</lastmod><changefreq>'+(['/', '/web-design','/easy-web-design','/site-making','/web-making'].includes(x.path)?'weekly':'monthly')+'</changefreq><priority>'+(x.path==='/'?'1.0':['/web-design','/easy-web-design','/site-making','/web-making','/order.html','/pricing','/examples'].includes(x.path)?'0.9':'0.7')+'</priority><image:image><image:loc>'+origin+x.card+'</image:loc><image:title>'+esc(x.title)+'</image:title></image:image></url>').join('\n')+'\n</urlset>\n')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+pages.map(x=>'  <url><loc>'+esc(x.url)+'</loc><lastmod>'+today+'</lastmod><changefreq>'+(['/', '/web-design','/easy-web-design','/site-making','/web-making'].includes(x.path)?'weekly':'monthly')+'</changefreq><priority>'+(x.path==='/'?'1.0':['/web-design','/easy-web-design','/site-making','/web-making','/order.html','/pricing','/examples'].includes(x.path)?'0.9':'0.7')+'</priority><image:image><image:loc>'+origin+x.card+'</image:loc><image:title>'+esc(x.title)+'</image:title></image:image></url>').join('\n')+'\n</urlset>\n')
 const bots=['Googlebot','Googlebot-Image','Yeti','Daumoa','bingbot','BingPreview','GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','PerplexityBot','Google-Extended','Applebot','facebookexternalhit','Twitterbot','LinkedInBot','Slackbot','Discordbot','TelegramBot','WhatsApp','kakaotalk-scrap']
-write('robots.txt',['User-agent: *','Allow: /','Disallow: /api/','Disallow: /me/editor','Disallow: /me/dashboard','',...bots.flatMap(b=>['User-agent: '+b,'Allow: /','Disallow: /api/','Disallow: /me/editor','Disallow: /me/dashboard','']),'Sitemap: '+origin+'/sitemap.xml',''].join('\n'))
+write('robots.txt',['User-agent: *','Allow: /','Disallow: /api/','',...bots.flatMap(b=>['User-agent: '+b,'Allow: /','Disallow: /api/','']),'Sitemap: '+origin+'/sitemap.xml',''].join('\n'))
 write('gujopick-indexnow-key.txt','gujopick-indexnow-20261227')
 {const c=createCanvas(64,64),x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,64,64);const sq=(a,b,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(a,b,20,20,5);x.fill()};sq(10,34,'#8e99a9');sq(34,34,'#8e99a9');sq(10,10,'#8e99a9');sq(34,6,'#1b4fce');const png=c.toBuffer('image/png'),head=Buffer.alloc(22);head.writeUInt16LE(0,0);head.writeUInt16LE(1,2);head.writeUInt16LE(1,4);head[6]=64;head[7]=64;head.writeUInt16LE(1,10);head.writeUInt16LE(32,12);head.writeUInt32LE(png.length,14);head.writeUInt32LE(22,18);write('favicon.ico',Buffer.concat([head,png]));write('apple-touch-icon.png',png)}
+write('feed.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>구조픽 웹제작 안내</title><link>'+origin+'/</link><description>웹제작·간편웹제작·사이트제작 비용과 순서, 업종별 견본 안내</description><language>ko-KR</language><atom:link href="'+origin+'/feed.xml" rel="self" type="application/rss+xml"/>'+feed.map(x=>'<item><title>'+esc(x.title)+'</title><link>'+esc(x.url)+'</link><guid isPermaLink="true">'+esc(x.url)+'</guid><description>'+esc(x.desc)+'</description><pubDate>'+new Date(today+'T00:00:00+09:00').toUTCString()+'</pubDate></item>').join('')+'</channel></rss>\n')
+write('404.html','<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 | 구조픽</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/search/pages.css"></head><body><header><a href="/">구조픽</a><a href="/#apply">제작 상담 신청 ↗</a></header><main><small>404</small><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 삭제된 페이지예요. 아래에서 원하는 곳으로 이동해 주세요.</p>'+cards(hub)+'</main>'+links+'</body></html>')
 write('llms.txt','# 구조픽 (GUJOPICK)\n\n> 소상공인을 위한 간편 웹제작(사이트제작·홈페이지 제작)과 매장 마케팅 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n'+['서비스 및 이용 안내','업종별 홈페이지 견본'].map((group,i)=>'## '+group+'\n\n'+feed.filter(x=>Number(x.path.startsWith('/examples/'))===i).map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')).join('\n\n')+'\n')
 write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 펜션 홈페이지 제작\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-kr.woff2'),'GpHangul')
