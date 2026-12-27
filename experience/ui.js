@@ -14,13 +14,13 @@
  :host{all:initial;position:fixed;z-index:39;right:14px;top:48%;transform:translateY(-50%);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#172339}
  :host([hidden]){display:none}
  nav{padding:6px;background:#fffffff7;border-radius:36px;box-shadow:0 6px 32px #0e275322,0 0 0 1px #15214b0a;display:grid;gap:3px}
- a,button{border:0;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 11px/1.2 inherit;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.06em;color:inherit;transition:.2s;width:64px;height:60px;border-radius:32px}
+ a,button{border:0;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.06em;color:inherit;transition:.2s;width:64px;height:60px;border-radius:32px}
  a:first-child,button{background:#205ef4;color:white}a:nth-child(4){background:#fff06d}a:hover,a:focus-visible{background:#13234c;color:#fff;transform:translateY(-2px)}
  button{display:none;cursor:pointer}svg{width:22px;height:22px}
  @media(max-width:1170px),(max-height:690px){
- :host{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));right:10px;transform:none}
- button{display:flex;width:50px;height:50px;box-shadow:0 5px 22px #00114030;margin-left:auto}
- nav{display:none;margin-bottom:8px}nav.open{display:grid;max-height:calc(100dvh - 190px);overflow:auto}
+ :host{top:auto;bottom:calc(100px + env(safe-area-inset-bottom));right:0;transform:none}
+ button{display:flex;width:32px;height:54px;letter-spacing:0;writing-mode:vertical-rl;border-radius:14px 0 0 14px;box-shadow:0 5px 22px #00114030;margin-left:auto}
+ nav{display:none;margin-bottom:8px}nav.open{display:grid;margin-right:8px;max-height:calc(100dvh - 190px);overflow:auto}
  a{height:52px}
  }
  </style><nav aria-label="빠른 메뉴" id="quick">${links.map(([t,url,d])=>`<a href="${url}" title="${t==='전화'?'070-8027-1512':t}"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${t}</a>`).join('')}</nav><button aria-label="빠른 메뉴" aria-controls="quick" aria-expanded="false">메뉴</button>`

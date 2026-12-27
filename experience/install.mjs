@@ -40,7 +40,8 @@ for(const path of fs.readdirSync('public',{recursive:true})){
  if(!path.endsWith('.html')||/^(tm\.html|me-view\.html|mini-|_next\/)/.test(path))continue
  const p='public/'+path
  let html=read(p)
- if(!/<\/head>/i.test(html))continue
+ if(path==='forge13.html')html=html.replace('<html lang="ko">','<html lang="ko"><head>').replace('<header>','</head><body><header>')
+ if(!/<\/head>/i.test(html))throw Error('Missing head: '+path)
  html=html.replace(/<link\b[^>]*\brel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'')
  .replace(/<\/head>/i,()=>'<link rel="icon" href="/favicon.ico"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'+inject+'</head>')
  .replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+hash(js))

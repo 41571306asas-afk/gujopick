@@ -34,3 +34,6 @@ body:has([role=dialog][aria-modal=true],dialog[open],[aria-label="구조픽 AI �
 @media(max-width:900px){.gp-intro{grid-template-columns:1fr;padding:120px 0 22px;min-height:0}.gp-words h1{font-size:clamp(49px,11.8vw,76px)}.gp-visual{width:76%;max-width:370px;margin:18px auto 0}.gp-words button,.gp-words a{padding:13px 15px;gap:8px;font-size:14px}.gp-words p:nth-of-type(2){font-size:14px}.gp-words small{font-size:12px}.gp-bar>div:first-child{height:55px;padding:0 12px 0 19px}.gp-words>div{margin:21px 0 12px}.gp-words h1{margin:18px 0}.gp-stage{margin-top:-81px}}
 @media(max-width:380px){.gp-words button,.gp-words a{font-size:12px;padding:13px 11px}.gp-words small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.gp-words{animation:none}}
+.gp-film{position:absolute;bottom:-3%;right:calc(10% + 48px);transform:rotate(10deg) translateY(13px);color:#203657;font-weight:700;background:#ffffffd9;line-height:38px;font-size:13px;letter-spacing:-.02em;padding:0 17px;border-radius:28px}
+.gp-film:hover{background:#15274a;color:white}
+@media(max-width:760px){.gp-film{line-height:32px;font-size:11px}.gp-visual{margin-bottom:18px}.sample p,#report>div{padding-right:12px}}

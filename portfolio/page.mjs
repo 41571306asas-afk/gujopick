@@ -86,7 +86,7 @@ export async function portfolio({publish,esc,read,write,origin}){
   publish(path,name,summary,markup,{photo,group:path.startsWith('/portfolio/')?['/portfolio','포트폴리오']:null})
   const file=path.slice(1)+'.html'
   let site=read(file).replace('<link rel="stylesheet" href="/search/pages.css">','<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
-   .replace(/<header>[\s\S]*?<p class="lead">[\s\S]*?<\/p>/,()=>nav+'<main><div class="project">')
+   .replace(/<header>[\s\S]*?<p class="lead">[\s\S]*?<\/p>/,()=>(path.startsWith('/portfolio/')?nav:nav.replace(' aria-current="page"',''))+'<main><div class="project">')
    .replace('</body>',()=>script+'</body>')
   if(!site.includes('class="project"'))throw Error(file)
   if(video)site=site.replace('</head>',()=>'<script type="application/ld+json">'+JSON.stringify(video)+'</script></head>')
