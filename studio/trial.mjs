@@ -1,3 +1,4 @@
+import {businessPage,slots} from './self.mjs'
 import {randomUUID} from 'node:crypto'
 import {expired} from './ops.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -5,16 +6,33 @@ export function live(o,at=Date.now()){
  return !!(o?.trial&&o.design&&o.status!=='취소됨'&&!expired(o,at)&&(o.paid||Date.parse(o.trial.end)>at))
 }
 export async function serveTrial(req,res,read){
- const key=req.query?.trial
+ const key=req.query?.trial,host=req.query?.website
  res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Content-Type','text/html; charset=utf-8')
  const missing=()=>res.status(404).send('공개 중인 홈페이지가 없습니다.')
- if(typeof key!=='string'||!/^[-a-f0-9]{36}$/.test(key))return missing()
- const o=(await read()).value.orders.find(x=>x.kind==='service'&&x.trial?.key===key)
+ if(!host&&(typeof key!=='string'||!/^[-a-f0-9]{36}$/.test(key)))return missing()
+ const o=(await read()).value.orders.find(x=>x.kind==='service'&&(host?x.custom?.active&&x.custom.host===host:x.trial?.key===key||x.publicKey===key))
  if(!o||!o.design||o.status==='취소됨'||expired(o))return missing()
  const closed=()=>res.status(410).send('무료 체험이 종료되었습니다. 입금 확인 또는 관리자 연장 후 다시 열립니다.')
  if(!live(o))return closed()
+ const active=o.profile&&o.paid&&!o.test
+ const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujopick.com/site/'+o.publicKey):''
+ if(req.query.asset){
+  const slot=req.query.asset
+  if(!o.profile||!slots.includes(slot)||!o.images[slot])return missing()
+  const src=(await read(o.images[slot])).value
+  if(!live(o)||!/^data:image\/(jpeg|png|webp);base64,/.test(src))return missing()
+  res.setHeader('Content-Type',src.slice(5,src.indexOf(';')))
+  res.setHeader('X-Content-Type-Options','nosniff')
+  return res.send(Buffer.from(src.split(',')[1],'base64'))
+ }
+ if(req.query.map==='1'){
+  if(!canonical)return missing()
+  res.setHeader('Content-Type','application/xml; charset=utf-8')
+  return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc><lastmod>'+[o.edited,o.paid,o.custom?.connected].filter(Boolean).sort().at(-1)+'</lastmod></url></urlset>')
+ }
+ if(canonical&&(host||key===o.publicKey))res.setHeader('X-Robots-Tag','index, follow')
  const hero=o.design.hero||''
  let image=/^\/assets\/[a-z0-9.-]+$/i.test(hero)?hero:''
  if(/^img-[a-f0-9]{64}$/.test(hero)){
@@ -22,11 +40,12 @@ export async function serveTrial(req,res,read){
   if(/^data:image\/(png|jpeg|webp);base64,/.test(src))image=src
  }
  const nonce=randomUUID()
- res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'`)
- const page=site(o.design,o.choice,image)
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'`)
+ const pics=Object.fromEntries(Object.keys(o.images||{}).map(k=>[k,host?'/image/'+k:'/api/projects?trial='+key+'&asset='+k]))
+ const page=o.profile?businessPage(o.profile,pics,canonical,!o.paid):site(o.design,o.choice,image)
  if(!live(o))return closed()
  const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
- return res.send(page.replace('</html>',()=>timer+'</html>'))
+ return res.send(page.replace('<script defer src="/customer-layout.js"',()=>'<script nonce="'+nonce+'" defer src="/customer-layout.js"').replace('</html>',()=>timer+'</html>'))
 }
 function site(d,layout,image){
  const b=layout===1,c=d.color

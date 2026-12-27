@@ -426,10 +426,13 @@ write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
 
+import {compileLayout} from './studio/layout-build.mjs'
+write('public/customer-layout.js',compileLayout(read(order),read('studio/bind.js')))
+execFileSync('node',['--check','public/customer-layout.js'])
 // Private customer projects. Keep account and marketing pages independent.
 for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/projects.'+ext)
-write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/workbench.js')+'\nfunction assessment()'))
-const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"서비스 신청 · 견적 · 납품 관리 →"}),'
+write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
+const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
 let linked=read(target)
 for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
  if(!linked.includes(key))throw Error('Project link target missing')

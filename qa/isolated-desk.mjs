@@ -11,8 +11,8 @@ const {default:studio}=await mod('api/studio.js')
 const {default:tm}=await mod('api/tm.js')
 const clients={}
 async function request(who,body,fn){
- let status=200,d,type
- const res={setHeader(k,v){if(k==='Content-Type')type=v;if(k==='Set-Cookie')clients[who]=v.split(';')[0]},status(v){status=v;return this},send(buf){if(body.trial){d={html:buf};return}d={pdf:buf.toString("base64"),type}},json(value){d=value}}
+ let status=200,d,type,csp
+ const res={setHeader(k,v){if(k==='Content-Security-Policy')csp=v;if(k==='Content-Type')type=v;if(k==='Set-Cookie')clients[who]=v.split(';')[0]},status(v){status=v;return this},send(buf){if(body.trial&&!body.asset){d={html:buf,csp};return}d={pdf:buf.toString("base64"),type}},json(value){d=value}}
  await fn({headers:{origin:'https://desk.local',host:'desk.local','content-type':'application/json',cookie:clients[who]||''},method:body.trial||body.op==='image'?'GET':'POST',query:body,body},res)
  return {status,d}
 }

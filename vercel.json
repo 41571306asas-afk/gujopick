@@ -5,6 +5,8 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "public",
   "rewrites": [
+    {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},
+    {"source":"/site/:key","destination":"/api/projects?trial=:key"},
     {
       "source": "/menu-photo",
       "destination": "/menu-photo.html"

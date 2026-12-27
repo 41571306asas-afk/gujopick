@@ -1,3 +1,4 @@
+import {editBusiness,startBusiness,domainRequest} from './self-orders.mjs'
 import {live} from './trial.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
@@ -20,7 +21,7 @@ function link(v){
 function visible(o,admin){
  const {draft:work,production,plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
  if(o.trial&&!admin&&!live(o))delete rest.design
- if(expired(o)){delete rest.delivery;delete rest.samples;delete rest.design}
+ if(expired(o)){delete rest.profile;delete rest.images;delete rest.delivery;delete rest.samples;delete rest.design}
  return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
 }
 export function dashboard(s,user,test,month){
@@ -60,7 +61,9 @@ export function project(s,u,b,test=false){
  let internal=false,label='',note=clean(b.note,1200)
  const at=(...statuses)=>must(statuses.includes(o.status))
  const next=v=>{o.status=v;label=v}
- if(action==='create'){
+ if(action==='selfPublish'){
+  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='셀프 홈페이지 1시간 무료 게시'
+ }else if(action==='create'){
   customer()
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
   const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
@@ -72,7 +75,13 @@ export function project(s,u,b,test=false){
   must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
   must(o.log.length<500,'처리 이력이 많습니다. 관리자에게 문의하세요.')
   if(!admin)must(o.log.filter(e=>e.actor===u.id&&Date.now()-Date.parse(e.date)<60000).length<30,'잠시 후 다시 시도해 주세요.')
+  if(o.profile)must(!['quote','saveDraft','sendDraft','sendFinal','samples','deliver','select','finish','publishTrial','revise'].includes(action))
   switch(action){
+   case 'selfEdit':
+    customer();must(o.profile&&live(o),'체험 종료 후에는 연장 또는 입금 확인이 필요합니다.')
+    editBusiness(s,u,o,b,now);label='홈페이지 수정 게시';note='';break
+   case 'requestDomain':
+    customer();domainRequest(o,b);label='도메인 연결 신청';note=o.custom.host;break
    case 'production':
     owner();configure(o,b,now);internal=true;label='제작 원가 및 일정';note=o.production.cost+'원';break
    case 'saveDraft':
@@ -106,12 +115,12 @@ export function project(s,u,b,test=false){
     o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
    case 'accept':
     customer();at('견적 제안')
-    must(o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
+    must(o.profile||o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
     must(b.consent===true&&b.price===towon(o))
     validateReward(s,o);o.contract=snapshot(o,b.signer,now);o.accepted=now;next('입금 대기');break
    case 'paid':
     owner();at('입금 대기');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
-    o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
+    o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=randomUUID();next(o.profile?'정식 운영':'제작 중');break
    case 'samples':
     owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
     delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
@@ -143,7 +152,7 @@ export function project(s,u,b,test=false){
    case 'cancel':
     at('신청 접수','견적 제안','입금 대기','시안 선택');must(!o.paid&&note);next('취소됨');break
    case 'dispute':
-    customer();must(o.paid);at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료')
+    customer();must(o.paid);at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료','정식 운영')
     must(note&&amount(b.price)&&b.price>0&&b.price<=towon(o)-(o.refund||0))
     o.claim={status:o.status,price:b.price,reason:note};next('환불 검토');break
    case 'resolve':{

@@ -8,7 +8,7 @@ import {dashboard,project} from '../studio/projects.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private,no-store')
  try{
-  if(req.method==='GET'&&req.query?.trial)return await serveTrial(req,res,read)
+  if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
   check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   const u=await identity(req)
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
@@ -32,8 +32,27 @@ export default async function handler(req,res){
   }
   if(b.action==='list'){
    const s=(await read()).value,data=dashboard(s,u,!!preview,u.role==='owner'?b.month:undefined)
+   if(!preview&&!data.admin&&data.rows.some(o=>o.profile&&o.status==='입금 대기')){
+    const cfg=(await read('bank')).value
+    if(cfg?.account)data.depositInfo=[cfg.bank,cfg.account,cfg.holder].join(' ')
+   }
    if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)
    return res.json({...data,pushKey:preview?null:settings()?.pub})
+  }
+  if(b.action==='verifyDomain'){
+   check(!preview,'프리뷰에서는 실제 DNS를 연결하지 않습니다.',409)
+   const owned=s=>s.orders.find(x=>x.kind==='service'&&x.receipt===b.id&&x.uid===u.id&&u.role==='customer')
+   const state=(await read()).value,o=owned(state)
+   check(o?.custom&&!state.orders.some(x=>x.custom?.active&&x.custom.host===o.custom.host),'도메인 신청을 확인하세요.',409)
+   const {connectDomain}=await import('../studio/domains.mjs')
+   const result=await connectDomain(o)
+   return res.json(await change(s=>{
+    const row=owned(s)
+    check(row?.custom?.token===result.token&&row.status==='정식 운영'&&!s.orders.some(x=>x.custom?.active&&x.custom.host===result.host),'신청 내역을 확인하세요.',409)
+    row.custom.active=true;row.custom.connected=new Date().toISOString()
+    row.log.push({actor:u.id,label:'도메인 연결',note:result.host,by:'고객',date:row.custom.connected})
+    return {id:row.receipt}
+   }))
   }
   const result=await change(s=>project(s,u,b,!!preview))
   if(!preview&&process.env.GP_PUSH==='enabled'&&!['expense','production','saveDraft','manage','restore','opened'].includes(b.action)){

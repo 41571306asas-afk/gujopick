@@ -58,8 +58,8 @@ function card(o,i){
  let x=''
  if(a){
   if(o.automatic)x+='<p>시험 쿠폰 '+won(o.automatic)+' 자동 적용 · 할인 전 금액을 입력하세요.</p>'
-  if(['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
-  if(s==='입금 대기')x+=form('paid','입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
+  if(!o.profile&&['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
+  if(s==='입금 대기')x+=form('paid',o.profile?'입금 확인 후 정식 게시':'입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
   if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'))x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
@@ -70,9 +70,9 @@ function card(o,i){
  }else{
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
-  if(s==='견적 제안'&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
-  else if(s==='견적 제안')x+=form('accept','서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
-  if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
+  if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
+  else if(s==='견적 제안')x+=form('accept',o.profile?'99,000원 무통장입금 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
+  if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · 99,000원<br>관리자 입금 확인 후 자동으로 정식 전환됩니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
   if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
   if(s==='완료'&&!o.review)x+=fold('구매 후기 작성',form('review','후기 저장','<select name="rating">'+[5,4,3,2,1].map(x=>'<option value="'+x+'">'+x+'점</option>').join('')+'</select>'+memo('이용 후기')+'<label><input type="checkbox" name="consent"> 후기 공개 허용 (선택)</label>'))
@@ -81,7 +81,7 @@ function card(o,i){
  if(!o.paid&&['신청 접수','견적 제안','입금 대기','시안 선택'].includes(s))x+=fold('입금 전 취소',form('cancel','취소 확정',memo('취소 사유')))
  return `<article data-i="${i}"><span>${s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>
  <h2>${h(o.shop)} · ${o.service}</h2><small>${h(o.email)} ${a?' · '+h(o.source)+' · '+h(m.manager)+' '+h(m.follow):''}</small><p>${h(o.request)}</p>${o.campaign?'프로모션 · 추천 코드 '+h(o.campaign):''} ${q?.discount?'할인 '+won(q.discount):''} ${o.renewal?'<span>갱신 상담 요청</span>':''} ${h(o.privacy)}
- ${q?`<h3>${won(q.price)} · 수정 ${o.revisions}/${q.limit}회</h3><p>${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
+ ${q?`<h3>${won(q.price)} · ${o.profile?'직접 편집':'수정 '+o.revisions+'/'+q.limit+'회'}</h3><p>${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
  ${o.samples?o.samples.map((v,j)=>go(v,(j+1)+'안'+(o.choice===j?' 선택됨':''))).join('　'):''}
  ${o.delivery?'<p>'+go(o.delivery,'결과물 열기')+'</p>':''}
  ${o.keepUntil?'<small>구조픽 링크 표시 기한 '+date(o.keepUntil)+'</small>':''}
@@ -89,7 +89,7 @@ function card(o,i){
  ${o.refund?'반환 완료 '+won(o.refund):''}
  ${o.report?'<h3>관리 보고서</h3><p>'+h(o.report)+'</p>':''}
  ${o.until?'<b>관리 기한 '+h(o.until)+(o.until<today()?' (만료)':'')+'</b>':''}
- ${work(o,a)}${subscriptions(o,a)}${x}${fold('문의 · 답변',form('message','등록',memo('내용')))}
+ ${o.profile?projectSite(o,a):work(o,a)}${subscriptions(o,a)}${x}${fold('문의 · 답변',form('message','등록',memo('내용')))}
  ${fold('진행 내역 '+o.log.length+'건',o.log.slice().reverse().map(e=>'<p><small>'+date(e.date)+' · '+e.by+'</small><br>'+h(e.label)+' '+h(e.note)+'</p>').join(''))}
  </article>`
 }
@@ -116,7 +116,7 @@ function render(){
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
  ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
  <p>연락 예정일 도래 ${db.rows.filter(o=>o.staff.follow&&o.staff.follow<=today()).length}건</p><button id="export">내역 CSV</button></section>`:
- '<section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
+ '<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
  if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){
   const button=document.createElement('button')
@@ -151,14 +151,15 @@ root.onsubmit=async e=>{
  e.preventDefault()
  if(busy)return
  const f=e.target,o=db.rows[f.closest('article')?.dataset.i],action=e.submitter?.dataset.share?'sendDraft':f.dataset.action
- const b=Object.fromEntries(new FormData(f))
- for(const k of (action==='saveDraft'||action==='sendDraft'?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
+ let b=Object.fromEntries(new FormData(f))
+ for(const k of (['selfEdit','selfPublish','saveDraft','sendDraft'].includes(action)?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(['publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
+ if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button[type=submit]').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
  try{
+  if(['selfEdit','selfPublish'].includes(action))b=await selfPayload(f,b,o)
   if(['sendDraft','saveDraft'].includes(action)){
    delete b.picture
    if(f.picture.files[0]||images.has(f)){
@@ -188,6 +189,7 @@ root.oninput=e=>{
 }
 root.onclick=async e=>{
  const t=e.target
+ if(t.matches('input[aria-label="공유 주소"]'))t.select()
  if(t.dataset.day){$('#dayInfo').textContent=t.dataset.day;return}
  if(t.dataset.jump){
   if(t.dataset.jump.startsWith('GP-')){location.href='/menu-photo#/admin';return}

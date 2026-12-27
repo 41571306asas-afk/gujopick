@@ -84,7 +84,7 @@ export function report(s,test,today=day(),month=today.slice(0,7)){
    if(o.status==='수정 요청'){r.revisions++;alert(o,'수정 요청',p?.due)}
    if(p?.due&&p.due<today){r.late++;alert(o,'납기 초과',p.due)}
    else if(p?.due&&Date.parse(p.due)-Date.parse(today)<=3*86400000){r.soon++;alert(o,'납기 임박',p.due)}
-   else if(!p?.due&&o.paid){r.missing++;alert(o,'납기 미등록')}
+   else if(!o.profile&&!p?.due&&o.paid){r.missing++;alert(o,'납기 미등록')}
   }
   if(o.kind!=='service')continue
   if(o.paid)paid(o,o.paid,o.quote.price)
