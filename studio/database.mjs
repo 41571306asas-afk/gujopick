@@ -1,0 +1,39 @@
+import {initial} from './workflow.mjs'
+import {getVercelOidcToken} from '@vercel/oidc'
+let db
+async function local(op,b){
+ if(!db){
+  const {DatabaseSync}=await import('node:sqlite')
+  db=new DatabaseSync(process.env.GP_TEST_DB||'/tmp/gp-studio-v1.sqlite')
+  db.exec('PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, rev INTEGER, data TEXT);')
+ }
+ if(op==='read')return db.prepare('SELECT rev,data FROM records WHERE id=?').get(b.id)
+ const stmt=b.rev===0?db.prepare('INSERT OR IGNORE INTO records VALUES(?,1,?)'):db.prepare('UPDATE records SET rev=rev+1,data=? WHERE id=? AND rev=?')
+ return (b.rev===0?stmt.run(b.id,b.data):stmt.run(b.data,b.id,b.rev)).changes===1
+}
+export const preview=process.env.VERCEL_ENV==='preview'||(!process.env.VERCEL&&process.env.GP_TEST_DB)
+async function storage(op,b){
+ if(!process.env.VERCEL&&process.env.GP_TEST_DB)return local(op,b)
+ const url=preview?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-preview':process.env.GP_STUDIO_GATEWAY
+ if(!url||!url.startsWith('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/'))throw Error('Gateway unavailable')
+ const token=await getVercelOidcToken()
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({op,...b}),redirect:'error',signal:AbortSignal.timeout(18000)})
+ if(!r.ok)throw Error('Storage unavailable')
+ return r.json()
+}
+export async function read(id='state'){
+ const row=await storage('read',{id})
+ return row?{rev:row.rev,value:JSON.parse(row.data)}:{rev:0,value:id==='state'?initial():null}
+}
+export async function change(fn,id='state'){
+ for(let i=0;i<6;i++){
+  const {value,rev}=await read(id)
+  const result=fn(value)
+  if(await storage('write',{id,rev,data:JSON.stringify(result.value??value)}))return result
+ }
+ throw Error('Busy')
+}
+export async function saveImage(id,src){
+ const ok=await storage('write',{id,rev:0,data:JSON.stringify(src)})
+ if(!ok&&!(await read(id)).value)throw Error('Upload failed')
+}
