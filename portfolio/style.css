@@ -70,6 +70,7 @@ label{display:block;margin-top:14px;font-size:14px}input:not([type=checkbox]),te
 .track{transform:rotate(10deg) scale(1.08);top:-21%}
 .tabs{border-radius:19px;flex-wrap:wrap;justify-content:center;gap:2px}
 .tabs button,.tabs [aria-pressed=true]{flex:1 0 30%;padding:9px 4px}
+.sample-tabs button:nth-child(-n+4){flex-basis:23%;padding-inline:1px}
 }
 .brand{display:flex;align-items:center;gap:6px}
 .cta .ask{font-weight:750}

@@ -344,7 +344,9 @@ for(const script of [order,'public/delivery.js','public/paint.js','public/booth-
 fs.copyFileSync('me-service.html','public/me-service.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')
 execFileSync('node',['--check','public/me-templates.js'])
-await import('./search-pages.mjs')
+const catalog=await import('./search-pages.mjs')
+const {examplesPage}=await import('./portfolio/page.mjs')
+await examplesPage({samples:[...catalog.samples,...pensions,dealer,...framed],esc:catalog.esc,fee:catalog.fee})
 
 // 검색용 정적 페이지에도 펜션 카테고리를 반영한다 (search-pages는 기존 14종만 읽음).
 {
@@ -352,7 +354,7 @@ await import('./search-pages.mjs')
  const cards=pensions.map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+esc(v.photo)+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>펜션 · 풀빌라 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('')
   +[dealer,...framed].map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+v.photo+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>'+esc(v.category)+' 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('');
  const anchor='위아래 코디 맞춤 쇼핑형 구조</span></a>';
- for(const file of ['public/examples.html','public/order.html','public/index.html']){
+ for(const file of ['public/order.html','public/index.html']){
   let html=read(file);
   if(!html.includes(anchor))throw Error('Pension search anchor missing in '+file);
   html=html.replace(anchor,()=>anchor+cards)
