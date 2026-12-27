@@ -2,6 +2,7 @@ import {identity,qaAuth} from '../studio/identity.mjs'
 import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import {paymentKeys,confirm} from '../studio/payments.mjs'
+import {searchReport} from '../studio/reports.mjs'
 import sharp from 'sharp'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
@@ -27,7 +28,8 @@ export default async function handler(req,res){
    return res.send(Buffer.from(src.split(',')[1],'base64'))
   }
   let cmd=b
-  if(op==='file'){
+  if(op==='sync')cmd=await searchReport((await read()).value,user,b)
+  else if(op==='file'){
    check(typeof b.src==='string'&&b.src.length<3650000&&/^data:image\/(jpeg|png|webp);base64,/.test(b.src),'사진 형식 또는 용량을 확인해 주세요.')
    const pic=sharp(Buffer.from(b.src.split(',')[1],'base64'),{limitInputPixels:24000000}).rotate()
    const meta=await pic.metadata()
@@ -44,7 +46,9 @@ export default async function handler(req,res){
    const o=[...s.creditOrders,...s.orders].find(t=>t.uid===user.id&&t.paymentId===b.orderId)
    cmd=await confirm(o,b)
   }else{
-   check(['website','order','buy','paid','report','cancel','status','revision','result','prepare'].includes(op))
+   if(op==='me')check(preview,'프리뷰 전용입니다.',403)
+   check(['me','website','order','buy','paid','report','cancel','status','revision','result','prepare'].includes(op))
+   if(op==='report')cmd={...b,verified:false}
    if(op==='prepare')check(paymentKeys(),'결제사 테스트 키를 확인하세요.')
    if(op==='paid')cmd={op,id:b.id,method:'입금 확인'}
   }

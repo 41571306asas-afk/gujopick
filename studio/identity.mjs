@@ -20,7 +20,7 @@ export async function identity(req){
 }
 export async function qaAuth(req,res,b){
  check(preview,'프리뷰 전용입니다.',403)
- const clear=()=>res.setHeader('Set-Cookie',cookie+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0')
+ const clear=()=>res.setHeader('Set-Cookie',cookie+'=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0')
  if(b.op==='logout'){
   if(sid(req))await change(()=>({value:{until:0}}),'session-'+digest(sid(req)))
   clear();return {}
@@ -40,6 +40,6 @@ export async function qaAuth(req,res,b){
  const user=(await read(key)).value.user
  const token=random()
  await change(()=>({value:{user,until:Date.now()+3600000}}),'session-'+digest(token))
- res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=3600')
+ res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600')
  return {user}
 }

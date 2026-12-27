@@ -30,6 +30,7 @@ async function publicSite(req,res){
  const image=doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
  const markup='<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
+ if(sample&&process.env.VERCEL_ENV==='preview')html=html.replace('</body>','<a href="/menu-photo#/me-checkout" style="position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#1462eb;color:white;padding:14px 22px;border-radius:24px;font-weight:bold">국내 결제 테스트</a></body>')
  if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen"><article><h1>'+title+'</h1><p>'+desc+'</p></article></div><script type="application/json" id="gpDocument">'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status((doc||sample)?200:404).send(html)

@@ -399,3 +399,17 @@ function resolveMeHost(){
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
 await import('./seo/finalize.mjs')
+
+for(const f of ['photo','session'])fs.copyFileSync('studio/'+f+'.js','public/studio-'+f+'.js')
+write('public/studio-photo.js',read('studio/drafts.js')+'\n'+read('studio/photo.js'))
+if(process.env.VERCEL_ENV==='preview'||process.env.GP_TEST_DB){
+ const js=read('public/delivery.js')
+ const insert=read('studio/preview-submit.js')
+ write('public/delivery.js',js.replace('window.sendRequest=async function(a){',m=>m+'\n'+insert+'\n'))
+}
+if(process.env.VERCEL_ENV==='preview'||process.env.GP_TEST_DB){
+ for(const f of ['public/index.html','public/order.html']){
+  write(f,read(f).replace('</body>',()=>'<script src="/studio-preview.js"></script></body>'))
+ }
+ fs.copyFileSync('studio/preview.js','public/studio-preview.js')
+}

@@ -31,7 +31,7 @@ export function apply(s,u,b){
   if(!s.files.some(f=>f.id===b.key))s.files.push({uid,id:b.key,date})
   return {key:b.key}
  }
- if(['order','buy','website'].includes(op)){
+ if(['me','order','buy','website'].includes(op)){
   check(/^[a-f0-9-]{36}$/.test(b.key),'신청 번호 오류')
   const key=digest(uid+op+b.key)
   const old=[...s.orders,...s.creditOrders].find(x=>x.key===key)
@@ -42,6 +42,9 @@ export function apply(s,u,b){
    check(Object.hasOwn(plans,b.plan))
    const [qty,price,plan]=plans[b.plan]
    s.creditOrders.unshift({...common,plan,credits:qty,price,status:'입금 확인 중'})
+  }else if(op==='me'){
+   check(Number.isInteger(b.qty)&&b.qty>=1&&b.qty<=10)
+   s.orders.unshift({...common,kind:'me',status:'접수됨',options:['ME 시험 주문'],request:'데모 상품 · '+b.qty+'개',photos:[],count:b.qty,use:0,pay:2900*b.qty})
   }else if(op==='website'){
    check(text(b.shop),'가게명을 입력해 주세요.')
    const name=text(b.shop,70),industry=text(b.industry,50)||'매장'
@@ -78,13 +81,13 @@ export function apply(s,u,b){
  }else if(op==='prepare'){
   check(mine(u,o)&&!o.paid&&o.status!=='취소됨'&&(o.price||o.pay)>0)
   o.paymentId ||= randomUUID()
-  return {orderId:o.paymentId,amount:o.price||o.pay,orderName:o.plan||'구조픽 포토'}
+  return {orderId:o.paymentId,amount:o.price||o.pay,orderName:o.plan||(o.kind==='me'?'구조픽 ME 데모':'구조픽 포토')}
  }else if(op==='report'){
   isAdmin();check(o.kind==='website'&&o.status!=='취소됨')
   const {month,clicks,impressions,source}=b
   check(/^20\d\d-(0[1-9]|1[012])$/.test(month)&&[clicks,impressions].every(v=>Number.isSafeInteger(v)&&v>=0)&&['Google','Naver'].includes(source),'검색 통계를 확인하세요.')
   s.reports=s.reports.filter(r=>r.id!==id||r.month!==month||r.source!==source)
-  s.reports.unshift({uid:o.uid,id,month,source,clicks,impressions,date})
+  s.reports.unshift({uid:o.uid,id,month,source,clicks,impressions,date,verified:b.verified===true})
  }else if(op==='cancel'||(op==='status'&&b.status==='취소됨')){
   if(op==='status')isAdmin()
   check(!o.price&&o.status!=='취소됨'&&(admin||o.status==='접수됨')&&o.status!=='완료'&&!o.paymentId&&!(o.pay&&o.paid),'취소 또는 환불 확인이 필요합니다.')
@@ -99,7 +102,7 @@ export function apply(s,u,b){
  }else if(op==='status'){
   isAdmin()
   check(!o.price&&!['완료','취소됨'].includes(o.status)&&['접수됨','제작 중','완료'].includes(b.status))
-  if(b.status==='완료')check(o.kind==='photo'&&o.paid&&o.photos.every(p=>p.result),'입금과 모든 완성본을 먼저 확인해 주세요.')
+  if(b.status==='완료')check((o.kind==='me'&&o.paid)||(o.kind==='photo'&&o.paid&&o.photos.every(p=>p.result))||(o.kind==='website'&&o.drafts.length===2),'입금과 모든 완성본을 먼저 확인해 주세요.')
   o.status=b.status
  }else check(false)
  log(id);return {}

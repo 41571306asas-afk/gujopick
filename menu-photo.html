@@ -34,13 +34,13 @@ footer{padding:44px 0 110px;border-top:1px solid #eef1f5;color:#6b7684}.tabs{dis
 @media(max-width:820px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:40px}h1{font-size:38px}.grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sticky{position:static}.thumbs{grid-template-columns:repeat(3,1fr)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:#fff;border:1px solid #eef1f5;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.14);padding:8px}
 .tabs a{text-align:center;padding:10px 4px;font-size:13px;font-weight:700;color:#6b7684;border-radius:14px}.tabs a.on{background:#eef4ff;color:#2563eb}.cta{padding:36px 22px}}
-</style></head><body>
+.card{overflow-wrap:anywhere}.draftGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.draft{padding:26px;border-radius:18px;background:#eaf3ff;color:#153973}.draft.cover{text-align:center;background:#151c2a;color:#fff}.draft.cover h2{color:white}.draft b{display:inline-block;padding:10px 14px;border-radius:25px;background:#3182f6;color:white}.card input{max-width:100%}</style></head><body>
 <header><div class="wrap nav"><a class="logo" href="#/"><span class="blocks"><i></i><i></i><i></i><i></i></span>구조픽 포토</a>
 <nav><a href="#/studio">사진 변환</a><a href="#/pricing">요금제</a><a href="#/" onclick="setTimeout(()=>document.getElementById('how')?.scrollIntoView(),50)">사용법</a></nav><div class="sp"></div><span id="headAuth"></span></div></header>
 <main id="app" class="wrap"></main>
 <footer><div class="wrap"><b>구조픽 포토</b><p>메뉴 사진 변환 · 배경 교체 · 포스터 제작</p><p>이메일 문의 <a href="mailto:hello@gujopick.com" style="text-decoration:underline">hello@gujopick.com</a></p><p>© 구조픽</p></div></footer>
 <div class="tabs" id="tabs"></div>
-<script src="/members.js"></script><script src="/delivery.js"></script>
+<script src="/studio-session.js"></script><script src="/members.js"></script><script src="/delivery.js"></script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const FEATURES=[
@@ -54,20 +54,13 @@ const FEATURES=[
 const THEMES=['밝은 스튜디오','나무 테이블','대리석','검정 배경','카페 창가','한식 상차림'];
 const FONTS=['굵은 고딕','명조','둥근 고딕','손글씨 느낌'],RATIOS=['정사각 1:1','스토리 9:16','배달앱 썸네일 4:3','가로 16:9'];
 const PLANS=[{id:'single',name:'1장',price:2900,credits:1,desc:'급하게 한 장만 바꿀 때'},{id:'pack10',name:'10장 팩',price:19900,credits:10,desc:'메뉴판 전체를 새로 찍은 것처럼',pop:1},{id:'monthly50',name:'월 50장',price:29900,credits:50,desc:'신메뉴·이벤트가 잦은 매장용'}];
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('gp-photo-'+k))??d}catch{return d}},set(k,v){localStorage.setItem('gp-photo-'+k,JSON.stringify(v))}};
-let user=store.get('user',null),photos=[],opts=new Set(['bg']),theme=THEMES[0],bright=15,props='',txt={menu:'',price:'',event:''},font=FONTS[0],ratio=RATIOS[2],request='';
-const credits=()=>user?(store.get('credits',{})[user.email]||0):0;
-const setCredits=(email,n)=>{const c=store.get('credits',{});c[email]=n;store.set('credits',c)};
+let photos=[],opts=new Set(['bg']),theme=THEMES[0],bright=15,props='',txt={menu:'',price:'',event:''},font=FONTS[0],ratio=RATIOS[2],request='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const won=n=>n.toLocaleString()+'원';
 function compare(img,label=''){return `<div class="compare"><img class="before" src="${img}" alt="변환 전 메뉴 사진"><img class="after" src="${img}" alt="변환 후 메뉴 사진"><span class="tag l">원본</span><span class="tag r">${label||'보정 예시'}</span><input type="range" min="0" max="100" value="50" aria-label="좌우로 밀어보세요" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></div><p class="muted" style="font-size:13px">좌우로 밀어보세요 · 컨셉 예시 이미지</p>`}
 function head(){const h=$('#headAuth');h.innerHTML=user?`<a class="pill" href="#/pricing">크레딧 ${credits()}장</a> <a class="btn ghost" href="#/my">마이페이지</a>${user.role==='owner'?' <a class="btn dark" href="#/admin">관리자</a>':''}`:`<a class="btn" href="#/auth">로그인</a>`;
  const r=location.hash||'#/';$('#tabs').innerHTML=[['#/','홈'],['#/studio','사진 변환'],['#/pricing','요금제'],['#/my','마이']].map(([h,t])=>`<a class="${r===h?'on':''}" href="${h}">${t}</a>`).join('')}
 function planCards(){return `<div class="grid">${PLANS.map(p=>`<div class="card plan ${p.pop?'pop':''}">${p.pop?'<span class="badge">가장 많이 선택</span>':''}<h3>${p.name}</h3><div class="price">${won(p.price)}</div><p class="muted">${p.desc}<br>장당 ${won(Math.round(p.price/p.credits))}</p><button class="btn" onclick="buyPlan('${p.id}')">충전 신청</button></div>`).join('')}</div><p class="muted">사진 1장 변환 = 크레딧 1장, 선택 옵션 개수와 무관합니다. 크레딧이 부족하면 부족한 장수만큼만 금액을 안내합니다. 충전 신청 후 입금 확인 시 지급됩니다.</p>`}
-window.buyPlan=async id=>{if(!user){location.hash='#/auth';return}const p=PLANS.find(x=>x.id===id),list=store.get('creditOrders',[]);
- list.unshift({id:Date.now(),email:user.email,shop:user.shopName||'',plan:p.name,price:p.price,credits:p.credits,status:'입금 확인 중',date:new Date().toISOString()});store.set('creditOrders',list);
- try{await sendRequest({type:'구조픽 포토 크레딧 충전',name:user.name||user.email,phone:user.phone||'',email:user.email,shop:user.shopName||'',message:`${p.name} ${won(p.price)} 크레딧 ${p.credits}장`})}catch{}
- render(`<p class="ok">접수 완료 · 입금 안내 후 확인되면 크레딧 ${p.credits}장이 지급됩니다.</p>`)}
 function home(){app.innerHTML=`
 <div class="hero"><div><span class="badge">사장님 메뉴 사진 전용</span><h1>폰으로 찍은 메뉴 사진,<br>배달앱에 올릴 사진으로</h1>
 <p class="lead">사진만 올리세요. 배경 교체부터 보정, 포스터 제작까지 전문가가 변환해서 마이페이지로 보내드립니다.</p>
@@ -109,56 +102,30 @@ window.delPhoto=i=>{photos.splice(i,1);render()};
 window.addPhotos=async input=>{const files=[...input.files];let added=0;
  for(const f of files){if(photos.length>=10)break;const dataUrl=await shrink(f);photos.push({dataUrl,menu:'',name:f.name});added++}
  render(files.length>added?`<p class="error">최대 10장이라 ${added}장만 추가했습니다.</p>`:'')};
-function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1440/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};img.src=URL.createObjectURL(file)})}
-window.submitOrder=async()=>{if(!photos.length)return render('<p class="error">변환할 사진을 먼저 올려주세요.</p>');
- if(!opts.size)return render('<p class="error">변환 옵션을 하나 이상 선택해주세요.</p>');
- if(!user){location.hash='#/auth';return}
- const use=Math.min(credits(),photos.length),pay=(photos.length-use)*2900,seq=store.get('seq',0)+1;store.set('seq',seq);
- const receipt='GP-P-'+String(seq).padStart(4,'0');setCredits(user.email,credits()-use);
- const order={receipt,email:user.email,shop:user.shopName||'',status:'접수됨',date:new Date().toISOString(),count:photos.length,options:[...opts],theme,bright,props,txt,font,ratio,request,use,pay,photos:photos.map(p=>({menu:p.menu,dataUrl:p.dataUrl,result:''})),revision:''};
- const list=store.get('orders',[]);list.unshift(order);store.set('orders',list);
- try{await sendRequest({type:'메뉴 사진 변환',name:user.name||user.email,phone:user.phone||'',email:user.email,shop:user.shopName||'',structure:order.options.join(', '),message:`${receipt} 사진 ${order.count}장 / 테마 ${theme} / 요청 ${request} / 크레딧 ${use} / 결제예정 ${won(pay)}`,photos:photos.map((p,i)=>({fileName:p.name||'photo-'+i+'.jpg',contentType:'image/jpeg',dataBase64:p.dataUrl.split(',')[1]}))})}catch{}
- photos=[];app.innerHTML=`<section><div class="card" style="text-align:center;padding:56px"><h2>신청이 접수됐어요</h2><p>접수번호 <b>${receipt}</b></p><p class="muted">크레딧 사용 ${use}장${pay?` · 결제 예정 금액 ${won(pay)} · 입금 안내를 연락드립니다.`:' · 보유 크레딧으로 결제 완료'}</p><a class="btn" href="#/my">마이페이지에서 진행 상태 보기</a></div></section>`;head()};
 function pricing(msg=''){app.innerHTML=`<section><h2>요금제</h2><p class="muted">보유 크레딧 ${credits()}장</p>${msg}${planCards()}</section>`}
 function auth(msg='',mode='login'){app.innerHTML=`<section style="max-width:520px;margin:auto"><h2>${mode==='login'?'로그인':'회원가입'}</h2>${msg}
  <p><button class="chip ${mode==='login'?'on':''}" onclick="render('', 'login')">로그인</button> <button class="chip ${mode==='join'?'on':''}" onclick="render('', 'join')">회원가입</button></p>
- <form onsubmit="doAuth(event,'${mode}')"><div class="field"><label>이메일</label><input name="email" type="email" required></div>
+ ${db.test?'<p class="muted">프리뷰 전용 · 실제 개인정보를 입력하지 마세요. @example.invalid 주소와 시험용 비밀번호 8자 이상을 사용하세요.</p>':""}<form onsubmit="doAuth(event,'${mode}')"><div class="field"><label>이메일</label><input name="email" type="email" required></div>
  <div class="field"><label>비밀번호</label><input name="password" type="password" minlength="6" required placeholder="6자 이상"></div>
  ${mode==='join'?'<div class="field"><label>가게 이름</label><input name="shopName"></div><div class="field"><label>연락처</label><input name="phone"></div>':''}
  <button class="btn" style="width:100%">${mode==='login'?'로그인':'회원가입'}</button></form></section>`}
-window.doAuth=async(e,mode)=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- try{const d=await gpCall(mode==='login'?'login':'register',{email:f.email,password:f.password,name:f.shopName||f.email.split('@')[0],phone:f.phone||'',shopName:f.shopName||''});
-  user={...d.user,email:f.email};}catch(err){
-  const users=store.get('users',{});if(mode==='join'){if(users[f.email])return render('<p class="error">이미 가입된 이메일입니다.</p>','join');
-   users[f.email]={...f};store.set('users',users);user={email:f.email,name:f.shopName,shopName:f.shopName,phone:f.phone};}
-  else{if(!users[f.email])return render('<p class="error">가입되지 않은 이메일입니다.</p>','login');
-   if(users[f.email].password!==f.password)return render('<p class="error">비밀번호가 일치하지 않습니다.</p>','login');
-   user={email:f.email,name:users[f.email].shopName,shopName:users[f.email].shopName,phone:users[f.email].phone};}}
- store.set('user',user);location.hash='#/studio';render()};
-function my(){if(!user){location.hash='#/auth';return}const orders=store.get('orders',[]).filter(o=>o.email===user.email),cos=store.get('creditOrders',[]).filter(o=>o.email===user.email);
+function my(){if(!user){location.hash='#/auth';return}const orders=db.orders.filter(o=>o.email===user.email),cos=db.creditOrders.filter(o=>o.email===user.email);
  app.innerHTML=`<section><h2>${esc(user.shopName||user.email)}</h2><p><button class="btn ghost" onclick="logout()">로그아웃</button></p>
  <div class="card" style="background:#191f28;color:#fff"><p>남은 크레딧</p><div class="price">${credits()}장</div><p><a class="btn" href="#/pricing">충전하기</a> <a class="btn ghost" href="#/studio">사진 변환</a></p></div>
- <h3>충전 신청 내역</h3>${cos.map(o=>`<div class="card"><b>${o.plan}</b> ${won(o.price)} · ${new Date(o.date).toLocaleDateString()} <span class="status">${o.status}</span></div>`).join('')||'<p class="muted">충전 신청이 없습니다.</p>'}
- <h3>신청 내역</h3>${orders.map(o=>`<div class="card"><b>${o.receipt}</b> <span class="status">${o.status}</span><p class="muted">${new Date(o.date).toLocaleDateString()} · ${o.count}장${o.pay?' · 결제 예정 '+won(o.pay):''}<br>${o.options.map(id=>FEATURES.find(f=>f.id===id)?.name).join(', ')}<br>${esc(o.request)}</p>
+ <h3>충전 신청 내역</h3>${cos.map(o=>`<div class="card"><b>${o.plan}</b> ${won(o.price)} · ${new Date(o.date).toLocaleDateString()} <span class="status">${o.status}</span>${extras(o)}</div>`).join('')||'<p class="muted">충전 신청이 없습니다.</p>'}
+ <h3>신청 내역</h3>${orders.map(o=>`<div class="card"><b>${o.receipt}</b> <span class="status">${o.status}</span><p class="muted">${new Date(o.date).toLocaleDateString()} · ${o.kind==='website'?'홈페이지':o.kind==='me'?'ME 주문':o.count+'장'}${o.pay?' · 결제 예정 '+won(o.pay):''}<br>${o.options.map(id=>esc(FEATURES.find(f=>f.id===id)?.name||id)).join(', ')}<br>${esc(o.request)}</p>${extras(o)}
  <div class="thumbs">${o.photos.map(p=>`<div class="thumb"><img src="${p.result||p.dataUrl}" alt="메뉴 사진 변환 결과 미리보기"><p class="muted">${esc(p.menu)} ${p.result?'· 완성본':'· 제작 대기'}</p>${p.result?`<a class="btn ghost" href="${p.result}" download>완성본 다운로드</a>`:''}</div>`).join('')}</div>
  ${o.status==='완료'?`<div class="field"><textarea id="rev-${o.receipt}" placeholder="수정 요청 내용"></textarea></div><button class="btn ghost" onclick="revision('${o.receipt}')">수정 요청하기</button>`:''}
  ${o.status==='접수됨'?`<button class="btn ghost" onclick="cancelOrder('${o.receipt}')">신청 취소</button>`:''}</div>`).join('')||'<p class="muted">신청 내역이 없습니다.</p><a class="btn" href="#/studio">사진 변환 신청하기</a>'}</section>`}
-window.logout=()=>{user=null;store.set('user',null);location.hash='#/';render()};
-window.cancelOrder=r=>{const list=store.get('orders',[]),o=list.find(x=>x.receipt===r);if(o){o.status='취소됨';setCredits(user.email,credits()+o.use);store.set('orders',list)}render()};
-window.revision=async r=>{const list=store.get('orders',[]),o=list.find(x=>x.receipt===r);o.status='수정 요청';o.revision=document.getElementById('rev-'+r).value;store.set('orders',list);
- try{await sendRequest({type:'메뉴 사진 수정 요청',name:user.email,phone:user.phone||'',email:user.email,shop:user.shopName||'',message:r+' '+o.revision})}catch{}render()};
 function admin(){if(user?.role!=='owner'){app.innerHTML='<section><p class="error">대표 관리자만 볼 수 있습니다.</p></section>';return}
- const orders=store.get('orders',[]),cos=store.get('creditOrders',[]);
+ const orders=db.orders,cos=db.creditOrders;
  app.innerHTML=`<section><h2>관리자</h2><div class="grid">${[['전체 신청',orders.length],['제작 대기·진행',orders.filter(o=>['접수됨','제작 중','수정 요청'].includes(o.status)).length],['완료',orders.filter(o=>o.status==='완료').length],['충전 대기',cos.filter(o=>o.status!=='지급 완료').length]].map(x=>`<div class="card"><p class="muted">${x[0]}</p><div class="price">${x[1]}</div></div>`).join('')}</div>
  <h3>입금 확인 대기</h3>${cos.map((o,i)=>`<div class="card">${esc(o.email)} · ${o.plan} ${won(o.price)} <span class="status">${o.status}</span> ${o.status!=='지급 완료'?`<button class="btn" onclick="confirmCredit(${i})">입금 확인·크레딧 지급</button>`:''}</div>`).join('')}
- <h3>신청 목록</h3>${orders.map((o,oi)=>`<div class="card"><b>${o.receipt}</b> ${esc(o.email)} ${esc(o.shop)} <span class="status">${o.status}</span><p class="muted">${o.options.join(', ')} · ${esc(o.request)} ${esc(o.revision)}</p>
- <div class="thumbs">${o.photos.map((p,pi)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기">${p.result?`<img src="${p.result}" alt="메뉴 사진 변환 결과">`:''}<input type="file" accept="image/*" onchange="uploadResult(${oi},${pi},this)"></div>`).join('')}</div>
+ <h3>신청 목록</h3>${orders.map((o,oi)=>`<div class="card"><b>${o.receipt}</b> ${esc(o.email)} ${esc(o.shop)} <span class="status">${o.status}</span><p class="muted">${esc(o.options.join(', '))} · ${esc(o.request)} ${esc(o.revision)}</p><p>${esc([o.phone,o.theme,o.ratio,o.font,o.props,o.bright,...(o.txt||[])].filter(Boolean).join(' · '))}</p>${extras(o,true)}
+ <div class="thumbs">${o.photos.map((p,pi)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기"><p>${esc(p.menu)}</p>${p.result?`<img src="${p.result}" alt="메뉴 사진 변환 결과">`:''}<input type="file" accept="image/*" onchange="uploadResult(${oi},${pi},this)"></div>`).join('')}</div>
  ${['접수됨','제작 중','완료','취소됨'].map(s=>`<button class="chip" onclick="setStatus(${oi},'${s}')">${s}</button>`).join(' ')}</div>`).join('')}</section>`}
-window.confirmCredit=i=>{const list=store.get('creditOrders',[]),o=list[i];o.status='지급 완료';setCredits(o.email,(store.get('credits',{})[o.email]||0)+o.credits);store.set('creditOrders',list);render()};
-window.setStatus=(i,s)=>{const list=store.get('orders',[]);list[i].status=s;store.set('orders',list);render()};
-window.uploadResult=async(oi,pi,input)=>{const list=store.get('orders',[]);list[oi].photos[pi].result=await shrink(input.files[0]);store.set('orders',list);render()};
 function render(msg='',mode){head();const r=location.hash||'#/';
- if(r.startsWith('#/studio'))studio(msg);else if(r.startsWith('#/pricing'))pricing(msg);else if(r.startsWith('#/auth'))auth(msg,mode||'login');
+ if(db.test&&r==='#/me-checkout')meCheckout();else if(r.startsWith('#/studio'))studio(msg);else if(r.startsWith('#/pricing'))pricing(msg);else if(r.startsWith('#/auth'))auth(msg,mode||'login');
  else if(r.startsWith('#/my')||r.startsWith('#/jobs'))my();else if(r.startsWith('#/admin'))admin();else home();head()}
-addEventListener('hashchange',()=>render());render();
-</script></body></html>
+
+</script><script src="/studio-photo.js"></script><script>load()</script></body></html>
