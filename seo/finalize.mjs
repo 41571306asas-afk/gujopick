@@ -14,10 +14,15 @@ const grid={}
 runInNewContext(pension.split('<script>')[1].split('</script>')[0],{document:{getElementById:()=>grid}})
 if(!grid.innerHTML?.includes('/pension/'))throw Error('Missing pension links')
 write(index,pension.replace('<div class="grid" id="grid"></div>',()=>'<div class="grid" id="grid">'+grid.innerHTML+'</div>'))
+const {homeGuides}=await import('../guide/pages.mjs')
+if(!homeGuides)throw Error('Guide cards missing')
+const homeAnchor='s(vA,{}),s(yA,{})'
+const homeSection='s(vA,{}),s("section",{id:"gp-home-guides","aria-labelledby":"gp-home-guide-title",dangerouslySetInnerHTML:{__html:'+JSON.stringify(homeGuides)+'}}),s(yA,{})'
 const main='assets/index-vf1xhrg0.js'
 let bundle=read(main)
 const title=parseHTML(read('index.html')).document.title
 for(const [a,b] of [
+ [homeAnchor,homeSection],
  ['{label:"자주 묻는 질문",href:"#faq"}];function TR','{label:"자주 묻는 질문",href:"#faq"},{label:"가이드",href:"/insights"}];function TR'],
  ['"구조픽 — 소상공인 홈페이지·플레이스·로고·릴스 제작"},[i,H,l,o,h,U]',JSON.stringify(title)+'},[i,H,l,o,h,U]'],
  ['children:["시안 먼저 보고"','children:[s("span",{className:"sr-only",children:"소상공인 홈페이지 제작 · "}),"시안 먼저 보고"'],
@@ -31,7 +36,10 @@ write(main,bundle)
 // Changed JS/CSS needs a fresh key even for returning visitors with immutable assets.
 const revisions=new Map([main,'search/guide.css','search/browse.js','site-visits.js'].map(f=>[f,createHash('sha256').update(read(f)).digest('hex').slice(0,12)]))
 const poster=bundle.match(/assets\/video-brand-poster-[\w-]+\.jpg/)[0]
-write('index.html',read('index.html').replace('<head>','<head><link rel="preload" as="image" fetchpriority="high" href="/'+poster+'">'))
+write('index.html',read('index.html')
+ .replace('</head>',()=>'<style>'+fs.readFileSync('guide/home.css','utf8')+'</style></head>')
+ .replace('<div class="gp-prerender">',x=>x+'<section id="gp-home-guides" aria-labelledby="gp-home-guide-title">'+homeGuides+'</section>')
+ .replace('<head>','<head><link rel="preload" as="image" fetchpriority="high" href="/'+poster+'">'))
 const brand=process.env.GP_PUBLIC_BUSINESS==='yes'&&JSON.parse(process.env.GP_BUSINESS_JSON||'{}')
 if(brand&&!brand.social)brand.social=[]
 if(brand&&(!brand.name||!brand.owner||!/^\d{3}-\d{2}-\d{5}$/.test(brand.number)||!brand.social?.every(s=>/^https:\/\/[a-z0-9.-]+\//i.test(s))))throw Error('Check approved business fields')

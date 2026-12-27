@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 const read=p=>fs.readFileSync(p,'utf8'),write=(p,v)=>fs.writeFileSync(p,v);
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','media'+i+'.tar','-C','public']);
 let file='public/assets/index-vf1xhrg0.js';
@@ -44,6 +45,36 @@ const adminCode=read(file)
 .replace('직원 권한을 회수하면 그 계정은 고객 계정으로 돌아가고 관리자 페이지에 들어올 수 없습니다. 담당자 실적과 수수료 기록은 그대로 남습니다.','사용을 중지하면 해당 회원의 모든 로그인 세션이 종료됩니다. 신청 내역은 유지됩니다.');
 write(file,adminCode);
 execFileSync('node',['--check',file]);
+
+// 로고 포트폴리오 7종 새 이미지·설명 교체 + 온솥 깨진 글자 수정.
+// /assets/ 는 1년 캐시라 새 파일 이름을 쓰고, 본문 스크립트 주소에도 내용 해시를 붙인다.
+{
+  const logos = [
+    ['him', 'logo-him-y5q2qva7.jpg', '종이 압인 · 한글 자모 심볼', '노란 벽 입체 사인 · 바벨 한글 심볼', '#17181c', '#f5b921', '#151517', '#ffc31f', '흰 종이에 힘 글자의 자모 구조로 조형한 심볼이 찍힌 힘짐 로고 클로즈업', '노란 벽에 검은 입체 글자로 붙인 힘짐 로고, 바벨이 힘 글자의 획이 되는 심볼'],
+    ['limit', 'logo-limit-zk0g2h67.jpg', '검은 종이 · L 바벨 레터폼', 'LED 발광 간판 · 한계선 돌파 워드마크', '#f4f5f7', '#e63b2e', '#f6f5f1', '#ff3a1e', '검은 질감 종이에 흰 L자와 붉은 바벨 플레이트로 찍힌 리밋짐 로고 클로즈업', '어두운 벽에 켜진 LED 간판, 붉은 I가 한계선을 뚫고 올라가는 리밋짐 LIMIT 로고'],
+    ['bullfit', 'logo-bullfit-74vc44n2.jpg', '크림 종이 압인 · 황소 마스코트 배지', '주황 철판 간판 · 황소 심볼', '#191b1e', '#f5b921', '#191412', '#ee4a1b', '아치형 BULLFIT 글자 아래 노란 뿔의 황소 마스코트와 크로스핏 배너가 있는 불핏 로고', '주황색 철판 위에 검은 황소 얼굴과 크림색 BULLFIT 글자를 올린 불핏 로고'],
+    ['yeou', 'logo-yeou-r8gpyykv.jpg', '종이 압인 · 여우 라인 일러스트', '두꺼운 종이 활판 인쇄 · 여우 얼굴 심볼', '#274068', '#e07b39', '#33201a', '#d9561c', '아치 테두리 안에 앉은 여우 라인 일러스트와 세로 여우 글자가 찍힌 여우커피 로고 클로즈업', '살구색 종이에 눌러 찍은 여우 얼굴과 코끝에서 떨어지는 커피 방울, 여우커피 로고'],
+    ['barrel', 'logo-barrel-cs90mm84.jpg', '검은 종이 금박 · 원형 배지', '녹색 종이 금박 · 오크통 음표', '#d9b45c', '#8a6420', '#ddb56c', '#0f241d', '검은 종이에 금박으로 찍힌 배럴노트 원형 배지와 오크통, 밀 이삭 클로즈업', '짙은 녹색 종이에 금박으로 찍은 배럴노트 로고, 오크통이 음표가 되고 보리 이삭이 감싼 심볼'],
+    ['taegun', 'logo-taegun-9xpx5sfe.jpg', '종이 압인 · 육각 TG 모노그램', '콘크리트 외벽 간판 · TG 건물 심볼', '#2e333b', '#7c828c', '#0f2348', '#f2641a', '연회색 종이에 음각으로 찍힌 태건건설 육각 테두리 안 TG 모노그램 클로즈업', '노출 콘크리트 벽에 붙인 태건건설 입체 간판, T와 G로 세운 건물에 주황 지붕을 얹은 심볼'],
+    ['hongyeon', 'logo-hongyeon-g8xe3ksx.jpg', '레드 배경 카드 · 연꽃 라인 엠블럼', '붉은 종이 금박 · 겹연꽃 문장', '#c8102e', '#7a0a1e', '#9c101c', '#f0d49a', '붉은 배경 위 흰 카드에 아치 창과 연꽃 라인 엠블럼, 세리프 영문이 찍힌 홍연 로고', '붉은 종이에 금박으로 찍은 홍연 로고, 회문 테두리 안 겹연꽃과 물결 문양'],
+    ['onsot', 'logo-onsot-21dxhfcz.jpg'],
+  ];
+  let c = read(file);
+  const swap = (a, z) => {
+    if (c.split(a).length !== 2) throw Error('Unexpected logo markup: ' + a.slice(0, 60));
+    c = c.replace(a, () => z);
+  };
+  for (const [id, old, style, style2, fg, accent, fg2, accent2, alt, alt2] of logos) {
+    const name = 'logo-' + id + '-2612.jpg';
+    fs.copyFileSync('logos/' + name, 'public/assets/' + name);
+    swap('./assets/' + old, './assets/' + name);
+    if (!style) continue;
+    swap('style:"' + style + '",fg:"' + fg + '",accent:"' + accent + '"', 'style:"' + style2 + '",fg:"' + fg2 + '",accent:"' + accent2 + '"');
+    swap('alt:"' + alt + '"', 'alt:"' + alt2 + '"');
+  }
+  write(file, c);
+  execFileSync('node', ['--check', file]);
+}
 
 // Premium white signup (시안 1안): Toss/Apple-style spacing, soft filled
 // inputs, blue point color, plus a required "구조픽을 찾은 이유" field whose
@@ -369,3 +400,11 @@ function resolveMeHost(){
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
 await import('./seo/finalize.mjs')
+
+// 본문 스크립트는 1년 캐시라, 내용이 바뀌면 주소도 바뀌게 한다 (finalize 이후 최종본 기준).
+{
+  const v = createHash('sha256').update(read(file)).digest('hex').slice(0, 8), page = read('public/index.html');
+  const src = './assets/index-vf1xhrg0.js"';
+  if (page.split(src).length !== 2) throw Error('Unexpected main script tag');
+  write('public/index.html', page.replace(src, () => './assets/index-vf1xhrg0.js?v=' + v + '"'));
+}
