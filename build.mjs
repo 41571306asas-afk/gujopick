@@ -308,7 +308,8 @@ b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style
 for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
 card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
 new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
-write('public/order.html',read('public/order.html').replaceAll('열두 가지','서른두 가지').replace('</body>',()=>pensionFilter+'</body>'));
+write('public/order.html',read('public/order.html').replaceAll('열두 가지','서른두 가지').replace('</body>',()=>pensionFilter+'<script defer src="/paint.js?v=1"></script></body>'));
+fs.copyFileSync('paint.js','public/paint.js');
 write(order,read(order).replaceAll('열두 가지','서른두 가지').replaceAll('열세 가지','서른두 가지').replaceAll('열네 가지','서른두 가지'));
 execFileSync('node',['--check',order]);
 
@@ -338,7 +339,7 @@ for(const name of fs.readdirSync('public',{recursive:true})){
 
 addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")
 addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
-for(const script of [order,'public/delivery.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
+for(const script of [order,'public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
 fs.copyFileSync('me-service.html','public/me-service.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')

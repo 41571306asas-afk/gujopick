@@ -52,4 +52,6 @@
 - 25번 견본(`dealer/`) 중고차 딜러 3D 전시관: 비공개 저장소 `gujopick-3d-studio`에서 `sh tools/make_dealer.sh <폴더>`로 만든 파일이다. 3D 모델은 CC BY 4.0(911 카레라 4S는 CC BY-SA 4.0)이고 저작자 표기는 시안 아래쪽 "3D 모델 출처"에 있다. 지우지 않는다.
 - 26번 견본(`bike/`) 구조픽 바이크, 27번 견본(`stay/`) 물낯: 한 파일짜리 HTML과 `img/`로 된 독립 시안이다. 사진과 오프닝 영상은 직접 만든 3D 렌더 이미지다.
 - 14번 견본(`wear/mono.html`)과 28~32번 견본(`wear/hood·knit·tailor·used·denim.html`): 의류 쇼핑몰 시안이다. 상품 목록·상세·장바구니·주문서는 `wear/shop.js`와 `shop.css`를 함께 쓴다. 착용 사진은 Pexels 라이선스 사진을 잘라 썼고 신발 로고는 지웠다. 주문과 결제는 실제로 전송되지 않는다. 옛 `fashion14.html`은 검색 페이지용 사진 원본이라 지우지 않는다.
+- `paint.js`: 견본 미리보기와 신청서의 배경색 고르기. 고른 색은 `localStorage`의 `gp-bg`에 두고 접수할 때 요청사항에 적는다. 어두운 사진이 바탕인 견본은 밝은 색을 미리 보여 주지 않고 색만 접수한다.
+- `wear/edit.html`: 의류 쇼핑몰 6종 직접 꾸미기. 고친 내용은 고객 브라우저(IndexedDB `gp-wear`)에만 저장되고, 신청하면 요약은 접수 내용에, 전체는 `접수번호-design.json` 메일로 간다. 서버 저장, 주소 발급, AI 자동 작성은 아직 없다.
 - `/portfolio` 포트폴리오: `portfolio/page.mjs`의 categories에 작업을 추가한다. 실제 브랜드 이름을 쓴 자체 기획 영상은 `concept:true`로 두어 "공식 광고 아님" 표시를 유지한다.

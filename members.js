@@ -180,6 +180,7 @@
  let step=0;
  const titles=['구조 고르기','가게 정보','구성 고르기','연락처'];
  function group(el){
+  if(el.dataset.gpStep)return +el.dataset.gpStep;
   const t=el.textContent||'';
   if(el.querySelector('[name=phone],[name=email],#consent')||el.type==='submit'||t.includes('신청과 시안 비교')||t.includes('주문제작 비용은 별도'))return 3;
   if(t.includes('제작 방식을 골라')||t.includes('어떤 구조로 만들어'))return 0;
