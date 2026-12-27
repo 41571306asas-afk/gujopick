@@ -115,6 +115,34 @@
     {
       "source": "/@:handle",
       "destination": "/api/me?mehandle=:handle"
+    },
+    {
+      "source": "/web-design",
+      "destination": "/web-design.html"
+    },
+    {
+      "source": "/easy-web-design",
+      "destination": "/easy-web-design.html"
+    },
+    {
+      "source": "/site-making",
+      "destination": "/site-making.html"
+    },
+    {
+      "source": "/web-making",
+      "destination": "/web-making.html"
+    },
+    {
+      "source": "/web-design-cost",
+      "destination": "/web-design-cost.html"
+    },
+    {
+      "source": "/homepage-checklist",
+      "destination": "/homepage-checklist.html"
+    },
+    {
+      "source": "/pension-homepage",
+      "destination": "/pension-homepage.html"
     }
   ],
   "functions": {
