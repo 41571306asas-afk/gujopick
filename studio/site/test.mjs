@@ -50,6 +50,7 @@ for(const c of ['#ffffff','#000000','#ffee00','#0000ff','#ff4a1c']){const p=mode
   for(const type of Object.keys(blocks))if(type!=='hero')for(const variant of looks(style,type))for(const data of [full,Object.fromEntries(Object.keys(full).map(k=>[k,[]]))]){
    const d=model.normalize({...base,data,sections:[base.sections[0],{id:'probe',type,variant,d:{title:'시험 제목',body:'본문',image:{src:'media:phone-desk'},url:'https://youtu.be/x'}}]});assert.equal(d.sections[1].variant,variant)
    for(const edit of [true,false]){const h=renderBody(d,{edit,media});assert(!/undefined|\[object|NaN/.test(h),[id,type,variant,edit].join(' '));n++}}
+  assert(!/--(head|font|accent)\s*:/.test(styles[style]),id+' 스타일이 고객이 고른 글꼴이나 색을 덮어씀')
   if(id!=='slip')assert(renderBody(base,{media}).includes('class="dock"'),id+' 모바일 빠른 문의')}
  const g=(await import('./blocks.mjs')).gradesOf({w:{}},{price:'문의',grades:'S급 520,000원\nA급: 410,000원\n파손'});assert.deepEqual(g,[['S급','520,000원'],['A급','410,000원'],['파손','문의']]);console.log('  섹션 모양 '+n+'가지 확인')}
 console.log('PASS templates x industries, tokens, contrast, SEO')
