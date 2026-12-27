@@ -18,7 +18,7 @@ async function allowed(req:Request) {
 Deno.serve(async req=>{
  if(req.method!=='POST'||!await allowed(req))return new Response(null,{status:403})
  const {id,op,rev,data}=await req.json()
- if(!/^(bank|state|(?:img-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op))return new Response(null,{status:400})
+ if(!/^(bank|state|(?:img-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op)&&!(op==='remove'&&id.startsWith('img-')))return new Response(null,{status:400})
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
  const reply=(v:unknown)=>Response.json(v,{headers:{"cache-control":"private,no-store"}})
  const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false,autoRefreshToken:false}})
@@ -35,6 +35,10 @@ Deno.serve(async req=>{
  if(id.startsWith('img-')){
   const name='gp-studio-live-private'
   const bucket=db.storage.from(name)
+  if(op==='remove'){
+   const {error}=await bucket.remove([id])
+   return reply(!error)
+  }
   if(op==='write'){
    const src=JSON.parse(data)
    if(!/^data:image\/(jpeg|png);base64,/.test(src)||src.length>3400000)return new Response(null,{status:400})

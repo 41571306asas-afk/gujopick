@@ -86,6 +86,10 @@ window.uploadResult=(i,index,input)=>run(async()=>{
  await api({op:'result',id,index,file:key});await refresh();render()
 })
 function extras(o){
+  if(o.expired)return '<p>사진 보관 기간이 끝났습니다.</p>'
+  return (o.keepUntil?'<p>사진 보관 기한 '+new Date(o.keepUntil).toLocaleString('ko-KR')+'</p>':'')+baseExtras(o)
+}
+function baseExtras(o){
   if(o.status==='취소됨')return o.use?'<p>크레딧 '+o.use+'장 복구</p>':''
   if(o.kind==='photo'&&o.use&&!o.pay)return '<p class="ok">크레딧 '+o.use+'장 사용</p>'
   if(o.bankCode){
@@ -124,3 +128,68 @@ async function shrink(file){
  }finally{bmp.close()}
 }
 let returnTo='#/studio'
+
+function panel(admin){
+ const a=db.accounts||[],h=db.history||[],s=db.sums
+ const summary=(name,x)=>name+' 충전 '+won(x.gross)+' · 환불 '+won(x.refund)+' · 순입금 '+won(x.net)
+ return `<div style="overflow-wrap:anywhere">
+ <div id="opsAlerts" aria-live="polite">${notifications(db.alerts||[])}</div>
+ ${admin&&s?`<div class="card"><b>${summary('실제',s.live)}</b><p class="muted">${summary('시험',s.test)} · 시험 신청 ${db.orders.filter(o=>o.test).length}건</p>
+ <details><summary>회원 크레딧 지급·회수</summary>
+ <form onsubmit="manual(event)" class="field"><select required name="member" style="width:100%"><option value="">회원 선택</option>${a.map((x,i)=>`<option value="${i}">${esc(x.email)} · ${x.credits}장</option>`).join('')}</select>
+ <select name="direction"><option value="1">지급</option><option value="-1">회수</option></select>
+ <input name="qty" type="number" placeholder="수량" min="1" max="10000" required>
+ <input name="reason" maxlength="120" placeholder="사유 (회원에게 표시)" required><button class="btn">확인</button></form></details></div>`:''}
+ <details class="card"><summary>크레딧 변동 내역 · ${h.length}건</summary>${h.map(e=>`<p>${esc(e.label)} ${e.delta>0?'+':''}${e.delta}장 · 잔액 ${e.balance}장<br><small>${admin?esc(e.email):''} ${new Date(e.date).toLocaleString('ko-KR')} · ${esc(e.reason)} ${esc(e.receipt)}</small></p>`).join('')}</details></div>`
+}
+function notifications(list){
+ return list.length?`<div class="card"><b>새 알림 ${list.length}건</b> <button class="chip" onclick="load()">목록 갱신</button> <button class="chip" onclick="markRead()">읽음 처리</button>${list.map(x=>`<p>${esc(x.label)} · ${esc(x.receipt?.slice(0,11))} · ${new Date(x.date).toLocaleString('ko-KR')}</p>`).join('')}</div>`:''
+}
+window.markRead=()=>mutate({op:'seen',events:db.alerts.map(e=>e.event)})
+let polling=false
+async function poll(){
+ const el=document.getElementById('opsAlerts')
+ if(!el||!user||busy||polling||document.hidden)return
+ polling=true
+ try{
+  const {alerts}=await api({op:'alerts'})
+  if(el.isConnected&&!busy){
+   db.alerts=alerts
+   el.innerHTML=notifications(alerts)
+  }
+ }catch{if(el.isConnected)el.textContent='알림 연결을 다시 시도하고 있습니다.'}
+ finally{polling=false}
+}
+setInterval(poll,20000)
+document.addEventListener('visibilitychange',poll)
+window.manual=e=>{
+ e.preventDefault()
+ const f=Object.fromEntries(new FormData(e.target)),a=db.accounts[f.member],amount=Number(f.qty)*Number(f.direction)
+ if(a&&confirm(a.email+' · '+a.credits+'장 → '+(a.credits+amount)+'장으로 변경할까요?'))mutate({op:'adjust',id:a.uid,balance:a.credits,amount,reason:f.reason,key:crypto.randomUUID()})
+}
+function controls(o,admin){
+ if(!o.bankCode)return ''
+ const btn=(op,label)=>`<button class="chip" onclick="settle(${db.creditOrders.indexOf(o)},'${op}')">${label}</button>`
+ const tag=o.test?' <span class="status">시험</span> ':''
+ if(!o.paid)return tag+(o.status==='입금 대기'?btn('voidBuy','입금 전 취소'):'')
+ const h=o.hold
+ return tag+(o.refunded?' 반환 완료 '+won(o.refunded):'')+(h?`<p>환불 대기 ${h.n}장 · ${won(h.won)} · ${esc(h.reason)}</p>`+(admin?btn('refunded','송금 후 환불 확정')+btn('denyRefund','거절·복구'):''):o.available?btn('refund','환불 요청 · 최대 '+o.available+'장'):o.available==null?' 기존 충전은 관리자 문의':'')
+}
+window.settle=(i,op)=>{
+ const o=db.creditOrders[i],b={op,id:o.receipt,key:crypto.randomUUID()}
+ let msg='입금하지 않은 신청만 취소하세요. 계속할까요?'
+ if(op==='refund'){
+  b.amount=Number(prompt('미사용 크레딧 중 환불할 수량',o.available))
+  if(!Number.isInteger(b.amount)||b.amount<1||b.amount>o.available)return
+  const sum=Math.floor(o.price*((o.returned||0)+b.amount)/o.credits)-(o.refunded||0)
+  msg=won(sum)+' 환불을 요청할까요? 해당 수량은 즉시 사용이 보류되며 관리자가 확인 후 직접 송금합니다.'
+ }else if(op!=='voidBuy'){
+  b.request=o.hold.key;b.won=o.hold.won
+  msg=op==='refunded'?o.email+' · '+won(b.won)+'을 이미 송금했나요? 이 버튼은 송금하지 않습니다.':'거절하고 사용 보류를 해제할까요?'
+ }
+ if(op!=='voidBuy'){
+  b.reason=prompt(op==='refunded'?'송금 완료한 이체 확인번호':'사유 입력 (회원에게 표시)')?.trim()
+  if(!b.reason)return
+ }
+ if(confirm(msg))mutate(b)
+}

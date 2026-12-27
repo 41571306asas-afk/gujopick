@@ -1,3 +1,4 @@
+import {action,record,details,expired,spend,restore,days} from './ops.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 export const digest=s=>createHash('sha256').update(s).digest('hex')
 export function check(ok,message='요청을 처리할 수 없습니다.',code=400){
@@ -14,12 +15,14 @@ export function view(s,u){
  if(!u)return {user:null}
  const admin=owner(u)
  const list=rows=>rows.filter(t=>admin||mine(u,t))
- const orders=list(s.orders).map(o=>({...o,photos:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
- return {user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders)}
+ const orders=list(s.orders).map(o=>({...o,test:o.test||/^qa-nosale-[a-z0-9]+@example\.invalid$/i.test(o.email||''),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
+ return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:o.test||/^qa-nosale-[a-z0-9]+@example\.invalid$/i.test(o.email||'')}))}
 }
 export function fileAccess(s,u,id){
+ const linked=s.orders.filter(o=>o.photos.some(p=>p.dataUrl===id||p.result===id))
+ check(!linked.length||linked.some(o=>!expired(o)),'사진 보관 기간이 끝났습니다.',403)
  const f=s.files.find(x=>x.id===id)
- check(f&&(owner(u)||mine(u,f)||s.orders.some(o=>mine(u,o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
+ check(f&&!f.removing&&!f.deleted&&(owner(u)||mine(u,f)||s.orders.some(o=>mine(u,o)&&!expired(o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
 }
 export function apply(s,u,b){
  check(u,'로그인이 필요합니다.',401)
@@ -27,6 +30,10 @@ export function apply(s,u,b){
  const {op,id}=b,credits=s.wallet[uid]||0
  const log=(key)=>s.audit.push({op,key,uid,date})
  const isAdmin=()=>check(admin,'관리자 전용입니다.',403)
+ if(['adjust','refund','refunded','denyRefund','voidBuy','seen'].includes(op)){
+  if(['adjust','refunded','denyRefund'].includes(op))isAdmin()
+  return action(s,u,b)
+ }
  if(op==='file'){
   if(!s.files.some(f=>f.id===b.key))s.files.push({uid,id:b.key,date})
   return {key:b.key}
@@ -37,7 +44,7 @@ export function apply(s,u,b){
   const old=[...s.orders,...s.creditOrders].find(x=>x.key===key)
   if(old)return {receipt:old.receipt}
   const receipt='GP-'+randomUUID()
-  const common={uid,email,shop,date,receipt,key,paid:false,phone:u.phone||''}
+  const common={test:!!u.test,uid,email,shop,date,receipt,key,paid:false,phone:u.phone||''}
   if(op==='buy'){
    check(Object.hasOwn(plans,b.plan))
    const [qty,price,plan]=plans[b.plan]
@@ -50,43 +57,45 @@ export function apply(s,u,b){
    check(Array.isArray(b.photos)&&b.photos.length>0&&b.photos.length<=10,'사진은 1~10장입니다.')
    check(Array.isArray(b.options)&&b.options.length&&b.options.every(k=>['bg','bright','props','cutout','poster','text','upscale'].includes(k)),'옵션을 확인해 주세요.')
    const photos=b.photos.map(p=>{
-    check(s.files.some(f=>f.uid===uid&&f.id===p.id),'사진 저장을 확인해 주세요.')
+    check(s.files.some(f=>f.uid===uid&&f.id===p.id&&!f.removing&&!f.deleted),'사진 저장을 확인해 주세요.')
     return {dataUrl:p.id,menu:text(p.menu),result:''}
    })
    const count=photos.length,use=count,pay=0
    check(credits>=count,'크레딧이 부족합니다. 마이페이지에서 충전해 주세요.',409)
    check(use===b.use,'잔액이 변경됐습니다. 새로 확인해 주세요.',409)
    s.wallet[uid]=credits-use
-   s.orders.unshift({...common,kind:'photo',options:b.options,theme:text(b.theme),bright:Number(b.bright)||0,
+   s.orders.unshift({...common,sources:spend(s,uid,count),kind:'photo',options:b.options,theme:text(b.theme),bright:Number(b.bright)||0,
     props:text(b.props),font:text(b.font),ratio:text(b.ratio),txt:['menu','price','event'].map(k=>text(b.txt?.[k])),
     request:text(b.request,1500),status:'접수됨',photos,count,use,pay,paid:pay===0})
   }
-  log(receipt);return {receipt}
+  record(s,u,common,op==='buy'?'충전 신청':'사진 신청',op==='buy'?0:-b.photos.length);log(receipt);return {receipt}
  }
  const o=[...s.orders,...s.creditOrders].find(t=>t.receipt===id)
  scope(u,o)
+ check(!expired(o),'사진 보관 기간이 끝났습니다.')
  if(op==='paid'){
   isAdmin();check(o.price&&o.bankCode&&!o.paymentId,'충전 신청을 확인하세요.')
   check(o.status!=='취소됨'&&(o.price||o.pay)>0)
   if(o.paid){check(o.method===b.method,'결제 수단을 다시 확인해 주세요.');return {}}
   o.paid=true;o.method=b.method;o.paidAt=date
-  if(o.price){o.status='지급 완료';s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.credits}
+  o.available=o.credits;o.status='지급 완료';s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.credits;record(s,u,o,'입금 확인 · 충전',o.credits)
  }else if(op==='cancel'||(op==='status'&&b.status==='취소됨')){
   if(op==='status')isAdmin()
   check(!o.price&&o.status!=='취소됨'&&(admin||o.status==='접수됨')&&o.status!=='완료'&&!o.paymentId&&!(o.pay&&o.paid),'취소 또는 환불 확인이 필요합니다.')
-  s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.use;o.status='취소됨'
+  s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.use;o.status='취소됨';restore(s,o);record(s,u,o,'사진 취소 · 복구',o.use)
  }else if(op==='revision'){
-  check(o.kind==='photo'&&mine(u,o)&&o.status==='완료'&&text(b.message))
-  o.status='수정 요청';o.revision=text(b.message,1200)
+  check(o.kind==='photo'&&mine(u,o)&&!expired(o)&&o.status==='완료'&&text(b.message))
+  delete o.keepUntil;record(s,u,o,'수정 요청');o.status='수정 요청';o.revision=text(b.message,1200)
  }else if(op==='result'){
   isAdmin()
-  check(o.kind==='photo'&&!['완료','취소됨'].includes(o.status)&&Number.isInteger(b.index)&&o.photos[b.index]&&s.files.some(f=>f.id===b.file&&f.uid===uid))
+  check(o.kind==='photo'&&!['완료','취소됨'].includes(o.status)&&Number.isInteger(b.index)&&o.photos[b.index]&&s.files.some(f=>f.id===b.file&&f.uid===uid&&!f.removing&&!f.deleted))
   o.photos[b.index].result=b.file;o.status='제작 중'
  }else if(op==='status'){
   isAdmin()
   check(!o.price&&!['완료','취소됨'].includes(o.status)&&['접수됨','제작 중','완료'].includes(b.status))
   if(b.status==='완료')check(o.kind==='photo'&&o.paid&&o.photos.every(p=>p.result),'입금과 모든 완성본을 먼저 확인해 주세요.')
-  o.status=b.status
+  o.status=b.status;record(s,u,o,b.status==='완료'?'제작 완료 · 다운로드 가능':b.status)
  }else check(false)
+ if(['취소됨','완료'].includes(o.status))o.keepUntil=new Date(Date.now()+days*86400000).toISOString()
  log(id);return {}
 }

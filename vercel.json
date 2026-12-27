@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
   "framework": null,
   "buildCommand": "node build.mjs",
   "outputDirectory": "public",
