@@ -145,6 +145,7 @@
   }
  }
  function hall(room){
+  if(photos.length)return
   const bays=room.hall.bays
   lights(bays[0].slot.parent)
   bays.forEach(({slot},i)=>{

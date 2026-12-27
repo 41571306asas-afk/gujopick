@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     return r.fulfill(path=f,headers={'Access-Control-Allow-Origin':'*'})
    return r.abort()
   p.route('**/*',route)
-  p.goto('https://desk.local/demo-'+t+'.html',wait_until='domcontentloaded')
+  p.goto('https://desk.local/motion-'+t+'-phone.html',wait_until='domcontentloaded')
   try:
    if t=='dealer-3d':
     wait("document.querySelector('#gl')?.dataset.models?.includes('phone')",timeout=30000)

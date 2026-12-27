@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>전자마켓 · 실물 사진 적용 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:white;background:#101217;height:100dvh;display:flex;flex-direction:column}header{padding:14px 3%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #30343a}b{font-size:16px}small{margin-right:auto;color:#b0bac6}button,select,label{font:inherit;padding:9px 13px;border-radius:9px;border:1px solid #454952;background:#20232a;color:#fafafa;cursor:pointer}button[aria-pressed=true]{background:#fff;color:#12151a}section{background:#13171d;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:3vw;flex:1;align-content:center;overflow:auto}section[hidden],iframe[hidden]{display:none}figure{margin:0}figure img{display:block;width:100%;height:min(50vh,35vw);object-fit:contain;border-radius:14px;background:#e8eaee}figcaption{padding:12px 0}iframe{width:100%;flex:1;border:0;min-height:0;background:#171a22}#error{margin:0 3%;color:#ffbe9a}@media(max-width:760px){header{gap:6px;padding:10px}b{font-size:14px}small{font-size:11px}button,select,label{font-size:12px;padding:7px 8px}select{max-width:32vw}section{grid-template-columns:1fr;gap:5px}figure img{height:31vh}figcaption{padding:6px}}
+</style>
+<header><b>전자마켓 · 실물 적용</b><small id="state">사진 준비 중</small>
+<select aria-label="시안 선택" id="design"></select><button aria-pressed="true" id="site">적용 화면</button><button id="compare">전후 비교</button><label>사진 변경<input hidden id="input" type="file" accept="image/png,image/jpeg,image/webp"></label></header>
+<p id="error" role="alert"></p>
+<section hidden id="pair"><figure><img alt="원본 사진" id="before"><figcaption>원본</figcaption></figure><figure><img alt="보정한 사진" id="after"><figcaption id="result"></figcaption></figure></section>
+<iframe sandbox="allow-scripts" title="실물 사진을 넣은 견본"></iframe>
+<script src="/photo-demo.js"></script>

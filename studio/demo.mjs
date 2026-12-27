@@ -30,7 +30,7 @@ export function preview(dir,source){
  const motionStyles=['supercar','detailing','dealer-3d','cinematic','bike']
  for(const [key,shop,industry,a,b] of samples)for(const template of motionStyles){
   const profile=business({...base,shop,industry,items:a+' | 문의 | '+industry+' 상담\n'+b+' | 문의 | '+industry+' 안내',template,tagline:shop+' · '+industry,intro:a+' 및 '+b+' 문의를 받습니다.',team:''})
-  write('motion-'+template+'-'+key+'.html',businessPage(profile,key==='phone'?images:{}))
+  write('motion-'+template+'-'+key+'.html',businessPage(profile,{}))
  }
  write('motion-demo.html',`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구조픽 · 업종별 영상과 3D</title>
  <style>*{box-sizing:border-box}body{margin:0;background:#11151d;color:white;height:100dvh;display:flex;flex-direction:column;font:14px/1.5 system-ui}header{display:flex;align-items:center;padding:12px 4%;gap:10px;flex-wrap:wrap}b{margin-right:auto}select{border-radius:9px;padding:8px 12px;border:1px solid #435065;background:#202737;color:white;font:inherit;min-width:120px}small{color:#c2cee1}iframe{flex:1;width:100%;min-height:0;border:0}@media(max-width:620px){select{flex:1;max-width:49%}header{padding:8px 12px;gap:6px}}</style>

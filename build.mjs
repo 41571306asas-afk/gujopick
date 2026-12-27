@@ -428,14 +428,17 @@ write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(
 
 import {makeFrames} from './studio/frame-build.mjs'
 makeFrames('public')
+write('public/photo-motion.js',read('studio/photo-motion.js'))
 import {preview as demoPreview} from './studio/demo.mjs'
+import {photoPreview} from './studio/photo-demo.mjs'
+if(process.env.VERCEL_ENV==='preview')photoPreview('public')
 if(process.env.VERCEL_ENV==='preview')demoPreview('public',read(order))
 import {compileLayout} from './studio/layout-build.mjs'
 write('public/customer-layout.js',compileLayout(read(order),read('studio/bind.js')))
 execFileSync('node',['--check','public/customer-layout.js'])
 // Private customer projects. Keep account and marketing pages independent.
 for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/projects.'+ext)
-write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
+write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/photo-process.js')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
 const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
 let linked=read(target)
 for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
