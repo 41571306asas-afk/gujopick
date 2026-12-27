@@ -3,7 +3,7 @@
  const navItems=[
   ['제작 서비스','/services'],['홈페이지 견본','/examples'],['포트폴리오','/portfolio'],['AI 무료진단','/diagnosis'],
   ['네이버 플레이스','/services/place-setup'],['상세페이지','/services/detail-page'],['로고 디자인','/services/logo'],['릴스·쇼츠','/services/reels'],
-  ['구조픽 포토','/menu-photo'],['구조픽 ME','/me'],['가격표','/pricing'],['월 구독','/#subscription'],
+  ['구조픽 포토','/menu-photo'],['구조픽 ME','/me'],['실사네컷','/photo'],['미니 프로필','/profile'],['가격표','/pricing'],['월 구독','/#subscription'],
   ['비용 계산','/#calculator'],['진행 과정','/#process'],['자주 묻는 질문','/faq'],['마케팅 가이드','/insights']
  ]
  topRoot.innerHTML=`<style>
@@ -51,7 +51,7 @@
   document.body.append(bar)
   document.body.classList.add('gp-unified')
  }
- const phrases=['네이버 플레이스','상세페이지','광고영상','릴스·쇼츠','로고 디자인','메뉴 사진 변환','메뉴판·QR','인스타그램','블로그 관리','리뷰 관리','스토어 입점','배달앱 입점','시즌 캠페인','검색 최적화','AI 검색 진단','프로필 링크','월간 마케팅']
+ const phrases=['네이버 플레이스','상세페이지','광고영상','릴스·쇼츠','로고 디자인','메뉴 사진 변환','메뉴판·QR','인스타그램','블로그 관리','리뷰 관리','스토어 입점','배달앱 입점','시즌 캠페인','검색 최적화','AI 검색 진단','프로필 링크','실사네컷','미니 프로필','디지털 명함','모바일 초대장','랜딩페이지','월간 마케팅']
  let index=0
  setInterval(()=>{
   const mark=document.querySelector('.gp-kicker mark')
