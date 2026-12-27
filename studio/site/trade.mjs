@@ -74,7 +74,8 @@ const REST={...NEUTRAL,
  quote:'s682 s978|s59 s980|s672 s962|s964 s969 s58|s679 s386 s684 s985 s981 s982 s64 s42'}
 const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
 function make(kind,thing,near){
- const base=kinds[kind];return finish({...base,id:'kind-'+kind+(near?'-'+near.id:''),kind,label:thing,thing:thing||'물건',shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})})
+ const base=kinds[kind],goods=near&&near.kind!==kind&&/^(shop|buy)$/.test(kind)&&/^(shop|buy)$/.test(near.kind)&&!/가전/.test(thing)?resolve(near.id):null // 사고파는 물건이 같으면 사진과 이름이 어긋나지 않게 그 업종의 품목을 쓴다
+ return finish({...base,id:'kind-'+kind+(near?'-'+near.id:''),kind,label:thing,thing:thing||'물건',...(goods?{items:goods.items.map(([a,b,c,w])=>[a,b,c,Math.round(w*(kind==='shop'?1.2:.4)/1e4)*1e4])}:{}),shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})})
 }
 function resolve(id){const p=byId.get(id);return p.from?merge(resolve(p.from),p):p}
 const done=new Map()
