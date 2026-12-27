@@ -33,7 +33,7 @@ export async function openEditor(app,id,{templates,thumb}){
  let edit=null,stale=0
  const fit=(F=frame||$('.frame:last-of-type',holder))=>{
   if(F instanceof Event||Array.isArray(F))F=frame||$('.frame',holder);if(!F){F=document.createElement('i')}
-  const m=E.mode==='m',phone=innerWidth<901,pad=phone?0:28,W=stage.clientWidth-(m&&!phone?0:pad),H=stage.clientHeight-(phone?0:28),w=m?(phone?Math.min(430,stage.clientWidth):390):1360,k=m?Math.min(1,stage.clientWidth/w):Math.min(1,W/w)
+  const m=E.mode==='m',phone=innerWidth<901,pad=phone?0:28,W=stage.clientWidth-(m&&!phone?0:pad),H=stage.clientHeight-(phone?0:28)-(got.tpl?52:0),w=m?(phone?Math.min(430,stage.clientWidth):390):1360,k=m?Math.min(1,stage.clientWidth/w):Math.min(1,W/w)
   F.style.width=w+'px';F.style.height=H/k+'px';F.style.transform=k===1?'':`scale(${k})`;holder.style.width=w*k+'px';holder.style.height=H+'px'
   stage.classList.toggle('m',m);$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===E.mode));$('[data-modem]').innerHTML=ic(m?'pc':'ph',m?'PC 화면으로 보기':'모바일 화면으로 보기','data-a="mode"')
  }

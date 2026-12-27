@@ -32,11 +32,11 @@ async def one(br,id):
  K=[(k,s) for k,s in T['t'].items() if not any(s.get(x) for x in('a','off','blank','g','j','tiny')) and '{' not in s['v'] and s.get('s',-1)>=0 and not T['s'][s['s']].get('lock') and s['s'] not in T.get('off',[])]
  if K:
   k,s=K[0];q=await pg.query_selector(f'[data-zone="{s["s"]}"] summary');await q.click();sel=json.dumps(['t',k]).replace(' ','')
-  await pg.fill(f"[data-x='{sel}']",'새로 쓴 문구');await pg.wait_for_timeout(250);check(id,'문구가 바로 바뀜','새로 쓴 문구' in await body(),k);await save()
+  await pg.fill(f"[data-x='{sel}']",'새로 쓴 문구');await pg.wait_for_timeout(250);check(id,'문구가 바로 바뀜',await fr().evaluate("document.body.textContent.includes('새로 쓴 문구')"),k);await save()
  # 화면에서 눌러 고치기
  await pg.evaluate("document.querySelector('.panel').scrollTop=0")
  # 목록
- L=[(k,l) for k,l in T['l'].items() if l['rows'] and not l.get('fix') and any(s['t']=='text' and not s.get('html') for _,_,s in l['f'])];L.sort(key=lambda x:x[1].get('main') is None)
+ L=[(k,l) for k,l in T['l'].items() if k!='gym:menu' and l['rows'] and not l.get('fix') and any(s['t']=='text' and not s.get('html') for _,_,s in l['f'])];L.sort(key=lambda x:x[1].get('main') is None)
  if L:
   k,l=L[0];c=l.get('main',next(c for c,_,s in l['f'] if s['t']=='text'));n=len(l['rows']);await pg.click('[data-tab=lists]');await pg.select_option('[data-xlist]',k)
   await pg.click('.rows li[data-i="0"] summary');sel=json.dumps(['l',k,0,c],ensure_ascii=False,separators=(',',':'));await pg.fill(f"[data-x='{sel}']",'새 이름 하나');await pg.wait_for_timeout(2600);t=await body();vis=await fr().evaluate("document.body.textContent.includes('새 이름 하나')");check(id,'목록 이름이 화면에 반영',vis,k)

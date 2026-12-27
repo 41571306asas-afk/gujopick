@@ -10,7 +10,8 @@ const INFO_ONLY=/^\s*\{(shop|phone|address|hours|closed|registration|owner|email
 export const ORIG_TABS=[['text','list','문구'],['lists','box','목록'],['photos','pic','사진'],['design','paint','디자인'],['info','shop','업체 정보'],['leads','mail','문의함'],['history','hist','기록']]
 export function originalEditor(E,tpl,T){
  // T: edit.mjs 가 넘기는 도구 {commit,photoForm,tab,show,toast,holder,panel,swap,stage}
- const X={tpl,list:Object.keys(tpl.l)[0]||'#n',zone:null,y:0,mode:'edit',busy:0}
+ // 상품, 객실, 매물처럼 이름이 있는 큰 목록을 먼저 보여 준다
+ const lists=Object.keys(tpl.l).sort((a,b)=>(tpl.l[a].main===undefined)-(tpl.l[b].main===undefined)),X={tpl,list:lists[0]||'#n',zone:null,y:0,mode:'edit',busy:0}
  let win=null,seq=0,pop=null,late=0
  const post=m=>win?.contentWindow?.postMessage(m,'*'),W=()=>words(E.doc.info)
  X.fit=d=>fit(d,tpl)
@@ -76,7 +77,7 @@ export function originalEditor(E,tpl,T){
    return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p><ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(s.label)}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',s.label+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
   },
   lists(){
-   const nums=Object.values(tpl.n).some(s=>!s.g),K=Object.keys(tpl.l).filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id'));if(X.list!=='#n'&&!tpl.l[X.list])X.list=K[0]||'#n'
+   const nums=Object.values(tpl.n).some(s=>!s.g),K=lists.filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id'));if(X.list!=='#n'&&!tpl.l[X.list])X.list=K[0]||'#n'
    if(!K.length&&!nums)return '<h2>목록</h2><p>이 견본에는 목록이 없습니다. 문구 메뉴에서 고쳐 주세요.</p>'
    return `<h2>목록</h2><p>이름과 가격을 여기서 고치면 화면 곳곳에 함께 반영됩니다.</p><label>고칠 내용<select data-xlist>${K.map(k=>`<option value="${h(k)}" ${k===X.list?'selected':''}>${h(tpl.l[k].label)} (${(E.doc.l[k]||tpl.l[k].rows).length})</option>`).join('')}${nums?`<option value="#n" ${X.list==='#n'?'selected':''}>금액과 할인 규칙</option>`:''}</select></label><div style="margin-top:14px">${listBody(X.list)}</div>`
   },
