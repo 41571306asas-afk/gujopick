@@ -478,6 +478,38 @@
    "alt": "분홍 배경의 강아지",
    "w": 1800,
    "h": 1196
+  },
+  "hair-clean-perm": {
+   "from": "/assets/hair-perm-p757t2ak.jpg",
+   "license": "기존 견본 사진, 배경만 정리",
+   "scope": "sample",
+   "alt": "디지털 펌 뒷모습",
+   "w": 600,
+   "h": 870
+  },
+  "hair-clean-dye": {
+   "from": "/assets/hair-dye-8h70wskf.jpg",
+   "license": "기존 견본 사진, 배경만 정리",
+   "scope": "sample",
+   "alt": "애쉬 컬러 뒷모습",
+   "w": 705,
+   "h": 970
+  },
+  "hair-clean-magic": {
+   "from": "/assets/hair-magic-5ar9gjkq.jpg",
+   "license": "기존 견본 사진, 배경만 정리",
+   "scope": "sample",
+   "alt": "매직 스트레이트 뒷모습",
+   "w": 697,
+   "h": 855
+  },
+  "hair-clean-clinic": {
+   "from": "/assets/hair-clinic-brhkasmf.jpg",
+   "license": "기존 견본 사진, 배경만 정리",
+   "scope": "sample",
+   "alt": "클리닉을 마친 긴 머리",
+   "w": 540,
+   "h": 675
   }
  }
 }

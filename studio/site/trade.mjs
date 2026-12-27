@@ -58,10 +58,12 @@ const thingOf=(label,q)=>{const a=ACT.find(([w])=>q.endsWith(w)&&q.length>w.leng
 const merge=(a,b)=>({...a,...b,vocab:{...a.vocab,...b.vocab},copy:{...a.copy,...b.copy}})
 const NEUTRAL={
  book:'s40 s160 s59|s59 s42|s354|s160 s58 s399 s15 s17 s61|s386 s59 s757 s18 s401 s383 s16',shop:'s657 s505 s59|s505 s524|s658|s657 s518 s659 s515 s407 s383|s658 s61 s59 s386 s584 s758 s160 s58 s401',
- food:'s119 s104 s86|s85 s122|a-rest-main s704|s88 s103 s123 s92 s125 s126|s121 s705 s93 s87 s107 s129',quote:'s432 s414 s671|s253 s414|s672 s382|s433 s413 s671 s665 s378 s669|s657 s674 s430 s432 s382 s253 s383 s61 s401 s74 s59',
- class:'s363 s791 s353|s789 s363|s354|s353 s354 s349 s355 s357 s369|s790 s362 s582 s736 s791 s72 s76 s59 s64 s45 s74 s62 s61 s58 s595',stay:'s40 s682 s59|s59 s61|s160|s15 s16 s42 s754 s386 s58|s17 s399 s18 s753 s64 s45',
- buy:'s657 s74 s453|s61|s68 s734|s453 s557 s523 s407 s274 s532|s658 s595 s659 s565 s76 s516',b2b:'a-company-main a-company-hero s56|a-company-space s45|s52 s68|s51 s74 s62 s595 s42 s64|a-company-detail s57 s58 s59 s61 s734'
+ food:'s119 s104 s86|s85 s122|a-rest-main s704|s88 s103 s123 s92 s125 s126|s121 s705 s93 s87 s107 s129',quote:'s432 s414 s671|s253 s414|s672 s382|s433 s413 s671 s665 s378 s669|s657 s674 s430 s382 s253 s383 s978 s401 s59',
+ class:'s363 s791 s353|s789 s363|s354|s353 s354 s349 s355 s357 s964|s790 s582 s791 s72 s968 s59 s64 s62 s978 s58 s595 s980',stay:'s40 s682 s59|s59 s61|s160|s15 s16 s42 s754 s386 s58|s17 s399 s18 s753 s64 s45',
+ buy:'s657 s855 s453|s61|s68 s962|s453 s557 s523 s407 s274 s532|s658 s595 s659 s565 s959 s516',b2b:'a-company-main a-company-hero s56|a-company-space s45|s962 s68|s987 s64 s62 s595 s42 s981|a-company-detail s57 s58 s59 s978 s980 s983'
 }
+// 업종 사진이 모자랄 때만 쓰는 중립 사진. 공구처럼 다른 업종으로 보이는 사진은 넣지 않는다.
+const REST={...NEUTRAL,quote:'s682 s383 s978|s59 s980|s672 s962|s964 s969 s58|s401 s679 s386 s684 s985 s981 s42 s64'}
 const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
 function make(kind,thing,near){
  const base=kinds[kind];return finish({...base,id:'kind-'+kind+(near?'-'+near.id:''),kind,label:thing,thing:thing||'물건',shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})})
@@ -75,10 +77,10 @@ const won=n=>n?n.toLocaleString('en-US')+'원':''
 const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.map(n=>n.replace(/^m-/,''))]))
 // 기존 편집 엔진(compose)이 쓰는 업종 팩 모양으로 맞춘다. 사진은 자리마다 겹치지 않게 나눠 줄 수 있도록 묶음 그대로 둔다.
 function finish(p){
- return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},shots:fix(p.shots),reserve:pools(NEUTRAL[p.kind]),
+ return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},shots:fix(p.shots),reserve:pools(REST[p.kind]),
   items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의'})),
   steps:p.steps.map(([title,body])=>({title,body})),faq:p.faq.map(([title,body])=>({title,body})),form:p.form,media:{},gallery:[],focus:{}}
 }
 // 저장한 문서의 업종 번호로 같은 구성을 다시 만든다.
 export function tradeOf(ind){const id=String(ind?.id||'');if(byId.has(id))return trade(id);const m=/^kind-([a-z0-9]+)(?:-([a-z]+))?$/.exec(id);return m&&kinds[m[1]]?make(m[1],thingOf(ind.label||'',norm(ind.label)),byId.get(m[2])):null}
-export const neutral=()=>[...new Set(Object.values(NEUTRAL).flatMap(s=>s.split(/[| ]/)))]
+export const neutral=()=>[...new Set([...Object.values(NEUTRAL),...Object.values(REST)].flatMap(s=>s.split(/[| ]/)))]
