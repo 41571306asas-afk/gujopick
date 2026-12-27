@@ -1,0 +1,9 @@
+{
+ "$schema":"../package.schema.json",
+ "sections":{
+  "hero":{"move":false,"hide":false,"remove":false},
+  "inquiry":{"remove":false},
+  "visit":{"remove":false}
+ },
+ "limits":{"hero.title":44,"hero.body":110}
+}

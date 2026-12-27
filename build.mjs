@@ -474,3 +474,12 @@ if(process.env.VERCEL_ENV==='preview'){
  }
 }
 fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')
+// 고객 홈페이지 편집기, 견본 관리, 견본 사진. 목록은 studio/site/assets.mjs 한 곳에서 관리한다.
+import {assets as makerAssets,photoModule} from './studio/site/assets.mjs'
+execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'})
+for(const [to,src] of Object.entries(makerAssets())){fs.mkdirSync('public/'+to.split('/').slice(0,-1).join('/'),{recursive:true});fs.copyFileSync(src,'public/'+to)}
+write('public/maker/photo-process.mjs',photoModule())
+if(process.env.VERCEL_ENV==='preview'){
+ execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ const {demo}=await import('./studio/site/demo.mjs');demo('public')
+}

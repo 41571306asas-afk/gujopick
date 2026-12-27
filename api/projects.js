@@ -5,14 +5,19 @@ import {identity} from '../studio/identity.mjs'
 import {preview,read,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
+import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
+import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private,no-store')
  try{
+  if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
   check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   const u=await identity(req)
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body
+  if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))
+  if(typeof b.action==='string'&&b.action.startsWith('tpl.')){check(siteOn(),'견본 관리는 준비 중입니다.',404);return res.json(await templateAction(u,b))}
   if(b.action==='attach'){
    check(!preview,'운영 신청 가져오기는 프리뷰에서 차단됩니다.',403)
    const old=await previous(req,u,b.receipt)
@@ -37,7 +42,7 @@ export default async function handler(req,res){
     if(cfg?.account)data.depositInfo=[cfg.bank,cfg.account,cfg.holder].join(' ')
    }
    if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)
-   return res.json({...data,pushKey:preview?null:settings()?.pub})
+   return res.json({...data,maker:siteOn(),pushKey:preview?null:settings()?.pub})
   }
   if(b.action==='verifyDomain'){
    check(!preview,'프리뷰에서는 실제 DNS를 연결하지 않습니다.',409)

@@ -1,4 +1,4 @@
-import {initial} from './workflow.mjs'
+import {initial,digest} from './workflow.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
 let db
 async function local(op,b){
@@ -31,6 +31,8 @@ export async function eraseLocalTrial(uid){
 async function storage(op,b){
  if(!process.env.VERCEL&&process.env.GP_TEST_DB)return local(op,b)
  if(!preview&&process.env.VERCEL_ENV!=='production')throw Error('Invalid environment')
+ // 문서 행(doc-)은 프리뷰에서 시험용 저장소의 qa- 이름을 빌려 쓴다. 운영은 gateway.ts 와 docs.sql 배포가 먼저 필요하다.
+ if(preview&&b.id.startsWith('doc-'))b={...b,id:'qa-'+b.id.slice(4)}
  const url=preview&&(b.id==='state'||b.id.startsWith('img-'))?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-ops-qa':preview?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-preview':'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-live'
  if(!url||!url.startsWith('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/'))throw Error('Gateway unavailable')
  const token=await getVercelOidcToken()
@@ -56,7 +58,9 @@ export async function saveImage(id,src){
 }
 import {sweep} from './ops.mjs'
 export async function cleanup(){
- const {ids}=await change(s=>({ids:sweep(s)}))
+ let wipe=[]
+ const {ids}=await change(s=>{const ids=sweep(s);wipe=s.orders.filter(o=>o.kind==='site'&&o.expired&&!o.wiped).map(o=>o.receipt).slice(0,20);for(const o of s.orders)if(wipe.includes(o.receipt))o.wiped=true;return {ids}})
+ for(const id of wipe)for(const kind of ['site','leads'])await change(()=>({value:{gone:new Date().toISOString()}}),'doc-'+digest(kind+'|'+id))
  const done=[]
  for(let i=0;i<ids.length;i+=5){
   await Promise.all(ids.slice(i,i+5).map(async id=>{

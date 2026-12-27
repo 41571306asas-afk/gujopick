@@ -102,12 +102,19 @@ export function action(s,u,b){
  }
  delete o.hold;return {}
 }
+// 게시하지 않은 작성본은 30일, 취소된 홈페이지는 주문 보관 기간이 끝나면 비운다.
+function siteGone(s,o,at){
+ if(o.kind!=='site')return false
+ if(!o.order)return Date.parse(o.touched||o.date)+days*day<=at
+ const x=s.orders.find(y=>y.receipt===o.order)
+ return !x||expired(x,at)
+}
 export function sweep(s,at=Date.now()){
  const keep=new Set(),expiredIds=new Set()
  for(const o of s.orders){
   if(terminal(o)&&!o.keepUntil&&!o.expired)o.keepUntil=new Date(at+days*day).toISOString()
-  const gone=expired(o,at)
-  for(const p of o.photos){
+  const gone=expired(o,at)||siteGone(s,o,at)
+  for(const p of o.photos||[]){
    for(const id of [p.dataUrl,p.result])if(id)(gone?expiredIds:keep).add(id)
    if(gone){p.dataUrl='';p.result=''}
   }

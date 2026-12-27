@@ -19,7 +19,8 @@ function projectSite(o,a){
  const url=o.publicKey?'/site/'+o.publicKey:'/api/projects?trial='+o.trial.key
  if(o.paid)x+='<p>정식 운영 · '+go(url,'홈페이지 열기')+'</p>'
  x+='<input aria-label="공유 주소" readonly value="'+h(location.origin+url)+'">'
- if(!a&&o.design)x+=editor(o)
+ if(o.site)x+=a?'':'<p><a href="/maker.html#/edit/'+h(o.site)+'">홈페이지 수정하기 →</a></p>'
+ else if(!a&&o.design)x+=editor(o)
  if(o.paid){
   if(o.custom)x+='<p>'+h(o.custom.host)+' · '+(o.custom.active?'연결됨':'소유 확인 대기')+'</p>'
   if(!o.custom?.active){

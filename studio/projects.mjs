@@ -78,7 +78,7 @@ export function project(s,u,b,test=false){
   if(o.profile)must(!['quote','saveDraft','sendDraft','sendFinal','samples','deliver','select','finish','publishTrial','revise'].includes(action))
   switch(action){
    case 'selfEdit':
-    customer();must(o.profile&&live(o),'체험 종료 후에는 연장 또는 입금 확인이 필요합니다.')
+    customer();must(!o.site,'홈페이지 편집기에서 수정하세요.');must(o.profile&&live(o),'체험 종료 후에는 연장 또는 입금 확인이 필요합니다.')
     editBusiness(s,u,o,b,now);label='홈페이지 수정 게시';note='';break
    case 'requestDomain':
     customer();domainRequest(o,b);label='도메인 연결 신청';note=o.custom.host;break

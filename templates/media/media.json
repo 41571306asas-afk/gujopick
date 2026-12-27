@@ -1,0 +1,245 @@
+{
+ "note": "실제 사진만 쓴다. scope가 customer인 사진은 정식 운영 화면에도 쓸 수 있다. sample은 견본과 무료 체험에만 쓴다. 다른 매장의 내부 사진은 고객 매장으로 오해할 수 있어 sample로 둔다. 얼굴이 식별되는 사진은 등록하지 않는다.",
+ "items": {
+  "phone-desk": {
+   "from": "https://unsplash.com/photos/Bs-zngH79Ds",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "맥북 프로, 아이폰, 애플워치와 상자",
+   "w": 2000,
+   "h": 1250
+  },
+  "phone-iphone": {
+   "from": "https://unsplash.com/photos/fw_KhcwHmlY",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "아이폰 14 프로",
+   "w": 1338,
+   "h": 894
+  },
+  "phone-macbook": {
+   "from": "https://unsplash.com/photos/WGFQscKlxgQ",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "맥북 에어",
+   "w": 1338,
+   "h": 754
+  },
+  "phone-ipad": {
+   "from": "https://unsplash.com/photos/kp9L5wv9z1A",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "아이패드 프로 두 대",
+   "w": 1338,
+   "h": 749
+  },
+  "phone-watch": {
+   "from": "https://unsplash.com/photos/KjsRBYfj9hA",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "애플워치와 상자",
+   "w": 1338,
+   "h": 894
+  },
+  "phone-check": {
+   "from": "https://unsplash.com/photos/y2QUqmEzjzA",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "아이폰 내부 점검",
+   "w": 1338,
+   "h": 750
+  },
+  "phone-pair": {
+   "from": "https://unsplash.com/photos/tlJcIAfVgxw",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "아이폰 프로 두 대",
+   "w": 1338,
+   "h": 749
+  },
+  "phone-galaxy": {
+   "from": "https://unsplash.com/photos/aVsbUg8UPvg",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "갤럭시 S24 울트라",
+   "w": 1338,
+   "h": 894
+  },
+  "phone-airpods": {
+   "from": "https://unsplash.com/photos/er-RFLOtAg4",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "아이폰 12 프로와 에어팟",
+   "w": 1338,
+   "h": 894
+  },
+  "pet-scissors": {
+   "from": "https://unsplash.com/photos/LpK2xddrElI",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "강아지 가위 미용",
+   "w": 1338,
+   "h": 894
+  },
+  "pet-towel": {
+   "from": "https://unsplash.com/photos/ZVdZw2p08y4",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "목욕 뒤 수건을 쓴 강아지",
+   "w": 1338,
+   "h": 894
+  },
+  "pet-bow": {
+   "from": "https://unsplash.com/photos/hjzs2nA4y-k",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "리본을 단 강아지",
+   "w": 1338,
+   "h": 894
+  },
+  "pet-smile": {
+   "from": "https://unsplash.com/photos/KIVQIZnDbWI",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "스카프를 두른 강아지",
+   "w": 1338,
+   "h": 894
+  },
+  "pet-bath": {
+   "from": "https://unsplash.com/photos/qwIeh5M8bF8",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "목욕 중인 강아지",
+   "w": 1338,
+   "h": 894
+  },
+  "hair-curl": {
+   "from": "https://unsplash.com/photos/wSpkThmoZQc",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "머리 스타일링",
+   "w": 1338,
+   "h": 894
+  },
+  "hair-iron": {
+   "from": "https://unsplash.com/photos/TnyHlxVnyhk",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "스트레이트 시술",
+   "w": 1338,
+   "h": 894
+  },
+  "hair-room": {
+   "from": "https://unsplash.com/photos/OKXwmdbdXkk",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "미용실 내부",
+   "w": 1338,
+   "h": 894
+  },
+  "hair-mirror": {
+   "from": "https://unsplash.com/photos/gI9rvJK61L8",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "거울에 비친 미용 의자",
+   "w": 1338,
+   "h": 894
+  },
+  "hair-line": {
+   "from": "https://unsplash.com/photos/vI3m5UnZ0aQ",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "뒷머리 정리",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-pour": {
+   "from": "https://unsplash.com/photos/X4RJG4aNi8o",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "라테를 만드는 손",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-latte": {
+   "from": "https://unsplash.com/photos/gURxlcD9I0U",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "라테 아트",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-bar": {
+   "from": "https://unsplash.com/photos/Kwdp-0pok-I",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "카페 바",
+   "w": 1338,
+   "h": 750
+  },
+  "cafe-room": {
+   "from": "https://unsplash.com/photos/PK1pzUGQSjc",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "카페 내부",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-glass": {
+   "from": "https://unsplash.com/photos/EsKtT1wuvNg",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "유리잔 라테",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-filter": {
+   "from": "https://unsplash.com/photos/TYIzeCiZ_60",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "필터 커피",
+   "w": 1338,
+   "h": 894
+  },
+  "cafe-cake": {
+   "from": "https://unsplash.com/photos/1NZbQJsXit4",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "케이크와 커피",
+   "w": 1338,
+   "h": 894
+  },
+  "biz-room": {
+   "from": "https://unsplash.com/photos/eHD8Y1Znfpk",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "회의 공간",
+   "w": 1338,
+   "h": 894
+  },
+  "biz-table": {
+   "from": "https://unsplash.com/photos/1RT4txDDAbM",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "회의 테이블",
+   "w": 1338,
+   "h": 888
+  },
+  "biz-sign": {
+   "from": "https://unsplash.com/photos/1H1LBKvD7ew",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "서류 검토",
+   "w": 1338,
+   "h": 894
+  },
+  "biz-chart": {
+   "from": "https://unsplash.com/photos/ykgLX_CwtDw",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "자료 분석",
+   "w": 1338,
+   "h": 891
+  }
+ }
+}

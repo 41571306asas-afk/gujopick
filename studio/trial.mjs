@@ -1,4 +1,7 @@
 import {businessPage,slots} from './self.mjs'
+import {renderPage} from './site/render.mjs'
+import {liveDoc,short,siteOn} from './site/store.mjs'
+import {styles as sheets,media} from '../templates/registry.mjs'
 import {randomUUID} from 'node:crypto'
 import {expired} from './ops.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,11 +24,12 @@ export async function serveTrial(req,res,read){
  if(req.query.asset){
   res.setHeader('Access-Control-Allow-Origin','*')
   const slot=req.query.asset
-  if(!o.profile||!slots.includes(slot)||!o.images[slot])return missing()
+  if(!o.profile||!(o.site?Object.hasOwn(o.images,slot):slots.includes(slot))||!o.images[slot])return missing()
   const src=(await read(o.images[slot])).value
   if(!live(o)||!/^data:image\/(jpeg|png|webp);base64,/.test(src))return missing()
   res.setHeader('Content-Type',src.slice(5,src.indexOf(';')))
   res.setHeader('X-Content-Type-Options','nosniff')
+  if(o.site)res.setHeader('Cache-Control','private, max-age=3600')
   return res.send(Buffer.from(src.split(',')[1],'base64'))
  }
  if(req.query.map==='1'){
@@ -34,6 +38,7 @@ export async function serveTrial(req,res,read){
   return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc><lastmod>'+[o.edited,o.paid,o.custom?.connected].filter(Boolean).sort().at(-1)+'</lastmod></url></urlset>')
  }
  if(canonical&&(host||key===o.publicKey))res.setHeader('X-Robots-Tag','index, follow')
+ if(o.site)return await serveSite(o,res,{host,key,canonical})
  const hero=o.design.hero||''
  let image=/^\/assets\/[a-z0-9.-]+$/i.test(hero)?hero:''
  if(/^img-[a-f0-9]{64}$/.test(hero)){
@@ -47,6 +52,17 @@ export async function serveTrial(req,res,read){
  if(!live(o))return closed()
  const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
  return res.send(page.replaceAll('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</html>',()=>timer+'</html>'))
+}
+// 새 편집기로 만든 홈페이지. 고객 콘텐츠는 별도 출처로 격리(sandbox)하고, 전화·새 창 이동만 허용한다.
+async function serveSite(o,res,{host,key,canonical}){
+ const doc=siteOn()&&await liveDoc(o.site)
+ if(!doc||!live(o))return res.status(404).send('공개 중인 홈페이지가 없습니다.')
+ const nonce=randomUUID(),paid=!!o.paid
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
+ const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,lead:host?'/lead':'/api/projects?lead='+key,image:k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):''})
+ const left=Date.parse(o.trial.end)-Date.now()
+ const timer=paid?'':`<script nonce="${nonce}">setTimeout(()=>location.reload(),${Math.min(2147483000,Math.max(1000,left))});onpageshow=e=>{if(e.persisted)location.reload()}</script>`
+ return res.send(page.replace('</body>',()=>timer+'</body>'))
 }
 function site(d,layout,image){
  const b=layout===1,c=d.color

@@ -1,0 +1,9 @@
+// 편집기·관리자·견본 자산을 공개 폴더로 옮기는 목록. 빌드와 로컬 시험 서버가 함께 쓴다.
+import fs from 'node:fs'
+const from=(dir,to,ok=()=>true)=>fs.existsSync(dir)?fs.readdirSync(dir).filter(ok).map(f=>[to+f,dir+f]):[]
+export function assets(){
+ const shared=['blocks','model','render','runtime','package'].map(f=>['maker/'+f+'.mjs','studio/site/'+f+'.mjs'])
+ return Object.fromEntries([...shared,...from('studio/site/app/','maker/app/',f=>!f.endsWith('.html')),...from('studio/site/app/','',f=>f.endsWith('.html')).map(([to,src])=>[to==='admin.html'?'maker-admin.html':to,src]),['templates/registry.mjs','templates/registry.mjs'],...from('templates/media/','tpl/media/',f=>f.endsWith('.webp')),
+  ...fs.readdirSync('templates',{withFileTypes:true}).filter(d=>d.isDirectory()&&fs.existsSync('templates/'+d.name+'/preview')).flatMap(d=>from('templates/'+d.name+'/preview/','tpl/'+d.name+'/',f=>/\.(webp|png|jpg)$/.test(f)))])
+}
+export const photoModule=()=>fs.readFileSync('studio/photo-process.js','utf8')+'\nexport {studioPhoto}\n'

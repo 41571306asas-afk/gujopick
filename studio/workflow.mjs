@@ -10,20 +10,21 @@ const plans={single:[1,2900,'1장'],pack10:[10,19900,'10장 팩'],monthly50:[50,
 export const initial=()=>({listings:[],settlements:[],orders:[],creditOrders:[],wallet:{},reports:[],audit:[],files:[]})
 const now=()=>new Date().toISOString()
 const owner=u=>u.role==='owner'
+const hidden=['service','device','site','tpl'] // 사진 주문 화면에 섞이지 않는 기록
 const mine=(u,t)=>t.uid===u.id
 function scope(u,t){check(t&&(owner(u)||mine(u,t)),'접근 권한이 없습니다.',403)}
 export function view(s,u){
  if(!u)return {user:null}
  const admin=owner(u)
  const list=rows=>rows.filter(t=>admin||mine(u,t))
- const orders=list(s.orders.filter(o=>!['service','device'].includes(o.kind))).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
+ const orders=list(s.orders.filter(o=>!hidden.includes(o.kind))).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
  return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:qa(o)}))}
 }
 export function fileAccess(s,u,id){
  const linked=s.orders.filter(o=>o.photos.some(p=>p.dataUrl===id||p.result===id))
  check(!linked.length||linked.some(o=>!expired(o)),'사진 보관 기간이 끝났습니다.',403)
  const f=s.files.find(x=>x.id===id)
- check(f&&!f.removing&&!f.deleted&&(owner(u)||mine(u,f)||linked.some(o=>o.kind==='service'&&mine(u,o)&&!expired(o)&&o.design?.hero===id&&(!o.trial||live(o)))||s.orders.some(o=>mine(u,o)&&!expired(o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
+ check(f&&!f.removing&&!f.deleted&&(owner(u)||mine(u,f)||linked.some(o=>o.kind==='tpl')||linked.some(o=>o.kind==='service'&&mine(u,o)&&!expired(o)&&o.design?.hero===id&&(!o.trial||live(o)))||s.orders.some(o=>mine(u,o)&&!expired(o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
 }
 export function apply(s,u,b){
  check(u,'로그인이 필요합니다.',401)
@@ -71,7 +72,7 @@ export function apply(s,u,b){
   }
   record(s,u,common,op==='buy'?'충전 신청':'사진 신청',op==='buy'?0:-b.photos.length);log(receipt);return {receipt}
  }
- const o=[...s.orders.filter(t=>!['service','device'].includes(t.kind)),...s.creditOrders].find(t=>t.receipt===id)
+ const o=[...s.orders.filter(t=>!hidden.includes(t.kind)),...s.creditOrders].find(t=>t.receipt===id)
  scope(u,o)
  check(!expired(o),'사진 보관 기간이 끝났습니다.')
  if(op==='paid'){

@@ -1,0 +1,16 @@
+{
+ "id":"slip","version":"1.0.0","title":"두번째전원","kind":"standard",
+ "summary":"가격 스티커와 인쇄 전표로 품목과 가격을 첫 화면에서 보여주는 구조",
+ "category":"중고 전자제품","industries":["phone","cafe","hair","pet","company"],
+ "style":"slip@1.0.0","price":"free","flags":["new"],"public":true,"order":10,
+ "thumbs":{"pc":"/tpl/slip/pc.webp","mobile":"/tpl/slip/mobile.webp"},
+ "required":["shop","owner","registration","phone"],
+ "modules":["inquiry","search","price","photos","visit","staff","compare","gallery","call","sms","kakao","booking","reviews","notices","faq"],
+ "media":{
+  "required":[{"slot":"hero.image","label":"대표 사진","min":[1600,1000],"ratio":"16:10","why":"첫 화면 전체를 채웁니다. 매장이나 제품이 넓게 보이는 가로 사진이 좋습니다."}],
+  "optional":[{"slot":"items.image","label":"상품 사진","min":[800,600],"ratio":"4:3"},{"slot":"steps.image","label":"과정 사진","min":[1000,1200],"ratio":"4:5"},{"slot":"visit.image","label":"매장 사진","min":[1200,900],"ratio":"4:3"}],
+  "fallback":"대표 사진이 없으면 대표색 바탕과 전표만으로 첫 화면을 만듭니다. 상품 사진이 없으면 품목 이름을 크게 적은 타일로 바꿉니다.",
+  "video":"영상이 없어도 완성되는 견본입니다. 홍보 영상은 유튜브 주소로 연결합니다."
+ },
+ "motion":{"stamp":"가격 스티커가 붙는 동작","print":"전표가 한 줄씩 인쇄되는 동작","scan":"과정 사진 위로 검수 불빛이 지나가는 동작","reveal":"목록이 순서대로 나타나는 동작"}
+}
