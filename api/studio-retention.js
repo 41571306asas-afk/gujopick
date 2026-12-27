@@ -1,7 +1,19 @@
-import {cleanup} from '../studio/database.mjs'
+import {health,updateHealth} from '../studio/health.mjs'
+import {broadcast,reminders} from '../studio/notices.mjs'
+import {cleanup,change,read,preview} from '../studio/database.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  if(req.method!=='GET'||!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
+ if(!preview){
+  const status=await health()
+  const {changed}=await change(s=>updateHealth(s,status))
+  if(changed)await broadcast((await read()).value,null,true).catch(()=>console.warn('Site alert unavailable'))
+ }
  const result=await cleanup()
+ const {ids}=await change(s=>reminders(s))
+ if(!preview&&ids.length){
+  const state=(await read()).value
+  await Promise.all([...ids.map(id=>broadcast(state,id,false)),broadcast(state,null,true)])
+ }
  res.status(result.failed?503:200).json(result)
 }

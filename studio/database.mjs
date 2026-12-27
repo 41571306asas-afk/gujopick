@@ -13,6 +13,21 @@ async function local(op,b){
  return (b.rev===0?stmt.run(b.id,b.data):stmt.run(b.data,b.id,b.rev)).changes===1
 }
 export const preview=process.env.VERCEL_ENV==='preview'||(!process.env.VERCEL&&process.env.GP_TEST_DB)
+export async function eraseLocalTrial(uid){
+ if(process.env.VERCEL||process.env.GP_TEST_DB!==':memory:')throw Error('Only isolated test storage')
+ const {purgeTrial}=await import('./membership.mjs')
+ await read()
+ db.exec('BEGIN IMMEDIATE')
+ try{
+  const row=db.prepare("SELECT data FROM records WHERE id='state'").get()
+  const state=JSON.parse(row.data)
+  const result=purgeTrial(state,uid)
+  db.prepare("UPDATE records SET data=?,rev=rev+1 WHERE id='state'").run(JSON.stringify(state))
+  db.prepare("DELETE FROM records WHERE (id LIKE 'session-%' OR id LIKE 'qa-%') AND json_extract(data,'$.user.id')=?").run(uid)
+  db.exec('COMMIT')
+  return result
+ }catch(e){db.exec('ROLLBACK');throw e}
+}
 async function storage(op,b){
  if(!process.env.VERCEL&&process.env.GP_TEST_DB)return local(op,b)
  if(!preview&&process.env.VERCEL_ENV!=='production')throw Error('Invalid environment')

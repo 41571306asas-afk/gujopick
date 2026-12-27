@@ -37,23 +37,40 @@ async function api(data){
  if(!r.ok)throw Error(d.error)
  return d
 }
+function subscriptions(o,a){
+ const z=o.cycle
+ if(!z)return a&&o.paid&&o.status!=='취소됨'?fold('월 관리 등록',form('plan','갱신 조건 저장',text('price','다음 한 달 요금 (원)','','number')+text('until','현재 이용 종료일','','date'))):''
+ const hidden='<input type="hidden" name="end" value="'+h(z.end)+'">'
+ let ui='<p><b>'+h(z.phase)+'</b> · '+h(z.end)+'까지 · 월 '+won(z.price)+'</p>'
+ if(z.requested)ui+='<p>갱신 신청 · 입금 확인 대기</p>'
+ if(a&&z.requested)ui+=form('payPlan','입금 확인 후 한 달 연장',hidden+text('price','확인한 금액','','number')+text('reference','입금 확인번호'))
+ if(!a&&z.left<=7&&!z.requested)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
+ if(!a&&!z.stopped)ui+=form('stopPlan','다음 갱신 중단',hidden)
+ return ui+z.paid.map(t=>'<small>'+t.date+' · '+won(t.price)+' · '+t.end+'까지</small><br>').join('')
+}
+async function download(o){
+ const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pdf',id:o.receipt})})
+ if(!r.ok||!r.headers.get('content-type')?.includes('application/pdf'))throw Error('PDF 생성 실패. 내역을 새로고침하세요.')
+ const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=(o.accepted?'계약확인서-':'견적서-')+o.receipt+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
 function card(o,i){
  const a=db.admin,s=o.status,q=o.quote,m=o.staff
  let x=''
  if(a){
-  if(['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
+  if(['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
   if(s==='입금 대기')x+=form('paid','입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
   if(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지')x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
   if(o.paid&&s!=='취소됨')x+=fold('성과 보고 · 구독 기한',form('report','보고서 전달',text('until','관리 만료일',o.until,'date',false)+memo('측정 기간 · 자료 출처 · 검색 및 광고 성과',o.report)))
+  if(o.privacy)x+='<p>처리 전 확인 · '+h(o.blockers?.join(', ')||'계정 및 연결 서비스 확인 필요')+'</p>'
   if(m.previous)x+=form('restore','직전 상담 기록 복원')
   x+=fold('내부 상담 · 비용',form('manage','기록 저장',text('manager','담당자',m.manager)+text('cost','직접 원가',m.cost,'number')+text('follow','다음 연락일',m.follow,'date',false)+memo('내부 메모',m.memo)))
  }else{
-  if(o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
+  if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
   if(s==='견적 제안'&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
-  else if(s==='견적 제안')x+=form('accept','견적 동의',consent('아래 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
+  else if(s==='견적 제안')x+=form('accept','서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
   if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
   if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
@@ -63,7 +80,7 @@ function card(o,i){
  if(!o.paid&&['신청 접수','견적 제안','입금 대기','시안 선택'].includes(s))x+=fold('입금 전 취소',form('cancel','취소 확정',memo('취소 사유')))
  return `<article data-i="${i}"><span>${s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>
  <h2>${h(o.shop)} · ${o.service}</h2><small>${h(o.email)} ${a?' · '+h(o.source)+' · '+h(m.manager)+' '+h(m.follow):''}</small><p>${h(o.request)}</p>${o.campaign?'프로모션 · 추천 코드 '+h(o.campaign):''} ${q?.discount?'할인 '+won(q.discount):''} ${o.renewal?'<span>갱신 상담 요청</span>':''} ${h(o.privacy)}
- ${q?`<h3>${won(q.price)} · 수정 ${o.revisions}/${q.limit}회</h3><p>${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button>`:''}
+ ${q?`<h3>${won(q.price)} · 수정 ${o.revisions}/${q.limit}회</h3><p>${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
  ${o.samples?o.samples.map((v,j)=>go(v,(j+1)+'안'+(o.choice===j?' 선택됨':''))).join('　'):''}
  ${o.delivery?'<p>'+go(o.delivery,'결과물 열기')+'</p>':''}
  ${o.keepUntil?'<small>구조픽 링크 표시 기한 '+date(o.keepUntil)+'</small>':''}
@@ -71,7 +88,7 @@ function card(o,i){
  ${o.refund?'반환 완료 '+won(o.refund):''}
  ${o.report?'<h3>관리 보고서</h3><p>'+h(o.report)+'</p>':''}
  ${o.until?'<b>관리 기한 '+h(o.until)+(o.until<today()?' (만료)':'')+'</b>':''}
- ${x}${fold('문의 · 답변',form('message','등록',memo('내용')))}
+ ${subscriptions(o,a)}${x}${fold('문의 · 답변',form('message','등록',memo('내용')))}
  ${fold('진행 내역 '+o.log.length+'건',o.log.slice().reverse().map(e=>'<p><small>'+date(e.date)+' · '+e.by+'</small><br>'+h(e.label)+' '+h(e.note)+'</p>').join(''))}
  </article>`
 }
@@ -83,7 +100,7 @@ function metrics(field){
  for(const o of db.rows){
   const k=(o.test?'시험':'실제')+' · '+(o[field]||o.staff[field]||'미지정')
   const g=groups.get(k)||[0,0,0]
-  g[0]++;if(o.accepted)g[1]++;if(o.paid)g[2]+=o.quote.price-(o.refund||0)
+  g[0]++;if(o.accepted)g[1]++;if(o.paid)g[2]+=o.quote.price+(o.cycle?.paid||[]).reduce((n,b)=>n+b.price,0)-(o.refund||0)
   groups.set(k,g)
  }
  return [...groups].map(([k,g])=>'<p>'+h(k)+' · 신청 '+g[0]+'건 · 견적 동의 '+Math.round(g[1]*100/g[0])+'% · 순입금 '+won(g[2])+'</p>').join('')
@@ -91,18 +108,36 @@ function metrics(field){
 function render(){
  const a=db.admin
  root.innerHTML=`<h1>${a?'프로젝트 관리':'내 프로젝트'}</h1>${db.test?'<span>프리뷰 · 실제 개인정보 입력 및 송금 금지</span>':''}
- ${a?`<section><a href="/tm.html">TM 영업관리 →</a>　<a href="/menu-photo#/admin">포토 관리 →</a><h3>서비스별 누계</h3>
+ ${db.offers?fold('시험 쿠폰 · 추천 코드','<p>5,000원 시험 할인 · 운영 미적용</p><p>'+(db.offers.first?'첫 구매 코드 FIRST · ':'')+(db.rows.length?'내 추천 코드 '+h(db.offers.ref):'첫 신청 후 추천 코드가 표시됩니다.')+'</p><p>사용 가능 쿠폰 '+h(db.offers.coupons.join(', ')||'없음')+'</p>'):''}
+ ${a?`<section><a href="/tm.html">TM 영업관리 →</a>　<a href="/menu-photo#/admin">포토 관리 →</a>${!db.test?fold('기존 신청 가져오기',form('attach','프로젝트로 연결',text('receipt','회원 연결된 접수번호')+'<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select>')):''}${db.health?'<p>사이트 점검 · '+date(db.health.time)+' · 공개 '+db.health.pages+'개 · 가이드 '+db.health.guides+'개 · '+h(db.health.errors.join(', ')||'정상')+'</p>':''}<h3>서비스별 누계</h3>
  ${Object.entries(db.totals).map(([k,t])=>'<p><b>'+h(k)+'</b> · 신청 '+t.count+'건 · 동의 '+t.won+'건<br>입금 '+won(t.paid)+' · 환불 '+won(t.refund)+' · 원가 '+won(t.cost)+' · 차액 '+won(t.paid-t.refund-t.cost)+'</p>').join('')}
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
- ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
+ ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
  <p>연락 예정일 도래 ${db.rows.filter(o=>o.staff.follow&&o.staff.follow<=today()).length}건</p><button id="export">내역 CSV</button></section>`:
  '<section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
+ if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){
+  const button=document.createElement('button')
+  button.textContent='이 기기 알림 설정'
+  button.onclick=async()=>{
+   try{
+    const registration=await navigator.serviceWorker.register('/alerts-sw.js',{scope:'/projects.html'})
+    const active=await registration.pushManager.getSubscription()
+    if(active&&confirm('이 기기의 구조픽 알림을 해제할까요?')){
+     await api({action:'push',remove:true,address:active.endpoint});await active.unsubscribe();button.textContent='알림 해제됨';return
+    }
+    if(active)return
+    const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:db.pushKey})
+    await api({action:'push',address:sub.endpoint});button.textContent='알림 켜짐'
+   }catch{msg.textContent='기기 권한과 알림 설정을 확인하세요.'}
+  }
+  root.prepend(button)
+ }
  if(!a)assessment()
  $('#filter').oninput=e=>{filter=e.target.value;list()}
  list()
  if(a)$('#export').onclick=()=>{
-  const rows=[['구분','접수번호','업체','서비스','담당','상태','입금','환불','원가','연락일'],...db.rows.map(o=>[o.test?'시험':'실제',o.receipt,o.shop,o.service,o.staff.manager,o.status,o.paid?o.quote.price:0,o.refund||0,o.staff.cost,o.staff.follow])]
+  const rows=[['구분','접수번호','업체','서비스','담당','상태','입금','환불','원가','연락일'],...db.rows.map(o=>[o.test?'시험':'실제',o.receipt,o.shop,o.service,o.staff.manager,o.status,o.paid?o.quote.price+(o.cycle?.paid||[]).reduce((n,b)=>n+b.price,0):0,o.refund||0,o.staff.cost,o.staff.follow])]
   const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));link.download='projects.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  }
@@ -118,7 +153,7 @@ root.onsubmit=async e=>{
  for(const k of ['price','limit','cost','rating','choice','discount'])if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(['paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
+ if(['plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
  try{
@@ -130,6 +165,7 @@ root.onsubmit=async e=>{
 root.onclick=e=>{
  const o=db.rows[e.target.closest('article')?.dataset.i]
  if(!o)return
+ if(e.target.matches('[data-pdf]'))return download(o).catch(err=>msg.textContent=err.message)
  if(e.target.matches('[data-print]')){
   sheet.innerHTML='<h2>구조픽 · '+(o.accepted?'계약 확인서':'견적서')+'</h2><p>'+h(o.receipt)+'<br>'+h(o.shop)+' · '+o.service+'<br>'+date(o.quote.date)+'</p><h3>'+won(o.quote.price)+'</h3><p>'+h(o.quote.terms)+'</p><p>수정 '+o.quote.limit+'회</p>'+(o.accepted?'<p>'+h(o.email)+' · 동의 '+date(o.accepted)+'</p>':'')+'<button onclick="print()">인쇄 / PDF 저장</button> <button onclick="this.closest(\'dialog\').close()">닫기</button>'
   sheet.showModal()

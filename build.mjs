@@ -458,7 +458,8 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 if(process.env.VERCEL_ENV==='preview'){
  // No credentials or remote database in synthetic API tests.
- for(const suite of ['studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs']){
+ for(const suite of ['studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
   execFileSync(process.execPath,[suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
  }
 }
+fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')

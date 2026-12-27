@@ -1,3 +1,5 @@
+import {offers,reserve,validateReward} from './rewards.mjs'
+import {snapshot,subscription,cycle} from './cycles.mjs'
 import {randomUUID} from 'node:crypto'
 import {check,digest} from './workflow.mjs'
 import {record,expired} from './ops.mjs'
@@ -14,22 +16,23 @@ function link(v){
  return url.href
 }
 function visible(o,admin){
- const {staff,photos,key,uid,deposit,transfer,log,...rest}=o
+ const {plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
  if(expired(o)){delete rest.delivery;delete rest.samples}
- return {...rest,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{staff,deposit,transfer,uid}:{})}
+ return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{staff,deposit,transfer,uid}:{})}
 }
 export function dashboard(s,user,test){
  const admin=user.role==='owner'
  const rows=jobs(s).filter(o=>admin||o.uid===user.id)
- const result={admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
+ const result={offers:test&&!admin?offers(s,user):null,admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
  if(admin){
   const totals={}
   for(const o of rows){
    const k=(o.test?'시험':'실제')+' · '+o.service
    const t=totals[k]??={count:0,paid:0,refund:0,cost:0,won:0}
-   t.count++;t.paid+=o.paid?towon(o):0;t.refund+=o.refund||0;t.cost+=o.staff.cost;t.won+=Number(!!o.accepted)
+   t.count++;t.paid+=o.plan?.bills.reduce((n,x)=>n+x.price,0)||0;t.paid+=o.paid?towon(o):0;t.refund+=o.refund||0;t.cost+=o.staff.cost;t.won+=Number(!!o.accepted)
   }
   result.totals=totals
+  result.health=s.audit.filter(x=>x.op==='health').at(-1)
  }
  return result
 }
@@ -52,7 +55,7 @@ export function project(s,u,b,test=false){
   const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
   must(prior.length<5&&!prior.some(x=>x.request===note&&x.service===b.service),'방금 신청한 내역을 확인해 주세요.')
   o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),campaign:clean(b.campaign,70),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:test&&b.formIntake?null:now}
-  s.orders.unshift(o);next('신청 접수')
+  o.reward=reserve(s,o);s.orders.unshift(o);next('신청 접수')
  }else{
   check(o&&(admin||o.uid===u.id),'접수 내역을 확인하세요.',403)
   must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
@@ -66,16 +69,16 @@ export function project(s,u,b,test=false){
    }
    case 'quote':
     owner();at('신청 접수','견적 제안');must(amount(b.price)&&b.price&&note&&Number.isInteger(b.limit)&&b.limit>=0&&b.limit<=30)
-    const discount=b.discount??0
+    validateReward(s,o);const discount=o.reward?.won??b.discount??0
     must(amount(discount)&&discount<b.price&&(!discount||o.campaign),'할인 금액과 프로모션 코드를 확인하세요.')
     o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
    case 'accept':
     customer();at('견적 제안')
     must(o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
     must(b.consent===true&&b.price===towon(o))
-    o.accepted=now;next('입금 대기');break
+    validateReward(s,o);o.contract=snapshot(o,b.signer,now);o.accepted=now;next('입금 대기');break
    case 'paid':
-    owner();at('입금 대기');must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note),'견적 금액과 고유 입금 확인번호를 확인하세요.')
+    owner();at('입금 대기');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
     o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
    case 'samples':
     owner();if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
@@ -111,6 +114,8 @@ export function project(s,u,b,test=false){
    case 'restore':
     owner();must(o.staff.previous,'복원할 이전 기록이 없습니다.')
     o.staff=o.staff.previous;internal=true;label='상담 기록 복원';note='';break
+   case 'plan':case 'requestPlan':case 'stopPlan':case 'payPlan':
+    label=subscription(s,o,b,admin);note=o.plan.end+' · '+o.plan.price+'원';break
    case 'renew':
     customer();must(o.until&&o.paid&&!o.renewal&&o.status!=='취소됨')
     o.renewal=true;label='갱신 상담 요청';note='';break
@@ -120,6 +125,7 @@ export function project(s,u,b,test=false){
    case 'message':must(note);label=admin?'담당자 답변':'고객 문의';break
    case 'report':
     owner();must(o.paid&&o.status!=='취소됨'&&note&&(!b.until||validDate(b.until)))
+    if(o.plan)b.until=o.plan.end
     if(b.until&&b.until!==o.until)o.renewal=false;o.report=note;o.until=clean(b.until,10);label='관리 보고서';break
    case 'opened':customer();must(o.delivery&&!expired(o));label='납품 링크 열기';note='';break
    default:check(false,'지원하지 않는 작업입니다.',400)

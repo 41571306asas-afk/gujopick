@@ -57,7 +57,7 @@ with sync_playwright() as pw:
  submit(a,'quote',price=99000,limit=1,note='기본형, 수정 1회')
  submit(a,'samples',first='https://example.invalid/a',second='https://example.invalid/b')
  c.reload();submit(c,'select',choice='1')
- c.reload();submit(c,'accept',consent=True)
+ c.reload();submit(c,'accept',signer='시험 고객',consent=True)
  c.locator('[data-print]').click();assert '계약 확인서' in c.locator('dialog').inner_text();c.keyboard.press('Escape')
  a.reload();submit(a,'paid',price=99000,note='DEMO-1')
  a.reload();submit(a,'deliver',url='https://example.invalid/v1',note='첫 전달')

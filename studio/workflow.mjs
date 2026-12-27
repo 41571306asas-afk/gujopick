@@ -15,7 +15,7 @@ export function view(s,u){
  if(!u)return {user:null}
  const admin=owner(u)
  const list=rows=>rows.filter(t=>admin||mine(u,t))
- const orders=list(s.orders.filter(o=>o.kind!=='service')).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
+ const orders=list(s.orders.filter(o=>!['service','device'].includes(o.kind))).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
  return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:qa(o)}))}
 }
 export function fileAccess(s,u,id){
@@ -70,7 +70,7 @@ export function apply(s,u,b){
   }
   record(s,u,common,op==='buy'?'충전 신청':'사진 신청',op==='buy'?0:-b.photos.length);log(receipt);return {receipt}
  }
- const o=[...s.orders.filter(t=>t.kind!=='service'),...s.creditOrders].find(t=>t.receipt===id)
+ const o=[...s.orders.filter(t=>!['service','device'].includes(t.kind)),...s.creditOrders].find(t=>t.receipt===id)
  scope(u,o)
  check(!expired(o),'사진 보관 기간이 끝났습니다.')
  if(op==='paid'){
