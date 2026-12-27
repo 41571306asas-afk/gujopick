@@ -1,37 +1,75 @@
-name: Review logo catalog
+name: Check logo portfolio
 on:
   push:
     branches: [review/logo-catalog-1228]
 permissions:
   contents: read
 jobs:
-  catalog:
+  gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node build.mjs 2>&1 | cut -c1-260
+        shell: bash
       - run: |
-          mkdir -p /tmp/catalog
-          for archive in media{1..6}.tar; do tar xf "$archive" -C /tmp/catalog; done
-          node <<'NODE'
-          const s=require('fs').readFileSync('/tmp/catalog/assets/index-vf1xhrg0.js','utf8')
-          const a=s.indexOf('_i=[{id:',s.indexOf('종이 압인 · 한글 자모 심볼')-5000)
-          console.log(s.slice(a,a+4100))
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          import {parseHTML} from 'linkedom'
+          const read=f=>fs.readFileSync('public/'+f,'utf8')
+          const js=read('assets/index-vf1xhrg0.js')
+          const logos=JSON.parse(js.slice(js.indexOf('_i=[{"id":"bunjive"')+3,js.indexOf('],iy=["전체","회사"')+1))
+          const {document}=parseHTML(read('portfolio.html'))
+          const cards=[...document.querySelectorAll('article[data-type="로고"]')]
+          console.log('LOGOS',cards.map(x=>x.id).join(','))
+          assert.equal(cards.length,20)
+          assert.deepEqual(cards.map(x=>x.id),logos.map(w=>w.id))
+          for(const w of logos){
+            const html=read('portfolio/'+w.id+'.html')
+            assert(html.includes(w.mock||w.full))
+            for(const path of [w.image,w.mock||w.full,w.thumb].filter(Boolean)) assert(fs.statSync('public'+path).size>1024)
+          }
+          console.log('ALL LOGO DETAILS PASS')
           NODE
-          npm install --prefix /tmp/catalog sharp@0.34.5 --no-audit --no-fund
-          cd /tmp/catalog
-          node <<'NODE'
-          const sharp=require('sharp'),fs=require('fs')
-          ;(async()=>{
-          const files=fs.readdirSync('assets').filter(f=>/^logo-.*jpg$/.test(f)).sort().slice(0,25)
-          const inputs=await Promise.all(files.map(async(f,i)=>{
-          const name=f.split('-')[1],newer=process.env.GITHUB_WORKSPACE+'/logos/logo-'+name+'-2612.jpg'
-          console.log(i,name)
-          return {input:await sharp(fs.existsSync(newer)?newer:'assets/'+f).resize(200,170).toBuffer(),left:i%5*200,top:Math.floor(i/5)*170}
-          }))
-          const v=(await sharp({create:{width:1000,height:850,channels:3,background:'white'}}).composite(inputs).jpeg({quality:80}).toBuffer()).toString('base64')
-          for(let i=0;i<v.length;i+=3000)console.log('sheet=',v.slice(i,i+3000))
-          })()
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright-core
+          python3 -m http.server 8091 -d public >/dev/null 2>&1 &
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright-core'
+          import assert from 'node:assert/strict'
+          const browser=await chromium.launch({channel:'chrome',headless:true})
+          for(const width of [390,1440]){
+            const page=await browser.newPage({viewport:{width,height:900}})
+            page.setDefaultTimeout(5500)
+            page.on('pageerror',e=>console.log('PAGE ERROR',e.message.slice(0,150)))
+            await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8091/')?r.continue():r.abort())
+            await page.goto('http://127.0.0.1:8091/portfolio.html')
+            await page.locator('button').filter({hasText:/^로고/}).first().click()
+            assert.equal(await page.locator('article:visible').count(),20)
+            await page.goto('http://127.0.0.1:8091/#/service/logo')
+            await page.waitForTimeout(1100)
+            console.log('URL',page.url(),'cards',await page.locator('[data-logo-card]').count())
+            const cards=page.locator('[data-logo-card]')
+            assert.equal(await cards.count(),20)
+            for(let i=0;i<20;i++){
+              await cards.nth(i).locator('button').evaluate(b=>b.click())
+              const dialog=page.locator('[aria-label$="로고 콘셉트 상세"]')
+              await dialog.waitFor()
+              const imgs=dialog.locator('img')
+              assert.equal(await imgs.count(),i<5?1:2)
+              await imgs.evaluateAll(async nodes=>{for(const n of nodes){n.loading='eager';await n.decode()}})
+              assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+2))
+              await page.keyboard.press('Escape')
+              await dialog.waitFor({state:'hidden'})
+            }
+            console.log('BROWSER PASS',width)
+          }
+          await browser.close()
           NODE

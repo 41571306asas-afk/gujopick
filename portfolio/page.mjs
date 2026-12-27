@@ -1,6 +1,7 @@
 // 포트폴리오 페이지(/portfolio). 작업을 추가하려면 portfolio/에 파일을 넣고 아래 categories에 한 줄 더한다.
 // 파일 이름 규칙: <id>.mp4 본편, <id>-preview.mp4 소리 없는 6초 미리보기, <id>.webp 대표 이미지(1280x720)
 // 세로 영상은 tall:true를 붙인다. 대표 이미지는 720x1280, 미리보기는 540x960
+import {logos} from './identity.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 const categories=[
@@ -91,15 +92,14 @@ export async function portfolio({publish,esc,read,write,origin}){
  const works=[
   ['onda','온다 클리닉','상세페이지','뷰티','수영장과 코발트블루를 배경으로 부위별 프로그램과 가격을 한눈에 보여주는 프로모션 시안입니다.',asset('onda.webp')],
   ['dealer','구조픽 모터스','홈페이지','자동차','차량을 직접 돌려 보며 살펴보는 3D 전시관입니다.','/dealer/card.jpg','/dealer/'],
-  ['yeou','여우커피','로고','카페','간판과 컵에 사용할 수 있는 카페 심벌입니다.','/assets/logo-yeou-2612.jpg'],
   ['stay','물낯','홈페이지','숙박','스크롤에 따라 낮에서 밤으로 바뀌는 풀빌라 예약 페이지입니다.','/stay/card.webp','/stay/'],
-  ['hongyeon','홍연','로고','음식점','매장 이름을 중심에 놓은 음식점 브랜드 디자인입니다.','/assets/logo-hongyeon-2612.jpg'],
   ['bike','구조픽 바이크','홈페이지','자동차','매물과 검수 정보를 확인하고 시승을 신청하는 바이크 매장입니다.','/bike/card.webp','/bike/'],
-  ['him','힘짐','로고','스포츠','한글 자모를 바벨 형태로 조합한 피트니스 센터 간판입니다.','/assets/logo-him-2612.jpg'],
   ['forge','포지 오토 스튜디오','홈페이지','자동차','자동차의 표면과 빛을 강조한 디테일링 스튜디오입니다.','/forge-tall.webp','/forge13.html'],
-  ['barrel','배럴노트','로고','음식점','매장 분위기를 담은 바 브랜드 로고입니다.','/assets/logo-barrel-2612.jpg']
  ].map(([id,name,type,kind,text,poster,url])=>({id,name,type,kind,text,poster,url}))
  all.forEach((v,i)=>works.splice(1+i*4,0,{...v,type:'광고영상',kind:['금융','IT','IT','패션'][i]||v.kind}))
+ if(logos.length!==20)throw Error("Logo gallery not ready")
+ works.splice(2,0,...logos.slice(0,5))
+ works.push(...logos.slice(5))
  const card=galleryCard(esc)
  const body=await gallery(works,esc)
  const form=`<h2 id="contact">제작 상담 신청</h2><form>
@@ -137,7 +137,7 @@ export async function portfolio({publish,esc,read,write,origin}){
  for(const [i,w] of works.entries()){
   if(w.url)continue
   const next=works.slice(i+1).concat(works.slice(0,i)).slice(0,4)
-  const media=w.video?`<video controls playsinline preload="metadata" poster="${w.poster}" aria-label="${w.name} 광고" src="${w.video}"></video>`:`<img src="${w.poster}" alt="${esc(w.name)} ${w.type} 전체 시안">`
+  const media=w.story?'<div style="overflow:hidden">'+w.story+'</div>':w.video?`<video controls playsinline preload="metadata" poster="${w.poster}" aria-label="${w.name} 광고" src="${w.video}"></video>`:`<img src="${w.poster}" alt="${esc(w.name)} ${w.type} 전체 시안">`
   page('/portfolio/'+w.id,w.name+' '+w.type+' 시안',w.text,`
    <div class="case wrap"><aside><a href="/portfolio">← 포트폴리오</a>　/　${w.type}
    <h1>${esc(w.name)}<span>.</span></h1><p>${esc(w.text)}</p>
