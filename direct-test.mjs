@@ -32,7 +32,7 @@ await ctx.route('**/*',async r=>{
  await p.setViewportSize({width:w,height:860})
  p.setDefaultTimeout(3600)
  let errors=[]
- p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
+ p.on('console',msg=>{if(msg.type()==='error'&&!msg.text().includes('Failed to load'))errors.push(msg.text().slice(0,150))});p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
  for(const [path,id] of pages){
   errors=[]
@@ -84,7 +84,7 @@ await ctx.route('**/*',async r=>{
    }
    if(errors.length)console.log('WARN',id,errors.slice(0,3))
    ok++
-  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>5)throw e}
+  }catch(e){console.log('DIAG',await p.evaluate(()=>[document.querySelector('input[name=shop]')?.value,document.querySelector('.viewport iframe')?.srcdoc.slice(0,240),document.querySelector('.toast')?.innerText]));console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>2)throw e}
  }
  console.log('DIRECT PASS',w,ok,'/41')
  

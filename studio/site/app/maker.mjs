@@ -196,9 +196,9 @@ function fillInfo(){
   try{
    const html=W.native?businessPage({...nativeProfile(),shop:W.info.shop||'우리 가게'}):await pageOf(compose(W.pkg,pack(),{label:W.industry,info:cleanInfo(W.info,false)}))
    if(n===version&&form.isConnected)view.srcdoc=html.replace('</head>',()=>'<script>('+previewLinks.toString()+')()</script></head>')
-  }catch(e){toast(e.message)}
+  }catch(e){console.error(e);toast(e.message)}
  }
- form.oninput=()=>{clearTimeout(timer);timer=setTimeout(draw,280)}
+ form.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(draw,280)})
  form.onsubmit=e=>{e.preventDefault();advance()};draw()
 }
 function readInfo(){for(const x of $$('form [name]'))W.info[x.name]=x.value.trim()}

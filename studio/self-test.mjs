@@ -15,7 +15,7 @@ function run(user,action,data={}){
 }
 import {connectDomain} from './domains.mjs'
 import {live} from './trial.mjs'
-import {enabled,styles,businessPage} from './self.mjs'
+import {enabled,styles,businessPage,wearKeys} from './self.mjs'
 assert.deepEqual(new Set(enabled),new Set(styles.map(x=>x[0])))
 const data={consent:true,profile:{shop:'시험',template:'hair',registration:'0000000000',industry:'중고폰',phone:'0000000000',representative:'시험대표',intro:'</script><script>throw 1</script>'}}
 assert.throws(()=>run(u,'selfPublish',{...data,consent:false}))
@@ -54,6 +54,10 @@ for(const template of enabled){
  const profile=business(submitted)
  assert.deepEqual(profile.treatment,{cover:{color:'d36d00',cut:true}})
  const html=businessPage(profile,{cover:'/image/cover'})
+ if(wearKeys[template]){
+  assert.ok(html.includes('src="/wear-'+wearKeys[template]+'.js"')&&html.includes('/image/cover')&&!html.includes('red;display:none'))
+  continue
+ }
  assert.ok(html.includes('src="/photo-motion.js"'),template)
  assert.equal(html.includes('src="/industry-motion.js"'),template==='dealer-3d')
  assert.ok(!businessPage(profile).includes('src="/photo-motion.js"'))
