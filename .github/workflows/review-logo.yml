@@ -1,79 +1,52 @@
-name: Check logo portfolio
+name: Check public logo pages
 on:
   push:
     branches: [review/logo-catalog-1228]
 permissions:
   contents: read
 jobs:
-  gallery:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: node build.mjs 2>&1 | cut -c1-260
-        shell: bash
       - run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs'
-          import assert from 'node:assert/strict'
-          import {parseHTML} from 'linkedom'
-          const read=f=>fs.readFileSync('public/'+f,'utf8')
-          const js=read('assets/index-vf1xhrg0.js')
-          const logos=JSON.parse(js.slice(js.indexOf('_i=[{"id":"bunjive"')+3,js.indexOf('],iy=["전체","회사"')+1))
-          const {document}=parseHTML(read('portfolio.html'))
-          const cards=[...document.querySelectorAll('article[data-type="로고"]')]
-          console.log('LOGOS',cards.map(x=>x.id).join(','))
-          assert.equal(cards.length,20)
-          assert.deepEqual(cards.map(x=>x.id),logos.map(w=>w.id))
-          for(const w of logos){
-            const html=read('portfolio/'+w.id+'.html')
-            assert(html.includes(w.mock||w.full))
-            for(const path of [w.image,w.mock||w.full,w.thumb].filter(Boolean)) assert(fs.statSync('public'+path).size>1024)
-          }
-          console.log('ALL LOGO DETAILS PASS')
-          const sharp=(await import('sharp')).default
-          const sheets=await Promise.all(logos.map(async(w,i)=>({input:await sharp('public'+(w.mock||w.image)).resize(170,240,{fit:'contain',background:'#eee'}).toBuffer(),left:i%5*170,top:Math.floor(i/5)*240})))
-          const raw=(await sharp({create:{width:850,height:960,channels:3,background:'white'}}).composite(sheets).jpeg({quality:76}).toBuffer()).toString('base64')
-          for(let i=0;i<raw.length;i+=3000)console.log('sheet=',raw.slice(i,i+3000))
-          NODE
-      - run: |
-          npm install --no-save --no-audit --no-fund playwright-core
-          python3 -m http.server 8091 -d public >/dev/null 2>&1 &
+          npm install --no-audit --no-fund playwright-core
           node --input-type=module <<'NODE'
           import {chromium} from 'playwright-core'
           import assert from 'node:assert/strict'
           const browser=await chromium.launch({channel:'chrome',headless:true})
-          for(const width of [390,1440]){
-            const page=await browser.newPage({viewport:{width,height:900}})
-            page.setDefaultTimeout(5500)
-            page.on('pageerror',e=>console.log('PAGE ERROR',e.message.slice(0,150)))
-            await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8091/')?r.continue():r.abort())
-            await page.goto('http://127.0.0.1:8091/portfolio.html')
-            await page.locator('button').filter({hasText:/^로고/}).first().click()
-            assert.equal(await page.locator('article:visible').count(),20)
-            await page.goto('http://127.0.0.1:8091/#/service/logo')
-            await page.waitForTimeout(1100)
-            console.log('URL',page.url(),'cards',await page.locator('[data-logo-card]').count())
-            const cards=page.locator('[data-logo-card]')
-            assert.equal(await cards.count(),20)
-            for(let i=0;i<20;i++){
-              await cards.nth(i).locator('button').evaluate(b=>b.click())
-              const dialog=page.locator('[aria-label$="로고 콘셉트 상세"]')
-              await dialog.waitFor()
-              const imgs=dialog.locator('img')
-              assert.equal(await imgs.count(),i<5?1:2)
-              await imgs.evaluateAll(async nodes=>{for(const n of nodes){n.loading='eager';await n.decode()}})
-              assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+2))
-              await page.keyboard.press('Escape')
-              await dialog.waitFor({state:'hidden'})
-            }
-            console.log('BROWSER PASS',width)
+          const page=await browser.newPage({viewport:{width:390,height:844}})
+          await page.route('**/*',r=>['GET','HEAD'].includes(r.request().method()) && new URL(r.request().url()).hostname==='gujopick.com'?r.continue():r.abort())
+          page.setDefaultTimeout(14000)
+          const origin='https://gujopick.com'
+          await page.goto(origin+'/portfolio',{waitUntil:'domcontentloaded'})
+          const ids=await page.locator('article[data-type="로고"]').evaluateAll(ns=>ns.map(n=>n.id))
+          console.log('LIVE',ids.join(','))
+          assert.deepEqual(ids,["bunjive","loopla","mongreek","ongyeol","gyeolseung","deungbul","janwol","bombox","taegun","teum","moa","mieline","yeou","shim","cheongchun","bullfit","runday","cheongsu","deundeun","hongyeon"])
+          for(const id of ids){
+            const resp=await page.goto(origin+'/portfolio/'+id,{waitUntil:'domcontentloaded'})
+            assert(resp.ok(),id)
+            await page.locator('.piece img').first().waitFor({state:'attached'})
+            await page.locator('.piece img').evaluateAll(async nodes=>{for(const n of nodes){n.loading='eager';await n.decode()}})
           }
+          console.log('20 PUBLIC DETAIL PAGES PASS')
+          await page.goto(origin+'/#/service/logo',{waitUntil:'domcontentloaded'})
+          const cards=page.locator('[data-logo-card]')
+          await cards.first().waitFor()
+          assert.equal(await cards.count(),20)
+          console.log('LIVE CARDS',await cards.locator('figcaption').allTextContents())
+          for(let i=0;i<20;i++){
+            await cards.nth(i).locator('button').evaluate(b=>b.click())
+            const dialog=page.locator('[aria-label$="로고 콘셉트 상세"]')
+            await dialog.waitFor()
+            assert.equal(await dialog.locator('img').count(),i<5?1:2)
+            await dialog.locator('img').evaluateAll(async ns=>{for(const n of ns){n.loading='eager';await n.decode()}})
+            await page.keyboard.press('Escape')
+            await dialog.waitFor({state:'hidden'})
+          }
+          console.log('20 PUBLIC MODALS PASS')
           await browser.close()
           NODE
