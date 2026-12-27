@@ -323,8 +323,8 @@ footer .logo{color:var(--ivory)}
 .lb-btn{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border:1px solid rgba(255,255,255,.4);border-radius:50%;color:#fff;font-size:18px}
 .lb-prev{left:18px}.lb-next{right:18px}
 .lb-close{position:absolute;top:20px;right:20px;width:52px;height:52px;border:1px solid rgba(255,255,255,.4);border-radius:50%;color:#fff;font-size:20px}
-.toast{position:fixed;z-index:95;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(520px,calc(100% - 32px));background:var(--forest);color:var(--ivory);border:1px solid rgba(201,168,111,.55);border-radius:10px;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);transition:transform .55s var(--ease)}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;z-index:95;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 140px));visibility:hidden;opacity:0;pointer-events:none;width:min(520px,calc(100% - 32px));background:var(--forest);color:var(--ivory);border:1px solid rgba(201,168,111,.55);border-radius:10px;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);transition:transform .55s var(--ease),opacity .3s,visibility 0s .55s}
+.toast.show{transform:translate(-50%,0);visibility:visible;opacity:1;pointer-events:auto;transition:transform .55s var(--ease),opacity .3s}
 .toast b{font-family:var(--serif);display:block;font-size:17px;margin-bottom:5px}
 .toast p{font-size:13.5px;color:rgba(247,243,234,.75)}
 @media(max-width:900px){.toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
@@ -735,8 +735,8 @@ footer .logo{color:var(--ivory)}
 </div>
 
 <div class="toast" id="toast" role="status">
-  <b id="toastTitle">예시 신청이 접수됐습니다</b>
-  <p id="toastBody">실제 예약이 아닌 디자인 견본 체험입니다.</p>
+  <b id="toastTitle"></b>
+  <p id="toastBody"></p>
 </div>
 
 <script>
