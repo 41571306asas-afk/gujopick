@@ -1,0 +1,186 @@
+{
+ "theme": {
+  "accent": "#08775d",
+  "font": "pretendard",
+  "motion": true
+ },
+ "menu": [
+  {
+   "label": "{items}",
+   "to": "items"
+  },
+  {
+   "label": "{gallery}",
+   "to": "gallery"
+  },
+  {
+   "label": "{steps}",
+   "to": "steps"
+  },
+  {
+   "label": "{visit}",
+   "to": "visit"
+  }
+ ],
+ "data": {
+  "banners": [
+   {
+    "small": "{steps}",
+    "title": "{cBannerOne}",
+    "image": "process"
+   },
+   {
+    "small": "{items}",
+    "title": "{cBannerTwo}",
+    "image": "product2"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "hero",
+   "type": "hero",
+   "variant": "shop",
+   "d": {
+    "kicker": "{cKicker}",
+    "title": "{cHeadline}",
+    "body": "{cLead}",
+    "cta": {
+     "label": "{action}",
+     "to": "inquiry"
+    },
+    "image": "product"
+   }
+  },
+  {
+   "id": "quick",
+   "type": "quick",
+   "variant": "tiles",
+   "d": {
+    "one": {
+     "label": "{action}",
+     "to": "inquiry"
+    },
+    "oneNote": "{cQuickAsk}",
+    "oneImage": "product3",
+    "two": {
+     "label": "{gallery} 보기",
+     "to": "#gallery"
+    },
+    "twoNote": "{cQuickSee}",
+    "twoImage": "product2"
+   }
+  },
+  {
+   "id": "items",
+   "type": "items",
+   "variant": "shelf",
+   "d": {
+    "title": "{cItems}",
+    "body": "{cItemsLead}"
+   }
+  },
+  {
+   "id": "board",
+   "type": "board",
+   "variant": "flow",
+   "d": {
+    "title": "{cPrice}",
+    "body": "{cPriceNote}",
+    "side": "{cSide}",
+    "sideNote": "{label}",
+    "image": "product",
+    "cta": {
+     "label": "{action}",
+     "to": "inquiry"
+    }
+   }
+  },
+  {
+   "id": "trust",
+   "type": "banner",
+   "variant": "card",
+   "d": {
+    "title": "{cBand}",
+    "body": "{cTrust}",
+    "image": "product2"
+   }
+  },
+  {
+   "id": "gallery",
+   "type": "gallery",
+   "variant": "cards",
+   "d": {
+    "title": "{cGallery}"
+   }
+  },
+  {
+   "id": "compare",
+   "type": "compare",
+   "variant": "slider",
+   "d": {
+    "title": "{before|과} {after|을} 비교해 보세요"
+   }
+  },
+  {
+   "id": "reviews",
+   "type": "reviews",
+   "variant": "cards",
+   "d": {
+    "title": "{review}"
+   }
+  },
+  {
+   "id": "steps",
+   "type": "steps",
+   "variant": "cards",
+   "d": {
+    "title": "{cSteps}",
+    "image": "process"
+   }
+  },
+  {
+   "id": "staff",
+   "type": "staff",
+   "variant": "row",
+   "d": {
+    "title": "{cStaff}"
+   }
+  },
+  {
+   "id": "inquiry",
+   "type": "inquiry",
+   "variant": "form",
+   "d": {
+    "title": "{cInquiry}",
+    "body": "{cInquiryLead}",
+    "done": "접수했습니다. 확인 후 연락드리겠습니다."
+   }
+  },
+  {
+   "id": "notices",
+   "type": "notices",
+   "variant": "list",
+   "d": {
+    "title": "공지사항"
+   }
+  },
+  {
+   "id": "faq",
+   "type": "faq",
+   "variant": "fold",
+   "d": {
+    "title": "자주 묻는 질문"
+   }
+  },
+  {
+   "id": "visit",
+   "type": "visit",
+   "variant": "split",
+   "d": {
+    "title": "{visit}",
+    "image": "store"
+   }
+  }
+ ]
+}

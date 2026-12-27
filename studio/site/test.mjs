@@ -27,7 +27,7 @@ for(const id of Object.keys(latest))for(const f of fixtures){
  const pkg=packages[id+'@'+latest[id]],pack=model.matchIndustry(industries,f.industry);assert.equal(pack.id,f.id)
  const d=model.compose(pkg,pack,{label:pack.label,info:f.info,data:f.data}),html=renderPage(d,{css:styles[d.tpl.style],media})
  const text=html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g,'')
- assert(!/\{[a-zA-Z]+(\||\})/.test(text),'token');assert.equal((html.match(/<h1/g)||[]).length,1);assert(html.includes('noindex'));assert(text.includes(f.info.shop))
+ assert(!/\{[a-zA-Z0-9]+(\||\})/.test(text),'token');assert.equal((html.match(/<h1/g)||[]).length,1);assert(html.includes('noindex'));assert(text.includes(f.info.shop))
  assert(d.sections.map(s=>s.type).join()===pkg.defaults.sections.map(s=>s.type).join(),'구성 유지')
  const paid=renderPage(d,{media,paid:true,canonical:'https://x.example/'});for(const [n,m] of Object.entries(media))if(m.scope==='sample')assert(!paid.includes('/tpl/media/'+n),'체험용 사진은 정식 화면에서 제외: '+n);assert(paid.includes('index,follow'))
  const other=industries.find(p=>p.id!==pack.id);for(const w of [other.vocab.action])if(w!==pack.vocab.action)assert(!text.includes(w),f.id+' 화면에 다른 업종 문구')
@@ -35,12 +35,20 @@ for(const id of Object.keys(latest))for(const f of fixtures){
 }
 assert.equal(model.fill('{shop|이} {shop|을}',{shop:'전자마켓'}),'전자마켓이 전자마켓을');assert.equal(model.fill('{shop|은}',{shop:'카페'}),'카페는')
 for(const c of ['#ffffff','#000000','#ffee00','#0000ff','#ff4a1c']){const p=model.palette(c);assert(model.contrast(p.accent,p.on)>=4.5,c);assert(model.contrast(p.deep,'#ffffff')>=4.5,c);assert(model.contrast(p.glow,'#1b1f22')>=4.5,c)}
+// 쇼핑몰형 견본: 배너·바로가기·진열·시세판, 스타일에 없는 모양은 버림, 거래 내역은 고객이 넣을 때만
+{const pkg=packages['mall@'+latest.mall],pack=industries.find(p=>p.id==='phone'),d=model.compose(pkg,pack,{info:fixtures[0].info}),h=renderPage(d,{css:styles[d.tpl.style],media}).replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g,'')
+ assert.equal(d.data.banners.length,2);assert.equal((h.match(/class="slide /g)||[]).length,3);for(const x of ['data-shelf','data-flow','class="kinds"','class="dock"','고객센터','data-find'])assert(h.includes(x),x)
+ assert(d.data.items.every(x=>x.image.cut&&x.price==='상태별 견적')&&!d.data.deals.length&&!d.data.reviews.length&&!h.includes('id="reviews"'),'금액·거래·후기를 만들지 않음')
+ const own=model.normalize({...d,data:{...d.data,deals:[{name:'직접 넣은 거래',price:'100,000원',date:'2026-12-01'}]}});assert(renderPage(own,{media}).includes('직접 넣은 거래'))
+ const odd=model.normalize({...d,sections:[...d.sections,{id:'odd',type:'hero',variant:'slip',d:{}}]});assert.equal(odd.sections.at(-1).variant,'shop')
+ const old=packages['slip@'+latest.slip],back=model.switchTemplate(own,old,pack);assert.equal(back.data.deals.length,1);assert(back.sections.every(s=>!['quick','board'].includes(s.type)))
+ assert.throws(()=>validatePackage({...structuredClone(old),defaults:{...old.defaults,sections:[...old.defaults.sections,{id:'board',type:'board',variant:'flow',d:{}}]}},{styles:Object.keys(styles)}))}
 console.log('PASS templates x industries, tokens, contrast, SEO')
 
 // 2. 작성 → 저장 → 게시
 const info={shop:'시험전자',owner:'시험대표',registration:'0000000000',phone:'0200000000',address:'서울 중구 세종대로 110',hours:'평일 10시'}
-assert((await api('a',{action:'site.catalog'})).templates.some(t=>t.id==='slip'))
-const {id}=await api('a',{action:'site.create',template:'slip',industry:'중고폰 매입',info})
+assert((await api('a',{action:'site.catalog'})).templates.some(t=>t.id==='mall'))
+const {id}=await api('a',{action:'site.create',template:'mall',industry:'중고폰 매입',info})
 let o=await api('a',{action:'site.open',id});assert.equal(o.draft.ind.id,'phone');assert.equal(o.live,null)
 await api('b',{action:'site.open',id},404);await api('owner',{action:'site.open',id},403)
 const evil=structuredClone(o.draft);evil.sections[0].d.title='<img src=x onerror=alert(1)>';evil.sections[0].d.cta={label:'x',to:'javascript:alert(1)'};evil.sections[0].script='x';evil.theme.accent='red;}body{display:none';evil.info.kakao='https://evil.example/'
@@ -93,12 +101,12 @@ o=await api('a',{action:'site.open',id});o.draft.sections[0].d.title='정식 운
 await change(s=>{s.orders.find(o=>o.site===id).test=false;return {}});v=await visit({trial:pub});assert(v.body.includes('rel="canonical" href="https://gujopick.com/site/'+pub));assert.match(v.head['x-robots-tag'],/index, follow/);assert((await visit({trial:pub,map:'1'})).body.includes('<urlset'))
 await act('a','requestDomain',{domain:'store.example.com'})
 await change(s=>{s.orders.find(o=>o.site===id).custom.active=true;return {}});v=await visit({website:'store.example.com'});assert(v.body.includes('https://store.example.com/')&&v.body.includes('data-lead="/lead"')&&v.body.includes('/image/'));assert.equal((await lead({lead:'host',website:'store.example.com'},{...q,message:'도메인 문의'})).status,200)
-const dup=await api('b',{action:'site.create',template:'slip',industry:'카페',info});const dd=await api('b',{action:'site.open',id:dup.id});await api('b',{action:'site.publish',id:dup.id,rev:dd.rev,consent:true},409) // 같은 사업자번호
+const dup=await api('b',{action:'site.create',template:'mall',industry:'카페',info});const dd=await api('b',{action:'site.open',id:dup.id});await api('b',{action:'site.publish',id:dup.id,rev:dd.rev,consent:true},409) // 같은 사업자번호
 console.log('PASS trial end, extension, deposit, approval, live edit, indexing, domain')
 
 // 6. 관리자 견본: 복제 → 수정 → 배포 → 공개 → 고객 사용 → 수정·삭제해도 고객 홈페이지는 그대로
 await api('a',{action:'tpl.list'},403)
-await api('owner',{action:'tpl.duplicate',id:'slip',newId:'slip-cafe',title:'카페용 전표'})
+await api('owner',{action:'tpl.duplicate',id:'mall',newId:'slip-cafe',title:'카페용 전표'})
 let {pkg}=await api('owner',{action:'tpl.get',id:'slip-cafe',version:'draft'});assert(!(await api('b',{action:'site.catalog'})).templates.some(t=>t.id==='slip-cafe'))
 await api('owner',{action:'tpl.meta',id:'slip-cafe',patch:{public:true}},409)
 for(const bad of [p=>{p.components={x:'alert(1)'}},p=>{p.manifest.script='x'},p=>{p.manifest.style='custom'},p=>{p.defaults.sections[0].type='iframe'},p=>{p.defaults.sections[0].d.title='<script>'},p=>{p.defaults.sections=p.defaults.sections.filter(s=>s.type!=='hero')}]){const x=structuredClone(pkg);bad(x);await api('owner',{action:'tpl.save',pkg:x},409)}
@@ -108,7 +116,7 @@ const c=await api('b',{action:'site.create',template:'slip-cafe',industry:'카�
 pkg.defaults.sections[0].d.title='바뀐 견본 문구';await api('owner',{action:'tpl.save',pkg});assert.equal((await api('owner',{action:'tpl.release',id:'slip-cafe'})).version,'1.0.1');assert((await visit({trial:cp.order.key})).body.includes('카페 전용 문구'))
 await api('owner',{action:'tpl.rollback',id:'slip-cafe',version:'1.0.0'});await api('owner',{action:'tpl.remove',id:'slip-cafe'});assert((await visit({trial:cp.order.key})).body.includes('카페 전용 문구'));co=await api('b',{action:'site.open',id:c.id});co.draft.sections[0].d.title='삭제 뒤 수정';r=await api('b',{action:'site.save',id:c.id,rev:co.rev,doc:co.draft});await api('b',{action:'site.publish',id:c.id,rev:r.rev,consent:true});assert((await visit({trial:cp.order.key})).body.includes('삭제 뒤 수정'))
 await api('b',{action:'site.create',template:'slip-cafe',industry:'카페',info},409)
-r=await api('b',{action:'site.switch',id:c.id,rev:r.rev+1,template:'slip'});assert.equal(r.draft.tpl.id,'slip');assert.equal(r.draft.info.shop,'느린오후')
+r=await api('b',{action:'site.switch',id:c.id,rev:r.rev+1,template:'mall'});assert.equal(r.draft.tpl.id,'mall');assert.equal(r.draft.info.shop,'느린오후')
 const pk=structuredClone(packages['slip@'+latest.slip]);pk.manifest.id='from-file';await api('owner',{action:'tpl.import',pkg:pk});assert((await api('owner',{action:'tpl.list'})).rows.some(x=>x.id==='from-file'&&x.draft))
 console.log('PASS admin templates, code rejection, version pinning, deletion safety')
 

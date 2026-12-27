@@ -1,8 +1,8 @@
 // 고객 홈페이지 문서 모델. 서버와 브라우저가 같은 파일을 쓴다. 외부 의존성 없음.
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
-import {blocks} from './blocks.mjs'
+import {blocks,looks} from './blocks.mjs'
 export const DOC=2
-export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8}
+export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 export const fail=(msg,status=409)=>{throw Object.assign(Error(msg),{status})}
 const need=(ok,msg)=>{if(!ok)fail(msg)}
@@ -21,12 +21,14 @@ export const INFO={
 export const LISTS={
  items:{label:'상품·서비스',max:LIMITS.items,fields:{name:['이름',40,1],group:['분류',20],price:['가격',24],desc:['설명',90],image:['사진','4:3']}},
  staff:{label:'담당자',max:LIMITS.staff,fields:{name:['이름',20,1],role:['역할',30],desc:['소개',90],image:['사진','4:5']}},
- reviews:{label:'후기',max:LIMITS.reviews,fields:{body:['후기 내용',240,1],by:['작성자',24],from:['출처',30]}},
+ reviews:{label:'후기',max:LIMITS.reviews,fields:{body:['후기 내용',240,1],title:['제목',40],by:['작성자',24],from:['출처',30],image:['사진','4:3']}},
  notices:{label:'공지',max:LIMITS.notices,fields:{title:['제목',60,1],body:['내용',400],date:['날짜',12]}},
  faq:{label:'자주 묻는 질문',max:LIMITS.faq,fields:{title:['질문',70,1],body:['답변',300]}},
  steps:{label:'진행 과정',max:LIMITS.steps,fields:{title:['단계',26,1],body:['설명',110]}},
- gallery:{label:'갤러리',max:LIMITS.gallery,fields:{image:['사진','4:3'],title:['설명',40]}},
- compare:{label:'전후 비교',max:8,fields:{before:['전','4:3'],after:['후','4:3'],title:['설명',40]}}
+ gallery:{label:'갤러리',max:LIMITS.gallery,fields:{image:['사진','4:3'],title:['제목',40],desc:['짧은 설명',60]}},
+ compare:{label:'전후 비교',max:8,fields:{before:['전','4:3'],after:['후','4:3'],title:['설명',40]}},
+ banners:{label:'첫 화면 추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
+ deals:{label:'거래 내역',max:LIMITS.deals,fields:{name:['제품',40,1],price:['금액',24],date:['날짜',12],note:['짧은 설명',30],image:['사진','1:1']}}
 }
 export const FONTS={
  plex:{label:'기본 (IBM Plex)',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
@@ -87,7 +89,7 @@ export function normalize(raw,{strict=false}={}){
  need(raw&&raw.v===DOC&&raw.tpl?.id,'홈페이지 문서를 확인하세요.')
  const sections=[],ids=new Set()
  for(const s of (raw.sections||[]).slice(0,LIMITS.sections)){
-  const b=blocks[s.type];if(!b)continue
+  const b=blocks[s.type],shape=b?looks(raw.tpl.style,s.type):[];if(!shape.length)continue
   let id=/^[a-z][a-z0-9-]{1,20}$/.test(s.id)&&!ids.has(s.id)?s.id:uid();ids.add(id)
   const d={}
   for(const [k,f] of Object.entries(b.fields)){
@@ -100,7 +102,7 @@ export function normalize(raw,{strict=false}={}){
    }else if(f.type==='url'){const u=link(v,f.hosts);if(u)d[k]=u}
    else if(v!==undefined&&v!==null)d[k]=clean(v,f.max+40*(/\{/.test(v)))
   }
-  sections.push({id,type:s.type,variant:b.variants[s.variant]?s.variant:Object.keys(b.variants)[0],...(s.hide===true?{hide:true}:{}),d})
+  sections.push({id,type:s.type,variant:shape.includes(s.variant)?s.variant:shape[0],...(s.hide===true?{hide:true}:{}),d})
  }
  need(sections.some(s=>s.type==='hero'),'첫 화면 섹션이 필요합니다.')
  const data={};for(const k of Object.keys(LISTS))data[k]=cleanList(k,raw.data?.[k])
@@ -157,12 +159,15 @@ export function matchIndustry(packs,text){
  }
  return best||packs.find(p=>p.id==='general')
 }
+// 견본이 부르는 사진 자리. 업종 팩에 없으면 가까운 사진으로 대신한다. cut-으로 시작하는 사진은 배경을 지운 제품 사진이다.
+const NEAR={product:'hero',product2:'process',product3:'process'}
 export function compose(pkg,pack,{label,info={},data={},logo}={}){
  const m=pack.media||{},focus=pack.focus||{}
- const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
+ const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,...(/^cut-/.test(name)?{cut:true}:{}),z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
+ const place=n=>m[n]??m[NEAR[n]]
  const sections=pkg.defaults.sections.map(s=>{
   const d=structuredClone(s.d||{})
-  for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){const name=m[d[k]];d[k]=shot(name);if(!d[k])delete d[k]}
+  for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){d[k]=shot(place(d[k]));if(!d[k])delete d[k]}
   if(pack.go)for(const v of Object.values(d))if(v?.label==='{action}')v.to=pack.go
   const skip=s.when&&!(pack.modules||[]).includes(s.when)
   return {id:s.id,type:s.type,variant:s.variant,...(s.hide||skip?{hide:true}:{}),d}
@@ -175,7 +180,8 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  return normalize({v:DOC,tpl:{id:pkg.manifest.id,version:pkg.manifest.version,title:pkg.manifest.title,style:pkg.manifest.style},
   ind:{id:pack.id,label:name},vocab:{...pack.vocab,...copy},
   form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
-  data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map(n=>({image:shot(n)}))}})
+  data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map((n,i)=>({...pack.gallery?.[i],image:shot(n)})),
+  banners:own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))}})
 }
 // 견본만 바꾸고 콘텐츠는 유지
 export function switchTemplate(doc,pkg,pack){

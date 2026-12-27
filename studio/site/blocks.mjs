@@ -38,6 +38,16 @@ export function pic(c,path,v,{ratio='4/3',alt='',cls='',big=false,eager=false,na
  const pos=`--fx:${v.fx}%;--fy:${v.fy}%`+(v.z>1?`;--z:${v.z}`:'')+(v.mx!==undefined?`;--mx:${v.mx}%;--my:${v.my}%;--mz:1`:'')
  return `<div class="pic${v.cut?' cut':''} ${cls}" style="--r:${r}"${e}><img src="${esc(src)}" alt="${esc(v.alt||c.alt(v.src)||fill(alt,c.w))}" style="${pos}"${v.w?` width="${Math.round(v.w)}" height="${Math.round(v.h)}"`:''} ${eager?'fetchpriority="high"':'loading="lazy" decoding="async"'}></div>`
 }
+// 견본 스타일마다 그릴 수 있는 모양. 적지 않은 섹션은 모든 모양을 쓸 수 있고, 빈 목록이면 그 스타일에 없는 섹션이다.
+const STYLES={
+ slip:{frame:'basic',only:{hero:['slip','cover'],quick:[],board:[],items:['grid','list'],steps:['bench','row'],gallery:['strip','mosaic'],reviews:['columns'],banner:['band']}},
+ mall:{frame:'shop',only:{hero:['shop'],items:['shelf','grid','list'],steps:['cards','row'],gallery:['cards','strip'],reviews:['cards'],banner:['card','band']}}
+}
+const styleOf=style=>STYLES[String(style||'').split('@')[0]]
+export const looks=(style,type)=>{const all=Object.keys(blocks[type].variants),only=styleOf(style)?.only[type];return only?all.filter(v=>only.includes(v)):all}
+export const frameOf=style=>styleOf(style)?.frame||'basic'
+const PATHS={left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',find:'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20',call:'M5 4h4l2 5-2.6 1.6a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2A2 2 0 0 1 5 4z',home:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',list:'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z',ask:'M4 5h16v11H9l-5 4z',up:'M5 15l7-7 7 7',stop:'M8 5v14M16 5v14',go:'M8 5l11 7-11 7z',check:'M5 12.5l4.5 4.5L19 7.5'}
+export const icon=k=>`<svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`
 const head=(c,s,cls='')=>`<header class="head ${cls}">${f(c,s,'title',{tag:'h2'})}${blocks[s.type].fields.body?f(c,s,'body',{cls:'lead'}):''}</header>`
 const row=(c,key,i,k,o={})=>{const spec=LISTS[key].fields[k];return text(c,`d.${key}.${i}.${k}`,c.doc.data[key][i][k],{max:spec[1],ph:spec[0],...o})}
 const price=x=>x.price||'문의'
@@ -60,19 +70,39 @@ const map=c=>({naver:target(c,'map'),kakao:c.doc.info.address?'https://map.kakao
 export const blocks={
  hero:{label:'첫 화면',once:true,fields:{kicker:T('짧은 소개',30),title:T('큰 제목',44,{lines:3}),body:T('설명',110),slip:T('전표 제목',24),note:T('전표 안내',70),cta:L('주 버튼'),cta2:L('보조 버튼'),image:I('대표 사진','16:10',[1600,1000])},
   variants:{
+   // 배너가 옆으로 넘어가는 첫 화면. 첫 장은 섹션 문구, 다음 장은 '첫 화면 추가 배너' 목록이다.
+   shop:(c,s)=>{const more=c.doc.data.banners,to=target(c,s.d.cta?.to||'inquiry'),n=more.length+1
+    return `${open(s,'hero hero-shop'+(c.edit?' flat':''),' data-slides aria-label="배너"')}<div class="rail"${n>1&&!c.edit?' tabindex="0"':''}>
+    <article class="slide s0"><div class="wrap"><div class="sl">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-line')}</div></div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',big:true,eager:true,alt:'{shop} 대표 사진'})}</div></article>
+    ${more.map((x,i)=>`<article class="slide s${1+i%3}"><div class="wrap"><div class="sl">${row(c,'banners',i,'small',{cls:'kicker'})}${row(c,'banners',i,'title',{tag:'h2'})}</div>${pic(c,`d.banners.${i}.image`,x.image,{ratio:'4:3',big:true,alt:x.title})}${to&&!c.edit?`<a class="cover" href="${esc(to)}"${out(to)} aria-label="${esc(fill(x.title,c.w).replace(/\n/g,' '))}"></a>`:''}</div></article>`).join('')}</div>
+    ${c.edit?'<p class="wrap more-b"><button type="button" class="btn btn-line" data-add="banners">배너 추가</button></p>':n>1?`<div class="sl-n"><button type="button" data-go="-1" aria-label="이전 배너">${icon('left')}</button><span aria-live="off"><b>1</b> / ${n}</span><button type="button" data-go="1" aria-label="다음 배너">${icon('right')}</button><button type="button" data-hold aria-label="자동 넘김 멈추기">${icon('stop')}</button></div>`:''}</section>`},
    slip:(c,s)=>`${open(s,'hero hero-slip')}<div class="hero-bg">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:10',big:true,eager:true,alt:'{shop} 대표 사진',name:' '})}</div>
    <div class="tag" data-stamp>${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-line')}</div></div>${slip(c,s)}</section>`,
    cover:(c,s)=>`${open(s,'hero hero-cover')}<div class="hero-bg">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:10',big:true,eager:true,alt:'{shop} 대표 사진',name:' '})}</div>
    <div class="cover-in">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-accent')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-line')}</div></div></section>`}},
+ quick:{label:'바로가기',once:true,fields:{one:L('왼쪽 버튼'),oneNote:T('왼쪽 설명',30),oneImage:I('왼쪽 사진','4:3',[600,450]),two:L('오른쪽 버튼'),twoNote:T('오른쪽 설명',30),twoImage:I('오른쪽 사진','4:3',[600,450])},
+  // 품목 아이콘은 상품·서비스 목록의 분류에서 자동으로 만든다.
+  variants:{tiles:(c,s)=>{const all=c.doc.data.items,g=groups(all),box=c.doc.sections.find(x=>x.type==='items'&&!x.hide)
+   const kinds=(g.length>3?g.map(n=>[n,all.find(x=>x.group===n&&x.image)||{},n]):all.map(x=>[x.name,x,x.group||''])).slice(0,8),shots=c.edit||kinds.some(k=>k[1].image&&c.img(k[1].image.src))
+   const tile=k=>`<div class="tile-b tile-${k}"><div><b>${button(c,`s.${s.id}.${k}`,s.d[k],'tile-t')}</b>${f(c,s,k+'Note')}</div>${pic(c,`s.${s.id}.${k}Image`,s.d[k+'Image'],{ratio:'4:3'})}</div>`
+   return `${open(s,'quick')}<div class="wrap"><div class="tiles">${['one','two'].filter(k=>s.d[k]||c.edit).map(tile).join('')}</div>${box&&kinds.length>1?`<ul class="kinds${shots?'':' plain'}" style="--n:${[5,6,9].includes(kinds.length)?3:4}">${kinds.map(([n,x,p])=>`<li><a href="#${box.id}" data-kind="${esc(p)}">${shots?pic({...c,edit:false},'',x.image,{ratio:'1:1',name:fill(n,c.w).slice(0,2)}):''}<span>${esc(fill(n,c.w))}</span></a></li>`).join('')}</ul>`:''}</div></section>`}}},
+ board:{label:'흐르는 시세판',list:'items',fields:{title:T('제목',32),body:T('설명',90),side:T('왼쪽 큰 문구',40,{lines:2}),sideNote:T('왼쪽 작은 문구',40),image:I('왼쪽 사진','4:3',[900,700]),cta:L('버튼')},
+  // 거래 내역을 넣으면 거래 내역을, 없으면 상품·서비스 목록을 보여준다. 거래 내역은 꾸며내지 않는다.
+  variants:{flow:(c,s)=>{const key=c.doc.data.deals.length?'deals':'items',all=c.doc.data[key],shots=c.edit||all.some(x=>x.image&&c.img(x.image.src))
+   const one=(x,i)=>`<li${shots?'':' class="plain"'}>${shots?pic(c,`d.${key}.${i}.image`,x.image,{ratio:'1:1',alt:x.name,name:fill(x.name,c.w).slice(0,2)}):''}<div>${key==='deals'?`<p class="when">${row(c,'deals',i,'date',{tag:'time'})}${row(c,'deals',i,'note',{tag:'span'})}</p>`:x.group?`<p class="when"><span>${esc(fill(x.group,c.w))}</span></p>`:''}${row(c,key,i,'name',{tag:'h3'})}${c.edit?row(c,key,i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}</div></li>`
+   const col=n=>`<ul>${all.map((x,i)=>i%2===n?one(x,i):'').join('')}</ul>`
+   return `${open(s,'board')}<div class="wrap">${head(c,s,'mid')}<div class="bd"><div class="bd-side"><div>${f(c,s,'sideNote')}${f(c,s,'side',{tag:'h3'})}</div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3'})}</div><div class="bd-flow${c.edit?' flat':''}" ${c.edit?'':'data-flow tabindex="0" role="group" aria-label="'+esc(fill('{items}',c.w))+'"'}>${col(0)}${all.length>1?col(1):''}</div></div><p class="mid-b">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-pill')}</p></div></section>`}}},
  items:{label:'상품·서비스 목록',list:'items',fields:{title:T('제목',32),body:T('설명',90)},
   variants:{
+   shelf:(c,s)=>items(c,s,'shelf'),
    grid:(c,s)=>items(c,s,'grid'),
    list:(c,s)=>items(c,s,'list')}},
  steps:{label:'진행 과정',list:'steps',fields:{title:T('제목',32),body:T('설명',90),image:I('과정 사진','4:5',[1000,1200])},
   variants:{
+   cards:(c,s)=>`${open(s,'steps steps-cards')}<div class="wrap">${head(c,s,'mid')}<div class="st"><div class="st-pic">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:5',big:true,alt:'{steps}'})}</div><ol>${c.doc.data.steps.map((x,i)=>`<li data-r><i aria-hidden="true">${i+1}</i>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></div></section>`,
    bench:(c,s)=>`${open(s,'steps dark')}<div class="wrap steps-in"><div class="steps-pic" data-scan>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:5',alt:'{steps}',name:' '})}<i class="scan" aria-hidden="true"></i></div><div>${head(c,s)}<ol>${c.doc.data.steps.map((x,i)=>`<li data-r>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></div></section>`,
    row:(c,s)=>`${open(s,'steps steps-row')}<div class="wrap">${head(c,s)}<ol>${c.doc.data.steps.map((x,i)=>`<li data-r>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></section>`}},
- price:{label:'가격 안내',list:'items',fields:{title:T('제목',32),body:T('설명',90),note:T('가격 안내 문구',140)},
+ price:{label:'가격표',list:'items',fields:{title:T('제목',32),body:T('설명',90),note:T('가격 안내 문구',140)},
   variants:{sheet:(c,s)=>{
    const all=c.doc.data.items,g=groups(all),sets=g.length?g.map(n=>[n,all.map((x,i)=>[x,i]).filter(([x])=>x.group===n)]):[['',all.map((x,i)=>[x,i])]]
    const rest=g.length?all.map((x,i)=>[x,i]).filter(([x])=>!x.group):[];if(rest.length)sets.push(['기타',rest])
@@ -83,18 +113,23 @@ export const blocks={
   variants:{slider:(c,s)=>`${open(s,'compare')}<div class="wrap">${head(c,s)}<div class="pairs">${c.doc.data.compare.map((x,i)=>`<figure data-compare style="--at:50%">${pic(c,`d.compare.${i}.after`,x.after,{alt:'{after} '+(x.title||''),cls:'after'})}<div class="cut-l">${pic(c,`d.compare.${i}.before`,x.before,{alt:'{before} '+(x.title||''),cls:'before'})}</div><span class="lb l">${esc(fill('{before}',c.w))}</span><span class="lb r">${esc(fill('{after}',c.w))}</span>${c.edit?'':'<input type="range" min="0" max="100" value="50" aria-label="전후 비교 위치">'}${row(c,'compare',i,'title',{tag:'figcaption'})}</figure>`).join('')}</div></div></section>`}},
  gallery:{label:'사진 갤러리',list:'gallery',fields:{title:T('제목',32),body:T('설명',90)},
   variants:{
+   cards:(c,s)=>`${open(s,'gallery gallery-cards')}<div class="wrap">${head(c,s,'mid')}<ul class="goods">${c.doc.data.gallery.map((x,i)=>`<li data-r>${pic(c,`d.gallery.${i}.image`,x.image,{ratio:'1:1',alt:x.title||'{shop} 사진'})}<div class="g-in">${row(c,'gallery',i,'title',{tag:'h3'})}${row(c,'gallery',i,'desc')}</div></li>`).join('')}</ul></div></section>`,
    strip:(c,s)=>gallery(c,s,'strip'),
    mosaic:(c,s)=>gallery(c,s,'mosaic')}},
  reviews:{label:'고객 후기',list:'reviews',fields:{title:T('제목',32),body:T('설명',90)},
-  variants:{columns:(c,s)=>`${open(s,'reviews')}<div class="wrap">${head(c,s)}<div class="quotes">${c.doc.data.reviews.map((x,i)=>`<blockquote data-r>${row(c,'reviews',i,'body')}<footer>${row(c,'reviews',i,'by',{tag:'cite'})}${row(c,'reviews',i,'from',{tag:'span'})}</footer></blockquote>`).join('')}</div></div></section>`}},
+  variants:{
+   cards:(c,s)=>`${open(s,'reviews reviews-cards')}<div class="wrap">${head(c,s)}<div class="notes-r">${c.doc.data.reviews.map((x,i)=>`<blockquote data-r>${row(c,'reviews',i,'from',{tag:'span',cls:'from'})}${row(c,'reviews',i,'title',{tag:'h3'})}${row(c,'reviews',i,'body')}${pic(c,`d.reviews.${i}.image`,x.image,{ratio:'4:3',alt:'후기 사진'})}<footer>${row(c,'reviews',i,'by',{tag:'cite'})}</footer></blockquote>`).join('')}</div></div></section>`,
+   columns:(c,s)=>`${open(s,'reviews')}<div class="wrap">${head(c,s)}<div class="quotes">${c.doc.data.reviews.map((x,i)=>`<blockquote data-r>${x.title||c.edit?row(c,'reviews',i,'title',{tag:'h3'}):''}${row(c,'reviews',i,'body')}<footer>${row(c,'reviews',i,'by',{tag:'cite'})}${row(c,'reviews',i,'from',{tag:'span'})}</footer></blockquote>`).join('')}</div></div></section>`}},
  notices:{label:'공지사항',list:'notices',fields:{title:T('제목',32)},
   variants:{list:(c,s)=>`${open(s,'folds')}<div class="wrap two">${head(c,s)}<div>${c.doc.data.notices.map((x,i)=>`<details${c.edit?' open':''}><summary>${row(c,'notices',i,'title',{tag:'h3'})}${row(c,'notices',i,'date',{tag:'time'})}</summary>${row(c,'notices',i,'body')}</details>`).join('')}</div></div></section>`}},
  faq:{label:'자주 묻는 질문',list:'faq',fields:{title:T('제목',32)},
   variants:{fold:(c,s)=>`${open(s,'folds')}<div class="wrap two">${head(c,s)}<div>${c.doc.data.faq.map((x,i)=>`<details${c.edit||!i?' open':''}><summary>${row(c,'faq',i,'title',{tag:'h3'})}</summary>${row(c,'faq',i,'body')}</details>`).join('')}</div></div></section>`}},
  story:{label:'업체 소개',fields:{title:T('제목',40,{lines:2}),body:T('소개 글',400),image:I('소개 사진','4:3',[1200,900]),cta:L('버튼')},
   variants:{split:(c,s)=>`${open(s,'story')}<div class="wrap story-in"><div>${f(c,s,'title',{tag:'h2'})}${f(c,s,'body')}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-line')}</div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',alt:'{shop}'})}</div></section>`}},
- banner:{label:'강조 띠',fields:{title:T('문구',50),cta:L('버튼')},
-  variants:{band:(c,s)=>`${open(s,'band')}<div class="wrap">${f(c,s,'title',{tag:'h2'})}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink')}</div></section>`}},
+ banner:{label:'강조 띠',fields:{title:T('문구',50),body:T('작은 문구',60),cta:L('버튼'),image:I('사진','4:3',[900,700])},
+  variants:{
+   card:(c,s)=>`${open(s,'trust')}<div class="wrap"><div class="tr"><i class="mark" aria-hidden="true">${icon('check')}</i><div>${f(c,s,'title',{tag:'h2'})}${f(c,s,'body')}</div>${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-pill')}${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3'})}</div></div></section>`,
+   band:(c,s)=>`${open(s,'band')}<div class="wrap">${f(c,s,'title',{tag:'h2'})}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink')}</div></section>`}},
  video:{label:'홍보 영상',fields:{title:T('제목',32),body:T('설명',90),url:{type:'url',label:'유튜브 주소',hosts:['youtube.com','youtu.be']},image:I('영상 표지','16:9',[1280,720])},
   // 게시 페이지는 보안상 외부 플레이어를 넣지 않는다. 표지를 누르면 유튜브에서 재생된다.
   variants:{poster:(c,s)=>s.d.url||c.edit?`${open(s,'video')}<div class="wrap">${head(c,s)}<a class="play" href="${esc(s.d.url||'#')}"${out(s.d.url||'')}${c.edit?` data-u="s.${s.id}.url"`:''}>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:9',alt:'{shop} 영상',name:'영상 표지'})}<b>유튜브에서 보기</b></a></div></section>`:''}},
@@ -121,9 +156,12 @@ export const blocks={
    return `${open(s,'visit')}<div class="wrap visit-in">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',alt:'{shop} 매장'})}<div>${head(c,s)}<dl class="lines">${[['address','주소'],['hours','영업시간'],['closed','휴무일'],['phone','전화']].filter(([k])=>i[k]||c.edit&&k!=='closed').map(([k,l])=>`<div><dt>${l}</dt>${text(c,'i.'+k,i[k],{tag:'dd',max:INFO[k].max,ph:INFO[k].label+' 입력'})}</div>`).join('')}</dl><div class="cta">${m.naver?`<a class="btn btn-ink" href="${esc(m.naver)}"${out(m.naver)}>네이버 지도로 길찾기</a>`:''}${m.kakao?`<a class="btn btn-line" href="${esc(m.kakao)}"${out(m.kakao)}>카카오맵</a>`:''}</div></div></div></section>`}}}
 }
 function items(c,s,mode){
- const all=c.doc.data.items,g=groups(all),search=all.length>5
- return `${open(s,'items items-'+mode,' data-items')}<div class="wrap">${head(c,s)}${g.length>1||search?`<div class="filter">${g.length>1?`<div class="tabs" role="group" aria-label="분류"><button type="button" aria-pressed="true" data-g="">전체</button>${g.map(x=>`<button type="button" aria-pressed="false" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}${search?`<input type="search" placeholder="${esc(fill('{search}',c.w))}" aria-label="${esc(fill('{search}',c.w))}">`:''}</div>`:''}
- <ul class="goods">${all.map((x,i)=>`<li data-r data-g="${esc(x.group||'')}" data-q="${esc((x.name+' '+(x.group||'')+' '+(x.desc||'')).toLowerCase())}">${pic(c,`d.items.${i}.image`,x.image,{ratio:'4:3',alt:x.name,name:x.name})}<div class="g-in">${row(c,'items',i,'name',{tag:'h3'})}${row(c,'items',i,'desc')}${c.edit?row(c,'items',i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}</div></li>`).join('')}</ul><p class="none" hidden>찾는 항목이 없습니다. 문의해 주시면 안내해 드립니다.</p></div></section>`
+ const all=c.doc.data.items,g=groups(all),search=all.length>5,shelf=mode==='shelf',ask=c.edit?'':target(c,'inquiry')
+ const tools=g.length>1||search?`<div class="filter">${g.length>1?`<div class="tabs" role="group" aria-label="분류"><button type="button" aria-pressed="true" data-g="">전체</button>${g.map(x=>`<button type="button" aria-pressed="false" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}${search?`<input type="search" placeholder="${esc(fill('{search}',c.w))}" aria-label="${esc(fill('{search}',c.w))}">`:''}</div>`:''
+ // 가로 진열은 한 줄씩 넘기고, '전체 보기'를 누르면 분류와 검색이 있는 전체 목록으로 펼친다.
+ const top=shelf?`<div class="s-top">${head(c,s)}${all.length>4&&!c.edit?'<button type="button" class="s-all" data-all aria-expanded="false">전체 보기</button>':''}</div>`:head(c,s)
+ return `${open(s,'items items-'+mode+(c.edit?' flat':''),shelf?' data-items data-shelf':' data-items')}<div class="wrap">${top}${shelf&&c.edit?'':tools}
+ <ul class="goods"${shelf&&!c.edit?' tabindex="0"':''}>${all.map((x,i)=>`<li data-r data-g="${esc(x.group||'')}" data-q="${esc((x.name+' '+(x.group||'')+' '+(x.desc||'')).toLowerCase())}">${shelf&&x.group?`<span class="kind">${esc(fill(x.group,c.w))}</span>`:''}${pic(c,`d.items.${i}.image`,x.image,{ratio:shelf?'1:1':'4:3',alt:x.name,name:x.name})}<div class="g-in">${row(c,'items',i,'name',{tag:'h3'})}${row(c,'items',i,'desc')}${c.edit?row(c,'items',i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}${shelf&&ask?`<a class="ask" href="${esc(ask)}" data-ask="${esc(fill(x.name,c.w))}">문의하기</a>`:''}</div></li>`).join('')}</ul><p class="none" hidden>찾는 항목이 없습니다. 문의해 주시면 안내해 드립니다.</p>${shelf&&!c.edit?`<div class="pager" hidden><button type="button" data-go="-1" aria-label="이전 상품">${icon('left')}</button><span><b>1</b> / <i>1</i></span><button type="button" data-go="1" aria-label="다음 상품">${icon('right')}</button></div>`:''}</div></section>`
 }
 function gallery(c,s,mode){
  return `${open(s,'gallery gallery-'+mode)}<div class="wrap">${head(c,s)}</div><ul class="shots" tabindex="0">${c.doc.data.gallery.map((x,i)=>`<li>${pic(c,`d.gallery.${i}.image`,x.image,{ratio:'4:3',alt:x.title||'{shop} 사진'})}${row(c,'gallery',i,'title',{tag:'span'})}</li>`).join('')}</ul></section>`

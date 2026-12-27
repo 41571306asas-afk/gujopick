@@ -2,7 +2,8 @@
 // 이미 배포한 버전의 내용이 바뀌면 멈춘다. 바꾸려면 manifest.version 과 styles/<버전>.css 를 새로 만든다.
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
-import {validatePackage} from '../studio/site/package.mjs'
+import {validatePackage,PLACES} from '../studio/site/package.mjs'
+import {blocks} from '../studio/site/blocks.mjs'
 const dir=new URL('.',import.meta.url).pathname,read=f=>fs.readFileSync(dir+f,'utf8'),json=f=>JSON.parse(read(f)),sha=s=>createHash('sha256').update(s).digest('hex').slice(0,24)
 const industries=json('industries.json'),media=json('media/media.json').items,releases=fs.existsSync(dir+'releases.json')?json('releases.json'):{}
 for(const n of Object.keys(media))for(const s of ['','-s'])if(!fs.existsSync(dir+`media/${n}${s}.webp`))throw Error('사진 없음: '+n+s)
@@ -22,5 +23,10 @@ const now={};for(const [k,v] of Object.entries(packages))now['pkg:'+k]=sha(JSON.
 for(const [k,h] of Object.entries(releases)){if(!now[k])throw Error('배포된 버전이 사라졌습니다: '+k);if(now[k]!==h)throw Error('배포된 버전의 내용이 바뀌었습니다: '+k+' — 새 버전으로 만드세요.')}
 const latest=Object.values(packages).reduce((o,p)=>{const v=p.manifest.version;if(!o[p.manifest.id]||v.localeCompare(o[p.manifest.id],undefined,{numeric:true})>0)o[p.manifest.id]=v;return o},{})
 const out='// 자동 생성 파일. 직접 고치지 말고 node templates/pack.mjs 를 실행한다.\nexport const industries='+JSON.stringify(industries)+'\nexport const media='+JSON.stringify(media)+'\nexport const latest='+JSON.stringify(latest)+'\nexport const packages='+JSON.stringify(packages)+'\nexport const styles='+JSON.stringify(styles)+'\n'
-if(process.argv.includes('--check')){if(read('registry.mjs')!==out)throw Error('registry.mjs 가 최신이 아닙니다. node templates/pack.mjs 를 실행하세요.');console.log('PASS template registry',Object.keys(packages).join(', '))}
-else{fs.writeFileSync(dir+'registry.mjs',out);if(process.argv.includes('--release'))fs.writeFileSync(dir+'releases.json',JSON.stringify(now,null,1)+'\n');console.log('packed',Object.keys(packages).join(', '),Math.round(out.length/1024)+'KB')}
+// 자동 완성용 규격의 섹션 목록도 블록 등록부에서 다시 만들어 서로 어긋나지 않게 한다.
+const S=json('package.schema.json'),D=S.$defs.defaults.properties
+D.data={type:'object',description:'첫 화면 추가 배너의 기본 문구와 사진 자리',properties:{banners:{type:'array'}}}
+D.sections.items.oneOf=Object.entries(blocks).map(([k,b])=>({properties:{type:{const:k},variant:{enum:Object.keys(b.variants)},d:{type:'object',properties:Object.fromEntries(Object.entries(b.fields).map(([n,f])=>[n,f.type==='link'?{type:'object',description:f.label,properties:{label:{type:'string',maxLength:f.max},to:{type:'string'}}}:f.type==='image'?{description:`${f.label} ${f.ratio} · ${PLACES.join(', ')} 또는 올린 사진`}:{type:'string',description:f.label+(f.max?` · 최대 ${f.max}자`:'')}]))}}}))
+const rules=JSON.stringify(S,null,1)+'\n'
+if(process.argv.includes('--check')){if(read('package.schema.json')!==rules)throw Error('package.schema.json 이 최신이 아닙니다. node templates/pack.mjs 를 실행하세요.');if(read('registry.mjs')!==out)throw Error('registry.mjs 가 최신이 아닙니다. node templates/pack.mjs 를 실행하세요.');console.log('PASS template registry',Object.keys(packages).join(', '))}
+else{fs.writeFileSync(dir+'registry.mjs',out);fs.writeFileSync(dir+'package.schema.json',rules);if(process.argv.includes('--release'))fs.writeFileSync(dir+'releases.json',JSON.stringify(now,null,1)+'\n');console.log('packed',Object.keys(packages).join(', '),Math.round(out.length/1024)+'KB')}

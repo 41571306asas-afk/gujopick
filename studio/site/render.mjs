@@ -1,5 +1,5 @@
 // 홈페이지 문서 → 완성된 HTML. 서버에서 만들어 검색엔진이 첫 응답만으로 내용을 읽을 수 있다.
-import {blocks,renderSection,esc,target} from './blocks.mjs'
+import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
 const FONT_CSS={
@@ -44,11 +44,25 @@ export function renderBody(raw,o={}){
  const name=esc(i.shop||'업체명')
  const social=[['instagram','인스타그램'],['youtube','유튜브'],['blog','블로그'],['kakao','카카오톡'],['place','네이버 플레이스'],['store','구매 페이지']].filter(([k])=>i[k])
  const law=[i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone,i.email].filter(Boolean)
+ const sections=doc.sections.map(s=>renderSection(c,s)).join('\n'),mark=`<a class="brand" href="#hero"${c.edit?' data-i="logo"':''}>${logo?`<img src="${esc(logo)}" alt="${name}">`:`<b>${name}</b>`}</a>`
+ const nav=menu.length?`<nav class="menu" aria-label="주요 메뉴"${c.edit?' data-menu':''}>${menu.map(m=>`<a href="#${m.to}">${t(m.label)}</a>`).join('')}</nav><button class="burger" type="button" aria-expanded="false" aria-label="메뉴 열기"><i></i></button>`:''
+ if(frameOf(doc.tpl.style)==='shop'){
+  // 쇼핑몰형 틀: 로고 옆 메뉴, 검색과 문의 버튼, 2단 하단, 모바일 하단 탭.
+  const box=doc.sections.find(s=>s.type==='items'&&shown.has(s.id)&&doc.data.items.length>5),list=doc.sections.find(s=>['items','board','price'].includes(s.type)&&shown.has(s.id)),label=t(main?.label||'{action}'),faq=doc.sections.find(s=>s.type==='faq'&&shown.has(s.id)),talk=i.kakao||ask
+  const ext=u=>/^https:/.test(u)?' target="_blank" rel="noopener noreferrer"':''
+  return `<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="top" data-top><div class="top-in">${mark}${nav}<div class="tools">${box?`<button type="button" class="t-i" data-find aria-label="상품 검색">${icon('find')}</button>`:''}${call?`<a class="t-i" href="${esc(call)}" aria-label="전화 ${esc(i.phone)}">${icon('call')}</a>`:''}${ask?`<a class="t-ask" href="${esc(ask)}"${ext(ask)}>${label}</a>`:''}</div></div></header>
+<main id="main">${sections}</main>
+<footer class="foot"><div class="wrap foot-in"><div><p class="foot-n">${name}</p><p class="law">${law.map(esc).join('<span> · </span>')}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}</div>
+${call||i.hours||ask?`<div class="help"><h2>고객센터</h2>${call?`<p class="help-n"><a href="${esc(call)}">${esc(i.phone)}</a></p>`:''}<dl>${i.hours?`<div><dt>운영시간</dt><dd>${esc(i.hours)}</dd></div>`:''}${i.closed?`<div><dt>휴무일</dt><dd>${esc(i.closed)}</dd></div>`:''}</dl><div class="help-b">${ask?`<a href="${esc(ask)}"${ext(ask)}>${label}</a>`:''}${faq?`<a href="#${faq.id}">자주 묻는 질문</a>`:''}</div></div>`:''}</div></footer>
+<div class="float"><button type="button" data-up hidden aria-label="맨 위로">${icon('up')}</button>${talk?`<a href="${esc(talk)}"${ext(talk)} aria-label="${i.kakao?'카카오톡 상담':label}">${icon('ask')}</a>`:''}</div>
+<nav class="dock" aria-label="빠른 이동"><a href="#hero">${icon('home')}<span>홈</span></a>${list?`<a href="#${list.id}">${icon('list')}<span>${t(menu.find(m=>m.to===list.id)?.label||'{items}')}</span></a>`:''}${ask&&ask!==call?`<a href="${esc(ask)}"${ext(ask)}>${icon('ask')}<span>${esc((i=>i.length>7?'문의하기':i)(fill(main?.label||'{action}',w)))}</span></a>`:''}${call?`<a href="${esc(call)}">${icon('call')}<span>전화</span></a>`:''}</nav>`
+ }
  return `<a class="skip" href="#main">본문으로 바로가기</a>
-<header class="top" data-top><a class="brand" href="#hero"${c.edit?' data-i="logo"':''}>${logo?`<img src="${esc(logo)}" alt="${name}">`:`<b>${name}</b>`}</a>
-${menu.length?`<nav class="menu" aria-label="주요 메뉴"${c.edit?' data-menu':''}>${menu.map(m=>`<a href="#${m.to}">${t(m.label)}</a>`).join('')}</nav><button class="burger" type="button" aria-expanded="false" aria-label="메뉴 열기"><i></i></button>`:''}
+<header class="top" data-top>${mark}
+${nav}
 ${call?`<a class="top-call" href="${esc(call)}">${esc(i.phone)}</a>`:''}</header>
-<main id="main">${doc.sections.map(s=>renderSection(c,s)).join('\n')}</main>
+<main id="main">${sections}</main>
 <footer class="foot"><div class="wrap"><p class="foot-n">${name}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}<p class="law">${law.map(esc).join('<span> · </span>')}</p></div></footer>
 ${call||ask?`<nav class="dock" aria-label="빠른 문의">${call?`<a href="${esc(call)}">전화</a>`:''}${ask&&ask!==call?`<a class="on" href="${esc(ask)}">${t(main?.label||'{action}')}</a>`:''}</nav>`:''}`
 }
@@ -80,7 +94,7 @@ ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robo
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${esc(doc.info.shop||'')}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}"><meta name="twitter:card" content="summary_large_image">`:''}
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
 <link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>:root{${themeVars(doc.theme)}}${BASE_CSS}${o.css||''}</style></head>
-<body data-tpl="${esc(doc.tpl.id)}"${doc.theme.motion?' data-motion':''}>${o.trial?'<p class="trial">무료 체험 중인 홈페이지입니다</p>':''}${renderBody(doc,o)}
+<body data-tpl="${esc(doc.tpl.id)}"${doc.theme.motion?' data-motion':''}>${o.trial?'<p class="trial">무료 체험 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
 ${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}</body></html>`
 }
 export {FONT_CSS,blocks}

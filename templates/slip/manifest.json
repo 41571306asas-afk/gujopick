@@ -2,7 +2,7 @@
  "id":"slip","version":"1.0.0","title":"두번째전원","kind":"standard",
  "summary":"가격 스티커와 인쇄 전표로 품목과 가격을 첫 화면에서 보여주는 구조",
  "category":"중고 전자제품","industries":["phone","cafe","hair","pet","company"],
- "style":"slip@1.0.0","price":"free","flags":["new"],"public":true,"order":10,
+ "style":"slip@1.0.0","price":"free","flags":[],"public":false,"order":90,
  "thumbs":{"pc":"/tpl/slip/pc.webp","mobile":"/tpl/slip/mobile.webp"},
  "required":["shop","owner","registration","phone"],
  "modules":["inquiry","search","price","photos","visit","staff","compare","gallery","call","sms","kakao","booking","reviews","notices","faq"],

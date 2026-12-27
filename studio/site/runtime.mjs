@@ -35,12 +35,42 @@ export function runtime(win){
    li.forEach((x,i)=>x.classList.toggle('on',i===best))}
   win.addEventListener('scroll',()=>{if(!wait){wait=true;win.requestAnimationFrame(draw)}},{passive:true});draw()
  }
+ const boxes=[]
  $('[data-items]').forEach(box=>{
   const cards=$('.goods>li',box),q=box.querySelector('input[type=search]'),tabs=$('.tabs button',box),none=box.querySelector('.none');let g=''
   const run=()=>{const v=(q?.value||'').trim().toLowerCase();let n=0
    cards.forEach(c=>{const ok=(!g||c.dataset.g===g)&&(!v||c.dataset.q.includes(v));c.hidden=!ok;if(ok){n++;c.classList.add('in')}});none.hidden=n>0}
   tabs.forEach(b=>b.onclick=()=>{g=b.dataset.g;tabs.forEach(x=>x.setAttribute('aria-pressed',x===b));run()})
   if(q)q.oninput=run
+  // 가로 진열: 한 화면씩 넘기고, 전체 보기에서는 분류와 검색을 쓴다.
+  const list=box.querySelector('.goods'),pager=box.querySelector('.pager'),all=box.querySelector('[data-all]')
+  const open=v=>{if(!all)return;box.classList.toggle('all',v);all.setAttribute('aria-expanded',v);all.textContent=v?'접기':'전체 보기';if(v)cards.forEach(c=>c.classList.add('in'));else{if(q)q.value='';g='';tabs.forEach((x,i)=>x.setAttribute('aria-pressed',!i));run()}page()}
+  const page=()=>{if(!pager)return;const w=list.clientWidth,n=Math.max(1,Math.ceil((list.scrollWidth-24)/w)),at=Math.min(n,Math.round(list.scrollLeft/w+.35)+1);pager.hidden=n<2||box.classList.contains('all');pager.querySelector('b').textContent=at;pager.querySelector('i').textContent=n;const [a,b]=$('button',pager);a.disabled=at<2;b.disabled=at>=n}
+  if(pager){$('button',pager).forEach(b=>b.onclick=()=>list.scrollBy({left:+b.dataset.go*list.clientWidth,behavior:motion?'smooth':'auto'}));list.addEventListener('scroll',page,{passive:true});win.addEventListener('resize',page);page()}
+  if(all)all.onclick=()=>open(!box.classList.contains('all'))
+  boxes.push({box,find(){this.pick('');box.scrollIntoView();if(q)q.focus({preventScroll:true})},pick(k){open(true);g=tabs.some(t=>t.dataset.g===k)?k:'';if(q)q.value='';tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.g===g));run()}})
+ })
+ $('[data-find]').forEach(b=>b.onclick=()=>boxes[0]?.find())
+ $('[data-kind]').forEach(a=>a.addEventListener('click',()=>boxes[0]?.pick(a.dataset.kind)))
+ // 상품에서 문의를 누르면 문의 양식에 그 상품을 골라 둔다.
+ $('[data-ask]').forEach(a=>a.addEventListener('click',()=>{const s=d.querySelector('form[data-lead] select[name=item]');if(s&&[...s.options].some(o=>o.value===a.dataset.ask))s.value=a.dataset.ask}))
+ $('[data-up]').forEach(b=>{b.onclick=()=>win.scrollTo({top:0,behavior:motion?'smooth':'auto'});const see=()=>{b.hidden=win.scrollY<500};win.addEventListener('scroll',see,{passive:true});see()})
+ // 배너: 손가락으로 넘기거나 버튼으로 넘기고, 5초마다 자동으로 넘어간다. 멈춤 버튼과 초점·마우스에서 멈춘다.
+ $('[data-slides]').forEach(box=>{
+  const rail=box.querySelector('.rail'),nav=box.querySelector('.sl-n');if(!nav)return
+  const n=rail.children.length,hold=nav.querySelector('[data-hold]');let stop=!motion,over=false
+  const at=()=>Math.round(rail.scrollLeft/rail.clientWidth),to=i=>rail.scrollTo({left:((i+n)%n)*rail.clientWidth,behavior:motion?'smooth':'auto'})
+  rail.addEventListener('scroll',()=>{nav.querySelector('b').textContent=Math.min(n,at()+1)},{passive:true})
+  $('[data-go]',nav).forEach(b=>b.onclick=()=>to(at()+ +b.dataset.go))
+  const mark=()=>{hold.classList.toggle('off',stop);hold.setAttribute('aria-label',stop?'자동 넘김 시작':'자동 넘김 멈추기')};hold.onclick=()=>{stop=!stop;mark()};mark()
+  box.addEventListener('pointerenter',()=>over=true);box.addEventListener('pointerleave',()=>over=false);box.addEventListener('focusin',()=>over=true);box.addEventListener('focusout',()=>over=false)
+  win.setInterval(()=>{if(!stop&&!over&&!d.hidden&&box.getBoundingClientRect().bottom>0)to(at()+1)},5000)
+ })
+ // 시세판: 칸보다 내용이 길 때만 흐르게 한다. 움직임을 끈 기기에서는 직접 넘겨 본다.
+ if(motion)$('[data-flow]').forEach(box=>{
+  const cols=$('ul',box),side=win.getComputedStyle(box).flexDirection==='column'
+  if(!cols.every(u=>side?u.scrollWidth>box.clientWidth:u.scrollHeight>540))return
+  cols.forEach(u=>{const n=u.children.length;[...u.children].forEach(x=>{const c=x.cloneNode(true);c.setAttribute('aria-hidden','true');u.append(c)});u.style.setProperty('--t',n*4.5+'s')});box.classList.add('run')
  })
  $('[data-compare]').forEach(f=>{const r=f.querySelector('input');if(r)r.oninput=()=>f.style.setProperty('--at',r.value+'%')})
  $('form[data-lead]').forEach(form=>{

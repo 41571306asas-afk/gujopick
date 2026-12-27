@@ -240,6 +240,132 @@
    "alt": "자료 분석",
    "w": 1338,
    "h": 891
+  },
+  "cut-iphone-17": {
+   "from": "https://unsplash.com/photos/tlJcIAfVgxw",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이폰 17 프로",
+   "w": 460,
+   "h": 960
+  },
+  "cut-iphone-16": {
+   "from": "https://unsplash.com/photos/uumtSKNTjss",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이폰 16 프로 맥스",
+   "w": 460,
+   "h": 960
+  },
+  "cut-iphone-15": {
+   "from": "https://unsplash.com/photos/uumtSKNTjss",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이폰 15 프로 맥스",
+   "w": 460,
+   "h": 960
+  },
+  "cut-iphone-13": {
+   "from": "https://unsplash.com/photos/rgEx9SPEvzc",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이폰 13 프로",
+   "w": 464,
+   "h": 960
+  },
+  "cut-galaxy-26": {
+   "from": "https://unsplash.com/photos/gWlFtP3LOJI",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "갤럭시 S26 울트라",
+   "w": 452,
+   "h": 960
+  },
+  "cut-galaxy-24": {
+   "from": "https://unsplash.com/photos/Eda49vVHnp0",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "갤럭시 S24",
+   "w": 454,
+   "h": 960
+  },
+  "cut-galaxy-21": {
+   "from": "https://unsplash.com/photos/PdALQmfEqvE",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "갤럭시 S21 플러스",
+   "w": 447,
+   "h": 960
+  },
+  "cut-macbook": {
+   "from": "https://unsplash.com/photos/Hin-rzhOdWs",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "맥북",
+   "w": 1069,
+   "h": 918
+  },
+  "cut-ipad": {
+   "from": "https://unsplash.com/photos/2qKrvxgPsQ8",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이패드 프로",
+   "w": 692,
+   "h": 960
+  },
+  "cut-watch": {
+   "from": "https://unsplash.com/photos/hbTKIbuMmBI",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "애플워치",
+   "w": 513,
+   "h": 960
+  },
+  "cut-airpods": {
+   "from": "https://unsplash.com/photos/fGCcqDGGI-8",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "에어팟 프로",
+   "w": 1100,
+   "h": 929
+  },
+  "cut-phones": {
+   "from": "https://unsplash.com/photos/tlJcIAfVgxw https://unsplash.com/photos/uumtSKNTjss",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "아이폰 프로 세 대",
+   "w": 1082,
+   "h": 960
+  },
+  "cut-desk": {
+   "from": "https://unsplash.com/photos/Hin-rzhOdWs https://unsplash.com/photos/2qKrvxgPsQ8 https://unsplash.com/photos/hbTKIbuMmBI https://unsplash.com/photos/fGCcqDGGI-8",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "맥북, 아이패드, 애플워치, 에어팟",
+   "w": 1200,
+   "h": 794
+  },
+  "cut-galaxies": {
+   "from": "https://unsplash.com/photos/PdALQmfEqvE https://unsplash.com/photos/gWlFtP3LOJI https://unsplash.com/photos/Eda49vVHnp0",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "cut": true,
+   "alt": "갤럭시 세 대",
+   "w": 1077,
+   "h": 954
   }
  }
 }
