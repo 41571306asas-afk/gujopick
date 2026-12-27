@@ -22,6 +22,7 @@ export function fit(raw,tpl){
  doc.hide=doc.hide.filter(n=>tpl.s[n]&&!tpl.s[n].lock).sort((a,b)=>a-b)
  const cell=(v,s,b)=>{
   if(s.t==='id')return undefined
+  if(s.opts)return s.opts.some(o=>o[0]===v)?v:undefined
   if(s.t==='text')return typeof v==='string'||typeof v==='number'?clean(v,s.max||200):undefined
   if(s.t==='date')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined
   if(s.t==='num')return num(v);if(s.t==='bool')return v===true||v===false?v:undefined;if(s.t==='color')return hex(v)
@@ -65,6 +66,9 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
   const now=doc.l[k]||L.rows;for(const [c,,s] of L.f)if(s.t==='text')for(const r of now)if(typeof r[c]==='string'&&hit(r[c])){left.push(say('l',k,r[c]));break}
  }
  if(left.length)(paid?block:warn).push('견본에 있던 이름이 '+left.length+'곳에 남아 있습니다. ('+left.slice(0,3).map(x=>x.text).join(' / ')+')')
+ // 법으로 표시해야 하거나 견본 번호로 두면 안 되는 칸
+ const need=[];for(const [k,L] of Object.entries(tpl.l))for(const [c,n,s] of L.f)if(s.need||s.bad)for(const r of doc.l[k]||L.rows){const v=r[c],sample=s.t==='img'?!PIC(v):s.bad&&typeof v==='string'&&new RegExp(s.bad).test(v);if(s.need&&(v===undefined||v===null||v==='')||sample)need.push([r[L.main??L.f[0][0]],n])}
+ if(need.length)(paid?block:warn).push('꼭 표시해야 하는 항목이 비어 있거나 견본 값입니다. '+need.slice(0,4).map(([a,b])=>a+' '+b).join(', ')+(need.length>4?' 등 '+need.length+'곳':''))
  const fake=facts.filter(x=>x.must);if(fake.length)block.push('견본 후기가 그대로 있습니다. 실제 후기로 바꾸거나 그 구역을 숨겨 주세요.')
  // 바뀐 이름이나 금액이 다른 문구에 옛 값으로 남아 있는지
  for(const [k,s] of Object.entries(tpl.n))if(doc.n[k]!==undefined&&s.v>=1000){const o=s.v.toLocaleString('en-US');for(const [q,x] of Object.entries(tpl.t))if(!x.a&&!x.g&&!x.off&&(doc.t[q]??x.v).includes(o)){warn.push('‘'+s.label+'’ 금액을 바꿨는데 “'+(doc.t[q]??x.v).slice(0,40)+'” 문구에는 '+o+'원이 남아 있습니다.');break}}

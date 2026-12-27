@@ -245,7 +245,7 @@
     }
   ],
   "functions": {
-    "api/projects.js": {"includeFiles":"node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2"},
+    "api/projects.js": {"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json}"},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"
@@ -259,6 +259,9 @@
     }
   },
   "headers": [
+    {"source": "/(assets|originals|dealer|wear|bike|stay|pension|velora)/(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]},
+    {"source": "/(forge|g63)(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]},
+    {"source": "/originals/(order-|showroom-)(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
     {
       "source": "/p/:slug",
       "headers": [

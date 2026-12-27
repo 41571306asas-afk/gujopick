@@ -2,11 +2,12 @@
 import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,pageOf,thumb,url,styles} from './kit.mjs'
 import {INFO,FONTS,ACTIONS,compose,matchIndustry} from '../model.mjs'
 import {blocks,looks} from '../blocks.mjs'
+import {composeOrig} from '../orig-model.mjs'
 import {validatePackage,FLAGS,PLACES} from '../package.mjs'
 import {industries,packages,latest} from '../../../templates/registry.mjs'
 const app=$('#app');let db,find='',cat='',kind=''
 const PERM=[['move','순서 이동'],['hide','숨기기'],['remove','삭제'],['text','문구 수정'],['image','사진 교체'],['variant','모양 변경']],PLACE={hero:'업종 대표 사진',process:'업종 과정 사진',store:'업종 매장 사진',product:'업종 대표 상품 사진',product2:'업종 상품 사진 2',product3:'업종 상품 사진 3',scene1:'넓은 배경 사진 1',scene2:'넓은 배경 사진 2',scene3:'넓은 배경 사진 3',detail:'업종 소품 사진'}
-const source={repo:'기본 견본',custom:'관리자 견본',legacy:'기존 방식'}
+const source={repo:'기본 견본',custom:'관리자 견본',legacy:'기존 방식',orig:'원본 화면 견본'}
 const bar=(t,x='')=>`<header class="bar"><a class="ic" href="${t==='홈페이지 견본 관리'?'/projects.html':'#/'}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a><b>${h(t)}</b><span class="sp"></span>${x}</header>`
 async function load(){db=await api('tpl.list')}
 async function route(){
@@ -24,7 +25,7 @@ function list(){
  }
  app.onclick=click
 }
-const row=r=>`<article class="adm-r" data-id="${h(r.id)}"><div class="tb" style="${r.thumbs?.pc?`background-image:url('${h(/^img-/.test(r.thumbs.pc)?'/api/studio?id='+r.thumbs.pc:r.thumbs.pc)}')`:''}"></div><div><h3>${h(r.title)}<span class="tag2 ${r.public?'':'off'}">${r.public?'공개':'비공개'}</span><span class="tag2">${source[r.source]}</span></h3><p>${h(r.category)} · ${h(r.id)} · 버전 ${h(r.version||'배포 전')}${r.draft?' · 배포 안 한 수정본 '+h(r.draft):''} · 사용 중 ${r.uses}곳</p><div class="set"><label><input type="checkbox" name="public" ${r.public?'checked':''}> 공개</label><select name="price" aria-label="요금"><option value="free">무료</option><option value="paid" ${r.price==='paid'?'selected':''}>유료</option></select><label>순서 <input type="number" name="order" min="0" max="99999" value="${r.order}"></label>${Object.entries(db.flags).map(([k,l])=>`<label><input type="checkbox" name="flag" value="${k}" ${r.flags.includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div><div class="acts">${r.engine===2?`<button type="button" data-do="view">미리보기</button><button type="button" data-do="dup">복제</button>${r.source==='custom'?`<button type="button" data-do="edit">수정</button>${r.draft?'<button type="button" class="go" data-do="release">배포</button>':''}${r.versions.length>1?'<button type="button" data-do="versions">버전</button>':''}`:''}<button type="button" data-do="export">내보내기</button>`:''}<button type="button" data-do="info">기본 정보</button><button type="button" class="bad" data-do="remove">${r.source==='custom'?'삭제':'목록에서 내리기'}</button></div></article>`
+const row=r=>`<article class="adm-r" data-id="${h(r.id)}"><div class="tb" style="${r.thumbs?.pc?`background-image:url('${h(/^img-/.test(r.thumbs.pc)?'/api/studio?id='+r.thumbs.pc:r.thumbs.pc)}')`:''}"></div><div><h3>${h(r.title)}<span class="tag2 ${r.public?'':'off'}">${r.public?'공개':'비공개'}</span><span class="tag2">${source[r.source]}</span></h3><p>${h(r.category)} · ${h(r.id)} · 버전 ${h(r.version||'배포 전')}${r.draft?' · 배포 안 한 수정본 '+h(r.draft):''} · 사용 중 ${r.uses}곳</p><div class="set"><label><input type="checkbox" name="public" ${r.public?'checked':''}> 공개</label><select name="price" aria-label="요금"><option value="free">무료</option><option value="paid" ${r.price==='paid'?'selected':''}>유료</option></select><label>순서 <input type="number" name="order" min="0" max="99999" value="${r.order}"></label>${Object.entries(db.flags).map(([k,l])=>`<label><input type="checkbox" name="flag" value="${k}" ${r.flags.includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div><div class="acts">${r.engine===2?`<button type="button" data-do="view">미리보기</button>${r.kind==='orig'?'':'<button type="button" data-do="dup">복제</button>'}${r.source==='custom'?`<button type="button" data-do="edit">수정</button>${r.draft?'<button type="button" class="go" data-do="release">배포</button>':''}${r.versions.length>1?'<button type="button" data-do="versions">버전</button>':''}`:''}${r.kind==='orig'?'':'<button type="button" data-do="export">내보내기</button>'}`:''}<button type="button" data-do="info">기본 정보</button><button type="button" class="bad" data-do="remove">${r.source==='custom'?'삭제':'목록에서 내리기'}</button></div></article>`
 async function click(e){
  const t=e.target.closest('button');if(!t||t.closest('dialog'))return
  if('new' in t.dataset)return create();if('import' in t.dataset)return importPkg()
@@ -46,7 +47,7 @@ function info(r){
  $('form',d).onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('tpl.meta',{id:r.id,patch:{title:f.get('title'),category:f.get('category'),industries:f.getAll('ind')}});d.close();await load();list();toast('저장했습니다.')}catch(x){toast(x.message)}}
 }
 function create(from){
- const base=db.rows.filter(r=>r.engine===2),d=dialog(`<form class="dlg"><h2>${from?h(from.title)+' 복제':'새 견본'}</h2><p class="hint">고른 견본의 구성을 복사해서 시작합니다. 원본은 바뀌지 않습니다.</p>${from?'':`<label>바탕이 될 견본<select name="from">${base.map(r=>`<option value="${h(r.id)}">${h(r.title)}</option>`).join('')}</select></label>`}<label>견본 이름<input name="title" maxlength="40" required value="${from?h(from.title+' 복사본'):''}"></label><label>견본 ID<input name="nid" required pattern="[a-z][a-z0-9\\-]{2,38}" placeholder="예: phone-store-2"><small>영문 소문자, 숫자, 하이픈. 나중에 바꿀 수 없습니다.</small></label><div class="acts"><button type="button" data-close>취소</button><button class="go">만들기</button></div></form>`)
+ const base=db.rows.filter(r=>r.engine===2&&r.kind!=='orig'),d=dialog(`<form class="dlg"><h2>${from?h(from.title)+' 복제':'새 견본'}</h2><p class="hint">고른 견본의 구성을 복사해서 시작합니다. 원본은 바뀌지 않습니다.</p>${from?'':`<label>바탕이 될 견본<select name="from">${base.map(r=>`<option value="${h(r.id)}">${h(r.title)}</option>`).join('')}</select></label>`}<label>견본 이름<input name="title" maxlength="40" required value="${from?h(from.title+' 복사본'):''}"></label><label>견본 ID<input name="nid" required pattern="[a-z][a-z0-9\\-]{2,38}" placeholder="예: phone-store-2"><small>영문 소문자, 숫자, 하이픈. 나중에 바꿀 수 없습니다.</small></label><div class="acts"><button type="button" data-close>취소</button><button class="go">만들기</button></div></form>`)
  $('form',d).onsubmit=async e=>{e.preventDefault();const f=e.target;try{const {id}=await api('tpl.duplicate',{id:from?.id||f.from.value,newId:f.nid.value,title:f.title.value});d.close();location.hash='#/edit/'+id}catch(x){toast(x.message)}}
 }
 function importPkg(){
@@ -57,6 +58,11 @@ function importPkg(){
 }
 // ---- 미리보기: 업종 바꾸기, 실제 고객 정보 넣어 보기, PC·모바일
 async function view(pkg){
+ if(pkg.kind==='orig'){ // 원본 화면 견본은 업종을 바꾸지 않고 예시 업체 정보로 그대로 보여 준다
+  const d=dialog(`<header class="bar"><b>${h(pkg.title)}</b><span class="sp"></span><div class="seg"><button type="button" data-m="pc" aria-pressed="true">PC</button><button type="button" data-m="m" aria-pressed="false">모바일</button></div>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="견본 미리보기"></iframe></div>`,'full')
+  $('.seg',d).onclick=e=>{const b=e.target.closest('button');if(!b)return;$('.pv',d).classList.toggle('m',b.dataset.m==='m');$$('.seg button',d).forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  $('iframe',d).srcdoc=await pageOf(composeOrig(pkg,{info:{shop:'업체명',phone:'02-000-0000',address:'서울 중구 세종대로 1',hours:'평일 10:00–19:00'}}),{tpl:pkg});return
+ }
  const d=dialog(`<header class="bar"><b>${h(pkg.manifest.title)}</b><span class="sp"></span><select data-i aria-label="업종" style="width:auto;margin:0">${industries.map(p=>`<option value="${p.id}" ${pkg.manifest.industries?.[0]===p.id?'selected':''}>${h(p.label)}</option>`).join('')}</select><select data-c aria-label="고객 정보" style="width:auto;max-width:210px;margin:0"><option value="">예시 정보</option></select><div class="seg"><button type="button" data-m="pc" aria-pressed="true">PC</button><button type="button" data-m="m" aria-pressed="false">모바일</button></div>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="견본 미리보기"></iframe></div>`,'full')
  const draw=async()=>{try{const c=$('[data-c]',d).value,s=c?await api('tpl.sample',{id:c}):null,pack=s?matchIndustry(industries,s.industry):industries.find(p=>p.id===$('[data-i]',d).value);if(s)$('[data-i]',d).value=pack.id
   $('iframe',d).srcdoc=await pageOf(compose(pkg,pack,s?{label:s.industry,info:s.info,data:s.data,logo:s.logo}:{info:{shop:'업체명',phone:'02-000-0000',address:'서울 중구 세종대로 1',hours:'평일 10:00–19:00'}}))}catch(e){toast(e.message)}}

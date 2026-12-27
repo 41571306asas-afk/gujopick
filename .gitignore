@@ -6,3 +6,4 @@ node_modules
 /payments.json
 /.guide-*
 /review-queue.json.tmp
+__pycache__/

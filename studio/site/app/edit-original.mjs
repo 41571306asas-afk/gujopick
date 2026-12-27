@@ -45,11 +45,12 @@ export function originalEditor(E,tpl,T){
   const x=`data-x="${J(path)}"`
   if(s.made||s.t==='fig'||s.t==='figs')return ''
   if(s.t==='img')return picBox(path,v,s,l)
-  if(s.t==='num')return `<label>${label(l,s)}<input ${x} data-k="num" inputmode="decimal" value="${v===undefined?'':h(typeof v==='number'?v.toLocaleString('en-US'):v)}"></label>`
+  if(s.t==='num')return `<label>${label(l,s)}<input ${x} data-k="num" inputmode="decimal" value="${v===undefined?'':h(typeof v==='number'&&s.unit!=='년'?v.toLocaleString('en-US'):v)}"></label>`
   if(s.t==='bool')return `<label class="tog"><input type="checkbox" ${x} data-k="bool" ${v?'checked':''}> ${h(l||'사용')}</label>`
   if(s.t==='color')return `<label>${label(l,s)}<input type="color" ${x} data-k="color" value="${h(v||'#000000')}"></label>`
   if(s.t==='date')return `<label>${label(l,s)}<input type="date" ${x} data-k="text" value="${h(v||'')}"></label>`
   if(s.t==='nums')return `<label>${label(l,s)}<input ${x} data-k="nums" value="${h((v||[]).join(', '))}"><small>${h(s.hint||'쉼표로 나눠 적습니다')}</small></label>`
+  if(s.opts)return `<label>${label(l,s)}<select ${x} data-k="text">${s.opts.map(([a,b])=>`<option value="${h(a)}" ${a===v?'selected':''}>${h(b)}</option>`).join('')}</select></label>`
   if(s.t==='strs')return `<label>${label(l,s)}<textarea ${x} data-k="strs" rows="${Math.min(8,Math.max(2,(v||[]).length+1))}">${h((v||[]).map(shown).join('\n'))}</textarea></label>`
   if(s.t==='tuple'||s.t==='obj')return s.f.map(([k,n,q])=>q.t==='id'?'':input([...path,k],v?.[k],q,n||l)).join('')
   if(s.t==='rows')return `<fieldset class="sub"><legend>${h(l||'항목')}</legend>${(v||[]).map((r,i)=>`<div class="sr">${s.f.map(([k,n,q])=>q.t==='id'?'':input([...path,i,k],r[k],q,n||(s.kind==='s'?l:''))).join('')}${(v||[]).length>1?`<button type="button" class="link bad" data-srm="${J([...path,i])}">빼기</button>`:''}</div>`).join('')}<button type="button" class="link" data-sadd="${J(path)}">더하기</button></fieldset>`
@@ -94,7 +95,7 @@ export function originalEditor(E,tpl,T){
  function findText(m){
   if(m.key&&tpl.t[m.key]){const s=tpl.t[m.key];if(s.g&&tpl.l[s.g[0]])return row(m,s.g[0],s.g[1],s.g[2]);if(INFO_ONLY.test(s.v)&&E.doc.t[m.key]===undefined)return {info:INFO_ONLY.exec(s.v)[1]};return {t:m.key}}
   const T=m.text,F=m.full,hits=[],add=(w,o)=>hits.push([w,o]),near=s=>s===m.zone?3:0
-  for(const [k,L] of Object.entries(tpl.l)){const R=E.doc.l[k]||L.rows;R.forEach((r,i)=>{const go=(f,o,top)=>{for(const [c,,s] of f){const v=o?.[c];if(v===undefined)continue;const q=top??c;if(s.t==='text'){const x=flatText(shown(v));if(!x)continue;if(x===T||x===flatText(F))add(20+near(L.s),{l:k,i,c:q});else if(x.length>2&&T.includes(x))add(6+x.length/40+near(L.s),{l:k,i,c:q})}else if(s.t==='num'&&v>=100&&T.includes(v.toLocaleString('en-US')))add(8+near(L.s),{l:k,i,c:q});else if(s.t==='num'&&T===String(v))add(5+near(L.s),{l:k,i,c:q});else if(s.t==='strs'&&v.some(x=>same(shown(x).replace(/^!/,''),T)))add(18+near(L.s),{l:k,i,c:q});else if(s.f&&Array.isArray(v))v.forEach(x=>go(s.f,x,q));else if(s.f)go(s.f,v,q)}};go(L.f,r)})}
+  for(const [k,L] of Object.entries(tpl.l)){const R=E.doc.l[k]||L.rows;R.forEach((r,i)=>{const go=(f,o,top)=>{for(const [c,,s] of f){const v=o?.[c];if(v===undefined)continue;const q=top??c;if(s.t==='text'){const x=flatText(shown(v));if(!x)continue;if(x===T||x===flatText(F))add(20+near(L.s),{l:k,i,c:q});else if(x.length>1&&T.includes(x))add((x.length>2?6:2)+x.length/40+near(L.s),{l:k,i,c:q})}else if(s.t==='num'&&v>=100&&T.includes(v.toLocaleString('en-US')))add(8+near(L.s),{l:k,i,c:q});else if(s.t==='num'&&T===String(v))add(5+near(L.s),{l:k,i,c:q});else if(s.t==='strs'&&v.some(x=>same(shown(x).replace(/^!/,''),T)))add(18+near(L.s),{l:k,i,c:q});else if(s.f&&Array.isArray(v))v.forEach(x=>go(s.f,x,q));else if(s.f)go(s.f,v,q)}};go(L.f,r)})}
   for(const [k,s] of Object.entries(tpl.t)){if(!s.j||s.blank)continue;const x=flatText(shown(textOf(tpl,E.doc,k)));if(!x)continue;if(x===T||x===flatText(F))add(19+near(s.s),{t:k});else if(x.length>1&&T.includes(x))add(4+x.length/30+near(s.s),{t:k})}
   hits.sort((a,b)=>b[0]-a[0]);if(hits.length)return hits[0][1]
   for(const k of ['shop','phone','address','hours','registration','owner','email'])if(E.doc.info[k]&&T.includes(E.doc.info[k]))return {info:k}

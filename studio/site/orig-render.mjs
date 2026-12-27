@@ -22,7 +22,7 @@ export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
  const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
- for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o)D.t[k]=v}
+ for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
  for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])

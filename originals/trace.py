@@ -15,16 +15,18 @@ JS=r'''async tpl=>{
 # 원본 화면형: 모든 글자를 바꿔 띄운 뒤, 바꾼 글자가 화면 어디에도 없는 자리를 찾는다.
 DEAD=r"""tpl=>{const n=s=>s.replace(/\s+/g,''),c=document.body.cloneNode(true);c.querySelectorAll('script,style').forEach(e=>e.remove());const all=n(c.textContent);return Object.entries(tpl.t).filter(([,s])=>!s.j&&!s.a&&!s.off&&!s.g&&!s.tiny&&s.v&&!s.v.includes('{')&&!all.includes(n('가'+s.v))).map(([,s])=>s.v)}"""
 async def go():
- ids=sys.argv[1:] or [f[:-5] for f in os.listdir(D) if f[0]!='_' and not f.startswith('dealer')]
+ ids=sys.argv[1:] or [f[:-5] for f in os.listdir(D) if f[0]!='_']
  async with async_playwright() as p:
-  br=await p.chromium.launch();b=await br.new_context(viewport={'width':1360,'height':860},reduced_motion='reduce')
+  br=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);b=await br.new_context(viewport={'width':1360,'height':860},reduced_motion='reduce')
   async def rt(r):
    await (r.continue_() if 'localhost' in r.request.url else r.abort())
   await b.route('**/*',rt)
   for id in sorted(ids):
    tpl=json.load(open(D+id+'.json',encoding='utf8'))
    if '/originals/order-' not in json.dumps(tpl['parts']):
-    pg=await b.new_page();await pg.goto('http://localhost:4300/t/'+id+'?m=text');await pg.wait_for_timeout(1500);dead=await pg.evaluate(DEAD,tpl);f=R+'/trace/'+id+'.json'
+    pg=await b.new_page();await pg.goto('http://localhost:4300/t/'+id+'?m=text');await pg.wait_for_timeout(1500);H=await pg.evaluate('document.documentElement.scrollHeight')
+    for y in range(0,min(H,20000),500):await pg.evaluate(f'scrollTo(0,{y})');await pg.wait_for_timeout(40)
+    dead=await pg.evaluate(DEAD,tpl);f=R+'/trace/'+id+'.json'
     if dead:json.dump({'dead':sorted(set(dead))},open(f,'w',encoding='utf8'),ensure_ascii=False)
     elif os.path.exists(f):os.remove(f)
     print(id,'덮어쓰는 자리',dead);await pg.close();continue

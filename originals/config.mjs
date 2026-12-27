@@ -2,6 +2,7 @@
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
 import {car,device,DEVICE_CSS} from './velora/make.mjs'
+import {html as dealerHtml,modules as dealerModules,opts as D} from './dealer/make.mjs'
 const pension={category:'펜션 · 숙소',schema:'LodgingBusiness'}
 const ROOMS=(cols={},o={})=>({label:'객실',main:'name',...o,cols:{name:'객실 이름',price:{label:'1박 가격',unit:'원'},weekday:{label:'평일 1박',unit:'원'},weekend:{label:'주말 1박',unit:'원'},base:{label:'기준 인원',unit:'명'},max:{label:'최대 인원',unit:'명'},alt:false,...cols}})
 const FAQ={label:'자주 묻는 질문'}
@@ -18,6 +19,7 @@ const wear={category:'의류 쇼핑몰',schema:'ClothingStore',force:['STORE.nam
  ],
  lists:{'STORE.notice':{label:'맨 위 알림 줄',cols:{0:{label:'알림',fact:1}}},'STORE.cats':{label:'상품 분류'},'STORE.items':{label:'상품',main:'n',max:60,cols:{n:'상품 이름',p:{label:'가격',unit:'원'},c:{label:'분류',ref:'STORE.cats'},v:{label:'색상과 사진',cols:{0:'색 이름',1:'색',2:{label:'사진',t:'img',base:'/wear/p/',ext:'.webp'}}},o:'추가 설명',s:{label:'할인율',unit:'%',fact:1},t:{label:'사진 위 꼬리표',fact:1},zs:'고를 수 있는 사이즈'}}}}
 const W=(o)=>({...wear,...o,set:{...wear.set,...o.set},patch:[...wear.patch,...(o.patch||[])],lists:{...wear.lists,...o.lists}})
+const Z=(a,b)=>({2:'숫자 네 칸',4:'소개 문장',studio:'3D로 돌려보기',models:'제품 카드',cockpit:'안에서 보는 장면',showroom:a,apply:b})
 const LIST={
  'pension-01':{...pension,thumb:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80',file:'pension/01-forest-stay.html',title:'숲결스테이',brand:{shop:['숲결스테이']},hide:['reviews'],cut:['아니요. 이 페이지는 예시 템플릿'],
   set:{'님, 예시 신청이 접수됐습니다':'님, 고른 내용입니다','예시 후기 문구':'손님 후기'},
@@ -58,11 +60,20 @@ const LIST={
   set:{'견본이라 실제로 전송되지는 않았어요. 매장에 맞춰 만들 때 문자나 카카오톡으로 연결합니다.':'문의 창에서 연락처를 남겨 주세요.'},
   patch:[['src="img/moto-${i}.webp"','src="${$gp.at(\'BIKES\',i,j=>`/bike/img/moto-${j}.webp`)}"'],["$('cpic').src=`img/moto-${cur}.webp`","$('cpic').src=$gp.at('BIKES',cur,j=>`/bike/img/moto-${j}.webp`)"],["if(d.see){cur=+d.see;","if(d.see){cur=Math.min(+d.see,BIKES.length-1);"],["const t=BIKES[cur][6][i],","const t=BIKES[cur][6][i]||'확인 중',"]],
   lists:{BIKES:{label:'매물',main:0,pic:'사진',cols:{0:'이름',1:{label:'연식',unit:'년'},2:{label:'주행거리',unit:'km'},3:{label:'배기량',unit:'cc'},4:{label:'가격',unit:'만원'},5:'한 줄 소개',6:{label:'검수 결과 (검수 항목 순서대로 한 줄에 하나, 손볼 곳은 앞에 !)',max:60}}},ROWS:{label:'검수 항목'},KIND:{label:'배기량 구분',fix:1,cols:{0:'이름'}},WAY:{label:'오시는 길',fix:1,cols:{0:'교통수단',1:'요약',2:false,3:{label:'안내 단계',cols:{0:false,1:'제목',2:'설명'}}}},textContent:{label:'상담 버튼 문구'}}},
- supercar:{file:'originals/velora/source.html',read:car,base:'/',dirs:[],title:'벨로라 모터스',category:'슈퍼카 · 자동차 브랜드',schema:'AutoDealer',d3:1,brand:{shop:['VELORA','Velora Motors','벨로라']},words:['Noctis','NOCTIS','Aurelion','AURELION','Kairos','KAIROS'],
+ 'dealer-3d':{file:'dealer/index.html',read:dealerHtml,files:dealerModules,base:'/dealer/',dirs:['dealer/img'],title:'구조픽 모터스',category:'중고차 · 딜러 3D 전시관',schema:'AutoDealer',d3:1,foot:'#foot .wrap',words:['GUJOPICK'],lock:['walk'],zones:{show:'3D 전시관',list:'매물 목록',visit:'매장 안내',walk:'360도 돌려보기',foot:'맨 아래'},dead:['매물 보기'],
+  brand:{shop:['구조픽 모터스'],address:['서울시 예시구 예시로 1, 1층'],hours:['매일 10:00–19:00']},force:['SHOP.name','SHOP.sign','SHOP.line','SHOP.intro','SHOP.phone','SHOP.address','SHOP.hours','SHOP.union','SHOP.unionPhone'],
+  names:{'SHOP.sign':'3D 전시관 간판 (영문·숫자)','SHOP.line':'첫 화면 제목','SHOP.intro':'매장 소개','SHOP.union':'소속 매매사업조합','SHOP.unionPhone':'조합 전화'},
+  lists:{CARS:{label:'매물',main:'model',max:80,hint:'맨 위가 최근 등록입니다. 등록번호, 제시신고번호, 점검기록부, 담당 종사원은 인터넷 매물 광고에 반드시 표시해야 하는 항목입니다.',cols:{
+   maker:{label:'제조사',need:1},model:{label:'모델',need:1},grade:'세부 등급',price:{label:'판매 가격',unit:'만원',need:1},year:{label:'연식',unit:'년',need:1},month:{label:'최초 등록',unit:'월'},km:{label:'주행거리',unit:'km',need:1},cc:{label:'배기량',unit:'cc, 전기차는 0'},fuel:{label:'연료',t:'text',opts:D.fuel},gear:{label:'변속기',t:'text',opts:D.gear},body:{label:'차종',t:'text',opts:D.body},color:'색상',accident:'사고 이력',options:{label:'선택사양 (한 줄에 하나)'},note:{label:'딜러 메모',max:300},
+   photos:{label:'실차 사진',cols:{pic:'사진'}},status:{label:'판매 상태',t:'text',opts:D.status},hall:'3D 전시관에 세우기 (7대까지)',model3d:{label:'3D 차종',t:'text',opts:D.model3d},paint:{label:'3D 차 색',t:'text',opts:D.paint},wall:'전시관 벽 색',wname:{label:'벽에 쓰는 이름',t:'text',max:14},
+   plate:{label:'등록번호',t:'text',max:12,need:1,bad:'^00가'},offer:{label:'제시신고번호',t:'text',max:30,need:1,bad:'^제0000'},seizure:{label:'압류',need:1},mortgage:{label:'저당',need:1},report:{label:'성능·상태점검기록부 사진',t:'img',need:1},reportDate:{label:'점검일',t:'date',need:1},deal:{label:'매매유형',t:'text',opts:D.deal},owner:{label:'매매알선이면 실제 보유 업자',t:'text',max:30},staff:{label:'담당 종사원',ref:'STAFF'},
+   broker:{label:'매매 알선수수료',unit:'원'},agency:{label:'등록신청 대행수수료',unit:'원'},manage:{label:'관리비용',unit:'원'},insure:{label:'성능·상태점검 책임보험료',unit:'원'}}},
+   STAFF:{label:'담당 종사원',max:20,cols:{0:{label:'이름',need:1},1:{label:'사원증번호',t:'text',max:20,need:1,bad:'^000-'},2:{label:'휴대폰',t:'text',max:20}}}}},
+ supercar:{file:'originals/velora/source.html',read:car,zones:Z('쇼룸 안내','시승 신청'),live:['Night City — Seoul'],base:'/',dirs:[],title:'벨로라 모터스',category:'슈퍼카 · 자동차 브랜드',schema:'AutoDealer',d3:1,brand:{shop:['VELORA','Velora Motors','벨로라']},words:['Noctis','NOCTIS','Aurelion','AURELION','Kairos','KAIROS'],
   set:{'V E L O R A':'{shop}','아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','희망 모델과 날짜를 남겨주세요. 신청 내용을 정리해 드리니 복사해서 상담 채널로 보내주시면, 담당자가 일정 확정 후 연락드립니다.':'희망 모델과 날짜를 남겨주세요. 담당자가 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기','위치':'위치'},
   keep:['Lamborghini Huracan Evo'],nums:{BASE_PRICE:'기본 가격'},drop:['rows'],
   lists:{COLORS:{label:'3D 자동차 색상',main:'name',cols:{name:'색 이름',note:'설명',hex:'색',extra:{label:'추가 금액',unit:'원'}}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'모델 카드'},G4:{label:'운전석 설명'},G5:{label:'쇼룸 안내'},G6:{label:'신청 옆 안내'}}},
- 'supercar-device':{file:'originals/velora/source.html',read:device,css:DEVICE_CSS,base:'/',dirs:[],title:'벨로라 · 전자제품',category:'중고 전자제품',schema:'ElectronicsStore',d3:1,brand:{shop:['구조픽 전자'],address:['서울 예시구 예시로 1']},words:[],drop:['rows'],
+ 'supercar-device':{file:'originals/velora/source.html',read:device,zones:Z('매입 안내','견적 신청'),live:['Circuit City'],css:DEVICE_CSS,base:'/',dirs:[],title:'벨로라 · 전자제품',category:'중고 전자제품',schema:'ElectronicsStore',d3:1,brand:{shop:['구조픽 전자'],address:['서울 예시구 예시로 1']},words:[],drop:['rows'],
   set:{'아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기'},
   lists:{ITEMS:{label:'3D로 돌려 보는 제품',main:'name',max:8,laptop:1,hint:'노트북을 펼친 사진 한 장에서 화면과 키보드의 네 모서리를 맞추면 3D 제품이 됩니다.',plus:{quad:{t:'figs',n:12,lo:0,hi:1}},cols:{name:'제품 이름',note:'설명',model:'모델명',thumb:{made:2},deck:{made:1},lid:{made:2},body:'몸체 색',glow:'화면 빛 색',w:{t:'fig',lo:.15,hi:.5},d:{t:'fig',lo:.1,hi:.4},th:{t:'fig',lo:.004,hi:.04},lt:{t:'fig',lo:.002,hi:.015},rc:{t:'fig',lo:.001,hi:.02},screen:{t:'figs',n:4,lo:0,hi:1},glowPower:{t:'fig',lo:0,hi:1},bright:{t:'fig',lo:.3,hi:2.5},metal:{t:'fig',lo:0,hi:1},rough:{t:'fig',lo:0,hi:1}}},CHECKS:{label:'검수 순서',fix:1,cols:{0:false,1:'단계 이름'}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'제품 카드'},G4:{label:'검수 항목'},G5:{label:'매입 안내'},G6:{label:'신청 옆 안내'}}},
  detailing:{file:'forge13.html',base:'/',title:'포지',category:'자동차 랩핑 · PPF',schema:'AutoRepair',brand:{shop:['FORGE AUTO STUDIO','포지 오토 스튜디오'],instagramId:['@forge.example']},words:['FORGE'],

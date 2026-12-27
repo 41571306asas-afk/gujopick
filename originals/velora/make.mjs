@@ -9,6 +9,10 @@ function common(h){
  h=once(h,'<script src="assets/three.min.js"></script>','<script src="'+LIB+'three.min.js"></script>','three')
  h=once(h,'<b id="modelIdx">01</b> / 03</p>','<b id="modelIdx">01</b> / <span id="modelAll">03</span></p>','모델 수')
  h=once(h,'  var form = $("applyForm")','  var allModels = document.querySelectorAll("#modelsTrack article").length;\n  $("modelAll").textContent = ("0" + allModels).slice(-2);\n  var form = $("applyForm")','모델 수 계산')
+ // 처음 화면의 색(제품) 이름과 장면 이름도 고객이 고친 값에서 읽는다.
+ h=once(h,'  /* studio view buttons scroll','  $("colorName").textContent = COLORS[0].name;\n  $("colorNote").textContent = COLORS[0].note + (COLORS[0].extra ? " · +" + won(COLORS[0].extra) : "");\n  $("colorPrice").textContent = COLORS[0].model || won(BASE_PRICE + COLORS[0].extra);\n\n  /* studio view buttons scroll','처음 색 이름')
+ h=once(h,'sceneName = $("sceneName");','sceneName = $("sceneName"), firstScene = sceneName.textContent;','첫 장면 이름')
+ h=h.replace(/sceneName\.textContent = scene2 \? "([^"]+)" : "[^"]+";/,(_,b)=>'sceneName.textContent = scene2 ? $gp.t("scene2","'+b+'") : firstScene;');if(!h.includes('"scene2"'))throw Error('벨로라 장면 이름: 원본 코드가 바뀜')
  // 견본 단추의 모델 이름을 고객이 바꾸거나 모델을 더해도 신청서의 선택 칸이 따라가게 한다.
  h=once(h,'      fModel.value = btn.getAttribute("data-model");','      var card = btn.closest("article"), title = card && card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : btn.getAttribute("data-model");\n      var hit = Array.prototype.find.call(fModel.options, function(o){ return o.textContent.toLowerCase().indexOf(title.toLowerCase()) > -1; });\n      if(!hit){ hit = document.createElement("option"); hit.textContent = hit.value = title; fModel.appendChild(hit); }\n      hit.selected = true;','고른 모델 연결')
  h=once(h,'var model = fModel.value;','var model = fModel.selectedOptions[0] ? fModel.selectedOptions[0].textContent : "";','고른 모델')

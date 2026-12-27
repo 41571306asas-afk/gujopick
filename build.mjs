@@ -501,8 +501,12 @@ import {assets as makerAssets,photoModule} from './studio/site/assets.mjs'
 execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'})
 for(const [to,src] of Object.entries(makerAssets())){fs.mkdirSync('public/'+to.split('/').slice(0,-1).join('/'),{recursive:true});fs.copyFileSync(src,'public/'+to)}
 write('public/maker/photo-process.mjs',photoModule())
+// 등록된 모든 견본에 편집 기능이 있는지 확인한다. 없거나 원본과 어긋나면 여기서 멈춘다.
+execFileSync('node',['--no-warnings','originals/pack.mjs','--check'],{stdio:'inherit'})
+{const {covered}=await import('./originals/covered.mjs');console.log('PASS 편집할 수 있는 견본 '+covered(directSamples)+'종')}
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
 }
 await import('./experience/install.mjs')

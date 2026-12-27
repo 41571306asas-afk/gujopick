@@ -169,7 +169,7 @@ def industries(b):
 
 def admin(b):
     c=b.new_context(viewport={'width':1440,'height':950},accept_downloads=True);a=c.new_page();a.on('pageerror',lambda e:print('ERR',e));a.on('console',lambda m:m.type=='error' and 'load resource' not in m.text and print('CON',m.text[:240]))
-    a.goto(B+'/qa/login?who=owner');a.goto(B+'/maker-admin.html');a.wait_for_selector('.adm-r');a.wait_for_timeout(500);n=a.locator('.adm-r').count();ok(f'견본 목록 {n}개',n==37);shot(a,'s1.png')
+    a.goto(B+'/qa/login?who=owner');a.goto(B+'/maker-admin.html');a.wait_for_selector('.adm-r');a.wait_for_timeout(500);n=a.locator('.adm-r').count();O=len(__import__('json').load(open('originals/dist/_index.json',encoding='utf8')));ok(f'견본 목록 {n}개, 편집할 수 없는 기존 방식 견본 없음',n==O+10 and a.locator('.adm-r',has_text='기존 방식').count()==0);shot(a,'s1.png')
     a.fill('.tools input','새로고침');ok('견본 검색',a.locator('.adm-r').count()==1);a.locator('[data-id=mall] [name=flag][value=popular]').check();a.wait_for_timeout(400)
     # 실제 고객 정보로 시험
     a.click('[data-id=mall] [data-do=view]');a.wait_for_function("document.querySelectorAll('dialog [data-c] option').length>1");a.select_option('dialog [data-c]',index=1);a.wait_for_timeout(2500);t=a.locator('dialog iframe').get_attribute('srcdoc');ok('실제 고객 정보로 미리보기','전자마켓' in t and '정식 운영' in t or '전자마켓' in t);shot(a,'s2.png');a.click('dialog [data-m=m]');a.wait_for_timeout(400);a.click('dialog [data-close]')

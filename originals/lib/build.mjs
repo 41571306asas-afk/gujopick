@@ -49,7 +49,7 @@ export function build(id,C,root){
  zones.sort((a,b)=>a.start-b.start)
  const zoneOf=n=>{let z=-1;for(let p=n;p;p=p.parent){const i=zones.indexOf(p);if(i>=0)z=i}return z}
  const headline=z=>{const t=T.filter(t=>within(t.node,z)),H=t.filter(t=>{for(let p=t.node;p&&p!==z;p=p.parent)if(/^h[1-6]$/.test(p.tag))return true}),h=H.find(t=>KO.test(t.value))||t.find(t=>KO.test(tidy(t.value))&&t.value.length<30&&!H.length)||H[0],v=attr(z,'aria-label')&&tidy(attr(z,'aria-label').value)||h&&tidy(h.value)||t.map(t=>tidy(t.value)).find(Boolean)||'';return v.replace(/\{shop(\|[^}]*)?\}/g,'상호').replace(/\{\w+\}/g,'').replace(/\n/g,' ').trim()}
- zones.forEach((z,i)=>{const idv=attr(z,'id')?.value||'',tag={header:'맨 위',footer:'맨 아래',nav:'메뉴',dialog:'열리는 창'}[z.tag]||(attr(z,'role')?.value==='dialog'?'열리는 창':'');const l=headline(z);M.s.push({id:idv,label:C.zones?.[idv]||[tag||(i<3&&/^(top|hero|home|main|intro)$/i.test(idv)?'첫 화면':''),cut(l,24)].filter(Boolean).join(' · ')||'구역 '+(i+1),lock:z.tag==='header'||z.tag==='nav'||tag==='열리는 창'||C.lock?.includes(idv)||undefined});at(z.start+1+z.tag.length,z.start+1+z.tag.length,` data-gps="${i}"`)})
+ zones.forEach((z,i)=>{const idv=attr(z,'id')?.value||'',tag={header:'맨 위',footer:'맨 아래',nav:'메뉴',dialog:'열리는 창'}[z.tag]||(attr(z,'role')?.value==='dialog'?'열리는 창':'');const l=headline(z);M.s.push({id:idv,label:C.zones?.[idv||i]||[tag||(i<3&&/^(top|hero|home|main|intro)$/i.test(idv)?'첫 화면':''),cut(l,24)].filter(Boolean).join(' · ')||'구역 '+(i+1),lock:z.tag==='header'||z.tag==='nav'||z.tag==='footer'&&C.foot||tag==='열리는 창'||C.lock?.includes(idv)?true:undefined});at(z.start+1+z.tag.length,z.start+1+z.tag.length,` data-gps="${i}"`)})
  // 4. 글자
  const blank=new Set(),alive=new Set(),found=[]
  for(const t of T){
@@ -127,13 +127,13 @@ export function build(id,C,root){
  for(const [k,c] of Object.entries(C.lists||{}))if(c?.mustIn&&M.l[k]){const i=M.s.findIndex(s=>s.id===c.mustIn);need(i>=0,'구역이 없습니다: '+c.mustIn);M.l[k].mz=i}
  // 스크립트가 다른 글자로 덮어쓰는 자리는 고쳐도 보이지 않으므로 편집 칸을 만들지 않는다. (trace.py 가 찾아 둔다)
  for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&C.dead?.includes(s.v))s.off=1
- const tf=path.join(root,'originals/trace',id+'.json');if(fs.existsSync(tf)){const dead=new Set(JSON.parse(fs.readFileSync(tf,'utf8')).dead);for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&dead.has(s.v))s.off=1}
+ const tf=path.join(root,'originals/trace',id+'.json');if(fs.existsSync(tf)){const dead=new Set(JSON.parse(fs.readFileSync(tf,'utf8')).dead.filter(x=>!C.live?.includes(x)));for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&dead.has(s.v))s.off=1}
  // 값이 업체 정보 하나뿐인 자리는 업체 정보에서 고친다.
  const pkg={id,title:C.title,category:C.category,group:C.group,summary:C.summary||'',info:brand,words:C.words||[],hosts:Object.fromEntries(Object.entries(hosts).map(([k,v])=>[k,[...v]])),law:C.law!==false,...(C.foot?{foot:C.foot}:{}),...(off.length?{off}:{}),...(C.css?{css:C.css}:{}),...(C.pad?{pad:C.pad}:{}),...(C.d3?{d3:C.d3}:{}),...(C.schema?{schema:C.schema}:{}),...M,parts:out}
  pkg.version=createHash('sha256').update(JSON.stringify(pkg)).digest('hex').slice(0,12);pkg.source=createHash('sha256').update(src).digest('hex').slice(0,16)
  return pkg
 }
-const label2=(f,cfg)=>f.map(([k,l,s])=>{const c=cfg.cols?.[k],o=typeof c==='string'?{label:c}:c||{};const sh={...s};if(c===false)sh.t='id';if(o.t)sh.t=o.t;for(const x of ['base','ext','ref','hint','unit','fact','max','lo','hi','n','made'])if(o[x]!==undefined)sh[x]=o[x];if(sh.f)sh.f=label2(sh.f,o);return [k,o.label||l||labelOf(k)||(typeof k==='number'?null:String(k)),sh]})
+const label2=(f,cfg)=>f.map(([k,l,s])=>{const c=cfg.cols?.[k],o=typeof c==='string'?{label:c}:c||{};const sh={...s};if(c===false)sh.t='id';if(o.t)sh.t=o.t;for(const x of ['base','ext','ref','hint','unit','fact','max','lo','hi','n','made','opts','need','bad'])if(o[x]!==undefined)sh[x]=o[x];if(sh.f)sh.f=label2(sh.f,o);return [k,o.label||l||labelOf(k)||(typeof k==='number'?null:String(k)),sh]})
 // 스크립트에서 찾은 자리를 목록에 올린다.
 export function register(M,C,o,tidy,host,hosts){for(const [k,v] of Object.entries(o.text)){const l=/^\s*/.exec(v)[0],r=v.trim()?/\s*$/.exec(v)[0]:'',t=tidy(v.trim()),ask=ASK.test(v)&&!C.noask?.some(x=>v.includes(x));if(ask)M.ask.push(k);M.t[k]={v:t,o:v,m:room(t),j:1,...(t?{...(l?{l}:{}),...(r?{r}:{})}:{blank:1}),...(C.names?.[o.labels?.[k]]||FIELD[o.labels?.[k]]?{n:C.names?.[o.labels[k]]||FIELD[o.labels[k]]}:{})}}
   for(const [k,v] of Object.entries(o.colors||{}))M.c[k]={v,label:/Soft/.test(k)?'옅은 포인트':'포인트',j:1}
