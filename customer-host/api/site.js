@@ -9,6 +9,8 @@ export default async function site(req,res){
  if(/^\/frame-(0[1-9]|1[0-6])\.js$/.test(path)||['/assets/index-j7k4jy51.css','/customer-layout.js','/industry-motion.js','/photo-motion.js'].includes(path)){url.pathname=path;url.search=''}
  else if(lead)url.searchParams.set('lead','host')
  else if(/^\/tpl\/media\/[a-z0-9-]+\.webp$/.test(path)){url.pathname=path;url.search=''}
+ // 원본 견본이 쓰는 사진·영상·스크립트·글꼴은 구조픽 주소의 정적 파일로 바로 넘긴다.
+ else if(/^\/(assets|wear\/p|bike\/img|stay\/img|dealer|originals|velora)\/[\w./-]+\.(webp|jpe?g|png|svg|mp4|js|mjs|css|glb|woff2)$|^\/(forge|g63)[\w-]*\.(webp|mp4)$/.test(path)&&!path.includes('..')){res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','public, max-age=3600');return res.redirect(302,'https://gujopick.com'+path)}
  else if(path==='/sitemap.xml')url.searchParams.set('map','1')
  else if(/^\/image\/[a-z0-9]+$/.test(path))url.searchParams.set('asset',path.slice(7))
  else if(path==='/robots.txt')return res.setHeader('Content-Type','text/plain').end('User-agent: *\nAllow: /\nSitemap: https://'+host+'/sitemap.xml')

@@ -1,0 +1,94 @@
+// 게시 화면과 편집 화면 맨 앞에서 실행된다. 견본의 원래 코드가 부르는 $gp 함수와 공용 문의 창을 만든다.
+export function boot(D){
+ const w=window,d=document,T=D.t,L=D.l,R={}
+ // 격리된 화면에는 브라우저 저장소가 없다. 견본 코드가 멈추지 않도록 메모리로 대신한다.
+ for(const k of ['localStorage','sessionStorage']){let ok=true;try{w[k].length}catch{ok=false}if(!ok){const m=new Map();Object.defineProperty(w,k,{configurable:true,value:{getItem:x=>m.has(String(x))?m.get(String(x)):null,setItem:(x,v)=>void m.set(String(x),String(v)),removeItem:x=>void m.delete(String(x)),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}}
+ for(const k of ['pushState','replaceState']){const f=history[k].bind(history);history[k]=(...a)=>{try{f(...a)}catch{}}}
+ if(D.calm){const m=w.matchMedia.bind(w);w.matchMedia=q=>/reduced-motion/.test(q)?{matches:/reduce\)/.test(q),media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:m(q)}
+ let last=0,box=null,from=null;const who={}
+ for(const e of ['click','submit','keydown'])w.addEventListener(e,x=>{if(x.isTrusted||D.test){last=Date.now();const p=x.composedPath?.()[0];if(p!==box)from=p}},true)
+ const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)
+ // 고친 줄을 원본 줄 위에 얹는다. 함수처럼 고칠 수 없는 칸은 원본을 그대로 쓴다.
+ const over=(v,b)=>Array.isArray(v)?v.length&&typeof v[0]==='object'?v.map(x=>put(x,(b||[])[x.$]??(b||[])[0])):v:v&&typeof v==='object'?put(v,b):v
+ const put=(r,b)=>{
+  if(typeof b==='string'||typeof b==='number')return has(r,'0')?r[0]:b
+  if(Array.isArray(b)){const o=b.map((v,i)=>has(r,i)?over(r[i],v):v);if(has(r,'$'))Object.defineProperty(o,'$',{value:r.$});if(r.$pic)Object.defineProperty(o,'$pic',{value:r.$pic});return o}
+  const o={...b};for(const k in r)if(k[0]!=='$'&&!/^G\d+\./.test(k))o[k]=over(r[k],b?.[k]);if(r.$c&&typeof b?.id==='string')o.id=b.id+'-'+r.$c;Object.defineProperty(o,'$',{value:r.$});if(r.$pic)Object.defineProperty(o,'$pic',{value:r.$pic});return o
+ }
+ const gp=w.$gp={D,on:{},seen:new Set(),
+  t(k,o){gp.seen.add(k);const v=has(T,k)?T[k]:o;if(D.ask[k]&&Date.now()-last<5000)watch();return v},
+  l(k,o){gp.seen.add(k);if(!Array.isArray(o)){const K=Object.keys(o);return has(L,k)?Object.fromEntries(L[k].map(r=>[r.$key,put(r,o[K[r.$]]??o[K[0]])])):o}return R[k]=has(L,k)?L[k].map((r,i)=>put(r,o[r.$]??o[0])):o.map((x,i)=>{if(x&&typeof x==='object'&&!has(x,'$'))try{Object.defineProperty(x,'$',{value:i,configurable:true})}catch{}return x})},
+  n(k,o){gp.seen.add(k);return has(D.n,k)?D.n[k]:o},
+  c(k,o){gp.seen.add(k);return D.c?.[k]||o},
+  i(k,o){gp.seen.add(k);return D.i[k]||o},
+  // 사진이 줄 번호로 정해지는 목록: 순서를 바꿔도 원래 사진을 따라가고, 고객 사진이 있으면 그것을 쓴다.
+  at(k,i,f){const r=R[k]?.[i];return r?.$pic||f(r?.$??i)},
+  // 줄 번호로 적힌 순서표를 지금 목록에 맞춘다. 없어진 줄은 빼고 새 줄은 뒤에 붙인다.
+  turn(k,o){const r=R[k];if(!r||!has(L,k))return o;const at=[];for(const n of o){const i=r.findIndex((x,i)=>x.$===n&&!at.includes(i));if(i>=0)at.push(i)}r.forEach((_,i)=>{if(!at.includes(i))at.push(i)});return at},
+  closedKey:k=>gp.closed(new Date(...String(k).split('-').map(Number))),
+  closed(v){const s=[v.getFullYear(),v.getMonth()+1,v.getDate()].map(x=>String(x).padStart(2,'0')).join('-');return (L.CLOSED||[]).some(r=>r[0]===s)},
+  // 카드 순서와 수를 목록에 맞춘다. 견본 스크립트가 카드를 찾기 전에 한 번만 실행된다.
+  sync(){
+   for(const [u,v] of Object.entries(D.u||{})){const b=d.querySelector(`[data-gpu="${u}"]`),k=b&&[...b.children];if(!k?.length)continue;for(let i=0;i<Math.max(v.length,k.length);i++){let e=k[i];if(i>=v.length){e.remove();continue}if(!e){e=k[0].cloneNode(true);b.append(e)}write(e,v[i])}}
+   for(const g of D.g||[]){
+    const card={};for(const e of d.querySelectorAll(`[data-gpr^="${g.id}."]`))card[e.dataset.gpr.split('.')[1]]=e
+    const first=card[0];if(!first)continue;const mark=d.createComment('');first.before(mark);const base={};for(const k in card)base[k]=card[k].cloneNode(true)
+    const list=g.rows.map((r,i)=>{
+     let e=card[r.$];if(r.c){e=base[r.$].cloneNode(true);fresh(e,i);for(const [t,k,v] of r.v)t==='t'?paint(e,k,v):t==='i'?e.querySelectorAll(`[data-gpi="${k}"]`).forEach(x=>{x.src=v;x.removeAttribute('srcset')}):t==='n'?e.querySelectorAll(`[data-gpn="${k}"]`).forEach(x=>{for(const a of x.attributes)if(/^\d{4,7}$/.test(a.value))a.value=v}):(()=>{const b=e.querySelector(`[data-gpu="${k}"]`)||e,q=b&&[...b.children];if(q?.length){for(let i=0;i<Math.max(v.length,q.length);i++){let x=q[i];if(i>=v.length){x.remove();continue}if(!x){x=q[0].cloneNode(true);b.append(x)}write(x,v[i])}}})()}
+     for(const [a,k] of g.attrs)for(const x of [e,...e.querySelectorAll('['+a+']')])if(x.hasAttribute(a)&&x.getAttribute(a)===String(k==='0'?r.$:k==='1'?r.$+1:r.o))x.setAttribute('data-gpnew',a+'|'+(k==='0'?i:k==='1'?i+1:r.k))
+     for(const [s,k,n] of g.q||[])if(s===r.$)paint(e,k,String(i+1).padStart(n,'0'))
+     return e})
+    for(const k in card)card[k].remove();for(const e of list){mark.before(e);for(const x of [e,...e.querySelectorAll('[data-gpnew]')])if(x.dataset.gpnew){const [a,v]=x.dataset.gpnew.split('|');x.setAttribute(a,v);delete x.dataset.gpnew}}mark.remove()
+   }
+  },
+  pick(rows,at){const got=at.map(n=>rows.find(r=>r.$===n)).filter(Boolean);return got.length?got:rows.slice(0,at.length)},
+  own:s=>/^(data:|https?:|\/api\/|\/image\/)/.test(s||''),
+  law:()=>D.law.map(x=>x.replace(/[<>&]/g,'')).join(' · '),
+  info:D.info,
+  map:()=>D.info.address?'https://map.naver.com/p/search/'+encodeURIComponent(D.info.address):'#gp-law',
+  // 전화, 카카오톡이라고 적힌 버튼은 그쪽으로, 나머지는 문의 창으로 보낸다.
+  go(l){l=String(l||'');if(/전화/.test(l)&&D.info.tel){location.href='tel:'+D.info.tel;return}if(/카카오|카톡/.test(l)&&D.info.kakao){w.open(D.info.kakao,'_blank','noopener');return}gp.ask()},
+  async send(v){
+   if(!D.lead)throw Error(D.edit?'편집 화면에서는 접수되지 않습니다. 게시하면 문의함으로 들어옵니다.':'미리보기 화면에서는 접수되지 않습니다.')
+   const r=await fetch(D.lead,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...v,consent:true})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'접수하지 못했습니다. 전화로 문의해 주세요.');return j
+  },
+  ask(note){
+   if(box)return;const sel=pickUp(note),host=d.createElement('div');d.body.append(host);const s=host.attachShadow({mode:'open'})
+   s.innerHTML=`<style>:host{all:initial}*{box-sizing:border-box}dialog{border:0;border-radius:20px;padding:0;width:min(94vw,460px);max-height:92dvh;overflow:auto;color:#191f28;background:#fff;box-shadow:0 30px 90px #0006;font:16px/1.55 'Pretendard Variable',Pretendard,system-ui,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;word-break:keep-all}dialog::backdrop{background:#0009}form{padding:24px;margin:0}h2{margin:0 0 4px;font-size:22px;letter-spacing:-.03em}p{margin:0;color:#56616f;font-size:15px}label{display:block;font-weight:600;font-size:15px;margin-top:14px}input:not([type=checkbox]),textarea{width:100%;border:1px solid #cfd6df;border-radius:12px;padding:12px 13px;margin-top:6px;font:inherit;font-weight:400;min-height:48px;background:#fff;color:#191f28}textarea{min-height:96px;resize:vertical}.c{display:flex;gap:10px;align-items:center;font-weight:500}.c input{width:22px;height:22px;flex:none;accent-color:#2563eb}.b{display:flex;gap:8px;margin-top:20px}button,a.k{flex:1;border:0;border-radius:12px;min-height:50px;font:inherit;font-weight:700;cursor:pointer;background:#eef1f5;color:#191f28;text-decoration:none;display:grid;place-items:center}button.g{background:#191f28;color:#fff;flex:2}button:disabled{opacity:.5}.w{position:absolute;left:-9999px}.e{color:#b42318;margin-top:12px}:focus-visible{outline:3px solid #8db4ff;outline-offset:2px}</style><dialog aria-labelledby="h"><form><h2 id="h">문의 남기기</h2><p></p><label>이름<input name="name" maxlength="30" autocomplete="name" required></label><label>연락처<input name="phone" type="tel" inputmode="tel" maxlength="18" autocomplete="tel" required></label><label>문의 내용<textarea name="message" maxlength="500"></textarea></label><input class="w" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="c"><input type="checkbox" name="consent" required><span></span></label><p class="e" role="alert"></p><div class="b"><button type="button" data-x>닫기</button><button class="g">보내기</button></div></form></dialog>`
+   const g=s.querySelector('dialog'),f=s.querySelector('form'),e=s.querySelector('.e');box=g
+   s.querySelector('p').textContent=(D.info.shop||'업체')+'에 바로 전달됩니다.';s.querySelector('.c span').textContent='상담을 위해 이름과 연락처를 '+(D.info.shop||'업체')+'에 전달하는 데 동의합니다. 90일 뒤 지워집니다.';f.message.value=sel;f.name.value=who.name||'';f.phone.value=who.phone||''
+   if(D.info.tel){const a=d.createElement('a');a.className='k';a.href='tel:'+D.info.tel;a.textContent='전화';s.querySelector('.b').insertBefore(a,s.querySelector('.g'))}
+   const end=()=>{g.close();host.remove();box=null};s.querySelector('[data-x]').onclick=end;g.addEventListener('close',()=>{host.remove();box=null})
+   f.onsubmit=async v=>{
+    v.preventDefault();e.textContent='';const b=s.querySelector('.g')
+    b.disabled=true
+    try{await gp.send({name:f.name.value,phone:f.phone.value,message:f.message.value,website:f.website.value})
+     f.innerHTML='<h2 id="h">접수했습니다</h2><p>남겨 주신 연락처로 연락드리겠습니다.</p><div class="b"><button type="button" class="g">확인</button></div>';f.querySelector('button').onclick=end;f.querySelector('button').focus()
+    }catch(x){e.textContent=x.message;b.disabled=false}
+   }
+   g.showModal()
+  }}
+ const write=(e,v)=>{const w=d.createTreeWalker(e,4);let n,ok=false;while(n=w.nextNode())if(n.data.trim()){n.data=ok?'':v;ok=true}if(!ok)e.textContent=v}
+ const lines=v=>String(v).split('\n').flatMap((x,i)=>i?[d.createElement('br'),d.createTextNode(x)]:[d.createTextNode(x)])
+ const paint=(e,k,v)=>{const w=d.createTreeWalker(e,128),hit=[];let n;while(n=w.nextNode())if(n.data==='gp:'+k)hit.push(n);for(const c of hit){while(c.nextSibling&&!(c.nextSibling.nodeType===8&&c.nextSibling.data==='/gp'))c.nextSibling.remove();c.after(...lines(v))}}
+ const fresh=(e,i)=>{for(const x of [e,...e.querySelectorAll('*')]){if(x.id){const id=x.id+'-'+i;for(const y of [e,...e.querySelectorAll('[aria-controls],[aria-labelledby],[for],[href]')])for(const a of ['aria-controls','aria-labelledby','for'])if(y.getAttribute(a)===x.id)y.setAttribute(a,id);x.id=id}x.classList.remove('on','active','is-active','sel','selected','is-selected','current','picked');for(const a of ['aria-pressed','aria-selected','aria-expanded'])if(x.getAttribute(a)==='true')x.setAttribute(a,'false');x.removeAttribute('checked');x.removeAttribute('open');if(x.tagName==='OPTION')x.removeAttribute('selected')}}
+ // 견본이 결과 안내를 화면에 적는 순간을 지켜보다가 그 문장을 문의 내용으로 옮긴다.
+ let eye=null;const watch=()=>{if(eye||box)return;const got=[];eye=new MutationObserver(l=>{for(const m of l){const e=m.target.nodeType===3?m.target.parentElement:m.target,t=(e?.innerText||'').replace(/\s+/g,' ').trim();if(t.length>7&&t.length<240)got.push(t)}});eye.observe(d.body,{subtree:true,childList:true,characterData:true});setTimeout(()=>{eye.disconnect();eye=null;gp.ask(got.sort((a,b)=>b.length-a.length)[0]||'')},120)}
+ // 고른 객실, 날짜, 상품처럼 누른 곳 주변에 적힌 내용을 문의 내용에 옮긴다.
+ function pickUp(note){
+  const at=from?.closest?.('form,dialog,[role=dialog],section,article')||null,out=[]
+  if(at){
+   for(const x of at.querySelectorAll('input,select,textarea')){
+    if(/^(hidden|submit|button|password|file)$/.test(x.type)||/^(checkbox|radio)$/.test(x.type)&&!x.checked)continue
+    const v=(x.tagName==='SELECT'?x.selectedOptions[0]?.textContent:/^(checkbox|radio)$/.test(x.type)?'선택':x.value||'').trim();if(!v||v==='on')continue
+    if(x.type==='tel'||/연락처|전화|휴대폰/.test(x.labels?.[0]?.innerText||x.getAttribute('aria-label')||'')){who.phone=v;continue}if(/이름|성함|예약자/.test(x.labels?.[0]?.innerText||x.getAttribute('aria-label')||'')){who.name=v;continue}
+    const l=(x.labels?.[0]?.innerText||x.getAttribute('aria-label')||'').split('\n')[0].trim().replace(v,'').trim();out.push((l?l+': ':'')+v)
+   }
+   for(const x of at.querySelectorAll('[aria-pressed=true],[aria-checked=true],[aria-current=true]')){const v=(x.innerText||'').replace(/\s+/g,' ').trim();if(v&&v.length<40)out.push(v)}
+  }
+  if(note&&note.length>1&&!/입력|확인해|남겨/.test(note))out.push(note.replace(/<[^>]*>/g,' ').trim())
+  return [...new Set(out)].join('\n').slice(0,480)
+ }
+ w.addEventListener('click',e=>{const a=e.target.closest?.('[data-gp-ask]');if(a){e.preventDefault();e.stopPropagation();gp.ask()}},true)
+ d.addEventListener('DOMContentLoaded',()=>{const q=d.getElementById('gp-law'),z=q?.dataset.to&&d.querySelector(q.dataset.to);if(z)z.append(q);for(const x of d.querySelectorAll('[data-gp-on]'))for(const p of x.dataset.gpOn.split(' ')){const [ev,n]=p.split(':');let used=false;const run=e=>{if(ev==='error'){if(used)return;used=true}if(gp.on[n].call(x,e)===false)e.preventDefault()};x.addEventListener(ev,run);if(ev==='error'&&x.tagName==='IMG'&&x.complete&&!x.naturalWidth)run(new Event('error'))}})
+}

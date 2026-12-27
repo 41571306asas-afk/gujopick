@@ -1,0 +1,92 @@
+// 편집 묶음 + 고객 문서 → 완성된 HTML. 서버와 편집기가 같은 함수를 쓴다.
+import {boot} from './orig-runtime.mjs'
+import {bridge} from './orig-bridge.mjs'
+import {fill} from './model.mjs'
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+// 스크립트가 그리는 자리에는 HTML로 읽힐 수 있는 글자를 모양이 같은 다른 글자로 바꿔 넣는다.
+export const flat=v=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'’').replace(/&(?=#|[a-z]+;)/gi,'＆')
+export const words=i=>({...i,shop:i.shop||'업체명',shopHead:[...(i.shop||'업체명')].slice(0,-1).join(''),shopInitial:[...(i.shop||'업')][0],shopTail:[...(i.shop||'업체명')].at(-1),tel:(i.phone||'').replace(/[^\d+]/g,'')})
+// 비어 있는 업체 정보 자리에 남는 가운뎃점을 정리한다.
+export const say=(v,w)=>{const t=fill(v,w);return t===v?t:t.replace(/(?:\s*[·|]\s*){2,}/g,' · ').replace(/^[ \t]*[·|][ \t]*|[ \t]*[·|][ \t]*$/gm,'').replace(/^(문의|전화|주소|이메일)[ \t]*$/gm,'')}
+const json=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')
+export const textOf=(tpl,doc,k)=>slotText(tpl,doc,k)
+export const rowsOf=(tpl,doc,k)=>doc.l?.[k]||tpl.l[k].rows
+// 카드에 든 글자는 그 줄의 값에서 가져온다. {{price#}} 는 쉼표를 넣은 금액이다.
+const won=v=>typeof v==='number'?v.toLocaleString('en-US'):v??''
+export const template=(t,row)=>t.replace(/\{\{([^}#]+)(#?)\}\}/g,(_,k,f)=>f?won(row[k]):String(row[k]??''))
+export function cardText(tpl,k,row){const s=tpl.t[k];if(s.g[2]==='#')return s.v;if(s.d)return template(s.d,row);const [,,c,j]=s.g,v=row[c];return j===undefined?v??'':v?.[j]??''}
+export function slotText(tpl,doc,k){const s=tpl.t[k];if(!s.g||!doc.l?.[s.g[0]])return doc.t?.[k]??s.v;const row=doc.l[s.g[0]].find(r=>r.$===s.g[1]&&!r.$c);return row?cardText(tpl,k,row):s.v}
+const slotCell=(M,doc,k)=>{const g=M[k].g,row=g&&doc.l?.[g[0]]?.find(r=>r.$===g[1]&&!r.$c);return row?row[g[2]]:undefined}
+const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
+export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
+// 스크립트에 넘기는 값
+export function data(tpl,doc,o){
+ const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
+ for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o)D.t[k]=v}
+ for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
+ for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
+ for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])
+ const cell=v=>PIC(v)?url(v):typeof v==='string'?put(v):Array.isArray(v)?v.map(cell):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='$'||k==='$c'||k==='$key'?x:cell(x)])):v
+ for(const [k,s] of Object.entries(tpl.l)){
+  if(s.kind==='g'||!doc.l?.[k]&&!s.changed)continue;const rows=rowsOf(tpl,doc,k)
+  D.l[k]=rows.map(r=>{return cell(r)})
+ }
+ Object.assign(D,cards(tpl,doc,put,url));return D
+}
+// 줄을 더하거나 빼거나 옮긴 목록만 화면 카드를 다시 맞춘다.
+function cards(tpl,doc,put,url){
+ const g=[],u={}
+ for(const [id,G] of Object.entries(tpl.g||{})){
+  const rows=doc.l?.[G.l];if(!rows)continue;const n=tpl.l[G.l].rows.length,pic=v=>PIC(v)?url(v):v
+  for(const [c,r,t,k] of G.cells)if(t==='u'){const row=rows.find(x=>x.$===r&&!x.$c);if(row&&JSON.stringify(row[c])!==JSON.stringify(tpl.l[G.l].rows[r][c]))u[k]=(row[c]||[]).map(put)}
+  if(rows.length===n&&rows.every((r,i)=>r.$===i&&!r.$c))continue
+  const q=G.cells.filter(x=>x[2]==='q');g.push({id,attrs:G.attrs,...(q.length?{q:q.map(x=>[x[1],x[3],x[4]])}:{}),rows:rows.map(r=>({$:r.$,o:tpl.l[G.l].rows[r.$].$key,k:r.$key,...(r.$c?{c:1,v:G.cells.filter(x=>x[1]===r.$&&x[2]!=='q').map(([c,,t,k])=>[t,k,t==='t'?(tpl.t[k].g?put(cardText(tpl,k,r)):put(doc.t?.[k]??tpl.t[k].v)):t==='i'?pic(r[c]):t==='n'?r[c]:(r[c]||[]).map(put)])}:{})}))})
+ }
+ return {...(g.length?{g}:{}),...(Object.keys(u).length?{u}:{})}
+}
+
+const pos=(u,v)=>{const a=`img[src="${u.replace(/["\\]/g,'\\$&')}"]`,z=v.z>1?`;transform:scale(${v.z});transform-origin:${v.fx}% ${v.fy}%`:'';return `${a}{object-position:${v.fx}% ${v.fy}%!important${z}}`+(v.mx!==undefined?`@media(max-width:900px){${a}{object-position:${v.mx}% ${v.my}%!important}}`:'')}
+function spots(doc,o){const out=[],seen=new Set();(function go(v){if(PIC(v)){const u=o.image?.(v.src);if(u&&!seen.has(u)&&(v.fx!==50||v.fy!==50||v.z>1||v.mx!==undefined)){seen.add(u);out.push(pos(u,v))}}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return out.join('')}
+export function hideCss(tpl,doc){return (doc.hide||[]).map(n=>{const s=tpl.s[n];if(!s)return '';return `${s.path||`[data-gps="${n}"]`}{display:none!important}`+(s.id?`a[href="#${s.id}"]{display:none!important}`:'')}).join('')}
+export function meta(tpl,doc,o={}){
+ const i=doc.info,w=words(i),region=(i.address||'').split(' ').slice(0,2).map(x=>x.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')).join(' ').trim(),label=doc.ind?.label||tpl.category
+ const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>fill(textOf(tpl,doc,k),w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
+ const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||'',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
+ const pic=Object.keys(tpl.i).map(k=>doc.i?.[k]).find(Boolean),image=pic&&o.image?.(pic.src),origin=o.canonical?new URL(o.canonical).origin:'https://gujopick.com',abs=u=>/^https?:/.test(u)?u:/^data:/.test(u)?'':origin+u
+ const main=Object.entries(tpl.l).find(([,s])=>s.main),names=main?rowsOf(tpl,doc,main[0]).map(r=>fill(r[main[1].main]||'',w)).filter(Boolean).slice(0,20):[]
+ const prune=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v&&!(Array.isArray(v)&&!v.length)))
+ return {title,desc,image:image?abs(image):'',graph:{'@context':'https://schema.org',...prune({'@type':tpl.schema||'LocalBusiness',name:i.shop,description:desc,telephone:i.phone,email:i.email,url:o.canonical,image:image?abs(image):'',address:i.address?{'@type':'PostalAddress',streetAddress:i.address,addressCountry:'KR'}:'',sameAs:[i.place,i.kakao,i.instagram,i.youtube,i.blog].filter(Boolean),hasOfferCatalog:names.length?{'@type':'OfferCatalog',name:tpl.l[main[0]].label,itemListElement:names.map(name=>({'@type':'Offer',itemOffered:{'@type':'Service',name}}))}:''})}}
+}
+const FOOT='#gp-law{all:revert;position:relative;z-index:1;box-sizing:border-box;margin:0;padding:26px 20px 34px;background:#15171a;color:#c9ced6;font:14px/1.7 "Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;text-align:center;word-break:keep-all}#gp-law p{margin:0 auto;max-width:980px;color:inherit;font:inherit}#gp-law nav{all:revert;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:0 0 10px;background:none;position:static}#gp-law nav a,#gp-law nav button{all:unset;cursor:pointer;color:#fff;font:600 15px/1.5 inherit;font-family:inherit;padding:8px 2px;text-decoration:underline;text-underline-offset:4px}#gp-law :focus-visible{outline:3px solid #8db4ff}'
+function foot(tpl,doc,o){
+ const i=doc.info,links=[i.phone&&['tel:'+words(i).tel,'전화하기'],i.kakao&&[i.kakao,'카카오톡'],i.place&&[i.place,'네이버 플레이스'],i.booking&&[i.booking,'예약 페이지'],i.instagram&&[i.instagram,'인스타그램'],i.youtube&&[i.youtube,'유튜브'],i.blog&&[i.blog,'블로그'],i.store&&[i.store,'구매 페이지']].filter(Boolean)
+ const shop=o.sample?' · 일부 사진은 예시 이미지입니다':''
+ return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p></div>`
+}
+export function render(tpl,doc,o={}){
+ const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
+ for(const p of tpl.parts){
+  if(typeof p==='string'){out.push(p);continue}
+  if(p.t){const near=tpl.t[p.t].g&&doc.l?.[tpl.t[p.t].g[0]]
+   const v=say(textOf(tpl,doc,p.t),w)
+   if(!p.c){out.push(esc(v.replace(/\n/g,' ')));continue}
+   const x=p.svg?esc(v.replace(/\n/g,' ')):esc(v).replace(/\n/g,'<br>');out.push((o.edit||near)&&!p.svg?`<!--gp:${p.t}-->${x||'\u200b'}<!--/gp-->`:x)
+  }else if(p.i){const q=tpl.i[p.i].g?slotCell(tpl.i,doc,p.i):doc.i?.[p.i],own=q!==undefined&&q!==tpl.i[p.i].v,u=own?PIC(q)?o.image?.(q.src):q:'';if(p.full)out.push(u?'':`${p.full}="${p.d}"`);else out.push(u?esc(u):p.d)}
+  else if(p.mark)out.push(o.edit||tpl.i[p.mark].g&&doc.l?.[tpl.i[p.mark].g[0]]?`data-gpi="${p.mark}" `:'')
+  else if(p.nmark)out.push(doc.l?.[tpl.n[p.nmark].g?.[0]]?`data-gpn="${p.nmark}" `:'')
+  else if(p.sync)out.push(tpl.g&&Object.keys(tpl.g).length?`<script${nonce}>$gp.sync()</script>`:'')
+  else if(p.c)out.push(doc.theme?.c?.[p.c]||tpl.c[p.c].v)
+  else if(p.n)out.push(String((tpl.n[p.n].g?slotCell(tpl.n,doc,p.n):doc.n?.[p.n])??tpl.n[p.n].v))
+  else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
+  else if(p.nonce)out.push(nonce)
+  else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${spots(doc,o)}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
+ }
+ return out.join('')
+}
+// 고객 홈페이지는 별도 출처로 격리하고, 견본이 실제로 쓰는 주소만 연다.
+// 고객 도메인에서는 견본에 딸린 정적 파일을 구조픽 주소로 넘기므로(from) 그 주소도 함께 연다.
+export function csp(tpl,nonce,from=''){
+ const h=tpl.hosts||{},j=(...a)=>[...new Set(a.flat().concat(from?[from]:[]))].join(' '),F=from?' '+from:''
+ return `sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src ${j("'self'",'data:','blob:',h.img||[])}; style-src ${j("'self'","'unsafe-inline'",'https://fonts.googleapis.com','https://cdn.jsdelivr.net',h.style||[])}; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net${F}; script-src 'nonce-${nonce}'${F}${tpl.d3?" 'self' 'wasm-unsafe-eval' blob:":''}; media-src 'self' blob:${F}; connect-src 'self'${F}${tpl.d3?' blob: data:':''};${tpl.d3?' worker-src blob:;':''} form-action 'none'; frame-ancestors 'none'; base-uri 'none'`
+}

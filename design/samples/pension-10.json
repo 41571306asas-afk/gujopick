@@ -1,0 +1,1104 @@
+{
+ "contract": 1,
+ "id": "pension-10",
+ "no": 24,
+ "name": "청운재",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 풀스크린 스냅형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/10-cheongunjae-private-villa.html",
+  "url": "/pension/10-cheongunjae-private-villa.html"
+ },
+ "business": {
+  "name": "청운재"
+ },
+ "text": [
+  {
+   "key": "header.link",
+   "value": "청운재CHEONGUNJAE",
+   "at": "header>a",
+   "max": 18
+  },
+  {
+   "key": "header.text",
+   "value": "예약 문의 — 예시 템플릿",
+   "at": "header>div>span",
+   "max": 18
+  },
+  {
+   "key": "header.button",
+   "value": "RESERVE",
+   "at": "header>div>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "hero.text",
+   "value": "PRIVATE POOL VILLA",
+   "at": "#hero>div:nth-of-type(3)>p:nth-of-type(1)>span",
+   "max": 22
+  },
+  {
+   "key": "hero.title",
+   "value": "청운재",
+   "at": "#hero>div:nth-of-type(3)>h1",
+   "max": 7
+  },
+  {
+   "key": "hero.body",
+   "value": "구름이 머무는 집, 하루 세 팀만 받는 프라이빗 풀빌라",
+   "at": "#hero>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 38
+  },
+  {
+   "key": "hero.text2",
+   "value": "ROOMS",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(1)>div:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "hero.text3",
+   "value": "단 세 개의 객실",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(1)>div:nth-of-type(2)",
+   "max": 13
+  },
+  {
+   "key": "hero.text4",
+   "value": "POOL",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "hero.text5",
+   "value": "전 객실 전용 온수풀",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "hero.text6",
+   "value": "CHECK-IN",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(3)>div:nth-of-type(1)",
+   "max": 12
+  },
+  {
+   "key": "hero.text7",
+   "value": "15:00 — 11:00",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(3)>div:nth-of-type(2)",
+   "max": 17
+  },
+  {
+   "key": "hero.text8",
+   "value": "FROM",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(4)>div:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "hero.text9",
+   "value": "520,000원 / 박",
+   "at": "#hero>div:nth-of-type(3)>div>div:nth-of-type(4)>div:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "hero.text10",
+   "value": "SCROLL",
+   "at": "#hero>div:nth-of-type(4)",
+   "max": 10
+  },
+  {
+   "key": "philo.text",
+   "value": "OUR PHILOSOPHY",
+   "at": "#philo>div>div>p:nth-of-type(1)>span",
+   "max": 18
+  },
+  {
+   "key": "philo.heading",
+   "value": "아무것도 하지 않아도\n되는 하루를\n설계합니다",
+   "at": "#philo>div>div>h2",
+   "max": 30
+  },
+  {
+   "key": "philo.body",
+   "value": "청운재는 소나무 숲이 병풍처럼 둘러싼 골짜기에 있습니다. 객실마다 전용 풀과 정원, 노천탕이 따로 있어 다른 투숙객과 마주칠 일이 없습니다.",
+   "at": "#philo>div>div>p:nth-of-type(2)",
+   "max": 98
+  },
+  {
+   "key": "philo.body2",
+   "value": "아침은 풀 위로 띄워 드리는 조식으로, 저녁은 셰프가 객실까지 찾아가는 프라이빗 다이닝으로. 일정표 없이도 하루가 채워집니다.",
+   "at": "#philo>div>div>p:nth-of-type(3)",
+   "max": 88
+  },
+  {
+   "key": "philo.text2",
+   "value": "3 팀",
+   "at": "#philo>div>div>div>div:nth-of-type(1)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "philo.text3",
+   "value": "하루 최대 투숙",
+   "at": "#philo>div>div>div>div:nth-of-type(1)>div:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "philo.text4",
+   "value": "38℃",
+   "at": "#philo>div>div>div>div:nth-of-type(2)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "philo.text5",
+   "value": "사계절 온수풀",
+   "at": "#philo>div>div>div>div:nth-of-type(2)>div:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "philo.text6",
+   "value": "1,200평",
+   "at": "#philo>div>div>div>div:nth-of-type(3)>div:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "philo.text7",
+   "value": "소나무 정원",
+   "at": "#philo>div>div>div>div:nth-of-type(3)>div:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "philo.caption",
+   "value": "숲을 향해 열린 거실",
+   "at": "#philo>div>figure>figcaption",
+   "max": 15
+  },
+  {
+   "key": "room1.body",
+   "value": "Room 01 — Suite",
+   "at": "#room1>div:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 19
+  },
+  {
+   "key": "room1.heading",
+   "value": "청운 스위트",
+   "at": "#room1>div:nth-of-type(3)>h2",
+   "max": 10
+  },
+  {
+   "key": "room1.body2",
+   "value": "통유리 너머 소나무가 그림처럼 걸리는 거실과, 침대에서 바로 이어지는 전용 풀. 둘이서 가장 조용하게 머물기 좋은 방입니다.",
+   "at": "#room1>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 86
+  },
+  {
+   "key": "room1.text",
+   "value": "기준 인원2인 · 최대 4인",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 19
+  },
+  {
+   "key": "room1.text2",
+   "value": "면적86㎡",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "room1.text3",
+   "value": "전용 풀9m 온수풀",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 14
+  },
+  {
+   "key": "room1.text4",
+   "value": "노천탕히노키탕",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 11
+  },
+  {
+   "key": "room1.text5",
+   "value": "WEEKDAY",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "room1.text6",
+   "value": "520,000원",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(2)>div>strong",
+   "max": 12
+  },
+  {
+   "key": "room1.text7",
+   "value": "1박 기준",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "room1.button",
+   "value": "이 객실 선택",
+   "at": "#room1>div:nth-of-type(3)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "room2.body",
+   "value": "Room 02 — Pool Villa",
+   "at": "#room2>div:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 25
+  },
+  {
+   "key": "room2.heading",
+   "value": "송림 풀빌라",
+   "at": "#room2>div:nth-of-type(3)>h2",
+   "max": 10
+  },
+  {
+   "key": "room2.body2",
+   "value": "소나무 그늘이 수면에 떨어지는 12m 풀과 독립 정원. 거실과 침실이 분리되어 가족이 함께 와도 각자의 시간이 보장됩니다.",
+   "at": "#room2>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 85
+  },
+  {
+   "key": "room2.text",
+   "value": "기준 인원4인 · 최대 6인",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 19
+  },
+  {
+   "key": "room2.text2",
+   "value": "면적124㎡",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "room2.text3",
+   "value": "전용 풀12m 온수풀",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 15
+  },
+  {
+   "key": "room2.text4",
+   "value": "정원독립 마당",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 11
+  },
+  {
+   "key": "room2.text5",
+   "value": "WEEKDAY",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "room2.text6",
+   "value": "680,000원",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(2)>div>strong",
+   "max": 12
+  },
+  {
+   "key": "room2.text7",
+   "value": "1박 기준",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "room2.button",
+   "value": "이 객실 선택",
+   "at": "#room2>div:nth-of-type(3)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "room3.body",
+   "value": "Room 03 — Hanok Annex",
+   "at": "#room3>div:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 26
+  },
+  {
+   "key": "room3.heading",
+   "value": "별채 한옥 풀빌라",
+   "at": "#room3>div:nth-of-type(3)>h2",
+   "max": 13
+  },
+  {
+   "key": "room3.body2",
+   "value": "기와지붕 아래 온돌방과 현대식 풀을 함께 둔 별채. 대청마루에서 차를 마시고, 마당 풀에서 별을 봅니다. 청운재에서 단 하나뿐인 객실입니다.",
+   "at": "#room3>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 98
+  },
+  {
+   "key": "room3.text",
+   "value": "기준 인원4인 · 최대 8인",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 19
+  },
+  {
+   "key": "room3.text2",
+   "value": "면적158㎡",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "room3.text3",
+   "value": "전용 풀마당 온수풀",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 14
+  },
+  {
+   "key": "room3.text4",
+   "value": "대청마루다도 세트",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 13
+  },
+  {
+   "key": "room3.text5",
+   "value": "WEEKDAY",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "room3.text6",
+   "value": "890,000원",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(2)>div>strong",
+   "max": 12
+  },
+  {
+   "key": "room3.text7",
+   "value": "1박 기준",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(2)>div>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "room3.button",
+   "value": "이 객실 선택",
+   "at": "#room3>div:nth-of-type(3)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "gallery.text",
+   "value": "GALLERY",
+   "at": "#gallery>div>p:nth-of-type(1)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.heading",
+   "value": "청운재의 장면들",
+   "at": "#gallery>div>h2",
+   "max": 12
+  },
+  {
+   "key": "gallery.body",
+   "value": "사진을 누르면 크게 볼 수 있습니다. 확대 버튼이나 마우스 휠로 더 가까이 보세요.",
+   "at": "#gallery>div>p:nth-of-type(2)",
+   "max": 58
+  },
+  {
+   "key": "gallery.text2",
+   "value": "해 질 녘의 풀",
+   "at": "#gGrid>button:nth-of-type(1)>span",
+   "max": 12
+  },
+  {
+   "key": "gallery.text3",
+   "value": "고요한 침실",
+   "at": "#gGrid>button:nth-of-type(2)>span",
+   "max": 10
+  },
+  {
+   "key": "gallery.text4",
+   "value": "프라이빗 스파",
+   "at": "#gGrid>button:nth-of-type(3)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.text5",
+   "value": "숲을 담은 거실",
+   "at": "#gGrid>button:nth-of-type(4)>span",
+   "max": 12
+  },
+  {
+   "key": "gallery.text6",
+   "value": "돌과 나무의 욕실",
+   "at": "#gGrid>button:nth-of-type(5)>span",
+   "max": 13
+  },
+  {
+   "key": "gallery.text7",
+   "value": "골짜기에 앉은 청운재",
+   "at": "#gGrid>button:nth-of-type(6)>span",
+   "max": 15
+  },
+  {
+   "key": "gallery.text8",
+   "value": "저녁의 다이닝",
+   "at": "#gGrid>button:nth-of-type(7)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.text9",
+   "value": "느린 오후의 라운지",
+   "at": "#gGrid>button:nth-of-type(8)>span",
+   "max": 14
+  },
+  {
+   "key": "dining.text",
+   "value": "DINING & CARE",
+   "at": "#dining>div:nth-of-type(3)>p>span",
+   "max": 17
+  },
+  {
+   "key": "dining.heading",
+   "value": "객실까지 찾아가는\n저녁과 아침",
+   "at": "#dining>div:nth-of-type(3)>h2",
+   "max": 20
+  },
+  {
+   "key": "dining.sub",
+   "value": "플로팅 조식",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(1)>div>h3",
+   "max": 10
+  },
+  {
+   "key": "dining.body",
+   "value": "풀 위에 띄워 드리는 아침 식사 (2인 기준, 1박당)",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(1)>div>p",
+   "max": 38
+  },
+  {
+   "key": "dining.text2",
+   "value": "₩75,000",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(1)>span",
+   "max": 11
+  },
+  {
+   "key": "dining.sub2",
+   "value": "프라이빗 셰프 다이닝",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(2)>div>h3",
+   "max": 15
+  },
+  {
+   "key": "dining.body2",
+   "value": "셰프가 객실에서 완성하는 코스 저녁 (1회)",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(2)>div>p",
+   "max": 30
+  },
+  {
+   "key": "dining.text3",
+   "value": "₩180,000",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(2)>span",
+   "max": 12
+  },
+  {
+   "key": "dining.sub3",
+   "value": "스파 테라피",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(3)>div>h3",
+   "max": 10
+  },
+  {
+   "key": "dining.body3",
+   "value": "객실 내 60분 아로마 테라피 (1인)",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(3)>div>p",
+   "max": 26
+  },
+  {
+   "key": "dining.text4",
+   "value": "₩120,000",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(3)>span",
+   "max": 12
+  },
+  {
+   "key": "dining.sub4",
+   "value": "레이트 체크아웃",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(4)>div>h3",
+   "max": 12
+  },
+  {
+   "key": "dining.body4",
+   "value": "오후 1시까지 느긋하게 (1회)",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(4)>div>p",
+   "max": 21
+  },
+  {
+   "key": "dining.text5",
+   "value": "₩60,000",
+   "at": "#dining>div:nth-of-type(3)>div>div:nth-of-type(4)>span",
+   "max": 11
+  },
+  {
+   "key": "finale.text",
+   "value": "RESERVATION",
+   "at": "#finale>div:nth-of-type(3)>p:nth-of-type(1)>span",
+   "max": 15
+  },
+  {
+   "key": "finale.heading",
+   "value": "이번 주말,\n구름 곁에서 쉬세요",
+   "at": "#finale>div:nth-of-type(3)>h2",
+   "max": 21
+  },
+  {
+   "key": "finale.body",
+   "value": "날짜와 객실을 고르면 총액이 바로 계산됩니다. 금·토요일 밤은 주말 요금 20%가 더해집니다.",
+   "at": "#finale>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 65
+  },
+  {
+   "key": "finale.button",
+   "value": "예약 금액 계산하기",
+   "at": "#finale>div:nth-of-type(3)>div>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "finale.link",
+   "value": "객실 다시 보기",
+   "at": "#finale>div:nth-of-type(3)>div>a",
+   "max": 12
+  },
+  {
+   "key": "finale-foot.text",
+   "value": "청운재 CHEONGUNJAE — 예시 템플릿 페이지입니다. 사진·가격·시설은 모두 예시이며 실제 예약이 아닙니다.",
+   "at": "#finale>footer>span:nth-of-type(1)",
+   "max": 79
+  },
+  {
+   "key": "finale-foot.text2",
+   "value": "실제 운영 시 사업자 정보와 연락처를 넣어 사용하세요.",
+   "at": "#finale>footer>span:nth-of-type(2)",
+   "max": 38
+  },
+  {
+   "key": "page.button",
+   "value": "예약 금액 계산",
+   "at": "#floatBook",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "page.sub",
+   "value": "예약 금액 계산",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(2)>div>h3",
+   "max": 12
+  },
+  {
+   "key": "page.body",
+   "value": "예시 가격 기준입니다. 실제 예약·결제는 이루어지지 않습니다.",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(2)>div>p",
+   "max": 42
+  },
+  {
+   "key": "page.text",
+   "value": "객실 선택",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "page.text2",
+   "value": "청운 스위트",
+   "at": "#roomTabs>button:nth-of-type(1)>span:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "page.note",
+   "value": "기준 2인 · 최대 4인 · 전용 온수풀",
+   "at": "#roomTabs>button:nth-of-type(1)>span:nth-of-type(1)>small",
+   "max": 28
+  },
+  {
+   "key": "page.text3",
+   "value": "₩520,000",
+   "at": "#roomTabs>button:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "page.text4",
+   "value": "송림 풀빌라",
+   "at": "#roomTabs>button:nth-of-type(2)>span:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "page.note2",
+   "value": "기준 4인 · 최대 6인 · 12m 풀",
+   "at": "#roomTabs>button:nth-of-type(2)>span:nth-of-type(1)>small",
+   "max": 26
+  },
+  {
+   "key": "page.text5",
+   "value": "₩680,000",
+   "at": "#roomTabs>button:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "page.text6",
+   "value": "별채 한옥 풀빌라",
+   "at": "#roomTabs>button:nth-of-type(3)>span:nth-of-type(1)>b",
+   "max": 13
+  },
+  {
+   "key": "page.note3",
+   "value": "기준 4인 · 최대 8인 · 마당 풀",
+   "at": "#roomTabs>button:nth-of-type(3)>span:nth-of-type(1)>small",
+   "max": 25
+  },
+  {
+   "key": "page.text7",
+   "value": "₩890,000",
+   "at": "#roomTabs>button:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "page.text8",
+   "value": "날짜",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>span:nth-of-type(2)",
+   "max": 6
+  },
+  {
+   "key": "page.text9",
+   "value": "인원",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "page.text10",
+   "value": "2",
+   "at": "#guestVal",
+   "max": 5
+  },
+  {
+   "key": "page.note4",
+   "value": "명",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>div:nth-of-type(3)>span>small",
+   "max": 5
+  },
+  {
+   "key": "page.text11",
+   "value": "선택 옵션",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "page.label",
+   "value": "플로팅 조식 (1박당) 75,000원",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>div:nth-of-type(4)>label:nth-of-type(1)",
+   "ui": true,
+   "max": 25
+  },
+  {
+   "key": "page.label2",
+   "value": "프라이빗 셰프 다이닝 (1회) 180,000원",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>div:nth-of-type(4)>label:nth-of-type(2)",
+   "ui": true,
+   "max": 31
+  },
+  {
+   "key": "page.label3",
+   "value": "스파 테라피 60분 (1인) 120,000원",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>div:nth-of-type(4)>label:nth-of-type(3)",
+   "ui": true,
+   "max": 30
+  },
+  {
+   "key": "page.label4",
+   "value": "레이트 체크아웃 오후 1시 (1회) 60,000원",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>div>div:nth-of-type(4)>label:nth-of-type(4)",
+   "ui": true,
+   "max": 34
+  },
+  {
+   "key": "sum-box.sub",
+   "value": "예상 금액",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>aside>h4",
+   "max": 9
+  },
+  {
+   "key": "sum-box.text",
+   "value": "총 예상 금액",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>aside>div:nth-of-type(2)>span",
+   "max": 11
+  },
+  {
+   "key": "sum-box.body",
+   "value": "금·토요일 밤은 주말 요금 20%가 적용됩니다. 취소 규정은 체크인 10일 전까지 전액 환불(예시)입니다.",
+   "at": "#sheetWrap>div:nth-of-type(2)>div:nth-of-type(3)>aside>p:nth-of-type(1)",
+   "max": 74
+  },
+  {
+   "key": "sum-box.button",
+   "value": "이 일정으로 문의하기 (예시)",
+   "at": "#sheetSubmit",
+   "ui": true,
+   "max": 20
+  }
+ ],
+ "images": [
+  {
+   "key": "hero.image1",
+   "src": "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1600&q=80",
+   "alt": "해 질 녘 프라이빗 풀빌라",
+   "at": "#hero>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ]
+  },
+  {
+   "key": "philo.image2",
+   "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80",
+   "alt": "숲을 향해 열린 빌라 외관",
+   "at": "#philo>div>figure>img",
+   "mobile": [
+    371,
+    464
+   ],
+   "pc": [
+    575,
+    718
+   ]
+  },
+  {
+   "key": "room1.image3",
+   "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80",
+   "alt": "청운 스위트 거실",
+   "at": "#room1>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1015
+   ],
+   "pc": [
+    1440,
+    1062
+   ]
+  },
+  {
+   "key": "room2.image4",
+   "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+   "alt": "송림 풀빌라 전용 수영장",
+   "at": "#room2>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1015
+   ],
+   "pc": [
+    1440,
+    1062
+   ]
+  },
+  {
+   "key": "room3.image5",
+   "src": "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=80",
+   "alt": "별채 한옥 풀빌라 전경",
+   "at": "#room3>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1015
+   ],
+   "pc": [
+    1440,
+    1062
+   ]
+  },
+  {
+   "key": "gallery.image6",
+   "src": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
+   "alt": "해 질 녘 수영장",
+   "at": "#gGrid>button:nth-of-type(1)>img",
+   "mobile": [
+    371,
+    306
+   ],
+   "pc": [
+    641,
+    392
+   ]
+  },
+  {
+   "key": "gallery.image7",
+   "src": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "침실",
+   "at": "#gGrid>button:nth-of-type(2)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image8",
+   "src": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1600&q=80",
+   "alt": "스파 공간",
+   "at": "#gGrid>button:nth-of-type(3)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image9",
+   "src": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "거실 인테리어",
+   "at": "#gGrid>button:nth-of-type(4)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image10",
+   "src": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1600&q=80",
+   "alt": "욕실",
+   "at": "#gGrid>button:nth-of-type(5)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image11",
+   "src": "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1600&q=80",
+   "alt": "리조트 전경",
+   "at": "#gGrid>button:nth-of-type(6)>img",
+   "mobile": [
+    371,
+    146
+   ],
+   "pc": [
+    641,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image12",
+   "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+   "alt": "다이닝 공간",
+   "at": "#gGrid>button:nth-of-type(7)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "gallery.image13",
+   "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+   "alt": "라운지",
+   "at": "#gGrid>button:nth-of-type(8)>img",
+   "mobile": [
+    178,
+    146
+   ],
+   "pc": [
+    314,
+    189
+   ]
+  },
+  {
+   "key": "dining.image14",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "프라이빗 다이닝",
+   "at": "#dining>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1015
+   ],
+   "pc": [
+    1440,
+    1062
+   ]
+  },
+  {
+   "key": "finale.image15",
+   "src": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80",
+   "alt": "노을 진 수영장",
+   "at": "#finale>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1015
+   ],
+   "pc": [
+    1440,
+    1062
+   ]
+  },
+  {
+   "key": "page.image16",
+   "src": null,
+   "alt": "",
+   "at": "#lbImg",
+   "filledByScript": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/10-cheongunjae-private-villa.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "price": "number",
+    "base": "number",
+    "max": "number"
+   },
+   "alsoInHtml": {
+    "청운 스위트": 4,
+    "송림 풀빌라": 4,
+    "별채 한옥 풀빌라": 3
+   },
+   "rows": {
+    "suite": {
+     "name": "청운 스위트",
+     "price": 520000,
+     "base": 2,
+     "max": 4
+    },
+    "songrim": {
+     "name": "송림 풀빌라",
+     "price": 680000,
+     "base": 4,
+     "max": 6
+    },
+    "hanok": {
+     "name": "별채 한옥 풀빌라",
+     "price": 890000,
+     "base": 4,
+     "max": 8
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "name": "EXTRA",
+   "value": 50000,
+   "code": "EXTRA = 50000"
+  },
+  {
+   "name": "WEEKEND",
+   "value": 0.2,
+   "code": "WEEKEND = 0.2"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 75000,
+   "code": "var bf = 75000 * nights"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 180000,
+   "code": "total += 180000"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 120000,
+   "code": "total += 120000"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 60000,
+   "code": "total += 60000"
+  }
+ ],
+ "palette": [
+  "#fdf8ea",
+  "#e8dec6",
+  "#f7efdb",
+  "#fffaf0",
+  "#efe6cf",
+  "#fbf3df",
+  "#0b1f18",
+  "#12291f"
+ ],
+ "theme": [
+  {
+   "key": "--pine",
+   "value": "#0b1f18",
+   "at": ":root --pine"
+  },
+  {
+   "key": "--pine2",
+   "value": "#12291f",
+   "at": ":root --pine2"
+  },
+  {
+   "key": "--cream",
+   "value": "#fffaf0",
+   "at": ":root --cream"
+  },
+  {
+   "key": "--cream-dim",
+   "value": "#f3ead2",
+   "at": ":root --cream-dim"
+  },
+  {
+   "key": "--gold",
+   "value": "#c8a96a",
+   "at": ":root --gold"
+  },
+  {
+   "key": "--gold2",
+   "value": "#ffe3a3",
+   "at": ":root --gold2"
+  },
+  {
+   "key": "--line",
+   "value": "rgba(255,244,214,.5)",
+   "at": ":root --line"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "sheet",
+   "label": "아래에서 올라오는 예약 창",
+   "does": "예약 버튼을 누르면 창이 올라오고 아래로 끌어 닫는다.",
+   "needs": [
+    "collections.ROOMS",
+    "rules",
+    "옵션 금액"
+   ],
+   "code": [
+    "getElementById(\"sheetHandle\")",
+    "closeSheet"
+   ],
+   "limits": ""
+  },
+  {
+   "key": "zoom",
+   "label": "사진 확대해서 보기",
+   "does": "사진을 열고 휠이나 버튼으로 3.5배까지 확대해 끌어 본다.",
+   "needs": [
+    "images: 갤러리",
+    "사진 설명"
+   ],
+   "code": [
+    "Math.min(3.5, scale * f)"
+   ],
+   "limits": "큰 사진 주소를 w=1600에서 w=2000으로 바꿔 만든다. 업로드 사진은 가로 2000px 이상 원본이 필요하다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-10",
+   "renderer": "frame-10"
+  }
+ }
+}

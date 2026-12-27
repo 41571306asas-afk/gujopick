@@ -1,0 +1,41 @@
+// 편집 화면(격리된 창) 안에서만 실행된다. 누른 글자와 사진이 무엇인지 편집기에 알리고, 편집기가 보낸 값을 화면에 바로 반영한다.
+export function bridge(){
+ const w=window,d=document,gp=w.$gp,Z=gp.D.z||[];let mode='edit',box=null
+ const send=(k,v)=>parent.postMessage({gp:k,...v},'*')
+ const comment=k=>{const t=d.createTreeWalker(d.body,128),out=[];let n;while(n=t.nextNode())if(n.data==='gp:'+k)out.push(n);return out}
+ const put=(k,v)=>{for(const c of comment(k)){while(c.nextSibling&&!(c.nextSibling.nodeType===8&&c.nextSibling.data==='/gp'))c.nextSibling.remove();const f=d.createDocumentFragment();String(v||'\u200b').split('\n').forEach((x,i)=>{if(i)f.append(d.createElement('br'));f.append(x)});c.after(f)}}
+ const swap=(a,b)=>{if(!a||a===b)return;const t=d.createTreeWalker(d.body,4,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)?2:1}),A=a.replace(/\s+/g,' ').trim();let n;const all=[];while(n=t.nextNode())all.push(n);for(const n of all){if(n.data.replace(/\s+/g,' ').trim()===A)n.data=b;else if(a.length>3&&n.data.includes(a))n.data=n.data.split(a).join(b)}}
+ // 누른 자리의 글자. 겹친 장식 아래 있는 글자도 찾는다.
+ const textAt=(x,y,stack)=>{for(const e of stack)for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()&&n.data!=='\u200b'){const r=d.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(x>=q.left-3&&x<=q.right+3&&y>=q.top-3&&y<=q.bottom+3)return n}return null}
+ const keyOf=n=>{for(let p=n.previousSibling;p;p=p.previousSibling)if(p.nodeType===8){if(p.data==='/gp')return null;const m=/^gp:(.+)$/.exec(p.data);if(m)return m[1]}return null}
+ const zoneOf=e=>{for(let p=e;p&&p!==d.body;p=p.parentElement){if(p.dataset?.gps!==undefined)return +p.dataset.gps;for(let i=0;i<Z.length;i++)if(Z[i]&&p.matches(Z[i]))return i}return -1}
+ const back=e=>{const m=/url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage||'');return m?m[1]:null}
+ const look=(x,y)=>{
+  const stack=d.elementsFromPoint(x,y).filter(e=>!e.closest('#gp-hint')),n=textAt(x,y,stack),pic=stack.find(e=>e.tagName==='IMG'||e.tagName==='VIDEO'||e!==d.body&&e!==d.documentElement&&back(e)),top=n?n.parentElement:pic||stack[0];if(!top)return null
+  const card=top.closest('[data-gpr]'),law=top.closest('#gp-law'),r=(n?(()=>{const g=d.createRange();g.selectNodeContents(n.parentElement);return g})():top).getBoundingClientRect()
+  return {el:top,data:{x,y,law:!!law,text:n?n.data.replace(/\s+/g,' ').trim():'',full:n?(n.parentElement.innerText||'').trim().slice(0,400):'',key:n?keyOf(n):null,img:!n&&pic?{tag:pic.tagName,key:pic.dataset.gpi||null,src:pic.tagName==='IMG'?pic.getAttribute('src'):pic.tagName==='VIDEO'?'':back(pic)}:null,under:n&&pic&&pic.tagName==='IMG'?{key:pic.dataset.gpi||null,src:pic.getAttribute('src')}:null,zone:zoneOf(top),card:card?{g:card.dataset.gpr.split('.')[0],i:[...card.parentElement.children].filter(z=>z.dataset?.gpr).indexOf(card)}:null,rect:{l:r.left,t:r.top,w:r.width,h:r.height}}}
+ }
+ const hint=d.createElement('div');hint.id='gp-hint';hint.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;border:2px dashed #2563eb;border-radius:4px;display:none';d.documentElement.append(hint)
+ const frame=r=>{hint.style.display=r?'block':'none';if(r)Object.assign(hint.style,{left:r.l-4+'px',top:r.t-4+'px',width:r.w+8+'px',height:r.h+8+'px'})}
+ w.addEventListener('mousemove',e=>{if(mode!=='edit')return;const l=look(e.clientX,e.clientY);frame(l&&(l.data.text||l.data.img)?l.data.rect:null)},true)
+ w.addEventListener('scroll',()=>frame(null),true)
+ w.addEventListener('click',e=>{
+  if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation();const l=look(e.clientX,e.clientY);if(l)send('pick',{...l.data,W:innerWidth,H:innerHeight});return}
+  const a=e.target.closest?.('a[href]');if(!a)return;const u=a.getAttribute('href')
+  if(/^#[^/]/.test(u)&&!e.defaultPrevented){setTimeout(()=>{if(e.defaultPrevented)return;d.getElementById(decodeURIComponent(u.slice(1)))?.scrollIntoView({behavior:'smooth'})});e.preventDefault()}else if(!/^#/.test(u))e.preventDefault()
+ },true)
+ for(const k of ['submit','dblclick'])w.addEventListener(k,e=>{if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation()}},true)
+ for(const k of ['dragstart'])w.addEventListener(k,e=>e.preventDefault(),true)
+ w.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[zys]$/i.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();send('key',{key:e.key.toLowerCase(),shift:e.shiftKey})}})
+ w.addEventListener('message',e=>{
+  if(e.source!==parent||!e.data?.gp)return;const m=e.data
+  if(m.gp==='mode'){mode=m.mode;frame(null)}
+  if(m.gp==='text'){if(comment(m.key).length)put(m.key,m.value);else swap(m.old,m.value)}
+  if(m.gp==='swap')swap(m.a,m.b)
+  if(m.gp==='css'){const s=d.getElementById(m.id)||d.head.appendChild(Object.assign(d.createElement('style'),{id:m.id}));s.textContent=m.css}
+  if(m.gp==='scroll')scrollTo({top:m.y,behavior:'instant'})
+  if(m.gp==='zone'){const e=d.querySelector(Z[m.i]||`[data-gps="${m.i}"]`);if(e){e.scrollIntoView({block:'start'});if(m.up)scrollBy(0,-m.up);setTimeout(()=>{const r=e.getBoundingClientRect();frame({l:r.left+6,t:r.top+6,w:r.width-12,h:r.height-12});setTimeout(()=>frame(null),1200)},60)}}
+ })
+ let t=0;w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>send('at',{y:scrollY}),80)},{passive:true})
+ const ready=()=>setTimeout(()=>send('ready',{h:d.documentElement.scrollHeight}),60);d.readyState==='complete'?ready():w.addEventListener('load',ready);setTimeout(ready,2500)
+}

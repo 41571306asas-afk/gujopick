@@ -1,0 +1,914 @@
+{
+ "contract": 1,
+ "id": "detailing",
+ "no": 2,
+ "name": "포지 오토 스튜디오",
+ "category": "자동차 랩핑 · 세차",
+ "structure": "자동차 시공 영상 스크롤형 구조",
+ "source": {
+  "kind": "html",
+  "file": "forge13.html",
+  "url": "/forge13.html"
+ },
+ "business": {
+  "name": "포지 오토 스튜디오"
+ },
+ "text": [
+  {
+   "key": "header.link",
+   "value": "///FORGE",
+   "at": "header>a",
+   "max": 12
+  },
+  {
+   "key": "nav.link",
+   "value": "랩핑 컬러",
+   "at": "header>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link2",
+   "value": "시공 전후",
+   "at": "header>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link3",
+   "value": "서비스",
+   "at": "header>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "nav.link4",
+   "value": "시공 사례",
+   "at": "header>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link5",
+   "value": "견적",
+   "at": "header>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link6",
+   "value": "예약하기 ↗",
+   "at": "header>nav>a:nth-of-type(6)",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "film.note",
+   "value": "G 63 / FORGE AUTO STUDIO",
+   "at": "#film>div>div:nth-of-type(3)>small",
+   "max": 30
+  },
+  {
+   "key": "film.button",
+   "value": "▶ 영상 재생",
+   "at": "#play",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "film.link",
+   "value": "SCROLL ↓",
+   "at": "#film>div>div:nth-of-type(4)>a",
+   "max": 12
+  },
+  {
+   "key": "about.note",
+   "value": "01 / FORGE AUTO STUDIO",
+   "at": "#about>div>small",
+   "max": 28
+  },
+  {
+   "key": "about.heading",
+   "value": "BLACK.\nBY DESIGN.",
+   "at": "#about>div>h2",
+   "max": 21
+  },
+  {
+   "key": "about.sub",
+   "value": "검은색에도 표정이 있습니다.",
+   "at": "#about>div>h3",
+   "max": 19
+  },
+  {
+   "key": "about.body",
+   "value": "빛을 부드럽게 흩트리는 사틴, 주변 풍경까지 선명하게 담는 유광. 같은 차체에 두 가지 마감을 입혀 봤습니다. 지바겐의 각진 모서리에 조명이 어떻게 닿는지 살펴보세요.",
+   "at": "#about>div>p",
+   "max": 116
+  },
+  {
+   "key": "about.link",
+   "value": "컬러 선택하기 ↓",
+   "at": "#about>div>a",
+   "max": 13
+  },
+  {
+   "key": "color.note",
+   "value": "02 / WRAP CONFIGURATOR",
+   "at": "#color>small",
+   "max": 28
+  },
+  {
+   "key": "color.heading",
+   "value": "YOUR COLOR.",
+   "at": "#color>h2",
+   "max": 15
+  },
+  {
+   "key": "color.note2",
+   "value": "G 63 / WRAP SERIES",
+   "at": "#color>div>div:nth-of-type(2)>small",
+   "max": 22
+  },
+  {
+   "key": "color.body",
+   "value": "차체 색상을 비교하는 가상 시안입니다. 실제 필름은 조명과 화면에 따라 다르게 보일 수 있습니다.",
+   "at": "#color>div>div:nth-of-type(2)>p",
+   "max": 68
+  },
+  {
+   "key": "color.button",
+   "value": "이 색상으로 랩핑 견적 보기 ↗",
+   "at": "#paintQuote",
+   "ui": true,
+   "max": 21
+  },
+  {
+   "key": "finish.note",
+   "value": "03 / FINISH",
+   "at": "#finish>small",
+   "max": 15
+  },
+  {
+   "key": "finish.heading",
+   "value": "SATIN TO GLOSS.",
+   "at": "#finish>h2",
+   "max": 19
+  },
+  {
+   "key": "finish.body",
+   "value": "경계선을 좌우로 밀어 지바겐의 무광과 유광을 비교해 보세요.",
+   "at": "#finish>p",
+   "max": 41
+  },
+  {
+   "key": "finish.text",
+   "value": "SATIN",
+   "at": "#finish>div>b:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "finish.text2",
+   "value": "GLOSS",
+   "at": "#finish>div>b:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "menu.note",
+   "value": "04 / SERVICES",
+   "at": "#menu>small",
+   "max": 17
+  },
+  {
+   "key": "menu.heading",
+   "value": "THE WORKS.",
+   "at": "#menu>h2",
+   "max": 14
+  },
+  {
+   "key": "menu.body",
+   "value": "서비스를 선택하면 차종별 예상 비용과 소요 시간을 확인할 수 있습니다.",
+   "at": "#menu>p",
+   "max": 49
+  },
+  {
+   "key": "process.note",
+   "value": "05 / PROCESS",
+   "at": "#process>small",
+   "max": 16
+  },
+  {
+   "key": "process.heading",
+   "value": "IN THE DETAILS.",
+   "at": "#process>h2",
+   "max": 19
+  },
+  {
+   "key": "cases.note",
+   "value": "06 / SELECTED WORK",
+   "at": "#cases>small",
+   "max": 22
+  },
+  {
+   "key": "cases.heading",
+   "value": "THE GARAGE.",
+   "at": "#cases>h2",
+   "max": 15
+  },
+  {
+   "key": "cases.body",
+   "value": "차량을 선택해 시공 전후와 작업 내용을 비교해 보세요. 모든 사례는 AI로 제작한 예시입니다.",
+   "at": "#cases>p",
+   "max": 65
+  },
+  {
+   "key": "caseView.note",
+   "value": "STUDIO JOURNAL / 시공 예시",
+   "at": "#caseView>div:nth-of-type(1)>small",
+   "max": 28
+  },
+  {
+   "key": "caseView.button",
+   "value": "닫기 ×",
+   "at": "#closeCase",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "caseView.button2",
+   "value": "같은 조건으로 견적 보기 ↗",
+   "at": "#caseQuote",
+   "ui": true,
+   "max": 19
+  },
+  {
+   "key": "quote.note",
+   "value": "07 / ESTIMATE",
+   "at": "#quote>small",
+   "max": 17
+  },
+  {
+   "key": "quote.heading",
+   "value": "PLAN YOUR VISIT.",
+   "at": "#quote>h2",
+   "max": 20
+  },
+  {
+   "key": "quote.sub",
+   "value": "내 차 예상 견적",
+   "at": "#quote>div>div:nth-of-type(1)>h3",
+   "max": 13
+  },
+  {
+   "key": "quote.label",
+   "value": "차종",
+   "at": "#quote>div>div:nth-of-type(1)>label:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "quote.option",
+   "value": "세단 · 쿠페",
+   "at": "#model>option:nth-of-type(1)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "quote.option2",
+   "value": "중형 SUV",
+   "at": "#model>option:nth-of-type(2)",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "quote.option3",
+   "value": "대형 SUV · G 63",
+   "at": "#model>option:nth-of-type(3)",
+   "ui": true,
+   "max": 17
+  },
+  {
+   "key": "quote.label2",
+   "value": "시공 항목",
+   "at": "#quote>div>div:nth-of-type(1)>label:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "quote.label3",
+   "value": "랩핑 색상",
+   "at": "#colorLabel",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "quote.note2",
+   "value": "ESTIMATE / 예시 견적",
+   "at": "#quote>div>div:nth-of-type(2)>small",
+   "max": 20
+  },
+  {
+   "key": "quote.body",
+   "value": "견본용 가상 가격입니다. 기존 필름 제거와 도장 복원은 포함되지 않습니다.",
+   "at": "#quote>div>div:nth-of-type(2)>p",
+   "max": 51
+  },
+  {
+   "key": "quote.link",
+   "value": "이 견적으로 예약 체험 ↗",
+   "at": "#quote>div>div:nth-of-type(2)>a",
+   "max": 18
+  },
+  {
+   "key": "reviews.note",
+   "value": "08 / DRIVER NOTES",
+   "at": "#reviews>small",
+   "max": 21
+  },
+  {
+   "key": "reviews.heading",
+   "value": "AFTER THE DRIVE.",
+   "at": "#reviews>h2",
+   "max": 20
+  },
+  {
+   "key": "reviews.note2",
+   "value": "가상 고객 후기 · 예시",
+   "at": "#reviews>div>div:nth-of-type(2)>small",
+   "max": 17
+  },
+  {
+   "key": "studio.note",
+   "value": "09 / THE STUDIO",
+   "at": "#studio>small",
+   "max": 19
+  },
+  {
+   "key": "studio.heading",
+   "value": "UNDER THE LIGHTS.",
+   "at": "#studio>h2",
+   "max": 21
+  },
+  {
+   "key": "studio.sub",
+   "value": "선을 따라 마감을 봅니다.",
+   "at": "#studio>div>div:nth-of-type(2)>h3",
+   "max": 18
+  },
+  {
+   "key": "studio.body",
+   "value": "천장 조명의 반사선을 따라 보닛과 도어를 살핍니다. 도어 손잡이 안쪽과 휠 아치처럼 빛이 닿기 어려운 곳은 이동식 조명으로 한 번 더 확인합니다.",
+   "at": "#studio>div>div:nth-of-type(2)>p",
+   "max": 101
+  },
+  {
+   "key": "studio.link",
+   "value": "작업장 안내 ↓",
+   "at": "#studio>div>div:nth-of-type(2)>a",
+   "max": 12
+  },
+  {
+   "key": "faq.note",
+   "value": "10 / FAQ",
+   "at": "#faq>small",
+   "max": 12
+  },
+  {
+   "key": "faq.heading",
+   "value": "GOOD TO KNOW.",
+   "at": "#faq>h2",
+   "max": 17
+  },
+  {
+   "key": "faq.question",
+   "value": "랩핑과 PPF의 차이가 뭔가요?",
+   "at": "#faq>details:nth-of-type(1)>summary",
+   "max": 21
+  },
+  {
+   "key": "faq.body",
+   "value": "랩핑은 색과 질감을 바꾸는 작업이고, PPF는 도장면 보호가 주목적입니다. 이 견본에서는 전체 컬러 랩핑과 전면부 투명 PPF를 비교할 수 있습니다.",
+   "at": "#faq>details:nth-of-type(1)>p",
+   "max": 104
+  },
+  {
+   "key": "faq.question2",
+   "value": "시공 전에 세차를 해야 하나요?",
+   "at": "#faq>details:nth-of-type(2)>summary",
+   "max": 21
+  },
+  {
+   "key": "faq.body2",
+   "value": "랩핑 견적에는 시공 전 세정과 탈지가 포함돼 있습니다. 기존 필름이나 도장 손상이 있으면 별도 점검이 필요합니다.",
+   "at": "#faq>details:nth-of-type(2)>p",
+   "max": 79
+  },
+  {
+   "key": "faq.question3",
+   "value": "시공 직후 바로 세차해도 되나요?",
+   "at": "#faq>details:nth-of-type(3)>summary",
+   "max": 22
+  },
+  {
+   "key": "faq.body3",
+   "value": "필름과 코팅제에 따라 안정화 시간이 달라집니다. 출고 시 받은 관리 안내를 확인하고, 필름 모서리에 고압수를 직접 쏘지 마세요.",
+   "at": "#faq>details:nth-of-type(3)>p",
+   "max": 89
+  },
+  {
+   "key": "faq.question4",
+   "value": "화면에서 고른 색과 실제 색이 같나요?",
+   "at": "#faq>details:nth-of-type(4)>summary",
+   "max": 26
+  },
+  {
+   "key": "faq.body4",
+   "value": "화면 밝기와 광원에 따라 색이 달라집니다. 실제 시공 전에는 실내와 햇빛 아래에서 필름 샘플을 비교하는 것을 권합니다.",
+   "at": "#faq>details:nth-of-type(4)>p",
+   "max": 82
+  },
+  {
+   "key": "faq.question5",
+   "value": "여기서 실제 예약도 되나요?",
+   "at": "#faq>details:nth-of-type(5)>summary",
+   "max": 19
+  },
+  {
+   "key": "faq.body5",
+   "value": "구조픽의 가상 매장 견본입니다. 아래에서 예약 과정을 체험할 수 있습니다. 홈페이지 제작을 원하면 상단의 ‘이 구조로 신청하기’를 눌러 주세요.",
+   "at": "#faq>details:nth-of-type(5)>p",
+   "max": 100
+  },
+  {
+   "key": "book.note",
+   "value": "11 / BOOKING",
+   "at": "#book>small",
+   "max": 16
+  },
+  {
+   "key": "book.heading",
+   "value": "BOOK A SESSION.",
+   "at": "#book>h2",
+   "max": 19
+  },
+  {
+   "key": "book.body",
+   "value": "예약 체험 전용입니다. 날짜와 시간은 예시이며 실제 접수나 결제는 이루어지지 않습니다.",
+   "at": "#book>p:nth-of-type(1)",
+   "max": 60
+  },
+  {
+   "key": "book.link",
+   "value": "차종 · 시공 항목 변경 ↑",
+   "at": "#book>a",
+   "max": 19
+  },
+  {
+   "key": "book.label",
+   "value": "희망일",
+   "at": "#book>form>label:nth-of-type(1)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "book.label2",
+   "value": "입고 시간",
+   "at": "#book>form>label:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "book.button",
+   "value": "예약 미리보기 ↗",
+   "at": "#book>form>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "visit.note",
+   "value": "12 / FIND US",
+   "at": "#visit>small",
+   "max": 16
+  },
+  {
+   "key": "visit.heading",
+   "value": "VISIT FORGE.",
+   "at": "#visit>h2",
+   "max": 16
+  },
+  {
+   "key": "visit.sub",
+   "value": "포지 오토 스튜디오",
+   "at": "#visit>div>div>h3",
+   "max": 14
+  },
+  {
+   "key": "visit.body",
+   "value": "스튜디오역 2번 출구에서 첫 교차로까지 직진한 뒤 왼쪽으로 돌아오세요. 작업장 옆 주차장에 입고 공간이 있습니다.",
+   "at": "#visit>div>div>p:nth-of-type(1)",
+   "max": 79
+  },
+  {
+   "key": "visit.body2",
+   "value": "화–토 10:00–19:00 · 일요일과 월요일 휴무",
+   "at": "#visit>div>div>p:nth-of-type(2)",
+   "max": 36
+  },
+  {
+   "key": "visit.body3",
+   "value": "가상 매장 · 연락처 및 인스타그램 예시\n02-0000-0000 @forge.example",
+   "at": "#visit>div>div>p:nth-of-type(3)",
+   "max": 62
+  },
+  {
+   "key": "visit.link",
+   "value": "예약 체험하기 ↑",
+   "at": "#visit>div>div>a",
+   "max": 13
+  },
+  {
+   "key": "footer.text",
+   "value": "FORGE AUTO STUDIO · 구조픽 견본",
+   "at": "footer",
+   "max": 32
+  },
+  {
+   "key": "footer.link",
+   "value": "TOP ↑",
+   "at": "footer>a",
+   "max": 9
+  }
+ ],
+ "images": [
+  {
+   "key": "about.image1",
+   "src": "forge13-4.webp",
+   "alt": "물방울과 조명이 비치는 지바겐 보닛",
+   "at": "#about>img",
+   "mobile": [
+    371,
+    232
+   ],
+   "pc": [
+    577,
+    577
+   ]
+  },
+  {
+   "key": "finish.image2",
+   "src": "forge13-0.webp",
+   "alt": "무광 블랙",
+   "at": "#finish>div>img:nth-of-type(1)",
+   "replace": "set",
+   "why": "무광·유광 비교 두 장"
+  },
+  {
+   "key": "finish.image3",
+   "src": "forge13-1.webp",
+   "alt": "유광 블랙",
+   "at": "#finish>div>img:nth-of-type(2)",
+   "replace": "set",
+   "why": "무광·유광 비교 두 장"
+  },
+  {
+   "key": "css.image1",
+   "src": "forge-stories.webp",
+   "alt": "",
+   "at": "<style> 안의 배경",
+   "css": true,
+   "replace": "fixed",
+   "why": "여러 칸을 한 장에 모은 사진 또는 영상 첫 장면"
+  },
+  {
+   "key": "css.image2",
+   "src": "forge-colors.webp",
+   "alt": "",
+   "at": "<style> 안의 배경",
+   "css": true,
+   "replace": "fixed",
+   "why": "여러 칸을 한 장에 모은 사진 또는 영상 첫 장면"
+  },
+  {
+   "key": "css.image3",
+   "src": "forge-tall.webp",
+   "alt": "",
+   "at": "<style> 안의 배경",
+   "css": true,
+   "replace": "fixed",
+   "why": "여러 칸을 한 장에 모은 사진 또는 영상 첫 장면"
+  }
+ ],
+ "videos": [
+  {
+   "key": "film.video1",
+   "sources": [
+    "g63-mobile.mp4",
+    "forge13.mp4?v=g63film"
+   ],
+   "poster": "g63-open.webp",
+   "at": "#film>div>div:nth-of-type(1)>video"
+  }
+ ],
+ "collections": {
+  "scenes": {
+   "label": "영상 장면별 문구",
+   "where": "forge13.html의 scenes",
+   "count": 6,
+   "columns": [
+    "시작 시각(초)",
+    "윗줄",
+    "아랫줄",
+    "설명"
+   ],
+   "rows": [
+    [
+     0,
+     "FOAM",
+     "FIRST.",
+     "스크롤로 지바겐의 변화를 확인하세요."
+    ],
+    [
+     2.46,
+     "WRAP EVERY",
+     "EDGE.",
+     "필름을 밀착해 유광 블랙으로 마감합니다."
+    ],
+    [
+     4.45,
+     "ROLL",
+     "FORWARD.",
+     "빛을 따라 움직이는 지바겐."
+    ],
+    [
+     6.35,
+     "LOOK",
+     "CLOSER.",
+     "그릴부터 헤드램프까지 가까이 살펴보세요."
+    ],
+    [
+     7.95,
+     "GLASS",
+     "ON.",
+     "보닛에 비친 조명을 살펴보세요."
+    ],
+    [
+     9.85,
+     "KEYS BACK.",
+     "JAW DOWN.",
+     "이제, 다시 달릴 시간입니다."
+    ]
+   ]
+  },
+  "colors": {
+   "label": "색 이름",
+   "where": "forge13.html의 colors",
+   "count": 6,
+   "rows": [
+    "사틴 블랙",
+    "펄 화이트",
+    "나르도 그레이",
+    "브리티시 그린",
+    "샴페인 골드",
+    "미드나잇 블루"
+   ]
+  },
+  "chips": {
+   "label": "색값",
+   "where": "forge13.html의 chips",
+   "count": 6,
+   "rows": [
+    "#242529",
+    "#f3f1ed",
+    "#8d939a",
+    "#07533c",
+    "#d0b995",
+    "#112859"
+   ]
+  },
+  "jobs": {
+   "label": "시공 항목",
+   "where": "forge13.html의 jobs",
+   "count": 5,
+   "columns": [
+    "이름",
+    "설명",
+    "금액 [세단·쿠페, 중형, 대형](만원)",
+    "소요 시간",
+    "사진 번호(음수는 forge-stories 칸)"
+   ],
+   "rows": [
+    [
+     "디테일링 세차",
+     "폼으로 오염을 불리고 휠과 틈새까지 세척합니다.",
+     [
+      9,
+      12,
+      15
+     ],
+     "2–3시간",
+     2
+    ],
+    [
+     "전체 랩핑",
+     "차체 패널을 따라 필름을 붙이고 모서리 안쪽까지 마감합니다.",
+     [
+      280,
+      330,
+      390
+     ],
+     "3–5일",
+     5
+    ],
+    [
+     "전면 PPF",
+     "보닛과 앞 범퍼, 앞 펜더에 투명 보호 필름을 붙입니다.",
+     [
+      130,
+      150,
+      180
+     ],
+     "1–2일",
+     6
+    ],
+    [
+     "도장 광택",
+     "도장 상태를 확인하고 폴리싱으로 미세한 흠집을 정리합니다.",
+     [
+      45,
+      55,
+      65
+     ],
+     "1일",
+     -1
+    ],
+    [
+     "유리막 코팅",
+     "도장면을 세정하고 코팅제를 얇게 도포한 뒤 경화합니다.",
+     [
+      40,
+      50,
+      60
+     ],
+     "1–2일",
+     4
+    ]
+   ]
+  },
+  "cases": {
+   "label": "시공 사례",
+   "where": "forge13.html의 cases",
+   "count": 3,
+   "columns": [
+    "차량",
+    "전 사진",
+    "후 사진",
+    "차종 번호",
+    "시공 번호",
+    "설명",
+    "재료",
+    "후기"
+   ],
+   "rows": [
+    [
+     "Mercedes-AMG G 63",
+     0,
+     1,
+     2,
+     1,
+     "무광의 차분한 질감에서 유광으로 바꿔 도어의 수평선을 강조했습니다.",
+     "유광 블랙 필름",
+     "출고할 때 모서리까지 같이 살펴본 게 좋았어요. 지하 주차장에서도 차체에 비치는 빛이 또렷해요."
+    ],
+    [
+     "Porsche 911",
+     -1,
+     -2,
+     0,
+     1,
+     "실버 차체에 그린 필름을 입혔습니다. 펜더와 사이드미러의 곡면을 따라 반사선을 확인했습니다.",
+     "브리티시 그린 필름",
+     "낮에는 초록색이 선명하고 그늘에서는 한층 차분해져요. 색상 샘플을 밖에서 본 게 도움이 됐어요."
+    ],
+    [
+     "BMW M4",
+     -3,
+     -4,
+     0,
+     0,
+     "하단의 진흙과 휠 안쪽의 분진을 씻어내고 틈새 물기를 제거했습니다.",
+     "폼 프리워시 · 휠 세척",
+     "비 온 뒤 휠 안쪽에 남은 흙이 신경 쓰였는데 깔끔해졌어요."
+    ]
+   ]
+  },
+  "stages": {
+   "label": "시공 과정",
+   "where": "forge13.html의 stages",
+   "count": 4,
+   "columns": [
+    "제목",
+    "설명",
+    "사진 번호"
+   ],
+   "rows": [
+    [
+     "입고와 진단",
+     "패널별로 기존 흠집과 재도장 흔적을 기록하고 필름 색상을 결정합니다.",
+     6
+    ],
+    [
+     "세척과 탈지",
+     "휠과 도어 틈의 오염을 제거하고 필름이 닿을 면의 유분을 닦습니다.",
+     2
+    ],
+    [
+     "재단과 부착",
+     "패널 크기에 맞춰 필름을 재단하고 가운데에서 바깥쪽으로 공기를 밀어냅니다.",
+     5
+    ],
+    [
+     "조명 검수와 출고",
+     "여러 각도에서 기포와 들뜸을 살피고 시공 후 관리 방법을 안내합니다.",
+     3
+    ]
+   ]
+  }
+ },
+ "rules": [],
+ "palette": [
+  "#050606",
+  "#83ffe6",
+  "#070909",
+  "#dedede",
+  "#161a19",
+  "#48514f",
+  "#262a29",
+  "#b9c1bf"
+ ],
+ "theme": [
+  {
+   "key": "--a",
+   "value": "#83ffe6",
+   "at": ":root --a"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "scrub",
+   "label": "스크롤로 세차에서 랩핑까지",
+   "does": "스크롤에 맞춰 영상이 감기고, 정해진 시각마다 큰 문구가 바뀐다. 재생 버튼도 있다.",
+   "needs": [
+    "videos: forge13.mp4(가로), g63-mobile.mp4(세로)",
+    "collections.scenes: [시각(초), 윗줄, 아랫줄, 설명]"
+   ],
+   "code": [
+    "const scenes=[",
+    "v.currentTime=target",
+    "stage.toggleAttribute('data-sunset'"
+   ],
+   "limits": "영상을 바꾸면 scenes의 시각도 새 영상에 맞춰야 한다. 둘은 한 묶음으로만 교체한다."
+  },
+  {
+   "key": "color",
+   "label": "랩핑 색 비교",
+   "does": "색을 고르면 같은 차의 색이 바뀐다.",
+   "needs": [
+    "collections.colors, collections.chips"
+   ],
+   "code": [
+    "const chips=["
+   ],
+   "limits": "색 이름과 색값의 순서와 개수가 같아야 한다."
+  },
+  {
+   "key": "compare",
+   "label": "무광·유광 밀어서 비교",
+   "does": "경계선을 좌우로 밀어 전후를 비교한다.",
+   "needs": [
+    "같은 구도의 사진 2장"
+   ],
+   "code": [
+    ".compare input",
+    "'--pos'"
+   ],
+   "limits": "두 사진의 구도와 크기가 같아야 한다."
+  },
+  {
+   "key": "quote",
+   "label": "차종별 예상 견적",
+   "does": "차종과 시공을 고르면 금액과 소요 시간이 나온다.",
+   "needs": [
+    "collections.jobs: 이름, 설명, [차종 3단계 금액(만원)], 소요 시간, 사진 번호"
+   ],
+   "code": [
+    "const jobs=["
+   ],
+   "limits": "금액은 항상 차종 3단계 숫자."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "detailing",
+   "renderer": "frame-15"
+  }
+ }
+}

@@ -1,0 +1,608 @@
+{
+ "contract": 1,
+ "id": "pension-02",
+ "no": 16,
+ "name": "블루아워",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 달력 예약형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/02-pool-villa.html",
+  "url": "/pension/02-pool-villa.html"
+ },
+ "business": {
+  "name": "블루아워"
+ },
+ "text": [
+  {
+   "key": "appbar.text",
+   "value": "B",
+   "at": "header>div>div:nth-of-type(1)",
+   "max": 5
+  },
+  {
+   "key": "appbar.text2",
+   "value": "블루아워 풀빌라BLUE HOUR POOL VILLA · 예시 템플릿",
+   "at": "header>div>div:nth-of-type(2)",
+   "max": 46
+  },
+  {
+   "key": "nav.link",
+   "value": "날짜 선택",
+   "at": "header>div>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link2",
+   "value": "객실 비교",
+   "at": "header>div>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link3",
+   "value": "사진",
+   "at": "header>div>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link4",
+   "value": "옵션",
+   "at": "header>div>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link5",
+   "value": "예약하기",
+   "at": "header>div>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "page.body",
+   "value": "예시 템플릿입니다 · 예시 사진/가격 · 실제 예약이 아닙니다. 달력에서 날짜를 눌러 금액이 바뀌는 것을 확인해 보세요.",
+   "at": "div:nth-of-type(1)>p",
+   "max": 84
+  },
+  {
+   "key": "booking.title",
+   "value": "사진보다 먼저,\n날짜부터 골라보세요",
+   "at": "#booking>h1",
+   "max": 24
+  },
+  {
+   "key": "booking.body",
+   "value": "블루아워는 예약 앱처럼 만들었습니다. 달력에서 체크인과 체크아웃을 누르면 객실별 총액이 바로 계산됩니다.",
+   "at": "#booking>p",
+   "max": 72
+  },
+  {
+   "key": "booking.text",
+   "value": "날짜 선택",
+   "at": "#booking>div>div:nth-of-type(1)>b",
+   "max": 9
+  },
+  {
+   "key": "booking.text2",
+   "value": "선택",
+   "at": "#booking>div>div:nth-of-type(1)>div>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text3",
+   "value": "숙박 기간",
+   "at": "#booking>div>div:nth-of-type(1)>div>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "booking.text4",
+   "value": "마감",
+   "at": "#booking>div>div:nth-of-type(1)>div>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "booking.text5",
+   "value": "1 / 2 · 옆으로 넘겨 다음 달",
+   "at": "#calLabel",
+   "max": 24
+  },
+  {
+   "key": "booking.label",
+   "value": "체크인",
+   "at": "#booking>div>div:nth-of-type(4)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "booking.label2",
+   "value": "체크아웃",
+   "at": "#booking>div>div:nth-of-type(4)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "booking.label3",
+   "value": "인원",
+   "at": "#booking>div>div:nth-of-type(4)>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "booking.option",
+   "value": "2",
+   "at": "#guests>option:nth-of-type(1)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "booking.option2",
+   "value": "3",
+   "at": "#guests>option:nth-of-type(2)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "booking.option3",
+   "value": "4",
+   "at": "#guests>option:nth-of-type(3)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "booking.option4",
+   "value": "5",
+   "at": "#guests>option:nth-of-type(4)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "booking.option5",
+   "value": "6",
+   "at": "#guests>option:nth-of-type(5)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "booking.button",
+   "value": "날짜 초기화",
+   "at": "#resetBtn",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "booking.body2",
+   "value": "첫 번째 클릭이 체크인, 두 번째 클릭이 체크아웃입니다. 주말 요금과 마감일이 달력에 표시됩니다. (예시)",
+   "at": "#hint",
+   "max": 74
+  },
+  {
+   "key": "rooms.heading",
+   "value": "객실 비교",
+   "at": "#rooms>h2",
+   "max": 9
+  },
+  {
+   "key": "rooms.body",
+   "value": "선택한 날짜 기준 총액까지 한눈에 비교하세요. 가격은 예시입니다.",
+   "at": "#rooms>p",
+   "max": 45
+  },
+  {
+   "key": "gallery.heading",
+   "value": "사진으로 미리 보기",
+   "at": "#gallery>h2",
+   "max": 14
+  },
+  {
+   "key": "gallery.body",
+   "value": "옆으로 넘겨 보세요. 모두 분위기용 예시 사진입니다.",
+   "at": "#gallery>p",
+   "max": 36
+  },
+  {
+   "key": "gallery.caption",
+   "value": "인피니티 풀 (예시 사진)",
+   "at": "#gallery>div>figure:nth-of-type(1)>figcaption",
+   "max": 18
+  },
+  {
+   "key": "gallery.caption2",
+   "value": "객실 내부 (예시 사진)",
+   "at": "#gallery>div>figure:nth-of-type(2)>figcaption",
+   "max": 17
+  },
+  {
+   "key": "gallery.caption3",
+   "value": "야외 풀 (예시 사진)",
+   "at": "#gallery>div>figure:nth-of-type(3)>figcaption",
+   "max": 16
+  },
+  {
+   "key": "gallery.caption4",
+   "value": "풀사이드 데크 (예시 사진)",
+   "at": "#gallery>div>figure:nth-of-type(4)>figcaption",
+   "max": 19
+  },
+  {
+   "key": "gallery.caption5",
+   "value": "다이닝 (예시 사진)",
+   "at": "#gallery>div>figure:nth-of-type(5)>figcaption",
+   "max": 15
+  },
+  {
+   "key": "options.heading",
+   "value": "옵션 추가",
+   "at": "#options>h2",
+   "max": 9
+  },
+  {
+   "key": "options.body",
+   "value": "필요한 것만 골라 담으세요. 총액에 바로 반영됩니다. (예시 가격)",
+   "at": "#options>p",
+   "max": 46
+  },
+  {
+   "key": "card.heading",
+   "value": "이용 안내",
+   "at": "div:nth-of-type(1)>div>main>section:nth-of-type(4)>h2",
+   "max": 9
+  },
+  {
+   "key": "card.body",
+   "value": "예시 안내 문구입니다.",
+   "at": "div:nth-of-type(1)>div>main>section:nth-of-type(4)>p",
+   "max": 16
+  },
+  {
+   "key": "card.text",
+   "value": "체크인 15:00 · 체크아웃 11:00\n전 객실 프라이빗 풀 · 온수 풀은 옵션 선택 시 가동 (예시)\n기준 인원 초과 시 1인 1박 30,000원 추가 (예시)\n취소·환불 규정은 실제 운영 시 별도 고지가 필요합니다.",
+   "at": "div:nth-of-type(1)>div>main>section:nth-of-type(4)>div",
+   "max": 154
+  },
+  {
+   "key": "summary.heading",
+   "value": "가격 요약",
+   "at": "div:nth-of-type(1)>div>aside>h2",
+   "max": 9
+  },
+  {
+   "key": "summary.text",
+   "value": "객실을 선택하세요",
+   "at": "#sumRoom",
+   "max": 13
+  },
+  {
+   "key": "summary.text2",
+   "value": "날짜를 선택하면 금액이 계산됩니다.",
+   "at": "#sumDates",
+   "max": 24
+  },
+  {
+   "key": "summary.text3",
+   "value": "총 금액 (예시)",
+   "at": "div:nth-of-type(1)>div>aside>div:nth-of-type(4)>span",
+   "max": 13
+  },
+  {
+   "key": "summary.text4",
+   "value": "— 원",
+   "at": "#sumTotal",
+   "max": 7
+  },
+  {
+   "key": "summary.button",
+   "value": "예약 신청하기 (예시)",
+   "at": "#reserveBtn",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "summary.body",
+   "value": "예시 템플릿 · 예시 사진/가격\n실제 예약·결제는 이루어지지 않습니다.",
+   "at": "div:nth-of-type(1)>div>aside>p:nth-of-type(2)",
+   "max": 49
+  },
+  {
+   "key": "footer.text",
+   "value": "블루아워 풀빌라 — 예시 템플릿 · 예시 사진/가격 · 실제 예약이 아닙니다",
+   "at": "footer",
+   "max": 52
+  },
+  {
+   "key": "page.note",
+   "value": "날짜를 선택하세요",
+   "at": "#mDates",
+   "max": 13
+  },
+  {
+   "key": "page.text",
+   "value": "— 원",
+   "at": "#mTotal",
+   "max": 7
+  },
+  {
+   "key": "page.button",
+   "value": "예약 신청 (예시)",
+   "at": "#mBtn",
+   "ui": true,
+   "max": 14
+  }
+ ],
+ "images": [
+  {
+   "key": "gallery.image1",
+   "src": "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "풀빌라 수영장 예시",
+   "at": "#gallery>div>figure:nth-of-type(1)>img",
+   "mobile": [
+    299,
+    208
+   ],
+   "pc": [
+    280,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image2",
+   "src": "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80",
+   "alt": "객실 예시",
+   "at": "#gallery>div>figure:nth-of-type(2)>img",
+   "mobile": [
+    299,
+    208
+   ],
+   "pc": [
+    280,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image3",
+   "src": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80",
+   "alt": "리조트 풀 예시",
+   "at": "#gallery>div>figure:nth-of-type(3)>img",
+   "mobile": [
+    299,
+    208
+   ],
+   "pc": [
+    280,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image4",
+   "src": "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=80",
+   "alt": "풀사이드 예시",
+   "at": "#gallery>div>figure:nth-of-type(4)>img",
+   "mobile": [
+    299,
+    208
+   ],
+   "pc": [
+    280,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image5",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "다이닝 예시",
+   "at": "#gallery>div>figure:nth-of-type(5)>img",
+   "mobile": [
+    299,
+    208
+   ],
+   "pc": [
+    280,
+    190
+   ]
+  },
+  {
+   "key": "summary.image6",
+   "src": null,
+   "alt": "선택 객실 예시 사진",
+   "at": "#sumImg",
+   "filledByScript": true,
+   "pc": [
+    312,
+    150
+   ]
+  },
+  {
+   "key": "script.image1",
+   "src": "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1600&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image2",
+   "src": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image3",
+   "src": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/02-pool-villa.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "id": "text",
+    "name": "text",
+    "weekday": "number",
+    "weekend": "number",
+    "base": "number",
+    "max": "number",
+    "size": "text",
+    "pool": "text",
+    "bed": "text",
+    "tags": "list",
+    "img": "image",
+    "desc": "text"
+   },
+   "alsoInHtml": {},
+   "rows": [
+    {
+     "id": "a",
+     "name": "블루 스위트 — 프라이빗 풀",
+     "weekday": 320000,
+     "weekend": 420000,
+     "base": 2,
+     "max": 4,
+     "size": "66㎡",
+     "pool": "프라이빗 풀 8m",
+     "bed": "킹 침대 1",
+     "tags": [
+      "프라이빗 풀",
+      "오션뷰"
+     ],
+     "img": "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1600&q=80",
+     "desc": "풀과 거실이 한눈에 이어지는 대표 객실"
+    },
+    {
+     "id": "b",
+     "name": "아워 패밀리 — 복층 풀빌라",
+     "weekday": 450000,
+     "weekend": 580000,
+     "base": 4,
+     "max": 6,
+     "size": "92㎡",
+     "pool": "프라이빗 풀 10m",
+     "bed": "킹 1 · 퀸 1",
+     "tags": [
+      "복층",
+      "가족 추천"
+     ],
+     "img": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80",
+     "desc": "두 가족이 함께 와도 넉넉한 복층 구조"
+    },
+    {
+     "id": "c",
+     "name": "선셋 테라스 — 노을 뷰",
+     "weekday": 380000,
+     "weekend": 490000,
+     "base": 2,
+     "max": 4,
+     "size": "74㎡",
+     "pool": "테라스 풀 7m",
+     "bed": "킹 침대 1",
+     "tags": [
+      "노을 뷰",
+      "커플 추천"
+     ],
+     "img": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+     "desc": "해 질 무렵 테라스에서 보는 노을이 주인공"
+    }
+   ]
+  },
+  "OPTIONS": {
+   "label": "추가 옵션",
+   "where": "pension/02-pool-villa.html의 OPTIONS",
+   "count": 4,
+   "fields": {
+    "id": "text",
+    "name": "text",
+    "desc": "text",
+    "price": "number",
+    "perNight": "boolean"
+   },
+   "rows": [
+    {
+     "id": "warm",
+     "name": "온수 풀 가동",
+     "desc": "체류 기간 내내 따뜻하게 (1박당)",
+     "price": 60000,
+     "perNight": true
+    },
+    {
+     "id": "bbq",
+     "name": "바비큐 세트",
+     "desc": "그릴 + 숯 + 기본 세팅 (1회)",
+     "price": 50000,
+     "perNight": false
+    },
+    {
+     "id": "breakfast",
+     "name": "조식 2인",
+     "desc": "아침 8시 객실 앞 배달 (1박당)",
+     "price": 40000,
+     "perNight": true
+    },
+    {
+     "id": "late",
+     "name": "레이트 체크아웃",
+     "desc": "13:00까지 여유롭게 (1회)",
+     "price": 70000,
+     "perNight": false
+    }
+   ]
+  }
+ },
+ "rules": [
+  {
+   "name": "계산식 안 숫자",
+   "value": 30000,
+   "code": "var extra=Math.max(0,state.guests-r.base)*30000*n"
+  },
+  {
+   "name": "마감일 예시(오늘부터 며칠 뒤)",
+   "value": [
+    3,
+    4,
+    11,
+    18,
+    25
+   ],
+   "code": "[3,4,11,18,25].forEach"
+  }
+ ],
+ "palette": [
+  "#3182f6",
+  "#8b95a1",
+  "#1b64da",
+  "#191f28",
+  "#e5e8eb",
+  "#f2f4f6",
+  "#e8f3ff",
+  "#6b7684"
+ ],
+ "theme": [],
+ "interactions": [
+  {
+   "key": "calendar",
+   "label": "날짜부터 고르는 달력 예약",
+   "does": "두 달 달력에서 입실과 퇴실을 누르면 객실마다 총액이 바로 바뀐다. 마감일은 누를 수 없다.",
+   "needs": [
+    "collections.ROOMS: weekday, weekend, base, max",
+    "collections.OPTIONS",
+    "마감 날짜 목록"
+   ],
+   "code": [
+    "function renderCal()",
+    "soldOut[key(date)]"
+   ],
+   "limits": "마감일은 지금 오늘 기준 고정 예시다. 실제 예약 데이터가 없으면 모두 선택 가능으로 두고 '확인 후 확정'이라고 적는다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-02",
+   "renderer": "frame-02"
+  }
+ }
+}

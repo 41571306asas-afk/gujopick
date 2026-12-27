@@ -9,7 +9,7 @@ global.fetch=()=>{throw Error('offline')}
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
 const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
-const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json'}
+const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
@@ -33,7 +33,10 @@ const server=http.createServer(async(q,r)=>{
   if(f==='maker/photo-process.mjs'){r.setHeader('Content-Type',type.mjs);return r.end(photoModule())}
   if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
   const login={'menu-photo':'menu-photo.html','studio-photo.js':'studio/photo.js','studio-session.js':'studio/session.js','members.js':'members.js'}[f]
-  const src=list[f]||login||(f==='projects.html'?'studio/projects.html':null)
+  // 원본 견본에 딸린 사진과 영상. 빌드로 풀리는 묶음 자산은 GP_PUBLIC 폴더에서 찾는다.
+  const site=/^(bike|stay|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null
+  const src=list[f]||login||site||(f==='projects.html'?'studio/projects.html':null)
+  r.setHeader('Access-Control-Allow-Origin','*')
   if(!src)return r.status(404).end('not found')
   r.setHeader('Content-Type',type[src.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
  }catch(e){console.error(e);if(!r.headersSent)r.status(500).json({error:String(e.message)})}

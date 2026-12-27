@@ -1,6 +1,7 @@
 // 고객 홈페이지 문서 모델. 서버와 브라우저가 같은 파일을 쓴다. 외부 의존성 없음.
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
 import {blocks,looks} from './blocks.mjs'
+import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
@@ -89,6 +90,7 @@ function cleanList(key,rows){
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null
 // 저장 전 항상 통과시키는 정리 함수. 모르는 키·코드·스타일은 버린다.
 export function normalize(raw,{strict=false}={}){
+ if(isOrig(raw))return normalizeOrig(raw,{strict}) // 원본 그대로 쓰는 견본
  need(raw&&raw.v===DOC&&raw.tpl?.id,'홈페이지 문서를 확인하세요.')
  const sections=[],ids=new Set()
  for(const s of (raw.sections||[]).slice(0,LIMITS.sections)){
@@ -191,6 +193,7 @@ export function switchTemplate(doc,pkg,pack){
  return compose(pkg,pack,{label:doc.ind.label,info:doc.info,data:doc.data,logo:doc.logo})
 }
 export function images(doc){
+ if(isOrig(doc))return imagesOrig(doc)
  const out=new Set(),add=v=>{if(v)for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}
  add(doc.logo);for(const s of doc.sections)for(const v of Object.values(s.d))if(v&&typeof v==='object')add(v)
  for(const rows of Object.values(doc.data))for(const r of rows)for(const v of Object.values(r))if(v&&typeof v==='object')add(v)

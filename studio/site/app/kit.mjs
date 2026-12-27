@@ -3,6 +3,7 @@ import {renderPage} from '../render.mjs'
 import {isImage,INFO} from '../model.mjs'
 import {styles,media} from '../../../templates/registry.mjs'
 import {studioPhoto} from '../photo-process.mjs'
+import {render as renderOriginal} from '../orig-render.mjs'
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 export const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export const icon={up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M3 3l18 18M10 6c7-2 12 6 12 6s-1 2-3 4M6 7c-3 2-4 5-4 5s4 7 10 7c1 0 3 0 4-1',x:'M5 5l14 14M19 5L5 19',undo:'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12',copy:'M8 8h12v12H8zM4 16V4h12',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',pc:'M3 4h18v12H3zM8 20h8',ph:'M7 2h10v20H7zM11 18h2',list:'M4 6h16M4 12h16M4 18h16',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01',paint:'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9zM7 11h.01M10 7h.01M15 7h.01',shop:'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',menu:'M4 7h10M4 12h16M4 17h7',mail:'M3 5h18v14H3zM3 6l9 7 9-7',hist:'M3 12a9 9 0 1 0 3-7L3 8M3 3v5h5M12 7v5l4 2'}
@@ -44,9 +45,10 @@ export async function addPhoto(file,spec={},mode){
 }
 export async function rework(orig,mode){const b=await(await fetch(url(orig))).blob(),{src,color,cut}=await studioPhoto(new File([b],'o',{type:b.type}),mode);return {key:await put(src),cut,color:'#'+color}}
 // 격리된 미리보기 화면에는 로그인 쿠키가 전달되지 않으므로 사진을 데이터로 바꿔 넣는다.
-async function dataUrl(key){const u=cache.get(key);if(u)return u;const b=await(await fetch('/api/studio?id='+key)).blob();const s=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});cache.set(key,s);return s}
-export async function pageOf(doc,{paid=false}={}){
- const keys=[...new Set(JSON.stringify(doc).match(/img-[a-f0-9]{64}/g)||[])],m={};await Promise.all(keys.map(async k=>{m[k]=await dataUrl(k).catch(()=>'')}))
+export async function photoData(key){const u=cache.get(key);if(u)return u;const b=await(await fetch('/api/studio?id='+key)).blob();const s=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});cache.set(key,s);return s}
+export async function pageOf(doc,{paid=false,tpl}={}){
+ const keys=[...new Set(JSON.stringify(doc).match(/img-[a-f0-9]{64}/g)||[])],m={};await Promise.all(keys.map(async k=>{m[k]=await photoData(k).catch(()=>'')}))
+ if(doc.kind==='orig')return renderOriginal(tpl,doc,{image:k=>m[k]||''})
  return renderPage(doc,{css:styles[doc.tpl.style]||'',media,paid,image:k=>m[k]||''})
 }
 export const thumb=t=>t.thumbs?.pc?`<img src="${h(/^img-/.test(t.thumbs.pc)?'/api/studio?id='+t.thumbs.pc:t.thumbs.pc)}" alt="" loading="lazy">${t.thumbs.mobile?`<img class="m" src="${h(/^img-/.test(t.thumbs.mobile)?'/api/studio?id='+t.thumbs.mobile:t.thumbs.mobile)}" alt="" loading="lazy">`:''}`:`<span class="none">${h(t.title)}</span>`

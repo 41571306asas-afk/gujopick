@@ -1,0 +1,1191 @@
+{
+ "contract": 1,
+ "id": "pension-09",
+ "no": 23,
+ "name": "바다숲",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 리조트 브로슈어형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/09-sea-forest-resort.html",
+  "url": "/pension/09-sea-forest-resort.html"
+ },
+ "business": {
+  "name": "바다숲"
+ },
+ "text": [
+  {
+   "key": "page.text",
+   "value": "예시 템플릿 페이지입니다 — 실제 예약이 아닙니다 · 사진과 가격은 예시입니다",
+   "at": "div>div>span:nth-of-type(1)",
+   "max": 54
+  },
+  {
+   "key": "page.text2",
+   "value": "체크인 15:00 · 체크아웃 11:00",
+   "at": "div>div>span:nth-of-type(2)",
+   "max": 28
+  },
+  {
+   "key": "header.text",
+   "value": "바다숲SEA FOREST RESORT",
+   "at": "header>div>a:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 25
+  },
+  {
+   "key": "menu.link",
+   "value": "객실",
+   "at": "header>div>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link2",
+   "value": "시설",
+   "at": "header>div>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link3",
+   "value": "하루 일정",
+   "at": "header>div>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "menu.link4",
+   "value": "풍경",
+   "at": "header>div>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link5",
+   "value": "안내",
+   "at": "header>div>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "header.link",
+   "value": "예약 금액 계산",
+   "at": "header>div>a:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "hero.text",
+   "value": "소나무 숲 · 동해 바다",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>span",
+   "max": 17
+  },
+  {
+   "key": "hero.title",
+   "value": "숲을 지나면\n바다가 열리고,\n하루가 느려집니다",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>h1",
+   "max": 31
+  },
+  {
+   "key": "hero.body",
+   "value": "바다숲은 백 년 된 소나무 숲과 모래사장이 맞닿은 자리에 있습니다. 아침엔 숲 그늘에서 커피를, 낮엔 수영장과 바다를 오가며, 저녁엔 노을 아래 바베큐를 즐기세요. 객실은 단 열두 개, 그래서 조용합니다.",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 142
+  },
+  {
+   "key": "hero.link",
+   "value": "날짜 골라 금액 보기",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>div>a:nth-of-type(1)",
+   "max": 15
+  },
+  {
+   "key": "hero.link2",
+   "value": "객실 세 가지 둘러보기",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>div>a:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "hero.body2",
+   "value": "주중 189,000원부터 · 조식 바구니와 온수풀은 선택 옵션입니다",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 46
+  },
+  {
+   "key": "hero.text2",
+   "value": "전 객실 바다 또는 숲 전망",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(2)>div:nth-of-type(2)",
+   "max": 19
+  },
+  {
+   "key": "hero.text3",
+   "value": "일출이 보이는 동향 객실",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(2)>strong",
+   "max": 17
+  },
+  {
+   "key": "hero.text4",
+   "value": "침대에 누워 해 뜨는 바다를 봅니다",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(2)>span",
+   "max": 24
+  },
+  {
+   "key": "stats.text",
+   "value": "0",
+   "at": "#top>div>div>div:nth-of-type(1)>div>span",
+   "max": 5
+  },
+  {
+   "key": "stats.note",
+   "value": "개",
+   "at": "#top>div>div>div:nth-of-type(1)>div>small",
+   "max": 5
+  },
+  {
+   "key": "stats.body",
+   "value": "조용함을 지키는 객실 수",
+   "at": "#top>div>div>div:nth-of-type(1)>p",
+   "max": 17
+  },
+  {
+   "key": "stats.text2",
+   "value": "0",
+   "at": "#top>div>div>div:nth-of-type(2)>div>span",
+   "max": 5
+  },
+  {
+   "key": "stats.note2",
+   "value": "m",
+   "at": "#top>div>div>div:nth-of-type(2)>div>small",
+   "max": 5
+  },
+  {
+   "key": "stats.body2",
+   "value": "객실에서 모래사장까지",
+   "at": "#top>div>div>div:nth-of-type(2)>p",
+   "max": 15
+  },
+  {
+   "key": "stats.text3",
+   "value": "0",
+   "at": "#top>div>div>div:nth-of-type(3)>div>span",
+   "max": 5
+  },
+  {
+   "key": "stats.note3",
+   "value": "년",
+   "at": "#top>div>div>div:nth-of-type(3)>div>small",
+   "max": 5
+  },
+  {
+   "key": "stats.body3",
+   "value": "리조트를 감싼 소나무 숲",
+   "at": "#top>div>div>div:nth-of-type(3)>p",
+   "max": 17
+  },
+  {
+   "key": "stats.text4",
+   "value": "0",
+   "at": "#top>div>div>div:nth-of-type(4)>div>span",
+   "max": 5
+  },
+  {
+   "key": "stats.note4",
+   "value": "점",
+   "at": "#top>div>div>div:nth-of-type(4)>div>small",
+   "max": 5
+  },
+  {
+   "key": "stats.body4",
+   "value": "투숙객 평균 만족도 (예시)",
+   "at": "#top>div>div>div:nth-of-type(4)>p",
+   "max": 19
+  },
+  {
+   "key": "rooms.text",
+   "value": "ROOMS",
+   "at": "#rooms>div>div:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "rooms.heading",
+   "value": "아치 너머로 보이는\n세 가지 풍경",
+   "at": "#rooms>div>div:nth-of-type(1)>h2",
+   "max": 22
+  },
+  {
+   "key": "rooms.body",
+   "value": "모든 객실에 테라스와 욕조가 있습니다. 전망과 크기가 다를 뿐, 조용함은 같습니다.",
+   "at": "#rooms>div>div:nth-of-type(1)>p",
+   "max": 58
+  },
+  {
+   "key": "rooms.text2",
+   "value": "FOREST VIEW",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.sub",
+   "value": "솔숲 아치룸",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>h3",
+   "max": 10
+  },
+  {
+   "key": "rooms.body2",
+   "value": "아치 창 너머로 소나무가 가득 차는 방. 바람에 솔잎이 흔들리는 소리가 배경음악입니다.",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>p",
+   "max": 60
+  },
+  {
+   "key": "rooms.text3",
+   "value": "기준 2인 · 최대 4인",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text4",
+   "value": "32㎡",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 7
+  },
+  {
+   "key": "rooms.text5",
+   "value": "욕조",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text6",
+   "value": "숲 테라스",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text7",
+   "value": "주중",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text8",
+   "value": "189,000원",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>strong",
+   "max": 12
+  },
+  {
+   "key": "rooms.text9",
+   "value": "/ 1박",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "rooms.button",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.text10",
+   "value": "SEA VIEW",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>span",
+   "max": 12
+  },
+  {
+   "key": "rooms.sub2",
+   "value": "바다전망 테라스룸",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>h3",
+   "max": 13
+  },
+  {
+   "key": "rooms.body3",
+   "value": "넓은 테라스에서 일출을 정면으로 봅니다. 해먹에 누우면 수평선이 눈높이에 걸립니다.",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>p",
+   "max": 58
+  },
+  {
+   "key": "rooms.text11",
+   "value": "기준 2인 · 최대 4인",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text12",
+   "value": "41㎡",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 7
+  },
+  {
+   "key": "rooms.text13",
+   "value": "해먹 테라스",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text14",
+   "value": "일출 전망",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text15",
+   "value": "주중",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text16",
+   "value": "249,000원",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>strong",
+   "max": 12
+  },
+  {
+   "key": "rooms.text17",
+   "value": "/ 1박",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "rooms.button2",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.text18",
+   "value": "PRIVATE POOL",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>span",
+   "max": 16
+  },
+  {
+   "key": "rooms.sub3",
+   "value": "바다숲 풀스위트",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>h3",
+   "max": 12
+  },
+  {
+   "key": "rooms.body4",
+   "value": "전용 온수풀과 거실이 딸린 가장 큰 방. 가족이 모여도, 둘이 조용히 있어도 좋습니다.",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>p",
+   "max": 60
+  },
+  {
+   "key": "rooms.text19",
+   "value": "기준 4인 · 최대 6인",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text20",
+   "value": "68㎡",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 7
+  },
+  {
+   "key": "rooms.text21",
+   "value": "전용 온수풀",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text22",
+   "value": "거실 분리",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text23",
+   "value": "주중",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text24",
+   "value": "389,000원",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>strong",
+   "max": 12
+  },
+  {
+   "key": "rooms.text25",
+   "value": "/ 1박",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "rooms.button3",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.text26",
+   "value": "인피니티 풀",
+   "at": "#facilities>div>div:nth-of-type(1)>strong",
+   "max": 10
+  },
+  {
+   "key": "rooms.text27",
+   "value": "바다와 이어지는 수면",
+   "at": "#facilities>div>div:nth-of-type(1)>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.text28",
+   "value": "솔숲 산책로",
+   "at": "#facilities>div>div:nth-of-type(2)>strong",
+   "max": 10
+  },
+  {
+   "key": "rooms.text29",
+   "value": "왕복 20분 숲길",
+   "at": "#facilities>div>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "rooms.text30",
+   "value": "조식 바구니",
+   "at": "#facilities>div>div:nth-of-type(3)>strong",
+   "max": 10
+  },
+  {
+   "key": "rooms.text31",
+   "value": "문 앞까지 배달",
+   "at": "#facilities>div>div:nth-of-type(3)>span",
+   "max": 12
+  },
+  {
+   "key": "rooms.text32",
+   "value": "바베큐 테라스",
+   "at": "#facilities>div>div:nth-of-type(4)>strong",
+   "max": 11
+  },
+  {
+   "key": "rooms.text33",
+   "value": "노을 보며 굽는 저녁",
+   "at": "#facilities>div>div:nth-of-type(4)>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.text34",
+   "value": "자전거 대여",
+   "at": "#facilities>div>div:nth-of-type(5)>strong",
+   "max": 10
+  },
+  {
+   "key": "rooms.text35",
+   "value": "해안도로 라이딩",
+   "at": "#facilities>div>div:nth-of-type(5)>span",
+   "max": 12
+  },
+  {
+   "key": "rooms.text36",
+   "value": "무료 주차",
+   "at": "#facilities>div>div:nth-of-type(6)>strong",
+   "max": 9
+  },
+  {
+   "key": "rooms.text37",
+   "value": "객실당 1대",
+   "at": "#facilities>div>div:nth-of-type(6)>span",
+   "max": 10
+  },
+  {
+   "key": "day.text",
+   "value": "A DAY HERE",
+   "at": "#day>div>div:nth-of-type(1)>span",
+   "max": 14
+  },
+  {
+   "key": "day.heading",
+   "value": "태양을 따라가는\n바다숲의 하루",
+   "at": "#day>div>div:nth-of-type(1)>h2",
+   "max": 20
+  },
+  {
+   "key": "day.body",
+   "value": "시간을 눌러보세요. 해가 아치를 따라 움직입니다.",
+   "at": "#day>div>div:nth-of-type(1)>p",
+   "max": 34
+  },
+  {
+   "key": "day.text2",
+   "value": "06:10",
+   "at": "#arcTime",
+   "max": 9
+  },
+  {
+   "key": "day.sub",
+   "value": "침대에서 보는 일출",
+   "at": "#arcTitle",
+   "max": 14
+  },
+  {
+   "key": "day.body2",
+   "value": "동향 객실에서는 커튼만 열면 해가 바다에서 올라옵니다. 커피 한 잔 들고 테라스로 나가보세요.",
+   "at": "#arcDesc",
+   "max": 65
+  },
+  {
+   "key": "gallery.text",
+   "value": "SCENERY",
+   "at": "#gallery>div>div:nth-of-type(1)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.heading",
+   "value": "아치 창에 담기는 풍경들",
+   "at": "#gallery>div>div:nth-of-type(1)>h2",
+   "max": 17
+  },
+  {
+   "key": "gallery.body",
+   "value": "계절마다 색이 달라집니다. 여름의 초록, 가을의 노을, 겨울의 고요한 바다까지.",
+   "at": "#gallery>div>div:nth-of-type(1)>p",
+   "max": 55
+  },
+  {
+   "key": "gallery.caption",
+   "value": "한낮의 수영장",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(1)>figcaption",
+   "max": 11
+  },
+  {
+   "key": "gallery.caption2",
+   "value": "솔숲 산책로",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(2)>figcaption",
+   "max": 10
+  },
+  {
+   "key": "gallery.caption3",
+   "value": "노을 아래 저녁",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(3)>figcaption",
+   "max": 12
+  },
+  {
+   "key": "gallery.caption4",
+   "value": "물가에서 맞는 아침",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(4)>figcaption",
+   "max": 14
+  },
+  {
+   "key": "reserve.text",
+   "value": "RESERVATION",
+   "at": "#reserve>div>div:nth-of-type(1)>span",
+   "max": 15
+  },
+  {
+   "key": "reserve.heading",
+   "value": "날짜를 고르면\n금액이 바로 나옵니다",
+   "at": "#reserve>div>div:nth-of-type(1)>h2",
+   "max": 24
+  },
+  {
+   "key": "reserve.body",
+   "value": "금·토요일 밤은 주말 요금(20% 할증)이 적용됩니다. 아래 금액은 예시 가격 기준입니다.",
+   "at": "#reserve>div>div:nth-of-type(1)>p",
+   "max": 62
+  },
+  {
+   "key": "reserve.sub",
+   "value": "예약 금액 계산",
+   "at": "#bookForm>h3",
+   "max": 12
+  },
+  {
+   "key": "reserve.body2",
+   "value": "실제 예약이 아닌 예시 템플릿입니다. 입력하면 오른쪽에 총액이 계산됩니다.",
+   "at": "#bookForm>p",
+   "max": 51
+  },
+  {
+   "key": "reserve.label",
+   "value": "객실",
+   "at": "#bookForm>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "reserve.option",
+   "value": "솔숲 아치룸 — 주중 189,000원 / 기준 2인",
+   "at": "#roomSel>option:nth-of-type(1)",
+   "ui": true,
+   "max": 35
+  },
+  {
+   "key": "reserve.option2",
+   "value": "바다전망 테라스룸 — 주중 249,000원 / 기준 2인",
+   "at": "#roomSel>option:nth-of-type(2)",
+   "ui": true,
+   "max": 39
+  },
+  {
+   "key": "reserve.option3",
+   "value": "바다숲 풀스위트 — 주중 389,000원 / 기준 4인",
+   "at": "#roomSel>option:nth-of-type(3)",
+   "ui": true,
+   "max": 38
+  },
+  {
+   "key": "reserve.label2",
+   "value": "체크인",
+   "at": "#bookForm>div:nth-of-type(2)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "reserve.label3",
+   "value": "체크아웃",
+   "at": "#bookForm>div:nth-of-type(2)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "reserve.label4",
+   "value": "인원 (기준 인원 초과 시 1인 1박 20,000원)",
+   "at": "#bookForm>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 36
+  },
+  {
+   "key": "reserve.text2",
+   "value": "2",
+   "at": "#guestVal",
+   "max": 5
+  },
+  {
+   "key": "reserve.note",
+   "value": "명",
+   "at": "#bookForm>div:nth-of-type(3)>div>span>small",
+   "max": 5
+  },
+  {
+   "key": "reserve.label5",
+   "value": "선택 옵션",
+   "at": "#bookForm>div:nth-of-type(4)>label",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "reserve.text3",
+   "value": "조식 바구니",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "reserve.text4",
+   "value": "갓 구운 빵·과일·커피를 문 앞까지",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 24
+  },
+  {
+   "key": "reserve.text5",
+   "value": "32,000원 / 박",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "reserve.text6",
+   "value": "바베큐 세트",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "reserve.text7",
+   "value": "고기·해산물·숯·그릴 포함 (1회)",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 24
+  },
+  {
+   "key": "reserve.text8",
+   "value": "59,000원 / 회",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "reserve.text9",
+   "value": "온수풀 가동",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "reserve.text10",
+   "value": "풀스위트 전용 · 미온수 유지",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 20
+  },
+  {
+   "key": "reserve.text11",
+   "value": "40,000원 / 박",
+   "at": "#bookForm>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "book-side.sub",
+   "value": "예상 금액",
+   "at": "#reserve>div>div:nth-of-type(2)>aside>h3",
+   "max": 9
+  },
+  {
+   "key": "book-side.text",
+   "value": "총 예상 금액",
+   "at": "#reserve>div>div:nth-of-type(2)>aside>div:nth-of-type(2)>span",
+   "max": 11
+  },
+  {
+   "key": "book-side.body",
+   "value": "예시 가격으로 계산한 금액입니다. 실제 예약·결제는 이루어지지 않습니다. 취소 규정은 체크인 7일 전까지 전액 환불(예시)입니다.",
+   "at": "#reserve>div>div:nth-of-type(2)>aside>p:nth-of-type(1)",
+   "max": 90
+  },
+  {
+   "key": "book-side.button",
+   "value": "이 일정으로 문의하기 (예시)",
+   "at": "#bookSubmit",
+   "ui": true,
+   "max": 20
+  },
+  {
+   "key": "faq.text",
+   "value": "GUIDE",
+   "at": "#faq>div>div:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "faq.heading",
+   "value": "자주 묻는 질문",
+   "at": "#faq>div>div:nth-of-type(1)>h2",
+   "max": 12
+  },
+  {
+   "key": "faq.button",
+   "value": "체크인과 체크아웃 시간은 언제인가요?+",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(1)>button",
+   "ui": true,
+   "max": 26
+  },
+  {
+   "key": "faq.body",
+   "value": "체크인은 오후 3시, 체크아웃은 오전 11시입니다. 짐은 프런트에 맡기고 수영장과 숲 산책로를 먼저 이용하셔도 됩니다.",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(1)>div>p",
+   "max": 82
+  },
+  {
+   "key": "faq.button2",
+   "value": "바다까지 걸어서 갈 수 있나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "faq.body2",
+   "value": "네, 소나무 숲길을 따라 약 80m만 걸으면 모래사장이 나옵니다. 수건과 파라솔은 프런트에서 빌려드립니다.",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(2)>div>p",
+   "max": 74
+  },
+  {
+   "key": "faq.button3",
+   "value": "반려견과 함께 묵을 수 있나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(3)>button",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "faq.body3",
+   "value": "솔숲 아치룸 중 지정 객실 2곳에서 10kg 이하 반려견 동반이 가능합니다. 사전에 알려주시면 방석과 식기를 준비해 둡니다.",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(3)>div>p",
+   "max": 86
+  },
+  {
+   "key": "faq.button4",
+   "value": "주말 요금은 어떻게 적용되나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(4)>button",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "faq.body4",
+   "value": "금요일과 토요일 밤 숙박에 기본 요금의 20%가 더해집니다. 위 계산기에서 날짜를 바꾸면 자동으로 반영됩니다.",
+   "at": "#faq>div>div:nth-of-type(2)>div:nth-of-type(4)>div>p",
+   "max": 76
+  },
+  {
+   "key": "footer.text",
+   "value": "바다숲SEA FOREST RESORT",
+   "at": "footer>div>div>div>a>span:nth-of-type(2)",
+   "max": 25
+  },
+  {
+   "key": "footer.body",
+   "value": "숲과 바다 사이, 열두 개의 방.\n주소·전화번호는 예시 템플릿이라 비워 두었습니다.",
+   "at": "footer>div>div>div>p",
+   "max": 58
+  },
+  {
+   "key": "foot-links.link",
+   "value": "객실",
+   "at": "footer>div>div>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "foot-links.link2",
+   "value": "시설",
+   "at": "footer>div>div>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "foot-links.link3",
+   "value": "하루 일정",
+   "at": "footer>div>div>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "foot-links.link4",
+   "value": "예약 계산",
+   "at": "footer>div>div>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "foot-links.link5",
+   "value": "안내",
+   "at": "footer>div>div>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "footer.body2",
+   "value": "이 페이지는 구조픽 예시 템플릿입니다. 표시된 사진·가격·시설 정보는 모두 예시이며, 실제 예약이나 결제가 이루어지지 않습니다. 실제 운영 시 사업자 정보와 연락처, 환불 규정을 넣어 사용하세요.",
+   "at": "footer>div>p",
+   "max": 136
+  }
+ ],
+ "images": [
+  {
+   "key": "hero.image1",
+   "src": "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "바다를 향해 열린 리조트 수영장",
+   "at": "#top>section:nth-of-type(1)>div>div:nth-of-type(2)>div:nth-of-type(1)>img",
+   "mobile": [
+    380,
+    485
+   ],
+   "pc": [
+    534,
+    681
+   ]
+  },
+  {
+   "key": "rooms.image2",
+   "src": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+   "alt": "솔숲 아치룸 침실",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(1)>div:nth-of-type(1)>img",
+   "mobile": [
+    352,
+    399
+   ],
+   "pc": [
+    345,
+    391
+   ]
+  },
+  {
+   "key": "rooms.image3",
+   "src": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80",
+   "alt": "바다전망 테라스룸",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(2)>div:nth-of-type(1)>img",
+   "mobile": [
+    352,
+    399
+   ],
+   "pc": [
+    345,
+    391
+   ]
+  },
+  {
+   "key": "rooms.image4",
+   "src": "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80",
+   "alt": "바다숲 풀스위트",
+   "at": "#rooms>div>div:nth-of-type(2)>article:nth-of-type(3)>div:nth-of-type(1)>img",
+   "mobile": [
+    352,
+    399
+   ],
+   "pc": [
+    345,
+    391
+   ]
+  },
+  {
+   "key": "gallery.image5",
+   "src": "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=80",
+   "alt": "리조트 수영장",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(1)>img",
+   "mobile": [
+    179,
+    245
+   ],
+   "pc": [
+    279,
+    381
+   ]
+  },
+  {
+   "key": "gallery.image6",
+   "src": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80",
+   "alt": "소나무 숲길",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(2)>img",
+   "mobile": [
+    179,
+    245
+   ],
+   "pc": [
+    279,
+    381
+   ]
+  },
+  {
+   "key": "gallery.image7",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "저녁 식사 공간",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(3)>img",
+   "mobile": [
+    179,
+    245
+   ],
+   "pc": [
+    279,
+    381
+   ]
+  },
+  {
+   "key": "gallery.image8",
+   "src": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80",
+   "alt": "물가의 숙소 풍경",
+   "at": "#gallery>div>div:nth-of-type(2)>figure:nth-of-type(4)>img",
+   "mobile": [
+    179,
+    245
+   ],
+   "pc": [
+    279,
+    381
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/09-sea-forest-resort.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "price": "number",
+    "base": "number",
+    "max": "number"
+   },
+   "alsoInHtml": {
+    "솔숲 아치룸": 4,
+    "바다전망 테라스룸": 3,
+    "바다숲 풀스위트": 3
+   },
+   "rows": {
+    "forest": {
+     "name": "솔숲 아치룸",
+     "price": 189000,
+     "base": 2,
+     "max": 4
+    },
+    "sea": {
+     "name": "바다전망 테라스룸",
+     "price": 249000,
+     "base": 2,
+     "max": 4
+    },
+    "suite": {
+     "name": "바다숲 풀스위트",
+     "price": 389000,
+     "base": 4,
+     "max": 6
+    }
+   }
+  },
+  "DAY": {
+   "label": "하루 일정",
+   "where": "pension/09-sea-forest-resort.html의 DAY",
+   "count": 6,
+   "fields": {
+    "t": "text",
+    "label": "text",
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "t": "06:10",
+     "label": "일출",
+     "title": "침대에서 보는 일출",
+     "desc": "동향 객실에서는 커튼만 열면 해가 바다에서 올라옵니다. 커피 한 잔 들고 테라스로 나가보세요."
+    },
+    {
+     "t": "08:30",
+     "label": "조식",
+     "title": "문 앞에 놓이는 조식 바구니",
+     "desc": "갓 구운 빵과 과일, 따뜻한 커피가 바구니에 담겨 도착합니다. 숲 그늘 테이블에서 천천히 드세요."
+    },
+    {
+     "t": "11:00",
+     "label": "수영",
+     "title": "바다와 이어지는 수영장",
+     "desc": "인피니티 풀 수면 너머로 바다가 겹쳐 보입니다. 한낮엔 파라솔 아래에서 낮잠도 좋습니다."
+    },
+    {
+     "t": "15:30",
+     "label": "산책",
+     "title": "솔숲 산책과 자전거",
+     "desc": "백 년 된 소나무 사이를 걷거나, 자전거를 빌려 해안도로를 달려보세요. 왕복 한 시간이면 충분합니다."
+    },
+    {
+     "t": "18:40",
+     "label": "노을",
+     "title": "노을 아래 바베큐",
+     "desc": "해가 숲 너머로 기울 때 바베큐 테라스에 불이 붙습니다. 고기와 해산물이 익는 냄새가 저녁을 알립니다."
+    },
+    {
+     "t": "21:30",
+     "label": "별밤",
+     "title": "파도 소리와 별",
+     "desc": "조명을 낮춘 테라스에서 별을 봅니다. 파도 소리가 일정해서, 어느새 잠이 옵니다."
+    }
+   ]
+  }
+ },
+ "rules": [
+  {
+   "name": "EXTRA",
+   "value": 20000,
+   "code": "EXTRA = 20000"
+  },
+  {
+   "name": "WEEKEND",
+   "value": 0.2,
+   "code": "WEEKEND = 0.2"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 32000,
+   "code": "var bf = 32000 * nights"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 59000,
+   "code": "total += 59000"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 40000,
+   "code": "var pf = 40000 * nights"
+  }
+ ],
+ "palette": [
+  "#f2c894",
+  "#c9bfa4",
+  "#efe6d0",
+  "#6b5f45",
+  "#f4ecd9",
+  "#ddd0b2",
+  "#a99e83",
+  "#f6f0e4"
+ ],
+ "theme": [
+  {
+   "key": "--sand",
+   "value": "#f6f0e4",
+   "at": ":root --sand"
+  },
+  {
+   "key": "--sand2",
+   "value": "#efe5d2",
+   "at": ":root --sand2"
+  },
+  {
+   "key": "--cream",
+   "value": "#fffaf0",
+   "at": ":root --cream"
+  },
+  {
+   "key": "--ink",
+   "value": "#2b2a24",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--terra",
+   "value": "#c05f3c",
+   "at": ":root --terra"
+  },
+  {
+   "key": "--terra-d",
+   "value": "#a44e30",
+   "at": ":root --terra-d"
+  },
+  {
+   "key": "--pine",
+   "value": "#1e3d31",
+   "at": ":root --pine"
+  },
+  {
+   "key": "--pine2",
+   "value": "#2c5545",
+   "at": ":root --pine2"
+  },
+  {
+   "key": "--line",
+   "value": "#e2d5bd",
+   "at": ":root --line"
+  },
+  {
+   "key": "--muted",
+   "value": "#7a7261",
+   "at": ":root --muted"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "day",
+   "label": "하루 일정 자동 넘김",
+   "does": "해의 움직임을 따라 아침부터 밤까지 일정이 차례로 바뀐다. 눌러서 고를 수도 있다.",
+   "needs": [
+    "collections.DAY: t, label, title, desc, img"
+   ],
+   "code": [
+    "var DAY = [",
+    "setDay(i)"
+   ],
+   "limits": "일정 6개 기준으로 그려져 있다."
+  },
+  {
+   "key": "booking",
+   "label": "숙박료 계산",
+   "does": "주말 20% 추가와 옵션을 줄마다 보여 준다.",
+   "needs": [
+    "collections.ROOMS",
+    "rules"
+   ],
+   "code": [
+    "WEEKEND = 0.2"
+   ],
+   "limits": ""
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-09",
+   "renderer": "frame-09"
+  }
+ }
+}

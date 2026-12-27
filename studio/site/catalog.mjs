@@ -5,6 +5,7 @@ import {styles as legacy} from '../self.mjs'
 import {packages,latest,styles,industries} from '../../templates/registry.mjs'
 import {validatePackage,FLAGS} from './package.mjs'
 import {images} from './model.mjs'
+import {originals,original} from './originals.mjs'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
 const INDEX=()=>'doc-'+digest('tpl|index'),verId=(id,v)=>'doc-'+digest('tpl|'+id+'@'+v)
 const text=(v,n)=>String(v??'').trim().slice(0,n)
@@ -15,7 +16,8 @@ function rows(ix){
  const out=[]
  for(const id of Object.keys(latest)){const m=repo(id).manifest;out.push({id,source:'repo',engine:2,title:m.title,summary:m.summary,category:m.category,industries:m.industries,version:m.version,versions:Object.keys(packages).filter(k=>k.startsWith(id+'@')).map(k=>k.split('@')[1]),thumbs:m.thumbs,public:m.public!==false,price:m.price||'free',flags:m.flags||[],order:m.order??50,modules:m.modules,required:m.required,media:m.media,motion:m.motion})}
  for(const [id,c] of Object.entries(ix.custom))if(!c.deleted){const m=c.card;out.push({id,source:'custom',engine:2,title:m.title,summary:m.summary,category:m.category,industries:m.industries,version:c.latest||null,versions:c.versions.map(v=>v.v),draft:c.draftVersion||null,thumbs:m.thumbs||{},public:false,price:m.price||'free',flags:m.flags||[],order:m.order??60,modules:m.modules,required:m.required,media:m.media,motion:m.motion})}
- legacy.forEach(([id,title,category],i)=>out.push({id,source:'legacy',engine:1,title,summary:'기존 방식 견본',category,industries:[],version:'기존',versions:[],thumbs:{},public:true,price:'free',flags:[],order:100+i}))
+ const O=originals();O.forEach((m,i)=>out.push({id:m.id,source:'orig',engine:2,kind:'orig',title:m.title,summary:m.summary||'원본 화면을 그대로 쓰는 견본',category:m.category,industries:[],version:m.version,versions:[m.version],thumbs:m.thumbs,public:true,price:'free',flags:m.flags||[],order:m.order??100+i}))
+ legacy.filter(([id])=>!O.some(m=>m.id===id)).forEach(([id,title,category],i)=>out.push({id,source:'legacy',engine:1,title,summary:'기존 방식 견본',category,industries:[],version:'기존',versions:[],thumbs:{},public:true,price:'free',flags:[],order:300+i}))
  for(const r of out){const m=ix.meta[r.id];if(m)for(const k of ['title','category','industries','price','flags','order','public'])if(m[k]!==undefined)r[k]=m[k]
   if(r.source==='custom'&&!r.version)r.public=false}
  return out.sort((a,b)=>a.order-b.order)
@@ -24,6 +26,7 @@ export async function catalog(){return rows(await index()).filter(r=>r.public)}
 export async function getPackage(id,version,{admin=false}={}){
  const ix=await index(),row=rows(ix).find(r=>r.id===id)
  if(!row||row.engine!==2||!admin&&!row.public)return null
+ if(row.source==='orig')return original(id)
  if(row.source==='repo')return packages[id+'@'+(version||latest[id])]||null
  const c=ix.custom[id];if(version==='draft')return c.draft||null
  const v=version||c.latest;return v?(await read(verId(id,v))).value:c.draft&&admin?c.draft:null
@@ -66,11 +69,11 @@ export async function templateAction(u,b){
  if(act==='save'||act==='import'||act==='duplicate'){
   let pkg
   if(act==='duplicate'){
-   const src=await getPackage(id,undefined,{admin:true});must(src,'새 규격 견본만 복제할 수 있습니다.')
+   const src=await getPackage(id,undefined,{admin:true});must(src?.manifest,'새 규격 견본만 복제할 수 있습니다.')
    pkg=structuredClone(src);Object.assign(pkg.manifest,{id:text(b.newId,40),title:text(b.title,40)||src.manifest.title+' 복사본',version:'1.0.0',flags:[],order:60});delete pkg.manifest.public
   }else{pkg=b.pkg;must(JSON.stringify(pkg||'').length<200000,'패키지가 너무 큽니다.')}
   validatePackage(pkg,{styles:Object.keys(styles)});const pid=pkg.manifest.id
-  must(!latest[pid]&&!legacy.some(x=>x[0]===pid),'이미 있는 견본 ID입니다. 다른 ID를 쓰세요.')
+  must(!latest[pid]&&!originals().some(m=>m.id===pid)&&!legacy.some(x=>x[0]===pid),'이미 있는 견본 ID입니다. 다른 ID를 쓰세요.')
   if(act!=='save')must(!ix.custom[pid]||ix.custom[pid].deleted,'이미 있는 견본 ID입니다. 다른 ID를 쓰세요.')
   const own=shots(pkg),state=(await read()).value;must(own.every(k=>state.files.some(f=>f.id===k&&!f.deleted&&!f.removing)),'사진을 다시 올려 주세요.')
   await change(x=>{x={...blank(),...x};const c=x.custom[pid]&&!x.custom[pid].deleted?x.custom[pid]:{versions:x.custom[pid]?.versions||[],latest:null}

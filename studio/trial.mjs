@@ -2,6 +2,9 @@ import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
 import {liveDoc,short,siteOn} from './site/store.mjs'
 import {styles as sheets,media} from '../templates/registry.mjs'
+import {isOrig,sampleCount} from './site/orig-model.mjs'
+import {render as renderOriginal,csp} from './site/orig-render.mjs'
+import {pinned} from './site/originals.mjs'
 import {randomUUID} from 'node:crypto'
 import {expired} from './ops.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -57,11 +60,16 @@ export async function serveTrial(req,res,read){
 async function serveSite(o,res,{host,key,canonical}){
  const doc=siteOn()&&await liveDoc(o.site)
  if(!doc||!live(o))return res.status(404).send('공개 중인 홈페이지가 없습니다.')
- const nonce=randomUUID(),paid=!!o.paid
- res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
- const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,lead:host?'/lead':'/api/projects?lead='+key,image:k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):''})
- const left=Date.parse(o.trial.end)-Date.now()
+ const nonce=randomUUID(),paid=!!o.paid,left=Date.parse(o.trial.end)-Date.now()
+ const shot=k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):'',lead=host?'/lead':'/api/projects?lead='+key
  const timer=paid?'':`<script nonce="${nonce}">setTimeout(()=>location.reload(),${Math.min(2147483000,Math.max(1000,left))});onpageshow=e=>{if(e.persisted)location.reload()}</script>`
+ if(isOrig(doc)){
+  const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
+  res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujopick.com':''))
+  return res.send(renderOriginal(tpl,doc,{nonce,canonical,trial:!paid,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:timer}))
+ }
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
+ const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,lead,image:shot})
  return res.send(page.replace('</body>',()=>timer+'</body>'))
 }
 function site(d,layout,image){

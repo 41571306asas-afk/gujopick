@@ -1,0 +1,1406 @@
+{
+ "contract": 1,
+ "id": "dealer-3d",
+ "no": 25,
+ "name": "구조픽 모터스",
+ "category": "중고차 · 딜러 3D 전시관",
+ "structure": "중고차 3D 전시관형 구조",
+ "source": {
+  "kind": "app",
+  "file": "dealer/index.html",
+  "data": "dealer/js/presets.js compose(type)",
+  "schema": "dealer/js/schema.js",
+  "note": "매물 입력 규격과 법정 표시 점검이 이미 schema.js에 있다. 자체 관리 화면(admin.js)과 저장(store.js, localStorage)은 체험용이다."
+ },
+ "business": {
+  "name": "구조픽 모터스",
+  "phone": "02-000-0000",
+  "kakao": "",
+  "address": "서울시 예시구 예시로 1, 1층",
+  "hours": "매일 10:00–19:00",
+  "ceo": "홍길동",
+  "bizno": "000-00-00000",
+  "union": "예시자동차매매사업조합",
+  "unionPhone": "02-000-0001"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#1f63d8",
+   "at": "shop.accent"
+  }
+ ],
+ "text": [
+  {
+   "key": "shop.sign",
+   "value": "GUJOPICK",
+   "at": "shop.sign",
+   "max": 12
+  },
+  {
+   "key": "shop.line",
+   "value": "수입차, 실차 사진과 비용을 먼저 보여드립니다",
+   "at": "shop.line",
+   "max": 31
+  },
+  {
+   "key": "shop.intro",
+   "value": "수입 중고차를 직접 매입해 판매합니다. 매물마다 점검기록부와 손님이 내실 총비용을 함께 공개합니다.",
+   "at": "shop.intro",
+   "max": 69
+  }
+ ],
+ "fixedText": [
+  {
+   "key": "nav.link",
+   "value": "전시관",
+   "at": "#nav>a:nth-of-type(1)",
+   "ui": true
+  },
+  {
+   "key": "nav.link2",
+   "value": "매물",
+   "at": "#nav>a:nth-of-type(2)",
+   "ui": true
+  },
+  {
+   "key": "nav.link3",
+   "value": "매장 안내",
+   "at": "#nav>a:nth-of-type(3)",
+   "ui": true
+  },
+  {
+   "key": "nav.link4",
+   "value": "관리",
+   "at": "#toAdmin",
+   "ui": true
+  },
+  {
+   "key": "top.link",
+   "value": "전화",
+   "at": "#topCall"
+  },
+  {
+   "key": "top.button",
+   "value": "메뉴",
+   "at": "#menuBtn",
+   "ui": true
+  },
+  {
+   "key": "show.body",
+   "value": "어떤 매장인가요?",
+   "at": "#demo>p"
+  },
+  {
+   "key": "show.link",
+   "value": "매물 보기",
+   "at": "#goList"
+  },
+  {
+   "key": "show.button",
+   "value": "전시관 들어가기",
+   "at": "#goIn",
+   "ui": true
+  },
+  {
+   "key": "show.link2",
+   "value": "목록 보기",
+   "at": "#exit>a"
+  },
+  {
+   "key": "show.text",
+   "value": "전시관을 준비하고 있습니다",
+   "at": "#load>span"
+  },
+  {
+   "key": "list.heading",
+   "value": "매물",
+   "at": "#list>div>div:nth-of-type(1)>h2"
+  },
+  {
+   "key": "list.body",
+   "value": "가격, 차량 번호, 점검기록부는 모두 예시입니다. 사진은 3D로 만든 이미지이고, 실제 매장에서는 실차 사진이 들어갈 자리입니다.",
+   "at": "#mark"
+  },
+  {
+   "key": "list.text",
+   "value": "찾기",
+   "at": "#filter>label:nth-of-type(1)>span"
+  },
+  {
+   "key": "list.text2",
+   "value": "정렬",
+   "at": "#filter>label:nth-of-type(2)>span"
+  },
+  {
+   "key": "list.question",
+   "value": "조건 더 보기",
+   "at": "#more>summary"
+  },
+  {
+   "key": "list.text3",
+   "value": "국산·수입",
+   "at": "#oWrap>span"
+  },
+  {
+   "key": "list.option",
+   "value": "전체",
+   "at": "#fOrigin>option:nth-of-type(1)",
+   "ui": true
+  },
+  {
+   "key": "list.option2",
+   "value": "국산",
+   "at": "#fOrigin>option:nth-of-type(2)",
+   "ui": true
+  },
+  {
+   "key": "list.option3",
+   "value": "수입",
+   "at": "#fOrigin>option:nth-of-type(3)",
+   "ui": true
+  },
+  {
+   "key": "list.text4",
+   "value": "차종",
+   "at": "#more>div>label:nth-of-type(2)>span"
+  },
+  {
+   "key": "list.text5",
+   "value": "제조사",
+   "at": "#more>div>label:nth-of-type(3)>span"
+  },
+  {
+   "key": "list.text6",
+   "value": "가격",
+   "at": "#more>div>label:nth-of-type(4)>span"
+  },
+  {
+   "key": "list.text7",
+   "value": "연료",
+   "at": "#more>div>label:nth-of-type(5)>span"
+  },
+  {
+   "key": "list.body2",
+   "value": "조건에 맞는 매물이 없습니다.",
+   "at": "#none>p"
+  },
+  {
+   "key": "list.button",
+   "value": "조건 지우기",
+   "at": "#clear",
+   "ui": true
+  },
+  {
+   "key": "visit.heading",
+   "value": "매장 안내",
+   "at": "#visit>div>h2"
+  },
+  {
+   "key": "page.button",
+   "value": "← 돌아가기",
+   "at": "#back",
+   "ui": true
+  },
+  {
+   "key": "page.button2",
+   "value": "이전 차",
+   "at": "#prev",
+   "ui": true
+  },
+  {
+   "key": "page.button3",
+   "value": "다음 차",
+   "at": "#next",
+   "ui": true
+  },
+  {
+   "key": "page.link",
+   "value": "매물 상세",
+   "at": "#wGo"
+  },
+  {
+   "key": "foot.question",
+   "value": "3D 모델 출처",
+   "at": "#foot>div>details>summary"
+  }
+ ],
+ "images": [],
+ "videos": [],
+ "collections": {
+  "cars": {
+   "label": "매물(수입차 예시)",
+   "where": "compose(\"import\").cars",
+   "count": 10,
+   "fields": {
+    "sample": "boolean",
+    "seizure": "text",
+    "mortgage": "text",
+    "report": "object",
+    "deal": "text",
+    "status": "text",
+    "accident": "text",
+    "id": "text",
+    "maker": "text",
+    "model": "text",
+    "grade": "text",
+    "year": "number",
+    "month": "number",
+    "km": "number",
+    "fuel": "text",
+    "gear": "text",
+    "cc": "number",
+    "color": "text",
+    "price": "number",
+    "body": "text",
+    "options": "list",
+    "note": "text",
+    "photos": "list",
+    "plate": "text",
+    "offer": "text",
+    "staff": "text",
+    "fees": "object",
+    "show": "object"
+   },
+   "max": 300,
+   "omitted": [
+    "reportDate(점검일)",
+    "created(등록 시각)"
+   ],
+   "price": "만원 단위 숫자",
+   "rows": [
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "i2",
+     "maker": "Audi",
+     "model": "A7",
+     "grade": "55 TFSI 콰트로",
+     "year": 2020,
+     "month": 8,
+     "km": 44600,
+     "fuel": "가솔린",
+     "gear": "DCT",
+     "cc": 2995,
+     "color": "그레이",
+     "price": 5190,
+     "body": "세단",
+     "options": [
+      "매트릭스 LED",
+      "뱅앤올룹슨 오디오",
+      "에어 서스펜션"
+     ],
+     "note": "한 명이 운행한 차량입니다.",
+     "photos": [
+      {
+       "url": "img/s11-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s11-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s11-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s11-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0001",
+     "offer": "예시-0001",
+     "staff": "a",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 210000
+     },
+     "show": {
+      "on": true,
+      "order": 1,
+      "model": "audi-a7",
+      "paint": 2,
+      "finish": "gloss",
+      "wall": "#c10712",
+      "name": "A7"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "i3",
+     "maker": "Audi",
+     "model": "e-tron GT",
+     "grade": "콰트로",
+     "year": 2022,
+     "month": 6,
+     "km": 24800,
+     "fuel": "전기",
+     "gear": "자동",
+     "cc": "",
+     "color": "화이트",
+     "price": 8450,
+     "body": "세단",
+     "options": [
+      "에어 서스펜션",
+      "파노라마 루프"
+     ],
+     "note": "배터리 보증 기간이 남아 있습니다.",
+     "photos": [
+      {
+       "url": "img/s12-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s12-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s12-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s12-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0002",
+     "offer": "예시-0002",
+     "staff": "b",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 210000
+     },
+     "show": {
+      "on": true,
+      "order": 2,
+      "model": "audi-etron-gt",
+      "paint": 1,
+      "finish": "gloss",
+      "wall": "#1f6ae6",
+      "name": "e-tron GT"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "s1",
+     "maker": "Rolls-Royce",
+     "model": "Ghost",
+     "grade": "시리즈 II",
+     "year": 2017,
+     "month": 5,
+     "km": 48200,
+     "fuel": "가솔린",
+     "gear": "자동",
+     "cc": 6592,
+     "color": "화이트",
+     "price": 15900,
+     "body": "세단",
+     "options": [
+      "스타라이트 헤드라이너",
+      "뒷좌석 모니터",
+      "4구역 공조"
+     ],
+     "note": "정기 점검 기록이 이어지는 차량입니다.",
+     "photos": [
+      {
+       "url": "img/s1-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s1-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s1-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s1-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0003",
+     "offer": "예시-0003",
+     "staff": "a",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 440000,
+      "insure": 390000
+     },
+     "show": {
+      "on": true,
+      "order": 3,
+      "model": "rr-ghost",
+      "paint": 1,
+      "finish": "gloss",
+      "wall": "#6f83a8",
+      "name": "Ghost"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "i1",
+     "maker": "Volvo",
+     "model": "S90",
+     "grade": "T8 리차지 인스크립션",
+     "year": 2022,
+     "month": 3,
+     "km": 31200,
+     "fuel": "하이브리드",
+     "gear": "자동",
+     "cc": 1969,
+     "color": "블루",
+     "price": 4890,
+     "body": "세단",
+     "options": [
+      "바워스 앤 윌킨스 오디오",
+      "통풍 시트",
+      "파일럿 어시스트"
+     ],
+     "note": "소모품을 최근에 교환했습니다.",
+     "photos": [
+      {
+       "url": "img/s10-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s10-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s10-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s10-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0004",
+     "offer": "예시-0004",
+     "staff": "b",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 210000
+     },
+     "show": {
+      "on": true,
+      "order": 5,
+      "model": "volvo-s90",
+      "paint": 7,
+      "finish": "gloss",
+      "wall": "#6f83a8",
+      "name": "S90"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "hold",
+     "accident": "무사고",
+     "id": "i7",
+     "maker": "Mercedes-Benz",
+     "model": "AMG EQE",
+     "grade": "53 4MATIC+",
+     "year": 2023,
+     "month": 7,
+     "km": 15400,
+     "fuel": "전기",
+     "gear": "자동",
+     "cc": "",
+     "color": "레드",
+     "price": 9750,
+     "body": "세단",
+     "options": [
+      "뒷바퀴 조향",
+      "부메스터 오디오"
+     ],
+     "note": "제조사 보증 기간이 남아 있습니다.",
+     "photos": [
+      {
+       "url": "img/s16-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s16-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s16-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s16-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0005",
+     "offer": "예시-0005",
+     "staff": "a",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 210000
+     },
+     "show": {
+      "on": false,
+      "order": 24,
+      "model": "mercedes-eqe",
+      "paint": 4,
+      "finish": "gloss",
+      "wall": "#101317",
+      "name": "EQE"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "i4",
+     "maker": "Audi",
+     "model": "Q3 스포트백",
+     "grade": "35 TDI 콰트로",
+     "year": 2021,
+     "month": 10,
+     "km": 38700,
+     "fuel": "디젤",
+     "gear": "DCT",
+     "cc": 1968,
+     "color": "오렌지",
+     "price": 3290,
+     "body": "SUV",
+     "options": [
+      "버추얼 콕핏",
+      "전동 트렁크"
+     ],
+     "note": "제조사 보증 수리 이력을 확인할 수 있습니다.",
+     "photos": [
+      {
+       "url": "img/s13-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s13-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s13-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s13-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0006",
+     "offer": "예시-0006",
+     "staff": "b",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 120000
+     },
+     "show": {
+      "on": true,
+      "order": 4,
+      "model": "audi-q3",
+      "paint": 5,
+      "finish": "gloss",
+      "wall": "#101317",
+      "name": "Q3"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "s8",
+     "maker": "Rolls-Royce",
+     "model": "Cullinan",
+     "grade": "",
+     "year": 2021,
+     "month": 4,
+     "km": 27100,
+     "fuel": "가솔린",
+     "gear": "자동",
+     "cc": 6749,
+     "color": "블루",
+     "price": 42500,
+     "body": "SUV",
+     "options": [
+      "4인승 뒷좌석",
+      "스타라이트 헤드라이너"
+     ],
+     "note": "출고 후 실내 보관했습니다.",
+     "photos": [
+      {
+       "url": "img/s8-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s8-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s8-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s8-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0007",
+     "offer": "예시-0007",
+     "staff": "a",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 440000,
+      "insure": 390000
+     },
+     "show": {
+      "on": true,
+      "order": 6,
+      "model": "rr-cullinan",
+      "paint": 7,
+      "finish": "gloss",
+      "wall": "#1f6ae6",
+      "name": "Cullinan"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "단순 교환 1건",
+     "id": "i5",
+     "maker": "Mercedes-Benz",
+     "model": "E 클래스",
+     "grade": "E 220 블루텍 아방가르드",
+     "year": 2015,
+     "month": 4,
+     "km": 98500,
+     "fuel": "디젤",
+     "gear": "자동",
+     "cc": 2143,
+     "color": "실버",
+     "price": 1690,
+     "body": "세단",
+     "options": [
+      "파노라마 선루프",
+      "메모리 시트"
+     ],
+     "note": "앞펜더 1판 교환 이력이 있습니다.",
+     "photos": [
+      {
+       "url": "img/s14-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s14-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s14-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s14-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0008",
+     "offer": "예시-0008",
+     "staff": "b",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 120000
+     },
+     "show": {
+      "on": false,
+      "order": 27,
+      "model": "mercedes-e-w212",
+      "paint": 3,
+      "finish": "gloss",
+      "wall": "#0a7a52",
+      "name": "E 220"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "무사고",
+     "id": "i6",
+     "maker": "BMW",
+     "model": "3시리즈 투어링",
+     "grade": "335i",
+     "year": 2014,
+     "month": 5,
+     "km": 76300,
+     "fuel": "가솔린",
+     "gear": "자동",
+     "cc": 2979,
+     "color": "블랙",
+     "price": 2390,
+     "body": "왜건",
+     "options": [
+      "전동 트렁크",
+      "헤드업 디스플레이"
+     ],
+     "note": "짐을 많이 싣는 분이 찾는 차량입니다.",
+     "photos": [
+      {
+       "url": "img/s15-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s15-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s15-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s15-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 0009",
+     "offer": "예시-0009",
+     "staff": "a",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 330000,
+      "insure": 120000
+     },
+     "show": {
+      "on": false,
+      "order": 28,
+      "model": "bmw-3-touring",
+      "paint": 0,
+      "finish": "gloss",
+      "wall": "#1f6ae6",
+      "name": "335i"
+     }
+    },
+    {
+     "sample": true,
+     "seizure": "없음",
+     "mortgage": "없음",
+     "report": {
+      "url": "img/report.svg",
+      "name": "예시 기록부"
+     },
+     "deal": "직접매도",
+     "status": "sale",
+     "accident": "단순 교환 1건",
+     "id": "s3",
+     "maker": "Rolls-Royce",
+     "model": "Cullinan",
+     "grade": "블랙 배지",
+     "year": 2020,
+     "month": 9,
+     "km": 35400,
+     "fuel": "가솔린",
+     "gear": "자동",
+     "cc": 6749,
+     "color": "블랙",
+     "price": 39800,
+     "body": "SUV",
+     "options": [
+      "에어로 파츠",
+      "23인치 휠"
+     ],
+     "note": "앞펜더 1판 교환 이력이 있습니다.",
+     "photos": [
+      {
+       "url": "img/s3-1.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s3-2.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s3-3.jpg",
+       "render": true
+      },
+      {
+       "url": "img/s3-4.jpg",
+       "render": true
+      }
+     ],
+     "plate": "00가 00010",
+     "offer": "예시-00010",
+     "staff": "b",
+     "fees": {
+      "broker": 0,
+      "agency": 50000,
+      "manage": 440000,
+      "insure": 390000
+     },
+     "show": {
+      "on": false,
+      "order": 29,
+      "model": "rr-cullinan",
+      "paint": 0,
+      "finish": "gloss",
+      "wall": "#f0ae00",
+      "name": "Cullinan"
+     }
+    }
+   ]
+  },
+  "staff": {
+   "label": "종사원",
+   "where": "shop.staff",
+   "count": 2,
+   "fields": {
+    "id": "text",
+    "name": "text",
+    "no": "text",
+    "phone": "text"
+   },
+   "rows": [
+    {
+     "id": "a",
+     "name": "김예시",
+     "no": "예시-101",
+     "phone": "010-0000-0001"
+    },
+    {
+     "id": "b",
+     "name": "이예시",
+     "no": "예시-102",
+     "phone": "010-0000-0002"
+    }
+   ]
+  },
+  "types": {
+   "label": "업체 유형 네 가지",
+   "where": "TYPES",
+   "count": 4,
+   "fields": {
+    "id": "text",
+    "label": "text",
+    "list": "text",
+    "hall": "text",
+    "accent": "text",
+    "line": "text",
+    "intro": "text"
+   },
+   "rows": [
+    {
+     "id": "import",
+     "label": "수입차",
+     "list": "i2 i3 s1 i1 i7 i4 s8 i5 i6 s3",
+     "hall": "i2 i3 s1 i4 i1 s8",
+     "accent": "#1f63d8",
+     "line": "수입차, 실차 사진과 비용을 먼저 보여드립니다",
+     "intro": "수입 중고차를 직접 매입해 판매합니다. 매물마다 점검기록부와 손님이 내실 총비용을 함께 공개합니다."
+    },
+    {
+     "id": "domestic",
+     "label": "국산차",
+     "list": "d1 d2 d4 d3 d5 d8 d7 d6",
+     "hall": "d1 d2 d4 d3 d5 d8",
+     "accent": "#0a7a52",
+     "line": "국산 중고차, 내실 돈까지 미리 보여드립니다",
+     "intro": "첫 차부터 가족용 SUV까지 국산 중고차를 판매합니다. 매물마다 점검기록부와 손님이 내실 총비용을 함께 공개합니다."
+    },
+    {
+     "id": "both",
+     "label": "수입·국산",
+     "list": "d1 i2 d2 i3 d4 s8 d5 i1 d3 i4",
+     "hall": "d1 i2 d2 i3 d4 s8",
+     "accent": "#c2410c",
+     "line": "국산차와 수입차를 한 매장에서 비교하세요",
+     "intro": "국산차와 수입차를 함께 판매합니다. 매물마다 점검기록부와 손님이 내실 총비용을 함께 공개합니다."
+    },
+    {
+     "id": "super",
+     "label": "슈퍼카",
+     "list": "s2 s4 c2 c1 c3 s7 c4 s6",
+     "hall": "s2 c2 s4 c1 c3 c4",
+     "accent": "#b0060f",
+     "line": "슈퍼카만 직접 골라 매입하고 판매합니다",
+     "intro": "슈퍼카와 스포츠카만 다룹니다. 매물마다 점검기록부와 손님이 내실 총비용을 함께 공개합니다."
+    }
+   ]
+  },
+  "models": {
+   "label": "전시관 모델",
+   "where": "schema.js MODELS",
+   "count": 27,
+   "fields": {
+    "id": "text",
+    "dir": "number",
+    "name": "text",
+    "by": "text",
+    "src": "text"
+   },
+   "adminOnly": true,
+   "rows": [
+    {
+     "id": "ferrari-296",
+     "dir": 1,
+     "name": "Ferrari 296 GTB",
+     "by": "saba.tchanturia1",
+     "src": "https://sketchfab.com/3d-models/ferrari-296-gtb-9bf45e6115f24b2ca23813b76df16b11"
+    },
+    {
+     "id": "mclaren-720s",
+     "dir": 2,
+     "name": "McLaren 720S",
+     "by": "Ddiaz Design",
+     "src": "https://sketchfab.com/3d-models/2017-mclaren-720s-738727995dd7489086975659fe852637"
+    },
+    {
+     "id": "rr-ghost",
+     "dir": 3,
+     "name": "Rolls-Royce Ghost",
+     "by": "kurojishi",
+     "src": "https://sketchfab.com/3d-models/rolls-royce-ghost-1f614e803fc24946b83bdc2dd9926d62"
+    },
+    {
+     "id": "rr-cullinan",
+     "dir": 4,
+     "name": "Rolls-Royce Cullinan",
+     "by": "DEMON_SCARY1235 / Merc_TV",
+     "src": "https://sketchfab.com/3d-models/rolls-royce-cullinan-2018-ab7e7e11a9ff48f1a147370c8c6c20f0"
+    },
+    {
+     "id": "volvo-s90",
+     "dir": 12,
+     "name": "Volvo S90",
+     "by": "lazercar",
+     "src": "https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9"
+    },
+    {
+     "id": "audi-a7",
+     "dir": 13,
+     "name": "Audi A7 스포트백",
+     "by": "Chrisaelus",
+     "src": "https://sketchfab.com/3d-models/audi-a7-sportback-2018-55-tfsi-8a045bc6d5744992828026d7ff78c735"
+    },
+    {
+     "id": "audi-etron-gt",
+     "dir": 14,
+     "name": "Audi e-tron GT",
+     "by": "gbarzu",
+     "src": "https://sketchfab.com/3d-models/audi-e-tron-gt-made-with-blender-a48a8c4ac4474c47b8ddf5bba754db40"
+    },
+    {
+     "id": "audi-q3",
+     "dir": 15,
+     "name": "Audi Q3 스포트백",
+     "by": "3DCars4U",
+     "src": "https://sketchfab.com/3d-models/audi-q3-sportback-a0159b9bee094c2d8f9b9d5694c94f45"
+    },
+    {
+     "id": "mercedes-e-w212",
+     "dir": 16,
+     "name": "Mercedes-Benz E 클래스 (W212)",
+     "by": "Peter_D",
+     "src": "https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04"
+    },
+    {
+     "id": "bmw-3-touring",
+     "dir": 17,
+     "name": "BMW 3시리즈 투어링 (F31)",
+     "by": "Naveen Manja",
+     "src": "https://sketchfab.com/3d-models/bmw-3-car-demo-93fce305fc644254a20f01fda89abe97"
+    },
+    {
+     "id": "mercedes-eqe",
+     "dir": 18,
+     "name": "Mercedes-AMG EQE",
+     "by": "Casacade Models",
+     "src": "https://sketchfab.com/3d-models/mercedes-benz-eqe-amg-1f1dfa0adfc943039d3870a5b958f069"
+    },
+    {
+     "id": "porsche-911-4s",
+     "dir": 19,
+     "name": "Porsche 911 카레라 4S (991)",
+     "by": "Lionsharp Studios",
+     "src": "https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf",
+     "lic": "CC BY-SA 4.0"
+    },
+    {
+     "id": "porsche-911-ts",
+     "dir": 20,
+     "name": "Porsche 911 터보 S (992)",
+     "by": "SeKali",
+     "src": "https://sketchfab.com/3d-models/porsche-911-turbo-s-68d8ef218d7e42adbd4425dc43629705"
+    },
+    {
+     "id": "huracan-2020",
+     "dir": 21,
+     "name": "Lamborghini 우라칸 EVO",
+     "by": "Kirigami",
+     "src": "https://sketchfab.com/3d-models/lamborghini-huracan-2020-370b7cce49864e0fb4651879d0fee18c"
+    },
+    {
+     "id": "aston-db11",
+     "dir": 22,
+     "name": "Aston Martin DB11",
+     "by": "Hari Prasath R",
+     "src": "https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c"
+    },
+    {
+     "id": "genesis-g70",
+     "dir": 23,
+     "name": "제네시스 G70",
+     "by": "Lucas.Karlsmoen",
+     "src": "https://sketchfab.com/3d-models/genesis-g70-ded2c8428fb9499ebd2bfc69c5592b02"
+    },
+    {
+     "id": "kia-k5-2021",
+     "dir": 24,
+     "name": "기아 K5 (3세대)",
+     "by": "ua1k",
+     "src": "https://sketchfab.com/3d-models/kia-optima-k5-2021-3d-modele-98b27f2c284146b7b64698f094c0f7d5",
+     "more": "바퀴는 제네시스 G70 모델(Lucas.Karlsmoen, CC BY 4.0)에서 가져옴"
+    },
+    {
+     "id": "kia-k5-2010",
+     "dir": 25,
+     "name": "기아 K5 (1세대)",
+     "by": "Savelliy 07",
+     "src": "https://sketchfab.com/3d-models/kia-optima-k5-a50e6423aa49488bb1e6936979884748"
+    },
+    {
+     "id": "hyundai-tucson15",
+     "dir": 27,
+     "name": "현대 투싼 (3세대)",
+     "by": "razor24",
+     "src": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589"
+    },
+    {
+     "id": "hyundai-kona22",
+     "dir": 28,
+     "name": "현대 코나",
+     "by": "Techno Kunal Gamerz",
+     "src": "https://sketchfab.com/3d-models/hyundai-kona-2022-7d1d7fda8e0a445491ddff8634d8de95"
+    },
+    {
+     "id": "hyundai-starex",
+     "dir": 29,
+     "name": "현대 그랜드 스타렉스",
+     "by": "beastblox124",
+     "src": "https://sketchfab.com/3d-models/hyundai-starex-2018-0cd483437f464f00b0d892d4cf31e479",
+     "more": "바퀴는 제네시스 G70 모델(Lucas.Karlsmoen, CC BY 4.0)에서 가져옴"
+    },
+    {
+     "id": "hyundai-i30fd",
+     "dir": 30,
+     "name": "현대 i30 (1세대)",
+     "by": "D3NK",
+     "src": "https://sketchfab.com/3d-models/2011-hyundai-i30-fd-036a13aefc3f48c5ba996aa2361b429e"
+    },
+    {
+     "id": "kia-sportage",
+     "dir": 31,
+     "name": "기아 스포티지 R",
+     "by": "farhad.Guli",
+     "src": "https://sketchfab.com/3d-models/kia-sportage-sl-2011-2014-f15205a444fb42f7a2ebf6765a36026a"
+    },
+    {
+     "id": "cover-sedan",
+     "dir": 8,
+     "name": "천을 씌운 세단",
+     "cover": true
+    },
+    {
+     "id": "cover-suv",
+     "dir": 9,
+     "name": "천을 씌운 SUV",
+     "cover": true
+    },
+    {
+     "id": "cover-sports",
+     "dir": 10,
+     "name": "천을 씌운 스포츠카",
+     "cover": true
+    },
+    {
+     "id": "photo",
+     "name": "벽에 실차 사진 걸기",
+     "photo": true
+    }
+   ]
+  }
+ },
+ "options": {
+  "paints": [
+   [
+    "블랙",
+    "#121215",
+    "#020203",
+    0.3,
+    0.7
+   ],
+   [
+    "화이트",
+    "#f1f1ee",
+    "#d9d9d5",
+    0.02,
+    0.1
+   ],
+   [
+    "티타늄",
+    "#9a9186",
+    "#6f675d",
+    0.75,
+    1
+   ],
+   [
+    "실버",
+    "#c3c6ca",
+    "#8d9196",
+    0.7,
+    1
+   ],
+   [
+    "레드",
+    "#c0080f",
+    "#8f0408",
+    0.2,
+    0.6
+   ],
+   [
+    "오렌지",
+    "#ff7d10",
+    "#ef6206",
+    0.16,
+    0.5
+   ],
+   [
+    "그린",
+    "#0d5c3e",
+    "#083f2c",
+    0.3,
+    0.8
+   ],
+   [
+    "블루",
+    "#1a55cc",
+    "#0f3a98",
+    0.22,
+    0.6
+   ]
+  ],
+  "walls": [
+   [
+    "블루",
+    "#1f6ae6"
+   ],
+   [
+    "레드",
+    "#c10712"
+   ],
+   [
+    "옐로",
+    "#f0ae00"
+   ],
+   [
+    "그린",
+    "#0a7a52"
+   ],
+   [
+    "오렌지",
+    "#f26a00"
+   ],
+   [
+    "스카이",
+    "#6f83a8"
+   ],
+   [
+    "화이트",
+    "#f2f3f5"
+   ]
+  ],
+  "bodies": [
+   "경차",
+   "세단",
+   "해치백",
+   "왜건",
+   "SUV",
+   "승합",
+   "스포츠카",
+   "화물"
+  ],
+  "fuels": [
+   "가솔린",
+   "디젤",
+   "하이브리드",
+   "LPG",
+   "전기",
+   "수소"
+  ],
+  "gears": [
+   "자동",
+   "수동",
+   "DCT",
+   "CVT"
+  ],
+  "status": {
+   "sale": "판매중",
+   "hold": "예약중",
+   "sold": "판매완료",
+   "hidden": "숨김"
+  },
+  "fees": [
+   [
+    "broker",
+    "매매 알선수수료"
+   ],
+   [
+    "agency",
+    "등록신청 대행수수료"
+   ],
+   [
+    "manage",
+    "관리비용"
+   ],
+   [
+    "insure",
+    "성능·상태점검 책임보험료"
+   ]
+  ]
+ },
+ "rules": [
+  {
+   "name": "총비용",
+   "code": "price*10000 + fees 합계",
+   "where": "schema.js total()"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "hall",
+   "label": "3D 전시관",
+   "does": "전시관을 돌며 차를 고르고, 차체 색과 벽 색을 바꾼다.",
+   "needs": [
+    "collections.cars: show.model, show.paint, show.wall, show.name, show.order",
+    "collections.models(고를 수 있는 모델 목록)"
+   ],
+   "code": [
+    "hallCars",
+    "slice(0, 7)"
+   ],
+   "files": [
+    "dealer/js/hall.js",
+    "dealer/js/schema.js",
+    "dealer/src/world.js"
+   ],
+   "limits": "전시관에는 최대 7대. 모델이 없는 차는 천을 씌운 모형이나 벽 사진으로 세운다. 모델 저작자 표기를 지우지 않는다."
+  },
+  {
+   "key": "legal",
+   "label": "중고차 필수 표시 점검",
+   "does": "매물마다 법에서 정한 표시 항목이 비었는지 알려 주고 총비용을 계산한다.",
+   "needs": [
+    "collections.cars: plate, offer, report, reportDate, seizure, mortgage, fees",
+    "shop.union, shop.staff[]"
+   ],
+   "code": [
+    "export function checks(c, shop)",
+    "export const total"
+   ],
+   "files": [
+    "dealer/js/schema.js"
+   ],
+   "limits": "필수 항목이 비면 공개를 막아야 한다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "dealer-3d",
+   "renderer": "frame-14"
+  }
+ }
+}

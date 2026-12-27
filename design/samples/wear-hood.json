@@ -1,0 +1,741 @@
+{
+ "contract": 1,
+ "id": "wear-hood",
+ "no": 28,
+ "name": "자정상회",
+ "category": "스트리트 의류 쇼핑몰",
+ "structure": "셔터 오픈 한정 판매형 구조",
+ "source": {
+  "kind": "html",
+  "file": "wear/hood.html",
+  "url": "/wear/hood.html"
+ },
+ "shared": "design/samples/_shop.json",
+ "business": {
+  "name": "자정상회"
+ },
+ "text": [
+  {
+   "key": "header.text",
+   "value": "자정상회",
+   "at": "#hero>header>b",
+   "max": 8
+  },
+  {
+   "key": "header.link",
+   "value": "남은 수량",
+   "at": "#hero>header>a",
+   "max": 9
+  },
+  {
+   "key": "page.title",
+   "value": "자정 후드",
+   "at": "#ui>div:nth-of-type(1)>h1",
+   "max": 9
+  },
+  {
+   "key": "page.text",
+   "value": "128,000원",
+   "at": "#ui>div:nth-of-type(1)>span",
+   "max": 12
+  },
+  {
+   "key": "page.button",
+   "value": "번호표 뽑기",
+   "at": "#go",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "page.text2",
+   "value": "자정",
+   "at": "#shut>div:nth-of-type(1)>div",
+   "max": 6
+  },
+  {
+   "key": "page.text3",
+   "value": "00:00:00",
+   "at": "#tm",
+   "max": 12
+  },
+  {
+   "key": "page.button2",
+   "value": "셔터 올리기",
+   "at": "#up",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "stock.heading",
+   "value": "200벌 찍고\n판을 버립니다",
+   "at": "#stock>h2",
+   "max": 19
+  },
+  {
+   "key": "stock.body",
+   "value": "지금 남은 옷 63벌",
+   "at": "#stock>p",
+   "max": 15
+  },
+  {
+   "key": "section.heading",
+   "value": "지난 판",
+   "at": "section:nth-of-type(2)>h2",
+   "max": 8
+  },
+  {
+   "key": "section.text",
+   "value": "새벽 네 시",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(1)>div>b",
+   "max": 10
+  },
+  {
+   "key": "section.text2",
+   "value": "10월, 11분 만에 끝",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(1)>div>span",
+   "max": 17
+  },
+  {
+   "key": "section.text3",
+   "value": "막차",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(2)>div>b",
+   "max": 6
+  },
+  {
+   "key": "section.text4",
+   "value": "9월, 26분 만에 끝",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(2)>div>span",
+   "max": 16
+  },
+  {
+   "key": "section.text5",
+   "value": "첫차",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(3)>div>b",
+   "max": 6
+  },
+  {
+   "key": "section.text6",
+   "value": "8월, 사흘 만에 끝",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(3)>div>span",
+   "max": 15
+  },
+  {
+   "key": "rule.heading",
+   "value": "사는 법",
+   "at": "#rule>h2",
+   "max": 8
+  },
+  {
+   "key": "rule.body",
+   "value": "매달 마지막 금요일 자정에 셔터가 올라갑니다. 번호표를 뽑으면 10분 동안 그 번호의 옷은 당신 것입니다. 한 사람에 한 벌, 다시 찍지 않습니다.",
+   "at": "#rule>p",
+   "max": 102
+  },
+  {
+   "key": "section.heading2",
+   "value": "치수",
+   "at": "section:nth-of-type(4)>h2",
+   "max": 6
+  },
+  {
+   "key": "section.th",
+   "value": "cm",
+   "at": "section:nth-of-type(4)>table>thead>tr>th:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "section.th2",
+   "value": "총장",
+   "at": "section:nth-of-type(4)>table>thead>tr>th:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "section.th3",
+   "value": "가슴",
+   "at": "section:nth-of-type(4)>table>thead>tr>th:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "section.th4",
+   "value": "소매",
+   "at": "section:nth-of-type(4)>table>thead>tr>th:nth-of-type(4)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "page.body",
+   "value": "자정 후드",
+   "at": "#tk>article>p:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "page.text4",
+   "value": "138",
+   "at": "#no",
+   "max": 7
+  },
+  {
+   "key": "page.note",
+   "value": "견본 번호표라 실제로 예약되지는 않아요.",
+   "at": "#tk>article>small",
+   "max": 28
+  },
+  {
+   "key": "page.button3",
+   "value": "장바구니에 담기",
+   "at": "#kc",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "page.button4",
+   "value": "닫기",
+   "at": "#cl",
+   "ui": true,
+   "max": 6
+  }
+ ],
+ "images": [
+  {
+   "key": "page.image1",
+   "src": "p/hcream.webp",
+   "alt": "",
+   "at": "#c>img:nth-of-type(1)",
+   "mobile": [
+    412,
+    722
+   ],
+   "pc": [
+    864,
+    790
+   ],
+   "replace": "set",
+   "why": "색만 다른 같은 구도의 사진"
+  },
+  {
+   "key": "page.image2",
+   "src": "p/hgray.webp",
+   "alt": "",
+   "at": "#c>img:nth-of-type(2)",
+   "mobile": [
+    412,
+    722
+   ],
+   "pc": [
+    864,
+    790
+   ],
+   "replace": "set",
+   "why": "색만 다른 같은 구도의 사진"
+  },
+  {
+   "key": "page.image3",
+   "src": "p/hnavy.webp",
+   "alt": "",
+   "at": "#c>img:nth-of-type(3)",
+   "mobile": [
+    412,
+    722
+   ],
+   "pc": [
+    864,
+    790
+   ],
+   "replace": "set",
+   "why": "색만 다른 같은 구도의 사진"
+  },
+  {
+   "key": "section.image4",
+   "src": "p/onavy.webp",
+   "alt": "남색 후드 뒷모습",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(1)>img",
+   "mobile": [
+    112,
+    124
+   ],
+   "pc": [
+    405,
+    320
+   ]
+  },
+  {
+   "key": "section.image5",
+   "src": "p/ogray.webp",
+   "alt": "모카 맨투맨",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(2)>img",
+   "mobile": [
+    112,
+    124
+   ],
+   "pc": [
+    405,
+    320
+   ]
+  },
+  {
+   "key": "section.image6",
+   "src": "p/t5.webp",
+   "alt": "회색 크롭 후드",
+   "at": "section:nth-of-type(2)>ul>li:nth-of-type(3)>img",
+   "mobile": [
+    112,
+    124
+   ],
+   "pc": [
+    405,
+    320
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "C": {
+   "label": "첫 화면 색",
+   "where": "wear/hood.html의 C",
+   "count": 3,
+   "columns": [
+    "색 이름",
+    "색값"
+   ],
+   "rows": [
+    [
+     "크림",
+     "#ece6d6"
+    ],
+    [
+     "회색",
+     "#b4b3b8"
+    ],
+    [
+     "남색",
+     "#1c2560"
+    ]
+   ]
+  },
+  "Z": {
+   "label": "치수",
+   "where": "wear/hood.html의 Z",
+   "count": 4,
+   "fields": {
+    "S": "list",
+    "M": "list",
+    "L": "list",
+    "XL": "list"
+   },
+   "rows": {
+    "S": [
+     66,
+     58,
+     60
+    ],
+    "M": [
+     69,
+     61,
+     61.5
+    ],
+    "L": [
+     72,
+     64,
+     63
+    ],
+    "XL": [
+     75,
+     67,
+     64.5
+    ]
+   }
+  },
+  "STORE": {
+   "label": "쇼핑몰 설정과 상품",
+   "where": "wear/hood.html의 globalThis.STORE",
+   "count": 11,
+   "fields": {
+    "n": "이름",
+    "p": "정가(원, 숫자)",
+    "s": "할인율(%)",
+    "c": "분류",
+    "v": "색 목록 [이름, 색값, 사진 키]",
+    "z": "치수표 종류 top|pant|set|one",
+    "zs": "사이즈 목록(선택)",
+    "d": "설명",
+    "m": "소재와 세탁",
+    "t": "꼬리표",
+    "o": "사이즈 또는 짧은 안내"
+   },
+   "price": "판매가 = 정가×(1-할인율) 후 100원 단위 반올림",
+   "rows": [
+    {
+     "n": "기모 후드 티",
+     "p": 69000,
+     "c": "상의",
+     "v": [
+      [
+       "크림",
+       "#ece6d6",
+       "t_cream"
+      ],
+      [
+       "남색",
+       "#1c2560",
+       "t_navy"
+      ]
+     ],
+     "z": "top",
+     "d": "주머니가 깊고 모자가 두 겹이라 형태가 잡혀 있습니다.",
+     "m": "면 85, 폴리에스터 15. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 10
+    },
+    {
+     "n": "와이드 스웨트 팬츠",
+     "p": 39000,
+     "c": "하의",
+     "v": [
+      [
+       "검정",
+       "#1b1b1c",
+       "b_blackset"
+      ],
+      [
+       "딥그린",
+       "#2f7168",
+       "b_green"
+      ],
+      [
+       "멜란지",
+       "#b9b8bd",
+       "b_gray"
+      ],
+      [
+       "크림",
+       "#ece6d6",
+       "b_cream"
+      ]
+     ],
+     "z": "pant",
+     "d": "밑단이 넓게 떨어지는 기모 바지입니다. 허리는 고무줄이라 편하게 맞아요.",
+     "m": "면 80, 폴리에스터 20. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 20,
+     "t": "베스트"
+    },
+    {
+     "n": "기모 후드 셋업",
+     "p": 99000,
+     "c": "셋업",
+     "v": [
+      [
+       "멜란지",
+       "#b9b8bd",
+       "w_gray"
+      ],
+      [
+       "크림",
+       "#ece6d6",
+       "w_cream"
+      ]
+     ],
+     "z": "set",
+     "d": "후드와 와이드 바지를 같이 사면 따로 살 때보다 저렴합니다.",
+     "m": "면 85, 폴리에스터 15. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 15,
+     "t": "셋업 할인"
+    },
+    {
+     "n": "크롭 후드 집업",
+     "p": 79000,
+     "c": "아우터",
+     "v": [
+      [
+       "멜란지",
+       "#b9b8bd",
+       "t_gray"
+      ]
+     ],
+     "z": "top",
+     "d": "기장이 짧고 소매가 넉넉한 후드 집업입니다. 와이드 팬츠와 잘 맞아요.",
+     "m": "면 85, 폴리에스터 15. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요."
+    },
+    {
+     "n": "기모 오버핏 맨투맨",
+     "p": 49000,
+     "c": "상의",
+     "v": [
+      [
+       "모카",
+       "#c0a596",
+       "t_mocha"
+      ]
+     ],
+     "z": "top",
+     "d": "안쪽에 기모를 올린 무지 맨투맨입니다. 어깨가 떨어지는 품이라 평소 사이즈로 고르세요.",
+     "m": "면 80, 폴리에스터 20. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 20,
+     "t": "1+1"
+    },
+    {
+     "n": "헤비 코튼 오버핏 티",
+     "p": 29000,
+     "c": "상의",
+     "v": [
+      [
+       "검정",
+       "#1b1b1c",
+       "t_blackset"
+      ],
+      [
+       "흰색",
+       "#f7f7f7",
+       "t_green"
+      ]
+     ],
+     "z": "top",
+     "d": "두께감이 있어 한 장만 입어도 비치지 않습니다. 목 시보리가 잘 늘어나지 않아요.",
+     "m": "면 100. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요."
+    },
+    {
+     "n": "무지 티 셋업",
+     "p": 59000,
+     "c": "셋업",
+     "v": [
+      [
+       "검정",
+       "#1b1b1c",
+       "w_sit"
+      ]
+     ],
+     "z": "set",
+     "d": "오버핏 티와 스웨트 팬츠 한 벌입니다.",
+     "m": "면 80, 폴리에스터 20. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 10,
+     "t": "셋업 할인"
+    },
+    {
+     "n": "돌청 카고 데님",
+     "p": 76000,
+     "c": "하의",
+     "v": [
+      [
+       "그레이",
+       "#77777c",
+       "b_navy"
+      ]
+     ],
+     "z": "pant",
+     "d": "회색으로 물을 뺀 카고 청바지입니다. 주머니가 여섯 개예요.",
+     "m": "면 100. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요."
+    },
+    {
+     "n": "포켓 카고 팬츠",
+     "p": 72000,
+     "c": "하의",
+     "v": [
+      [
+       "크림",
+       "#c9bdb0",
+       "b_cpuffer"
+      ]
+     ],
+     "z": "pant",
+     "d": "옆 주머니가 깊은 카고 바지입니다. 밑단 끈을 조이면 조거처럼 입을 수 있어요.",
+     "m": "면 100. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요.",
+     "s": 15,
+     "t": "기장 선택"
+    },
+    {
+     "n": "코튼 하프집업",
+     "p": 59000,
+     "c": "상의",
+     "v": [
+      [
+       "오프화이트",
+       "#efece6",
+       "t_half"
+      ]
+     ],
+     "z": "top",
+     "d": "힘 있는 면으로 만든 하프집업입니다. 깃을 세워도, 접어도 모양이 납니다.",
+     "m": "면 100. 찬물에 뒤집어 단독 세탁, 건조기는 피해 주세요."
+    },
+    {
+     "n": "푸퍼 후드 패딩",
+     "p": 189000,
+     "c": "아우터",
+     "v": [
+      [
+       "크림",
+       "#dfc3a4",
+       "t_cpuffer"
+      ]
+     ],
+     "z": "top",
+     "d": "가볍고 부피가 큰 푸퍼입니다. 안에 후드를 입어도 팔이 끼지 않습니다.",
+     "m": "겉감 나일론 100, 충전재 오리털 80. 드라이클리닝.",
+     "s": 15,
+     "t": "당일 출고"
+    }
+   ],
+   "settings": {
+    "name": "자정상회",
+    "look": "dark",
+    "hero": {
+     "n": "자정 후드",
+     "p": 128000
+    },
+    "free": 100000,
+    "notice": [
+     "매달 마지막 금요일 자정에 열립니다",
+     "한 사람에 한 벌, 다시 찍지 않습니다"
+    ],
+    "cats": [
+     "상의",
+     "하의",
+     "셋업",
+     "아우터"
+    ],
+    "bt": "오늘 자정에 열리는 판",
+    "bs": "번호표를 뽑은 순서대로 살 수 있습니다.",
+    "at": "판마다 남은 옷",
+    "best": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ },
+ "rules": [
+  {
+   "name": "남은 수량(예시)",
+   "value": 63,
+   "code": "left=63"
+  },
+  {
+   "name": "전체 수량",
+   "value": 200,
+   "code": "length:200"
+  },
+  {
+   "name": "셔터 열리는 시각",
+   "value": "24:00",
+   "code": "m.setHours(24,0,0,0)"
+  }
+ ],
+ "palette": [
+  "#15171a",
+  "#ff9d2e",
+  "#1c1204",
+  "#f1efe8",
+  "#16181b",
+  "#f6d44c",
+  "#1b1605",
+  "#ebe9e2"
+ ],
+ "theme": [
+  {
+   "key": "--as",
+   "value": "#15171a",
+   "at": ":root --as"
+  },
+  {
+   "key": "--pa",
+   "value": "#ebe9e2",
+   "at": ":root --pa"
+  },
+  {
+   "key": "--so",
+   "value": "#ff9d2e",
+   "at": ":root --so"
+  },
+  {
+   "key": "--mu",
+   "value": "#9a9d9f",
+   "at": ":root --mu"
+  },
+  {
+   "key": "--sb",
+   "value": "#ffffff",
+   "at": ":root --sb"
+  },
+  {
+   "key": "--si",
+   "value": "#17191c",
+   "at": ":root --si"
+  },
+  {
+   "key": "--sa",
+   "value": "#ff9d2e",
+   "at": ":root --sa"
+  },
+  {
+   "key": "--sac",
+   "value": "#1c1204",
+   "at": ":root --sac"
+  },
+  {
+   "key": "--sa2",
+   "value": "#a85800",
+   "at": ":root --sa2"
+  },
+  {
+   "key": "--sm",
+   "value": "#5d6166",
+   "at": ":root --sm"
+  },
+  {
+   "key": "--sl",
+   "value": "#d9dbde",
+   "at": ":root --sl"
+  },
+  {
+   "key": "--sn",
+   "value": "#ff9d2e",
+   "at": ":root --sn"
+  },
+  {
+   "key": "--snc",
+   "value": "#1c1204",
+   "at": ":root --snc"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "shutter",
+   "label": "셔터 올리고 번호표 뽑기",
+   "does": "자정까지 남은 시간이 적힌 셔터를 끌어 올리면 후드가 나오고, 번호표가 영수증처럼 뽑힌다.",
+   "needs": [
+    "셔터 글자(현재 자정)",
+    "열리는 시각",
+    "hero: n, p",
+    "images: 색마다 같은 구도의 착용 사진",
+    "collections.C(색), collections.Z(치수)"
+   ],
+   "code": [
+    "const lift=async()=>",
+    "m.setHours(24,0,0,0)",
+    "$('no').textContent"
+   ],
+   "limits": "번호표와 남은 수량(63)은 화면에서만 도는 예시다. 실제 재고와 순번은 공통 시스템이 줘야 한다."
+  },
+  {
+   "key": "shop",
+   "label": "공용 쇼핑몰",
+   "does": "목록, 상세, 장바구니, 주문서.",
+   "needs": [
+    "collections.STORE"
+   ],
+   "code": [
+    "globalThis.STORE="
+   ],
+   "limits": ""
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": null,
+   "renderer": null
+  }
+ }
+}

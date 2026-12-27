@@ -1,0 +1,1039 @@
+{
+ "contract": 1,
+ "id": "pension-04",
+ "no": 18,
+ "name": "노을재",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 커플 분할화면형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/04-couple-spa.html",
+  "url": "/pension/04-couple-spa.html"
+ },
+ "business": {
+  "name": "노을재"
+ },
+ "text": [
+  {
+   "key": "header.text",
+   "value": "Noeuljae노을재",
+   "at": "#header>div",
+   "max": 15
+  },
+  {
+   "key": "nav.link",
+   "value": "기념일 꾸미기",
+   "at": "#header>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "nav.link2",
+   "value": "객실",
+   "at": "#header>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link3",
+   "value": "안내",
+   "at": "#header>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link4",
+   "value": "예약 계산",
+   "at": "#header>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "page.body",
+   "value": "COUPLE SPA STAY · 남해",
+   "at": "#hero>div>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 25
+  },
+  {
+   "key": "page.title",
+   "value": "Sunset,\njust for two.노을재",
+   "at": "#hero>div>div:nth-of-type(2)>h1",
+   "max": 30
+  },
+  {
+   "key": "page.body2",
+   "value": "해가 바다로 내려앉는 한 시간, 객실 스파에 몸을 담그고 둘만의 기념일을 시작하세요. 케이크와 와인, 꽃다발까지 — 아래에서 직접 골라 꾸며 보실 수 있습니다.",
+   "at": "#hero>div>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 111
+  },
+  {
+   "key": "page.text",
+   "value": "객실 전용 스파",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 12
+  },
+  {
+   "key": "page.text2",
+   "value": "전 객실 오션뷰",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "page.text3",
+   "value": "기념일 세팅",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 10
+  },
+  {
+   "key": "page.text4",
+   "value": "2인 전용",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "page.link",
+   "value": "우리 기념일 꾸미기",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(2)>a:nth-of-type(1)",
+   "max": 14
+  },
+  {
+   "key": "page.link2",
+   "value": "객실 둘러보기",
+   "at": "#hero>div>div:nth-of-type(2)>div:nth-of-type(2)>a:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "page.body3",
+   "value": "※ 예시 템플릿입니다. 사진·가격은 예시이며 실제 예약이 아닙니다.",
+   "at": "#hero>div>div:nth-of-type(2)>p:nth-of-type(3)",
+   "max": 46
+  },
+  {
+   "key": "page.text5",
+   "value": "SCROLL",
+   "at": "#hero>div>div:nth-of-type(3)",
+   "max": 10
+  },
+  {
+   "key": "config.body",
+   "value": "ANNIVERSARY CONFIGURATOR",
+   "at": "#config>p:nth-of-type(1)",
+   "max": 30
+  },
+  {
+   "key": "config.heading",
+   "value": "오늘 밤을, 직접 꾸며보세요",
+   "at": "#config>h2",
+   "max": 19
+  },
+  {
+   "key": "config.body2",
+   "value": "객실과 날짜를 고르고 기념일 옵션을 눌러 보세요. 선택할 때마다 오른쪽 요약 문장과 총액이 바로 바뀝니다. 가격은 모두 예시입니다.",
+   "at": "#config>p:nth-of-type(2)",
+   "max": 91
+  },
+  {
+   "key": "config.text",
+   "value": "1 어떤 방에서 머물까요?",
+   "at": "#config>div>div>div>div:nth-of-type(1)",
+   "max": 18
+  },
+  {
+   "key": "config.text2",
+   "value": "노을 스위트",
+   "at": "#roomPick>button:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "config.text3",
+   "value": "스파 · 테라스 · 2인",
+   "at": "#roomPick>button:nth-of-type(1)>span",
+   "max": 17
+  },
+  {
+   "key": "config.text4",
+   "value": "240,000원~",
+   "at": "#roomPick>button:nth-of-type(1)>strong",
+   "max": 13
+  },
+  {
+   "key": "config.text5",
+   "value": "로즈 풀빌라",
+   "at": "#roomPick>button:nth-of-type(2)>b",
+   "max": 10
+  },
+  {
+   "key": "config.text6",
+   "value": "프라이빗 풀 · 2인",
+   "at": "#roomPick>button:nth-of-type(2)>span",
+   "max": 15
+  },
+  {
+   "key": "config.text7",
+   "value": "390,000원~",
+   "at": "#roomPick>button:nth-of-type(2)>strong",
+   "max": 13
+  },
+  {
+   "key": "config.text8",
+   "value": "달빛 스파룸",
+   "at": "#roomPick>button:nth-of-type(3)>b",
+   "max": 10
+  },
+  {
+   "key": "config.text9",
+   "value": "루프탑 스파 · 2인",
+   "at": "#roomPick>button:nth-of-type(3)>span",
+   "max": 15
+  },
+  {
+   "key": "config.text10",
+   "value": "310,000원~",
+   "at": "#roomPick>button:nth-of-type(3)>strong",
+   "max": 13
+  },
+  {
+   "key": "config.text11",
+   "value": "2 언제, 몇 박인가요?",
+   "at": "#config>div>div>div>div:nth-of-type(3)",
+   "max": 17
+  },
+  {
+   "key": "config.label",
+   "value": "체크인",
+   "at": "#config>div>div>div>div:nth-of-type(4)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "config.label2",
+   "value": "숙박",
+   "at": "#config>div>div>div>div:nth-of-type(4)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "config.option",
+   "value": "1박 2일",
+   "at": "#nights>option:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "config.option2",
+   "value": "2박 3일",
+   "at": "#nights>option:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "config.option3",
+   "value": "3박 4일",
+   "at": "#nights>option:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "config.option4",
+   "value": "4박 5일",
+   "at": "#nights>option:nth-of-type(4)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "config.label3",
+   "value": "무슨 날인가요?",
+   "at": "#config>div>div>div>div:nth-of-type(4)>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "config.option5",
+   "value": "기념일",
+   "at": "#occasion>option:nth-of-type(1)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "config.option6",
+   "value": "생일",
+   "at": "#occasion>option:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "config.option7",
+   "value": "프로포즈",
+   "at": "#occasion>option:nth-of-type(3)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "config.option8",
+   "value": "신혼여행",
+   "at": "#occasion>option:nth-of-type(4)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "config.option9",
+   "value": "그냥 쉬는 날",
+   "at": "#occasion>option:nth-of-type(5)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "config.text12",
+   "value": "3 기념일 옵션을 골라보세요",
+   "at": "#config>div>div>div>div:nth-of-type(5)",
+   "max": 19
+  },
+  {
+   "key": "config.button",
+   "value": "✓수제 케이크 45,000원",
+   "at": "#chips>button:nth-of-type(1)",
+   "ui": true,
+   "max": 19
+  },
+  {
+   "key": "config.button2",
+   "value": "✓노을 와인 한 병 68,000원",
+   "at": "#chips>button:nth-of-type(2)",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "config.button3",
+   "value": "✓장미 꽃다발 55,000원",
+   "at": "#chips>button:nth-of-type(3)",
+   "ui": true,
+   "max": 19
+  },
+  {
+   "key": "config.button4",
+   "value": "✓풍선·레터링 세팅 39,000원",
+   "at": "#chips>button:nth-of-type(4)",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "config.button5",
+   "value": "✓룸서비스 조식 1박 38,000원",
+   "at": "#chips>button:nth-of-type(5)",
+   "ui": true,
+   "max": 24
+  },
+  {
+   "key": "config.button6",
+   "value": "✓레이트 체크아웃 14시 30,000원",
+   "at": "#chips>button:nth-of-type(6)",
+   "ui": true,
+   "max": 26
+  },
+  {
+   "key": "config.body3",
+   "value": "주말(금·토) 숙박은 객실료에 20%가 더해지고, 2박 이상이면 객실료 10%를 할인해 드리는 것으로 계산합니다. (예시 정책)",
+   "at": "#config>div>div>div>p",
+   "max": 89
+  },
+  {
+   "key": "summary-card.body",
+   "value": "YOUR EVENING",
+   "at": "#config>div>div>aside>p:nth-of-type(1)",
+   "max": 16
+  },
+  {
+   "key": "summary-card.text",
+   "value": "객실",
+   "at": "#rowRoomLabel",
+   "max": 6
+  },
+  {
+   "key": "summary-card.text2",
+   "value": "기념일 옵션",
+   "at": "#config>div>div>aside>div:nth-of-type(1)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "summary-card.text3",
+   "value": "0원",
+   "at": "#rowOpt",
+   "max": 6
+  },
+  {
+   "key": "summary-card.text4",
+   "value": "연박 할인",
+   "at": "#discountRow>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "summary-card.text5",
+   "value": "0원",
+   "at": "#rowDiscount",
+   "max": 6
+  },
+  {
+   "key": "summary-card.text6",
+   "value": "총액",
+   "at": "#config>div>div>aside>div:nth-of-type(2)>span",
+   "max": 6
+  },
+  {
+   "key": "summary-card.button",
+   "value": "이 구성으로 예약 문의",
+   "at": "#bookBtn",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "summary-card.body2",
+   "value": "예시 템플릿이라 실제 예약·결제는 이뤄지지 않습니다. 표시 가격은 모두 예시입니다.",
+   "at": "#config>div>div>aside>p:nth-of-type(4)",
+   "max": 58
+  },
+  {
+   "key": "rooms.body",
+   "value": "ROOMS",
+   "at": "#rooms>p",
+   "max": 9
+  },
+  {
+   "key": "rooms.heading",
+   "value": "노을을 향해 열린 세 개의 방",
+   "at": "#rooms>h2",
+   "max": 20
+  },
+  {
+   "key": "rooms.text",
+   "value": "Sunset Suite",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 16
+  },
+  {
+   "key": "rooms.sub",
+   "value": "노을 스위트",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>h3",
+   "max": 10
+  },
+  {
+   "key": "rooms.body2",
+   "value": "침대에 누운 채로 해가 지는 걸 볼 수 있는 방입니다. 테라스 스파에 앉으면 수평선이 정면으로 펼쳐집니다.",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>p",
+   "max": 74
+  },
+  {
+   "key": "rooms.text2",
+   "value": "테라스 스파",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text3",
+   "value": "킹베드",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 7
+  },
+  {
+   "key": "rooms.text4",
+   "value": "오션뷰",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 7
+  },
+  {
+   "key": "rooms.text5",
+   "value": "2인 전용",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text6",
+   "value": "240,000원",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>div>b",
+   "max": 12
+  },
+  {
+   "key": "rooms.text7",
+   "value": "/ 1박부터 (예시)",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>div>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.button",
+   "value": "이 방으로 꾸미기",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(2)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "rooms.text8",
+   "value": "Rose Pool Villa",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>span",
+   "max": 19
+  },
+  {
+   "key": "rooms.sub2",
+   "value": "로즈 풀빌라",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>h3",
+   "max": 10
+  },
+  {
+   "key": "rooms.body3",
+   "value": "둘만 쓰는 온수 풀과 노천 스파가 함께 있는 독채형 객실. 밤에는 풀에 비친 조명 아래서 와인 한 잔 어떠세요.",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>p",
+   "max": 78
+  },
+  {
+   "key": "rooms.text9",
+   "value": "프라이빗 온수풀",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 12
+  },
+  {
+   "key": "rooms.text10",
+   "value": "노천 스파",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text11",
+   "value": "독채",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text12",
+   "value": "바비큐 가능",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text13",
+   "value": "390,000원",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>div>b",
+   "max": 12
+  },
+  {
+   "key": "rooms.text14",
+   "value": "/ 1박부터 (예시)",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>div>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.button2",
+   "value": "이 방으로 꾸미기",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(2)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "rooms.text15",
+   "value": "Moonlight Spa Room",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>span",
+   "max": 22
+  },
+  {
+   "key": "rooms.sub3",
+   "value": "달빛 스파룸",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>h3",
+   "max": 10
+  },
+  {
+   "key": "rooms.body4",
+   "value": "옥상 루프탑 스파에서 별을 보며 몸을 녹이는 방. 노을이 진 뒤의 시간이 더 길고 깊게 느껴집니다.",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>p",
+   "max": 69
+  },
+  {
+   "key": "rooms.text16",
+   "value": "루프탑 스파",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text17",
+   "value": "별보기 테라스",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "rooms.text18",
+   "value": "욕조",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "rooms.text19",
+   "value": "2인 전용",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(4)",
+   "max": 9
+  },
+  {
+   "key": "rooms.text20",
+   "value": "310,000원",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>div>b",
+   "max": 12
+  },
+  {
+   "key": "rooms.text21",
+   "value": "/ 1박부터 (예시)",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>div>span",
+   "max": 15
+  },
+  {
+   "key": "rooms.button3",
+   "value": "이 방으로 꾸미기",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(2)>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "section.body",
+   "value": "MOOD",
+   "at": "section:nth-of-type(3)>p",
+   "max": 8
+  },
+  {
+   "key": "section.heading",
+   "value": "해 질 무렵의 조각들",
+   "at": "section:nth-of-type(3)>h2",
+   "max": 15
+  },
+  {
+   "key": "section.caption",
+   "value": "황혼의 풀",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(1)>figcaption",
+   "max": 9
+  },
+  {
+   "key": "section.caption2",
+   "value": "둘만의 저녁",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(2)>figcaption",
+   "max": 10
+  },
+  {
+   "key": "section.caption3",
+   "value": "느린 오후",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(3)>figcaption",
+   "max": 9
+  },
+  {
+   "key": "section.caption4",
+   "value": "포근한 밤",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(4)>figcaption",
+   "max": 9
+  },
+  {
+   "key": "info.body",
+   "value": "INFORMATION",
+   "at": "#info>p",
+   "max": 15
+  },
+  {
+   "key": "info.heading",
+   "value": "머물기 전에 알아두세요",
+   "at": "#info>h2",
+   "max": 16
+  },
+  {
+   "key": "info.text",
+   "value": "체크인",
+   "at": "#info>div>ul>li:nth-of-type(1)>b",
+   "max": 7
+  },
+  {
+   "key": "info.text2",
+   "value": "15:00부터. 기념일 세팅을 신청하시면 입실 전에 방을 꾸며 둡니다.",
+   "at": "#info>div>ul>li:nth-of-type(1)>span",
+   "max": 49
+  },
+  {
+   "key": "info.text3",
+   "value": "체크아웃",
+   "at": "#info>div>ul>li:nth-of-type(2)>b",
+   "max": 8
+  },
+  {
+   "key": "info.text4",
+   "value": "11:00까지. 레이트 체크아웃 옵션 선택 시 14:00까지 머무실 수 있습니다.",
+   "at": "#info>div>ul>li:nth-of-type(2)>span",
+   "max": 56
+  },
+  {
+   "key": "info.text5",
+   "value": "인원",
+   "at": "#info>div>ul>li:nth-of-type(3)>b",
+   "max": 6
+  },
+  {
+   "key": "info.text6",
+   "value": "전 객실 2인 전용입니다. 조용한 분위기를 위해 미성년자 동반은 받지 않습니다. (예시 정책)",
+   "at": "#info>div>ul>li:nth-of-type(3)>span",
+   "max": 65
+  },
+  {
+   "key": "info.text7",
+   "value": "스파",
+   "at": "#info>div>ul>li:nth-of-type(4)>b",
+   "max": 6
+  },
+  {
+   "key": "info.text8",
+   "value": "객실 스파는 입실부터 퇴실까지 자유롭게 쓰실 수 있고, 수온은 38도로 맞춰 둡니다.",
+   "at": "#info>div>ul>li:nth-of-type(4)>span",
+   "max": 59
+  },
+  {
+   "key": "info.text9",
+   "value": "주차",
+   "at": "#info>div>ul>li:nth-of-type(5)>b",
+   "max": 6
+  },
+  {
+   "key": "info.text10",
+   "value": "객실당 한 대, 건물 앞 전용 주차장을 이용하시면 됩니다.",
+   "at": "#info>div>ul>li:nth-of-type(5)>span",
+   "max": 40
+  },
+  {
+   "key": "info.question",
+   "value": "케이크 문구를 정할 수 있나요?",
+   "at": "#info>div>div>details:nth-of-type(1)>summary",
+   "max": 21
+  },
+  {
+   "key": "info.body2",
+   "value": "예약 문의 시 원하는 문구를 알려주시면 케이크 위에 적어 드립니다. 최대 열다섯 자까지 가능합니다. (예시 안내)",
+   "at": "#info>div>div>details:nth-of-type(1)>p",
+   "max": 79
+  },
+  {
+   "key": "info.question2",
+   "value": "프로포즈 세팅도 도와주시나요?",
+   "at": "#info>div>div>details:nth-of-type(2)>summary",
+   "max": 20
+  },
+  {
+   "key": "info.body3",
+   "value": "풍선·레터링 세팅에 꽃다발을 더하시면 방에 들어서는 순간이 장면처럼 완성됩니다. 반지 전달 타이밍은 미리 상의해 주세요.",
+   "at": "#info>div>div>details:nth-of-type(2)>p",
+   "max": 84
+  },
+  {
+   "key": "info.question3",
+   "value": "취소 정책이 궁금해요",
+   "at": "#info>div>div>details:nth-of-type(3)>summary",
+   "max": 15
+  },
+  {
+   "key": "info.body4",
+   "value": "체크인 7일 전까지 전액, 3일 전까지 50% 환불을 예시로 안내합니다. 실제 정책은 운영 시 확정됩니다.",
+   "at": "#info>div>div>details:nth-of-type(3)>p",
+   "max": 74
+  },
+  {
+   "key": "info.question4",
+   "value": "와인은 다른 종류로 바꿀 수 있나요?",
+   "at": "#info>div>div>details:nth-of-type(4)>summary",
+   "max": 25
+  },
+  {
+   "key": "info.body5",
+   "value": "레드·화이트·스파클링 중 고르실 수 있습니다. 문의하실 때 취향을 알려주세요.",
+   "at": "#info>div>div>details:nth-of-type(4)>p",
+   "max": 54
+  },
+  {
+   "key": "footer.text",
+   "value": "Noeuljae",
+   "at": "footer>div",
+   "max": 12
+  },
+  {
+   "key": "footer.body",
+   "value": "노을재 (예시 상호) · 경상남도 남해군 어딘가 · 문의 010-0000-0000 (예시 번호)\n본 페이지는 예시 템플릿이며 사진·가격·안내는 모두 예시입니다. 실제 예약이 아닙니다.",
+   "at": "footer>p",
+   "max": 128
+  }
+ ],
+ "images": [
+  {
+   "key": "page.image1",
+   "src": "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "노을빛 수영장과 바다",
+   "at": "#heroPhoto>img",
+   "mobile": [
+    412,
+    361
+   ],
+   "pc": [
+    720,
+    900
+   ]
+  },
+  {
+   "key": "rooms.image2",
+   "src": "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80",
+   "alt": "노을 스위트 침실과 창밖 풍경",
+   "at": "#rooms>div>article:nth-of-type(1)>div:nth-of-type(1)>img",
+   "mobile": [
+    340,
+    250
+   ],
+   "pc": [
+    537,
+    340
+   ]
+  },
+  {
+   "key": "rooms.image3",
+   "src": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80",
+   "alt": "로즈 풀빌라 프라이빗 풀",
+   "at": "#rooms>div>article:nth-of-type(2)>div:nth-of-type(1)>img",
+   "mobile": [
+    340,
+    250
+   ],
+   "pc": [
+    537,
+    340
+   ]
+  },
+  {
+   "key": "rooms.image4",
+   "src": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1600&q=80",
+   "alt": "달빛 스파룸 스파 공간",
+   "at": "#rooms>div>article:nth-of-type(3)>div:nth-of-type(1)>img",
+   "mobile": [
+    340,
+    250
+   ],
+   "pc": [
+    537,
+    340
+   ]
+  },
+  {
+   "key": "section.image5",
+   "src": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80",
+   "alt": "황혼빛 풀과 건물",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(1)>img",
+   "mobile": [
+    177,
+    220
+   ],
+   "pc": [
+    263,
+    330
+   ]
+  },
+  {
+   "key": "section.image6",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "촛불 켜진 저녁 식탁",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(2)>img",
+   "mobile": [
+    177,
+    220
+   ],
+   "pc": [
+    263,
+    330
+   ]
+  },
+  {
+   "key": "section.image7",
+   "src": "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=80",
+   "alt": "리조트 풀 전경",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(3)>img",
+   "mobile": [
+    177,
+    220
+   ],
+   "pc": [
+    263,
+    330
+   ]
+  },
+  {
+   "key": "section.image8",
+   "src": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "호텔 침실",
+   "at": "section:nth-of-type(3)>div>figure:nth-of-type(4)>img",
+   "mobile": [
+    177,
+    220
+   ],
+   "pc": [
+    263,
+    330
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/04-couple-spa.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "price": "number"
+   },
+   "alsoInHtml": {
+    "노을 스위트": 3,
+    "로즈 풀빌라": 3,
+    "달빛 스파룸": 3
+   },
+   "rows": [
+    {
+     "name": "노을 스위트",
+     "price": 240000
+    },
+    {
+     "name": "로즈 풀빌라",
+     "price": 390000
+    },
+    {
+     "name": "달빛 스파룸",
+     "price": 310000
+    }
+   ]
+  },
+  "OPTS": {
+   "label": "기념일 옵션",
+   "where": "pension/04-couple-spa.html의 OPTS",
+   "count": 6,
+   "fields": {
+    "label": "text",
+    "price": "number",
+    "perNight": "boolean",
+    "phrase": "text"
+   },
+   "rows": {
+    "cake": {
+     "label": "수제 케이크",
+     "price": 45000,
+     "perNight": false,
+     "phrase": "촛불 켜진 케이크"
+    },
+    "wine": {
+     "label": "노을 와인",
+     "price": 68000,
+     "perNight": false,
+     "phrase": "노을빛 와인 한 병"
+    },
+    "flower": {
+     "label": "장미 꽃다발",
+     "price": 55000,
+     "perNight": false,
+     "phrase": "장미 꽃다발"
+    },
+    "balloon": {
+     "label": "풍선·레터링 세팅",
+     "price": 39000,
+     "perNight": false,
+     "phrase": "풍선으로 꾸민 방"
+    },
+    "breakfast": {
+     "label": "룸서비스 조식",
+     "price": 38000,
+     "perNight": true,
+     "phrase": "침대에서 먹는 조식"
+    },
+    "late": {
+     "label": "레이트 체크아웃",
+     "price": 30000,
+     "perNight": false,
+     "phrase": "느긋한 오후 2시 퇴실"
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "name": "계산식 안 숫자",
+   "value": 1.2,
+   "code": "if(day===5||day===6){roomTotal+=Math.round(room.price*1.2)"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 0.1,
+   "code": "var discount=nights>=2?Math.round(roomTotal*0.1):0"
+  }
+ ],
+ "palette": [
+  "#f3d9cf",
+  "#f0d5c8",
+  "#c94f6d",
+  "#f08a4b",
+  "#e8cdbf",
+  "#c9a294",
+  "#fdeee3",
+  "#fff8f1"
+ ],
+ "theme": [
+  {
+   "key": "--rose",
+   "value": "#c94f6d",
+   "at": ":root --rose"
+  },
+  {
+   "key": "--orange",
+   "value": "#f08a4b",
+   "at": ":root --orange"
+  },
+  {
+   "key": "--peach",
+   "value": "#fdeee3",
+   "at": ":root --peach"
+  },
+  {
+   "key": "--cream",
+   "value": "#fff8f1",
+   "at": ":root --cream"
+  },
+  {
+   "key": "--plum",
+   "value": "#3d2233",
+   "at": ":root --plum"
+  },
+  {
+   "key": "--muted",
+   "value": "#8a6a72",
+   "at": ":root --muted"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "split",
+   "label": "스크롤로 넓어지는 분할 화면",
+   "does": "스크롤하면 노을 사진이 화면을 점점 넓게 차지한다.",
+   "needs": [
+    "images: 대표 사진"
+   ],
+   "code": [
+    "heroPhoto.style.flexBasis"
+   ],
+   "limits": "가운데에 피사체가 있는 가로 사진."
+  },
+  {
+   "key": "compose",
+   "label": "기념일 꾸미기",
+   "does": "객실과 옵션을 고르면 선택한 내용이 한 문장으로 완성되고 총액이 바뀐다.",
+   "needs": [
+    "collections.ROOMS",
+    "collections.OPTS: label, price, perNight, phrase"
+   ],
+   "code": [
+    "phrases.push(OPTS[k].phrase)"
+   ],
+   "limits": "옵션마다 문장에 들어갈 phrase가 필요하다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-04",
+   "renderer": "frame-04"
+  }
+ }
+}
