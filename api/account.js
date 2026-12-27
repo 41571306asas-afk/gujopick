@@ -18,7 +18,7 @@ export default async function handler(req,res){
     const u=await identity(req)
     if(u?.role!=='customer')return res.status(401).json({error:'시험 고객 계정으로 먼저 로그인해 주세요. 실제 개인정보는 입력하지 마세요.'})
     const token=randomUUID()
-    const job={action:'create',token,shop:p.shop||p.name,service:'홈페이지',source:'홈페이지 신청 폼',note:[p.type,p.structure,p.message,p.estimate].filter(Boolean).join(' / '),consent:true}
+    const job={action:'create',formIntake:true,token,shop:p.shop||p.name,service:'홈페이지',source:'홈페이지 신청 폼',note:[p.type,p.structure,p.message,p.estimate].filter(Boolean).join(' / '),consent:true}
     const {id}=await change(s=>project(s,u,job,true))
     return res.json({receipt:id,preview:true})
    }

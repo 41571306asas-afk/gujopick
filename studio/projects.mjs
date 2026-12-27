@@ -51,11 +51,13 @@ export function project(s,u,b,test=false){
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
   const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
   must(prior.length<5&&!prior.some(x=>x.request===note&&x.service===b.service),'방금 신청한 내역을 확인해 주세요.')
-  o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),campaign:clean(b.campaign,70),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:now}
+  o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),campaign:clean(b.campaign,70),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:test&&b.formIntake?null:now}
   s.orders.unshift(o);next('신청 접수')
  }else{
   check(o&&(admin||o.uid===u.id),'접수 내역을 확인하세요.',403)
   must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
+  must(o.log.length<500,'처리 이력이 많습니다. 관리자에게 문의하세요.')
+  if(!admin)must(o.log.filter(e=>e.actor===u.id&&Date.now()-Date.parse(e.date)<60000).length<30,'잠시 후 다시 시도해 주세요.')
   switch(action){
    case 'manage':{
     owner();must(amount(b.cost)&&(!b.follow||validDate(b.follow)))
