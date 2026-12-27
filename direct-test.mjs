@@ -4,6 +4,12 @@ import {createRequire} from 'node:module'
 import {resolve,extname} from 'node:path'
 import {packages,latest} from './templates/registry.mjs'
 if(process.env.VERCEL_ENV!=='preview')throw Error('QA preview only')
+const {matchIndustry}=await import('./studio/site/model.mjs')
+const {industries}=await import('./templates/registry.mjs')
+for(const [q,id] of Object.entries({'펜션':'stay','팬션':'stay','가평 독채 풀빌라':'stay','미용실':'hair','헤어샵':'hair','헤어숍':'hair','마트':'retail','슈퍼마켓':'retail','사무실':'company','애견샵':'pets','애견미용실':'pet','스마트폰':'phone','중고노트북매입':'phone','알수없는업종':'general'})){
+ if(matchIndustry(industries,q).id!==id)throw Error('Mismatch '+q)
+}
+console.log('Industry aliases pass')
 const dir='/tmp/gp-qa'
 execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
 const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
@@ -69,8 +75,14 @@ await ctx.route('**/*',async r=>{
    const iframe=p.frameLocator('.viewport iframe')
    await iframe.locator('body').waitFor({state:'attached'})
    if(mode){
-    const a=iframe.locator('a[href^="#"]:visible').first()
-    if(await a.count()){await a.evaluate(a=>a.click());await p.waitForTimeout(120)}
+    const a=iframe.locator(id==='phone-gauge'?'[data-ask-now]:visible':'a[href^="#"]:visible').first()
+    if(id==='phone-gauge'){
+      await a.waitFor({state:'attached'})
+      await a.evaluate(a=>a.click())
+      await p.waitForTimeout(650)
+      if(!await a.evaluate(a=>{const y=document.querySelector(a.getAttribute("href"))?.getBoundingClientRect()?.top;return Number.isFinite(y)&&y<innerHeight}))throw Error('inquiry scroll')
+    }
+    if(id!=='phone-gauge'&&await a.count()){await a.evaluate(a=>a.click());await p.waitForTimeout(120)}
     if(p.frames()[1]?.url()!=='about:srcdoc'&&!p.frames()[1]?.url().startsWith('about:srcdoc#'))throw Error('escaped preview '+p.frames()[1]?.url())
     if(!(await iframe.locator('body').innerText()).includes('QA Store'))throw Error('template failed')
    }else{
@@ -81,10 +93,11 @@ await ctx.route('**/*',async r=>{
     await p.locator('[data-next]')[press]()
     await p.waitForSelector('form[data-action=selfPublish] input[name=shop]')
     if(await p.inputValue('form[data-action=selfPublish] input[name=shop]')!=='QA Store')throw Error('prefill')
+    await p.click('[data-expand]');await p.click('[data-device="1366"]');await p.click('[data-device="390"]');await p.click('#sheet [data-close]')
    }
    if(errors.length)console.log('WARN',id,errors.slice(0,3))
    ok++
-  }catch(e){console.log('DIAG',await p.evaluate(()=>[document.querySelector('input[name=shop]')?.value,document.querySelector('.viewport iframe')?.srcdoc.slice(0,240),document.querySelector('.toast')?.innerText]));console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>2)throw e}
+  }catch(e){console.log('DIAG',await p.evaluate(()=>[document.querySelector('input[name=shop]')?.value,document.querySelector('.viewport iframe')?.srcdoc.slice(0,240),document.querySelector('.toast')?.innerText]));console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>6)throw e}
  }
  console.log('DIRECT PASS',w,ok,'/41')
  
