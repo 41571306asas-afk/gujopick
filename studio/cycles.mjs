@@ -34,7 +34,7 @@ export function subscription(s,o,b,admin,today=day()){
  ok(reference&&reference.length<=80&&!s.orders.some(j=>j.deposit===reference||j.plan?.bills?.some(k=>k.reference===reference)),'중복되지 않은 입금 확인번호를 입력하세요.')
  if(p.end<today)p.anchor=Number(today.slice(-2))
  p.end=later(p.end<today?today:p.end,p.anchor);p.request=false
- p.bills.push({price:p.price,end:p.end,date:today,reference})
+ p.bills.push({previous:b.end,price:p.price,end:p.end,date:today,reference})
  o.until=p.end;o.renewal=false
  return '입금 확인 · 한 달 연장'
 }

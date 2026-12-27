@@ -46,6 +46,27 @@ export default async function handler(req,res){
    res.setHeader('Content-Type',src.startsWith('data:image/png')?'image/png':'image/jpeg')
    return res.send(Buffer.from(src.split(',')[1],'base64'))
   }
+  if(op==='enhance'){
+   check(user.role==='owner','대표 전용입니다.',403)
+   const pick=s=>s.orders.find(o=>o.kind==='photo'&&o.receipt===b.id&&!['완료','취소됨'].includes(o.status))?.photos[b.index]
+   check(Number.isInteger(b.index)&&b.index>=0)
+   const state=(await read()).value,p=pick(state)
+   check(p?.dataUrl&&!p.result,'보정할 미처리 사진을 확인하세요.',409)
+   fileAccess(state,user,p.dataUrl)
+   const original=(await read(p.dataUrl)).value
+   check(original,'원본 파일이 없습니다.',404)
+   const buffer=await sharp(Buffer.from(original.split(',')[1],'base64'),{limitInputPixels:24000000}).rotate().resize(2000,2000,{fit:'inside',withoutEnlargement:true}).flatten({background:'#fff'}).normalize({lower:1,upper:99}).modulate({brightness:1.04,saturation:1.07}).sharpen({sigma:0.7}).jpeg({quality:90}).toBuffer()
+   check(buffer.length<2500000,'수동 보정본을 업로드하세요.')
+   const file='img-'+digest(user.id+'|'+randomUUID())
+   await change(s=>({result:apply(s,user,{op:'file',key:file})}))
+   await saveImage(file,'data:image/jpeg;base64,'+buffer.toString('base64'))
+   await change(s=>{
+    const current=pick(s)
+    check(current?.dataUrl===p.dataUrl&&!current.result,'처리 상태가 변경되었습니다.',409)
+    return {result:apply(s,user,{op:'result',id:b.id,index:b.index,file})}
+   })
+   return res.json({file})
+  }
   let cmd=b
   if(op==='file'){
    check(typeof b.src==='string'&&b.src.length<3650000&&/^data:image\/(jpeg|png|webp);base64,/.test(b.src),'사진 형식 또는 용량을 확인해 주세요.')

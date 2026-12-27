@@ -51,6 +51,12 @@ order.key=key()
 const oid=(await req('b','order',order)).receipt
 assert.equal((await req('b','order',order)).receipt,oid)
 assert.equal((await req('a','alerts')).alerts[0].label,'사진 신청')
+const cmd={id:oid,index:0}
+await req('b','enhance',cmd,403)
+const auto=(await req('a','enhance',cmd)).file
+await req('b','image',{id:auto},403)
+await req('a','enhance',cmd,409)
+assert.equal((await sharp(await req('a','image',{id:auto})).metadata()).format,'jpeg')
 await req('a','result',{id:oid,index:0,file:g})
 await req('b','image',{id:g},403)
 await req('a','status',{id:oid,status:'완료'})

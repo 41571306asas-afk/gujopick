@@ -29,12 +29,12 @@ export default async function handler(req,res){
    return res.send(pdf(o.contract||o))
   }
   if(b.action==='list'){
-   const s=(await read()).value,data=dashboard(s,u,!!preview)
+   const s=(await read()).value,data=dashboard(s,u,!!preview,u.role==='owner'?b.month:undefined)
    if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)
    return res.json({...data,pushKey:preview?null:settings()?.pub})
   }
   const result=await change(s=>project(s,u,b,!!preview))
-  if(!preview&&process.env.GP_PUSH==='enabled'&&!['manage','restore','opened'].includes(b.action)){
+  if(!preview&&process.env.GP_PUSH==='enabled'&&!['expense','production','saveDraft','manage','restore','opened'].includes(b.action)){
    try{
     const s=(await read()).value
     const row=s.orders.find(x=>x.receipt===result.id)

@@ -80,6 +80,7 @@ window.confirmCredit=i=>{
  if(confirm((db.test?'시험용 입금 확인':'실제 입금 내역을 확인하세요')+'\n'+(o.bankCode||o.receipt)+' · '+won(o.price)+' · '+o.credits+'장\n'+o.email+' 계정에 지급할까요?'))return mutate({op:'paid',id:o.receipt})
 }
 window.setStatus=(i,status)=>mutate({op:'status',id:db.orders[i].receipt,status})
+window.enhance=(i,index)=>mutate({op:'enhance',id:db.orders[i].receipt,index})
 window.uploadResult=(i,index,input)=>run(async()=>{
  const file=input.files[0],id=db.orders[i].receipt
  if(!file)return

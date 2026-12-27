@@ -111,7 +111,7 @@ export function sweep(s,at=Date.now()){
    for(const id of [p.dataUrl,p.result])if(id)(gone?expiredIds:keep).add(id)
    if(gone){p.dataUrl='';p.result=''}
   }
-  if(gone){o.expired=true;delete o.delivery;delete o.samples}
+  if(gone){o.expired=true;delete o.delivery;delete o.samples;delete o.design;delete o.draft}
  }
  for(const f of s.files){
   if(!f.deleted&&!keep.has(f.id)&&(expiredIds.has(f.id)||Date.parse(f.date)+day<=at))f.removing=true

@@ -1,3 +1,4 @@
+import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
 import {randomUUID} from 'node:crypto'
@@ -16,11 +17,11 @@ function link(v){
  return url.href
 }
 function visible(o,admin){
- const {plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
- if(expired(o)){delete rest.delivery;delete rest.samples}
- return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{staff,deposit,transfer,uid}:{})}
+ const {draft:work,production,plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
+ if(expired(o)){delete rest.delivery;delete rest.samples;delete rest.design}
+ return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
 }
-export function dashboard(s,user,test){
+export function dashboard(s,user,test,month){
  const admin=user.role==='owner'
  const rows=jobs(s).filter(o=>admin||o.uid===user.id)
  const result={offers:test&&!admin?offers(s,user):null,admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
@@ -29,8 +30,9 @@ export function dashboard(s,user,test){
   for(const o of rows){
    const k=(o.test?'시험':'실제')+' · '+o.service
    const t=totals[k]??={count:0,paid:0,refund:0,cost:0,won:0}
-   t.count++;t.paid+=o.plan?.bills.reduce((n,x)=>n+x.price,0)||0;t.paid+=o.paid?towon(o):0;t.refund+=o.refund||0;t.cost+=o.staff.cost;t.won+=Number(!!o.accepted)
+   t.count++;t.paid+=o.plan?.bills.reduce((n,x)=>n+x.price,0)||0;t.paid+=o.paid?towon(o):0;t.refund+=o.refund||0;t.cost+=cost(o);t.won+=Number(!!o.accepted)
   }
+  result.metrics=report(s,!!test,undefined,month)
   result.totals=totals
   result.health=s.audit.filter(x=>x.op==='health').at(-1)
  }
@@ -41,6 +43,13 @@ export function project(s,u,b,test=false){
  const admin=u.role==='owner',action=b.action,now=new Date().toISOString()
  must(typeof b.token==='string'&&/^[a-f0-9-]{36}$/.test(b.token))
  const token=digest(u.id+'|'+b.token)
+ if(action==='expense'){
+  check(admin,'대표 전용입니다.',403)
+  if(s.audit.some(x=>x.op==='expense'&&x.token===token))return {}
+  must(Number.isSafeInteger(b.amount)&&b.amount>0&&b.amount<=1e9&&clean(b.item)&&/^\d{4}-\d{2}-\d{2}$/.test(b.date)&&validDate(b.date))
+  s.audit.push({op:'expense',token,actor:u.id,test:!!test,amount:b.amount,label:clean(b.item,80),date:b.date,ad:b.ad==='yes'})
+  return {}
+ }
  const duplicate=jobs(s).find(x=>x.log.some(e=>e.token===token))
  if(duplicate)return {id:duplicate.receipt}
  let o=jobs(s).find(x=>x.receipt===b.id)
@@ -55,13 +64,34 @@ export function project(s,u,b,test=false){
   const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
   must(prior.length<5&&!prior.some(x=>x.request===note&&x.service===b.service),'방금 신청한 내역을 확인해 주세요.')
   o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),campaign:clean(b.campaign,70),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:test&&b.formIntake?null:now}
-  o.reward=reserve(s,o);s.orders.unshift(o);next('신청 접수')
+  o.draft=generate(o);o.reward=reserve(s,o);s.orders.unshift(o);next('신청 접수')
  }else{
   check(o&&(admin||o.uid===u.id),'접수 내역을 확인하세요.',403)
   must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
   must(o.log.length<500,'처리 이력이 많습니다. 관리자에게 문의하세요.')
   if(!admin)must(o.log.filter(e=>e.actor===u.id&&Date.now()-Date.parse(e.date)<60000).length<30,'잠시 후 다시 시도해 주세요.')
   switch(action){
+   case 'production':
+    owner();configure(o,b,now);internal=true;label='제작 원가 및 일정';note=o.production.cost+'원';break
+   case 'saveDraft':
+   case 'sendDraft':{
+    owner();must(!expired(o)&&o.status!=='취소됨','보관 기간과 주문 상태를 확인하세요.')
+    const nextDraft=draft(b,o,s,u)
+    o.draft=nextDraft
+    if(action==='sendDraft'){
+     must(o.service==='홈페이지'&&!o.paid)
+     at('견적 제안')
+     o.design={...nextDraft};delete o.samples;delete o.choice;next('시안 선택')
+    }else{internal=true;label='제작 초안 저장'}
+    o.photos=[...new Set([o.draft.hero,o.design?.hero].filter(x=>x?.startsWith('img-')))].map(dataUrl=>({dataUrl,result:''}))
+    note='';break
+   }
+   case 'sendFinal':
+    owner();at('제작 중','시안 확정','수정 요청')
+    must(o.paid&&o.draft&&o.draft.target,'최종본의 버튼 주소를 입력하고 먼저 저장하세요.')
+    o.design={...o.draft,layout:o.choice??o.draft.layout};delete o.delivery;delete o.samples
+    o.delivered=now;next('납품 확인');break
+
    case 'manage':{
     owner();must(amount(b.cost)&&(!b.follow||validDate(b.follow)))
     o.staff={previous:{...o.staff,previous:undefined},cost:b.cost,manager:clean(b.manager,50),follow:clean(b.follow,10),memo:note}
@@ -82,12 +112,12 @@ export function project(s,u,b,test=false){
     o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
    case 'samples':
     owner();if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
-    o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
+    delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
    case 'select':
     customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next(o.paid?'시안 확정':'견적 제안');break
    case 'deliver':
     owner();at('제작 중','시안 확정','수정 요청')
-    o.delivery=link(b.url);o.delivered=now;next('납품 확인');break
+    delete o.design;o.delivery=link(b.url);o.delivered=now;next('납품 확인');break
    case 'revise':
     customer();at('납품 확인');must(note&&o.revisions<o.quote.limit,'수정 횟수 또는 내용을 확인하세요.')
     o.revisions++;next('수정 요청');break
@@ -107,7 +137,7 @@ export function project(s,u,b,test=false){
     const {price,status}=o.claim
     if(b.approve){
      must(price===b.price&&!jobs(s).some(x=>x.transfer?.includes(note)),'송금 번호 또는 금액을 확인하세요.')
-     ;(o.transfer??=[]).push(note);o.refund=(o.refund||0)+price;note=price+'원 환불 완료'
+     ;(o.transfer??=[]).push(note);;(o.refundHistory??=[]).push({date:now,amount:price});o.refund=(o.refund||0)+price;note=price+'원 환불 완료'
     }else note='거절 · '+note
     next(o.refund===towon(o)?'취소됨':status);delete o.claim;break
    }
@@ -127,7 +157,7 @@ export function project(s,u,b,test=false){
     owner();must(o.paid&&o.status!=='취소됨'&&note&&(!b.until||validDate(b.until)))
     if(o.plan)b.until=o.plan.end
     if(b.until&&b.until!==o.until)o.renewal=false;o.report=note;o.until=clean(b.until,10);label='관리 보고서';break
-   case 'opened':customer();must(o.delivery&&!expired(o));label='납품 링크 열기';note='';break
+   case 'opened':customer();must((o.delivery||o.design&&o.delivered)&&!expired(o));label='납품 링크 열기';note='';break
    default:check(false,'지원하지 않는 작업입니다.',400)
   }
  }
