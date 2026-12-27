@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>블루아워 풀빌라 — 날짜부터 고르는 예약 | 예시 템플릿</title>
 <meta name="description" content="블루아워 풀빌라 예시 템플릿. 예시 사진·가격이며 실제 예약이 아닙니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
-body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;background:#eef4ff;color:#191f28;overflow-x:hidden;line-height:1.55}
+html,body{overflow-x:clip;max-width:100%}
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;background:#eef4ff;color:#191f28;line-height:1.55}
 img{display:block;max-width:100%;object-fit:cover}button{font-family:inherit;cursor:pointer}
 /* app top bar */
 .appbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #e5e8eb}
@@ -97,20 +98,85 @@ section.card h2{font-size:22px;font-weight:900;letter-spacing:-.02em;margin-bott
 .fine{font-size:12px;color:#8b95a1;text-align:center;margin-top:12px;line-height:1.7}
 .msg{font-size:13px;color:#1b64da;font-weight:700;margin-top:12px;min-height:20px;text-align:center}
 footer{padding:10px 20px 110px;text-align:center;color:#8b95a1;font-size:12px;line-height:1.9}
+/* calendar swipe nav (mobile/tablet only) */
+.cal-nav{display:none}
+/* toast */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:70;background:#191f28;color:#fff;border-radius:16px;padding:15px 18px;font-size:14px;font-weight:700;text-align:center;line-height:1.6;box-shadow:0 16px 40px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:none}
+@media(min-width:961px){.toast{left:auto;right:24px;bottom:24px;max-width:380px}}
 /* mobile bottom bar */
 .mobilebar{display:none}
 @media(max-width:960px){
  .layout{grid-template-columns:1fr}.summary{display:none}
- .cal-grid{grid-template-columns:1fr}.search-row{grid-template-columns:1fr 1fr}
- .search-btn{grid-column:1/-1;padding:16px}
+ /* calendar: one month at a time, horizontal swipe */
+ .cal-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .cal-grid::-webkit-scrollbar{display:none}
+ .month{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 2px}
+ .cal-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+ .cal-nav>button{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid #e5e8eb;background:#fff;font-size:20px;line-height:1;color:#1b64da;font-weight:800}
+ .cal-nav>button:disabled{color:#d1d6db;background:#f9fafb}
+ .cal-dots{display:flex;gap:7px}
+ .cal-dots button{width:9px;height:9px;border:0;border-radius:999px;background:#d1d6db;padding:0;transition:width .2s,background .2s}
+ .cal-dots button.on{width:24px;background:#3182f6}
+ .cal-nav-label{font-size:12px;color:#8b95a1;font-weight:600;white-space:nowrap}
+ .search-row{grid-template-columns:1fr 1fr}
+ .search-btn{padding:16px;min-height:56px}
  .room{grid-template-columns:110px 1fr}.room img{width:110px;height:110px}
  .room-side{grid-column:1/-1;text-align:left;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
  .select-btn{width:auto;margin-top:0;margin-left:auto}
  .appbar nav a:not(.pill-cta){display:none}
- .mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#191f28;color:#fff;border-radius:20px;padding:14px 18px;align-items:center;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
- .mobilebar small{display:block;color:#b0b8c1;font-size:11px}
- .mobilebar strong{font-size:19px}
- .mobilebar button{margin-left:auto;background:#3182f6;color:#fff;border:0;border-radius:14px;padding:14px 22px;font-weight:900;font-size:15px;white-space:nowrap}
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:28px}
+ .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(25,31,40,.97);backdrop-filter:blur(10px);color:#fff;border-radius:20px 20px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));align-items:center;gap:14px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+ .mobilebar>div{min-width:0;flex:1}
+ .mobilebar small{display:block;color:#b0b8c1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mobilebar strong{font-size:20px;white-space:nowrap}
+ .mobilebar button{margin-left:auto;background:#3182f6;color:#fff;border:0;border-radius:14px;padding:0 20px;min-height:52px;font-weight:900;font-size:15px;white-space:nowrap;flex:0 0 auto}
+}
+@media(max-width:640px){
+ /* full-bleed: kill stacked paddings that squeezed the calendar */
+ .wrap{padding:0}
+ .notice{margin:12px 12px 0;padding:10px 14px;font-size:12.5px;border-radius:12px}
+ .appbar-in{padding:10px 16px;gap:10px}
+ .brand{font-size:17px;min-width:0}
+ .brand small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .appbar nav{flex:0 0 auto}
+ .appbar nav a{padding:10px 16px}
+ .hero{margin:12px 0 0;border-radius:24px 24px 0 0;padding:26px 0 0}
+ .hero h1{font-size:30px;padding:0 20px}
+ .hero p{padding:0 20px;font-size:14px;margin:10px 0 20px}
+ .booking{padding:18px 12px 18px;border-radius:24px 24px 0 0;box-shadow:none}
+ .booking-head{padding:0 4px;margin-bottom:12px}
+ .legend{gap:10px}
+ .month h3{font-size:17px;margin-bottom:10px}
+ .dow,.days{gap:4px}
+ .day{min-height:58px;font-size:16px;border-radius:14px;padding:9px 0 6px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .day small{font-size:10px;margin-top:2px}
+ .search-row{gap:8px;margin-top:16px}
+ .field{padding:10px 14px;border-radius:14px;min-height:56px;min-width:0}
+ .field input{font-size:14px;min-width:0}
+ .field select{font-size:16px;min-height:24px}
+ .search-btn{min-height:56px;border-radius:14px;padding:0 12px}
+ .hint{padding:0 4px;font-size:12.5px}
+ .layout{gap:0;padding-bottom:8px}
+ section.card{border-radius:20px;padding:22px 16px;margin:16px 12px 0}
+ section.card h2{font-size:20px}
+ /* room comparison: full-width photo card, price + CTA row */
+ .room{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border-radius:20px;margin-bottom:16px}
+ .room img{width:100%;height:196px;border-radius:0}
+ .room>div:nth-child(2){padding:16px 16px 0;width:100%}
+ .room h3{font-size:18px;line-height:1.35}
+ .room-side{width:100%;padding:14px 16px 16px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap;text-align:left;border-top:1px dashed #e5e8eb;margin-top:14px;background:#fbfdff}
+ .room.on .room-side{background:#eef6ff}
+ .room-side .amt{font-size:20px;line-height:1.3}
+ .room-side .per{line-height:1.5}
+ .select-btn{margin:0 0 0 auto;width:auto;min-width:124px;min-height:52px;padding:0 18px;font-size:15px;flex:0 0 auto}
+ .strip{margin:0 -16px;padding:0 16px 8px;gap:10px}
+ .strip figure{flex:0 0 84%}
+ .strip img{width:100%;height:208px}
+ .opt{padding:16px 2px;min-height:64px}
+ .opt input{width:26px;height:26px;flex:0 0 auto}
+ .opt .right{gap:10px}
 }
 </style></head><body>
 <header class="appbar"><div class="appbar-in">
@@ -130,6 +196,12 @@ footer{padding:10px 20px 110px;text-align:center;color:#8b95a1;font-size:12px;li
     <div class="legend"><span><i style="background:#3182f6"></i>선택</span><span><i style="background:#e8f3ff"></i>숙박 기간</span><span><i style="background:#f2f4f6"></i>마감</span></div>
    </div>
    <div class="cal-grid" id="cal"></div>
+   <div class="cal-nav" aria-label="달 넘기기">
+    <button type="button" id="calPrev" aria-label="이전 달">‹</button>
+    <div class="cal-dots" id="calDots"><button type="button" aria-label="첫 번째 달"></button><button type="button" aria-label="두 번째 달"></button></div>
+    <span class="cal-nav-label" id="calLabel">1 / 2 · 옆으로 넘겨 다음 달</span>
+    <button type="button" id="calNext" aria-label="다음 달">›</button>
+   </div>
    <div class="search-row">
     <div class="field"><label>체크인</label><input id="ciText" readonly value="날짜를 눌러주세요"></div>
     <div class="field"><label>체크아웃</label><input id="coText" readonly value="날짜를 눌러주세요"></div>
@@ -159,7 +231,7 @@ footer{padding:10px 20px 110px;text-align:center;color:#8b95a1;font-size:12px;li
    </section>
 
    <section class="card" id="options">
-    <h2>옵션 추가</h2><p class="sub">필요한 것만 골라 담으세요. 오른쪽 요약에 바로 반영됩니다. (예시 가격)</p>
+    <h2>옵션 추가</h2><p class="sub">필요한 것만 골라 담으세요. 총액에 바로 반영됩니다. (예시 가격)</p>
     <div id="optList"></div>
    </section>
 
@@ -194,6 +266,8 @@ footer{padding:10px 20px 110px;text-align:center;color:#8b95a1;font-size:12px;li
  <button id="mBtn" type="button">예약 신청 (예시)</button>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 var ROOMS=[
  {id:'a',name:'블루 스위트 — 프라이빗 풀',weekday:320000,weekend:420000,base:2,max:4,size:'66㎡',pool:'프라이빗 풀 8m',bed:'킹 침대 1',tags:['프라이빗 풀','오션뷰'],img:'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1600&q=80',desc:'풀과 거실이 한눈에 이어지는 대표 객실'},
@@ -216,7 +290,7 @@ var today=new Date();today.setHours(0,0,0,0);
 var soldOut={};[3,4,11,18,25].forEach(function(n){var d=new Date(today.getTime()+n*864e5);soldOut[key(d)]=true});
 
 function renderCal(){
- var cal=document.getElementById('cal');cal.innerHTML='';
+ var cal=document.getElementById('cal');var keepScroll=cal.scrollLeft;cal.innerHTML='';
  for(var m=0;m<2;m++){
   var base=new Date(today.getFullYear(),today.getMonth()+m,1);
   var box=document.createElement('div');box.className='month';
@@ -245,7 +319,20 @@ function renderCal(){
   }
   box.appendChild(days);cal.appendChild(box);
  }
+ cal.scrollLeft=keepScroll;updateCalNav();
 }
+function calPage(){var cal=document.getElementById('cal');return cal.clientWidth?Math.round(cal.scrollLeft/cal.clientWidth):0}
+function updateCalNav(){
+ var p=Math.min(1,Math.max(0,calPage()));
+ var dots=document.getElementById('calDots').children;
+ for(var i=0;i<dots.length;i++)dots[i].className=(i===p?'on':'');
+ document.getElementById('calPrev').disabled=(p<=0);
+ document.getElementById('calNext').disabled=(p>=1);
+ document.getElementById('calLabel').textContent=(p+1)+' / 2 · 옆으로 넘겨 다음 달';
+}
+function goCal(p){var cal=document.getElementById('cal');cal.scrollTo({left:p*cal.clientWidth,behavior:'smooth'})}
+var toastTimer=null;
+function showToast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},4200)}
 function pickDate(date){
  if(!state.checkin||(state.checkin&&state.checkout)||date<=state.checkin){
   state.checkin=date;state.checkout=null;
@@ -253,10 +340,11 @@ function pickDate(date){
   /* if range contains sold-out night, restart */
   var cur=new Date(state.checkin),blocked=false;
   while(cur<date){if(soldOut[key(cur)])blocked=true;cur=new Date(cur.getTime()+864e5)}
-  if(blocked){state.checkin=date;state.checkout=null;document.getElementById('hint').innerHTML='선택 기간에 <b>마감일</b>이 있어 체크인을 다시 잡았습니다.';}
+  if(blocked){state.checkin=date;state.checkout=null;}
   else state.checkout=date;
  }
  renderCal();update();
+ if(typeof blocked!=='undefined'&&blocked)document.getElementById('hint').innerHTML='선택 기간에 <b>마감일</b>이 있어 체크인을 다시 잡았습니다. 체크아웃을 눌러주세요.';
 }
 function nights(){if(!state.checkin||!state.checkout)return 0;return Math.round((state.checkout-state.checkin)/864e5)}
 function roomCost(r){
@@ -274,7 +362,7 @@ function renderRooms(){
   el.innerHTML='<img src="'+r.img+'" alt="'+r.name+' 예시 사진">'
    +'<div><h3>'+r.name+'</h3><div class="badges">'+r.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'<span class="gray">기준 '+r.base+'명 · 최대 '+r.max+'명</span></div>'
    +'<p class="spec">'+r.desc+'<br>'+r.size+' · '+r.pool+' · '+r.bed+'</p></div>'
-   +'<div class="room-side"><div><div class="per">평일 1박 (예시)</div><div class="amt">'+won(r.weekday)+'</div>'
+   +'<div class="room-side"><div><div class="per">평일 1박 (예시)</div><div class="amt">'+won(r.weekday)+'</div><div class="per">주말 '+won(r.weekend)+'</div>'
    +'<div class="total-note">'+(c?nights()+'박 총 '+won(c.total):'날짜 선택 시 총액 표시')+'</div></div>'
    +'<button type="button" class="select-btn">'+(state.room===i?'선택됨 ✓':'이 객실 선택')+'</button></div>';
   el.querySelector('.select-btn').addEventListener('click',function(){state.room=i;update()});
@@ -312,14 +400,18 @@ function update(){
  document.getElementById('sumLines').innerHTML=lines;
  document.getElementById('sumTotal').textContent=c?won(total):'— 원';
  document.getElementById('mTotal').textContent=c?won(total):'— 원';
+ var hint=document.getElementById('hint');
+ if(c)hint.innerHTML='<b>'+n+'박</b> 선택됨 · 아래 객실에서 총액을 비교해 보세요. 날짜를 다시 누르면 새로 잡힙니다.';
+ else if(state.checkin)hint.innerHTML='체크인 <b>'+fmt(state.checkin)+'</b> · 이제 체크아웃 날짜를 눌러주세요.';
+ else hint.innerHTML='첫 번째 클릭이 <b>체크인</b>, 두 번째 클릭이 <b>체크아웃</b>입니다. 주말 요금과 마감일이 달력에 표시됩니다. (예시)';
  document.getElementById('mDates').textContent=c?(fmt(state.checkin)+' · '+n+'박 · '+r.name.split(' —')[0]):'날짜를 선택하세요';
  return {r:r,n:n,total:total,ready:!!c};
 }
 function reserve(){
  var u=update(),m=document.getElementById('msg');
- if(!u.ready){m.textContent='먼저 달력에서 체크인과 체크아웃을 선택해 주세요.';document.getElementById('booking').scrollIntoView({behavior:'smooth'});return}
+ if(!u.ready){m.textContent='먼저 달력에서 체크인과 체크아웃을 선택해 주세요.';showToast('먼저 달력에서 체크인과 체크아웃을 선택해 주세요.');document.getElementById('booking').scrollIntoView({behavior:'smooth'});return}
  m.textContent=u.r.name+' '+u.n+'박, 예시 금액 '+won(u.total)+'으로 신청이 접수된 것처럼 표시됩니다. (실제 예약 아님)';
- alert('예시 템플릿입니다.\n'+u.r.name+' · '+u.n+'박 · '+won(u.total)+'\n실제 예약·결제는 이루어지지 않습니다.');
+ showToast('예시 템플릿입니다. '+u.r.name+' · '+u.n+'박 · '+won(u.total)+' — 실제 예약·결제는 이루어지지 않습니다.');
 }
 document.getElementById('guests').addEventListener('change',update);
 document.getElementById('resetBtn').addEventListener('click',function(){state.checkin=null;state.checkout=null;renderCal();update()});
@@ -328,5 +420,13 @@ document.getElementById('mBtn').addEventListener('click',reserve);
 /* default: check in +7, out +9 (skip if sold out by shifting) */
 (function(){var s=7;while(soldOut[key(new Date(today.getTime()+s*864e5))]||soldOut[key(new Date(today.getTime()+(s+1)*864e5))])s++;
  state.checkin=new Date(today.getTime()+s*864e5);state.checkout=new Date(today.getTime()+(s+2)*864e5);})();
+(function(){
+ var cal=document.getElementById('cal'),ticking=false;
+ cal.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){updateCalNav();ticking=false})}});
+ document.getElementById('calPrev').addEventListener('click',function(){goCal(calPage()-1)});
+ document.getElementById('calNext').addEventListener('click',function(){goCal(calPage()+1)});
+ var dots=document.getElementById('calDots').children;
+ for(var i=0;i<dots.length;i++)(function(idx){dots[idx].addEventListener('click',function(){goCal(idx)})})(i);
+})();
 renderCal();update();
 </script></body></html>
