@@ -1,3 +1,4 @@
+import {standaloneSamples} from '../portfolio/sample-pages.mjs'
 import {loopSources} from './loop.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -46,9 +47,10 @@ for(const path of fs.readdirSync('public',{recursive:true})){
  if(!/<\/head>/i.test(html))throw Error('Missing head: '+path)
  const mode=path==='index.html'||path==='portfolio.html'||path==='examples.html'||path.startsWith('portfolio/')||['contact.html','diagnosis.html'].includes(path)?'overlay':
   path==='me.html'?'editor':
-  /^(dealer\/|stay\/|bike\/|wear\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
+  /^(demo-|dealer\/|stay\/|bike\/|wear\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
   path==='order.html'?'order':
   /^(me-service\.|me\/|menu-photo\.|profile\.|booth\.)/.test(path)?'tools':'simple'
+ if(standaloneSamples.has(path))html=html.replace('<body','<body data-gp-sample="'+standaloneSamples.get(path)+'"')
  html=html.replace('<body', '<body data-gp-layout="'+mode+'"').replace(/<link\b[^>]*\brel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'')
  .replace(/<\/head>/i,()=>'<link rel="icon" href="/favicon.ico"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'+inject+'</head>')
  .replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+hash(js))

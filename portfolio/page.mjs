@@ -61,7 +61,7 @@ export async function examplesPage({samples,fee,esc}){
   const {id,name,category,structureLabel,desc,photo,photoAlt,url}=sample
   const type=Object.keys(groups).find(key=>groups[key].some(v=>v.endsWith('*')?id.startsWith(v.slice(0,-1)):id===v))||'기타'
   return {id,name:name||category,kind:category,type,poster:photo,alt:photoAlt,caption:category,text:desc,
-   url:url||'/order.html?sample='+encodeURIComponent(id)+'#/homepage'}
+   url}
  })
  const body=await gallery(works,esc,fee,[...Object.keys(groups),'기타'])
  const file='public/examples.html'
