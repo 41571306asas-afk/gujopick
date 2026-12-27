@@ -74,7 +74,7 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  const N=naming(tpl,doc),names=[...(tpl.words||[])],hit=v=>names.some(n=>v.includes(n)),left=[]
  for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.blank||!shown(s)||s.g)continue;const v=doc.t[k]??s.v;if(hit(v))left.push(say('t',k,v));if(doc.t[k]===undefined&&FACT.test(v)&&v.length>5)facts.push(say('t',k,v))}
  for(const [k,L] of Object.entries(tpl.l)){
-  if(!shown(L)||!L.rows.length)continue;if(doc.auto?.l[k]&&doc.l[k]&&mark(doc.l[k])===doc.auto.l[k])facts.push({...say('l',k,N.list(k)+' '+doc.l[k].length+'개는 업종에 맞춰 자동으로 채운 예시입니다. 실제 내용과 금액으로 바꿔 주세요'),list:1});const same=!doc.l[k];if(L.fact&&same){facts.push({...say('l',k,L.label+' '+L.rows.length+'개'),list:1,must:L.mz!==undefined?!doc.hide.includes(L.mz):/후기/.test(L.label)});continue}
+  if(!shown(L)||!L.rows.length)continue;if(doc.auto?.l[k]&&doc.l[k]&&mark(doc.l[k])===doc.auto.l[k])facts.push({...say('l',k,N.list(k)+' ('+doc.l[k].length+'개) 확인하고 고치기'),list:1});const same=!doc.l[k];if(L.fact&&same){facts.push({...say('l',k,L.label+' '+L.rows.length+'개'),list:1,must:L.mz!==undefined?!doc.hide.includes(L.mz):/후기/.test(L.label)});continue}
   if(same&&(L.main!==undefined||L.rows.length>2&&L.f.some(([,,s])=>s.t==='num')))facts.push({...say('l',k,L.label+' '+L.rows.length+'개가 견본 내용 그대로입니다'),list:1})
   const now=doc.l[k]||L.rows;for(const [c,,s] of L.f)if(s.t==='text')for(const r of now)if(typeof r[c]==='string'&&hit(r[c])){left.push(say('l',k,r[c]));break}
  }
@@ -86,8 +86,8 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  const fake=facts.filter(x=>x.must);if(fake.length)block.push('견본 후기가 그대로 있습니다. 실제 후기로 바꾸거나 그 구역을 숨겨 주세요.')
  // 바뀐 이름이나 금액이 다른 문구에 옛 값으로 남아 있는지
  for(const [k,s] of Object.entries(tpl.n))if(doc.n[k]!==undefined&&s.v>=1000){const o=s.v.toLocaleString('en-US');for(const [q,x] of Object.entries(tpl.t))if(!x.a&&!x.g&&!x.off&&(doc.t[q]??x.v).includes(o)){warn.push('‘'+(N.num(k)||s.label)+'’ 금액을 바꿨는데 “'+(doc.t[q]??x.v).slice(0,40)+'” 문구에는 '+o+'원이 남아 있습니다.');break}}
- const n=sampleCount(doc,tpl);if(n)warn.push('견본 사진이 '+n+'장 남아 있습니다. 실제 사진으로 바꾸면 더 정확합니다. 남아 있으면 하단에 예시 이미지라고 표시합니다.')
- if(!i.address)warn.push('주소가 없어 주소가 들어갈 자리가 비어 있습니다.')
+ const n=sampleCount(doc,tpl);if(n)warn.push((doc.auto?'업종 예시 사진이 ':'견본 사진이 ')+n+'장 남아 있습니다. 실제 사진으로 바꾸면 더 정확합니다. 남아 있으면 하단에 예시 이미지라고 표시합니다.')
+ if(!i.address)warn.push(doc.gap?'주소를 넣으면 오시는 길 안내가 함께 표시됩니다.':'주소가 없어 주소가 들어갈 자리가 비어 있습니다.')
  return {block,warn,facts,left}
 }
 const STOCK=v=>/^media:/.test(v?.src||'')
