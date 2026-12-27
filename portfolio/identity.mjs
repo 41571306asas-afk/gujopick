@@ -196,7 +196,7 @@ export async function install(file){
   mongreek:[1092,2125,'#ffffff'],ongyeol:[985,2122,'#ffffff']
  }
  const covers={
-  ongyeol:[172,986,355,355,'온결치과 야간 외벽 간판'],
+  ongyeol:[214,986,355,355,'온결치과 야간 외벽 간판'],
   gyeolseung:[421,1880,239,239,'결승태권도 원목 안내 데스크'],
   deungbul:[516,516,504,504,'등불 검정 앞치마 자수'],
   taegun:[4,4,504,504,'태건건설 외벽 입체 간판'],
