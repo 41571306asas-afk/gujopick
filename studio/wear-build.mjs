@@ -34,9 +34,14 @@ export function makeWear(dir){
    .replace('ci=(i+3)%3','ci=(i+C.length)%C.length').replace('k===ci','k===ci%I.length')
   if(slug==='mono')code=code.replace('const IT=',`if(gpCustom)for(const [j,rows] of [T,B].entries())rows.forEach((_,i)=>{const item=STORE.items[(i*2+j)%STORE.items.length];rows[i]=[item.n,gpSale(item),item.v[0][0]]})
 const IT=`).replaceAll('src="p/t${i}.webp"','src="${gpPhoto("t"+i)}"').replaceAll('src="p/b${i}.webp"','src="${gpPhoto("b"+i)}"')
-  if(slug==='mono')code=code.replace("let size='L'", "let size=gpCustom&&STORE.items[0].zs?.[0]||'L'").replace("['M','L','XL','2XL'].map(s=>", "(gpCustom&&STORE.items[0].zs||['M','L','XL','2XL']).map(s=>")
+  if(slug==='mono')code=code.replace("let size='L'", "let size=gpCustom&&STORE.items[0].zs?.[0]||'L'").replace('size=b.dataset.s;', 'size=gpSafe(b.dataset.s);').replace("['M','L','XL','2XL'].map(s=>", "(gpCustom&&STORE.items[0].zs||['M','L','XL','2XL']).map(s=>")
   if(slug==='denim')code=code.replace("n:'카펜터 데님',p:[69000,75000,82000][ct]","n:STORE.hero.n,p:gpCustom?STORE.hero.p:[69000,75000,82000][ct]").replace("const TX=","if(gpCustom)CT.forEach(v=>v[2]=SHOP.won(STORE.hero.p));const TX=")
-  if(slug==='tailor')code=code.replaceAll('src="p/hc${i}.webp"','src="${gpPhoto("hc"+i)}"')
+  if(slug==='denim')code=code.replace('sz=31;', "sz=gpCustom&&STORE.items[0].zs?.[0]||31;")
+   .replace('[28,29,30,31,32,33,34,36].map', '(gpCustom&&STORE.items[0].zs||[28,29,30,31,32,33,34,36]).map')
+   .replace('sz=+b.dataset.s;', 'sz=gpCustom&&STORE.items[0].zs?gpSafe(b.dataset.s):+b.dataset.s;')
+   .replace("k:'df'+ct","k:STORE.hero?.img||'df'+ct")
+  if(slug==='knit')code=code.replace("q?q[5]:null", "gpCustom?[['상품 설명',i.d],['색상',i.v.map(x=>x[0]).join(', ')],['사이즈',i.zs?.join(', ')||'문의']]:q?q[5]:null")
+  if(slug==='tailor')code=code.replace("k:'b_chino'", "k:STORE.hero.img||'b_chino'").replace('베이지, 기장', '${gpCustom?STORE.items[0].v[0][0]:"베이지"}, 기장').replaceAll('src="p/hc${i}.webp"','src="${gpPhoto("hc"+i)}"')
   const bundle='(()=>{\n'+binding.replace('/*CSS*/',()=>JSON.stringify(css)).replace('/*HTML*/',()=>JSON.stringify(markup))+'\n'+code+'\n})();'
   fs.writeFileSync(dir+'/wear-'+slug+'.js',bundle)
  }

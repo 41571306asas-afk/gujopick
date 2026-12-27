@@ -18,6 +18,21 @@ styleNode.textContent=gpFrame.css+'\n#gpContact{position:fixed;z-index:9990;righ
 if(gpFrame.id==='11')styleNode.append(' .hero{overflow:clip}')
 document.head.appendChild(styleNode)
 document.body.innerHTML=gpText
+const highlights=(pBiz.highlights||'').split('\n')
+document.querySelectorAll('[data-gp-count]').forEach((el,i)=>{
+ const [number,unit,caption]=String(highlights[i]||'').split('|').map(v=>v.trim())
+ if(!/^\d{1,7}(\.\d)?$/.test(number)||!caption)return
+ const wrap=el.closest('.stat'),group=el.parentElement
+ if(!wrap||!group||group===wrap)return
+ const suffix=document.createElement('small')
+ suffix.textContent=unit||''
+ el.dataset.count=number;el.dataset.dec=number.includes('.')?'1':'0'
+ el.textContent=matchMedia('(prefers-reduced-motion:reduce)').matches?number:'0'
+ if(el.textContent!=='0')el.removeAttribute('data-count')
+ group.replaceChildren(el,suffix)
+ const label=wrap.querySelector('.lab,p')||group.nextElementSibling
+ if(label)label.textContent=caption
+})
 document.querySelectorAll('[data-pic]').forEach(x=>{x.src=gpPic((gpFrame.id==='13'&&x.closest('#win')||gpFrame.id==='12'&&x.closest('picture'))?0:+x.dataset.pic);x.alt=gpItem(+x.dataset.pic).name})
 const gpContacts=document.createElement('details');gpContacts.id='gpContact'
 const gpLinks=[[phoneLink,pBiz.phone],[pBiz.place||(pBiz.address?'https://map.naver.com/p/search/'+encodeURIComponent(pBiz.address):''),'오시는 길'],[pBiz.instagram,'인스타그램'],[pBiz.kakao,'카카오톡']]
@@ -34,13 +49,13 @@ function gpAmount(v){
 function gpRooms(rooms){
  Object.values(rooms).forEach((r,i)=>{
   const x=gpItem(i)
-  Object.assign(r,{no:'0'+(i+1),name:gpEscape(x.name),display:gpEscape(x.price),img:gpPic(i),alt:gpEscape(x.name),desc:gpEscape(x.desc),sub:gpEscape(x.desc),feats:[gpEscape(gpData.T),gpEscape(gpData.L)],spec:[['분야',gpEscape(gpData.I)],['가격',gpEscape(x.price)],['문의',gpEscape(gpData.P)]],en:'0'+(i+1),price:gpAmount(x.price),weekday:gpAmount(x.price),weekend:gpAmount(x.extra[0])||gpAmount(x.price)})
+  Object.assign(r,{base:Number(x.extra[1])||1,max:Number(x.extra[2])||99,gpExtra:gpAmount(x.extra[3]),no:'0'+(i+1),name:gpEscape(x.name),display:gpEscape(x.price),img:gpPic(i),alt:gpEscape(x.name),desc:gpEscape(x.desc),sub:gpEscape(x.desc),feats:[gpEscape(gpData.T),gpEscape(gpData.L)],spec:[['분야',gpEscape(gpData.I)],['가격',gpEscape(x.price)],['문의',gpEscape(gpData.P)]],en:'0'+(i+1),price:gpAmount(x.price),weekday:gpAmount(x.price),weekend:gpAmount(x.extra[0])||gpAmount(x.price)})
  })
  return rooms
 }
-function gpCard(el,i){
+function gpCard(el,i,c,active){
  const x=gpItem(i)
- el.innerHTML='<img src="'+gpEscape(gpPic(i))+'" alt=""><div><h3>'+gpEscape(x.name)+'</h3><p class="spec">'+gpEscape(x.desc)+'</p></div><div class="room-side"><div class="amt">'+gpEscape(x.price)+'</div><button type="button" class="select-btn">선택</button></div>'
+ el.innerHTML='<img src="'+gpEscape(gpPic(i))+'" alt=""><div><h3>'+gpEscape(x.name)+'</h3><p class="spec">'+gpEscape(x.desc)+'</p></div><div class="room-side"><div class="amt">'+gpEscape(x.price)+'</div><div class="per">금·토 '+gpEscape(x.extra[0]||x.price)+'</div><div class="total-note">'+(c&&gpAmount(x.price)?'숙박료 '+c.total.toLocaleString('ko-KR')+'원':'날짜 선택')+'</div><button type="button" class="select-btn">'+(active?'선택됨 ✓':'선택')+'</button></div>'
 }
 let gpChoice=0
 let gpDates=[],gpRefresh=()=>{}
@@ -68,9 +83,26 @@ if(+gpFrame.id<=10){
   const extra=valid&&base?Math.max(0,people-base)*fee*nights:0
   const warning=max&&people>max?'최대 '+max+'명까지 가능합니다':!valid?'숙박 날짜를 확인하세요':!rate?'금액 문의':''
   const total=warning||nights+'박 · '+fmt(stay+extra+options)
-  show('sumTotal rTotal mTotal bbSum total totalPrice',total)
+  show('amount sumTotal rTotal mTotal bbSum total totalPrice',total)
+  const summary=el('sumRows')||el('sumLines')
+  if(summary){
+   summary.replaceChildren()
+   for(const [title,price] of [['숙박료',stay],['인원 추가',extra],['선택 옵션',options]]){
+    if(!price||warning)continue
+    const row=document.createElement('div'),name=document.createElement('span'),money=document.createElement('b')
+    row.className=el('sumRows')?'sum-row':'line';name.textContent=title;money.textContent=fmt(price)
+    row.append(name,money);summary.append(row)
+   }
+  }
   show('sumStay rowRoom rRoomAmt',valid?fmt(stay):'—')
-  show('sumGuest sumExtra rGuestAmt rExtraAmt',fmt(extra))
+  const first=gpFrame.id==='01'
+  const toggle=(id,price)=>{if(el(id))el(id).style.display=price&&!warning?'flex':'none'}
+  toggle('rExtraRow',first?extra:options);toggle('rGuestRow',extra);toggle('rOptRow',options)
+  show('rRoomLabel','객실료')
+  show('rExtraLabel rGuest','인원 추가')
+  show('rOptLabel rExtra','선택 옵션')
+  show('rExtraAmt',fmt(first?extra:options))
+  show('sumGuest sumExtra rGuestAmt',fmt(extra))
   show('sumOpt sumOpts rowOpt rOptAmt',fmt(options))
   show('sumNights nightsOut',valid?nights+'박':'—')
   show('sumRoomName',room.name)

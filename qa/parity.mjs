@@ -4,27 +4,7 @@ import {createRequire} from 'node:module'
 const get=createRequire(process.env.QA_DEPS||import.meta.url)
 const {chromium}=get('playwright-core')
 import sharp from 'sharp'
-import {styles,business,businessPage} from '../studio/self.mjs'
-import {packages,industries,latest,media,styles as sheets} from '../templates/registry.mjs'
-import {compose,matchIndustry} from '../studio/site/model.mjs'
-import {renderPage} from '../studio/site/render.mjs'
-import {fixtures} from '../studio/site/fixtures.mjs'
-import {example,shown} from '../studio/site/demo.mjs'
-
-const root=path.resolve('public')
-const links=Object.values(JSON.parse(fs.readFileSync('public/qa-paths.json')))
-const cases=styles.map(([id,title,industry],i)=>{
- const items=id==='bike'?'모델 A | 120만원 | 안내 | 2025 | 5000 | 125 | 정상,정상,정상,80%,70%,정상,없음,양호\n모델 B | 200만원 | 안내 | 2026 | 500 | 450':id==='stay'?'독채 | 190000 | 1박 | 250000':Array.from({length:6},(_,n)=>'상품 '+(n+1)+' | 85000 | 안내').join('\n')
- const p=business({template:id,industry,items,shop:'비교매장',representative:'시험대표',phone:'01000000000',registration:'0000000000',intro:'방문 안내',hours:'평일 10–18시'})
- return [id,JSON.parse(fs.readFileSync('public/qa-paths.json'))[id]||'',businessPage(p,{cover:'/tpl/media/pet-terrier.webp'})]
-})
-for(const id of Object.keys(latest)){
- const pkg=packages[id+'@'+latest[id]]
- if(!pkg.manifest.public)continue
- const f=fixtures.find(v=>v.id===({class:'pet',wave:'pet',mall:'phone',fork:'phone',gauge:'phone'}[id]||'hair'))
- const doc=example(compose(pkg,matchIndustry(industries,f.industry),{label:f.industry,info:f.info,data:shown(f.data)}))
- cases.push([id,links.find(l=>l.endsWith('-'+id+'/')),renderPage(doc,{css:sheets[doc.tpl.style],media})])
-}
+const cases=JSON.parse(fs.readFileSync('public/qa-paths.json','utf8')).map(([id,,url,made])=>[id,url,fs.readFileSync('public'+made,'utf8')])
 if(cases.length!==41||new Set(cases.map(c=>c[1])).size!==41||cases.some(x=>!x[1]))throw Error('Check gallery mapping '+cases.map(c=>c.slice(0,2)))
 const packaged=process.env.QA_DEPS?get('@sparticuz/chromium'):null
 const executablePath=packaged?await packaged.executablePath():process.env.TEST_CHROME
@@ -48,7 +28,14 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  })
  try{
   await page.goto('https://qa.local'+(original?src:'/made'),{waitUntil:'domcontentloaded'})
-  await page.waitForTimeout(330)
+  await page.waitForTimeout(450)
+  if(!original&&id==='pension-01'){
+   await page.evaluate(()=>{for(const [id,v] of [['checkin','2027-05-01'],['checkout','2027-05-04'],['guests','3']]){const x=document.getElementById(id);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))}})
+   await page.waitForFunction(()=>document.querySelector('#amount')?.textContent.includes('625,000'))
+  }
+  if(!original&&id==='wear-hood')await page.waitForFunction(()=>document.querySelectorAll('#cs button').length===2&&document.querySelectorAll('#sz button').length===3)
+  if(!original&&id==='wear-denim')await page.waitForFunction(()=>document.querySelectorAll('#sz button').length===3)
+  if(!original&&id==='fashion')await page.waitForFunction(()=>document.querySelectorAll('#siz button').length===3)
   if(!original&&id==='bike'){
    await page.waitForSelector('#chips [data-k="1"]',{state:'attached'})
    await page.evaluate(()=>{document.querySelector('#chips [data-k="1"]').click();if(document.querySelectorAll('#list article').length!==1)throw Error('cc filter');document.querySelector('#chips [data-k="0"]').click()})
@@ -61,6 +48,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
    if(pick)pick.dataset.qaClick='1'
    return {chars:document.body.innerText.trim().length,sections:count('section'),buttons:buttons.length,media:count('video,canvas'),motion:document.getAnimations().length,overflow:document.documentElement.scrollWidth-innerWidth,action:pick?.id||pick?.ariaLabel||pick?.textContent?.trim().slice(0,18)}
   })
+  metric.running=await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)
   const buf=await sharp(await page.screenshot({timeout:5500})).resize(16,16,{fit:'fill'}).greyscale().raw().toBuffer()
   metric.gray=Array.from(buf)
   await page.evaluate(()=>scrollTo(0,innerHeight*.8))

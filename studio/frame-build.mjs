@@ -46,7 +46,7 @@ export function makeFrames(path){
   for(const x of d.querySelectorAll('*')){
    for(const a of [...x.attributes])if(a.name==='srcset'||a.name==='title'||/^on/i.test(a.name)||a.name==='placeholder'||/^https?:/.test(a.value))x.removeAttribute(a.name)
    if(x.localName==='img'){x.removeAttribute('src');x.alt='';x.dataset.pic=String(photo++)}
-   if(x.hasAttribute('data-count'))x.removeAttribute('data-count')
+   if(x.hasAttribute('data-count')){x.removeAttribute('data-count');x.dataset.gpCount=''}
    if(x.hasAttribute('data-text'))x.dataset.text=x.textContent
    if(x.hasAttribute('data-dot'))x.dataset.dot=String([...d.querySelectorAll('[data-dot]')].indexOf(x)+1).padStart(2,'0')
    if(x.hasAttribute('data-title'))x.dataset.title='{{N}}'
@@ -61,7 +61,7 @@ export function makeFrames(path){
    .replaceAll('선택된 객실','선택됨').replaceAll('이 객실로 계산하기','선택하기').replaceAll('이 객실 선택','선택하기')
    .replace(/o.textContent=r.name\+.*?;/,'o.textContent=gpItem(i).name;')
    .replaceAll('1박 기준','안내').replaceAll('1박 · 기준 ${r.base}명','안내').replaceAll('${fmt(r.price)}원','${r.display}').replaceAll('${fmt(r.price)}','${r.display}').replaceAll('<span class="won">원</span>','')
-  if(id==='02')code=code.replace('[3,4,11,18,25].forEach','[].forEach').replace(/function update\(\)\{/, 'function update(){renderRooms();gpCalendar(state);return;').replace(/el.innerHTML=.*?;\s*el.querySelector/s,'gpCard(el,i);el.querySelector')
+  if(id==='02')code=code.replace(/var OPTIONS=\[.*?\];/s,`var OPTIONS=gpList.slice(3).map((x,i)=>({id:'gp'+i,name:gpEscape(x.name),desc:gpEscape(x.desc),price:gpAmount(x.price),perNight:false}));`).replace('state.guests-r.base)*30000*n','state.guests-r.base)*r.gpExtra*n').replace('[3,4,11,18,25].forEach','[].forEach').replace(/function update\(\)\{/, 'function update(){state.guests=+document.getElementById("guests").value;renderRooms();renderOptions();document.querySelectorAll("#optList input").forEach((v,j)=>v.dataset.gpFee=OPTIONS[j].price);gpCalendar(state);return;').replace(/el.innerHTML=.*?;\s*el.querySelector/s,'gpCard(el,i,c,state.room===i);el.querySelector')
   if(id==='11')code=code.replace(/const items=.*?;let i=/s,'const items=gpList.map((x,k)=>[x.name,x.price,gpPic(k)]);let i=').replace('name.textContent','document.getElementById("name").textContent').replace('d.innerHTML='+String.fromCharCode(96)+'<img src="${x[2]}" alt="${x[0]}">'+String.fromCharCode(96),'const img=document.createElement("img");img.src=x[2];img.alt=x[0];d.append(img)').replace('render();\n','render();\n')
   if(id==='12')code=code.replace(/won=d=>.*?;\nconst cal=/, `won=d=>gpAmount([5,6].includes(d.getDay())?gpItem(0).extra[0]:0)||gpAmount(gpItem(0).price),full=d=>(gpItem(0).extra[1]||'').split(',').map(x=>x.trim()).includes([d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'));
 const cal=`).replace("won(d)/1e4+'만'", "won(d)?(won(d)%10000===0?won(d)/10000+'만':won(d).toLocaleString('ko-KR')):'문의'").replace(/\$\('at'\).innerHTML=pick.*?;\$\('send'\)/,"$('at').textContent=pick?d.toLocaleDateString('ko-KR')+' · '+(won(d)?'1박 '+won(d).toLocaleString('ko-KR')+'원':'요금 문의'):'날짜를 선택해 주세요.';$('send')").replace(/\$\('send'\).onclick=.*?\n/,"$('send').onclick=()=>gpContacts.open=true;\n").replace("$('sunset').textContent=hm(set)","$('sunset').textContent=gpData.T")

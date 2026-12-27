@@ -517,7 +517,7 @@ if(process.env.VERCEL_ENV==='preview'){
 import {collection} from './studio/collection.mjs'
 if(process.env.VERCEL_ENV==='preview')collection('public',[...catalog.samples,...pensions,dealer,...framed])
 
-if(process.env.VERCEL_ENV==='preview')write('public/qa-paths.json',JSON.stringify(Object.fromEntries(directSamples.map(x=>[x.id,x.url]))))
+if(process.env.VERCEL_ENV==='preview'){const {pairs}=await import('./qa/compare.mjs');pairs(directSamples)}
 
 if(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='preview/unified-studio-1228'){
  const deps=fs.mkdtempSync('/tmp/gp-parity-')

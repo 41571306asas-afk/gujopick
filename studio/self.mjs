@@ -4,7 +4,7 @@ for(const [id,name] of [['wear-hood','자정상회'],['wear-knit','한코'],['we
 export const bizFields=[
  ['shop','상호명',60],['representative','대표자',35],['registration','사업자등록번호',12],['phone','공개 전화번호',18],
  ['industry','실제 업종 (예시 · 중고폰 매입)',50],['closed','휴무일',55],['address','사업장 주소',150],['hours','영업시간',100],['tagline','메인 문구',85],['intro','업체 소개',500],['items','상품명 | 가격 | 설명 (한 줄에 하나, 사진 순서대로)',700],
- ['team','담당자 · 역할 · 소개 (한 줄에 한 명, | 로 구분)',480],['place','네이버 플레이스 주소',350],['kakao','카카오톡 채널 주소',300],['instagram','인스타그램 주소',300],['email','공개 이메일',120]
+ ['team','담당자 · 역할 · 소개 (한 줄에 한 명, | 로 구분)',480],['place','네이버 플레이스 주소',350],['kakao','카카오톡 채널 주소',300],['instagram','인스타그램 주소',300],['email','공개 이메일',120],['highlights','숫자 애니메이션 · 줄마다 수치 | 단위 | 설명 (예시 3 | 개 | 객실 수)',320]
 ]
 export const slots=['logo','cover','second','third','fourth','fifth','space','staff1','staff2','staff3']
 export function business(input,strict=true){
