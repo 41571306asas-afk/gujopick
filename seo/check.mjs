@@ -25,7 +25,7 @@ for(const url of urls){
  check(d.querySelector('meta[name=robots]')?.content.startsWith('index,'),'robots')
  check(read('llms.txt').includes(url+')'),'llms')
  const ld=all('script[type="application/ld+json"]')
- check(ld.length===1,'ld')
+ check(ld.filter(x=>JSON.parse(x.textContent)['@type']!=='VideoObject').length===1,'ld') // 포트폴리오 영상 페이지는 영상 정보가 하나 더 있다
  const graph=ld.flatMap(x=>JSON.parse(x.textContent)['@graph']||[])
  for(const tag of all('script,style'))tag.remove()
  for(const a of all('a[href]')){
