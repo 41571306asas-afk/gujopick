@@ -60,7 +60,7 @@ function card(o,i){
   if(o.automatic)x+='<p>시험 쿠폰 '+won(o.automatic)+' 자동 적용 · 할인 전 금액을 입력하세요.</p>'
   if(['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
   if(s==='입금 대기')x+=form('paid','입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
-  if(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지')x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
+  if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'))x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
   if(o.paid&&s!=='취소됨')x+=fold('성과 보고 · 구독 기한',form('report','보고서 전달',text('until','관리 만료일',o.until,'date',false)+memo('측정 기간 · 자료 출처 · 검색 및 광고 성과',o.report)))
@@ -152,10 +152,10 @@ root.onsubmit=async e=>{
  if(busy)return
  const f=e.target,o=db.rows[f.closest('article')?.dataset.i],action=e.submitter?.dataset.share?'sendDraft':f.dataset.action
  const b=Object.fromEntries(new FormData(f))
- for(const k of (action==='saveDraft'||action==='sendDraft'?[]:['price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
+ for(const k of (action==='saveDraft'||action==='sendDraft'?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(['sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
+ if(['publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button[type=submit]').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
  try{

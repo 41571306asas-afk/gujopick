@@ -1,3 +1,4 @@
+import {serveTrial} from '../studio/trial.mjs'
 import {previous,attach,blockers} from '../studio/membership.mjs'
 import {broadcast,settings,subscribe} from '../studio/notices.mjs'
 import {identity} from '../studio/identity.mjs'
@@ -7,6 +8,7 @@ import {dashboard,project} from '../studio/projects.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private,no-store')
  try{
+  if(req.method==='GET'&&req.query?.trial)return await serveTrial(req,res,read)
   check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   const u=await identity(req)
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)

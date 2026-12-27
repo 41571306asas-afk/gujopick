@@ -1,3 +1,4 @@
+import {live} from './trial.mjs'
 import {qa,action,record,details,expired,spend,restore,days} from './ops.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 export const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -22,7 +23,7 @@ export function fileAccess(s,u,id){
  const linked=s.orders.filter(o=>o.photos.some(p=>p.dataUrl===id||p.result===id))
  check(!linked.length||linked.some(o=>!expired(o)),'사진 보관 기간이 끝났습니다.',403)
  const f=s.files.find(x=>x.id===id)
- check(f&&!f.removing&&!f.deleted&&(owner(u)||mine(u,f)||linked.some(o=>o.kind==='service'&&mine(u,o)&&!expired(o)&&o.design?.hero===id)||s.orders.some(o=>mine(u,o)&&!expired(o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
+ check(f&&!f.removing&&!f.deleted&&(owner(u)||mine(u,f)||linked.some(o=>o.kind==='service'&&mine(u,o)&&!expired(o)&&o.design?.hero===id&&(!o.trial||live(o)))||s.orders.some(o=>mine(u,o)&&!expired(o)&&o.status==='완료'&&o.photos.some(p=>p.result===id))),'파일을 열 수 없습니다.',403)
 }
 export function apply(s,u,b){
  check(u,'로그인이 필요합니다.',401)

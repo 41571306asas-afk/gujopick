@@ -35,9 +35,18 @@ function work(o,a){
    <div class="row"><button type="button" data-work="assist">기기 AI로 문구 작성</button><button type="button" data-work="revise">수정 요청 반영</button><button type="button" data-work="enhance">사진 자동 보정</button></div>
    <select name="layout" aria-label="디자인"><option value="0">1안 · 분할형</option><option value="1" ${d.layout?'selected':''}>2안 · 전면형</option></select>
    <div class="row">${[['view','미리보기'],['html','홈페이지 HTML'],['menu','메뉴 사진'],['detail','상세페이지 PNG'],['banner','광고 배너'],['video','세로 영상 6초']].map(([k,l])=>'<button type="button" data-work="'+k+'">'+l+'</button>').join('')}</div><p data-note role="status"></p>
-   <button type="submit">초안 저장</button> ${o.service==='홈페이지'&&!o.paid&&o.status==='견적 제안'?'<button type="submit" data-share="1">두 시안 고객에게 공개</button>':''}</form>
+   <button type="submit">초안 저장</button> ${o.service==='홈페이지'&&!o.paid&&!o.trial&&o.status==='견적 제안'?'<button type="submit" data-share="1">두 시안 고객에게 공개</button>':''}</form>
    ${o.paid&&['홈페이지','상세페이지'].includes(o.service)&&['제작 중','시안 확정','수정 요청'].includes(o.status)?form('sendFinal','저장된 홈페이지 납품'):''}`)
   }
+ }
+ if(o.trial&&o.status!=='취소됨'&&(o.design||!o.paid)){
+  const active=o.paid||Date.parse(o.trial.end)>Date.now()
+  ui+='<section><strong>'+(o.paid?'입금 확인 · 정식 게시':active?'무료 체험 중':'무료 체험 종료')+'</strong>'+
+   (o.paid?'':'<p>체험 종료 · '+date(o.trial.end)+' (한국 시간)<br>자동 결제 없이 종료되며 입금 확인 후 다시 열립니다.</p>')+
+   '<a href="/api/projects?trial='+encodeURIComponent(o.trial.key)+'" target="_blank" rel="noreferrer">홈페이지 열기 ↗</a>'+
+   (a&&!o.paid?form('extendTrial','체험 시간 연장','<label>추가 시간<input type="number" name="hours" min="1" max="8760" value="1" required></label><small>만료된 경우 지금부터 연장합니다.</small>'):'')+'</section>'
+ }else if(!a&&!o.trial&&o.design&&!o.paid&&Number.isInteger(o.choice)&&['견적 제안','입금 대기'].includes(o.status)){
+  ui+=form('publishTrial','1시간 무료 게시','<label><input type="checkbox" name="consent" required> 선택한 시안의 사진과 내용을 링크가 있는 누구나 볼 수 있도록 공개합니다.</label><small>게시 즉시 1시간 시작 · 자동 결제 없음</small>')
  }
  if(o.design){
   if(o.delivered)ui+='<button data-final="open">완성본 보기</button> <button data-final="download">홈페이지 다운로드</button>'

@@ -1,3 +1,4 @@
+import {live} from './trial.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
@@ -18,6 +19,7 @@ function link(v){
 }
 function visible(o,admin){
  const {draft:work,production,plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
+ if(o.trial&&!admin&&!live(o))delete rest.design
  if(expired(o)){delete rest.delivery;delete rest.samples;delete rest.design}
  return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
 }
@@ -79,7 +81,7 @@ export function project(s,u,b,test=false){
     const nextDraft=draft(b,o,s,u)
     o.draft=nextDraft
     if(action==='sendDraft'){
-     must(o.service==='홈페이지'&&!o.paid)
+     must(o.service==='홈페이지'&&!o.paid&&!o.trial,'게시된 시안은 납품 시 변경하세요.')
      at('견적 제안')
      o.design={...nextDraft};delete o.samples;delete o.choice;next('시안 선택')
     }else{internal=true;label='제작 초안 저장'}
@@ -111,8 +113,20 @@ export function project(s,u,b,test=false){
     owner();at('입금 대기');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
     o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
    case 'samples':
-    owner();if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
+    owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
     delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
+   case 'publishTrial':
+    customer();at('견적 제안','입금 대기')
+    must(b.consent===true&&o.service==='홈페이지'&&o.design&&Number.isInteger(o.choice)&&!o.trial&&!o.paid)
+    o.trial={key:randomUUID(),start:now,end:new Date(Date.parse(now)+3600000).toISOString()}
+    label='홈페이지 1시간 무료 게시';note='';break
+   case 'extendTrial':{
+    owner();at('견적 제안','입금 대기','시안 선택')
+    must(o.trial&&o.design&&!o.paid&&Number.isInteger(b.hours)&&b.hours>0&&b.hours<=8760,'연장할 시간을 1~8760 사이의 정수로 입력하세요.')
+    const previous=o.trial.end
+    o.trial.end=new Date(Math.max(Date.parse(now),Date.parse(previous))+3600000*b.hours).toISOString()
+    label='체험 '+b.hours+'시간 연장';note=[previous,o.trial.end].map(t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})).join(' → ');break
+   }
    case 'select':
     customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next(o.paid?'시안 확정':'견적 제안');break
    case 'deliver':

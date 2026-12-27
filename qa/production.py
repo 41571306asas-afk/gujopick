@@ -9,6 +9,9 @@ errors=[]
 def route(r,role):
  if not r.request.url.startswith('https://desk.local/'):return r.abort()
  f=r.request.url.split('desk.local/')[-1].split('?')[0]
+ if f=='api/projects' and '?trial=' in r.request.url:
+  data=call('anonymous',dict(trial=r.request.url.split('?trial=')[1]))
+  return r.fulfill(status=data['status'],body=data['d']['html'],content_type='text/html; charset=utf-8')
  if f in ('api/account','api/projects','api/studio'):
   d=call(role,dict(op='image',id=r.request.url.split('id=')[-1]) if r.request.method=='GET' else r.request.post_data_json)
   if d['status']!=200:print(d,flush=True)
@@ -73,6 +76,15 @@ with sync_playwright() as pw:
  c.frame_locator('iframe').locator('h1').wait_for()
  c.keyboard.press('Escape')
  submit(c,'select',choice='1')
+ submit(c,'publishTrial',consent=True)
+ assert not c.locator('form[data-action=extendTrial]').count()
+ link=c.locator('a[href*="?trial="]').first.get_attribute('href')
+ guest=b.new_page()
+ guest.route('**/*',lambda r:route(r,'anonymous'))
+ guest.goto('https://desk.local'+link)
+ assert '카페 온유' in guest.title()
+ a.reload();submit(a,'extendTrial',hours=2)
+ c.reload()
  submit(c,'accept',signer='시험 고객',consent=True)
  a.reload();submit(a,'paid',price=99000,note='qa-test')
  submit(a,'sendFinal')
