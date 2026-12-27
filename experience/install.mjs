@@ -38,6 +38,18 @@ const assets=['ui.js','ui.css'].map(f=>{
  return '/'+name
 })
 const inject='<link rel="stylesheet" href="'+assets[1]+'"><script defer src="'+assets[0]+'"></script>'
+// Share the existing form sheet with standalone samples without loading account scripts.
+const members=read('members.js')
+const apply=members.match(/ function openApply\(sample\)\{[\s\S]*?\n \}/)?.[0]
+if(!apply)throw Error('Missing sample application sheet')
+function previewAsset(name,text){
+ const url='/sample-'+hash(text)+'.'+name
+ write('public'+url,text)
+ return url
+}
+const tools=previewAsset('js',read('experience/sample-tools.js').replace('/*APPLY*/',()=>apply))
+const previewCss=previewAsset('css',read('experience/sample-tools.css'))
+const palette='/paint.js?v='+hash(read('public/paint.js'))
 let count=0
 for(const path of fs.readdirSync('public',{recursive:true})){
  if(!path.endsWith('.html')||/^(tm\.html|me-view\.html|mini-|_next\/|maker|projects\.html|template-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo)/.test(path))continue
@@ -50,7 +62,12 @@ for(const path of fs.readdirSync('public',{recursive:true})){
   /^(demo-|dealer\/|stay\/|bike\/|wear\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
   path==='order.html'?'order':
   /^(me-service\.|me\/|menu-photo\.|profile\.|booth\.)/.test(path)?'tools':'simple'
- if(standaloneSamples.has(path))html=html.replace('<body','<body data-gp-sample="'+standaloneSamples.get(path)+'"')
+ const standalone=standaloneSamples.has(path)
+ if(standalone)html=html.replace('<body','<body data-gp-sample="'+standaloneSamples.get(path)+'"')
+ if(standalone||html.includes('data-gp-demo="')||mode==='order'){
+  const scripts=standalone?`<script defer src="${tools}"></script><script defer src="${palette}"></script>`:''
+  html=html.replace('/paint.js?v=2',palette).replace('</head>',()=>`<link rel="stylesheet" href="${previewCss}">${scripts}</head>`)
+ }
  html=html.replace('<body', '<body data-gp-layout="'+mode+'"').replace(/<link\b[^>]*\brel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'')
  .replace(/<\/head>/i,()=>'<link rel="icon" href="/favicon.ico"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'+inject+'</head>')
  .replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+hash(js))
