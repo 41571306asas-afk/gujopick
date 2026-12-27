@@ -64,7 +64,7 @@ export function composeOrig(tpl,{label,info={},pack}={}){
  return doc
 }
 export function imagesOrig(doc){const out=new Set();(function go(v){if(PIC(v)){for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return [...out]}
-const FACT=/후기|평점|별점|만족도|재방문|누적|\d[\d,]*\s*(명|곳|건|대|회|팀)\s*(이상|이|을|의|\+)|\d+\s*년\s*(동안|째|경력|연속|전통)|경력|수상|1위|최고|최대 할인|\d+\s*%|할인|쿠폰|1\+1|무료|보증|환불|당일|이벤트|한정/
+const FACT=/후기|평점|별점|만족도|재방문|누적|\d[\d,]*\s*(명|곳|건|대|회|팀)\s*(이상|이|을|의|\+)|\d+\s*년\s*(동안|째|경력|연속|전통)|경력|수상|1위|최고|최대 할인|\d+\s*%|할인|쿠폰|1\+1|무료|보증|환불|당일|이벤트|한정|since\s*\d/i
 // 게시 전 점검. block 게시 불가, facts 사실인지 고객이 확인해야 하는 견본 문구, warn 안내
 export function reviewOrig(doc,tpl,{paid=false}={}){
  const block=[],warn=[],facts=[],i=doc.info

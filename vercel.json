@@ -331,6 +331,7 @@
     }
   ],
   "redirects": [
+    {"source":"/portfolio/yeou","destination":"/portfolio/onepercent","permanent":true},
     {
       "source": "/services/",
       "destination": "/services",
