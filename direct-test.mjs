@@ -16,16 +16,26 @@ for(const path of fs.readdirSync('public',{recursive:true})){
 }
 console.log('SAMPLES',pages.length)
 if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
+for(let i=0;i<36;i++){
+ const page=await fetch('https://gujopick.com/maker.html',{cache:'no-store'})
+ if((await page.text()).includes('industry42'))break
+ if(i===35)throw Error('waiting for release')
+ await new Promise(r=>setTimeout(r,5000))
+}
 let failures=0
 for(const w of [390,1440]){
 const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
-
+const resources=new Map()
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
- const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
- if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
- await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
+ if(u.hostname!=='gujopick.com'||a.method()!=='GET'||u.pathname.startsWith('/api/')||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ try{
+ const key=u.pathname+u.search
+ if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
+ const response=await resources.get(key)
+ if(!response.ok())console.log('HTTP',response.status(),u.pathname)
+ await r.fulfill({response})
+ }catch{await r.abort().catch(()=>{})}
 })
  const p=await ctx.newPage()
 
@@ -37,7 +47,7 @@ await ctx.route('**/*',async r=>{
  for(const [path,id] of pages){
   errors=[]
   try{
-   await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.gp-direct')
    const good=await p.evaluate(()=>{
     const btn=[...document.querySelectorAll('.gp-tools button')]
@@ -55,7 +65,7 @@ await ctx.route('**/*',async r=>{
     await link[press]()
     await p.waitForSelector('#ind')
     if(await p.inputValue('#ind')||!(await p.innerText('h1')).includes('어떤 업종'))throw Error('industry picker')
-    await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+    await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    }
    await p.locator('.gp-direct')[press]()
    if(path.startsWith('wear/')){
@@ -75,6 +85,9 @@ await ctx.route('**/*',async r=>{
     if(await p.innerText('form strong')!==title)throw Error('site id')
     await p.waitForFunction(()=>document.querySelector('form iframe')?.srcdoc.includes('QA Store'))
     const html=await p.locator('form iframe').getAttribute('srcdoc')
+    const doc=await p.evaluate(()=>new DOMParser().parseFromString(document.querySelector('form iframe').srcdoc,'text/html').body.innerText)
+    if(!doc.includes('매입')||!doc.includes('노트북'))throw Error('Missing industry copy')
+    console.log('AUTO',id,w)
     if(!html.includes('노트북')||!html.includes('매입')||!html.includes('macbook')||html.includes('헤어샵'))throw Error('industry content '+[html.includes('노트북'),html.includes('매입'),html.includes('macbook'),html.includes('헤어샵')])
    }else{
     const f='form[data-action=selfPublish]'
