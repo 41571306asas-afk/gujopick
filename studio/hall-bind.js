@@ -23,6 +23,7 @@ $('#show').style.setProperty('--n',shown.length)
  try{
   const room=new Showroom($('#gl'),$('#show'),$('.pin'),{frame:overlay,lost:()=>flat(gpData.D)})
   if(!await room.build(shown,gpData.N,p=>$('#load').style.setProperty('--p',p)))return flat(gpData.D)
+  window.gpIndustry?.hall(room)
   const go=i=>scrollTo({top:room.toY(i+2),behavior:'smooth'})
   shown.forEach((x,i)=>{
    const b=document.createElement('button');b.style.left=(i+.5)*100/shown.length+'%';b.textContent=x.name;b.onclick=()=>go(i);$('#ticks').append(b)

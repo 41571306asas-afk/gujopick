@@ -3,6 +3,7 @@ import {slotsFor,counts} from './frame-copy.mjs'
 import {parseHTML} from 'linkedom'
 import fs from 'node:fs'
 export function makeFrames(path){
+ fs.writeFileSync(path+'/industry-motion.js',read('dealer/vendor/three-kit.r186.js')+'\n;'+read('studio/industry-motion.js'))
  const runtime=fs.readFileSync('studio/frame-runtime.js','utf8')
  const files=fs.readdirSync('pension').filter(x=>/^\d\d-.*\.html$/.test(x)).sort()
  if(files.length!==10)throw Error('Check pension catalog')
@@ -11,7 +12,7 @@ export function makeFrames(path){
   const {document:d}=parseHTML(original(i<10?'pension/'+file:file,path))
   const id=String(i+1).padStart(2,'0'),slots=slotsFor(i)
   let code=[...d.querySelectorAll('script')].at(-1).textContent
-  const css=i===13?read('dealer/css/dealer.css'):i>=14?[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/url\([^)]*\)/g,'none'):d.querySelector('style').textContent
+  const css=i===13?read('dealer/css/dealer.css').replace('../fonts/ArchivoBlack.ttf','data:font/ttf;base64,'+fs.readFileSync('dealer/fonts/ArchivoBlack.ttf').toString('base64')):i>=14?[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/url\([^)]*\)/g,'none'):d.querySelector('style').textContent
   if(i>=13){
    for(const el of d.querySelectorAll('source'))el.remove()
    for(const el of d.querySelectorAll('video,[style]')){el.removeAttribute('poster');el.removeAttribute('src');if(el.getAttribute('style')?.includes('url('))el.removeAttribute('style')}
@@ -62,7 +63,7 @@ export function makeFrames(path){
   if(id==='13')code="document.documentElement.classList.add('js');"+code
 
   if(i===13)code=hall()
-  if(i===14)code=read('studio/forge-bind.js').replace('/* DRAW */',read(file).split('\n').slice(99,117).join('\n').replace('idx=n','idx=n;v.poster=gpPic(n)'))
+  if(i===14)code=read('studio/forge-bind.js').replace('/* DRAW */',read(file).split('\n').slice(99,117).join('\n').replace('idx=n','idx=n;v.dataset.scene=n;v.poster=gpPic(n)'))
   if(i===15){
    const lines=original(file,path).split('\n')
    code=read('studio/velora-bind.js').replace('/* ORIGINAL */',()=>[...lines.slice(836,855),...lines.slice(1091,1232),...lines.slice(1320,1326)].join('\n'))

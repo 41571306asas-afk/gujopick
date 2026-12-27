@@ -2,7 +2,7 @@ import fs from 'node:fs'
 export const read=x=>fs.readFileSync(x,'utf8')
 export function hall(){
  const src=x=>read('dealer/'+x+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')
- return [read('dealer/vendor/three-kit.r186.js'),
+ return [
  'const Env=(()=>{',src('src/env'),'return {HALL,bayZ,baySide,setBays,U,ENV_GLSL}})();',
  'const World=(()=>{const {HALL:H,U,ENV_GLSL,bayZ,baySide}=Env;',src('src/letters'),src('src/world'),'return {Mirror,makeHall,shadowDecal,beam}})();',
  'const Showroom=(()=>{const {U,HALL:H,bayZ,baySide,setBays}=Env;const {Mirror,makeHall,shadowDecal,beam}=World;const modelOf=()=>({photo:true});',

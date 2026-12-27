@@ -53,11 +53,11 @@ for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujopick.com(\/[^<]*))<\/
  let html=read(f).replace(/((?:src|href)="[.]?\/)(assets\/index-(?:vf1xhrg0|e56e1dsf)[.]js|search\/guide[.]css|search\/browse[.]js|site-visits[.]js)(?:[?]v=[a-f0-9]+)?"/g,(_,prefix,asset)=>prefix+asset+'?v='+revisions.get(asset)+'"')
  write(f,html)
  if(brand&&html.includes('class="gp-links"')){
-  const footer='<small>'+[brand.name,'대표 '+brand.owner,'사업자등록번호 '+brand.number].map(esc).join(' · ')+'</small>'+brand.social.map(u=>'<a href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join('')
+  const footer='<small>'+[brand.name,'대표 '+brand.owner,'사업자등록번호 '+brand.number,brand.address,brand.phone].filter(Boolean).map(esc).join(' · ')+'</small>'+brand.social.map(u=>'<a href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join('')
   html=html.replace(/(<nav class="gp-links".*?)(<\/nav>)/s,(_,head,end)=>head+footer+end).replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(_,raw)=>{
    const graph=JSON.parse(raw)
    const org=graph['@graph']?.find(x=>x['@type']==='Organization')
-   if(org)Object.assign(org,{legalName:brand.name,taxID:brand.number,sameAs:brand.social})
+   if(org)Object.assign(org,{legalName:brand.name,taxID:brand.number,telephone:brand.phone||undefined,address:brand.address||undefined,sameAs:brand.social})
    return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>'
   })
   write(f,html)

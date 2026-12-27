@@ -28,7 +28,7 @@ function ownerOfForm(f){return db.rows[f.closest('article')?.dataset.i]}
 function paint(f){
  const o=ownerOfForm(f),b=Object.fromEntries(new FormData(f)),pics={}
  const state=previews.get(f)||{}
- f.querySelector('[data-motion]').textContent=b.template==='dealer-3d'?'3D 전시관의 벽면에 상품 사진이 전시됩니다.':['detailing','supercar','bike','cinematic'].includes(b.template)?'견본의 전용 영상과 입체 모델은 등록한 사진으로 표시됩니다.':''
+ f.querySelector('[data-motion]').textContent=b.template==='dealer-3d'?'3D 전시관에 업종별 모형과 등록 사진을 배치합니다.':['detailing','supercar','bike','cinematic'].includes(b.template)?'업종별 모형과 등록 사진으로 영상을 만듭니다. 모형은 실물과 다를 수 있습니다.':''
  for(const k of slots){
   if(state[k])pics[k]=state[k]
   else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k

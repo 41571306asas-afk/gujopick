@@ -41,12 +41,12 @@ export async function serveTrial(req,res,read){
   if(/^data:image\/(png|jpeg|webp);base64,/.test(src))image=src
  }
  const nonce=randomUUID()
- res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'`)
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'`)
  const pics=Object.fromEntries(Object.keys(o.images||{}).map(k=>[k,host?'/image/'+k:'/api/projects?trial='+key+'&asset='+k]))
  const page=o.profile?businessPage(o.profile,pics,canonical,!o.paid):site(o.design,o.choice,image)
  if(!live(o))return closed()
  const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
- return res.send(page.replace('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</html>',()=>timer+'</html>'))
+ return res.send(page.replaceAll('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</html>',()=>timer+'</html>'))
 }
 function site(d,layout,image){
  const b=layout===1,c=d.color
