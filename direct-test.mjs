@@ -6,7 +6,7 @@ import {packages,latest} from './templates/registry.mjs'
 if(process.env.VERCEL_ENV!=='preview')throw Error('QA preview only')
 const dir='/tmp/gp-qa'
 execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','@sparticuz/chromium@131.0.1','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
-const req=createRequire(dir+'/index.js'),chromium=req('@sparticuz/chromium')
+const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
 const browser=await req('playwright-core').chromium.launch({args:chromium.args,executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
 const pages=[]
 for(const path of fs.readdirSync('public',{recursive:true})){
@@ -59,7 +59,7 @@ for(const w of [390,1440]){
    }else{
     const f='form[data-action=selfPublish]'
     await p.fill(f+' input[name=shop]','QA Store')
-    if(await p.inputValue(f+' select')!==id)throw Error('legacy id')
+    if(await p.inputValue(f+' select[name=template]')!==id)throw Error('legacy id')
     await p.waitForFunction(id=>{const s=document.querySelector('.builder iframe')?.srcdoc;return s?.includes('QA Store')&&s.includes('"template":"'+id+'"')},id)
    }
    ok++

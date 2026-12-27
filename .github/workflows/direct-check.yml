@@ -1,0 +1,22 @@
+name: Sample editor QA
+on:
+  push:
+    branches: [preview/direct-edit-41-1228]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: node build.mjs
+      - run: node direct-test.mjs
+        env:
+          VERCEL_ENV: preview
