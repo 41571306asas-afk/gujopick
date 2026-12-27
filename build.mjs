@@ -317,6 +317,30 @@ await import('./search-pages.mjs')
  write(file,read(file).replaceAll('견본 구조 14종','견본 구조 25종'));
 }
 
+// 펜션 시안 SEO: sitemap·llms.txt 반영 + canonical/OG 보완 (딜러 시안은 noindex라 제외)
+{
+ const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
+ let sm=read('public/sitemap.xml');
+ for(const u of pensionUrls)if(!sm.includes('<loc>'+u+'</loc>'))sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc></url>\n</urlset>');
+ write('public/sitemap.xml',sm);
+ let llms=read('public/llms.txt').replaceAll('견본 14종','견본 25종');
+ if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))
+  llms+='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
+   +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujopick.com'+v.src+'): '+v.desc).join('\n')+'\n';
+ write('public/llms.txt',llms);
+ const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('"','&quot;');
+ const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 사진·가격은 예시입니다.'],
+  ...pensions.map(v=>['public'+v.src,'https://gujopick.com'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.'])];
+ for(const [file,url,title,desc] of targets){
+  let html=read(file);
+  if(html.includes('rel="canonical"'))continue;
+  const meta='<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
+   +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'">';
+  if(!/<\/head>/i.test(html))throw Error('Pension head missing in '+file);
+  write(file,html.replace(/<\/head>/i,()=>meta+'</head>'));
+ }
+}
+
 function resolveMeHost(){
  const host=location.hostname.toLowerCase()
  if(location.pathname!=='/'||['gujopick.com','www.gujopick.com','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
