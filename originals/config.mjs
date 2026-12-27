@@ -102,7 +102,7 @@ const order={
  set:{'후기는 견본 예시입니다. 실제 작업 때는 스튜디오 후기로 바꿉니다.':'','후기는 견본 예시입니다. 실제 작업 때는 헬스장 후기로 바꿉니다.':'','후기는 견본 예시입니다. 실제 작업 때는 사장님 가게 후기로 바꿉니다.':''},
  patch:[
   // 코드에 박혀 있던 상호 글자와 숫자도 편집 자리로 꺼낸다.
-  ['children:i.map((r)=>c("div",{className:`','children:i.concat($gp.info.address?[]:$gp.or([],[{label:"문의 방법",value:"전화 또는 문의 남기기"}])).filter((r)=>r.value).map((r)=>c("div",{className:`'],
+  ['children:i.map((r)=>c("div",{className:`','children:i.concat($gp.D.gap&&!$gp.info.address?[{label:"문의 방법",value:"전화 또는 문의 남기기"}]:[]).filter((r)=>r.value).map((r)=>c("div",{className:`'],
   ['["싼타페","벤츠",','["싼타페",$gp.t("IR:a1","벤츠"),'],
   ['children:["NOVA",s("span",{className:"text-sky-300",children:"WORKS"})]}),c("nav"','children:[$gp.t("qR:a1","NOVA"),s("span",{className:"text-sky-300",children:"WORKS"})]}),c("nav"'],['children:["NOVA",s("span",{className:"text-sky-300",children:"WORKS"})]}),c("p"','children:[$gp.t("qR:a2","NOVA"),s("span",{className:"text-sky-300",children:"WORKS"})]}),c("p"'],['{to:320,suffix:"곳+"','{to:$gp.n("qR:brands",320),suffix:"곳+"'],['["ROASTED",','[$gp.t("fR:a1","ROASTED"),'],['children:"西"','children:$gp.t("TR:a1","西")'],['children:"月"','children:$gp.t("TR:a2","月")'],['children:"西月"','children:$gp.t("TR:a3","西月")'],
   ['function xt({sample:e,onBack:t,onApply:i}){return ','function xt({sample:e,onBack:t,onApply:i}){return null;return '],['function Tt({sample:e,onApply:t,dark:i=!1}){return ','function Tt({sample:e,onApply:t,dark:i=!1}){return null;return '],
