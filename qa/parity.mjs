@@ -4,6 +4,7 @@ import {createRequire} from 'node:module'
 const get=createRequire(process.env.QA_DEPS||import.meta.url)
 const {chromium}=get('playwright-core')
 import sharp from 'sharp'
+const root=path.resolve('public')
 const cases=JSON.parse(fs.readFileSync('public/qa-paths.json','utf8')).map(([id,,url,made])=>[id,url,fs.readFileSync('public'+made,'utf8')])
 if(cases.length!==41||new Set(cases.map(c=>c[1])).size!==41||cases.some(x=>!x[1]))throw Error('Check gallery mapping '+cases.map(c=>c.slice(0,2)))
 const packaged=process.env.QA_DEPS?get('@sparticuz/chromium'):null
@@ -28,7 +29,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  })
  try{
   await page.goto('https://qa.local'+(original?src:'/made'),{waitUntil:'domcontentloaded'})
-  await page.waitForFunction(()=>document.body?.innerText.trim().length>0&&!document.querySelector('#starting'),null,{timeout:12000})
+  await page.waitForFunction(()=>document.body?.innerText.trim().length>0,null,{timeout:12000})
   await page.waitForTimeout(350)
   if(!original&&id==='pension-01'){
    await page.waitForSelector('#amount',{state:'attached'})

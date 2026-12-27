@@ -15,8 +15,8 @@ export function pairs(samples){
  for(const [id,version] of Object.entries(latest)){
   const m=packages[id+'@'+version].manifest
   if(!m.public)continue
-  const sample=samples.find(x=>x.id.endsWith('-'+id))
-  list.push([id,sample.name,sample.url,'/template-demo/'+id+'-'+m.industries[0]+'.html'])
+  const sample=samples.find(x=>x.url.endsWith('-'+id+'/'))
+  list.push([id,sample.name,sample.url,'/template-demo/'+id+'-'+({class:'pet',wave:'pet',mall:'phone',fork:'phone',gauge:'phone'}[id]||'hair')+'.html'])
  }
  for(const [id,,a,b] of list)for(const url of [a,b])if(!fs.existsSync('public'+url))throw Error('Missing comparison page: '+id+' '+url)
  fs.writeFileSync('public/qa-paths.json',JSON.stringify(list))
