@@ -34,7 +34,7 @@ function ownerOfForm(f){return db.rows[f.closest('article')?.dataset.i]}
 function paint(f){
  const o=ownerOfForm(f),b=Object.fromEntries(new FormData(f)),pics={}
  const state=previews.get(f)||{}
- f.querySelector('[data-motion]').textContent=Object.keys(state).length||o?.images?.cover?'등록한 제품 사진에 맞춰 색상과 움직임을 적용합니다.':b.template==='dealer-3d'?'3D 전시관에 업종별 모형과 등록 사진을 배치합니다.':['detailing','supercar','bike','cinematic'].includes(b.template)?'업종별 모형과 등록 사진으로 영상을 만듭니다. 모형은 실물과 다를 수 있습니다.':''
+ f.querySelector('[data-motion]').textContent=kitSpec(f)?'':Object.keys(state).length||o?.images?.cover?'등록한 제품 사진에 맞춰 색상과 움직임을 적용합니다.':b.template==='dealer-3d'?'3D 전시관에 업종별 모형과 등록 사진을 배치합니다.':['detailing','supercar','bike','cinematic'].includes(b.template)?'업종별 모형과 등록 사진으로 영상을 만듭니다. 모형은 실물과 다를 수 있습니다.':''
  for(const k of slots){
   if(state[k])pics[k]=state[k]
   else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k
@@ -91,9 +91,12 @@ root.addEventListener('change',e=>{if(e.target.matches('.builder input[type=file
 root.addEventListener('click',e=>{
  if(e.target.dataset.expand){
   const f=e.target.form;paint(f)
-  sheet.innerHTML='<button type="button">닫기</button><iframe sandbox="allow-scripts" title="크게 보기" style="width:100%;height:75vh;border:0"></iframe>'
+  sheet.innerHTML='<button type="button">닫기</button> <button type="button" data-width="390">모바일</button> <button type="button" data-width="1440">PC</button><div style="overflow:auto"><iframe sandbox="allow-scripts" title="크게 보기" style="display:block;width:100%;height:75vh;border:0;margin:auto"></iframe></div>'
+  sheet.style.maxWidth='95vw'
+  sheet.addEventListener('close',()=>sheet.style.removeProperty('max-width'),{once:true})
+  for(const btn of sheet.querySelectorAll('[data-width]'))btn.onclick=()=>{sheet.querySelector('iframe').style.width=btn.dataset.width+'px'}
   sheet.querySelector('button').onclick=()=>sheet.close()
-  sheet.querySelector('iframe').srcdoc=f.querySelector('iframe').srcdoc
+  sheet.querySelector('iframe').srcdoc=f.querySelector('iframe').srcdoc.replace(/<script>document.onclick=e=>.*?<\/script>/,'')
   sheet.showModal()
  }
 })
@@ -231,9 +234,10 @@ function kitDemo(){
   $('#labBuilder').innerHTML=editor(null)
   const f=$('#labBuilder form')
   f.onsubmit=e=>{e.preventDefault();e.stopPropagation()}
+  f.closest('details').querySelector('summary').textContent=spec.name+' · 미리보기 편집'
   f.querySelector('button[type=submit]').remove()
   f.querySelector('.editorGrid').nextElementSibling?.remove()
-  while(f.lastElementChild!==f.querySelector('.editorGrid'))f.lastElementChild.remove()
+  const grid=f.querySelector('.editorGrid');f.replaceChildren(grid)
   for(const [k,v] of Object.entries({template:key,shop:'예시 상점',industry:'카페',tagline:'오늘은 조금 천천히',items:'필터 커피 | 오늘의 원두\n카페 라테 | 우유와 에스프레소',intro:'조용히 커피를 즐기는 동네 카페입니다.'}))f.elements[k].value=v
   previews.set(f,{cover:'/assets/cafe-main-nq5npgc7.jpg'})
   f.closest('details').open=true

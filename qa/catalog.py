@@ -1,36 +1,65 @@
-from playwright.sync_api import sync_playwright
+# Reuse the existing isolated request bridge and its three test roles.
 from pathlib import Path
-from urllib.parse import urlsplit
-import re,sys,os
-root=Path(sys.argv[1])
-with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.getenv('TEST_CHROME'),args=['--no-sandbox'])
- p=b.new_page()
- errors=[]
- p.on('pageerror',lambda e:errors.append(str(e)[:120]))
- def route(r):
-  u=urlsplit(r.request.url)
-  f=root/u.path.lstrip('/')
-  if u.hostname=='desk.local' and f.is_file():return r.fulfill(path=f)
-  return r.abort()
- p.route('**/*',route)
- pages=sorted(root.glob('demo-*.html'))
- assert len(pages)==28
- bad=[]
- for w in [390,1440]:
-  p.set_viewport_size({'width':w,'height':820})
-  for page in pages:
-   errors.clear()
-   p.goto('https://desk.local/'+page.name,wait_until='domcontentloaded')
-   p.wait_for_timeout(300)
-   p.evaluate('scrollTo(0,document.body.scrollHeight*0.58)')
-   p.wait_for_timeout(120)
-   text=p.locator('body').inner_text()
-   width=p.evaluate('document.documentElement.scrollWidth')
-   wrong=[] if page.stem=='demo-original' else re.findall('시술|헤어살롱|펜션|숙박|객실|할인|[0-9],000|디자이너|투숙|지바겐|매물|시승|VELORA|제주|서울|체크인|카페|주막|필라테스|[0-9]+박',text)
-   expected='헤어살롱' if page.stem=='demo-original' else '전자마켓'
-   if errors or width>w+1 or wrong or expected not in text or p.locator('#starting').count():
-    bad.append((w,page.stem,width,wrong,errors.copy(),text[:28]))
-    print(bad[-1],flush=True)
- print(len(pages)*2,'checked',len(bad),'review')
- assert not bad
+setup=Path(__file__).with_name("self.py").read_text().split(" c.on('pageerror'")[0]
+exec(setup+"""
+ a.locator('#catalog summary').click()
+ a.locator('#kitFile').set_input_files('templates/example.json')
+ a.get_by_text('규격 검사 통과',exact=True).wait_for()
+ a.locator('[data-kit=preview]').click()
+ a.frame_locator('#catalog iframe').locator('h1').wait_for()
+ a.locator('[data-kit=save]').click()
+ a.locator('[data-kit=live]').click()
+ a.locator('[data-rev] h3').filter(has_text='공개').wait_for()
+ print('admin import + publish OK',flush=True)
+ c.reload()
+ c.set_default_timeout(8000)
+ f=c.locator('[data-action=selfPublish]')
+ f.locator('xpath=..').locator('summary').click()
+ f.locator('[name=template]').select_option('kit-atelier@1')
+ for n,v in dict(shop='전자마켓',industry='중고폰 매입',phone='01000000000',registration='0000000000',representative='시험 대표',items='아이폰 | 상담',intro='상담 안내',tagline='중고폰 매입 견적').items():f.locator('[name='+n+']').fill(v)
+ f.locator('[name=cover]').set_input_files(str(assets/'assets/cafe-main-nq5npgc7.jpg'))
+ frame=f.frame_locator('iframe')
+ frame.get_by_text('중고폰 매입 견적',exact=True).click()
+ c.wait_for_function('document.activeElement.name==="tagline"')
+ f.locator('[data-kit=hide-intro]').click()
+ f.locator('[data-kit=undo]').click()
+ f.locator('[data-kit=hide-intro]').wait_for()
+ f.locator('[data-kit=redo]').click()
+ f.locator('[data-kit=add-intro]').click()
+ f.locator('[data-kit=down-items]').click()
+ f.locator('[name=font]').select_option('sans')
+ f.locator('[name=button]').fill('견적 문의')
+ frame.get_by_text('견적 문의').first.wait_for()
+ c.reload()
+ f.locator('xpath=..').locator('summary').click()
+ f.locator('[data-kit=restore]').click()
+ assert f.locator('[name=shop]').input_value()=='전자마켓'
+ assert f.locator('[name=sections]').input_value().startswith('hero,gallery,items')
+ f.locator('[name=cover]').set_input_files(str(assets/'assets/cafe-main-nq5npgc7.jpg'))
+ frame.locator('header img').wait_for()
+ submit(c,'selfPublish',consent=True)
+ link=c.locator('a[href*="?trial="]').first.get_attribute('href')
+ a.locator('[data-kit=archived]').click()
+ a.locator('[data-rev] h3').filter(has_text='보관').wait_for()
+ c.reload()
+ submit(c,'selfEdit',tagline='새로운 견적',consent=True)
+ guest=b.new_page()
+ guest.route('**/*',lambda r:route(r,'anonymous'))
+ guest.goto('https://desk.local'+link)
+ assert guest.locator('h1').inner_text()=='새로운 견적'
+ assert guest.locator('header a').inner_text()=='견적 문의'
+ assert '시술' not in guest.locator('body').inner_text()
+ assert guest.locator('header img').evaluate('im=>im.naturalWidth>0')
+ c.goto('https://desk.local/template-lab.html')
+ c.frame_locator('iframe').get_by_text('오늘은 조금 천천히').wait_for()
+ c.locator('[data-expand]').click()
+ for width in [1440,390]:
+  c.locator('[data-width="'+str(width)+'"]').click()
+  assert c.locator('#sheet iframe').evaluate('e=>e.clientWidth')==width
+ c.locator('#sheet button').first.click()
+ assert c.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert not errors,errors
+ print('PASS mobile editing, version pin, trial guest, lab')
+ b.close()
+ node.terminate()
+""")

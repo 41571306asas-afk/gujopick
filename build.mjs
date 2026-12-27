@@ -450,6 +450,7 @@ write('public/index.html',read('public/index.html').replace('index-vf1xhrg0.js?v
 if(process.env.VERCEL_ENV==='preview'){
  write('public/template-lab.html',read('public/projects.html').replace('id="root"','id="root" data-kit-lab'))
  write('public/template-example.json',read('templates/example.json'))
+ write('public/template-brief.txt',read('templates/README.md').split('## 구조픽 관리자 등록')[0].replace('./example.json','https://gujopick-git-preview-template-core-itpick.vercel.app/template-example.json'))
  for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
  for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/catalog-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
 }
