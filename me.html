@@ -144,6 +144,21 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 .meReceipt .panel{margin-top:24px;padding:24px;overflow-wrap:anywhere}
 .meReceipt .btn{display:block;margin:18px 0}
 .meReceipt small{display:block;margin-top:14px}
+</style><style>
+.site .gpStrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:3cqw;padding:2cqw 0}
+.site .gpStrip>*{flex:0 0 82%;scroll-snap-align:start;min-width:0}
+.site .gpStrip>a.go,.site .gpCards>a.go,.site .gpCols>a.go{overflow-wrap:anywhere;min-width:0;white-space:normal;line-height:1.45;margin:0;border:1px solid #8886;border-radius:3cqw;padding:4cqw}
+.site .gpCols,.site .gpCards{display:grid;gap:2cqw;grid-template-columns:repeat(2,minmax(0,1fr))}
+.site .gpThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+.site .gpCards{grid-template-columns:1fr}
+.site .gpCards>a.go{min-height:26cqw;align-items:end;background:color-mix(in srgb,var(--pop) 9%,transparent)}
+.site .gpThree>a.go{font-size:clamp(13px,3.6cqw,20px);flex-direction:column;align-items:start}
+.site .album.gpMosaic{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;grid-auto-rows:26cqw}
+.site .album.gpMosaic button:first-child{grid-column:span 2;grid-row:span 2}
+.site .album.gpMosaic button:first-child img,.site .album.gpMosaic img{height:100%;width:100%;object-fit:cover}
+.site .album.gpStack{display:block;columns:2;column-gap:2cqw}
+.site .album.gpStack button{width:100%;break-inside:avoid;margin-bottom:2cqw}
+.site .album.gpStack button:first-child img,.site .album.gpStack img{aspect-ratio:auto;height:auto}
 </style></head><body>
 <header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
@@ -206,7 +221,7 @@ const businessIcons={inquiry:'✉',subscribe:'✧',application:'✓',reservation
 const bizActions={inquiry:'문의 보내기',subscribe:'소식 신청하기',application:'신청하기',reservation:'예약 요청하기',poll:'투표하기',goods:'주문 요청하기',digital:'구매 요청하기',vod:'수강 문의하기',tip:'후원 문의하기'}
 const bizProducts=['goods','digital','vod','tip']
 const bizLabels={inquiry:'무엇이 궁금하세요?',subscribe:'새 소식을 이메일로 받아보세요',application:'참여 신청',reservation:'원하는 날짜를 알려주세요',poll:'어떤 콘텐츠를 보고 싶나요?',goods:'상품 이름',digital:'디지털 자료 이름',vod:'강의 이름',tip:'창작 활동을 응원해 주세요'}
-const bizChoice={poll:'선택지',reservation:'희망 시간',application:'신청 항목',goods:'상품 옵션'}
+const bizChoice={poll:'선택지',reservation:'희망 시간',application:'신청 항목',digital:'디지털 옵션',goods:'상품 옵션'}
 const bizStatus={new:'새 접수',active:'처리 중',done:'완료',cancelled:'취소'}
 const ticket=location.hash.match(/^#(receipt|redeem)=([a-f0-9]{64})$/)
 if(ticket&&!pub){
@@ -235,7 +250,7 @@ function businessValid(b){
  const x=b.data||{}
  if(x.promo&&(!/^[A-Z0-9_-]{2,20}$/.test(x.promo)||!x.price||!Number.isInteger(x.discount)||x.discount<1||x.discount>95))return false
  if(b.kind==='reservation'&&!slotOK(x))return false
- if(b.kind==='goods'&&x.stock!=null&&(!Number.isInteger(x.stock)||x.stock<0||x.stock>999999))return false
+ if(['goods','digital'].includes(b.kind)&&x.stock!=null&&(!Number.isInteger(x.stock)||x.stock<0||x.stock>999999))return false
  if(!b.label?.trim()||b.label.length>60)return false
  if(bizProducts.includes(b.kind)&&(!Number.isInteger(x.price)||x.price<0||x.price>99999999||(x.url&&!bizHref(x.url))))return false
  const a=x.options||[]
@@ -249,8 +264,8 @@ function businessDetails(b){
  if(['inquiry','application','reservation'].includes(k))out+='<label>요청 사항 질문<input data-biz="question" value="'+esc(x.question)+'" maxlength="80" placeholder="예) 원하는 작업과 일정을 알려주세요."></label>'
  if(bizChoice[k])out+='<label>'+bizChoice[k]+(k==='poll'?'':' (선택)')+'<textarea rows="3" maxlength="590" data-biz="options" placeholder="'+(k==='reservation'?'10시&#10;14시':'한 줄에 하나씩')+'">'+esc((x.options||[]).join('\n'))+'</textarea></label><small>각 48자 이내 · '+(k==='poll'?'2~12개':'최대 12개')+' · 중복 없이 입력하세요.</small>'
  if(prod)out+='<label>'+(k==='tip'?'후원 금액':'가격')+' (원)<input data-biz="price" inputmode="numeric" maxlength="8" value="'+(x.price||'')+'" placeholder="생략하면 별도 문의"></label><label>내 결제 링크 '+(siteRole==='owner'?'(선택)':'(소유자만 수정)')+'<input data-biz="url" '+(siteRole!=='owner'?'readonly':'')+' maxlength="500" value="'+esc(x.url)+'" placeholder="https://"></label><small>직접 대금을 받을 공개 결제 주소를 넣어 주세요. 비공개 자료 링크는 넣지 마세요. 결제 확인과 상품 전달은 직접 진행해 주세요.</small><label>상품 이미지 (선택)<input class="bizFile" type="file" accept="image/jpeg,image/png,image/webp"></label>'+(x.photo?'<button class="bizClear" type="button">이미지 지우기</button>':'')
- if(prod&&k!=='tip')out+='<div class="cols"><label>공개 할인 코드<input data-biz="promo" value="'+esc(x.promo)+'" maxlength="20" placeholder="HELLO10"></label><label>할인율 (%)<input data-biz="discount" type="number" min="1" max="95" value="'+(x.discount||'')+'"></label></div><small>영문 대문자·숫자·밑줄·하이픈 2~20자, 할인율 1~95%. 주문 요청 금액에만 반영돼요. 외부 결제 가격도 직접 맞춰 주세요.</small>'
- if(k==='goods')out+='<label>누적 공급 수량<input data-biz="stock" type="number" min="0" max="999999" value="'+(x.stock??'')+'" placeholder="비우면 수량 제한 없음"></label><small>옵션 합산 · 수량 관리 중 접수된 주문만 차감하고 취소하면 복원해요. 재입고 수량은 기존 공급 수량에 더하세요.</small><small data-left></small>'
+ if(prod&&k!=='tip')out+='<div class="cols"><label>공개 할인 코드<input data-biz="promo" value="'+esc(x.promo)+'" maxlength="20" placeholder="HELLO10"></label><label>할인율 (%)<input data-biz="discount" type="number" min="1" max="95" value="'+(x.discount||'')+'"></label></div><small>영문 대문자·숫자·밑줄·하이픈 2~20자, 할인율 1~95%. 코드를 설정하면 Stripe 자동 확인을 사용할 수 없어요. 할인·복수 주문은 접수 후 금액을 확인하고 직접 결제 안내해 주세요.</small>'
+ if(['goods','digital'].includes(k))out+='<label>누적 공급 수량<input data-biz="stock" type="number" min="0" max="999999" value="'+(x.stock??'')+'" placeholder="비우면 수량 제한 없음"></label><small>옵션 합산 · 수량 관리 중 접수된 주문만 차감하고 취소하면 복원해요. 재입고 수량은 기존 공급 수량에 더하세요.</small><small data-left></small>'
  if(k==='reservation')out+=slotSettings(x)
  return out+'<small>접수 내역은 내 대시보드에서 30일 동안 볼 수 있어요.</small>'
 }
@@ -333,7 +348,7 @@ function bizDialog(b,slug){
  if(!poll)html+='<label>'+(sub?'이메일':'이메일 또는 전화번호')+'<input name="contact" required maxlength="120" autocomplete="email" type="'+(sub?'email':'text')+'"></label>'
  if(k==='reservation')html+='<label>희망 날짜 (한국 시간)<input type="date" name="date" required min="'+today+'" max="'+max+'"></label>'
  if(x.options?.length)html+='<label>'+bizChoice[k]+'<select name="choice" required><option value="">선택해 주세요</option>'+x.options.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select></label>'
- if(k==='goods')html+='<label>수량<input name="qty" type="number" required min="1" max="'+Math.min(99,Math.floor(999999999/(x.price||1)))+'" value="1"></label>'
+ if(['goods','digital'].includes(k))html+='<label>수량<input name="qty" type="number" required min="1" max="'+Math.min(99,Math.floor(999999999/(x.price||1)))+'" value="1"></label>'
  if(x.promo)html+='<label>할인 코드 (선택)<input name="coupon" maxlength="20" placeholder="'+esc(x.promo)+'"></label><small>요청 금액 기준이에요. 결제 전 판매자와 할인 적용을 확인하세요.</small>'
  if(x.price)html+='<p class="accent" id="bizTotal">예상 금액 '+bizWon(x.price)+'</p>'
  if(!poll&&!sub)html+='<label>'+esc(x.question||'전할 내용')+(needsText?'':' (선택)')+'<textarea name="message" maxlength="500" '+(needsText?'required':'')+' rows="3" placeholder="민감한 개인정보나 결제 정보는 넣지 마세요."></textarea></label>'
@@ -342,10 +357,10 @@ function bizDialog(b,slug){
  html+='<small>'+esc(fields)+'을 @'+esc(slug)+' 운영자가 '+esc(purpose)+' 목적으로 확인해요. 운영자가 선택한 경우 소식 메일은 Google, 예약·주문 알림은 SOLAPI와 카카오를 통해 전달돼요. 구조픽 서버에 최대 30일 보관하며 중복 방지를 위해 임의의 브라우저 식별자를 사용해요. 동의를 거부하면 접수가 어려워요.</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:18px;height:18px;flex:none" required>위 내용'+(sub?'과 새 소식 메일 수신':'')+'에 동의해요.</label><button class="btn wide" type="submit" '+(live?'':'disabled')+'>'+bizActions[k]+'</button></form>'
  modal(businessNames[k],html)
  const form=$('bizForm'),send=form.querySelector('button')
- if(k==='goods'&&x.photo)form.insertAdjacentHTML('afterbegin','<img style="max-height:240px;object-fit:contain;width:100%" alt="상품 사진" src="'+esc(x.photo)+'">')
- if(k==='goods'&&x.description)form.querySelector('p').insertAdjacentHTML('afterend','<p>'+esc(x.description)+'</p>')
+ if(['goods','digital'].includes(k)&&x.photo)form.insertAdjacentHTML('afterbegin','<img style="max-height:240px;object-fit:contain;width:100%" alt="상품 사진" src="'+esc(x.photo)+'">')
+ if(['goods','digital'].includes(k)&&x.description)form.querySelector('p').insertAdjacentHTML('afterend','<p>'+esc(x.description)+'</p>')
  limits(form,b,slug,live)
- if(x.price&&k==='goods')form.elements.qty.oninput=e=>$('bizTotal').textContent='예상 금액 '+bizWon(x.price*Number(e.target.value))
+ if(x.price&&['goods','digital'].includes(k))form.elements.qty.oninput=e=>$('bizTotal').textContent='예상 금액 '+bizWon(x.price*Number(e.target.value))
  if(x.promo){
   const calc=()=>{
    const coupon=form.elements.coupon.value.trim().toUpperCase()
@@ -371,8 +386,9 @@ function bizDialog(b,slug){
    const res=await api('submit',{h:slug.toLowerCase(),d:{block:b.id,visitor:bizVisitor(slug),name:(v.name||'').trim(),contact,message:(v.message||'').trim(),choice:v.choice||'',date:v.date||'',qty:Number(v.qty||1),coupon:v.coupon||'',consent:true}})
    if(!res.ok)throw Error('접수하지 못했어요. 다시 확인해 주세요.')
    if(form.isConnected&&$('modal').open){
+    const manual=prod&&(v.coupon?.trim()||Number(v.qty||1)>1||res.amount!==x.price)
     const total=x.price?'<p class="accent">요청 금액 '+bizWon(res.amount??x.price*Number(v.qty||1))+'</p>':''
-    modal('접수했어요','<p>'+esc(b.label)+'</p>'+total+'<small>'+esc(note||'참여해 주셔서 고마워요.')+'</small>'+(res.ref?'<p>접수증을 먼저 저장하세요. 아래 링크로 결제하면 금액과 주문을 자동 확인해요.</p>'+bizCheckout(b,true,res.ref):checkout))
+    modal('접수했어요','<p>'+esc(b.label)+'</p>'+total+'<small>'+esc(note||'참여해 주셔서 고마워요.')+'</small>'+(manual?'<p>할인·복수 주문이나 가격 변경 시 판매자에게 최종 결제 금액을 확인해 주세요. 정가 결제 링크는 표시하지 않아요.</p>':res.ref?'<p>접수증을 먼저 저장하세요. 아래 링크로 결제하면 금액과 주문을 자동 확인해요.</p>'+bizCheckout(b,true,res.ref):checkout))
     if(res.receipt){
      const link=receiptURL('receipt',res.receipt)
      $('dialogContent').insertAdjacentHTML('beforeend','<div class="meCall"><b>나만의 접수증</b><p>지금 주소를 저장해 두세요. 접수 후 최대 30일 동안 '+(sub?'구독을 해지할 수 있어요.':prod?'상태와 등록된 자료를 확인할 수 있어요.':'진행 상태를 확인할 수 있어요.')+'</p><button id="saveReceipt" class="btn ghost">접수증 주소 복사</button> <a href="'+esc(link)+'" rel="noopener noreferrer" target="_blank">열기 ↗</a></div>')
@@ -495,7 +511,7 @@ async function businessDashboard(root,handle){
    select.value=r.status
    async function stage(value){
     if(select.disabled)return
-    if(['goods','reservation'].includes(r.kind)&&value==='cancelled'&&!confirm('취소하면 자리가 풀리거나 재고가 복원돼요. 취소 후에는 재접수가 필요해요.')){select.value=r.status;return}
+    if(['goods','digital','reservation'].includes(r.kind)&&value==='cancelled'&&!confirm('취소하면 자리가 풀리거나 재고가 복원돼요. 취소 후에는 재접수가 필요해요.')){select.value=r.status;return}
     if(r.kind==='guest'&&value==='done'&&r.status!=='done'&&!confirm('이 방명록의 이름과 내용을 모든 방문자에게 공개할까요? 개인정보를 먼저 확인해 주세요.')){select.value=r.status;return}
     if(value==='delete'&&!confirm('이 접수 내역을 삭제할까요? 삭제하면 복구할 수 없어요.'))return
     select.disabled=remove.disabled=true
@@ -533,10 +549,10 @@ const cxDefs={
 
  pageSearch:['페이지 검색','⌕',[['label','검색창 안내',48,'text',true]]],
  storefront:['스마트스토어','▩',[cxLabel,['url','네이버 스마트스토어 주소',500,'store'],cxCaption]],
- membership:['정기 멤버십','✧',[cxLabel,['price','금액 및 청구 주기',60],['body','혜택 및 해지 방법',400],['url','판매자 정기결제 링크',500,'url']]],
+ membership:['정기 멤버십','✧',[cxLabel,['price','금액 및 청구 주기',60],['body','혜택 및 해지 방법',400],['url','판매자 정기결제 링크',500,'url'],['portal','구독 관리·해지 포털',500,'url',true]]],
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
- group:['링크 모음','☷',[cxTitle], [cxLabel,cxUrl],12],
+ group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl],12],
  sns:['SNS 모음','＠',[cxTitle],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
  imageLink:['사진 링크','▧',[cxLabel,cxPhoto,cxUrl,cxAlt]],
  slider:['슬라이드','▥',[cxTitle],[cxPhoto,cxAlt,[...cxUrl,true]],6],
@@ -697,7 +713,7 @@ function contentRender(b,doc,s){
   const path='/p/'+d.slug.split('+').map(encodeURIComponent).join('+')
   value=title+'<iframe title="회전 캐릭터" loading="lazy" style="width:100%;height:510px;aspect-ratio:auto;border:0;border-radius:18px" src="'+path+'"></iframe>'+action(path,'프로필 크게 보기 ↗');break
  }
- case 'group':value=title+list(x=>action(x.url,esc(x.label)+' <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)));break
+ case 'group':value=title+list(x=>action(x.url,esc(x.label)+' <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
  case 'sns':value=title+list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex');break
  case 'imageLink':value=action(url,img(d.photo,d.alt||d.label)+'<div class="row">'+itemTitle(d.label)+'<span>↗</span></div>','cxList');break
  case 'slider':value=title+'<div class="cxCarousel">'+list(x=>x.url?action(x.url,img(x.photo,x.alt),'cxSlide'):img(x.photo,x.alt),'cxSlides')+
@@ -734,7 +750,7 @@ function contentRender(b,doc,s){
  case 'steps':value=title+list((x,i)=>card('<div class="micro">STEP '+(i+1)+'</div>'+itemTitle(x.label)+desc(x.body)));break
  case 'pageSearch':value='<input type="search" class="cxFind" aria-label="이 페이지 검색" placeholder="'+esc(d.label||'이 페이지 검색')+'"><div class="cxNote" role="status"></div>';break
  case 'storefront':value=card('<div class="micro">NAVER SMART STORE</div>'+body+action(url,esc(d.label)+' ↗'));break
- case 'membership':value=card('<div class="micro">정기 멤버십</div>'+itemTitle(d.label)+desc(d.price)+desc(d.body)+action(url,'정기결제 안내 보기 ↗')+desc('가입·결제·해지는 판매자 사이트에서 진행해요.'));break
+ case 'membership':value=card('<div class="micro">정기 멤버십</div>'+itemTitle(d.label)+desc(d.price)+desc(d.body)+action(url,'정기결제 안내 보기 ↗')+(d.portal?action(d.portal,'구독 관리·해지 ↗'):'')+desc('가입·결제·해지는 판매자 사이트에서 진행해요.'));break
  case 'sponsor':value=card('<div class="cxAd">광고 · '+esc(d.disclosure)+'</div>'+img(d.photo,d.label)+action(url,esc(d.label)+' ↗'));break
  case 'affiliate':value=card('<div class="cxAd">광고 · '+esc(d.disclosure)+'</div>'+action(url,esc(d.label)+' ↗')+desc(new URL(url).hostname));break
  }
@@ -1022,6 +1038,8 @@ function reportsAfter(r,handle,days){
   if(!name||/^(xx|zz|unknown|other|t1|--|미상)$/i.test(name))return '지역 미상'
   try{return new Intl.DisplayNames(['ko'],{type:'region'}).of(name.toUpperCase())||name}catch{return name}
  }
+ const ctr=x=>Number(x.n)>0?(100*Number(x.clicks||0)/x.n).toFixed(1)+'%':'—'
+ const breakdown=(name,rows)=>'<div class="panel"><h2>'+name+'</h2><small>조회수 · 클릭수 · 조회당 클릭률</small><br>'+(rows?.length?rows.map(x=>'<div class="row"><span style="overflow-wrap:anywhere">'+esc(x.name)+'</span><b>'+fmt(x.n)+' · '+fmt(x.clicks)+' · '+ctr(x)+'</b></div>').join(''):'아직 기록이 없어요.')+'</div>'
  const countries=(r.countries||[]).map(x=>({name:region(x.name),n:x.n}))
  const campaigns=r.campaigns||[]
  const table=(caption,cols,rows)=>'<div class="repScroll" tabindex="0" role="region" aria-label="'+esc(caption)+'"><table><caption>'+esc(caption)+'</caption><thead><tr>'+cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>i?'<td>'+esc(v)+'</td>':'<th scope="row">'+esc(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -1035,6 +1053,7 @@ function reportsAfter(r,handle,days){
  '.meReport{font-variant-numeric:tabular-nums}.meReport .panel{min-width:0}.meReport details>summary{font-size:16px;font-weight:750;cursor:pointer}.meReport .repScroll{overflow:auto;max-height:360px;max-width:100%;margin-top:15px}.meReport table{width:100%;min-width:max-content;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}.meReport th,.meReport td{padding:10px 12px;border-bottom:1px solid #e2e7ef}.meReport th:first-child{text-align:left}.meReport thead th{position:sticky;top:0;background:#f1f5ff;color:#2648a8;z-index:1}.meReport caption{text-align:left;color:#52617b;padding-bottom:8px;font-size:13px}.meReport .repDial{height:9px;border-radius:12px;background:#e5ecff;margin-top:14px}.meReport .repDial i{display:block;height:100%;background:#2554ef;border-radius:inherit}.meReport .repControls{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}.meReport .repControls input[type=range]{accent-color:#214ffa;padding:0;flex:1 1 90px;min-width:0}.meReport .repControls button{padding:9px 13px;font-size:14px}.meReport .repOutput{font-size:14px;padding:12px;border-radius:12px;background:#f5f7fc;overflow-wrap:anywhere;display:block;margin-top:14px}.meReport .repPercent{font-size:25px;font-weight:800;color:#214ffa}.meReport .cols>*{min-width:0}.meReport input{margin-top:6px}.meReport .repMuted{color:#505f76;font-size:13px;font-weight:500;margin-top:7px}.meReport abbr{text-decoration:none}@media(max-width:600px){.meReport .cols{display:block}.meReport th,.meReport td{padding:9px 5px;font-size:13px}}'+
  '</style><div class="panel"><div class="row"><h2>링크를 누른 방문자 비율</h2><span class="repPercent">'+percent(r)+'</span></div><div class="repDial"><i style="width:'+Math.min(100,parseFloat(percent(r))||0)+'%"></i></div><small>'+fmt(r.visitors)+'명 중 '+fmt(r.clicked||0)+'명이 링크를 한 번 이상 눌렀어요.</small></div>'+
  '<div class="cols rankGrid"><div class="panel"><h2>캠페인별 유입</h2><small>캠페인 태그 기준 · 상위 30개 조회수</small><br>'+ranks(campaigns,false)+'</div><div class="panel"><h2>접속 국가</h2><small>접속 위치 추정치 · 상위 50개 조회수</small><br>'+ranks(countries,false)+'</div></div>'+
+ '<div class="panel"><div class="row"><h2>조회당 클릭률</h2><b class="repPercent">'+ctr({n:r.views,clicks:r.clicks})+'</b></div><small>클릭수 ÷ 조회수 × 100. 반복 클릭으로 100%를 넘을 수 있어요. 도시와 기기는 한국 시간 기준 하루 첫 접속의 추정값이에요.</small></div><div class="cols rankGrid">'+breakdown('도시 상위 50',r.cities)+breakdown('기기',r.devices)+'</div>'+
  '<div class="panel"><div class="row"><h2>기간별 보고서</h2><small>'+esc(since)+' – '+esc(until)+'</small></div>'+
  '<div class="repControls"><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="30" value="'+selected+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
  '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · 최근 '+selected+'일 · 한국 시간',['날짜','방문자','조회수'],daily)+'</details>'+
@@ -1050,10 +1069,11 @@ function reportsAfter(r,handle,days){
   return /^[=+\-@＝＋－＠]/u.test(s)?"'"+s:s
  }
  function report(delim){
-  const rows=[['페이지','시작일','종료일','항목','구분','방문자','조회수','링크 클릭','클릭한 방문자','클릭 방문자 비율','건수']]
+  const rows=[['페이지','시작일','종료일','항목','구분','방문자','조회수','링크 클릭','클릭한 방문자','클릭 방문자 비율','건수 또는 조회당 클릭률']]
   for(const [h,s] of all){
    const row=(...x)=>rows.push([h,since,until,...x,...Array(Math.max(0,8-x.length)).fill('')])
-   row('기간 합계','',s.visitors,s.views,s.clicks,s.clicked,percent(s))
+   row('기간 합계','',s.visitors,s.views,s.clicks,s.clicked,percent(s),ctr({n:s.views,clicks:s.clicks}))
+   for(const [key,label] of [['cities','도시'],['devices','기기']])for(const x of s[key]||[])row(label,x.name,'',x.n,x.clicks,'','',ctr(x))
    for(const x of s.daily||[])row('일별 방문',x.date,x.visitors,x.views)
    for(const [key,name] of [['channels','유입 경로'],['links','링크 클릭'],['campaigns','캠페인'],['countries','국가']])for(const x of s[key]||[])row(name,key==='countries'?region(x.name):x.name,'','','','','',x.n)
   }
@@ -1474,6 +1494,52 @@ function domainPanel(s,h){
  '<details '+(label?'':'open')+'><summary>등록처에 추가할 DNS 레코드</summary><p>① TXT · 소유 확인</p>'+code('_gujopick.'+s.domain)+code('gp-me='+s.proof)+'<p>② 주소 연결 · 아래에서 해당하는 한 가지만 추가</p><small>기본 도메인 (example.com) · A</small>'+code('@ → 216.150.1.1')+'<small>서브도메인 (me.example.com) · CNAME</small>'+code(s.domain+' → 9c7496c890c09c0b.vercel-dns-016.com.')+'<p>등록처가 도메인을 자동으로 붙이면 호스트에 앞부분만 적으세요. 메일용 MX는 유지하고 기존 홈페이지 주소를 덮어쓰지 마세요. 연결을 유지하려면 TXT도 남겨 두세요.</p></details></div><button class="btn ghost" id="domainCheck">다시 확인 요청</button><button class="accent" id="domainRefresh">상태 새로고침</button>':'')+'</details></section>'
 }
 
+async function revenuePanel(root,call){
+ const box=root.querySelector('[data-income]')
+ if(!box)return
+ try{
+  const r=await call('revenue')
+  if(!box.isConnected)return
+  const plans=r.blocks.filter(b=>b.kind==='membership'),ads=r.blocks.filter(b=>b.kind==='sponsor')
+  const add=(arr,type,title)=>arr.map((b,i)=>'<button class="btn ghost wide" data-'+type+'="'+i+'">'+esc(b.label)+' · '+title+'</button>').join('')||'<a href="/me/editor" class="accent">편집기에서 '+(type==='plan'?'정기 멤버십':'스폰서 배너')+' 블록 추가 ↗</a>'
+  const state={open:'계약 등록',confirmed:'입금 대기',paid:'입금 확인',void:'취소'}
+  box.innerHTML='<section class="panel"><b class="mePill">Stripe · 원화</b><h2>멤버십 정기결제</h2><small>누적 납부액 · 환불 및 수수료 차감 전</small><h2>'+bizWon(r.paid)+'</h2>'+
+   '<details><summary>정기결제 연결 방법</summary><p>판매자 Stripe에서 이 페이지 전용 반복 요금 한 개로 결제 링크를 만드세요. 고객 포털에서 해지를 허용하고 편집기의 금액·주기와 두 주소를 확인하세요.</p><p>아래 결제 확인 설정의 웹훅에 invoice.paid, invoice.payment_failed, customer.subscription.deleted를 추가하세요. 전용 price_ ID를 등록한 이후의 원화 단일 항목 청구서만 집계해요.</p><small>청구와 해지는 Stripe가 처리해요. 링크를 바꿔도 이전 구독은 자동 해지되지 않아요. 기존 요금도 갱신 내역을 계속 수신해요.</small></details>'+
+   add(plans,'plan','요금 연결')+r.plans.map(p=>'<small>'+esc(p.title)+' · '+esc(p.price_id)+' · '+(!p.enabled?'이전 요금':plans.some(b=>b.id===p.block&&b.url===p.href)?'수신 설정됨':'링크 변경 확인 필요')+'</small>').join('')+
+   '<h3>구독별 청구 상태</h3><small>최근 100건 · 서비스 이용 권한과 별개예요.</small>'+
+   (r.members.map(m=>'<div class="meCall"><b>'+esc(r.plans.find(p=>p.price_id===m.price_id)?.title||m.price_id)+' · '+esc(m.state)+'</b><small>'+esc(m.sub_id)+'<br>청구 기간 종료 '+bizDate(m.period_end*1000)+'</small></div>').join('')||'<p>수신한 청구 내역이 없어요.</p>')+
+   '</section><section class="panel"><b class="mePill">기간 정액 · 원화</b><h2>광고주 및 정산</h2><div class="cols"><div>입금 대기<h3>'+bizWon(r.pending)+'</h3></div><div>입금 확인<h3>'+bizWon(r.received)+'</h3></div></div>'+
+   '<small>등록한 계약 금액에서 수수료를 뺀 금액이에요. 배너 노출 기간은 편집기에서 별도로 설정하세요. 입금 확인은 외부 입금 기록용이며 송금되지 않아요.</small>'+
+   add(ads,'ad','광고주 등록')+'<h3>최근 계약 100건</h3>'+
+   (r.ads.map((a,i)=>'<div class="meCall"><small>'+esc(state[a.status])+' · '+esc(a.title)+'</small><b>'+esc(a.advertiser)+'</b><small>'+esc(a.starts)+' ~ '+esc(a.ends)+'</small><p>'+bizWon(a.gross)+' − 수수료 '+bizWon(a.gross-a.net)+' ('+(a.bps/100)+'%)</p><b>정산액 '+bizWon(a.net)+'</b>'+
+     (a.status==='paid'?'<small>입금 식별번호 '+esc(a.reference)+' · '+bizDate(a.paid_at)+'</small>':['open','confirmed'].includes(a.status)?'<button class="btn ghost wide" data-next="'+i+'">'+(a.status==='open'?'정산 확정':'입금 내역 기록')+'</button><button class="warn" data-void="'+i+'">계약 취소</button>':'')+'</div>').join('')||'<p>등록된 광고 계약이 없어요.</p>')+'</section>'
+  const save=async(op,d)=>{const result=await call(op,d);if(!result.ok)throw Error('저장 상태를 확인하세요.');$('modal').close();toast('저장했어요.');await revenuePanel(root,call)}
+  box.onclick=async e=>{
+   const t=e.target.closest('button')?.dataset
+   if(!t)return
+   try{
+    if(t.plan!=null){
+     const b=plans[t.plan]
+     if(!b.url?.startsWith('https://buy.stripe.com/')||!b.portal?.startsWith('https://billing.stripe.com/'))return toast('편집기에서 Stripe 정기결제 링크와 관리 포털을 저장하세요.')
+     integrationForm(b.label,'결제 링크와 같은 요금 ID인지 확인하세요. '+b.url,[['price','반복 요금 ID · price_…']],'연결',d=>save('plan',{block:b.id,...d}))
+    }else if(t.ad!=null){
+     integrationForm(ads[t.ad].label,'계약 기간은 한국 시간 기준이에요. 수수료 원 미만은 버려요.',[['advertiser','광고주명'],['starts','시작일','date'],['ends','종료일','date'],['gross','계약 금액 (원)','number'],['rate','수수료 (%)','number','0']],'계약 등록',d=>save('adNew',{...d,block:ads[t.ad].id,gross:Number(d.gross),bps:Math.round(Number(d.rate)*100)}))
+     const f=$('providerForm').elements
+     Object.assign(f.rate,{min:0,max:100,step:0.01});Object.assign(f.gross,{min:1,max:999999999})
+     f.starts.onchange=()=>f.ends.min=f.starts.value
+     const hint=document.createElement('p');hint.className='accent';f.rate.parentElement.after(hint)
+     $('providerForm').oninput=()=>{const gross=Number(f.gross.value);hint.textContent='예상 정산액 '+bizWon(gross-Math.floor(gross*Math.round(Number(f.rate.value)*100)/10000))}
+    }else if(t.next!=null||t.void!=null){
+     const a=r.ads[t.next??t.void],next=t.void!=null?'void':a.status==='open'?'confirmed':'paid'
+     const desc=a.advertiser+' · '+bizWon(a.net)
+     if(next==='paid')integrationForm('입금 확인',desc+' 외부 입금 확인 후에만 기록하세요. 송금 기능은 없어요.',[['ref','입금 식별번호 (계좌번호 제외)']],'입금 확인 기록',d=>save('adState',{id:a.id,state:next,...d}))
+     else if(confirm(desc+(next==='void'?' 계약을 취소할까요?':' 정산을 확정할까요?')))await save('adState',{id:a.id,state:next})
+    }
+   }catch(err){toast(err.message)}
+  }
+ }catch(err){box.textContent='수익 내역 · '+err.message}
+}
+
 function sellerControls(s){
  const hook=s.stripe?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me?stripe='+s.stripe:''
  return '<section class="panel"><b class="mePill">'+(s.alerts?'발송 설정됨':'선택 사항')+'</b><h2>새 접수 알림톡</h2><p>주문·문의·신청·예약이 들어오면 판매자 본인에게 알려요. 고객 정보는 알림에 포함하지 않아요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림 중지 및 키 삭제</button>':'')+'</section>'+
@@ -1519,7 +1585,7 @@ async function growth(root,h){
  (s.oauthReady?'<button class="btn ghost" id="igLogin">Instagram 계정 연결 ↗</button>':'<small>본인 앱과 프로 계정, 댓글·메시지 권한이 필요해요. 실제 발송은 Meta 권한과 웹훅 설정에 따라 달라져요.</small>')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
  '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
- sellerControls(s)+
+ '<div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
  '<section class="panel"><h2>상품 연동</h2><p>편집기 → 블록 추가에서 스마트스토어 상품과 쿠팡 파트너스 링크를 가져오세요.</p><a class="accent" href="/me/editor">편집기 열기 ↗</a></section>'+
@@ -1544,6 +1610,7 @@ async function growth(root,h){
  bind('igLogin',async()=>{location.assign((await call('igStart')).url);return false})
  bind('igOff',()=>confirm('자동 DM을 중지하고 계정 연결을 지울까요?')?call('igOff'):false)
  wireSeller(s,root,h,bind,call)
+ revenuePanel(root,call)
  const selected=()=>rules[Number($('rules').value)]
  $('rules').onchange=()=>{
   const r=selected()
@@ -1674,7 +1741,7 @@ function renderBlock(b,d,s){
  else if(b.kind==='guest')val=renderGuest(b)
  switch(b.kind){
  case 'about':if(d.bio||tags.length)val='<div class="micro">ABOUT ME</div><p>'+esc(d.bio)+'</p>'+tags.map(t=>'<span class="chip">#'+esc(t.replace(/^#/,''))+'</span>').join('');break
- case 'gallery':if(d.gallery.length)val='<div class="row micro"><span>Gallery</span><span>0'+d.gallery.length+'</span></div><div class="album '+(s.grid==='2'?'two':s.grid==='1'?'one':'three')+'">'+d.gallery.map((src,i)=>'<button><img src="'+esc(src)+'" alt="갤러리 사진 '+(i+1)+'"></button>').join('')+'</div>';break
+ case 'gallery':if(d.gallery.length)val='<div class="row micro"><span>Gallery</span><span>0'+d.gallery.length+'</span></div><div class="album '+({strip:'gpStrip',mosaic:'gpMosaic',stack:'gpStack','1':'one','2':'two'}[s.grid]||'three')+'">'+d.gallery.map((src,i)=>'<button><img src="'+esc(src)+'" alt="갤러리 사진 '+(i+1)+'"></button>').join('')+'</div>';break
  case 'title':val='<div class="blockTitle">'+esc(b.label)+'</div>';break
  case 'text':val='<div class="bodytext">'+esc(b.label)+'</div>';break
  case 'line':val='<div class="rule"></div>';break
@@ -1695,7 +1762,7 @@ function paint(s){
  const c=s.pop||colors[[...root.classList][1]][2],rgb=c.slice(1).match(/../g).map(x=>parseInt(x,16))
  root.style.setProperty('--contrast',rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>155?'#111':'white')
  root.style.setProperty('--space',({tight:2,normal:5,wide:8})[s.gap]+'cqw')
- root.style.setProperty('--columns',s.grid)
+ root.style.setProperty('--columns',['1','2','3'].includes(s.grid)?s.grid:'2')
  root.style.textAlign=s.align
  const big=root.querySelector('.big')
  if(s.font!=='base'){
@@ -1775,7 +1842,7 @@ function limits(form,b,slug,live){
  const x=b.data||{},f=form.elements,send=form.querySelector('button'),hint=document.createElement('small')
  hint.setAttribute('role','status')
  const managed=b.kind==='reservation'&&x.capacity
- if(!managed&&!(b.kind==='goods'&&x.stock!=null))return
+ if(!managed&&!(['goods','digital'].includes(b.kind)&&x.stock!=null))return
  let seq=0
  if(managed){
   if(!f.choice)f.date.parentElement.insertAdjacentHTML('afterend','<label>예약 시간<select name="choice" required></select></label>')
@@ -1804,7 +1871,7 @@ function limits(form,b,slug,live){
     send.disabled=!live||!ok
    }else{
     const left=Math.max(0,x.stock-r.used)
-    f.qty.max=Math.min(+f.qty.max,left)
+    if(left)f.qty.max=Math.min(+f.qty.max,left)
     hint.textContent=left?'남은 재고 '+left+'개 · 모든 옵션 합산':'품절된 상품이에요.'
     send.disabled=!live||!left
    }
@@ -1940,7 +2007,7 @@ function panel(id){
  else if(document.querySelector('#edit .tabs').getBoundingClientRect().top<=64)scrollTo(0,$('edit').offsetTop-60)
 }
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel))
-const choices={font:['이름 글꼴',{base:'테마 기본',serif:'세리프',sans:'산세리프',poster:'포스터'}],shape:['버튼 모양',{line:'라인',pill:'캡슐',soft:'둥근 사각형',square:'직각',outline:'테두리'}],align:['문단 정렬',{left:'왼쪽',center:'가운데',right:'오른쪽'}],size:['이름 크기',{sm:'작게',md:'보통',lg:'크게'}],gap:['블록 여백',{tight:'좁게',normal:'보통',wide:'넓게'}],grid:['갤러리 열 수',{'1':'1열','2':'2열','3':'3열'}],position:['사진 기준점',{top:'위',center:'가운데',bottom:'아래'}]}
+const choices={font:['이름 글꼴',{base:'테마 기본',serif:'세리프',sans:'산세리프',poster:'포스터'}],shape:['버튼 모양',{line:'라인',pill:'캡슐',soft:'둥근 사각형',square:'직각',outline:'테두리'}],align:['문단 정렬',{left:'왼쪽',center:'가운데',right:'오른쪽'}],size:['이름 크기',{sm:'작게',md:'보통',lg:'크게'}],gap:['블록 여백',{tight:'좁게',normal:'보통',wide:'넓게'}],grid:['갤러리 배치',{'1':'1열','2':'2열','3':'3열',strip:'가로 넘김',mosaic:'큰 사진과 타일',stack:'원본 비율'}],position:['사진 기준점',{top:'위',center:'가운데',bottom:'아래'}]}
 for(const [key,[title,opts]] of Object.entries(choices)){
  const label=document.createElement('label');label.className='stylefield'
  label.innerHTML=title+'<select id="'+key+'">'+Object.entries(opts).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select>'
