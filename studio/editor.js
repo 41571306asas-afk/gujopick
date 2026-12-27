@@ -2,11 +2,12 @@ const previews=new WeakMap(),adjustments=new WeakMap(),photoRuns=new WeakMap()
 function studioProfile(f,b,o,strict){
  const treatment={...o?.profile?.treatment,...adjustments.get(f)}
  for(const k of slots)if(b['remove'+k]&&!f.elements[k].files.length)delete treatment[k]
- return business({...b,treatment},strict)
+ const kit=kitSpec(f)
+ return business({...b,treatment,kit,design:kit?kitSnapshot(f):undefined},strict)
 }
 function editor(o){
  const p=o?.profile||{},editing=!!o,labels=['로고','대표 · 상품 1','상품 2','상품 3','상품 4','상품 5','매장','담당자 1','담당자 2','담당자 3']
- return '<details class="builder"><summary>'+(editing?'홈페이지 직접 수정':'홈페이지 직접 만들기 · 1시간 무료')+'</summary><p>어떤 시안을 고르든, 내 회사에 맞게. 디자인과 업종은 따로 선택하세요.</p><form data-action="'+(editing?'selfEdit':'selfPublish')+'"><div class="editorGrid"><div><label>01　디자인 선택<select name="template">'+styles.map(([key,name,category],i)=>enabled.includes(key)?'<option value="'+key+'" '+(key===(p.template||'hair')?'selected':'')+'>'+(i+1)+'. '+h(name)+' · '+h(category)+'</option>':'').join('')+'</select></label><h3>02　업체 정보</h3><small>상호명·사업자번호는 최초 게시 후 고정됩니다. 이 화면의 모든 입력값은 공개됩니다.</small>'+
+ return '<details class="builder"><summary>'+(editing?'홈페이지 직접 수정':'홈페이지 직접 만들기 · 1시간 무료')+'</summary><p>어떤 시안을 고르든, 내 회사에 맞게. 디자인과 업종은 따로 선택하세요.</p><form data-action="'+(editing?'selfEdit':'selfPublish')+'"><div class="editorGrid"><div><label>01　디자인 선택<select name="template">'+styles.map(([key,name,category],i)=>enabled.includes(key)?'<option value="'+key+'" '+(key===(p.template||'hair')?'selected':'')+'>'+(i+1)+'. '+h(name)+' · '+h(category)+'</option>':'').join('')+kitChoices(p)+'</select></label>'+kitToolbar()+'<h3>02　업체 정보</h3><small>상호명·사업자번호는 최초 게시 후 고정됩니다. 이 화면의 모든 입력값은 공개됩니다.</small>'+
  bizFields.map(([k,label,len],i)=>'<label>'+label+(i<5?' *':'')+(['intro','items','team'].includes(k)?'<textarea name="'+k+'" maxlength="'+len+'">'+h(p[k])+'</textarea>':'<input maxlength="'+len+'" name="'+k+'" value="'+h(p[k])+'" '+(editing&&['registration','shop'].includes(k)?'readonly ':'')+(i<5?'required':'')+'>')+'</label>').join('')+
  '<h3>03　사진 배치</h3><p>상품 사진은 단색 배경을 자동으로 지우고 색감과 밝기를 보정합니다. 경계가 불분명하면 배경을 유지합니다. 게시 후 원본으로 되돌리려면 사진을 다시 올려주세요.</p><small>직접 사용할 권리가 있는 사진만 선택하세요. 빈 칸은 등록한 상품 사진을 순서대로 재사용합니다.</small>'+
  slots.map((k,i)=>'<label>'+labels[i]+'<input type="file" name="'+k+'" accept="image/jpeg,image/png,image/webp"></label>'+(i>=1&&i<=5?'<select aria-label="'+labels[i]+' 처리 방식" data-adjust="'+k+'"><option value="auto">자동 보정 · 배경 분리</option><option value="tone">보정만 적용</option><option value="original">원본 구도와 색 유지</option></select><small data-note="'+k+'" role="status"></small>':'')+(o?.images[k]?'<label><input type="checkbox" name="remove'+k+'"> 현재 사진 삭제</label>':'')).join('')+
@@ -38,7 +39,9 @@ function paint(f){
   if(state[k])pics[k]=state[k]
   else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k
  }
- f.querySelector('iframe').srcdoc=businessPage(studioProfile(f,b,o,false),pics,'',!o?.paid)
+ const profile=studioProfile(f,b,o,false)
+ const page=businessPage(profile,pics,'',!o?.paid)
+ f.querySelector('iframe').srcdoc=profile.kit?page.replace('</body>',()=>`<script>document.onclick=e=>{e.preventDefault();parent.postMessage({kitEdit:e.target.closest('[data-edit]')?.dataset.edit},'*')}</script></body>`):page
 }
 async function readPicture(input){
  const f=input.form,k=input.name,file=input.files[0]
@@ -72,11 +75,16 @@ async function selfPayload(f,b,o){
  }
  return {profile,images,consent:b.consent}
 }
-root.addEventListener('toggle',e=>{if(e.target.matches('.builder[open]'))paint(e.target.querySelector('form'))},true)
+root.addEventListener('toggle',e=>{if(e.target.matches('.builder[open]')){const f=e.target.querySelector('form');kitRecord(f,false);paint(f)}},true)
 root.addEventListener('input',e=>{
  const f=e.target.closest('.builder form')
  if(!f)return
  if(e.target.type==='file')return
+ if(e.target.name==='template'){
+  const p=ownerOfForm(f)?.profile
+  kitControls(f,p?.template===f.elements.template.value?p.design:null)
+ }
+ kitRecord(f)
  clearTimeout(f.paintTimer);f.paintTimer=setTimeout(()=>paint(f),300)
 })
 root.addEventListener('change',e=>{if(e.target.matches('.builder input[type=file]'))readPicture(e.target);if(e.target.dataset.adjust)readPicture(e.target.form.elements[e.target.dataset.adjust])})
@@ -89,3 +97,148 @@ root.addEventListener('click',e=>{
   sheet.showModal()
  }
 })
+
+const kitLab=!!document.querySelector('[data-kit-lab]'),kitHistory=new WeakMap()
+function kitAvailable(p){
+ const rows=(db.catalog||[]).filter(r=>r.status==='live')
+ if(p.kit&&!rows.some(r=>r.key===p.template))rows.push({spec:p.kit,key:p.template})
+ return rows
+}
+function kitChoices(p){
+ return kitAvailable(p).map(r=>'<option value="'+h(r.key)+'" '+(p.template===r.key?'selected':'')+'>'+h(r.spec.name+' · '+r.spec.category+' v'+r.key.split('@')[1])+'</option>').join('')
+}
+const kitBtn=(op,label)=>'<button type="button" data-kit="'+op+'">'+label+'</button> '
+function kitToolbar(){
+ return '<div class="kitBar">'+kitBtn('undo','실행 취소')+kitBtn('redo','다시 실행')+kitBtn('restore','임시본 열기')+kitBtn('reset','초기화')+'<small data-saved>이 탭에 입력 문구와 디자인 임시 저장 · 사진 제외</small><div data-options></div></div>'
+}
+function kitKey(f){return 'gp:kit1:'+db.email+':'+(ownerOfForm(f)?.receipt||'new')}
+function kitSpec(f){return kitAvailable(ownerOfForm(f)?.profile||{}).find(r=>r.key===f.elements.template.value)?.spec}
+function kitControls(f,design){
+ const k=kitSpec(f),box=f.querySelector('[data-options]')
+ box.innerHTML=''
+ if(!k)return
+ const d=kitDesign(k,design)
+ const select=(name,title,choices)=>'<label>'+title+'<select name="'+name+'">'+Object.entries(choices).map(([v,t])=>'<option value="'+v+'" '+(d[name]===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+ box.innerHTML='<h3>디자인 설정</h3><small>미리보기에서 문구나 사진을 누르면 해당 항목으로 이동합니다.</small><label>강조색<input type="color" style="height:46px" name="color" value="'+d.color+'"></label>'+select('font','글꼴',{sans:'고딕',serif:'명조'})+select('motion','등장 효과',{rise:'위로',zoom:'확대',none:'없음'})+'<label>버튼 문구<input name="button" maxlength="24" placeholder="업종에 맞춰 자동 설정" value="'+h(d.button)+'"></label>'+select('link','연결할 곳 · 미입력 시 전화',{phone:'전화',place:'플레이스',kakao:'카카오톡',instagram:'인스타그램'})+'<input type="hidden" name="sections" value="'+d.sections.join(',')+'"><h3>화면 순서</h3><small>자료가 없는 영역은 자동으로 숨겨집니다.</small>'+[...d.sections,...Object.keys(kitNames).filter(t=>!d.sections.includes(t))].map(t=>{
+ const i=d.sections.indexOf(t)
+ return '<div class="kitRow"><strong>'+kitNames[t]+'</strong>'+(k.locked.includes(t)?'고정':i<0?kitBtn('add-'+t,'추가'):(i>1?kitBtn('up-'+t,'↑'):'')+(i<d.sections.length-2?kitBtn('down-'+t,'↓'):'')+kitBtn('hide-'+t,'숨기기'))+'</div>'
+ }).join('')
+}
+function kitValues(f){
+ return Object.fromEntries([...new FormData(f)].filter(([k,v])=>typeof v==='string'&&k!=='consent'&&!k.startsWith('remove')))
+}
+function kitSnapshot(f){
+ const b=kitValues(f)
+ if(b.sections)b.sections=b.sections.split(',')
+ return b
+}
+function kitRecord(f,save=true){
+ let state=kitHistory.get(f)
+ if(!state){
+  const p=ownerOfForm(f)?.profile
+  kitControls(f,p?.template===f.elements.template.value?p.design:null)
+  state={past:[],future:[],start:kitSnapshot(f)}
+  kitHistory.set(f,state)
+ }
+ const curr=kitSnapshot(f)
+ if(JSON.stringify(state.curr)===JSON.stringify(curr))return
+ if(state.curr){state.past.push(state.curr);state.past=state.past.slice(-40);state.future=[]}
+ state.curr=curr
+ if(save)kitSave(f,curr)
+}
+function kitSave(f,data){
+ const notice=f.querySelector('[data-saved]')
+ try{sessionStorage.setItem(kitKey(f),JSON.stringify(data));notice.textContent='이 탭에 임시 저장됨 · 사진 제외'}catch{notice.textContent='임시 저장 불가 · 탭을 닫지 마세요.'}
+}
+function kitApply(f,data){
+ if(!data||![...f.elements.template.options].some(o=>o.value===data.template))throw Error('복구할 임시본 또는 견본이 없습니다.')
+ f.elements.template.value=data.template
+ kitControls(f,data)
+ for(const [key] of bizFields)if(!f.elements[key].readOnly)f.elements[key].value=data[key]||''
+ paint(f)
+}
+root.addEventListener('click',e=>{
+ const op=e.target.dataset.kit,f=e.target.form
+ if(!op||!f)return
+ const state=kitHistory.get(f)
+ try{
+ if(op==='undo'||op==='redo'){
+  const [from,to]=op==='undo'?[state.past,state.future]:[state.future,state.past]
+  if(!from.length)return
+  to.push(state.curr);state.curr=from.pop();kitApply(f,state.curr);kitSave(f,state.curr);return
+ }
+ if(op==='restore'||op==='reset')kitApply(f,op==='restore'?JSON.parse(sessionStorage.getItem(kitKey(f))):state.start)
+ else{
+  const [act,key]=op.split('-'),d=kitSnapshot(f),arr=d.sections,i=arr.indexOf(key)
+  if(act==='add')arr.splice(-1,0,key)
+  else if(act==='hide')arr.splice(i,1)
+  else arr.splice(i+(act==='up'?-1:1),0,...arr.splice(i,1))
+  kitControls(f,d);paint(f)
+ }
+ kitRecord(f)
+ }catch(err){f.querySelector('[data-error]').textContent=err.message}
+})
+window.addEventListener('message',e=>{
+ const key=e.data?.kitEdit
+ if(![...bizFields.map(x=>x[0]),...slots,'button'].includes(key))return
+ for(const frame of root.querySelectorAll('.builder iframe'))if(frame.contentWindow===e.source){
+  const input=frame.closest('form').elements[key]
+  input?.focus();input?.scrollIntoView({block:'center'})
+ }
+})
+function kitManager(){
+ return '<details id="catalog"><summary>견본 관리 · '+db.catalog.length+'개 버전</summary><p>JSON을 검토한 뒤 초안으로 저장하세요. 고객에게는 공개한 버전만 보입니다.</p><label>견본 불러오기<input type="file" accept=".json" id="kitFile"></label><textarea id="kitCode" aria-label="견본 JSON" rows="12">'+h(JSON.stringify(kitExample,null,2))+'</textarea><label>정렬 순서<input id="kitRank" type="number" min="0" max="9999" value="100"></label><label>미리볼 업종<input id="kitIndustry" value="카페"></label>'+kitBtn('preview','검사 및 미리보기')+kitBtn('save','새 버전 저장')+kitBtn('export','JSON 내려받기')+'<p id="kitNotice" role="status"></p><iframe hidden sandbox title="등록 미리보기" style="width:100%;height:450px;border:0"></iframe>'+db.catalog.map(r=>'<div data-rev="'+h(r.key)+'"><h3>'+h(r.spec.name+' · '+r.key+' · '+({draft:'초안',live:'공개',hidden:'숨김',archived:'보관'})[r.status]+' · 순서 '+r.rank)+'</h3>'+[['open','불러오기'],['clone','복제'],['live','공개'],['hidden','숨기기'],['archived','보관'],['rank','위 순서 적용']].map(x=>kitBtn(...x)).join('')+'</div>').join('')+'</details>'
+}
+root.addEventListener('change',async e=>{
+ if(e.target.id!=='kitFile')return
+ try{const file=e.target.files[0];if(!file||file.size>16384)throw Error('16KB 이하 JSON 파일을 선택하세요.')
+ $('#kitCode').value=JSON.stringify(kitParse(JSON.parse(await file.text())),null,2);$('#kitNotice').textContent='규격 검사 통과'}catch(err){$('#kitNotice').textContent=err.message}
+})
+root.addEventListener('click',async e=>{
+ const mode=e.target.dataset.kit
+ if(!mode||!e.target.closest('#catalog')||busy)return
+ try{
+ const row=db.catalog.find(r=>r.key===e.target.closest('[data-rev]')?.dataset.rev)
+ const spec=row?{...row.spec}:kitParse(JSON.parse($('#kitCode').value))
+ if(mode==='clone'||mode==='open'){
+  if(mode==='clone')spec.id=spec.id.slice(0,30)+'-'+crypto.randomUUID().slice(0,6)
+  $('#kitCode').value=JSON.stringify(spec,null,2);$('#kitRank').value=row.rank
+  $('#kitCode').focus();return
+ }
+ if(mode==='export'){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(spec,null,2)],{type:'application/json'}));a.download=spec.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
+ }
+ if(mode==='preview'){
+  const frame=$('#catalog iframe');frame.hidden=false;frame.srcdoc=kitSample(spec,$('#kitIndustry').value)
+  $('#kitNotice').textContent='규격 검사 통과 · 예시 데이터';return
+ }
+ const latest=db.catalog.filter(r=>r.spec.id===spec.id).sort((a,b)=>b.rev-a.rev)[0]
+ if(!confirm(spec.name+' · '+e.target.textContent+' 진행할까요?'))return
+ busy=true
+ await api({action:'catalog',token:crypto.randomUUID(),spec,mode,base:latest?.rev||0,stamp:latest?.stamp||0,key:row?.key,rank:Number($('#kitRank').value)})
+ await load();$('#catalog').open=true;$('#kitNotice').textContent='저장 완료'
+ }catch(err){($('#kitNotice')||msg).textContent=err.message}finally{busy=false}
+})
+function kitSample(spec,industry){
+ return businessPage(business({template:'kit-'+spec.id+'@1',kit:spec,shop:'샘플 스튜디오',industry,tagline:industry+' 상담',items:'첫 번째 항목\n두 번째 항목',intro:'고객이 입력한 소개가 이곳에 표시됩니다.'},false),{cover:'/assets/cafe-main-nq5npgc7.jpg'})
+}
+function kitDemo(){
+ db={email:'preview-demo',rows:[],catalog:[],admin:false}
+ root.innerHTML='<section><h2>구조픽 · 견본 실습</h2><p>테스트 전용 · 게시 및 서버 저장 없음. 실제 개인정보는 입력하지 마세요.</p><label>견본 JSON 교체<input type="file" accept=".json" id="labFile"></label><div id="labBuilder"></div></section>'
+ function show(spec){
+  const key='kit-'+spec.id+'@1'
+  db.catalog=[{key,spec,status:'live'}]
+  $('#labBuilder').innerHTML=editor(null)
+  const f=$('#labBuilder form')
+  f.onsubmit=e=>{e.preventDefault();e.stopPropagation()}
+  f.querySelector('button[type=submit]').remove()
+  f.querySelector('.editorGrid').nextElementSibling?.remove()
+  while(f.lastElementChild!==f.querySelector('.editorGrid'))f.lastElementChild.remove()
+  for(const [k,v] of Object.entries({template:key,shop:'예시 상점',industry:'카페',tagline:'오늘은 조금 천천히',items:'필터 커피 | 오늘의 원두\n카페 라테 | 우유와 에스프레소',intro:'조용히 커피를 즐기는 동네 카페입니다.'}))f.elements[k].value=v
+  previews.set(f,{cover:'/assets/cafe-main-nq5npgc7.jpg'})
+  f.closest('details').open=true
+ }
+ show(kitExample)
+ $('#labFile').onchange=async e=>{try{const file=e.target.files[0];if(file.size>16384)throw Error('16KB 이하 파일을 선택하세요.');show(kitParse(JSON.parse(await file.text())));msg.textContent=''}catch(err){msg.textContent=err.message}}
+ $('#refresh').onclick=()=>location.reload()
+}

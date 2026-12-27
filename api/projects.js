@@ -55,7 +55,7 @@ export default async function handler(req,res){
    }))
   }
   const result=await change(s=>project(s,u,b,!!preview))
-  if(!preview&&process.env.GP_PUSH==='enabled'&&!['expense','production','saveDraft','manage','restore','opened'].includes(b.action)){
+  if(!preview&&process.env.GP_PUSH==='enabled'&&!['catalog','expense','production','saveDraft','manage','restore','opened'].includes(b.action)){
    try{
     const s=(await read()).value
     const row=s.orders.find(x=>x.receipt===result.id)

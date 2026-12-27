@@ -2,7 +2,9 @@ import {business,slots} from './self.mjs'
 import {randomUUID} from 'node:crypto'
 const need=(ok,msg)=>{if(!ok)throw Object.assign(Error(msg),{status:409})}
 export function editBusiness(s,u,o,b,now){
- const p=business(b.profile||{})
+ const template=b.profile?.template
+ const kit=o.profile?.template===template?o.profile?.kit:s.catalog?.find(r=>r.key===template&&r.status==='live')?.spec
+ const p=business({...b.profile,kit})
  need(b.consent===true,'공개 동의가 필요합니다.')
  if(o.profile)need(o.shop===p.shop&&o.profile.registration===p.registration,'상호와 사업자번호는 게시 후 변경할 수 없습니다.')
  const images={}

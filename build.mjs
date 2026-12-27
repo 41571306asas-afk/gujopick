@@ -448,8 +448,10 @@ for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",classN
 write(target,linked)
 write('public/index.html',read('public/index.html').replace('index-vf1xhrg0.js?v='+v,'index-vf1xhrg0.js?v='+createHash('sha256').update(linked).digest('hex').slice(0,12)))
 if(process.env.VERCEL_ENV==='preview'){
+ write('public/template-lab.html',read('public/projects.html').replace('id="root"','id="root" data-kit-lab'))
+ write('public/template-example.json',read('templates/example.json'))
  for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
- for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
+ for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/catalog-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
 }
 write('public/tm.html',read('public/tm.html').replace(/tm\.js(?:\?v=\w+)?"/,'tm.js?v='+createHash('sha256').update(read('public/tm.js')).digest('hex').slice(0,12)+'"'))
 if(process.env.VERCEL_ENV==='preview'){

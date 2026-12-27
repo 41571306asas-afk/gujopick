@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "atelier",
+  "name": "아틀리에",
+  "category": "헤어샵",
+  "layout": "split",
+  "color": "#304f47",
+  "font": "serif",
+  "motion": "rise",
+  "columns": 3,
+  "sections": [
+    "hero",
+    "intro",
+    "items",
+    "gallery",
+    "team",
+    "contact"
+  ],
+  "locked": [
+    "hero",
+    "contact"
+  ]
+}

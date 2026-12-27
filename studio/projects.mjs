@@ -1,3 +1,4 @@
+import {kitParse} from './self.mjs'
 import {editBusiness,startBusiness,domainRequest} from './self-orders.mjs'
 import {live} from './trial.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
@@ -27,7 +28,8 @@ function visible(o,admin){
 export function dashboard(s,user,test,month){
  const admin=user.role==='owner'
  const rows=jobs(s).filter(o=>admin||o.uid===user.id)
- const result={offers:test&&!admin?offers(s,user):null,admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
+ const catalog=(s.catalog||[]).filter(r=>admin||r.status==='live').map(({token,...r})=>r).sort((a,b)=>a.rank-b.rank||b.rev-a.rev)
+ const result={catalog,offers:test&&!admin?offers(s,user):null,admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
  if(admin){
   const totals={}
   for(const o of rows){
@@ -46,6 +48,32 @@ export function project(s,u,b,test=false){
  const admin=u.role==='owner',action=b.action,now=new Date().toISOString()
  must(typeof b.token==='string'&&/^[a-f0-9-]{36}$/.test(b.token))
  const token=digest(u.id+'|'+b.token)
+ if(action==='catalog'){
+  check(admin,'대표 전용입니다.',403)
+  const list=s.catalog??=[]
+  if(s.audit.some(x=>x.op==='catalog'&&x.token===token))return {}
+  const spec=kitParse(b.spec)
+  const family=list.filter(r=>r.spec.id===spec.id)
+  const current=family.at(-1)
+  must(b.base===(current?.rev||0)&&b.stamp===(current?.stamp||0),'목록을 새로고침하고 버전을 확인하세요.')
+  must(Number.isInteger(b.rank)&&b.rank>=0&&b.rank<=9999)
+  let target
+  if(b.mode==='save'){
+   must(list.length<500,'견본 버전 보관 한도입니다.')
+   const rev=family.length+1
+   target={key:'kit-'+spec.id+'@'+rev,spec,rev,stamp:0,status:'draft'}
+   list.push(target)
+  }else{
+   target=family.find(r=>r.key===b.key)
+   must(target&&['live','hidden','archived','rank'].includes(b.mode))
+   if(b.mode==='live')for(const old of family)if(old.status==='live')old.status='hidden'
+   if(b.mode!=='rank')target.status=b.mode
+   current.stamp++
+  }
+  target.rank=b.rank;target.updated=now
+  s.audit.push({op:'catalog',actor:u.id,token,date:now,key:target.key,mode:b.mode})
+  return {key:target.key}
+ }
  if(action==='expense'){
   check(admin,'대표 전용입니다.',403)
   if(s.audit.some(x=>x.op==='expense'&&x.token===token))return {}

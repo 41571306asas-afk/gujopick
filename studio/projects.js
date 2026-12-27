@@ -109,7 +109,7 @@ function metrics(field){
 function render(){
  const a=db.admin
  root.innerHTML=`<h1>${a?'프로젝트 관리':'내 프로젝트'}</h1>${db.test?'<span>프리뷰 · 실제 개인정보 입력 및 송금 금지</span>':''}
- ${a?score(db.metrics):''}
+ ${a?kitManager()+score(db.metrics):''}
  ${db.offers?fold('시험 쿠폰 · 추천 코드','<p>5,000원 시험 할인 · 운영 미적용</p><p>'+(db.offers.first?'첫 구매 코드 FIRST · ':'')+(db.rows.length?'내 추천 코드 '+h(db.offers.ref):'첫 신청 후 추천 코드가 표시됩니다.')+'</p><p>사용 가능 쿠폰 '+h(db.offers.coupons.join(', ')||'없음')+'</p>'):''}
  ${a?`<section><a href="/tm.html">TM 영업관리 →</a>　<a href="/menu-photo#/admin">포토 관리 →</a>${!db.test?fold('기존 신청 가져오기',form('attach','프로젝트로 연결',text('receipt','회원 연결된 접수번호')+'<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select>')):''}${db.health?'<p>사이트 점검 · '+date(db.health.time)+' · 공개 '+db.health.pages+'개 · 가이드 '+db.health.guides+'개 · '+h(db.health.errors.join(', ')||'정상')+'</p>':''}<h3>서비스별 누계</h3>
  ${Object.entries(db.totals).map(([k,t])=>'<p><b>'+h(k)+'</b> · 신청 '+t.count+'건 · 동의 '+t.won+'건<br>입금 '+won(t.paid)+' · 환불 '+won(t.refund)+' · 원가 '+won(t.cost)+' · 차액 '+won(t.paid-t.refund-t.cost)+'</p>').join('')}
@@ -155,7 +155,7 @@ root.onsubmit=async e=>{
  for(const k of (['selfEdit','selfPublish','saveDraft','sendDraft'].includes(action)?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
+ if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm((e.submitter?.textContent||'진행')+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button[type=submit]').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
  try{
@@ -171,6 +171,7 @@ root.onsubmit=async e=>{
    }
   }
   const {id}=await api({...b,action,token,source:new URLSearchParams(location.search).get('utm_source'),id:o?.receipt,version:o?.version})
+  if(['selfEdit','selfPublish'].includes(action))try{sessionStorage.removeItem(kitKey(f))}catch{}
   filter='';await load()
   root.querySelector('article[data-i="'+db.rows.findIndex(x=>x.receipt===id)+'"]')?.scrollIntoView()
  }catch(err){msg.textContent=err.message}finally{busy=false;f.querySelector('button[type=submit]').disabled=false}
@@ -223,12 +224,12 @@ root.onclick=async e=>{
  if(!db.admin&&o.delivery&&e.target.href===o.delivery)api({action:'opened',token:crypto.randomUUID(),id:o.receipt,version:o.version}).then(()=>{o.version++;o.log.push({label:"납품 링크 열기",by:"고객",date:new Date().toISOString()})}).catch(()=>{msg.textContent='열람 기록을 갱신하려면 새로고침하세요.'})
 }
 setInterval(async()=>{
- if(document.hidden||busy||!db)return
+ if(kitLab||document.hidden||busy||!db)return
  try{
   const next=await api({action:'list',month:metricMonth||undefined})
   if(!busy&&next.rows.some(o=>!db.rows.some(x=>x.receipt===o.receipt&&x.version===o.version)))msg.textContent='새 진행 내역이 있습니다. 작성 중인 내용을 확인한 뒤 새로고침하세요.'
  }catch{}
 },30000)
 $('#refresh').onclick=()=>load().catch(e=>msg.textContent=e.message)
-$('#refresh').onclick()
+if(kitLab)kitDemo();else $('#refresh').onclick()
 })()
