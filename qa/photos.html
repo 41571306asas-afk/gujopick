@@ -1,7 +1,8 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>사진 후보 확인</title>
-<style>body{margin:0;background:#222;font:12px/1.2 sans-serif}#g{display:grid;gap:3px}figure{margin:0;position:relative;background:#c33;overflow:hidden}img{width:100%;height:100%;object-fit:cover;display:block}b{position:absolute;left:0;top:0;background:#000c;color:#ff0;padding:2px 5px;font-size:15px}</style><div id="g"></div>
+<style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style><canvas id="g"></canvas>
 <script>
-// 프리뷰 전용. #칸수,세로px,시작번호,개수 로 후보 사진(photos-list.txt)을 한 화면에 늘어놓는다. ;뒤에 번호를 적으면 그 번호만 본다.
-let L=[];const draw=()=>{const [o,l='']=decodeURIComponent(location.hash.slice(1)).split(';'),[c=10,h=165,n=0,m=60]=o.split(',').filter(Boolean).map(Number),w=Math.ceil(innerWidth/c),at=l?l.split(/[ ,]+/).map(Number):L.map((_,i)=>i).slice(n,n+m);g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.innerHTML='';g.setAttribute('aria-hidden','true');for(const i of at){const f=document.createElement('figure');f.style.height=h+'px';f.innerHTML='<img alt=""><b>'+i+'</b>';f.firstChild.src='https://images.unsplash.com/photo-'+L[i]+`?auto=format&fit=crop&w=${w}&h=${h}&q=75`;g.append(f)}}
+// 프리뷰 전용. #칸수,세로px,시작번호,개수 로 후보 사진(photos-list.txt)을 한 화면에 늘어놓는다. ;뒤에 번호를 적으면 그 번호만 본다. 마지막 값 1은 번호 숨김.
+let L=[];const draw=()=>{const [o,l='']=decodeURIComponent(location.hash.slice(1)).split(';'),[c=10,h=165,n=0,m=60,bare=0]=o.split(',').filter(Boolean).map(Number),w=innerWidth/c,at=l?l.split(/[ ,]+/).map(Number):L.map((_,i)=>i).slice(n,n+m),x=g.getContext('2d');g.width=innerWidth;g.height=Math.max(innerHeight,Math.ceil(at.length/c)*h)
+ at.forEach((i,k)=>{const X=k%c*w,Y=Math.floor(k/c)*h,im=new Image();x.fillStyle='#c33';x.fillRect(X,Y,w,h);im.onload=()=>{x.drawImage(im,X,Y,w-(bare?0:2),h-(bare?0:2));if(!bare){x.fillStyle='#000';x.fillRect(X,Y,34,20);x.fillStyle='#ff0';x.font='bold 15px sans-serif';x.fillText(i,X+3,Y+15)}};im.src='https://images.unsplash.com/photo-'+L[i]+`?auto=format&fit=crop&w=${Math.ceil(w)}&h=${h}&q=80`})}
 addEventListener('hashchange',draw);fetch('/qa-photos-list.txt').then(r=>r.text()).then(t=>{L=t.trim().split(/\s+/);draw()})
 </script></html>
