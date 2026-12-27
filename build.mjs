@@ -30,7 +30,7 @@ for(const p of ['members.js','delivery.js','connect.js','assets/index-vf1xhrg0.j
 // Expose only the connected owner workflows. Member IDs are UUIDs.
 const adminCode=read(file)
 .replace('hR.map((Q)=>n("button"','hR.filter(Q=>["dashboard","applications","members","revisions"].includes(Q.id)).map((Q)=>n("button"')
-.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),s("a",{href:"/tm.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"TM 영업관리  →"}),s("gp-booth-report",{}),JR()]})')
+.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),s("a",{href:"/tm.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"TM 영업관리  →"}),s("a",{href:"/menu-photo#/admin",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"포토 입금 확인 · 결과물 관리 →"}),s("gp-booth-report",{}),JR()]})')
 .replace('${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}', '${z.receipt} ${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}')
 .replace('!["contracted","in_progress","completed"].includes(z.status)&&s("button"', 'false&&s("button"')
 .replace('n("select",{"aria-label":`${z.shopName} 담당자 배정`','n("select",{hidden:true,"aria-label":`${z.shopName} 담당자 배정`')
@@ -400,3 +400,20 @@ write('public/index.html',read('public/index.html').replace('<head>',()=>'<head>
 
 execFileSync('node',['--check','public/tm.js'])
 await import('./seo/finalize.mjs')
+
+import {createHash} from 'node:crypto'
+for(const name of ['photo','session']){
+ const key='studio-'+name+'.js'
+ const js=read('studio/'+name+'.js')
+ write('public/'+key,js)
+ write('public/menu-photo.html',read('public/menu-photo.html').replace('/'+key+'"','/'+key+'?v='+createHash('sha256').update(js).digest('hex').slice(0,12)+'"'))
+}
+const target='public/assets/index-vf1xhrg0.js'
+const anchor='n(Zi,{title:"내 신청과 진행 상태"'
+const main=read(target)
+if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
+const mainNew=main.replace(anchor,'s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
+.replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
+write(target,mainNew)
+const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
+write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
