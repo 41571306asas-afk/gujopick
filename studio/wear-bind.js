@@ -19,7 +19,7 @@
   })
   x.cats=[...new Set(x.items.map(i=>i.c))]
   x.best=x.items.slice(0,8).map((_,i)=>i)
-  x.hero={...x.hero,n:x.items[0].n,p:x.items[0].p,img:gpPics[0]}
+  x.hero={...x.hero,n:x.items[0].n,p:gpSale(x.items[0]),img:gpPics[0]}
   const title=document.querySelector('#hero h1')
   if(title)title.textContent=gpLines[0].split('|')[0]
  }

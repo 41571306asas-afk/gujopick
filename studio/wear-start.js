@@ -17,3 +17,5 @@ const gpPhoto=k=>{
 const gpCustom=Boolean(gpProfile.items.trim())
 const gpLines=gpProfile.items.split('\n').filter(l=>l.trim())
 
+
+const gpSale=item=>item.s?Math.round(item.p*(1-item.s/100)/100)*100:item.p

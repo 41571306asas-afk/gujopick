@@ -22,7 +22,17 @@ export function makeWear(dir){
   if(!scripts[0].startsWith('globalThis.STORE=')||!scripts.some(s=>s.includes('src=k=>gpPhoto(k)')))throw Error('Review '+key)
   const binding=read('studio/wear-start.js')
   let code=scripts.join('\n;\n')
-  if(slug==='mono')code=code.replace('const IT=',`if(gpCustom)for(const [j,rows] of [T,B].entries())rows.forEach((_,i)=>{const item=STORE.items[(i*2+j)%STORE.items.length];rows[i]=[item.n,item.p,item.v[0][0]]})
+  if(slug==='hood')code=code.replace('let ci=0,sz=',`if(gpCustom){
+    const item=STORE.items[0]
+    C.splice(0,C.length,...item.v.map(v=>v.slice(0,2)))
+    if(item.zs){
+     for(const k of Object.keys(Z))delete Z[k]
+     for(const k of item.zs)Object.defineProperty(Z,k,{enumerable:true,configurable:true,value:['—','—','—']})
+    }
+   }
+   let ci=0,sz=`).replace("sz='L',open", "sz=STORE.items[0].zs?.[0]||'L',open")
+   .replace('ci=(i+3)%3','ci=(i+C.length)%C.length').replace('k===ci','k===ci%I.length')
+  if(slug==='mono')code=code.replace('const IT=',`if(gpCustom)for(const [j,rows] of [T,B].entries())rows.forEach((_,i)=>{const item=STORE.items[(i*2+j)%STORE.items.length];rows[i]=[item.n,gpSale(item),item.v[0][0]]})
 const IT=`).replaceAll('src="p/t${i}.webp"','src="${gpPhoto("t"+i)}"').replaceAll('src="p/b${i}.webp"','src="${gpPhoto("b"+i)}"')
   if(slug==='denim')code=code.replace("n:'카펜터 데님',p:[69000,75000,82000][ct]","n:STORE.hero.n,p:gpCustom?STORE.hero.p:[69000,75000,82000][ct]").replace("const TX=","if(gpCustom)CT.forEach(v=>v[2]=SHOP.won(STORE.hero.p));const TX=")
   if(slug==='tailor')code=code.replaceAll('src="p/hc${i}.webp"','src="${gpPhoto("hc"+i)}"')

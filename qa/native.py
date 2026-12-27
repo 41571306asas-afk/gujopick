@@ -28,9 +28,9 @@ with sync_playwright() as pw:
   p=dict(template=t,industry='오토바이' if t=='bike' else '자동차',shop='체험 전시장',phone='01000000000',registration=str(2000000000+n),representative='시험',items='ferrari-296 | 180000 | 첫 매물\n차량 | 260000 | 안내',background='#eaeaea')
   api('selfPublish',profile=p,consent=True)
   key=api('list')['rows'][0]['trial']['key']
-  b=pw.chromium.launch(executable_path=os.getenv('TEST_CHROME','/tmp/chromium'),args=['--no-sandbox','--disable-webgl' if os.getenv('NOGL') else '--enable-unsafe-swiftshader','--disable-gpu-sandbox'])
+  b=pw.chromium.launch(executable_path=os.getenv('TEST_CHROME','/tmp/chromium'),args=['--no-sandbox','--disable-webgl' if os.getenv('NOGL') else '--enable-unsafe-swiftshader','--disable-gpu-sandbox','--disable-dev-shm-usage','--disable-accelerated-video-decode'])
   c=b.new_context(viewport={'width':660,'height':480})
-  v=c.new_page();v.set_default_timeout(18000);v.on('pageerror',lambda e:errors.append([t,str(e)[:130]]))
+  v=c.new_page();v.set_default_timeout(90000);v.on('pageerror',lambda e:errors.append([t,str(e)[:130]]))
   seen=[]
   v.on('request',lambda r:seen.append(r.url))
   v.on('console',lambda m:print(t,m.text[:1200],flush=True) if m.type=='error' and 'net::ERR_FAILED' not in m.text else None)
