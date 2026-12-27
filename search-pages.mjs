@@ -39,7 +39,7 @@ for(const item of services){
 }
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'소상공인을 위한 간편 웹제작·홈페이지 제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','홈페이지 제작','웹사이트 제작','소상공인 홈페이지','네이버 플레이스 세팅','로고 제작']}
+const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'소상공인을 위한 간편 웹제작·홈페이지 제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','네이버 플레이스 세팅','로고 제작'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:origin+'/favicon.svg'}
 const website={'@type':'WebSite','@id':origin+'/#website',name:org.name,url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
@@ -51,7 +51,7 @@ for(const s of samples){
  if(!fs.existsSync('public'+s.photo))throw Error('Missing '+s.photo)
  s.label=s.category+' 홈페이지 견본';s.url='/examples/'+s.id
 }
-const hub=[{url:'/services',label:'제작 서비스',desc:'제작 범위와 비용'},{url:'/examples',label:'홈페이지 견본',desc:'업종별 실제 화면'},{url:'/pricing',label:'가격표',desc:'건별 비용과 월 구독'},{url:'/photo',label:'실사네컷',desc:'솔로·친구 초대'},{url:'/me',label:'개인 홈페이지',desc:'사진·소개·포트폴리오'},{url:'/profile',label:'미니 프로필',desc:'사진으로 만드는 캐릭터'},{url:'/menu-photo',label:'메뉴 사진 변환',desc:'보정·포스터·배경 교체'},{url:'/faq',label:'자주 묻는 질문',desc:'신청부터 결제까지'}]
+const hub=[{url:'/services',label:'제작 서비스',desc:'제작 범위와 비용'},{url:'/examples',label:'홈페이지 견본',desc:'업종별 실제 화면'},{url:'/pricing',label:'가격표',desc:'건별 비용과 월 구독'},{url:'/photo',label:'실사네컷',desc:'솔로·친구 초대'},{url:'/me',label:'개인 홈페이지',desc:'사진·소개·포트폴리오'},{url:'/profile',label:'미니 프로필',desc:'사진으로 만드는 캐릭터'},{url:'/menu-photo',label:'메뉴 사진 변환',desc:'보정·포스터·배경 교체'},{url:'/faq',label:'자주 묻는 질문',desc:'신청부터 결제까지'},{url:'/web-design',label:'웹제작 안내',desc:'비용·순서·견본 비교'},{url:'/easy-web-design',label:'간편웹제작',desc:'시안 먼저 비교'},{url:'/site-making',label:'사이트제작',desc:'처음이어도 쉽게'},{url:'/web-making',label:'웹만들기',desc:'준비물과 순서'}]
 const links='<nav class="gp-links" aria-label="구조픽 전체 서비스">'+[{url:'/',label:'구조픽 홈'},...hub,{url:'/terms',label:'이용약관'},{url:'/privacy',label:'개인정보처리방침'}].map(x=>a(x.url,x.label)).join('')+'</nav>'
 const simple='<style>.gp-links[hidden]{display:none!important}.gp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;padding:24px 16px 42px;background:#f6f8fc;font:500 13px/1.6 system-ui;letter-spacing:-.03em}.gp-links a{color:#41516a;text-decoration:none}.gp-links a:hover{text-decoration:underline}</style>'
 const css=`
@@ -82,7 +82,7 @@ function publish(path,title,desc,body,options={}){
  if(app)tags.push({'@type':'WebApplication',name:title,url,description:desc,applicationCategory:'MultimediaApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'KRW'}})
  if(questions)tags.push({'@type':'FAQPage',mainEntity:questions.map(([q,r])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:r}}))})
  const full=title+' | 구조픽'
- const head='<link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
+ const head='<meta name="keywords" content="웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 제작,홈페이지 만들기,소상공인 홈페이지,펜션 홈페이지 제작,구조픽"><meta name="author" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
  const intro='<small>'+a('/','구조픽')+'　/　'+(group?a(...group):'서비스 안내')+'</small><h1>'+esc(title)+'</h1><p class="lead">'+esc(desc)+'</p>'
  const content='<div>'+(options.hero?'<div class="hero"><div>'+intro+options.hero+'</div><img src="'+esc(photo)+'" alt="'+esc(title)+'"></div>':intro)+body+'</div>'
  let html
@@ -158,6 +158,42 @@ const modes=[
  ['invite','멀리 있는 친구와 초대 링크로 네컷 만들기','함께 찍은 사진이 없어도 돼요. 내 사진을 올리고 초대 링크를 한 사람에게 보내세요. 친구가 자신의 사진을 올리면 두 사람의 가상 네컷이 만들어져요.','/booth-sample.webp']
 ]
 for(const [mode,title,desc,image] of modes)publish('/photo/'+mode,title,desc,h('어떻게 진행되나요?')+list([mode==='invite'?'초대는 30분 안에 참여해야 해요. 친구 초대는 AI 모드로 진행돼요.':'얼굴 보정을 원하지 않으면 원본 그대로를 선택하세요.','AI가 생성한 사진은 얼굴과 표정이 실제와 다를 수 있어요.','프레임과 스티커를 선택하고 완성 사진이나 스토리용 이미지를 저장하세요.'])+p('성인 전용이며 일일 생성 한도가 있어요. 사진 처리와 보관 조건은 촬영 전에 확인해 주세요.')+a('/photo','다른 모드 선택','alt'),{group:['/photo','실사네컷'],photo:image,hero:cta('/photo?mode='+mode+'&face=natural','네컷 만들기')})
+
+// 키워드 의도별 전용 랜딩 + 가이드 콘텐츠 클러스터 (실제 정보만, 과장 없음)
+const guideGroup=['/web-design','웹제작 안내']
+const guideLinks=h('웹제작 가이드 더 보기')+cards([
+ {url:'/web-design',label:'웹제작 안내',desc:'비용·순서·견본 비교'},
+ {url:'/easy-web-design',label:'간편웹제작',desc:'두 가지 시안 먼저 비교'},
+ {url:'/site-making',label:'사이트제작',desc:'처음 만드는 사장님용'},
+ {url:'/web-making',label:'웹만들기',desc:'준비물과 제작 순서'},
+ {url:'/web-design-cost',label:'웹제작 비용 가이드',desc:'99,000원 구성과 별도 비용'},
+ {url:'/homepage-checklist',label:'홈페이지 필수 구성',desc:'전화·예약·사진·가격'},
+ {url:'/pension-homepage',label:'펜션 홈페이지 제작',desc:'예약 구조 견본 10종'},
+ {url:'/examples',label:'업종별 견본',desc:allSamples},
+])
+const howSteps=list(['업종별 견본에서 원하는 구조를 고릅니다.','가게 이름, 대표 사진, 전화·예약 링크를 준비합니다.','두 가지 시안을 비교하고 마음에 드는 쪽을 고릅니다.','마음에 들 때 기본 제작비 99,000원을 결제합니다.','호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택합니다.'])
+publish('/web-design','웹제작 안내 · 비용과 제작 순서','웹제작을 처음 알아보는 소상공인을 위해 제작 비용, 시안 비교 방식, 준비물과 순서를 정리했어요. 기본 제작비 99,000원, 호스팅·도메인은 별도 선택입니다.',
+ h('웹제작, 무엇부터 정해야 하나요?')+p('웹제작에서 가장 먼저 정할 것은 디자인 취향보다 손님이 홈페이지에서 할 행동이에요. 전화 문의, 예약, 메뉴 확인, 위치 찾기 중 무엇이 중요한지 정하면 필요한 화면 구조가 보입니다. 구조픽은 업종별 견본 구조를 먼저 고르고 두 가지 시안을 비교한 뒤 결제하는 방식이라, 완성 모습을 보고 결정할 수 있어요.')+h('웹제작 비용 구성')+list(['기본 제작비 99,000원','호스팅 연 39,000원 (선택)','도메인 대행 연 29,000원 (선택, 보유 도메인 사용 가능)','주문제작·추가 기능은 상담 후 별도 견적'])+h('제작 순서')+howSteps+cta('/order.html#/homepage','웹제작 시안 신청하기')+a('/examples','견본 먼저 보기','alt')+guideLinks,
+ {group:guideGroup,service:home,questions:[['웹제작 비용은 얼마인가요?','기본 제작비 99,000원입니다. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.'],['웹제작 시안은 먼저 볼 수 있나요?','네. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.']]})
+publish('/easy-web-design','간편웹제작 · 시안 먼저 비교하고 결제','간편웹제작은 업종별 견본 구조를 골라 가게 사진과 문구를 반영하는 방식이에요. 두 가지 시안을 먼저 보고 마음에 들 때 99,000원을 결제합니다.',
+ h('간편웹제작이 맞는 경우')+list(['가게 소개, 메뉴·가격, 사진, 전화·예약 링크가 핵심인 경우','빠르게 검색에 보이는 홈페이지를 열고 싶은 경우','디자인을 처음부터 정하기 어려운 경우'])+h('주문제작이 필요한 경우')+p('예약 결제, 회원 전용 기능, 복잡한 관리자처럼 견본 구조를 크게 벗어나는 기능은 상담 후 별도 견적을 받아요. 간편웹제작과 주문제작을 섞어 과장하지 않고, 신청 전에 범위를 나눠 안내합니다.')+h('진행 순서')+howSteps+cta('/order.html#/homepage','간편웹제작 신청하기')+guideLinks,
+ {group:guideGroup,service:home,questions:[['간편웹제작과 주문제작은 뭐가 다른가요?','간편웹제작은 견본 구조에 가게 정보를 반영하는 정해진 비용 방식이고, 주문제작은 기능과 구성을 새로 설계해 별도 견적을 받는 방식입니다.']]})
+publish('/site-making','사이트제작 처음이어도 · 소상공인 홈페이지','사이트제작이 처음인 사장님을 위해 준비물, 비용, 시안 비교 순서를 쉽게 정리했어요. 가게 소개와 대표 사진, 전화·예약 링크만 있으면 시작할 수 있습니다.',
+ h('사이트제작 준비물 3가지')+list(['가게 소개 한두 문장과 대표 사진','메뉴·서비스 가격 또는 대표 상품','전화번호, 예약 링크, 주소와 영업시간'])+h('사이트제작에서 피해야 할 것')+p('사진이 흐리거나 가격·영업시간이 비어 있으면 손님은 문의 전에 떠나요. 반대로 모든 정보를 한 화면에 몰아넣으면 읽기 어려워집니다. 구조픽 견본은 업종별로 손님이 먼저 보는 정보를 앞에 배치한 구조예요.')+h('비용')+p(fee)+cta('/examples','사이트제작 견본 보기')+a('/order.html#/homepage','시안 신청하기','alt')+guideLinks,
+ {group:guideGroup,service:home,questions:[['사이트제작이 처음인데 무엇을 준비해야 하나요?','가게 소개, 대표 사진, 전화·예약 링크, 주소와 영업시간을 준비하면 시작할 수 있어요.']]})
+publish('/web-making','웹만들기 순서 · 견본 고르기부터 공개까지','웹만들기를 맡기기 전 알아야 할 순서와 준비물을 정리했어요. 견본 구조 선택, 두 가지 시안 비교, 결제, 가게 정보 반영까지 한 번에 확인하세요.',
+ h('웹만들기 5단계')+howSteps+h('공개 후 챙길 것')+list(['네이버 플레이스와 홈페이지의 주소·영업시간 맞추기','대표 사진과 가격을 계절·메뉴 변경 때 갱신하기','전화·예약 링크가 실제로 열리는지 확인하기'])+cta('/order.html#/homepage','웹만들기 시작하기')+guideLinks,
+ {group:guideGroup,service:home,questions:[['웹만들기는 어떤 순서로 진행되나요?','견본 구조 선택, 두 가지 시안 비교, 마음에 드는 시안 선택 후 결제, 가게 사진과 문구 반영 순서입니다.']]})
+publish('/web-design-cost','웹제작 비용 가이드 · 99,000원 구성','웹제작 비용을 기본 제작비, 호스팅, 도메인, 옵션으로 나눠 설명해요. 구조픽 기본 제작비는 99,000원이며 호스팅·도메인은 별도 선택입니다.',
+ h('비용을 나눠 보는 법')+list(['기본 제작비 99,000원: 견본 구조 기반 홈페이지 제작','호스팅 연 39,000원: 홈페이지를 인터넷에 올려두는 비용 (선택)','도메인 대행 연 29,000원: 가게 주소 등록 대행 (선택)','옵션·주문제작: 필요한 기능만 상담 후 견적'])+h('첫 결제 예시')+list(['제작비만: 99,000원','제작비+호스팅: 138,000원','제작비+호스팅+도메인: 167,000원'])+p('호스팅과 도메인은 선택사항이라 신청 화면에서 켜고 끌 수 있어요. 총액은 결제 전에 확인할 수 있습니다.')+cta('/pricing','전체 가격표 보기')+guideLinks,
+ {group:guideGroup,service:home,questions:[['웹제작 첫 결제는 얼마인가요?','제작비만이면 99,000원, 호스팅을 더하면 138,000원, 도메인 대행까지 더하면 167,000원입니다.']]})
+publish('/homepage-checklist','소상공인 홈페이지 필수 구성 체크리스트','소상공인 홈페이지에 꼭 들어가야 할 전화·예약 버튼, 대표 사진, 가격, 위치, 영업시간 구성을 체크리스트로 정리했어요.',
+ h('필수 구성 체크리스트')+list(['첫 화면에서 업종과 지역이 바로 보이는 제목','전화·예약·상담 버튼','대표 사진과 메뉴·서비스 가격','주소, 영업시간, 주차 안내','네이버 플레이스·인스타그램 링크'])+h('업종별로 달라지는 것')+p('음식점은 메뉴와 가격, 미용실은 시술 가격과 예약, 펜션은 객실 사진과 예약 금액 계산이 중요합니다. 구조픽 견본은 업종마다 손님이 먼저 확인하는 정보를 앞에 둔 구조로 나뉘어 있어요.')+cta('/examples','업종별 견본 확인하기')+guideLinks,
+ {group:guideGroup,questions:[['소상공인 홈페이지에 꼭 필요한 것은 무엇인가요?','업종과 지역이 보이는 제목, 전화·예약 버튼, 대표 사진, 가격, 주소와 영업시간이 기본입니다.']]})
+publish('/pension-homepage','펜션 홈페이지 제작 · 예약 구조 견본 10종','펜션·풀빌라 홈페이지 제작을 위한 예약 구조 견본 10종을 비교하세요. 달력 예약형, 별장형, 키즈형, 한옥형까지 구조가 서로 다릅니다. 사진·가격은 예시입니다.',
+ h('펜션 홈페이지에서 중요한 것')+list(['객실 사진과 기준 인원, 면적, 풀·스파 여부','날짜별 가격과 추가 인원 요금','체크인·체크아웃, 취소 안내','예약 문의 버튼과 위치 안내'])+h('구조가 다른 견본 10종')+p('숲결스테이 별장형, 블루아워 달력 예약형, 담연재 한옥형, 노을재 커플형, 뛰뛰하우스 키즈형, 라온하제 클래식 럭셔리형, 달빛정원 밤 시네마틱형, 소요스테이 미니멀형, 바다숲 리조트형, 청운재 풀스크린 스냅형을 모아보기에서 비교할 수 있어요.')+cta('/pension/','펜션 견본 10종 보기')+a('/order.html#/homepage','펜션 홈페이지 신청하기','alt')+guideLinks,
+ {group:guideGroup,service:home,questions:[['펜션 홈페이지 견본은 몇 종인가요?','구조가 서로 다른 펜션·풀빌라 견본 10종이 있으며 사진과 가격은 예시입니다.']]})
+
 const faq=[['웹제작 비용은 얼마인가요?','구조픽 간편웹제작 기본 제작비는 99,000원이에요. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택하며, 별도 주문제작은 상담 후 견적을 받아요.'],['간편웹제작과 주문제작은 뭐가 다른가요?','간편웹제작은 업종별 견본 구조를 골라 가게 사진과 문구를 반영하는 방식이라 비용이 정해져 있어요. 원하는 기능이나 구성이 견본과 크게 다르면 주문제작으로 상담해요.'],['사이트제작이 처음인데 웹만들기를 맡길 수 있나요?','네. 원하는 견본 구조를 고르고 가게 소개, 대표 사진, 전화·예약 링크를 준비하면 돼요. 두 가지 시안을 먼저 보고 마음에 들 때 결제해요.'],['홈페이지를 신청하면 바로 결제하나요?','신청 후 두 가지 시안을 먼저 보고 결정해요. 기본형은 99,000원이며 별도 주문제작은 상담 후 견적을 받아요.'],['호스팅과 도메인도 필수로 구매해야 하나요?',fee],['제 업종과 다른 견본을 골라도 되나요?','네. 원하는 화면 구성을 고른 뒤 매장 사진과 문구, 메뉴 등을 업종에 맞춰 바꿀 수 있어요.'],['매달 관리해 주는 서비스가 있나요?',plans.map(s=>s.shortName+' '+s.price).join(', ')+'. 홈페이지 신규 제작비와 광고비는 별도예요.'],['메뉴 사진은 한 번에 몇 장까지 올릴 수 있나요?','한 번에 최대 10장까지 올릴 수 있어요. 1장 2,900원, 10장 팩 19,900원이에요.'],['실사네컷과 미니 프로필은 어떻게 다른가요?','실사네컷은 사진을 네 장의 이미지로 완성하는 서비스예요. 미니 프로필은 캐릭터, 소개와 링크를 담아 공유하는 웹페이지예요.']]
 publish('/faq','웹제작 비용·사이트제작 자주 묻는 질문','웹제작과 홈페이지 제작 신청 전에 결제 시점, 호스팅 비용과 업종별 견본 선택 방법을 확인하세요.',faq.map(([q,r])=>'<article>'+h(q)+p(r)+'</article>').join('')+h('서비스 바로가기')+cards(hub.slice(0,-1)),{questions:faq})
 for(const [id,x] of Object.entries(legal))publish('/'+id,x.title,'구조픽 '+x.title+' · '+x.sections.map(([t])=>t).join(', '),x.sections.map(([title,body])=>h(title)+p(body)).join(''))
@@ -200,10 +236,12 @@ for(const f of ['forge13.html','fashion14.html']){
  write(f,read(f).replace(/<head>/i,'<head><meta name="robots" content="noindex,follow">'))
 }
 const feed=pages.filter(x=>!['/privacy','/terms'].includes(x.path))
-write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(x=>'  <url><loc>'+esc(x.url)+'</loc></url>').join('\n')+'\n</urlset>\n')
-write('robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /me/editor\nDisallow: /me/dashboard\n\nSitemap: '+origin+'/sitemap.xml\n')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+pages.map(x=>'  <url><loc>'+esc(x.url)+'</loc><lastmod>2026-12-27</lastmod><changefreq>'+(['/', '/web-design','/easy-web-design','/site-making','/web-making'].includes(x.path)?'weekly':'monthly')+'</changefreq><priority>'+(x.path==='/'?'1.0':['/web-design','/easy-web-design','/site-making','/web-making','/order.html','/pricing','/examples'].includes(x.path)?'0.9':'0.7')+'</priority><image:image><image:loc>'+origin+x.card+'</image:loc><image:title>'+esc(x.title)+'</image:title></image:image></url>').join('\n')+'\n</urlset>\n')
+write('robots.txt',['User-agent: *','Allow: /','Disallow: /api/','Disallow: /me/editor','Disallow: /me/dashboard','','User-agent: Yeti','Allow: /','','User-agent: GPTBot','Allow: /','','User-agent: OAI-SearchBot','Allow: /','','User-agent: ChatGPT-User','Allow: /','','User-agent: ClaudeBot','Allow: /','','User-agent: PerplexityBot','Allow: /','','User-agent: Google-Extended','Allow: /','','Sitemap: '+origin+'/sitemap.xml',''].join('\n'))
 write('llms.txt','# 구조픽 (GUJOPICK)\n\n> 소상공인을 위한 간편 웹제작(사이트제작·홈페이지 제작)과 매장 마케팅 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n'+['서비스 및 이용 안내','업종별 홈페이지 견본'].map((group,i)=>'## '+group+'\n\n'+feed.filter(x=>Number(x.path.startsWith('/examples/'))===i).map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')).join('\n\n')+'\n')
+write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 펜션 홈페이지 제작\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-kr.woff2'),'GpHangul')
+write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 펜션 홈페이지 제작\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-title.woff2'),'GpLatin')
 for(const page of pages){
  const c=createCanvas(1200,630),g=c.getContext('2d')

@@ -321,7 +321,7 @@ await import('./search-pages.mjs')
 {
  const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
  let sm=read('public/sitemap.xml');
- for(const u of pensionUrls)if(!sm.includes('<loc>'+u+'</loc>'))sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc></url>\n</urlset>');
+ for(const u of pensionUrls)if(!sm.includes('<loc>'+u+'</loc>'))sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>');
  write('public/sitemap.xml',sm);
  let llms=read('public/llms.txt').replaceAll('견본 14종','견본 25종');
  if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))
@@ -334,7 +334,7 @@ await import('./search-pages.mjs')
  for(const [file,url,title,desc] of targets){
   let html=read(file);
   if(html.includes('rel="canonical"'))continue;
-  const meta='<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
+  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
    +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'">';
   if(!/<\/head>/i.test(html))throw Error('Pension head missing in '+file);
   write(file,html.replace(/<\/head>/i,()=>meta+'</head>'));
