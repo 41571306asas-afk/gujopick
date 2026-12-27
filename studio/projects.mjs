@@ -70,15 +70,18 @@ export function project(s,u,b,test=false){
     must(amount(discount)&&discount<b.price&&(!discount||o.campaign),'할인 금액과 프로모션 코드를 확인하세요.')
     o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
    case 'accept':
-    customer();at('견적 제안');must(b.consent===true&&b.price===towon(o))
+    customer();at('견적 제안')
+    must(o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
+    must(b.consent===true&&b.price===towon(o))
     o.accepted=now;next('입금 대기');break
    case 'paid':
     owner();at('입금 대기');must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note),'견적 금액과 고유 입금 확인번호를 확인하세요.')
     o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
    case 'samples':
-    owner();at('제작 중','수정 요청');o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
+    owner();if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
+    o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
    case 'select':
-    customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next('시안 확정');break
+    customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next(o.paid?'시안 확정':'견적 제안');break
    case 'deliver':
     owner();at('제작 중','시안 확정','수정 요청')
     o.delivery=link(b.url);o.delivered=now;next('납품 확인');break
@@ -91,9 +94,9 @@ export function project(s,u,b,test=false){
     customer();at('완료');must(!o.review&&note&&Number.isInteger(b.rating)&&b.rating>=1&&b.rating<=5)
     o.review={rating:b.rating,body:note,permission:b.consent===true};label='후기 등록';break
    case 'cancel':
-    at('신청 접수','견적 제안','입금 대기');must(note);next('취소됨');break
+    at('신청 접수','견적 제안','입금 대기','시안 선택');must(!o.paid&&note);next('취소됨');break
    case 'dispute':
-    customer();at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료')
+    customer();must(o.paid);at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료')
     must(note&&amount(b.price)&&b.price>0&&b.price<=towon(o)-(o.refund||0))
     o.claim={status:o.status,price:b.price,reason:note};next('환불 검토');break
    case 'resolve':{

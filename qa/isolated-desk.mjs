@@ -1,0 +1,26 @@
+import {createInterface} from 'node:readline'
+import {randomUUID} from 'node:crypto'
+import {pathToFileURL} from 'node:url'
+if(process.env.VERCEL)process.exit(1)
+process.env.GP_TEST_DB=':memory:'
+global.fetch=()=>{throw Error('offline')}
+const mod=f=>import(pathToFileURL(process.cwd()+'/'+f))
+const {default:account}=await mod('api/account.js'),{default:projects}=await mod('api/projects.js')
+const {change}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs')
+const {default:tm}=await mod('api/tm.js')
+const clients={}
+async function request(who,body,fn){
+ let status=200,d
+ const res={setHeader(k,v){if(k==='Set-Cookie')clients[who]=v.split(';')[0]},status(v){status=v;return this},json(value){d=value}}
+ await fn({headers:{origin:'https://desk.local',host:'desk.local','content-type':'application/json',cookie:clients[who]||''},method:'POST',body},res)
+ return {status,d}
+}
+for(const who of ['owner','customer','other']){
+ const r=await request(who,{op:'register',p:{email:who+'@example.invalid',password:randomUUID()}},account)
+ if(r.status!==200)throw Error('registration')
+}
+await change(s=>{s.user.role='owner';return {}},'session-'+digest(clients.owner.split('=')[1]))
+for await(const row of createInterface({input:process.stdin})){
+ const {who,b}=JSON.parse(row)
+ console.log(JSON.stringify(await request(who,b,b.op==='submit'?account:b.op?tm:projects)))
+}
