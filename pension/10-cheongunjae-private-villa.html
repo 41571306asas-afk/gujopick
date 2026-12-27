@@ -336,6 +336,60 @@ header{background:linear-gradient(180deg,rgba(5,16,12,.88) 0%,rgba(5,16,12,.6) 5
   .dine-row p{font-size:15px}
   .finale-foot{font-size:14px}
 }
+
+/* ── 박스 제거: 유리 카드·알약 버튼을 걷어내고 헤어라인+타이포로 (구조·문구·기능 무변경) ── */
+.head-reserve{background:transparent;border:1px solid rgba(255,244,214,.55);border-radius:0;backdrop-filter:none;padding:11px 24px;letter-spacing:.28em;font-weight:600}
+.head-reserve:hover{background:transparent;border-color:var(--gold2);color:var(--gold2)}
+.dot span{background:none;border:none;backdrop-filter:none;border-radius:0;padding:0;letter-spacing:.3em}
+.scroll-hint{background:none;border:none;backdrop-filter:none;border-radius:0;padding:0}
+.sample-tag{background:none;border:none;backdrop-filter:none;border-radius:0;box-shadow:none;padding:0}
+.hero-meta{margin:44px 0 0;padding:26px 0 0;border:none;border-top:1px solid rgba(255,244,214,.3);border-radius:0;background:none;backdrop-filter:none}
+.hero-meta div{padding:0 40px 0 0;margin-right:40px}
+.hero-meta div:last-child{padding-right:0;margin-right:0}
+.philo-img::after{display:none}
+.room-bar{margin:36px 0 0;padding:26px 0 0;border:none;border-top:1px solid rgba(255,244,214,.3);border-radius:0;background:none;backdrop-filter:none;align-items:flex-end}
+.room-specs{gap:34px}
+.room-specs span{letter-spacing:.14em;font-size:12.5px;color:var(--gold2)}
+.room-specs b{letter-spacing:.02em;margin-top:6px}
+.room-price{text-align:right}
+.room-price .from{letter-spacing:.34em}
+.select-btn{background:none;color:var(--gold2);border:none;border-bottom:1px solid rgba(200,169,106,.75);border-radius:0;padding:10px 2px 12px;font-size:14.5px;font-weight:600;letter-spacing:.24em;text-shadow:0 1px 3px rgba(0,0,0,.95),0 3px 16px rgba(0,0,0,.85)}
+.select-btn::after{content:" →";letter-spacing:0}
+.select-btn:hover{background:none;color:#fff;border-bottom-color:#fff;transform:none;box-shadow:none}
+.dine-list{margin:36px 0 0;padding:0;border:none;border-radius:0;background:none;backdrop-filter:none}
+.dine-row{padding:22px 0}
+.btn-gold{background:var(--gold);border-radius:0;padding:19px 48px;letter-spacing:.2em;font-weight:600;font-size:15px}
+.btn-gold:hover{background:var(--gold2);transform:none}
+.btn-line{background:transparent;border:1px solid rgba(255,244,214,.6);border-radius:0;padding:19px 48px;letter-spacing:.2em;font-weight:600;font-size:15px;backdrop-filter:none}
+.btn-line:hover{border-color:var(--gold2);color:var(--gold2)}
+.finale-foot{background:none;backdrop-filter:none;border-top:1px solid rgba(255,244,214,.22)}
+.float-book{background:linear-gradient(180deg,rgba(5,16,12,0),rgba(5,16,12,.88) 42%);color:#fffaf0;border:none;border-top:1px solid rgba(200,169,106,.55);border-radius:0;box-shadow:none;padding:20px 34px 18px;font-size:14px;font-weight:600;letter-spacing:.3em;text-shadow:0 1px 3px rgba(0,0,0,.95),0 3px 16px rgba(0,0,0,.85)}
+.float-book:hover{background:linear-gradient(180deg,rgba(5,16,12,0),rgba(5,16,12,.94) 42%);color:var(--gold2);transform:none}
+.float-book .pulse{display:none}
+.sheet{border-radius:0;border-left:none;border-right:none}
+.room-tab,.s-opt{border-radius:0;background:transparent}
+.room-tab.on{background:rgba(200,169,106,.1)}
+.sheet input[type="date"],.stepper{border-radius:0;background:transparent}
+.stepper button{border-radius:0;background:transparent}
+.sum-box{background:none;border:none;border-top:1px solid rgba(255,244,214,.3);border-radius:0;padding:26px 0 0}
+.sheet-submit{border-radius:0;letter-spacing:.18em;font-weight:600;font-size:15px}
+.lb-bar{background:none;border:none;backdrop-filter:none;border-radius:0}
+.lb-bar button{border-radius:0;background:none}
+.lb-cap{background:none;border:none;backdrop-filter:none;border-radius:0;padding:0}
+@media(max-width:900px){
+  .room-buy{margin-top:6px}
+}
+@media(max-width:560px){
+  .hero-meta{gap:20px 0;margin-top:36px;padding-top:22px}
+  .hero-meta div{padding-right:24px;margin-right:24px}
+  .room-bar{gap:22px;margin-top:30px;padding-top:22px}
+  .room-specs{gap:20px 26px}
+  .room-buy{align-items:flex-end}
+  .dine-list{padding:0}
+  .float-book{left:0;right:0;bottom:0;justify-content:center;padding:22px 16px calc(18px + env(safe-area-inset-bottom))}
+  .panel-inner{padding-bottom:118px}
+  .finale .panel-inner{padding-bottom:118px}
+}
 </style>
 </head>
 <body>
