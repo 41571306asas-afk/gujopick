@@ -46,7 +46,13 @@ export default async function handler(req,res){
   const {default:qr}=await import('qrcode')
   return res.json({src:await qr.toDataURL('https://gujopick.com/@'+encodeURIComponent(h),{width:1080,margin:4})})
  }
- if(op==='view'&&d&&typeof d==='object')d.country=req.headers['x-vercel-ip-country']||''
+ if(op==='view'&&d&&typeof d==='object'){
+  d.country=req.headers['x-vercel-ip-country']||''
+  d.city=''
+  try{d.city=decodeURIComponent(req.headers['x-vercel-ip-city']||'').trim().slice(0,60)}catch{}
+  const ua=req.headers['user-agent']||''
+  d.device=/bot|crawler|spider|preview/i.test(ua)?'로봇':/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)?'태블릿':/Mobile|iPhone|Android/i.test(ua)?'모바일':/Windows|Macintosh|Linux|CrOS/i.test(ua)?'PC':'미상'
+ }
  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
  try{
   const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,h,d,v,sid}),signal:AbortSignal.timeout(15000)})
