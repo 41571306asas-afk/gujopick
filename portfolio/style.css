@@ -94,4 +94,4 @@ label{display:block;margin-top:14px;font-size:14px}input:not([type=checkbox]),te
 .test form{margin:26px auto;text-align:left}.test form div{display:flex;gap:8px;margin-bottom:14px}.test button{max-width:175px;margin:0}.test button:disabled{opacity:.55}.test input:not([type]){margin:0}.test small{color:#64748b;line-height:1.7}
 #report{text-align:left;padding:20px}#report p{margin-top:5px;font-size:14px}
 @media(max-width:760px){.scan,.test form div{display:block}.scan .sample{margin:20px auto 60px;rotate:0deg}.test button{max-width:none;margin-top:10px}}
-.asks{display:grid;gap:12px}
+.asks{display:grid;gap:12px}.asks .ask{justify-content:space-between}
