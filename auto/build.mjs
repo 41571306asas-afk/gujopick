@@ -53,10 +53,13 @@ swap('</style>\n</head>',`
   .wm{display:block; height:1em; width:auto; overflow:visible;} .wm .wl{fill:none; stroke:currentColor; stroke-width:13; stroke-linejoin:round;}
   .hero-model{letter-spacing:0;} .panel-name{word-break:keep-all;}
   .color-price{font-size:15px; letter-spacing:.02em;}
-  .panel img.pos-aurelion,.panel img.pos-noctis,.panel img.pos-kairos{object-position:50% 50%;}
+  .panel img.pos-aurelion,.panel img.pos-noctis,.panel img.pos-kairos{object-position:50% 22%;}
   .studio-sticky::after{content:""; position:absolute; inset:0; z-index:3; pointer-events:none; background:linear-gradient(90deg,rgba(8,9,11,.78),rgba(8,9,11,.30) 30%,transparent 46%);}
   @media (max-width:760px){ .studio-sticky::after{background:linear-gradient(180deg,rgba(8,9,11,.70),transparent 46%);} }
   @media (min-width:761px){ .spec-rows{max-width:min(640px,35vw);} }
+  #phase1 .label,#phase2 .label,.cockpit-ui .label{color:#e6e3db; text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.85);}
+  .hero-lede{text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 18px rgba(0,0,0,.7);}
+  #phase1::before{content:""; position:absolute; z-index:-1; left:-90px; top:-90px; bottom:-120px; width:min(860px,120vw); pointer-events:none; background:radial-gradient(closest-side,rgba(4,5,7,.62),rgba(4,5,7,.36) 55%,transparent);}
   .swatch{width:46px; height:46px;} .swatch::after{box-shadow:none;}
   .hero-lede,.manifesto-text,.cockpit-ui p,.info-row p,.apply-desc,.anno p,.panel-sub{word-break:keep-all;}
 </style>

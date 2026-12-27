@@ -57,7 +57,8 @@
     var lid=new THREE.Group(); lid.position.set(0,gap+th+.004,.04); g.add(lid);
     var l=slab(w,d,0,lt,rc,.013,.008);
     add(l.side, mat(metal), lid);
-    add(l.top, mat({color:body.clone().multiplyScalar(1.5), metalness:.22, roughness:.42, envMapIntensity:1.5}), lid);
+    var shell=body.clone().lerp(new THREE.Color(0x7d8794), .45);
+    add(l.top, mat({color:shell, metalness:.45, roughness:.36, envMapIntensity:1.5, emissive:shell.clone().lerp(new THREE.Color(0xbfd4e6), .35), emissiveMap:sheen, emissiveIntensity:.62}), lid);
     add(l.bottom, mat({map:t.lid, color:0x9a9a9a, metalness:0, roughness:.14, envMapIntensity:.7}), lid);
     var s=p.screen, sw=(s[2]-s[0])*w, sh=(s[3]-s[1])*d, sg=new THREE.PlaneGeometry(sw,sh), uv=sg.attributes.uv;
     for(var i=0;i<uv.count;i++) uv.setXY(i, s[0]+uv.getX(i)*(s[2]-s[0]), 1-s[3]+uv.getY(i)*(s[3]-s[1]));
@@ -72,6 +73,14 @@
   var spill = (function(){
     var c = document.createElement("canvas"); c.width = 128; c.height = 128; var x = c.getContext("2d"), g = x.createRadialGradient(64,-14,4,64,-14,118);
     g.addColorStop(0,"#fff"); g.addColorStop(.45,"#5a5a5a"); g.addColorStop(1,"#000"); x.fillStyle = g; x.fillRect(0,0,128,128); return new THREE.CanvasTexture(c);
+  })();
+  /* 상판은 사진이 없어 무늬 없는 금속으로 연출한다. 조명이 비스듬히 스치는 결만 넣는다 */
+  var sheen = (function(){
+    var c = document.createElement("canvas"); c.width = 512; c.height = 360; var x = c.getContext("2d"), g = x.createLinearGradient(0,360,512,0);
+    [[0,.16],[.22,.10],[.40,.34],[.52,.92],[.57,.98],[.66,.42],[.82,.16],[1,.30]].forEach(function(s){ var v = Math.round(255*s[1]); g.addColorStop(s[0],"rgb("+v+","+v+","+v+")"); });
+    x.fillStyle = g; x.fillRect(0,0,512,360);
+    var r = 7; for(var i=0;i<360;i++){ r = (r*16807)%2147483647; x.fillStyle = "rgba("+(r&1?"255,255,255":"0,0,0")+","+(.012+(r%100)/3600)+")"; x.fillRect(0,i,512,1); }
+    return new THREE.CanvasTexture(c);
   })();
   function fetchProduct(i){
     var p = PRODUCTS[i];
