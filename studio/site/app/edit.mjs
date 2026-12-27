@@ -1,6 +1,6 @@
 // 고객 편집기. 화면은 게시 화면과 같은 렌더러로 그리고, 고객이 바꾸는 것은 데이터뿐이다.
 import {$,$$,h,ic,svg,api,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,styles,media,infoField} from './kit.mjs'
-import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,review,cleanInfo,words,fill,palette,link} from '../model.mjs'
+import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,matchIndustry,review,cleanInfo,words,fill,palette,link} from '../model.mjs'
 import {blocks,isEmpty,looks} from '../blocks.mjs'
 import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
 import {can} from '../package.mjs'
@@ -17,7 +17,7 @@ export async function openEditor(app,id,{templates,thumb}){
  let got;try{got=await api('site.open',{id})}catch(e){toast(e.message);return null}
  const E={id,rev:got.rev,doc:normalize(got.draft),schema:got.schema,site:got.site,live:got.live,history:got.history,leads:got.leads,same:got.same,past:[],next:[],tab:'sections',sel:null,mode:innerWidth<901?'m':'pc',list:'items',dirty:false,saving:null,last:'',timer:0,gone:false}
  const KEY='gp-maker-'+id,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({rev:E.rev,doc:E.doc}))}catch{}},drop=()=>{try{localStorage.removeItem(KEY)}catch{}}
- const pack=()=>industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
+ const pack=()=>matchIndustry(industries,E.doc.ind.label)
  app.innerHTML=`<div class="ed"><header class="bar"><a class="ic" href="#/" aria-label="내 홈페이지 목록">${svg('back')}</a><b data-name></b><span class="st" role="status">저장됨</span><span class="sp"></span>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">게시</button></header>
  <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${TABS.map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
  <div class="stage"><div class="holder"><iframe class="frame" title="편집 화면"></iframe></div><div class="selbar" hidden></div></div></div></div>`

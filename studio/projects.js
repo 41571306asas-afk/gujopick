@@ -153,6 +153,15 @@ function directBuilder(){
  root.innerHTML='<a href="/examples">← 견본 목록</a><section>'+editor(null)+'</section>'
  const form=root.querySelector('form[data-action=selfPublish]')
  form.elements.template.value=directSample
+ try{
+  const key='gp-compose-'+directSample,seed=JSON.parse(sessionStorage.getItem(key))
+  if(seed?.template===directSample){
+   sessionStorage.removeItem(key)
+   form.gpSeed=seed
+   for(const [k] of bizFields)if(typeof seed[k]==='string')form.elements.namedItem(k).value=seed[k]
+  }
+ }catch{}
+ form.insertAdjacentHTML('afterbegin','<p><a href="/maker.html#/sample/'+directSample+'">업종 다시 선택</a></p>')
  form.closest('details').open=true
  form.querySelector('[type=submit]').insertAdjacentHTML('beforebegin','<p data-login hidden>게시하려면 <a href="/menu-photo#/auth" target="_blank" rel="noopener">로그인 · 회원가입 ↗</a> 후 이 화면에서 다시 게시해 주세요.</p>')
 }

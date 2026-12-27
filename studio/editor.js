@@ -2,7 +2,9 @@ const previews=new WeakMap(),adjustments=new WeakMap(),photoRuns=new WeakMap()
 function studioProfile(f,b,o,strict){
  const treatment={...o?.profile?.treatment,...adjustments.get(f)}
  for(const k of slots)if(b['remove'+k]&&!f.elements[k].files.length)delete treatment[k]
- return business({...b,treatment},strict)
+ const source=o?.profile||f.gpSeed
+ const same=source?.industry===b.industry
+ return business({...b,treatment,sector:same?source.sector:'',action:same?source.action:'',background:source?.background},strict)
 }
 function editor(o){
  const p=o?.profile||{},editing=!!o,labels=['로고','대표 · 상품 1','상품 2','상품 3','상품 4','상품 5','매장','담당자 1','담당자 2','담당자 3']

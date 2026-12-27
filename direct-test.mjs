@@ -16,38 +16,28 @@ for(const path of fs.readdirSync('public',{recursive:true})){
 }
 console.log('SAMPLES',pages.length)
 if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
-for(let i=0;i<36;i++){
- const page=await fetch('https://gujopick.com/maker.html',{cache:'no-store'})
- if((await page.text()).includes('industry42'))break
- if(i===35)throw Error('waiting for release')
- await new Promise(r=>setTimeout(r,5000))
-}
 let failures=0
-for(const w of [390]){
+for(const w of [390,1440]){
 const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
-const resources=new Map()
+
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='gujopick.com'||a.method()!=='GET'||u.pathname.startsWith('/api/')||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
- try{
- const key=u.pathname+u.search
- if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
- const response=await resources.get(key)
- if(!response.ok()){failures++;console.log('HTTP',response.status(),u.pathname)}
- await r.fulfill({response})
- }catch{await r.abort().catch(()=>{})}
+ if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
+ if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
+ await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
 })
  const p=await ctx.newPage()
 
  await p.setViewportSize({width:w,height:860})
- p.setDefaultTimeout(8000)
+ p.setDefaultTimeout(3600)
  let errors=[]
  p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
  for(const [path,id] of pages){
   errors=[]
   try{
-   await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.gp-direct')
    const good=await p.evaluate(()=>{
     const btn=[...document.querySelectorAll('.gp-tools button')]
@@ -58,45 +48,43 @@ await ctx.route('**/*',async r=>{
    })
    if(!good)throw Error('bounds '+await p.locator('.gp-tools button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.offsetLeft,b.offsetWidth])))
    const press=w===390?'tap':'click'
-   if(path.startsWith('sites/')){
-    await p.locator('.gp-bgb')[press]()
-    const link=p.locator('.gp-industry')
-    await link.waitFor({state:'visible'})
-    await link[press]()
-    await p.waitForSelector('#ind')
-    if(await p.inputValue('#ind')||!(await p.innerText('h1')).includes('어떤 업종'))throw Error('industry picker')
-    await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   const mode=path.startsWith('sites/')
+   const industry= id.startsWith('pension-')||id==='stay'?'펜션':id==='phone-gauge'?'마트':id==='hair-look'?'헤어숍':id==='hair-towns'?'사무실':id==='bike'?'바이크':id==='supercar'?'슈퍼카':id==='detailing'?'세차':id==='dealer-3d'?'중고차':id==='hair-panels'?'애견샵':'미용실'
+   if(w===390){await p.locator('.gp-bgb')[press]();await p.locator('.gp-industry')[press]()}
+   else await p.locator('.gp-direct')[press]()
+   await p.fill('#ind',industry)
+   const msg=await p.innerText('#as')
+   const target=({'헤어숍':'헤어샵','미용실':'헤어샵','사무실':'기업','애견샵':'용품점'})[industry]||industry
+   if(!msg.includes(target)&&!['바이크','슈퍼카','세차','중고차'].includes(industry))throw Error('bad match '+msg)
+   await p.locator('[data-next]')[press]()
+   await p.fill('input[name=shop]','QA Store')
+   await p.waitForFunction(()=>document.querySelector('.viewport iframe')?.srcdoc.includes('QA Store'))
+   for(const [size,width] of [['pc',1366],['mobile',390]]){
+    await p.locator('[data-size='+size+']').click()
+    if(await p.locator('.viewport iframe').evaluate(i=>i.offsetWidth)!==width)throw Error('wrong width')
    }
-   await p.locator('.gp-direct')[press]()
-   if(path.startsWith('wear/')){
-    await p.waitForSelector('#sel',{state:'attached'})
-    const shop=path.split('/').pop().split('.')[0]
-    if(await p.inputValue('#sel')!==shop)throw Error('wear id')
-    await p.waitForFunction(shop=>document.querySelector('#fr')?.src.includes('/'+shop+'.html'),shop)
-    await p.waitForFunction(()=>!!window.GPEDIT?.base)
-    await p.click('[data-t=shop]')
-    await p.fill('[data-p=name]','QA Store')
-    await p.waitForFunction(()=>window.GPEDIT.draft.name==='QA Store')
-   }else if(path.startsWith('sites/')){
-    const key=id.split('-')[1],title=packages[key+'@'+latest[key]].manifest.title
-    await p.fill('#ind','중고노트북매입')
-    await p.locator('[data-next]')[press]()
-    await p.fill('input[name=shop]','QA Store')
-    if(await p.innerText('form strong')!==title)throw Error('site id')
-    await p.waitForFunction(()=>document.querySelector('form iframe')?.srcdoc.includes('QA Store'))
-    const html=await p.locator('form iframe').getAttribute('srcdoc')
-    const doc=await p.evaluate(()=>new DOMParser().parseFromString(document.querySelector('form iframe').srcdoc,'text/html').body.innerText)
-    if(!doc.includes('매입')||!doc.includes('노트북'))throw Error('Missing industry copy')
-    console.log('AUTO',id,w)
-    if(!html.includes('노트북')||!html.includes('매입')||!html.includes('macbook')||html.includes('헤어샵'))throw Error('industry content '+[html.includes('노트북'),html.includes('매입'),html.includes('macbook'),html.includes('헤어샵')])
+   await p.locator('[data-full]').click()
+   await p.waitForSelector('.expanded')
+   await p.locator('[data-full]').click()
+   const iframe=p.frameLocator('.viewport iframe')
+   await iframe.locator('body').waitFor({state:'attached'})
+   if(mode){
+    const a=iframe.locator('a[href^="#"]:visible').first()
+    if(await a.count()){await a.evaluate(a=>a.click());await p.waitForTimeout(120)}
+    if(p.frames()[1]?.url()!=='about:srcdoc'&&!p.frames()[1]?.url().startsWith('about:srcdoc#'))throw Error('escaped preview '+p.frames()[1]?.url())
+    if(!(await iframe.locator('body').innerText()).includes('QA Store'))throw Error('template failed')
    }else{
-    const f='form[data-action=selfPublish]'
-    await p.fill(f+' input[name=shop]','QA Store')
-    if(await p.inputValue(f+' select[name=template]')!==id)throw Error('legacy id')
-    await p.waitForFunction(id=>{const s=document.querySelector('.builder iframe')?.srcdoc;return s?.includes('QA Store')&&s.includes('"template":"'+id+'"')},id)
+    await iframe.locator('body').evaluate(()=>new Promise(r=>setTimeout(r,170)))
+    if(await iframe.locator('#starting').count())throw Error('renderer not mounted')
+    const profile=await p.locator('.viewport iframe').evaluate(i=>JSON.parse(new DOMParser().parseFromString(i.srcdoc,'text/html').getElementById('gp-payload').textContent).profile)
+    if(profile.template!==id||!profile.items||!profile.tagline)throw Error('seed '+id)
+    await p.locator('[data-next]')[press]()
+    await p.waitForSelector('form[data-action=selfPublish] input[name=shop]')
+    if(await p.inputValue('form[data-action=selfPublish] input[name=shop]')!=='QA Store')throw Error('prefill')
    }
+   if(errors.length)console.log('WARN',id,errors.slice(0,3))
    ok++
-  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>2)throw e}
+  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>5)throw e}
  }
  console.log('DIRECT PASS',w,ok,'/41')
  
