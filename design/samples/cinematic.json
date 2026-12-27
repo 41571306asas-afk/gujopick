@@ -1,0 +1,616 @@
+{
+ "contract": 1,
+ "id": "cinematic",
+ "no": 1,
+ "name": "서월주막",
+ "category": "한옥 주막 · 전통주",
+ "structure": "시네마틱 스크롤형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "TR",
+  "data": "Ce[id=cinematic]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "서월주막",
+  "address": "서울 종로구 북촌로 일대",
+  "hours": "화–일 17:00 – 24:00",
+  "closed": "월요일 휴무"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#b23a24",
+   "at": "Ce[id=cinematic].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#241611",
+   "at": "Ce[id=cinematic].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "달이 뜨면,\n대문이 열립니다",
+   "at": "Ce[id=cinematic].headline",
+   "used": false,
+   "max": 19
+  },
+  {
+   "key": "sub",
+   "value": "북촌 골목 끝 한옥 주막. 스크롤을 내리면 골목을 걸어 대문을 열고, 등불 켜진 마당까지 들어가는 홈페이지입니다.",
+   "at": "Ce[id=cinematic].sub",
+   "used": true,
+   "max": 79
+  },
+  {
+   "key": "aboutTitle",
+   "value": "골목 끝에서 십이 년, 같은 등불",
+   "at": "Ce[id=cinematic].aboutTitle",
+   "used": true,
+   "max": 22
+  },
+  {
+   "key": "about",
+   "value": "서월주막은 북촌 골목 끝 작은 한옥에서 시작했습니다. 대문을 열면 마당에 청사초롱이 켜지고, 안에서는 그날 부친 전과 전국에서 모은 전통주가 기다립니다. 화려하지 않아도 오래 기억되는 밤을 만드는 것이 저희의 일입니다.",
+   "at": "Ce[id=cinematic].about",
+   "used": true,
+   "max": 152
+  },
+  {
+   "key": "menuTitle",
+   "value": "시그니처 메뉴",
+   "at": "Ce[id=cinematic].menuTitle",
+   "used": true,
+   "max": 11
+  },
+  {
+   "key": "menuSub",
+   "value": "술과 가장 잘 어울리는 것만 골라 두었습니다. 전통주는 취향을 말씀해 주시면 잔으로 추천해 드립니다.",
+   "at": "Ce[id=cinematic].menuSub",
+   "used": true,
+   "max": 70
+  },
+  {
+   "key": "cardAction",
+   "value": "예약하기",
+   "at": "Ce[id=cinematic].cardAction",
+   "used": false,
+   "max": 8
+  },
+  {
+   "key": "cta",
+   "value": "예약하기",
+   "at": "Ce[id=cinematic].cta",
+   "used": true,
+   "max": 8
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "예약 · 창업",
+   "at": "Ce[id=cinematic].quote.navLabel",
+   "used": false,
+   "max": 11
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "예약 · 창업 안내",
+   "at": "Ce[id=cinematic].quote.eyebrow",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.title",
+   "value": "이 밤을 함께 여실 분을 찾습니다",
+   "at": "Ce[id=cinematic].quote.title",
+   "used": true,
+   "max": 22
+  },
+  {
+   "key": "quote.desc",
+   "value": "자리 예약은 물론, 같은 골목 주막을 열고 싶은 분의 창업 상담도 받습니다. 상권과 운영 방식까지 실제 경험으로 말씀드립니다.",
+   "at": "Ce[id=cinematic].quote.desc",
+   "used": true,
+   "max": 88
+  },
+  {
+   "key": "quote.cta",
+   "value": "예약 문의하기",
+   "at": "Ce[id=cinematic].quote.cta",
+   "used": true,
+   "max": 11
+  },
+  {
+   "key": "quote.subCta",
+   "value": "창업 상담하기",
+   "at": "Ce[id=cinematic].quote.subCta",
+   "used": true,
+   "max": 11
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "서월주막 밤 골목",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "북촌 · 한옥주막"
+  },
+  {
+   "value": "콘셉트 견본"
+  },
+  {
+   "value": "전통주 48종"
+  },
+  {
+   "value": "화–일 17:00–24:00"
+  },
+  {
+   "value": "서월주막"
+  },
+  {
+   "value": "달이 뜨면 대문이 열립니다"
+  },
+  {
+   "value": "스크롤"
+  },
+  {
+   "value": "골목 끝, 등불이 켜진"
+  },
+  {
+   "value": "집이 있습니다"
+  },
+  {
+   "value": "대문이 열리는 장면",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "스크롤하면 대문이 열립니다"
+  },
+  {
+   "value": "대문이 열리면,"
+  },
+  {
+   "value": "마당에 달빛이 앉습니다"
+  },
+  {
+   "value": "서월주막 실내",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "서까래 아래, 청사초롱 빛에 앉아 마시는 밤"
+  },
+  {
+   "value": "달빛 아래 한 잔"
+  },
+  {
+   "value": "골목 끝 한옥"
+  },
+  {
+   "value": "브랜드 스토리"
+  },
+  {
+   "value": "밤하늘 아래 줄지어 켜진 청사초롱",
+   "hidden": "alt"
+  },
+  {
+   "value": "서월의 실내"
+  },
+  {
+   "value": "오늘 밤의 상차림"
+  },
+  {
+   "value": "서월의 밤"
+  },
+  {
+   "value": "콜라주 갤러리"
+  },
+  {
+   "value": "밤의 조각들"
+  },
+  {
+   "value": "마당에 켜지는 청사초롱"
+  },
+  {
+   "value": "밤의 한옥 골목 너머로 보이는 서울 야경",
+   "hidden": "alt"
+  },
+  {
+   "value": "골목 너머 도시의 밤"
+  },
+  {
+   "value": "도자기 그릇에 담긴 막걸리와 국자",
+   "hidden": "alt"
+  },
+  {
+   "value": "항아리에서 뜨는 막걸리"
+  },
+  {
+   "value": "등불이 켜진 마당 길"
+  },
+  {
+   "value": "막걸리 주전자와 함께 차려진 배추전 한 상",
+   "hidden": "alt"
+  },
+  {
+   "value": "주문받고 부치는 전"
+  },
+  {
+   "value": "서까래 아래 실내"
+  },
+  {
+   "value": "서월주막 LP 음악",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "오늘 밤의 음악"
+  },
+  {
+   "value": "LP가 도는 동안,"
+  },
+  {
+   "value": "밤은 천천히 깊어집니다"
+  },
+  {
+   "value": "서월주막의 음악은 시간대에 따라 바뀝니다. 해 질 무렵의 재즈부터 마지막 잔의 발라드까지, 대화가 끊기지 않을 만큼만 틉니다."
+  },
+  {
+   "value": "해 질 무렵의 재즈"
+  },
+  {
+   "value": "첫 손님을 맞는 가벼운 선율"
+  },
+  {
+   "value": "마당에 앉은 국악"
+  },
+  {
+   "value": "청사초롱 아래 어울리는 가야금"
+  },
+  {
+   "value": "비 오는 밤의 트로트"
+  },
+  {
+   "value": "전 부치는 소리와 함께"
+  },
+  {
+   "value": "마지막 잔의 발라드"
+  },
+  {
+   "value": "밤을 정리하는 느린 노래"
+  },
+  {
+   "value": "LP 멈추기"
+  },
+  {
+   "value": "LP 다시 돌리기"
+  },
+  {
+   "value": "서월주막 위치와 숫자 지표",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "찾아오는 길"
+  },
+  {
+   "value": "안국역에서 북촌 골목을 따라 걸어오시면 등불 켜진 대문이 보입니다. 콘셉트 견본이라 실제 위치는 아니며, 지도 버튼은 북촌 일대를 보여줍니다."
+  },
+  {
+   "value": "지도에서 북촌 보기"
+  },
+  {
+   "value": "서월주막 인테리어 갤러리",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "인테리어"
+  },
+  {
+   "value": "옆으로 넘겨 보는 공간"
+  },
+  {
+   "value": "옆으로 밀어 보세요"
+  },
+  {
+   "value": "청사초롱 아래"
+  },
+  {
+   "value": "주막으로 가는 골목"
+  },
+  {
+   "value": "서월주막 창업 안내",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "창업 안내"
+  },
+  {
+   "value": "같은 밤을 열고 싶다면"
+  },
+  {
+   "value": "상권 함께 보기"
+  },
+  {
+   "value": "골목 주막이 어울리는 자리인지, 실제 영업 자료로 함께 판단합니다. 무리한 자리는 권하지 않습니다."
+  },
+  {
+   "value": "운영 교육"
+  },
+  {
+   "value": "전 부치는 법부터 전통주 고르는 법까지, 본점에서 직접 배우고 시작합니다."
+  },
+  {
+   "value": "오픈 지원"
+  },
+  {
+   "value": "간판과 메뉴, 첫 달 운영까지 곁에서 챙깁니다. 홈페이지도 같은 구조로 만들어 드립니다."
+  },
+  {
+   "value": "상담 신청하기"
+  },
+  {
+   "value": "미성년자에게는 술을 판매하지 않습니다. 신분증을 지참해 주세요."
+  },
+  {
+   "value": "메뉴 보기"
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/cine-alley-n01a0my2.jpg",
+   "alt": "해 질 무렵 등불이 켜진 한옥 골목을 두 사람이 걸어가는 모습",
+   "at": "Ce[id=cinematic].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/cine-interior-g86798hy.jpg",
+   "alt": "서까래 천장 아래 따뜻한 조명이 켜진 한옥 주막 실내",
+   "at": "Ce[id=cinematic].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/cine-courtyard-gd7k8pw9.jpg",
+   "alt": "밤의 한옥 마당, 대나무 사이 등불이 줄지어 켜진 돌길",
+   "at": "Ce[id=cinematic].spacePhoto"
+  },
+  {
+   "key": "code.image1",
+   "src": "/assets/cine-gate-fjm68bd4.jpg",
+   "alt": "",
+   "at": "TR 안의 Og",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image2",
+   "src": "/assets/cine-lantern-98f04kka.jpg",
+   "alt": "",
+   "at": "TR 안의 On",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image3",
+   "src": "/assets/cine-night-7c49ff8m.jpg",
+   "alt": "",
+   "at": "TR 안의 Wc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image4",
+   "src": "/assets/cine-makgeolli-mvpk7me4.jpg",
+   "alt": "",
+   "at": "TR 안의 gp",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image5",
+   "src": "/assets/cine-jeon-h35cpqd4.jpg",
+   "alt": "",
+   "at": "TR 안의 Hp",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=cinematic].menu",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "badge": "text"
+   },
+   "rows": [
+    {
+     "name": "배추전 한 상",
+     "desc": "통배추를 통째로 부쳐 막걸리와 함께 냅니다",
+     "price": "16,000원",
+     "photo": "/assets/cine-jeon-h35cpqd4.jpg",
+     "photoAlt": "막걸리 주전자와 함께 차려진 배추전 한 상",
+     "badge": "대표 메뉴"
+    },
+    {
+     "name": "서월 보쌈",
+     "desc": "된장에 삶은 수육과 묵은지, 쌈채소 한 접시",
+     "price": "32,000원",
+     "photo": "/assets/cine-bossam-76n5eqdk.jpg",
+     "photoAlt": "김치와 쌈채소를 곁들인 보쌈 한 접시",
+     "badge": "인기"
+    },
+    {
+     "name": "항아리 막걸리",
+     "desc": "그날 들어온 생막걸리를 항아리에 담아 냅니다",
+     "price": "12,000원",
+     "photo": "/assets/cine-makgeolli-mvpk7me4.jpg",
+     "photoAlt": "도자기 그릇에 담긴 막걸리와 국자"
+    },
+    {
+     "name": "소갈비찜",
+     "desc": "세 시간 푹 고아 부드럽게 졸인 갈비찜",
+     "price": "38,000원",
+     "photo": "/assets/rest-galbi-09wjg911.jpg",
+     "photoAlt": "윤기 나게 조려진 소갈비찜 한 접시"
+    },
+    {
+     "name": "숯불 꼬치 모둠",
+     "desc": "주문 즉시 숯불에 굽는 꼬치 여섯 가지",
+     "price": "21,000원",
+     "photo": "/assets/bar-skewers-seratdm8.jpg",
+     "photoAlt": "접시에 담긴 숯불 꼬치구이"
+    },
+    {
+     "name": "전통주 잔술",
+     "desc": "청주·약주·증류주 48종 중 취향대로 한 잔",
+     "price": "9,000원~",
+     "photo": "/assets/bar-soju-0e2pvr3x.jpg",
+     "photoAlt": "나무 테이블 위 소주병과 소주잔"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=cinematic].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "전통주 48종",
+     "desc": "지역 양조장에서 직접 받아 오는 술만 잔으로 냅니다."
+    },
+    {
+     "title": "전은 주문받고 부칩니다",
+     "desc": "미리 부쳐 두지 않습니다. 바삭할 때 바로 상에 올립니다."
+    },
+    {
+     "title": "마당 12석, 실내 24석",
+     "desc": "날이 좋으면 마당에서, 비 오면 처마 아래에서 드실 수 있습니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=cinematic].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "메뉴 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "예약 · 창업 문의",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=cinematic].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "예약 문의",
+     "desc": "날짜와 인원을 알려주시면 마당과 실내 중 가능한 자리를 안내드립니다."
+    },
+    {
+     "title": "창업 상담 신청",
+     "desc": "희망 지역과 예산을 남겨 주시면 담당자가 전화로 상담 일정을 잡습니다."
+    },
+    {
+     "title": "현장 방문",
+     "desc": "실제 영업 중인 주막을 둘러보며 운영 방식을 직접 확인하실 수 있습니다."
+    }
+   ]
+  },
+  "R": {
+   "label": "숫자 띠",
+   "where": "TR 안의 배열 R",
+   "count": 4,
+   "fields": {
+    "value": "number",
+    "suffix": "text",
+    "label": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "value": 12,
+     "suffix": "년",
+     "label": "골목에서 보낸 밤"
+    },
+    {
+     "value": 48,
+     "suffix": "종",
+     "label": "잔으로 내는 전통주"
+    },
+    {
+     "value": 36,
+     "suffix": "석",
+     "label": "마당과 실내 좌석"
+    },
+    {
+     "value": 2,
+     "suffix": "개",
+     "label": "마당 · 실내 공간"
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "gate",
+   "label": "스크롤로 골목에서 대문 안 마당까지",
+   "does": "스크롤 진행도에 따라 골목 사진이 확대되고 큰 한자 두 글자가 좌우로 갈라지며, 이어서 대문이 열리고 실내와 마당이 나온다.",
+   "needs": [
+    "images: photo(골목), detailPhoto(실내), spacePhoto(마당)",
+    "큰 글자 두 자(현재 西, 月)",
+    "장면별 문구"
+   ],
+   "code": [
+    "h-[920svh]",
+    "translateX(calc(-0.62em"
+   ],
+   "limits": "큰 글자는 한 글자씩 두 자. 사진 세 장은 가로 1600px 이상, 어두운 장면이어야 글자가 읽힌다."
+  },
+  {
+   "key": "stats",
+   "label": "숫자 띠",
+   "does": "화면에 들어오면 숫자가 올라간다.",
+   "needs": [
+    "collections.R"
+   ],
+   "code": [
+    "골목에서 보낸 밤"
+   ],
+   "limits": "사실 확인된 숫자만. 없으면 띠를 숨긴다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "cinematic",
+   "renderer": "customer-layout"
+  }
+ }
+}

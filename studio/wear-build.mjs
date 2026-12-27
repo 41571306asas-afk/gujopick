@@ -6,7 +6,7 @@ export function makeWear(dir){
  const paint=read('paint.js').split('\n').slice(4,46).join('\n')
  if(!paint.includes('function paint(root)'))throw Error('Review background integration')
  fs.writeFileSync(dir+'/site-color.js',`(()=>{const back=()=>null;\n${paint}\ncolor=JSON.parse(document.querySelector('#gp-payload').textContent).profile.background
- if(color)requestAnimationFrame(()=>requestAnimationFrame(()=>paint(document.body)))})()`)
+ if(color)addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>paint(document.body))),{once:true})})()`)
  for(const [key,slug] of Object.entries(wearKeys)){
   const raw=read('wear/'+slug+'.html')
   const css=[...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|<link[^>]*shop\.css[^>]*>/g)].map(x=>x[1]||read('wear/shop.css')).join('\n')

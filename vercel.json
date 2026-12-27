@@ -258,6 +258,8 @@
     }
   },
   "headers": [
+    {"source":"/dealer/cars/:path*","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]},
+    {"source":"/assets/supercar-:file.glb","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]},
     {
       "source": "/p/:slug",
       "headers": [

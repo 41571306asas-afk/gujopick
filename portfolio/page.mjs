@@ -12,6 +12,73 @@ const categories=[
   {id:'g63',name:'벤츠 G 63',kind:'지바겐',sec:16,date:'2026-12-28',style:'세로형 실사 영상',text:'실제 지바겐을 찍은 공개 촬영본을 골라 편집하고, 번호판과 엔진 소리까지 새로 입혔어요.',concept:true,tall:true},
  ]},
 ]
+function galleryCard(esc){
+ return w=>`<article id="${w.id}" data-type="${w.type}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
+ <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt="${esc(w.alt||'')}"><span>${esc(w.caption||w.type)}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
+ <p hidden>${esc(w.text)}</p></article>`
+}
+async function gallery(works,esc,fee,groups){
+ const examples=Boolean(fee)
+ const tabs=examples?['전체',...groups.filter(k=>works.some(w=>w.type===k))]:['전체','홈페이지','상세페이지','광고영상','로고','SNS']
+ const featured=examples?works.filter(w=>!w.poster.startsWith('https://')).slice(0,18):works
+ const {default:sharp}=await import('sharp')
+ for(const w of works){
+  if(w.poster.startsWith('https://')){w.thumb=esc(w.poster);continue}
+  const bytes=await sharp('public'+w.poster).resize(640,640,{position:w.id==='onda'?'top':'centre'}).webp({quality:85}).toBuffer()
+  w.thumb='/assets/work-'+createHash('sha256').update(bytes).digest('hex').slice(0,12)+'.webp'
+  fs.writeFileSync('public'+w.thumb,bytes)
+ }
+ const rails=[0,1,2].map(j=>{
+  const col=featured.filter((_,i)=>i%3===j)
+  const strip=col.map(w=>'<img alt="" src="'+w.thumb+'">').join('')
+  return '<div class="rail"><div>'+strip+'</div><div>'+strip+'</div></div>'
+ }).join('')
+ const card=galleryCard(esc)
+ return `<section class="intro"><div class="wrap"><div class="copy"><b>GUJOPICK　 /　 ${examples?'WEBSITE SAMPLES':'PORTFOLIO'}</b>
+ <h1>${examples?'우리 가게에 맞는<br>견본을 골라보세요':'우리 브랜드에 맞는<br>디자인을 찾아보세요'}<span>.</span></h1>
+ <p>${examples?`업종별 홈페이지 견본 ${works.length}종을 모았어요.<br>마음에 드는 견본을 눌러 화면 구성을 확인하세요.`:'홈페이지부터 광고영상까지, 구조픽의 콘셉트 작업을 모았어요.<br>마음에 드는 작품을 골라 제작을 문의하세요.'}</p></div>
+ <div class="wall" aria-hidden="true"><div class="track">${rails}</div></div><button id="pause" aria-label="움직임 일시정지">Ⅱ</button></div></section>
+ <section class="wrap" id="video-ads" aria-label="${examples?'홈페이지 견본':'포트폴리오'} 목록"><div class="filters">
+ <div class="tabs${examples?' sample-tabs':''}">${tabs.map((k,i)=>`<button aria-pressed="${!i}">${k} <sup>${works.filter(w=>!i||w.type===k).length}</sup></button>`).join('')}</div>
+ <select aria-label="업종 선택"><option value="">업종 전체</option>${[...new Set(works.map(w=>w.kind))].map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>
+ <div class="grid">${works.map(card).join('')}</div><p role="status" id="empty" hidden>선택한 업종의 ${examples?'견본':'작품'}이 없습니다. <button>필터 초기화</button></p>
+ <p class="legal">${examples?`${esc(fee)}　<a href="/industry-homepage">업종별 홈페이지 제작 안내 ↗</a>`:`콘셉트 시안에 표시된 가격은 예시입니다. ${esc(works.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.`}</p></section>
+ <section class="cta"><div class="wrap">${examples?'<h2>마음에 드는 견본으로<br><em>우리 가게 홈페이지</em>를 만들어 보세요.</h2><a class="ask" href="/order.html#/homepage">홈페이지 제작 신청하기': '<h2>다음 포트폴리오는<br><em>당신의 브랜드</em>가 될 차례입니다.</h2><a class="ask" href="/contact">제작 상담 신청하기'} <i>↗</i></a></div></section>
+`
+}
+export async function examplesPage({samples,fee,esc}){
+ const groups={
+  '전자제품':['phone-*'],
+  '반려동물':['pet-*'],
+  '식음료':['cinematic','cafe','bar','bakery','restaurant'],
+  '자동차':['detailing','car','supercar','dealer-3d','bike'],
+  '쇼핑몰':['fashion','wear-*'],
+  '숙박':['pension-*','stay'],
+  '뷰티·운동':['pilates','gym','hair','hair-*','nail'],
+  '기업':['company']
+ }
+ const works=samples.map(sample=>{
+  const {id,name,category,structureLabel,desc,photo,photoAlt,url}=sample
+  const type=Object.keys(groups).find(key=>groups[key].some(v=>v.endsWith('*')?id.startsWith(v.slice(0,-1)):id===v))||'기타'
+  return {id,name:name||category,kind:category,type,poster:photo,alt:photoAlt,caption:category,text:desc,
+   url:url||'/order.html?sample='+encodeURIComponent(id)+'#/homepage'}
+ })
+ const body=await gallery(works,esc,fee,[...Object.keys(groups),'기타'])
+ const file='public/examples.html'
+ const html=fs.readFileSync(file,'utf8')
+  .replace('<link rel="stylesheet" href="/search/pages.css">',()=>'<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
+  .replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/s,(_,open,raw,close)=>{
+   const data=JSON.parse(raw)
+   const list=data['@graph'].find(x=>x['@type']==='ItemList')
+   list.itemListElement=works.map((w,i)=>({'@type':'ListItem',position:i+1,name:w.name+' · '+w.kind,url:new URL(w.url,'https://gujopick.com').href}))
+   return open+JSON.stringify(data).replaceAll('<','\\u003c')+close
+  })
+  .replace(/<main>[\s\S]*?<\/main>/,()=>'<main>'+body+'</main>')
+  .replace('</body>',()=>'<script type="module">'+fs.readFileSync('portfolio/view.js','utf8')+'</script></body>')
+ if(!html.includes('WEBSITE SAMPLES')||html.includes('/search/pages.css'))throw Error('Missing sample gallery')
+ fs.writeFileSync(file,html)
+}
+
 export async function portfolio({publish,esc,read,write,origin}){
  const asset=f=>{
   const data=fs.readFileSync('portfolio/'+f),[,name,ext]=f.match(/^(.+)\.(\w+)$/)
@@ -36,31 +103,8 @@ export async function portfolio({publish,esc,read,write,origin}){
   ['barrel','배럴노트','로고','음식점','매장 분위기를 담은 바 브랜드 로고입니다.','/assets/logo-barrel-2612.jpg']
  ].map(([id,name,type,kind,text,poster,url])=>({id,name,type,kind,text,poster,url}))
  all.forEach((v,i)=>works.splice(1+i*4,0,{...v,type:'광고영상',kind:['금융','IT','IT','패션'][i]||v.kind}))
- const {default:sharp}=await import('sharp')
- for(const w of works){
-  const bytes=await sharp('public'+w.poster).resize(640,640,{position:w.id==='onda'?'top':'centre'}).webp({quality:85}).toBuffer()
-  w.thumb='/assets/work-'+createHash('sha256').update(bytes).digest('hex').slice(0,12)+'.webp'
-  fs.writeFileSync('public'+w.thumb,bytes)
- }
- const rails=[0,1,2].map(j=>{
-  const col=works.filter((_,i)=>i%3===j)
-  const strip=col.map(w=>'<img alt="" src="'+w.thumb+'">').join('')
-  return '<div class="rail"><div>'+strip+'</div><div>'+strip+'</div></div>'
- }).join('')
- const card=w=>`<article id="${w.id}" data-type="${w.type}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
- <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt=""><span>${w.type}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
- <p hidden>${esc(w.text)}</p></article>`
- const body=`<section class="intro"><div class="wrap"><div class="copy"><b>GUJOPICK　 /　 PORTFOLIO</b>
- <h1>우리 브랜드에 맞는<br>디자인을 찾아보세요<span>.</span></h1>
- <p>홈페이지부터 광고영상까지, 구조픽의 콘셉트 작업을 모았어요.<br>마음에 드는 작품을 골라 제작을 문의하세요.</p></div>
- <div class="wall" aria-hidden="true"><div class="track">${rails}</div></div><button id="pause" aria-label="움직임 일시정지">Ⅱ</button></div></section>
- <section class="wrap" id="video-ads" aria-label="포트폴리오 목록"><div class="filters">
- <div class="tabs">${['전체','홈페이지','상세페이지','광고영상','로고','SNS'].map((k,i)=>`<button aria-pressed="${!i}">${k} <sup>${works.filter(w=>!i||w.type===k).length}</sup></button>`).join('')}</div>
- <select aria-label="업종 선택"><option value="">업종 전체</option>${[...new Set(works.map(w=>w.kind))].map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>
- <div class="grid">${works.map(card).join('')}</div><p role="status" id="empty" hidden>선택한 업종의 작품이 없습니다. <button>필터 초기화</button></p>
- <p class="legal">콘셉트 시안에 표시된 가격은 예시입니다. ${esc(all.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.</p></section>
- <section class="cta"><div class="wrap"><h2>다음 포트폴리오는<br><em>당신의 브랜드</em>가 될 차례입니다.</h2><a class="ask" href="/contact">제작 상담 신청하기 <i>↗</i></a></div></section>
-`
+ const card=galleryCard(esc)
+ const body=await gallery(works,esc)
  const form=`<h2 id="contact">제작 상담 신청</h2><form>
  <strong id="reference"></strong>
  <label>이름<input required autocomplete="name" maxlength="40" name="customer"></label>

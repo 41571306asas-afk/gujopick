@@ -1,0 +1,1989 @@
+{
+ "contract": 1,
+ "id": "pension-01",
+ "no": 15,
+ "name": "숲결스테이",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 별장형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/01-forest-stay.html",
+  "url": "/pension/01-forest-stay.html"
+ },
+ "business": {
+  "name": "숲결스테이"
+ },
+ "text": [
+  {
+   "key": "page.text",
+   "value": "이 페이지는 예시 템플릿입니다 · 예시 사진/가격 · 실제 예약·결제가 이루어지지 않습니다",
+   "at": "div:nth-of-type(1)",
+   "max": 62
+  },
+  {
+   "key": "header.text",
+   "value": "숲결스테이",
+   "at": "#header>div>a:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "header.text2",
+   "value": "Forest Stay",
+   "at": "#header>div>a:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "menu.link",
+   "value": "소개",
+   "at": "#header>div>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link2",
+   "value": "객실",
+   "at": "#header>div>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link3",
+   "value": "경험",
+   "at": "#header>div>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "menu.link4",
+   "value": "갤러리",
+   "at": "#header>div>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "menu.link5",
+   "value": "안내",
+   "at": "#header>div>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "header.link",
+   "value": "예약 금액 계산",
+   "at": "#header>div>a:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "mobile-menu.link",
+   "value": "소개",
+   "at": "#header>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "mobile-menu.link2",
+   "value": "객실",
+   "at": "#header>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "mobile-menu.link3",
+   "value": "경험",
+   "at": "#header>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "mobile-menu.link4",
+   "value": "갤러리",
+   "at": "#header>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "mobile-menu.link5",
+   "value": "안내",
+   "at": "#header>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "mobile-menu.link6",
+   "value": "예약 금액 계산",
+   "at": "#header>nav>a:nth-of-type(6)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "top.text",
+   "value": "독채 3채 · 예시 템플릿",
+   "at": "#top>div:nth-of-type(2)>span",
+   "max": 18
+  },
+  {
+   "key": "top.title",
+   "value": "숲의 결을 따라,\n하루가 천천히 흐르는 집",
+   "at": "#heroCopy>div:nth-of-type(1)>h1",
+   "max": 29
+  },
+  {
+   "key": "top.body",
+   "value": "숲결스테이는 방 하나를 빌리는 곳이 아닙니다. 나무 그늘과 물소리, 저녁 불빛까지 — 하루 전체를 통째로 쉬는 독채입니다.",
+   "at": "#heroCopy>div:nth-of-type(1)>p",
+   "max": 85
+  },
+  {
+   "key": "top.heading",
+   "value": "나무 사이로 들어온 빛이\n머무는 자리",
+   "at": "#heroCopy>div:nth-of-type(2)>h2",
+   "max": 25
+  },
+  {
+   "key": "top.body2",
+   "value": "숙소 뒤로 이어지는 숲길을 천천히 걷고 돌아오면, 마당의 해먹과 따뜻한 차가 기다리고 있습니다.",
+   "at": "#heroCopy>div:nth-of-type(2)>p",
+   "max": 66
+  },
+  {
+   "key": "top.heading2",
+   "value": "밤이 깊어질수록,\n더 조용해지는 침실",
+   "at": "#heroCopy>div:nth-of-type(3)>h2",
+   "max": 25
+  },
+  {
+   "key": "top.body3",
+   "value": "조명을 낮추면 창밖이 먼저 어두워집니다. 마지막 소리가 바람과 잎사귀인 밤을 준비했습니다.",
+   "at": "#heroCopy>div:nth-of-type(3)>p",
+   "max": 62
+  },
+  {
+   "key": "top.heading3",
+   "value": "계절이 바뀌어도,\n돌아오고 싶은 온기",
+   "at": "#heroCopy>div:nth-of-type(4)>h2",
+   "max": 25
+  },
+  {
+   "key": "top.body4",
+   "value": "봄의 새잎부터 겨울의 첫눈까지. 같은 집이 계절마다 다른 표정으로 맞이합니다.",
+   "at": "#heroCopy>div:nth-of-type(4)>p",
+   "max": 54
+  },
+  {
+   "key": "top.link",
+   "value": "예약 금액 계산하기",
+   "at": "#top>div:nth-of-type(2)>div:nth-of-type(2)>a:nth-of-type(1)",
+   "max": 14
+  },
+  {
+   "key": "top.link2",
+   "value": "객실 둘러보기",
+   "at": "#top>div:nth-of-type(2)>div:nth-of-type(2)>a:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "top.text2",
+   "value": "01",
+   "at": "#heroNow",
+   "max": 6
+  },
+  {
+   "key": "top.text3",
+   "value": "/ 04",
+   "at": "#top>div:nth-of-type(3)>div:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "top.text4",
+   "value": "Scroll",
+   "at": "#top>div:nth-of-type(5)",
+   "max": 10
+  },
+  {
+   "key": "page.text2",
+   "value": "Private Forest Stay",
+   "at": "#marqueeTrack>span:nth-of-type(1)",
+   "max": 24
+  },
+  {
+   "key": "page.text3",
+   "value": "Three Cottages",
+   "at": "#marqueeTrack>span:nth-of-type(2)",
+   "max": 18
+  },
+  {
+   "key": "page.text4",
+   "value": "Fire Deck",
+   "at": "#marqueeTrack>span:nth-of-type(3)",
+   "max": 13
+  },
+  {
+   "key": "page.text5",
+   "value": "Morning Trail",
+   "at": "#marqueeTrack>span:nth-of-type(4)",
+   "max": 17
+  },
+  {
+   "key": "page.text6",
+   "value": "Starry Night",
+   "at": "#marqueeTrack>span:nth-of-type(5)",
+   "max": 16
+  },
+  {
+   "key": "page.text7",
+   "value": "Slow Morning",
+   "at": "#marqueeTrack>span:nth-of-type(6)",
+   "max": 16
+  },
+  {
+   "key": "about.text",
+   "value": "About the Stay",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 18
+  },
+  {
+   "key": "about.heading",
+   "value": "세 팀만 머무는 숲,\n그래서 더 깊어지는 쉼",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(1)>h2",
+   "max": 30
+  },
+  {
+   "key": "about.body",
+   "value": "숲결스테이는 넓은 숲 마당 안에 독채 세 채만 놓은 작은 숙소입니다. 옆방 소리도, 복도에서 마주칠 일도 없습니다. 각 채마다 전용 마당과 데크가 있어, 하루의 일정은 오롯이 머무는 분의 속도로 흘러갑니다.",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 144
+  },
+  {
+   "key": "about.body2",
+   "value": "아침에는 숙소 뒤 숲길을 걷고, 오후에는 해먹에서 책을 읽고, 저녁에는 데크 화로에 장작을 올립니다. 특별한 프로그램 없이도 하루가 꽉 차는 것 — 그것이 이 집이 준비한 가장 큰 대접입니다.",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 134
+  },
+  {
+   "key": "about.text2",
+   "value": "숲결스테이 드림",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(1)>div>span:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "about.text3",
+   "value": "Forest\nStay\n· Sample ·",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(2)>div",
+   "max": 28
+  },
+  {
+   "key": "about.text4",
+   "value": "1",
+   "at": "#stats>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "about.note",
+   "value": "채",
+   "at": "#stats>div:nth-of-type(1)>div:nth-of-type(1)>small",
+   "max": 5
+  },
+  {
+   "key": "about.text5",
+   "value": "하루 세 팀",
+   "at": "#stats>div:nth-of-type(1)>div:nth-of-type(2)>b",
+   "max": 10
+  },
+  {
+   "key": "about.text6",
+   "value": "독채로만 운영되는 구성 (예시)",
+   "at": "#stats>div:nth-of-type(1)>div:nth-of-type(2)",
+   "max": 21
+  },
+  {
+   "key": "about.text7",
+   "value": "1",
+   "at": "#stats>div:nth-of-type(2)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "about.note2",
+   "value": "m",
+   "at": "#stats>div:nth-of-type(2)>div:nth-of-type(1)>small",
+   "max": 5
+  },
+  {
+   "key": "about.text8",
+   "value": "해발 고도",
+   "at": "#stats>div:nth-of-type(2)>div:nth-of-type(2)>b",
+   "max": 9
+  },
+  {
+   "key": "about.text9",
+   "value": "숲길 입구 기준 높이 (예시)",
+   "at": "#stats>div:nth-of-type(2)>div:nth-of-type(2)",
+   "max": 20
+  },
+  {
+   "key": "about.text10",
+   "value": "1",
+   "at": "#stats>div:nth-of-type(3)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "about.note3",
+   "value": "평",
+   "at": "#stats>div:nth-of-type(3)>div:nth-of-type(1)>small",
+   "max": 5
+  },
+  {
+   "key": "about.text11",
+   "value": "숲 마당",
+   "at": "#stats>div:nth-of-type(3)>div:nth-of-type(2)>b",
+   "max": 8
+  },
+  {
+   "key": "about.text12",
+   "value": "전용 마당과 산책로 포함 (예시)",
+   "at": "#stats>div:nth-of-type(3)>div:nth-of-type(2)",
+   "max": 22
+  },
+  {
+   "key": "about.text13",
+   "value": "1",
+   "at": "#stats>div:nth-of-type(4)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "about.note4",
+   "value": "분",
+   "at": "#stats>div:nth-of-type(4)>div:nth-of-type(1)>small",
+   "max": 5
+  },
+  {
+   "key": "about.text14",
+   "value": "숲길 한 바퀴",
+   "at": "#stats>div:nth-of-type(4)>div:nth-of-type(2)>b",
+   "max": 11
+  },
+  {
+   "key": "about.text15",
+   "value": "숙소 뒤 왕복 산책 코스 (예시)",
+   "at": "#stats>div:nth-of-type(4)>div:nth-of-type(2)",
+   "max": 22
+  },
+  {
+   "key": "about.body3",
+   "value": "※ 위 숫자는 디자인 견본을 위한 예시 수치이며, 실제 숙소 정보와 무관합니다.",
+   "at": "#about>div>p",
+   "max": 55
+  },
+  {
+   "key": "rooms.text",
+   "value": "Rooms",
+   "at": "#rooms>div>div>span",
+   "max": 9
+  },
+  {
+   "key": "rooms.heading",
+   "value": "오늘 밤 머물\n세 채의 집",
+   "at": "#rooms>div>div>h2",
+   "max": 18
+  },
+  {
+   "key": "rooms.body",
+   "value": "솔결채, 별결채, 물결채. 마음에 드는 채를 고르면 아래 예약 계산에 바로 반영됩니다. 가격은 모두 예시입니다.",
+   "at": "#rooms>div>div>p",
+   "max": 78
+  },
+  {
+   "key": "rooms.caption",
+   "value": "예시 사진",
+   "at": "#rooms>div>article:nth-of-type(1)>figure>figcaption",
+   "max": 9
+  },
+  {
+   "key": "rooms.text2",
+   "value": "Cottage 01 · 소나무 아래",
+   "at": "#rooms>div>article:nth-of-type(1)>div>span",
+   "max": 24
+  },
+  {
+   "key": "rooms.sub",
+   "value": "솔결채",
+   "at": "#rooms>div>article:nth-of-type(1)>div>h3",
+   "max": 7
+  },
+  {
+   "key": "rooms.body2",
+   "value": "가장 조용한 갈림길의 독채",
+   "at": "#rooms>div>article:nth-of-type(1)>div>p:nth-of-type(1)",
+   "max": 18
+  },
+  {
+   "key": "rooms.body3",
+   "value": "소나무 그늘이 지붕 위로 드리우는 채입니다. 거실 창 전체가 숲을 향해 열리고, 작은 데크에서는 아침 커피가 하루의 첫 일정이 됩니다. 둘이서 오붓하게 쉬기 좋은 크기입니다.",
+   "at": "#rooms>div>article:nth-of-type(1)>div>p:nth-of-type(2)",
+   "max": 121
+  },
+  {
+   "key": "rooms.term",
+   "value": "기준 / 최대",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(1)>dt",
+   "max": 11
+  },
+  {
+   "key": "rooms.desc",
+   "value": "2명 / 4명",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(1)>dd",
+   "max": 11
+  },
+  {
+   "key": "rooms.term2",
+   "value": "면적",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(2)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc2",
+   "value": "42㎡ (예시)",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(2)>dd",
+   "max": 12
+  },
+  {
+   "key": "rooms.term3",
+   "value": "침구",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(3)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc3",
+   "value": "퀸 침대 1 · 토퍼 2",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(3)>dd",
+   "max": 17
+  },
+  {
+   "key": "rooms.term4",
+   "value": "구성",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(4)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc4",
+   "value": "전용 마당 · 데크 · 주방",
+   "at": "#rooms>div>article:nth-of-type(1)>div>dl>div:nth-of-type(4)>dd",
+   "max": 19
+  },
+  {
+   "key": "rooms.text3",
+   "value": "180,000원 / 1박",
+   "at": "#rooms>div>article:nth-of-type(1)>div>div>p>b",
+   "max": 17
+  },
+  {
+   "key": "rooms.body4",
+   "value": "예시 가격 · 기준 2명",
+   "at": "#rooms>div>article:nth-of-type(1)>div>div>p",
+   "max": 17
+  },
+  {
+   "key": "rooms.button",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>article:nth-of-type(1)>div>div>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.caption2",
+   "value": "예시 사진",
+   "at": "#rooms>div>article:nth-of-type(2)>figure>figcaption",
+   "max": 9
+  },
+  {
+   "key": "rooms.text4",
+   "value": "Cottage 02 · 하늘이 가까운",
+   "at": "#rooms>div>article:nth-of-type(2)>div>span",
+   "max": 25
+  },
+  {
+   "key": "rooms.sub2",
+   "value": "별결채",
+   "at": "#rooms>div>article:nth-of-type(2)>div>h3",
+   "max": 7
+  },
+  {
+   "key": "rooms.body5",
+   "value": "복층 다락에서 별이 쏟아지는 독채",
+   "at": "#rooms>div>article:nth-of-type(2)>div>p:nth-of-type(1)",
+   "max": 22
+  },
+  {
+   "key": "rooms.body6",
+   "value": "다락 창문으로 밤하늘이 쏟아지는 채입니다. 가족이나 친구 셋이 모여도 각자의 자리가 있고, 넓은 데크가 저녁 모임의 중심이 됩니다. 세 채 중 가장 넓습니다.",
+   "at": "#rooms>div>article:nth-of-type(2)>div>p:nth-of-type(2)",
+   "max": 110
+  },
+  {
+   "key": "rooms.term5",
+   "value": "기준 / 최대",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(1)>dt",
+   "max": 11
+  },
+  {
+   "key": "rooms.desc5",
+   "value": "3명 / 6명",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(1)>dd",
+   "max": 11
+  },
+  {
+   "key": "rooms.term6",
+   "value": "면적",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(2)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc6",
+   "value": "58㎡ (예시)",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(2)>dd",
+   "max": 12
+  },
+  {
+   "key": "rooms.term7",
+   "value": "침구",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(3)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc7",
+   "value": "퀸 침대 2 · 복층 다락",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(3)>dd",
+   "max": 18
+  },
+  {
+   "key": "rooms.term8",
+   "value": "구성",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(4)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc8",
+   "value": "넓은 데크 · 불멍 화로 · 주방",
+   "at": "#rooms>div>article:nth-of-type(2)>div>dl>div:nth-of-type(4)>dd",
+   "max": 22
+  },
+  {
+   "key": "rooms.text5",
+   "value": "240,000원 / 1박",
+   "at": "#rooms>div>article:nth-of-type(2)>div>div>p>b",
+   "max": 17
+  },
+  {
+   "key": "rooms.body7",
+   "value": "예시 가격 · 기준 3명",
+   "at": "#rooms>div>article:nth-of-type(2)>div>div>p",
+   "max": 17
+  },
+  {
+   "key": "rooms.button2",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>article:nth-of-type(2)>div>div>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.caption3",
+   "value": "예시 사진",
+   "at": "#rooms>div>article:nth-of-type(3)>figure>figcaption",
+   "max": 9
+  },
+  {
+   "key": "rooms.text6",
+   "value": "Cottage 03 · 물소리 곁",
+   "at": "#rooms>div>article:nth-of-type(3)>div>span",
+   "max": 22
+  },
+  {
+   "key": "rooms.sub3",
+   "value": "물결채",
+   "at": "#rooms>div>article:nth-of-type(3)>div>h3",
+   "max": 7
+  },
+  {
+   "key": "rooms.body8",
+   "value": "창을 열면 물소리가 깔리는 독채",
+   "at": "#rooms>div>article:nth-of-type(3)>div>p:nth-of-type(1)",
+   "max": 21
+  },
+  {
+   "key": "rooms.body9",
+   "value": "침대에 누워서도 물소리가 들려, 잠들기 전 마지막 소리가 자연이 됩니다. 전용 족욕 공간과 해먹 덕분에 오후가 가장 길게 느껴지는 집입니다.",
+   "at": "#rooms>div>article:nth-of-type(3)>div>p:nth-of-type(2)",
+   "max": 98
+  },
+  {
+   "key": "rooms.term9",
+   "value": "기준 / 최대",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(1)>dt",
+   "max": 11
+  },
+  {
+   "key": "rooms.desc9",
+   "value": "2명 / 5명",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(1)>dd",
+   "max": 11
+  },
+  {
+   "key": "rooms.term10",
+   "value": "면적",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(2)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc10",
+   "value": "50㎡ (예시)",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(2)>dd",
+   "max": 12
+  },
+  {
+   "key": "rooms.term11",
+   "value": "침구",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(3)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc11",
+   "value": "퀸 침대 1 · 싱글 1",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(3)>dd",
+   "max": 17
+  },
+  {
+   "key": "rooms.term12",
+   "value": "구성",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(4)>dt",
+   "max": 6
+  },
+  {
+   "key": "rooms.desc12",
+   "value": "족욕 공간 · 해먹 · 데크",
+   "at": "#rooms>div>article:nth-of-type(3)>div>dl>div:nth-of-type(4)>dd",
+   "max": 19
+  },
+  {
+   "key": "rooms.text7",
+   "value": "210,000원 / 1박",
+   "at": "#rooms>div>article:nth-of-type(3)>div>div>p>b",
+   "max": 17
+  },
+  {
+   "key": "rooms.body10",
+   "value": "예시 가격 · 기준 2명",
+   "at": "#rooms>div>article:nth-of-type(3)>div>div>p",
+   "max": 17
+  },
+  {
+   "key": "rooms.button3",
+   "value": "이 객실로 계산하기",
+   "at": "#rooms>div>article:nth-of-type(3)>div>div>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "rooms.body11",
+   "value": "※ 객실 사진·면적·가격은 모두 예시이며, 실제 운영 시 숙소 정보에 맞게 교체됩니다. 기준 인원 초과 시 1인 1박 20,000원이 계산에 반영됩니다(예시).",
+   "at": "#rooms>div>p",
+   "max": 111
+  },
+  {
+   "key": "experience.text",
+   "value": "Experience",
+   "at": "#experience>div>div:nth-of-type(1)>span",
+   "max": 14
+  },
+  {
+   "key": "experience.heading",
+   "value": "시설 목록이 아니라,\n하루의 시간표",
+   "at": "#experience>div>div:nth-of-type(1)>h2",
+   "max": 24
+  },
+  {
+   "key": "experience.body",
+   "value": "숲결스테이의 경험은 시간에 맞춰 준비됩니다. 아래 구성은 예시이며, 실제 운영 시 계절과 날씨에 따라 달라질 수 있습니다.",
+   "at": "#experience>div>div:nth-of-type(1)>p",
+   "max": 85
+  },
+  {
+   "key": "experience.text2",
+   "value": "01",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "experience.sub",
+   "value": "아침 숲길 산책",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(1)>h3",
+   "max": 12
+  },
+  {
+   "key": "experience.body2",
+   "value": "숙소 뒤로 이어지는 왕복 40분 코스. 안개가 걷히는 숲의 표정을 가장 먼저 만나는 시간입니다.",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(1)>p",
+   "max": 66
+  },
+  {
+   "key": "experience.text3",
+   "value": "07:00 · Morning",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 19
+  },
+  {
+   "key": "experience.text4",
+   "value": "02",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "experience.sub2",
+   "value": "작은 서재와 드립 커피",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(2)>h3",
+   "max": 16
+  },
+  {
+   "key": "experience.body3",
+   "value": "숲과 산에 관한 책들, 드립백과 주전자가 준비되어 있습니다. 창가 자리에서 오전이 천천히 지나갑니다.",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(2)>p",
+   "max": 70
+  },
+  {
+   "key": "experience.text5",
+   "value": "All Day",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "experience.text6",
+   "value": "03",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "experience.sub3",
+   "value": "숲을 바라보는 족욕",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(3)>h3",
+   "max": 14
+  },
+  {
+   "key": "experience.body4",
+   "value": "따뜻한 물에 발을 담그고 서재에서 빌린 책 한 권. 오후의 속도를 낮추는 가장 쉬운 방법입니다.",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(3)>p",
+   "max": 66
+  },
+  {
+   "key": "experience.text7",
+   "value": "16:00 · Afternoon",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 21
+  },
+  {
+   "key": "experience.text8",
+   "value": "04",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(4)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "experience.sub4",
+   "value": "데크 화로 불멍",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(4)>h3",
+   "max": 12
+  },
+  {
+   "key": "experience.body5",
+   "value": "장작을 올리고 담요를 두르면 별이 하나씩 켜집니다. 마시멜로 꼬치와 함께 저녁을 여는 시간입니다.",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(4)>p",
+   "max": 68
+  },
+  {
+   "key": "experience.text9",
+   "value": "19:00 · Evening",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(4)>span:nth-of-type(2)",
+   "max": 19
+  },
+  {
+   "key": "experience.text10",
+   "value": "05",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(5)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "experience.sub5",
+   "value": "조식 바구니",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(5)>h3",
+   "max": 10
+  },
+  {
+   "key": "experience.body6",
+   "value": "아침에 문 앞에 놓이는 바구니. 마당 테이블에서 새소리와 함께 여는 하루의 시작입니다. (옵션)",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(5)>p",
+   "max": 66
+  },
+  {
+   "key": "experience.text11",
+   "value": "08:30 · Breakfast",
+   "at": "#experience>div>div:nth-of-type(2)>div:nth-of-type(5)>span:nth-of-type(2)",
+   "max": 21
+  },
+  {
+   "key": "experience.caption",
+   "value": "아침 숲길",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(1)>figcaption",
+   "max": 9
+  },
+  {
+   "key": "experience.caption2",
+   "value": "저녁의 식탁",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(2)>figcaption",
+   "max": 10
+  },
+  {
+   "key": "experience.caption3",
+   "value": "별이 켜지는 밤",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(3)>figcaption",
+   "max": 12
+  },
+  {
+   "key": "gallery.text",
+   "value": "Gallery",
+   "at": "#gallery>div>div:nth-of-type(1)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.heading",
+   "value": "숲에서 찍은 장면들",
+   "at": "#gallery>div>div:nth-of-type(1)>h2",
+   "max": 14
+  },
+  {
+   "key": "gallery.body",
+   "value": "사진을 누르면 크게 볼 수 있습니다. 모두 분위기를 전하기 위한 예시 사진입니다.",
+   "at": "#gallery>div>div:nth-of-type(1)>p",
+   "max": 56
+  },
+  {
+   "key": "gallery.text2",
+   "value": "새벽 안개",
+   "at": "#galleryGrid>button:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "gallery.text3",
+   "value": "물가의 데크",
+   "at": "#galleryGrid>button:nth-of-type(2)>span",
+   "max": 10
+  },
+  {
+   "key": "gallery.text4",
+   "value": "거실의 오후",
+   "at": "#galleryGrid>button:nth-of-type(3)>span",
+   "max": 10
+  },
+  {
+   "key": "gallery.text5",
+   "value": "창가의 침실",
+   "at": "#galleryGrid>button:nth-of-type(4)>span",
+   "max": 10
+  },
+  {
+   "key": "gallery.text6",
+   "value": "해 질 녘의 집",
+   "at": "#galleryGrid>button:nth-of-type(5)>span",
+   "max": 12
+  },
+  {
+   "key": "gallery.text7",
+   "value": "마당의 나무",
+   "at": "#galleryGrid>button:nth-of-type(6)>span",
+   "max": 10
+  },
+  {
+   "key": "gallery.text8",
+   "value": "욕실의 아침빛",
+   "at": "#galleryGrid>button:nth-of-type(7)>span",
+   "max": 11
+  },
+  {
+   "key": "gallery.text9",
+   "value": "함께 요리하는 주방",
+   "at": "#galleryGrid>button:nth-of-type(8)>span",
+   "max": 14
+  },
+  {
+   "key": "gallery.text10",
+   "value": "물 위의 오후",
+   "at": "#galleryGrid>button:nth-of-type(9)>span",
+   "max": 11
+  },
+  {
+   "key": "reviews.caption",
+   "value": "예시 사진",
+   "at": "#reviews>div>figure>figcaption",
+   "max": 9
+  },
+  {
+   "key": "reviews.text",
+   "value": "Guest Words",
+   "at": "#reviews>div>div>span:nth-of-type(1)",
+   "max": 15
+  },
+  {
+   "key": "reviews.text2",
+   "value": "체크인하는 순간부터 조용했어요. 마당 해먹에 누워 나뭇잎 사이로 하늘만 봐도 하루가 다 갔습니다.",
+   "at": "#reviewSlides>div:nth-of-type(1)>blockquote",
+   "max": 68
+  },
+  {
+   "key": "reviews.text3",
+   "value": "예시 후기 문구",
+   "at": "#reviewSlides>div:nth-of-type(1)>p>b",
+   "max": 12
+  },
+  {
+   "key": "reviews.body",
+   "value": "· 솔결채 1박 구성",
+   "at": "#reviewSlides>div:nth-of-type(1)>p",
+   "max": 15
+  },
+  {
+   "key": "reviews.text4",
+   "value": "다락 창문으로 별이 쏟아져서 아이들이 잠들기 싫어했어요. 데크 불멍까지, 저녁이 가장 좋았습니다.",
+   "at": "#reviewSlides>div:nth-of-type(2)>blockquote",
+   "max": 68
+  },
+  {
+   "key": "reviews.text5",
+   "value": "예시 후기 문구",
+   "at": "#reviewSlides>div:nth-of-type(2)>p>b",
+   "max": 12
+  },
+  {
+   "key": "reviews.body2",
+   "value": "· 별결채 가족 구성",
+   "at": "#reviewSlides>div:nth-of-type(2)>p",
+   "max": 15
+  },
+  {
+   "key": "reviews.text6",
+   "value": "물소리 들으면서 족욕하고, 아침엔 숲길 한 바퀴. 사진보다 실제 공간이 더 넓고 조용했어요.",
+   "at": "#reviewSlides>div:nth-of-type(3)>blockquote",
+   "max": 64
+  },
+  {
+   "key": "reviews.text7",
+   "value": "예시 후기 문구",
+   "at": "#reviewSlides>div:nth-of-type(3)>p>b",
+   "max": 12
+  },
+  {
+   "key": "reviews.body3",
+   "value": "· 물결채 2박 구성",
+   "at": "#reviewSlides>div:nth-of-type(3)>p",
+   "max": 15
+  },
+  {
+   "key": "reviews.text8",
+   "value": "일정표 없이 보낸 이틀이었는데 이상하게 꽉 찼어요. 다음 계절에 다시 오고 싶은 집입니다.",
+   "at": "#reviewSlides>div:nth-of-type(4)>blockquote",
+   "max": 62
+  },
+  {
+   "key": "reviews.text9",
+   "value": "예시 후기 문구",
+   "at": "#reviewSlides>div:nth-of-type(4)>p>b",
+   "max": 12
+  },
+  {
+   "key": "reviews.body4",
+   "value": "· 연인 2인 구성",
+   "at": "#reviewSlides>div:nth-of-type(4)>p",
+   "max": 14
+  },
+  {
+   "key": "reviews.text10",
+   "value": "01 / 04",
+   "at": "#revCount",
+   "max": 11
+  },
+  {
+   "key": "reviews.body5",
+   "value": "위 문구는 디자인 견본을 위한 예시 후기 문구이며, 실제 투숙 후기가 아닙니다. 실제 운영 시 실제 후기로 교체됩니다.",
+   "at": "#reviews>div>div>p",
+   "max": 82
+  },
+  {
+   "key": "booking.text",
+   "value": "Reservation",
+   "at": "#booking>div>div:nth-of-type(1)>span",
+   "max": 15
+  },
+  {
+   "key": "booking.heading",
+   "value": "날짜를 고르면,\n금액이 바로 보입니다",
+   "at": "#booking>div>div:nth-of-type(1)>h2",
+   "max": 25
+  },
+  {
+   "key": "booking.body",
+   "value": "객실과 날짜, 인원과 옵션을 선택하면 예시 총액이 자동 계산됩니다. 이 페이지는 예시 템플릿이라 실제 예약·결제는 이루어지지 않습니다.",
+   "at": "#booking>div>div:nth-of-type(1)>p",
+   "max": 94
+  },
+  {
+   "key": "booking.text2",
+   "value": "01",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text3",
+   "value": "객실과 날짜 고르기",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(1)>b",
+   "max": 14
+  },
+  {
+   "key": "booking.text4",
+   "value": "독채 3채 중 한 곳, 체크인 15:00 · 체크아웃 11:00 (예시)",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 50
+  },
+  {
+   "key": "booking.text5",
+   "value": "02",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text6",
+   "value": "인원과 옵션 선택",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(2)>b",
+   "max": 13
+  },
+  {
+   "key": "booking.text7",
+   "value": "기준 인원 초과 시 1인 1박 20,000원 추가 (예시)",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 40
+  },
+  {
+   "key": "booking.text8",
+   "value": "03",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text9",
+   "value": "금액 확인 후 신청",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(3)>b",
+   "max": 14
+  },
+  {
+   "key": "booking.text10",
+   "value": "오른쪽 요약에서 총액이 자동 계산됩니다",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 26
+  },
+  {
+   "key": "booking.text11",
+   "value": "04",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(4)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text12",
+   "value": "확인 안내 받기",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(4)>b",
+   "max": 12
+  },
+  {
+   "key": "booking.text13",
+   "value": "실제 운영 시 확정 안내와 입구 안내가 발송됩니다 (예시)",
+   "at": "#booking>div>div:nth-of-type(2)>div:nth-of-type(4)>span:nth-of-type(2)",
+   "max": 40
+  },
+  {
+   "key": "booking.label",
+   "value": "객실",
+   "at": "#bookForm>div>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "booking.label2",
+   "value": "체크인",
+   "at": "#bookForm>div>div:nth-of-type(2)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "booking.label3",
+   "value": "체크아웃",
+   "at": "#bookForm>div>div:nth-of-type(2)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "booking.label4",
+   "value": "인원",
+   "at": "#bookForm>div>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "booking.label5",
+   "value": "옵션 (예시 가격)",
+   "at": "#bookForm>div>div:nth-of-type(4)>label",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "booking.text14",
+   "value": "장작 화로 세트",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 12
+  },
+  {
+   "key": "booking.text15",
+   "value": "30,000원 / 1회",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "booking.text16",
+   "value": "조식 바구니",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "booking.text17",
+   "value": "25,000원 / 1박",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "booking.text18",
+   "value": "레이트 체크아웃 (13:00)",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 20
+  },
+  {
+   "key": "booking.text19",
+   "value": "40,000원 / 1회",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "booking.text20",
+   "value": "반려동물 동반",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(4)>span:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "booking.text21",
+   "value": "20,000원 / 1회",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(4)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "booking.label6",
+   "value": "신청자 이름",
+   "at": "#bookForm>div>div:nth-of-type(5)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "booking.label7",
+   "value": "연락처",
+   "at": "#bookForm>div>div:nth-of-type(5)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "booking.label8",
+   "value": "요청 사항 (선택)",
+   "at": "#bookForm>div>div:nth-of-type(6)>label",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "summary.text",
+   "value": "Your Stay",
+   "at": "#bookForm>aside>span",
+   "max": 13
+  },
+  {
+   "key": "summary.sub",
+   "value": "솔결채",
+   "at": "#sumRoomName",
+   "max": 7
+  },
+  {
+   "key": "summary.body",
+   "value": "날짜를 선택하면 숙박 일수가 계산됩니다.",
+   "at": "#sumSub",
+   "max": 28
+  },
+  {
+   "key": "summary.text2",
+   "value": "객실료",
+   "at": "#rRoomLabel",
+   "max": 7
+  },
+  {
+   "key": "summary.text3",
+   "value": "인원 추가",
+   "at": "#rExtraLabel",
+   "max": 9
+  },
+  {
+   "key": "summary.text4",
+   "value": "옵션",
+   "at": "#rOptLabel",
+   "max": 6
+  },
+  {
+   "key": "summary.text5",
+   "value": "예시 총액",
+   "at": "#bookForm>aside>div:nth-of-type(4)>span",
+   "max": 9
+  },
+  {
+   "key": "summary.text6",
+   "value": "— 원",
+   "at": "#amount",
+   "max": 7
+  },
+  {
+   "key": "summary.button",
+   "value": "상담·예약 신청하기 (예시)",
+   "at": "#bookForm>aside>button",
+   "ui": true,
+   "max": 19
+  },
+  {
+   "key": "summary.body2",
+   "value": "예시 템플릿입니다. 신청 버튼을 눌러도 실제 예약·결제·문자 발송은 이루어지지 않으며, 입력 내용은 어디에도 전송되지 않습니다. 취소·변경 규정은 실제 운영 정책에 따라 달라질 수 있습니다.",
+   "at": "#bookForm>aside>p:nth-of-type(2)",
+   "max": 132
+  },
+  {
+   "key": "faq.text",
+   "value": "Guide",
+   "at": "#faq>div>div:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "faq.heading",
+   "value": "머물기 전에\n자주 묻는 질문",
+   "at": "#faq>div>div:nth-of-type(1)>h2",
+   "max": 19
+  },
+  {
+   "key": "faq.body",
+   "value": "아래 답변은 예시 템플릿용 안내입니다. 실제 숙소 정책과 다를 수 있습니다.",
+   "at": "#faq>div>div:nth-of-type(1)>p",
+   "max": 52
+  },
+  {
+   "key": "faq.question",
+   "value": "체크인·체크아웃 시간은 어떻게 되나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(1)>summary",
+   "max": 28
+  },
+  {
+   "key": "faq.body2",
+   "value": "예시 안내 기준 체크인 15:00, 체크아웃 11:00입니다. 레이트 체크아웃 옵션을 선택하면 13:00까지 머무를 수 있는 구성으로 계산됩니다.",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(1)>p",
+   "max": 101
+  },
+  {
+   "key": "faq.question2",
+   "value": "기준 인원을 넘으면 추가 요금이 있나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(2)>summary",
+   "max": 29
+  },
+  {
+   "key": "faq.body3",
+   "value": "네, 예시 가격 기준으로 기준 인원 초과 시 1인 1박 20,000원이 자동 계산에 반영됩니다. 최대 인원을 넘는 인원은 선택할 수 없게 제한됩니다.",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(2)>p",
+   "max": 104
+  },
+  {
+   "key": "faq.question3",
+   "value": "불멍과 바비큐가 가능한가요?+",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(3)>summary",
+   "max": 20
+  },
+  {
+   "key": "faq.body4",
+   "value": "데크 화로에서 장작 불멍이 가능한 구성입니다. 장작 화로 세트 옵션을 선택하면 장작과 착화 도구, 마시멜로 꼬치가 준비되는 예시입니다. 산불 조심 기간에는 제한될 수 있습니다.",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(3)>p",
+   "max": 122
+  },
+  {
+   "key": "faq.question4",
+   "value": "반려동물과 함께 갈 수 있나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(4)>summary",
+   "max": 22
+  },
+  {
+   "key": "faq.body5",
+   "value": "객실별 정책이 다를 수 있어, 이 견본에서는 반려동물 동반 옵션을 선택하는 방식으로 표현했습니다. 실제 운영 시 객실별 가능 여부를 명시하는 것을 권장합니다.",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(4)>p",
+   "max": 110
+  },
+  {
+   "key": "faq.question5",
+   "value": "이 페이지에서 바로 예약이 확정되나요?+",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(5)>summary",
+   "max": 28
+  },
+  {
+   "key": "faq.body6",
+   "value": "아니요. 이 페이지는 예시 템플릿이며 예시 사진·가격을 사용합니다. 실제 예약·결제는 이루어지지 않고, 금액 계산 기능만 체험할 수 있습니다.",
+   "at": "#faq>div>div:nth-of-type(2)>details:nth-of-type(5)>p",
+   "max": 99
+  },
+  {
+   "key": "final-cta.text",
+   "value": "Begin Your Stay",
+   "at": "section:nth-of-type(9)>div>span",
+   "max": 19
+  },
+  {
+   "key": "final-cta.heading",
+   "value": "다음 주말, 숲의 결을 따라\n천천히 쉬어 가세요",
+   "at": "section:nth-of-type(9)>div>h2",
+   "max": 32
+  },
+  {
+   "key": "final-cta.body",
+   "value": "객실과 날짜만 고르면 예시 총액을 바로 확인할 수 있습니다. 궁금한 점은 상담 신청으로 남겨 주세요. (예시)",
+   "at": "section:nth-of-type(9)>div>p:nth-of-type(1)",
+   "max": 76
+  },
+  {
+   "key": "final-cta.link",
+   "value": "예약 금액 계산하기",
+   "at": "section:nth-of-type(9)>div>div>a:nth-of-type(1)",
+   "max": 14
+  },
+  {
+   "key": "final-cta.link2",
+   "value": "객실 다시 보기",
+   "at": "section:nth-of-type(9)>div>div>a:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "final-cta.body2",
+   "value": "예시 템플릿 · 예시 사진/가격 · 실제 예약이 아닙니다",
+   "at": "section:nth-of-type(9)>div>p:nth-of-type(2)",
+   "max": 39
+  },
+  {
+   "key": "footer.text",
+   "value": "숲결스테이",
+   "at": "footer>div>div>a>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "footer.text2",
+   "value": "Forest Stay",
+   "at": "footer>div>div>a>span:nth-of-type(2)",
+   "max": 15
+  },
+  {
+   "key": "foot-links.link",
+   "value": "소개",
+   "at": "footer>div>div>nav>a:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "foot-links.link2",
+   "value": "객실",
+   "at": "footer>div>div>nav>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "foot-links.link3",
+   "value": "경험",
+   "at": "footer>div>div>nav>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "foot-links.link4",
+   "value": "갤러리",
+   "at": "footer>div>div>nav>a:nth-of-type(4)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "foot-links.link5",
+   "value": "예약 계산",
+   "at": "footer>div>div>nav>a:nth-of-type(5)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "foot-links.link6",
+   "value": "안내",
+   "at": "footer>div>div>nav>a:nth-of-type(6)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "footer.body",
+   "value": "숲결스테이는 펜션 홈페이지 디자인 견본을 위한 예시 템플릿입니다. 이 페이지의 사진은 Unsplash 예시 사진이며, 객실 정보·가격·숫자 지표·후기 문구는 모두 예시로 실제 숙소 정보와 무관합니다. 실제 예약·결제·상담 접수는 이루어지지 않습니다.",
+   "at": "footer>div>p",
+   "max": 174
+  },
+  {
+   "key": "page.link",
+   "value": "객실 보기",
+   "at": "div:nth-of-type(3)>a:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "page.link2",
+   "value": "예약 금액 계산",
+   "at": "div:nth-of-type(3)>a:nth-of-type(2)",
+   "max": 12
+  }
+ ],
+ "images": [
+  {
+   "key": "top.image1",
+   "src": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=80",
+   "alt": "산과 호숫가 독채 예시 사진",
+   "at": "#slides>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    824
+   ],
+   "pc": [
+    1440,
+    864
+   ]
+  },
+  {
+   "key": "top.image2",
+   "src": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2000&q=80",
+   "alt": "햇빛이 드는 숲길 예시 사진",
+   "at": "#slides>div:nth-of-type(2)>img",
+   "mobile": [
+    412,
+    824
+   ],
+   "pc": [
+    1440,
+    864
+   ]
+  },
+  {
+   "key": "top.image3",
+   "src": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=2000&q=80",
+   "alt": "나무 창가의 침실 예시 사진",
+   "at": "#slides>div:nth-of-type(3)>img",
+   "mobile": [
+    412,
+    824
+   ],
+   "pc": [
+    1440,
+    864
+   ]
+  },
+  {
+   "key": "top.image4",
+   "src": "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2000&q=80",
+   "alt": "저녁빛이 켜진 숲속 집 예시 사진",
+   "at": "#slides>div:nth-of-type(4)>img",
+   "mobile": [
+    412,
+    824
+   ],
+   "pc": [
+    1440,
+    864
+   ]
+  },
+  {
+   "key": "about.image5",
+   "src": "https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?auto=format&fit=crop&w=1200&q=80",
+   "alt": "안개 낀 숲 예시 사진",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(2)>img:nth-of-type(1)",
+   "mobile": [
+    306,
+    382
+   ],
+   "pc": [
+    460,
+    575
+   ]
+  },
+  {
+   "key": "about.image6",
+   "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+   "alt": "따뜻한 커피 예시 사진",
+   "at": "#about>div>div:nth-of-type(1)>div:nth-of-type(2)>img:nth-of-type(2)",
+   "mobile": [
+    189,
+    142
+   ],
+   "pc": [
+    285,
+    214
+   ]
+  },
+  {
+   "key": "rooms.image7",
+   "src": "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1400&q=80",
+   "alt": "솔결채 독채 외관 예시 사진",
+   "at": "#rooms>div>article:nth-of-type(1)>figure>img",
+   "mobile": [
+    364,
+    228
+   ],
+   "pc": [
+    672,
+    420
+   ]
+  },
+  {
+   "key": "rooms.image8",
+   "src": "https://images.unsplash.com/photo-1470770903676-69b98201ea1c?auto=format&fit=crop&w=1400&q=80",
+   "alt": "별결채 호숫가 독채 예시 사진",
+   "at": "#rooms>div>article:nth-of-type(2)>figure>img",
+   "mobile": [
+    364,
+    228
+   ],
+   "pc": [
+    496,
+    310
+   ]
+  },
+  {
+   "key": "rooms.image9",
+   "src": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=80",
+   "alt": "물결채 앞 맑은 물 예시 사진",
+   "at": "#rooms>div>article:nth-of-type(3)>figure>img",
+   "mobile": [
+    364,
+    228
+   ],
+   "pc": [
+    672,
+    420
+   ]
+  },
+  {
+   "key": "experience.image10",
+   "src": "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=80",
+   "alt": "숲속 다리 산책로 예시 사진",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(1)>img",
+   "mobile": [
+    364,
+    205
+   ],
+   "pc": [
+    401,
+    301
+   ]
+  },
+  {
+   "key": "experience.image11",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=80",
+   "alt": "저녁 식탁 예시 사진",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(2)>img",
+   "mobile": [
+    364,
+    205
+   ],
+   "pc": [
+    401,
+    301
+   ]
+  },
+  {
+   "key": "experience.image12",
+   "src": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=80",
+   "alt": "밤하늘 아래 쉼터 예시 사진",
+   "at": "#experience>div>div:nth-of-type(3)>figure:nth-of-type(3)>img",
+   "mobile": [
+    364,
+    205
+   ],
+   "pc": [
+    401,
+    301
+   ]
+  },
+  {
+   "key": "gallery.image13",
+   "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80",
+   "alt": "새벽 안개 언덕 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(1)>img",
+   "mobile": [
+    175,
+    294
+   ],
+   "pc": [
+    300,
+    394
+   ]
+  },
+  {
+   "key": "gallery.image14",
+   "src": "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80",
+   "alt": "호숫가 데크 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(2)>img",
+   "mobile": [
+    364,
+    140
+   ],
+   "pc": [
+    613,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image15",
+   "src": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80",
+   "alt": "거실 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(3)>img",
+   "mobile": [
+    175,
+    140
+   ],
+   "pc": [
+    300,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image16",
+   "src": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80",
+   "alt": "침실 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(4)>img",
+   "mobile": [
+    175,
+    140
+   ],
+   "pc": [
+    300,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image17",
+   "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+   "alt": "해 질 녘 집 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(5)>img",
+   "mobile": [
+    364,
+    140
+   ],
+   "pc": [
+    613,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image18",
+   "src": "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=900&q=80",
+   "alt": "큰 나무 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(6)>img",
+   "mobile": [
+    175,
+    140
+   ],
+   "pc": [
+    300,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image19",
+   "src": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=900&q=80",
+   "alt": "욕실 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(7)>img",
+   "mobile": [
+    175,
+    140
+   ],
+   "pc": [
+    300,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image20",
+   "src": "https://images.unsplash.com/photo-1556912167-f556f1f39fdf?auto=format&fit=crop&w=1200&q=80",
+   "alt": "주방 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(8)>img",
+   "mobile": [
+    364,
+    140
+   ],
+   "pc": [
+    613,
+    190
+   ]
+  },
+  {
+   "key": "gallery.image21",
+   "src": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80",
+   "alt": "배 위에서 본 풍경 예시 사진",
+   "at": "#galleryGrid>button:nth-of-type(9)>img",
+   "mobile": [
+    175,
+    140
+   ],
+   "pc": [
+    300,
+    190
+   ]
+  },
+  {
+   "key": "reviews.image22",
+   "src": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1100&q=80",
+   "alt": "아늑한 거실 예시 사진",
+   "at": "#reviews>div>figure>img",
+   "mobile": [
+    364,
+    228
+   ],
+   "pc": [
+    520,
+    650
+   ]
+  },
+  {
+   "key": "final-cta.image23",
+   "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=2000&q=80",
+   "alt": "해 뜨는 숲 언덕 예시 사진",
+   "at": "section:nth-of-type(9)>img",
+   "mobile": [
+    412,
+    590
+   ],
+   "pc": [
+    1440,
+    734
+   ]
+  },
+  {
+   "key": "page.image24",
+   "src": null,
+   "alt": "",
+   "at": "#lbImg",
+   "filledByScript": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/01-forest-stay.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "price": "number",
+    "base": "number",
+    "max": "number"
+   },
+   "alsoInHtml": {
+    "솔결채": 5,
+    "별결채": 4,
+    "물결채": 4
+   },
+   "rows": [
+    {
+     "name": "솔결채",
+     "price": 180000,
+     "base": 2,
+     "max": 4
+    },
+    {
+     "name": "별결채",
+     "price": 240000,
+     "base": 3,
+     "max": 6
+    },
+    {
+     "name": "물결채",
+     "price": 210000,
+     "base": 2,
+     "max": 5
+    }
+   ]
+  }
+ },
+ "rules": [
+  {
+   "name": "DUR",
+   "value": 5600,
+   "code": "DUR=5600"
+  },
+  {
+   "name": "EXTRA",
+   "value": 20000,
+   "code": "EXTRA=20000"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 30000,
+   "label": "장작 화로 세트",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(1)>input"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 25000,
+   "label": "조식 바구니",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(1)>input"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 40000,
+   "label": "레이트 체크아웃",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(1)>input"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 20000,
+   "label": "반려동물 동반",
+   "at": "#bookForm>div>div:nth-of-type(4)>div>label:nth-of-type(4)>span:nth-of-type(1)>input"
+  }
+ ],
+ "palette": [
+  "#132219",
+  "#1c3326",
+  "#4a6b57",
+  "#9db4a4",
+  "#f7f3ea",
+  "#fbf9f4",
+  "#e9e0cf",
+  "#b08d57"
+ ],
+ "theme": [
+  {
+   "key": "--forest",
+   "value": "#132219",
+   "at": ":root --forest"
+  },
+  {
+   "key": "--forest2",
+   "value": "#1c3326",
+   "at": ":root --forest2"
+  },
+  {
+   "key": "--moss",
+   "value": "#4a6b57",
+   "at": ":root --moss"
+  },
+  {
+   "key": "--sage",
+   "value": "#9db4a4",
+   "at": ":root --sage"
+  },
+  {
+   "key": "--ivory",
+   "value": "#f7f3ea",
+   "at": ":root --ivory"
+  },
+  {
+   "key": "--paper",
+   "value": "#fbf9f4",
+   "at": ":root --paper"
+  },
+  {
+   "key": "--sand",
+   "value": "#e9e0cf",
+   "at": ":root --sand"
+  },
+  {
+   "key": "--brass",
+   "value": "#b08d57",
+   "at": ":root --brass"
+  },
+  {
+   "key": "--brass2",
+   "value": "#c9a86f",
+   "at": ":root --brass2"
+  },
+  {
+   "key": "--ink",
+   "value": "#1d2620",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--muted",
+   "value": "#66736a",
+   "at": ":root --muted"
+  },
+  {
+   "key": "--line",
+   "value": "rgba(29,38,32,.14)",
+   "at": ":root --line"
+  },
+  {
+   "key": "--line-l",
+   "value": "rgba(247,243,234,.22)",
+   "at": ":root --line-l"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "slides",
+   "label": "첫 화면 사진 넘김",
+   "does": "사진과 문구가 5.6초마다 바뀌고 손가락으로도 넘긴다.",
+   "needs": [
+    "images: 첫 화면 사진들",
+    "문구 묶음"
+   ],
+   "code": [
+    "DUR=5600",
+    "function goSlide(i)"
+   ],
+   "limits": "사진 수와 문구 묶음 수가 같아야 한다."
+  },
+  {
+   "key": "booking",
+   "label": "숙박료 계산",
+   "does": "객실, 날짜, 인원, 옵션으로 총액을 계산한다.",
+   "needs": [
+    "collections.ROOMS",
+    "rules"
+   ],
+   "code": [
+    "data-per-night",
+    "parseInt(guestsEl.value,10)"
+   ],
+   "limits": "요금은 숫자. 옵션 금액은 HTML의 value 속성에 있다."
+  },
+  {
+   "key": "gallery",
+   "label": "사진 크게 보기",
+   "does": "사진을 누르면 전체 화면으로 열고 좌우로 넘긴다.",
+   "needs": [
+    "images: 갤러리",
+    "사진 설명"
+   ],
+   "code": [
+    "function openLb(i)"
+   ],
+   "limits": "큰 사진 주소를 w=900에서 w=1600으로 바꿔 만든다. 업로드 사진은 원본 주소를 따로 줘야 한다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-01",
+   "renderer": "frame-01"
+  }
+ }
+}

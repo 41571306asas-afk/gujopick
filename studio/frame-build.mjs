@@ -2,8 +2,20 @@ import {original,read,hall} from './showroom.mjs'
 import {slotsFor,counts} from './frame-copy.mjs'
 import {parseHTML} from 'linkedom'
 import fs from 'node:fs'
+import {runInNewContext} from 'node:vm'
 export function makeFrames(path){
  fs.writeFileSync(path+'/industry-motion.js',read('dealer/vendor/three-kit.r186.js')+'\n;'+read('studio/industry-motion.js'))
+ const source=read(path+'/assets/index-e56e1dsf.js'),libs={}
+ const literals=source.slice(source.indexOf('var gg='),source.indexOf('var Gg='))
+ if(!literals.startsWith('var gg=')||!literals.includes('var $g='))throw Error('Review Three / Meshopt bundle')
+ runInNewContext(literals,libs,{timeout:1000,contextCodeGeneration:{strings:false,wasm:false}})
+ fs.writeFileSync(path+'/velora-libs.js',libs.gg+'\n;\n'+libs.$g)
+ const asset=name=>{
+  const file=fs.readdirSync(path+'/assets').find(x=>x.startsWith('supercar-'+name+'-')&&/\.(mp4|glb)$/.test(x))
+  if(!file)throw Error('Missing '+name)
+  return '/assets/'+file
+ }
+ const media={hero:asset('hero-landscape'),heroP:asset('hero-portrait'),city:asset('city-landscape'),cityP:asset('city-portrait'),drive:asset('cockpit-landscape'),driveP:asset('cockpit-portrait')}
  const runtime=fs.readFileSync('studio/frame-runtime.js','utf8')
  const files=fs.readdirSync('pension').filter(x=>/^\d\d-.*\.html$/.test(x)).sort()
  if(files.length!==10)throw Error('Check pension catalog')
@@ -52,7 +64,8 @@ export function makeFrames(path){
   if(id==='11')code=code.replace(/const items=.*?;let i=/s,'const items=gpList.map((x,k)=>[x.name,x.price,gpPic(k)]);let i=').replace('name.textContent','document.getElementById("name").textContent').replace('d.innerHTML='+String.fromCharCode(96)+'<img src="${x[2]}" alt="${x[0]}">'+String.fromCharCode(96),'const img=document.createElement("img");img.src=x[2];img.alt=x[0];d.append(img)').replace('render();\n','render();\n')
   if(id==='12')code=code.replace(/full=d=>\{.*?\};/,'full=d=>false;').replace(/won\(d\)\/1e4\+'만'/,"'선택'").replace(/\$\('at'\).innerHTML=pick.*?;\$\('send'\)/,"$('at').textContent=pick?nmDate(d)+' · '+gpData.P:'상담 희망일을 선택해 주세요.';$('send')").replace("const cal=()=>","const nmDate=d=>d.toLocaleDateString('ko-KR');const cal=()=>").replace(/\$\('send'\).onclick=.*?\n/,"$('send').onclick=()=>gpContacts.open=true;\n").replace("$('sunset').textContent=hm(set)","$('sunset').textContent=gpData.T")
   if(id==='13')code=code.replace(/const BIKES=\[.*?const KIND=.*?;/s,`const BIKES=gpList.map((v,i)=>[gpEscape(v.name),gpEscape(gpData.I),0,0,gpEscape(v.price),gpEscape(v.desc),[v.name,v.desc,v.price,gpData.P,gpData.T,gpData.R,gpData.L,gpData.N].map(gpEscape)]),ROWS=['항목','설명','가격','문의','시간','휴무','주소','상호'],KIND=[['전체',()=>1],['가격 표시',b=>/[0-9]/.test(b[4])],['문의',b=>!/[0-9]/.test(b[4])]];`)
-   .replace('if(!await ride(me))return;', '')
+   .replace('if(!await ride(me))return;', 'if(/바이크|오토바이|이륜차|모터사이클/.test(pBiz.industry)&&!await ride(me))return;')
+   .replaceAll('`img/ride-', '`/bike/img/ride-').replaceAll('`img/${n}.webp`','`/bike/img/${n}.webp`')
    .replaceAll('img/moto-${i}.webp','${gpEscape(gpPic(i))}').replaceAll('img/moto-${cur}.webp','${gpPic(cur)}')
    .replaceAll('${b[1]}년 · ${b[2].toLocaleString()}km · ${b[3]}cc','${b[1]}').replaceAll('${b[1]}년','${b[1]}').replaceAll('${b[4]}만 원','${b[4]}')
    .replaceAll('검수표','상세 정보').replaceAll('시승','방문').replace('const WAY=[','const WAY=[')
@@ -67,6 +80,10 @@ export function makeFrames(path){
   if(i===15){
    const lines=original(file,path).split('\n')
    code=read('studio/velora-bind.js').replace('/* ORIGINAL */',()=>[...lines.slice(836,855),...lines.slice(1091,1232),...lines.slice(1320,1326)].join('\n'))
+  }
+  if(i===14||i===15){
+   const car=i===15?original(file,path).split('/* ================= 3D STUDIO')[1].split('*/').slice(1).join('*/').split('</script>')[0].replace('assets/huracan-evo.glb',asset('huracan-evo')):''
+   code+='\n;'+read('studio/vehicle.js').replace('/*SOURCES*/',()=>JSON.stringify(media)).replace('/*CAR3D*/',()=>car)
   }
   const output='(()=>{const gpFrame='+JSON.stringify({id,css,html:d.body.innerHTML})+';\n'+runtime+'\n;(()=>{\n'+code+'\n})();gpSync();})();'
   fs.writeFileSync(path+'/frame-'+id+'.js',output)

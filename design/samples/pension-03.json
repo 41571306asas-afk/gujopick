@@ -1,0 +1,1050 @@
+{
+ "contract": 1,
+ "id": "pension-03",
+ "no": 17,
+ "name": "담연재",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 한옥 두루마리형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/03-hanok-stay.html",
+  "url": "/pension/03-hanok-stay.html"
+ },
+ "business": {
+  "name": "담연재"
+ },
+ "text": [
+  {
+   "key": "nav.text",
+   "value": "담연재 DAMYEONJAE",
+   "at": "nav>div:nth-of-type(1)",
+   "ui": true,
+   "max": 18
+  },
+  {
+   "key": "nav.button",
+   "value": "대문",
+   "at": "nav>div:nth-of-type(3)>button:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.button2",
+   "value": "소개",
+   "at": "nav>div:nth-of-type(3)>button:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.button3",
+   "value": "객실",
+   "at": "nav>div:nth-of-type(3)>button:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.button4",
+   "value": "하루",
+   "at": "nav>div:nth-of-type(3)>button:nth-of-type(4)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.button5",
+   "value": "예약",
+   "at": "nav>div:nth-of-type(3)>button:nth-of-type(5)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "page.text",
+   "value": "옆으로 넘기며 읽으세요 →",
+   "at": "div:nth-of-type(2)",
+   "max": 18
+  },
+  {
+   "key": "panel.caption",
+   "value": "전라남도 담양 · 대숲 끝자락 독채 세 채",
+   "at": "#scroll>section:nth-of-type(1)>figure>figcaption",
+   "max": 29
+  },
+  {
+   "key": "panel.body",
+   "value": "HANOK PRIVATE STAY",
+   "at": "#scroll>section:nth-of-type(1)>div>p:nth-of-type(1)",
+   "max": 22
+  },
+  {
+   "key": "panel.title",
+   "value": "담연재",
+   "at": "#scroll>section:nth-of-type(1)>div>h1",
+   "max": 7
+  },
+  {
+   "key": "panel.body2",
+   "value": "이야기가 머무는 집이라는 뜻입니다. 처마 아래 앉아 차 한 잔을 비우는 동안, 마당의 그림자가 천천히 옮겨갑니다. 서두를 일이 없는 하루를 위해 문을 열어 둡니다.",
+   "at": "#scroll>section:nth-of-type(1)>div>p:nth-of-type(2)",
+   "max": 114
+  },
+  {
+   "key": "panel.text",
+   "value": "3채",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(1)>b",
+   "max": 6
+  },
+  {
+   "key": "panel.text2",
+   "value": "독채 객실",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "panel.text3",
+   "value": "15시",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(2)>b",
+   "max": 7
+  },
+  {
+   "key": "panel.text4",
+   "value": "입실",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.text5",
+   "value": "11시",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(3)>b",
+   "max": 7
+  },
+  {
+   "key": "panel.text6",
+   "value": "퇴실",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(1)>div:nth-of-type(3)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.button",
+   "value": "예약 금액 살펴보기",
+   "at": "#scroll>section:nth-of-type(1)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "panel.body3",
+   "value": "※ 예시 템플릿입니다. 사진·가격은 예시이며 실제 예약이 아닙니다.",
+   "at": "#scroll>section:nth-of-type(1)>div>p:nth-of-type(3)",
+   "max": 46
+  },
+  {
+   "key": "panel.text7",
+   "value": "/ 오",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "panel.body4",
+   "value": "ABOUT",
+   "at": "#scroll>section:nth-of-type(2)>p",
+   "max": 9
+  },
+  {
+   "key": "panel.heading",
+   "value": "낡은 기와 아래,\n조용한 하루를 빌려드립니다",
+   "at": "#scroll>section:nth-of-type(2)>h2",
+   "max": 30
+  },
+  {
+   "key": "panel.text8",
+   "value": "고요를 지킵니다",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)>div>b",
+   "max": 12
+  },
+  {
+   "key": "panel.body5",
+   "value": "객실마다 마당이 따로 있어 옆집 소리가 닿지 않습니다. 텔레비전 대신 창밖 대숲 소리를 두었습니다.",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)>div>p",
+   "max": 69
+  },
+  {
+   "key": "panel.text9",
+   "value": "차를 내어드립니다",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)>div>b",
+   "max": 13
+  },
+  {
+   "key": "panel.body6",
+   "value": "입실하면 주인장이 직접 덖은 죽로차와 다구 한 벌을 놓아드립니다. 물 끓는 소리부터 천천히 즐기세요.",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)>div>p",
+   "max": 70
+  },
+  {
+   "key": "panel.text10",
+   "value": "잠자리를 아낍니다",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)>div>b",
+   "max": 13
+  },
+  {
+   "key": "panel.body7",
+   "value": "온돌방에 두툼한 요와 이불을 폅니다. 새벽에는 마당에서 닭 우는 소리 대신 새소리가 먼저 옵니다.",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)>div>p",
+   "max": 68
+  },
+  {
+   "key": "panel.text11",
+   "value": "/ 오",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "panel.body8",
+   "value": "ROOMS",
+   "at": "#scroll>section:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.heading2",
+   "value": "병풍처럼 나란한 세 채",
+   "at": "#scroll>section:nth-of-type(3)>h2",
+   "max": 16
+  },
+  {
+   "key": "panel.body9",
+   "value": "각 채는 마당과 대청을 따로 가진 독채입니다. 인원과 머무는 방식에 맞춰 골라 보세요. 가격은 예시입니다.",
+   "at": "#scroll>section:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 74
+  },
+  {
+   "key": "panel.text12",
+   "value": "죽헌",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.sub",
+   "value": "죽헌 竹軒",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>h3",
+   "max": 9
+  },
+  {
+   "key": "panel.body10",
+   "value": "기준 2인 · 최대 3인 · 18평\n온돌방 1 · 대청 · 전용 마당",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 48
+  },
+  {
+   "key": "panel.body11",
+   "value": "대숲을 마주 보는 가장 작은 채. 둘이서 책 읽고 낮잠 자기 좋은 크기입니다.",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 54
+  },
+  {
+   "key": "panel.text13",
+   "value": "180,000원",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>div>b",
+   "max": 12
+  },
+  {
+   "key": "panel.text14",
+   "value": "/ 1박부터",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>div>span",
+   "max": 10
+  },
+  {
+   "key": "panel.button2",
+   "value": "이 채로 계산하기",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "panel.text15",
+   "value": "연당",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.sub2",
+   "value": "연당 蓮堂",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>h3",
+   "max": 9
+  },
+  {
+   "key": "panel.body12",
+   "value": "기준 4인 · 최대 6인 · 28평\n온돌방 2 · 대청 · 연못 마당",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 48
+  },
+  {
+   "key": "panel.body13",
+   "value": "작은 연못을 품은 가운데 채. 부모님 모시고 오거나 아이들과 머물기 좋습니다.",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 54
+  },
+  {
+   "key": "panel.text16",
+   "value": "280,000원",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>div>b",
+   "max": 12
+  },
+  {
+   "key": "panel.text17",
+   "value": "/ 1박부터",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>div>span",
+   "max": 10
+  },
+  {
+   "key": "panel.button3",
+   "value": "이 채로 계산하기",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "panel.text18",
+   "value": "송재",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.sub3",
+   "value": "송재 松齋",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>h3",
+   "max": 9
+  },
+  {
+   "key": "panel.body14",
+   "value": "기준 6인 · 최대 8인 · 38평\n온돌방 3 · 큰 대청 · 뒷마당",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 48
+  },
+  {
+   "key": "panel.body15",
+   "value": "소나무 아래 가장 큰 채. 여럿이 모여 밥 짓고 이야기 나누는 모임에 어울립니다.",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 56
+  },
+  {
+   "key": "panel.text19",
+   "value": "420,000원",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>div>b",
+   "max": 12
+  },
+  {
+   "key": "panel.text20",
+   "value": "/ 1박부터",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>div>span",
+   "max": 10
+  },
+  {
+   "key": "panel.button4",
+   "value": "이 채로 계산하기",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>button",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "panel.text21",
+   "value": "/ 오",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "panel.body16",
+   "value": "A DAY HERE",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>p",
+   "max": 14
+  },
+  {
+   "key": "panel.heading3",
+   "value": "담연재에서의 하루",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>h2",
+   "max": 13
+  },
+  {
+   "key": "panel.text22",
+   "value": "15:00",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(1)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text23",
+   "value": "대문 열기",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(1)>div>b",
+   "max": 9
+  },
+  {
+   "key": "panel.body17",
+   "value": "주인장이 마중 나와 집 쓰는 법과 차 우리는 법을 천천히 알려드립니다.",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(1)>div>p",
+   "max": 49
+  },
+  {
+   "key": "panel.text24",
+   "value": "16:30",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(2)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text25",
+   "value": "대숲 산책",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(2)>div>b",
+   "max": 9
+  },
+  {
+   "key": "panel.body18",
+   "value": "집 뒤 대숲길 한 바퀴, 이십 분이면 충분합니다. 돌아오면 발 씻을 물을 받아 두세요.",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(2)>div>p",
+   "max": 60
+  },
+  {
+   "key": "panel.text26",
+   "value": "18:30",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(3)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text27",
+   "value": "저녁 짓기",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(3)>div>b",
+   "max": 9
+  },
+  {
+   "key": "panel.body19",
+   "value": "부엌에 기본 양념과 쌀이 있습니다. 읍내 시장에서 사 온 재료로 소박하게 차려 보세요.",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(3)>div>p",
+   "max": 60
+  },
+  {
+   "key": "panel.text28",
+   "value": "21:00",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(4)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text29",
+   "value": "마당에서 별 보기",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(4)>div>b",
+   "max": 13
+  },
+  {
+   "key": "panel.body20",
+   "value": "불을 끄면 마당이 가장 어두워집니다. 평상에 누워 별을 세다 잠들어도 좋습니다.",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(4)>div>p",
+   "max": 55
+  },
+  {
+   "key": "panel.text30",
+   "value": "08:00",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(5)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text31",
+   "value": "아침 죽상",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(5)>div>b",
+   "max": 9
+  },
+  {
+   "key": "panel.body21",
+   "value": "신청하시면 전복죽과 나물 반찬을 대청에 차려드립니다. (1인 15,000원, 예시)",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(5)>div>p",
+   "max": 58
+  },
+  {
+   "key": "panel.text32",
+   "value": "11:00",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(6)>time",
+   "max": 9
+  },
+  {
+   "key": "panel.text33",
+   "value": "대문 닫기",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(6)>div>b",
+   "max": 9
+  },
+  {
+   "key": "panel.body22",
+   "value": "방명록에 한 줄 남기고 떠나세요. 다음 계절에 다시 뵙겠습니다.",
+   "at": "#scroll>section:nth-of-type(4)>div:nth-of-type(2)>div>div:nth-of-type(6)>div>p",
+   "max": 44
+  },
+  {
+   "key": "panel.text34",
+   "value": "/ 오",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(1)",
+   "max": 7
+  },
+  {
+   "key": "panel.body23",
+   "value": "RESERVATION",
+   "at": "#scroll>section:nth-of-type(5)>p",
+   "max": 15
+  },
+  {
+   "key": "panel.heading4",
+   "value": "요금표와 예약 계산",
+   "at": "#scroll>section:nth-of-type(5)>h2",
+   "max": 14
+  },
+  {
+   "key": "panel.text35",
+   "value": "객실 요금표 (예시 가격)",
+   "at": "#rateTable>caption",
+   "max": 18
+  },
+  {
+   "key": "panel.th",
+   "value": "객실",
+   "at": "#rateTable>thead>tr>th:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "panel.th2",
+   "value": "기준/최대",
+   "at": "#rateTable>thead>tr>th:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "panel.th3",
+   "value": "평일 1박",
+   "at": "#rateTable>thead>tr>th:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "panel.th4",
+   "value": "주말 1박",
+   "at": "#rateTable>thead>tr>th:nth-of-type(4)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "panel.td",
+   "value": "죽헌 竹軒",
+   "at": "#rateTable>tbody>tr:nth-of-type(1)>td:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.td2",
+   "value": "2인 / 3인",
+   "at": "#rateTable>tbody>tr:nth-of-type(1)>td:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "panel.td3",
+   "value": "180,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(1)>td:nth-of-type(3)",
+   "max": 12
+  },
+  {
+   "key": "panel.td4",
+   "value": "220,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(1)>td:nth-of-type(4)",
+   "max": 12
+  },
+  {
+   "key": "panel.td5",
+   "value": "연당 蓮堂",
+   "at": "#rateTable>tbody>tr:nth-of-type(2)>td:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.td6",
+   "value": "4인 / 6인",
+   "at": "#rateTable>tbody>tr:nth-of-type(2)>td:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "panel.td7",
+   "value": "280,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(2)>td:nth-of-type(3)",
+   "max": 12
+  },
+  {
+   "key": "panel.td8",
+   "value": "340,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(2)>td:nth-of-type(4)",
+   "max": 12
+  },
+  {
+   "key": "panel.td9",
+   "value": "송재 松齋",
+   "at": "#rateTable>tbody>tr:nth-of-type(3)>td:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.td10",
+   "value": "6인 / 8인",
+   "at": "#rateTable>tbody>tr:nth-of-type(3)>td:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "panel.td11",
+   "value": "420,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(3)>td:nth-of-type(3)",
+   "max": 12
+  },
+  {
+   "key": "panel.td12",
+   "value": "510,000원",
+   "at": "#rateTable>tbody>tr:nth-of-type(3)>td:nth-of-type(4)",
+   "max": 12
+  },
+  {
+   "key": "panel.body24",
+   "value": "· 주말 요금은 금·토요일 숙박에 적용됩니다.\n· 기준 인원 초과 시 1인 1박 20,000원(이불 포함)이 더해집니다.\n· 2박 이상 머무시면 숙박료의 10%를 덜어드립니다.\n· 표의 줄을 누르면 오른쪽 계산기에 바로 반영됩니다.",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>p",
+   "max": 161
+  },
+  {
+   "key": "panel.question",
+   "value": "반려동물과 함께 가도 되나요?",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(1)>summary",
+   "max": 20
+  },
+  {
+   "key": "panel.body25",
+   "value": "마당이 있는 죽헌에 한해 소형견 한 마리까지 가능합니다. 사전에 알려주세요. (예시 안내)",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(1)>p",
+   "max": 62
+  },
+  {
+   "key": "panel.question2",
+   "value": "취소가 가능한가요?",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(2)>summary",
+   "max": 14
+  },
+  {
+   "key": "panel.body26",
+   "value": "입실 7일 전까지 전액, 3일 전까지 50% 환불을 예시로 안내합니다. 실제 정책은 운영 시 확정됩니다.",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(2)>p",
+   "max": 72
+  },
+  {
+   "key": "panel.question3",
+   "value": "주차는 어디에 하나요?",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(3)>summary",
+   "max": 16
+  },
+  {
+   "key": "panel.body27",
+   "value": "대문 앞 공터에 객실당 한 대까지 세울 수 있습니다. 추가 차량은 마을 회관 앞을 안내드립니다.",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(3)>p",
+   "max": 66
+  },
+  {
+   "key": "panel.question4",
+   "value": "바비큐가 되나요?",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(4)>summary",
+   "max": 13
+  },
+  {
+   "key": "panel.body28",
+   "value": "마당 화로에서 숯불 사용이 가능합니다. 숯과 석쇠 대여는 아래 계산기에서 선택할 수 있습니다.",
+   "at": "#scroll>section:nth-of-type(5)>div:nth-of-type(2)>div>div>details:nth-of-type(4)>p",
+   "max": 65
+  },
+  {
+   "key": "panel.sub4",
+   "value": "예약 금액 계산 談",
+   "at": "#calcForm>h3",
+   "max": 14
+  },
+  {
+   "key": "panel.label",
+   "value": "객실",
+   "at": "#calcForm>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "panel.option",
+   "value": "죽헌 — 기준 2인",
+   "at": "#roomSel>option:nth-of-type(1)",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "panel.option2",
+   "value": "연당 — 기준 4인",
+   "at": "#roomSel>option:nth-of-type(2)",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "panel.option3",
+   "value": "송재 — 기준 6인",
+   "at": "#roomSel>option:nth-of-type(3)",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "panel.label2",
+   "value": "입실일",
+   "at": "#calcForm>div:nth-of-type(2)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "panel.label3",
+   "value": "퇴실일",
+   "at": "#calcForm>div:nth-of-type(2)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "panel.label4",
+   "value": "인원",
+   "at": "#calcForm>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "panel.text36",
+   "value": "2인",
+   "at": "#calcForm>div:nth-of-type(3)>div>b",
+   "max": 6
+  },
+  {
+   "key": "panel.label5",
+   "value": "더하기",
+   "at": "#calcForm>div:nth-of-type(4)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "panel.text37",
+   "value": "아침 죽상",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.text38",
+   "value": "1인 1박 15,000원",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 17
+  },
+  {
+   "key": "panel.text39",
+   "value": "마당 화로·숯 대여",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 14
+  },
+  {
+   "key": "panel.text40",
+   "value": "1박 30,000원",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 14
+  },
+  {
+   "key": "panel.text41",
+   "value": "다도 체험 (주인장 진행)",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 18
+  },
+  {
+   "key": "panel.text42",
+   "value": "1회 40,000원",
+   "at": "#calcForm>div:nth-of-type(4)>div>label:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 14
+  },
+  {
+   "key": "panel.text43",
+   "value": "숙박",
+   "at": "#sumStayLabel",
+   "max": 6
+  },
+  {
+   "key": "panel.text44",
+   "value": "추가 인원",
+   "at": "#calcForm>div:nth-of-type(5)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.text45",
+   "value": "0원",
+   "at": "#sumGuest",
+   "max": 6
+  },
+  {
+   "key": "panel.text46",
+   "value": "선택 항목",
+   "at": "#calcForm>div:nth-of-type(5)>div:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "panel.text47",
+   "value": "0원",
+   "at": "#sumOpt",
+   "max": 6
+  },
+  {
+   "key": "panel.text48",
+   "value": "2박 이상 할인 (10%)",
+   "at": "#discountRow>span:nth-of-type(1)",
+   "max": 18
+  },
+  {
+   "key": "panel.text49",
+   "value": "0원",
+   "at": "#sumDiscount",
+   "max": 6
+  },
+  {
+   "key": "panel.text50",
+   "value": "합계",
+   "at": "#calcForm>div:nth-of-type(5)>div:nth-of-type(5)>span",
+   "max": 6
+  },
+  {
+   "key": "panel.button5",
+   "value": "예약 문의하기",
+   "at": "#calcForm>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "panel.body29",
+   "value": "예시 템플릿이라 실제 예약·결제는 이뤄지지 않습니다.",
+   "at": "#calcForm>p",
+   "max": 36
+  },
+  {
+   "key": "footer.text",
+   "value": "담연재 (예시 상호) · 전라남도 담양군 어딘가 · 문의 010-0000-0000 (예시 번호)\n본 페이지는 예시 템플릿이며 사진·가격·안내는 모두 예시입니다. 실제 예약이 아닙니다.",
+   "at": "#scroll>section:nth-of-type(5)>footer",
+   "max": 128
+  }
+ ],
+ "images": [
+  {
+   "key": "panel.image1",
+   "src": "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=80",
+   "alt": "숲과 물가에 자리한 고즈넉한 독채",
+   "at": "#scroll>section:nth-of-type(1)>figure>img",
+   "mobile": [
+    314,
+    325
+   ],
+   "pc": [
+    739,
+    794
+   ]
+  },
+  {
+   "key": "panel.image2",
+   "src": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80",
+   "alt": "햇빛이 스며드는 숲길",
+   "at": "#scroll>section:nth-of-type(2)>div:nth-of-type(2)>img",
+   "mobile": [
+    315,
+    292
+   ],
+   "pc": [
+    594,
+    468
+   ]
+  },
+  {
+   "key": "panel.image3",
+   "src": "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=80",
+   "alt": "죽헌 침실",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(1)>img",
+   "mobile": [
+    265,
+    224
+   ],
+   "pc": [
+    364,
+    306
+   ]
+  },
+  {
+   "key": "panel.image4",
+   "src": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "연당 거실",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(2)>img",
+   "mobile": [
+    265,
+    224
+   ],
+   "pc": [
+    364,
+    306
+   ]
+  },
+  {
+   "key": "panel.image5",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "송재 식탁 공간",
+   "at": "#scroll>section:nth-of-type(3)>div:nth-of-type(2)>article:nth-of-type(3)>img",
+   "mobile": [
+    265,
+    224
+   ],
+   "pc": [
+    364,
+    306
+   ]
+  },
+  {
+   "key": "panel.image6",
+   "src": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80",
+   "alt": "호숫가 오두막과 산",
+   "at": "#scroll>section:nth-of-type(4)>img",
+   "pc": [
+    410,
+    558
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/03-hanok-stay.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "base": "number",
+    "max": "number",
+    "weekday": "number",
+    "weekend": "number"
+   },
+   "alsoInHtml": {
+    "죽헌": 6,
+    "연당": 5,
+    "송재": 5
+   },
+   "rows": [
+    {
+     "name": "죽헌",
+     "base": 2,
+     "max": 3,
+     "weekday": 180000,
+     "weekend": 220000
+    },
+    {
+     "name": "연당",
+     "base": 4,
+     "max": 6,
+     "weekday": 280000,
+     "weekend": 340000
+    },
+    {
+     "name": "송재",
+     "base": 6,
+     "max": 8,
+     "weekday": 420000,
+     "weekend": 510000
+    }
+   ]
+  }
+ },
+ "rules": [
+  {
+   "name": "계산식 안 숫자",
+   "value": 20000,
+   "code": "var extra=Math.max(0,guests-room.base)*20000*nights"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 15000,
+   "code": "if(document.getElementById('optBreakfast').checked)opt+=15000*guests*nights"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 30000,
+   "code": "if(document.getElementById('optBbq').checked)opt+=30000*nights"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 40000,
+   "code": "if(document.getElementById('optTea').checked)opt+=40000"
+  },
+  {
+   "name": "계산식 안 숫자",
+   "value": 0.1,
+   "code": "var discount=nights>=2?Math.round(stay*0.1):0"
+  }
+ ],
+ "palette": [
+  "#f7ead2",
+  "#f2e9d8",
+  "#e9dcc2",
+  "#1c1814",
+  "#5a5044",
+  "#a83226",
+  "#efe4cd",
+  "#f7efdd"
+ ],
+ "theme": [
+  {
+   "key": "--paper",
+   "value": "#f2e9d8",
+   "at": ":root --paper"
+  },
+  {
+   "key": "--paper2",
+   "value": "#e9dcc2",
+   "at": ":root --paper2"
+  },
+  {
+   "key": "--ink",
+   "value": "#1c1814",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--ink2",
+   "value": "#5a5044",
+   "at": ":root --ink2"
+  },
+  {
+   "key": "--seal",
+   "value": "#a83226",
+   "at": ":root --seal"
+  },
+  {
+   "key": "--line",
+   "value": "rgba(28,24,20,.28)",
+   "at": ":root --line"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "scroll",
+   "label": "가로로 넘기는 두루마리",
+   "does": "세로 휠, 방향키, 메뉴로 화면을 옆으로 넘긴다.",
+   "needs": [
+    "화면 다섯 장의 문구와 사진"
+   ],
+   "code": [
+    "main.scrollLeft+=e.deltaY",
+    "function goTo(i)"
+   ],
+   "limits": "화면 수와 메뉴 수가 같아야 한다."
+  },
+  {
+   "key": "booking",
+   "label": "숙박료 계산과 2박 할인",
+   "does": "평일과 주말 요금을 나눠 더하고 2박부터 할인한다.",
+   "needs": [
+    "collections.ROOMS",
+    "rules"
+   ],
+   "code": [
+    "room.weekend",
+    "nights>=2"
+   ],
+   "limits": "할인율, 인원 추가 요금, 옵션 금액이 계산식 안에 숫자로 있다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-03",
+   "renderer": "frame-03"
+  }
+ }
+}

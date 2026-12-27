@@ -172,7 +172,7 @@ def admin(b):
     a.goto(B+'/qa/login?who=owner');a.goto(B+'/maker-admin.html');a.wait_for_selector('.adm-r');a.wait_for_timeout(500);n=a.locator('.adm-r').count();ok(f'견본 목록 {n}개',n==42);shot(a,'s1.png')
     a.fill('.tools input','새로고침');ok('견본 검색',a.locator('.adm-r').count()==1);a.locator('[data-id=mall] [name=flag][value=popular]').check();a.wait_for_timeout(400)
     # 실제 고객 정보로 시험
-    a.click('[data-id=mall] [data-do=view]');a.wait_for_function("document.querySelectorAll('dialog [data-c] option').length>1");a.select_option('dialog [data-c]',index=1);a.wait_for_timeout(2500);t=a.locator('dialog iframe').get_attribute('srcdoc');ok('실제 고객 정보로 미리보기','전자마켓' in t and '정식 운영' in t or '전자마켓' in t);shot(a,'s2.png');a.click('dialog [data-m=m]');a.wait_for_timeout(400);a.click('dialog [data-close]')
+    a.click('[data-id=mall] [data-do=view]');a.wait_for_function("document.querySelectorAll('dialog [data-c] option').length>1");expected=a.locator('dialog [data-c] option').nth(1).inner_text().split(' · ')[0];a.select_option('dialog [data-c]',index=1);a.wait_for_function("s=>document.querySelector('dialog iframe').srcdoc.includes(s)",arg=expected);t=a.locator('dialog iframe').get_attribute('srcdoc');ok('실제 고객 정보로 미리보기',bool(expected) and expected in t);shot(a,'s2.png');a.click('dialog [data-m=m]');a.wait_for_timeout(400);a.click('dialog [data-close]')
     # 내보내기
     with a.expect_download() as d:a.click('[data-id=mall] [data-do=export]')
     d.value.save_as(T+'/pkg.json');pkg=json.load(open(T+'/pkg.json'));ok('패키지 내보내기 '+d.value.suggested_filename,pkg['manifest']['id']=='mall')

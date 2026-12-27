@@ -1,0 +1,636 @@
+{
+ "contract": 1,
+ "id": "gym",
+ "no": 4,
+ "name": "온핏 피트니스",
+ "category": "헬스장",
+ "structure": "다크 멤버십형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "wR",
+  "data": "Ce[id=gym]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "온핏 피트니스",
+  "address": "서울 마포구 월드컵북로 일대 (상암 본점)",
+  "hours": "매일 05:00 – 다음 날 01:00",
+  "closed": "연중무휴"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#1db954",
+   "at": "Ce[id=gym].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#0d1512",
+   "at": "Ce[id=gym].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "오늘부터,\n몸이 달라집니다",
+   "at": "Ce[id=gym].headline",
+   "used": true,
+   "max": 18
+  },
+  {
+   "key": "sub",
+   "value": "연중무휴 새벽 5시부터 새벽 1시까지. 기구 80대와 1:1 PT, 지점 어디서든 같은 가격으로 시작하세요.",
+   "at": "Ce[id=gym].sub",
+   "used": true,
+   "max": 75
+  },
+  {
+   "key": "aboutTitle",
+   "value": "혼자서도, 함께서도 꾸준하게",
+   "at": "Ce[id=gym].aboutTitle",
+   "used": false,
+   "max": 19
+  },
+  {
+   "key": "about",
+   "value": "온핏은 처음 오는 분이 눈치 보지 않는 헬스장을 지향합니다. 기구 사용법은 언제든 물어보실 수 있고, PT는 목표와 체형에 맞춰 1:1로 설계합니다. 샤워실과 운동복, 수건까지 기본으로 제공합니다.",
+   "at": "Ce[id=gym].about",
+   "used": true,
+   "max": 138
+  },
+  {
+   "key": "menuTitle",
+   "value": "멤버십 · PT 가격",
+   "at": "Ce[id=gym].menuTitle",
+   "used": false,
+   "max": 15
+  },
+  {
+   "key": "menuSub",
+   "value": "기간이 길수록 월 가격이 내려갑니다. 숨은 비용 없이, 등록 전에 총금액을 먼저 알려드립니다.",
+   "at": "Ce[id=gym].menuSub",
+   "used": true,
+   "max": 65
+  },
+  {
+   "key": "cardAction",
+   "value": "상담 신청",
+   "at": "Ce[id=gym].cardAction",
+   "used": false,
+   "max": 9
+  },
+  {
+   "key": "cta",
+   "value": "무료 체험 신청하기",
+   "at": "Ce[id=gym].cta",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "체험 신청",
+   "at": "Ce[id=gym].quote.navLabel",
+   "used": false,
+   "max": 9
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "무료 체험 · 상담",
+   "at": "Ce[id=gym].quote.eyebrow",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.title",
+   "value": "등록 전에, 시설부터 둘러보세요",
+   "at": "Ce[id=gym].quote.title",
+   "used": true,
+   "max": 21
+  },
+  {
+   "key": "quote.desc",
+   "value": "체험 신청하시면 시설 안내와 체형 분석, PT 1회를 무료로 받아보실 수 있습니다. 등록을 강요하지 않습니다.",
+   "at": "Ce[id=gym].quote.desc",
+   "used": true,
+   "max": 76
+  },
+  {
+   "key": "quote.cta",
+   "value": "전화로 체험 신청하기",
+   "at": "Ce[id=gym].quote.cta",
+   "used": true,
+   "max": 15
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 신청하기",
+   "at": "Ce[id=gym].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "지점 안내"
+  },
+  {
+   "value": "멤버십"
+  },
+  {
+   "value": "PT · 트레이너"
+  },
+  {
+   "value": "후기"
+  },
+  {
+   "value": "오시는 길"
+  },
+  {
+   "value": "무료 체험 신청"
+  },
+  {
+   "value": "유산소 기구와 웨이트존이 보이는 헬스장 내부",
+   "hidden": "alt"
+  },
+  {
+   "value": "멤버십 가격 보기"
+  },
+  {
+   "value": "가까운 온핏을"
+  },
+  {
+   "value": "만나보세요"
+  },
+  {
+   "value": "한 번 등록하면 세 지점 어디서든 운동하실 수 있습니다."
+  },
+  {
+   "value": "매일 05:00 – 다음 날 01:00 · 연중무휴"
+  },
+  {
+   "value": "${O.name} 무료 체험 신청",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "이 지점에서 체험하기"
+  },
+  {
+   "value": "기간을 고르면, 월 가격이 보입니다"
+  },
+  {
+   "value": "멤버십 기간 선택",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "헬스 ${O.months}개월 멤버십 가격 보기",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "개월"
+  },
+  {
+   "value": "헬스"
+  },
+  {
+   "value": "개월 ·"
+  },
+  {
+   "value": "원"
+  },
+  {
+   "value": "월"
+  },
+  {
+   "value": "원꼴"
+  },
+  {
+   "value": "무료 체험부터 신청하기"
+  },
+  {
+   "value": "누구와 운동할지 먼저 고르세요"
+  },
+  {
+   "value": "회원 후기"
+  },
+  {
+   "value": "어제보다 가벼운 몸으로"
+  },
+  {
+   "value": "새벽 5시에 여니까 출근 전에 운동하고 가요. 기구가 많아서 기다린 적이 없습니다."
+  },
+  {
+   "value": "직장인 회원 · 상암 본점"
+  },
+  {
+   "value": "PT 20회로 8kg 뺐어요. 식단까지 봐주셔서 혼자서도 유지가 됩니다."
+  },
+  {
+   "value": "PT 회원 · 합정점"
+  },
+  {
+   "value": "처음이라 눈치 보일 줄 알았는데 기구 사용법을 먼저 알려주셔서 편하게 시작했어요."
+  },
+  {
+   "value": "신규 회원 · 연남점"
+  },
+  {
+   "value": "후기는 견본 예시입니다. 실제 작업 때는 헬스장 후기로 바꿉니다."
+  },
+  {
+   "value": "멤버십 가격"
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/gym-main-gvragqwr.jpg",
+   "alt": "젊은 한국인 트레이너가 여성 회원의 런지 자세를 교정하는 모습",
+   "at": "Ce[id=gym].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/gym-detail-xycpz0ad.jpg",
+   "alt": "젊은 트레이너가 여성 회원의 등 자세를 확인하며 PT 수업을 하는 모습",
+   "at": "Ce[id=gym].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/gym-space-4nm1n1y3.jpg",
+   "alt": "랙과 머신이 줄지어 놓인 넓은 헬스장 내부",
+   "at": "Ce[id=gym].spacePhoto"
+  },
+  {
+   "key": "code.image1",
+   "src": "/assets/gym-space-4nm1n1y3.jpg",
+   "alt": "",
+   "at": "wR 안의 qc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image2",
+   "src": "/assets/gym-machine-93cfr29c.jpg",
+   "alt": "",
+   "at": "wR 안의 hp",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image3",
+   "src": "/assets/gym-rack-mx54k5v9.jpg",
+   "alt": "",
+   "at": "wR 안의 pp",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image4",
+   "src": "/assets/gym-pt-ck87r9ss.jpg",
+   "alt": "",
+   "at": "wR 안의 dp",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image5",
+   "src": "/assets/gym-main-gvragqwr.jpg",
+   "alt": "",
+   "at": "wR 안의 wc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image6",
+   "src": "/assets/gym-weights-yvt6d3rz.jpg",
+   "alt": "",
+   "at": "wR 안의 ag",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image7",
+   "src": "/assets/gym-cardio-8zx1en96.jpg",
+   "alt": "",
+   "at": "wR 안의 up",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=gym].menu",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "group": "text"
+   },
+   "rows": [
+    {
+     "name": "헬스 1개월",
+     "desc": "운동복 · 수건 · 샤워실 포함",
+     "price": "69,000원",
+     "photo": "/assets/gym-space-4nm1n1y3.jpg",
+     "photoAlt": "넓은 웨이트존이 보이는 헬스장 내부",
+     "group": "멤버십"
+    },
+    {
+     "name": "헬스 3개월",
+     "desc": "월 49,000원꼴 · 지점 통합 이용",
+     "price": "147,000원",
+     "photo": "/assets/gym-machine-93cfr29c.jpg",
+     "photoAlt": "머신 존에 운동 기구가 줄지어 놓인 헬스장",
+     "badge": "인기",
+     "group": "멤버십"
+    },
+    {
+     "name": "헬스 6개월",
+     "desc": "월 39,000원꼴 · 홀딩 2회 가능",
+     "price": "234,000원",
+     "photo": "/assets/gym-rack-mx54k5v9.jpg",
+     "photoAlt": "스쿼트랙이 줄지어 놓인 헬스장 프리웨이트 존",
+     "group": "멤버십"
+    },
+    {
+     "name": "1:1 PT 10회",
+     "desc": "체형 분석과 식단 상담 포함",
+     "price": "550,000원",
+     "photo": "/assets/gym-pt-ck87r9ss.jpg",
+     "photoAlt": "트레이너가 벤치 운동 자세를 지켜보는 PT 수업",
+     "group": "PT"
+    },
+    {
+     "name": "1:1 PT 20회",
+     "desc": "회당 50,000원 · 헬스 이용 포함",
+     "price": "1,000,000원",
+     "photo": "/assets/gym-main-gvragqwr.jpg",
+     "photoAlt": "트레이너가 회원의 런지 자세를 교정하는 모습",
+     "badge": "추천",
+     "group": "PT"
+    },
+    {
+     "name": "체험 PT 1회",
+     "desc": "처음 오시는 분 대상 50분",
+     "price": "무료",
+     "photo": "/assets/gym-stretch-mwv3hfbk.jpg",
+     "photoAlt": "트레이너가 회원의 스트레칭 자세를 도와주는 모습",
+     "group": "PT"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=gym].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "연중무휴 365일",
+     "desc": "새벽 5시부터 새벽 1시까지, 명절에도 문을 엽니다."
+    },
+    {
+     "title": "기구 80대, 대기 없음",
+     "desc": "랙 6대와 머신 존을 나눠 붐비는 시간에도 기다리지 않습니다."
+    },
+    {
+     "title": "지점 통합 이용",
+     "desc": "한 번 등록하면 세 지점 어디서든 운동하실 수 있습니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=gym].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "멤버십 가격 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "무료 체험 신청",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "지점 안내",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=gym].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "희망 지점과 시간 보내기",
+     "desc": "전화나 카카오로 가까운 지점과 가능한 시간을 알려주세요."
+    },
+    {
+     "title": "시설 안내 · 체형 분석",
+     "desc": "기구와 샤워실을 둘러보고 인바디로 현재 상태를 확인합니다."
+    },
+    {
+     "title": "체험 PT 50분",
+     "desc": "트레이너와 함께 운동해 보고 결정하시면 됩니다."
+    }
+   ]
+  },
+  "r": {
+   "label": "멤버십 기간",
+   "where": "wR 안의 배열 r",
+   "count": 4,
+   "fields": {
+    "months": "number",
+    "total": "number",
+    "note": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "months": 1,
+     "total": 69000,
+     "note": "운동복 · 수건 · 샤워실 포함"
+    },
+    {
+     "months": 3,
+     "total": 147000,
+     "note": "지점 통합 이용"
+    },
+    {
+     "months": 6,
+     "total": 234000,
+     "note": "홀딩 2회 가능"
+    },
+    {
+     "months": 12,
+     "total": 396000,
+     "note": "홀딩 4회 · PT 2회 포함"
+    }
+   ]
+  },
+  "l": {
+   "label": "지점",
+   "where": "wR 안의 배열 l",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "area": "text",
+    "photo": "image",
+    "alt": "text",
+    "tags": "list"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "name": "상암 본점",
+     "area": "서울 마포구",
+     "photo": "/assets/gym-space-4nm1n1y3.jpg",
+     "alt": "랙과 머신이 줄지어 놓인 넓은 헬스장 내부",
+     "tags": [
+      "헬스",
+      "1:1 PT",
+      "샤워실"
+     ]
+    },
+    {
+     "name": "합정점",
+     "area": "서울 마포구",
+     "photo": "/assets/gym-machine-93cfr29c.jpg",
+     "alt": "머신 존에 운동 기구가 줄지어 놓인 헬스장",
+     "tags": [
+      "헬스",
+      "그룹 수업"
+     ]
+    },
+    {
+     "name": "연남점",
+     "area": "서울 마포구",
+     "photo": "/assets/gym-rack-mx54k5v9.jpg",
+     "alt": "스쿼트랙이 줄지어 놓인 헬스장 프리웨이트 존",
+     "tags": [
+      "헬스",
+      "1:1 PT"
+     ]
+    }
+   ]
+  },
+  "p": {
+   "label": "트레이너",
+   "where": "wR 안의 배열 p",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "role": "text",
+    "desc": "text",
+    "photo": "image",
+    "alt": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "name": "트레이너 준혁",
+     "role": "다이어트 · 체형 교정",
+     "desc": "회원 300명의 감량을 함께했습니다. 식단 상담까지 1:1로 봐드립니다.",
+     "photo": "/assets/gym-pt-ck87r9ss.jpg",
+     "alt": "트레이너가 벤치 운동 자세를 지켜보는 PT 수업"
+    },
+    {
+     "name": "트레이너 서연",
+     "role": "여성 PT · 자세 교정",
+     "desc": "처음 운동하는 여성 회원이 가장 많이 찾는 트레이너입니다.",
+     "photo": "/assets/gym-main-gvragqwr.jpg",
+     "alt": "트레이너가 여성 회원의 런지 자세를 교정하는 모습"
+    },
+    {
+     "name": "트레이너 태민",
+     "role": "근력 · 바디프로필",
+     "desc": "대회 준비부터 바디프로필까지, 목표 날짜에 맞춘 설계를 합니다.",
+     "photo": "/assets/gym-weights-yvt6d3rz.jpg",
+     "alt": "젊은 남성이 덤벨로 운동하는 모습"
+    }
+   ]
+  },
+  "m": {
+   "label": "숫자 띠",
+   "where": "wR 안의 배열 m",
+   "count": 4,
+   "fields": {
+    "to": "number",
+    "suffix": "text",
+    "label": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "to": 365,
+     "suffix": "일",
+     "label": "연중무휴"
+    },
+    {
+     "to": 80,
+     "suffix": "대",
+     "label": "보유 기구"
+    },
+    {
+     "to": 3,
+     "suffix": "개",
+     "label": "지점 통합 이용"
+    },
+    {
+     "to": 1200,
+     "suffix": "명+",
+     "label": "누적 회원"
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "months",
+   "label": "멤버십 기간 선택",
+   "does": "개월 수를 고르면 월 환산 가격과 총액이 바뀐다.",
+   "needs": [
+    "collections.r: months, total, note"
+   ],
+   "code": [
+    "months:12",
+    "o.total/o.months"
+   ],
+   "limits": "월 가격은 total÷months로 계산한다. months와 total은 숫자."
+  },
+  {
+   "key": "marquee",
+   "label": "브랜드 문구 흐르는 띠",
+   "does": "상호 문구가 옆으로 계속 흐른다.",
+   "needs": [
+    "상호"
+   ],
+   "code": [
+    "ONFIT FITNESS · "
+   ],
+   "limits": "상호가 바뀌면 같은 문구를 여섯 번 이상 이어 붙인다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "gym",
+   "renderer": "customer-layout"
+  }
+ }
+}

@@ -1,0 +1,458 @@
+{
+ "contract": 1,
+ "id": "restaurant",
+ "no": 10,
+ "name": "온밥상",
+ "category": "음식점",
+ "structure": "대표메뉴 · 후기형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "WR",
+  "data": "Ce[id=restaurant]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "온밥상",
+  "address": "서울 성동구 성수이로 일대",
+  "hours": "수–월 11:00 – 21:00 (브레이크 15:00 – 17:00)",
+  "closed": "화요일 휴무"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#a63d1f",
+   "at": "Ce[id=restaurant].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#faf0e9",
+   "at": "Ce[id=restaurant].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "매일 아침 끓이는\n집밥 같은 한 끼",
+   "at": "Ce[id=restaurant].headline",
+   "used": true,
+   "max": 24
+  },
+  {
+   "key": "sub",
+   "value": "성수동 한식당 온밥상. 반찬은 매일 아침 새로 만들고, 대표 메뉴 갈비찜은 하루 40인분만 준비합니다.",
+   "at": "Ce[id=restaurant].sub",
+   "used": true,
+   "max": 71
+  },
+  {
+   "key": "aboutTitle",
+   "value": "엄마 밥상처럼, 매일 새로",
+   "at": "Ce[id=restaurant].aboutTitle",
+   "used": false,
+   "max": 18
+  },
+  {
+   "key": "about",
+   "value": "온밥상의 반찬은 전날 만들어 두지 않습니다. 매일 아침 시장에서 장을 보고, 그날 반찬을 그날 만듭니다. 조미료를 줄이고 재료 맛을 살리는 것이 저희가 지키는 한 가지 약속입니다.",
+   "at": "Ce[id=restaurant].about",
+   "used": false,
+   "max": 125
+  },
+  {
+   "key": "menuTitle",
+   "value": "메뉴",
+   "at": "Ce[id=restaurant].menuTitle",
+   "used": false,
+   "max": 6
+  },
+  {
+   "key": "menuSub",
+   "value": "모든 정식에는 그날 반찬 5가지와 국이 함께 나갑니다. 공기밥은 추가 요금 없이 더 드립니다.",
+   "at": "Ce[id=restaurant].menuSub",
+   "used": true,
+   "max": 65
+  },
+  {
+   "key": "cardAction",
+   "value": "예약하기",
+   "at": "Ce[id=restaurant].cardAction",
+   "used": true,
+   "max": 8
+  },
+  {
+   "key": "cta",
+   "value": "예약하기",
+   "at": "Ce[id=restaurant].cta",
+   "used": true,
+   "max": 8
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "예약 · 웨이팅",
+   "at": "Ce[id=restaurant].quote.navLabel",
+   "used": false,
+   "max": 12
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "예약 · 웨이팅 안내",
+   "at": "Ce[id=restaurant].quote.eyebrow",
+   "used": true,
+   "max": 15
+  },
+  {
+   "key": "quote.title",
+   "value": "줄 서지 않고 드시는 방법",
+   "at": "Ce[id=restaurant].quote.title",
+   "used": true,
+   "max": 18
+  },
+  {
+   "key": "quote.desc",
+   "value": "점심시간에는 웨이팅이 생길 수 있습니다. 미리 예약하시거나, 웨이팅을 걸어 두고 근처에서 기다리실 수 있습니다.",
+   "at": "Ce[id=restaurant].quote.desc",
+   "used": true,
+   "max": 78
+  },
+  {
+   "key": "quote.cta",
+   "value": "전화로 예약하기",
+   "at": "Ce[id=restaurant].quote.cta",
+   "used": true,
+   "max": 12
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 예약하기",
+   "at": "Ce[id=restaurant].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "전체"
+  },
+  {
+   "value": "대표 메뉴"
+  },
+  {
+   "value": "메뉴"
+  },
+  {
+   "value": "후기"
+  },
+  {
+   "value": "예약 · 웨이팅"
+  },
+  {
+   "value": "오시는 길"
+  },
+  {
+   "value": "예약하기"
+  },
+  {
+   "value": "손님 평점 4.8 · 성수동 한식당"
+  },
+  {
+   "value": "메뉴 보기"
+  },
+  {
+   "value": "예약 · 웨이팅 안내"
+  },
+  {
+   "value": "대표 메뉴 이야기"
+  },
+  {
+   "value": "갈비찜은 새벽부터"
+  },
+  {
+   "value": "세 시간 고아 만듭니다"
+  },
+  {
+   "value": "핏물을 빼고, 양념에 재우고, 약한 불에서 세 시간을 고아야 젓가락으로 결이 풀립니다. 그래서 하루 40인분만 준비합니다. 늦게 오시면 없을 수 있으니, 드시고 싶으시면 예약할 때 함께 말씀해 주세요."
+  },
+  {
+   "value": "메뉴와 가격"
+  },
+  {
+   "value": "온밥상 메뉴"
+  },
+  {
+   "value": "메뉴 카테고리",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "${a} 메뉴",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "손님 후기"
+  },
+  {
+   "value": "평점 4.8"
+  },
+  {
+   "value": "별 다섯 개 중 4.8점",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "후기는 견본 예시입니다. 실제 작업 때는 사장님 가게 후기로 바꿉니다."
+  },
+  {
+   "value": "지금 웨이팅 3팀 · 예상 15분"
+  },
+  {
+   "value": "웨이팅 번호 발급받기",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "웨이팅 번호 받기"
+  },
+  {
+   "value": "웨이팅"
+  },
+  {
+   "value": "번으로 등록됐습니다"
+  },
+  {
+   "value": "차례가 되면 문자로 알려드립니다. 문자 받으신 뒤 5분 안에 오시면 바로 안내해 드립니다."
+  },
+  {
+   "value": "웨이팅 등록 취소하기",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "웨이팅 취소"
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/rest-main-0h76fjj8.jpg",
+   "alt": "젊은 한국인 셰프가 주방에서 접시에 음식을 정성껏 담는 모습",
+   "at": "Ce[id=restaurant].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/rest-detail-nmevn6z3.jpg",
+   "alt": "상추와 함께 차려진 갈비구이 한 접시",
+   "at": "Ce[id=restaurant].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/rest-space-9vea7kp1.jpg",
+   "alt": "나무 테이블이 정돈된 밝은 한식당 내부",
+   "at": "Ce[id=restaurant].spacePhoto"
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=restaurant].menu",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "badge": "text",
+    "group": "text"
+   },
+   "rows": [
+    {
+     "name": "소갈비찜 정식",
+     "desc": "하루 40인분 한정, 3시간 푹 고은 갈비찜",
+     "price": "18,000원",
+     "photo": "/assets/rest-galbi-09wjg911.jpg",
+     "photoAlt": "윤기 나게 조려진 소갈비찜 한 접시",
+     "badge": "대표 메뉴",
+     "group": "정식"
+    },
+    {
+     "name": "소불고기 정식",
+     "desc": "얇게 썬 소고기를 달짝지근하게 볶았습니다",
+     "price": "15,000원",
+     "photo": "/assets/rest-bulgogi-gp70gbkx.jpg",
+     "photoAlt": "접시에 담긴 소불고기",
+     "group": "정식"
+    },
+    {
+     "name": "돌솥비빔밥",
+     "desc": "나물 7가지와 고추장을 넣고 비벼 먹는 돌솥밥",
+     "price": "12,000원",
+     "photo": "/assets/rest-bibimbap-c2w2msma.jpg",
+     "photoAlt": "계란프라이를 올린 돌솥비빔밥",
+     "group": "밥 · 면"
+    },
+    {
+     "name": "묵은지 김치찌개",
+     "desc": "2년 묵은 김치로 끓이는 얼큰한 찌개",
+     "price": "11,000원",
+     "photo": "/assets/rest-kimchi-pk194n05.jpg",
+     "photoAlt": "뚝배기에 끓는 김치찌개",
+     "group": "정식"
+    },
+    {
+     "name": "잡채 정식",
+     "desc": "주문 즉시 볶아 내는 따뜻한 잡채",
+     "price": "13,000원",
+     "photo": "/assets/rest-japchae-22b8ccnz.jpg",
+     "photoAlt": "채소와 고기를 넣고 볶은 잡채",
+     "group": "정식"
+    },
+    {
+     "name": "물냉면",
+     "desc": "직접 뽑은 면과 시원한 육수",
+     "price": "11,000원",
+     "photo": "/assets/rest-naengmyeon-vg9gfr29.jpg",
+     "photoAlt": "계란을 올린 물냉면 한 그릇",
+     "group": "밥 · 면"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=restaurant].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "반찬은 매일 아침 새로",
+     "desc": "그날 만든 반찬만 상에 올립니다."
+    },
+    {
+     "title": "갈비찜 하루 40인분",
+     "desc": "대표 메뉴는 수량을 정해 두고 제대로 만듭니다."
+    },
+    {
+     "title": "혼밥 좌석 운영",
+     "desc": "혼자 오셔도 편하게 드실 수 있는 좌석이 있습니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=restaurant].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "메뉴 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "예약 · 웨이팅",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=restaurant].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "전화 · 카카오로 예약",
+     "desc": "날짜와 시간, 인원을 알려주시면 자리를 잡아 둡니다."
+    },
+    {
+     "title": "웨이팅 등록",
+     "desc": "매장 앞에서 번호를 등록하시면 차례가 될 때 문자로 알려드립니다."
+    },
+    {
+     "title": "입장",
+     "desc": "문자 받으신 뒤 5분 안에 오시면 바로 안내해 드립니다."
+    }
+   ]
+  },
+  "r": {
+   "label": "메뉴 분류 순서",
+   "where": "WR 안의 배열 r",
+   "count": 3,
+   "hardcoded": true,
+   "rows": [
+    "전체",
+    "정식",
+    "밥 · 면"
+   ]
+  },
+  "m": {
+   "label": "손님 후기",
+   "where": "WR 안의 배열 m",
+   "count": 3,
+   "fields": {
+    "text": "text",
+    "who": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "text": "갈비찜이 정말 부드럽습니다. 반찬도 매일 새로 만든 티가 나요. 점심에는 줄이 길어서 예약하고 갑니다.",
+     "who": "성수동 직장인"
+    },
+    {
+     "text": "혼자 가도 눈치 안 보이는 좌석이 있어서 자주 갑니다. 김치찌개는 묵은지 맛이 제대로예요.",
+     "who": "혼밥 단골"
+    },
+    {
+     "text": "부모님 모시고 갔는데 간이 세지 않아서 좋아하셨어요. 공기밥 더 주시는 것도 감사했습니다.",
+     "who": "주말 방문 손님"
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "tabs",
+   "label": "메뉴 분류",
+   "does": "전체, 정식, 밥·면으로 메뉴를 거른다.",
+   "needs": [
+    "collections.menu: group"
+   ],
+   "code": [
+    "밥 · 면"
+   ],
+   "limits": ""
+  },
+  {
+   "key": "waiting",
+   "label": "웨이팅 번호 받기",
+   "does": "버튼을 누르면 앞에 몇 팀이 있는지 보여 주는 번호표가 나온다.",
+   "needs": [
+    "실시간 대기 데이터 또는 전화 연결"
+   ],
+   "code": [
+    "()=>p(4)"
+   ],
+   "limits": "지금 값은 고정 예시(4)다. 실제 대기 시스템이 없으면 전화·예약 버튼으로 바꾸고 번호를 지어내지 않는다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "restaurant",
+   "renderer": "customer-layout"
+  }
+ }
+}

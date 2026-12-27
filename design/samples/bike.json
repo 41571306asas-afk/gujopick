@@ -1,0 +1,1713 @@
+{
+ "contract": 1,
+ "id": "bike",
+ "no": 26,
+ "name": "구조픽 바이크",
+ "category": "중고 오토바이 매장",
+ "structure": "주행 오프닝형 구조",
+ "source": {
+  "kind": "html",
+  "file": "bike/index.html",
+  "url": "/bike/index.html"
+ },
+ "business": {
+  "registration": "000-00-00000",
+  "phone": "02-000-0000",
+  "name": "구조픽 바이크"
+ },
+ "text": [
+  {
+   "key": "nav.text",
+   "value": "홈",
+   "at": "#hm>span",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "nav.text2",
+   "value": "오시는길",
+   "at": "#rail>nav>button:nth-of-type(2)>span",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "nav.text3",
+   "value": "상담문의",
+   "at": "#rail>nav>button:nth-of-type(3)>span",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "hero.button",
+   "value": "건너뛰기",
+   "at": "#skip",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "hero.text",
+   "value": "구조픽 바이크",
+   "at": "#plate",
+   "max": 11
+  },
+  {
+   "key": "hero.title",
+   "value": "시동부터\n걸어 보세요",
+   "at": "#say>h1",
+   "max": 15
+  },
+  {
+   "key": "hero.body",
+   "value": "중고 오토바이는 식은 엔진으로 봐야 합니다. 오시는 날엔 미리 데워 두지 않습니다.",
+   "at": "#say>p",
+   "max": 58
+  },
+  {
+   "key": "hero.button2",
+   "value": "매물 보기",
+   "at": "#say>div>button:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "hero.button3",
+   "value": "천장 불 켜기",
+   "at": "#sw",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "hero.button4",
+   "value": "배기음 켜고 오프닝 다시 보기",
+   "at": "#vroom",
+   "ui": true,
+   "max": 20
+  },
+  {
+   "key": "home.heading",
+   "value": "이번 주에 들어온\n로드스터 900",
+   "at": "#pick>div>h2",
+   "max": 22
+  },
+  {
+   "key": "home.body",
+   "value": "2019년식, 33,700km. 2만 km에 엔진 상부를 한 번 정비한 차라 냉간 소음이 조용합니다. 뒤 브레이크 패드는 저희가 갈아서 내보냅니다.",
+   "at": "#pick>div>p:nth-of-type(1)",
+   "max": 102
+  },
+  {
+   "key": "home.body2",
+   "value": "845만 원",
+   "at": "#pick>div>p:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "home.button",
+   "value": "검수표 보기",
+   "at": "#pick>div>div>button:nth-of-type(1)",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "home.button2",
+   "value": "시승 예약",
+   "at": "#pick>div>div>button:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "stock.heading",
+   "value": "지금 매장에 있는 매물",
+   "at": "#stock>div:nth-of-type(1)>h2",
+   "max": 16
+  },
+  {
+   "key": "stock.body",
+   "value": "사진은 모두 매장 조명 아래에서 같은 자리에 세우고 찍었습니다.",
+   "at": "#stock>div:nth-of-type(1)>p",
+   "max": 44
+  },
+  {
+   "key": "stock.heading2",
+   "value": "가격에 들어 있어요",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>h2",
+   "max": 14
+  },
+  {
+   "key": "stock.text",
+   "value": "출고 전 정비",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(1)>b",
+   "max": 11
+  },
+  {
+   "key": "stock.item",
+   "value": "검수표에 노란 글씨로 적힌 교체 항목까지 포함입니다.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(1)",
+   "max": 36
+  },
+  {
+   "key": "stock.text2",
+   "value": "엔진오일과 필터",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(2)>b",
+   "max": 12
+  },
+  {
+   "key": "stock.item2",
+   "value": "주행거리와 상관없이 새로 갈아 내보냅니다.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(2)",
+   "max": 29
+  },
+  {
+   "key": "stock.text3",
+   "value": "서류와 번호판 대행",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(3)>b",
+   "max": 14
+  },
+  {
+   "key": "stock.item3",
+   "value": "구청에 가지 않으셔도 됩니다.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(1)>ul>li:nth-of-type(3)",
+   "max": 20
+  },
+  {
+   "key": "stock.heading3",
+   "value": "따로 드는 돈",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>h2",
+   "max": 11
+  },
+  {
+   "key": "stock.text4",
+   "value": "취득세와 번호판값",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)>b",
+   "max": 13
+  },
+  {
+   "key": "stock.item4",
+   "value": "차 가격과 배기량에 따라 달라 계약 전에 금액을 적어드려요.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)",
+   "max": 41
+  },
+  {
+   "key": "stock.text5",
+   "value": "책임보험료",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)>b",
+   "max": 9
+  },
+  {
+   "key": "stock.item5",
+   "value": "나이와 경력에 따라 다릅니다. 가입하신 뒤에 번호판을 달 수 있어요.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)",
+   "max": 48
+  },
+  {
+   "key": "stock.text6",
+   "value": "지방 탁송비",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)>b",
+   "max": 10
+  },
+  {
+   "key": "stock.item6",
+   "value": "직접 타고 가시면 없습니다.",
+   "at": "#stock>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)",
+   "max": 19
+  },
+  {
+   "key": "home.heading2",
+   "value": "사는 날은 이렇게 흘러갑니다",
+   "at": "#home>div:nth-of-type(2)>h2",
+   "max": 19
+  },
+  {
+   "key": "home.text",
+   "value": "오기 전",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(1)>i",
+   "max": 8
+  },
+  {
+   "key": "home.text2",
+   "value": "볼 차를 골라 예약",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(1)>div>b",
+   "max": 14
+  },
+  {
+   "key": "home.text3",
+   "value": "한 시간에 한 팀만 받습니다. 예약한 차는 그 시간까지 시동을 걸지 않아요.",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(1)>div",
+   "max": 52
+  },
+  {
+   "key": "home.text4",
+   "value": "도착",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(2)>i",
+   "max": 6
+  },
+  {
+   "key": "home.text5",
+   "value": "식은 엔진부터 확인",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(2)>div>b",
+   "max": 14
+  },
+  {
+   "key": "home.text6",
+   "value": "직접 시동을 걸어 보세요. 첫 소리와 연기를 같이 봅니다.",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(2)>div",
+   "max": 40
+  },
+  {
+   "key": "home.text7",
+   "value": "20분",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(3)>i",
+   "max": 7
+  },
+  {
+   "key": "home.text8",
+   "value": "매장 뒤 도로에서 시승",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(3)>div>b",
+   "max": 16
+  },
+  {
+   "key": "home.text9",
+   "value": "면허증을 가져오시고, 헬멧과 장갑은 빌려드립니다.",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(3)>div",
+   "max": 34
+  },
+  {
+   "key": "home.text10",
+   "value": "30분",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(4)>i",
+   "max": 7
+  },
+  {
+   "key": "home.text11",
+   "value": "검수표를 보며 계약",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(4)>div>b",
+   "max": 14
+  },
+  {
+   "key": "home.text12",
+   "value": "고치기로 한 곳은 계약서에 함께 적습니다.",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(4)>div",
+   "max": 29
+  },
+  {
+   "key": "home.text13",
+   "value": "이틀 뒤",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(5)>i",
+   "max": 8
+  },
+  {
+   "key": "home.text14",
+   "value": "번호판 달고 출고",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(5)>div>b",
+   "max": 13
+  },
+  {
+   "key": "home.text15",
+   "value": "책임보험을 드시면 사용신고는 저희가 대신 다녀옵니다.",
+   "at": "#home>div:nth-of-type(2)>ol>li:nth-of-type(5)>div",
+   "max": 36
+  },
+  {
+   "key": "check.heading",
+   "value": "나쁜 것도 적어 둡니다",
+   "at": "#check>div:nth-of-type(1)>h2",
+   "max": 16
+  },
+  {
+   "key": "check.body",
+   "value": "들어온 날 뜯어보고 적은 그대로입니다. 고칠 곳은 노란 글씨로 표시했어요.",
+   "at": "#check>div:nth-of-type(1)>p",
+   "max": 51
+  },
+  {
+   "key": "check.button",
+   "value": "이 차 시승 예약",
+   "at": "#ridethis",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "check.heading2",
+   "value": "내놓기까지\n나흘 걸립니다",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>h2",
+   "max": 17
+  },
+  {
+   "key": "check.text",
+   "value": "1일째",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(1)>i",
+   "max": 7
+  },
+  {
+   "key": "check.text2",
+   "value": "식은 상태로 시동",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(1)>div>b",
+   "max": 13
+  },
+  {
+   "key": "check.text3",
+   "value": "밤새 세워 둔 뒤 첫 시동 소리와 연기를 봅니다.",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(1)>div",
+   "max": 34
+  },
+  {
+   "key": "check.text4",
+   "value": "2일째",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(2)>i",
+   "max": 7
+  },
+  {
+   "key": "check.text5",
+   "value": "덮개를 열고 점검",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(2)>div>b",
+   "max": 13
+  },
+  {
+   "key": "check.text6",
+   "value": "포크, 브레이크, 체인, 배선을 차례로 봅니다.",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(2)>div",
+   "max": 32
+  },
+  {
+   "key": "check.text7",
+   "value": "3일째",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(3)>i",
+   "max": 7
+  },
+  {
+   "key": "check.text8",
+   "value": "20km 시험 주행",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(3)>div>b",
+   "max": 14
+  },
+  {
+   "key": "check.text9",
+   "value": "오르막과 급제동을 섞어 타고 다시 누유를 확인합니다.",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(3)>div",
+   "max": 36
+  },
+  {
+   "key": "check.text10",
+   "value": "4일째",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(4)>i",
+   "max": 7
+  },
+  {
+   "key": "check.text11",
+   "value": "표를 쓰고 사진 촬영",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(4)>div>b",
+   "max": 15
+  },
+  {
+   "key": "check.text12",
+   "value": "흠집은 가까이서 한 장 더 찍습니다.",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(1)>ol>li:nth-of-type(4)>div",
+   "max": 25
+  },
+  {
+   "key": "check.heading3",
+   "value": "판 다음에도\n봐드립니다",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>h2",
+   "max": 16
+  },
+  {
+   "key": "check.th",
+   "value": "엔진·변속기",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "check.td",
+   "value": "3개월 또는 3,000km 무상 수리",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(1)>td",
+   "max": 25
+  },
+  {
+   "key": "check.th2",
+   "value": "전기 장치",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "check.td2",
+   "value": "1개월 무상 수리",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(2)>td",
+   "max": 13
+  },
+  {
+   "key": "check.th3",
+   "value": "첫 점검",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "check.td3",
+   "value": "출고 후 1,000km에 무료",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(3)>td",
+   "max": 20
+  },
+  {
+   "key": "check.th4",
+   "value": "검수표와 다르면",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(4)>th",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "check.td4",
+   "value": "7일 안에 전액 환불",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(4)>td",
+   "max": 15
+  },
+  {
+   "key": "check.th5",
+   "value": "제외",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(5)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "check.td5",
+   "value": "타이어, 패드, 체인 같은 소모품과 넘어져 생긴 고장",
+   "at": "#check>div:nth-of-type(2)>div:nth-of-type(2)>table>tbody>tr:nth-of-type(5)>td",
+   "max": 36
+  },
+  {
+   "key": "about.heading",
+   "value": "고칠 줄 아는 사람이\n골라서 팝니다",
+   "at": "#about>div:nth-of-type(2)>h2",
+   "max": 24
+  },
+  {
+   "key": "about.body",
+   "value": "구조픽 바이크는 정비소에서 시작했습니다. 다른 데서 산 중고를 고치러 오는 분이 많았고, 대부분 살 때 이미 있던 고장이었어요. 그래서 고친 차를 직접 내놓기로 했습니다.",
+   "at": "#about>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 119
+  },
+  {
+   "key": "about.body2",
+   "value": "한 번에 열 대 넘게 세워 두지 않습니다. 한 대를 제대로 뜯어보려면 그 정도가 맞습니다.",
+   "at": "#about>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 62
+  },
+  {
+   "key": "about.heading2",
+   "value": "지키는 세 가지",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>h2",
+   "max": 12
+  },
+  {
+   "key": "about.text",
+   "value": "모르는 이력은 모른다고 씁니다",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(1)>b",
+   "max": 20
+  },
+  {
+   "key": "about.item",
+   "value": "전 주인에게 듣지 못한 기록은 빈칸으로 두지 않고 ‘확인 안 됨’이라고 적어요.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(1)",
+   "max": 55
+  },
+  {
+   "key": "about.text2",
+   "value": "주행거리를 손대지 않습니다",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(2)>b",
+   "max": 18
+  },
+  {
+   "key": "about.item2",
+   "value": "계기판을 바꾼 차는 바꾼 날짜와 그때 거리를 함께 적습니다.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(2)",
+   "max": 41
+  },
+  {
+   "key": "about.text3",
+   "value": "표시한 가격이 마지막 가격입니다",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(3)>b",
+   "max": 21
+  },
+  {
+   "key": "about.item3",
+   "value": "깎아 달라고 말씀하지 않으셔도 됩니다. 누구에게나 같아요.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(1)>ul>li:nth-of-type(3)",
+   "max": 40
+  },
+  {
+   "key": "about.heading3",
+   "value": "매장에서 만날 사람",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>h2",
+   "max": 14
+  },
+  {
+   "key": "about.text4",
+   "value": "매입 담당",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(1)>b",
+   "max": 9
+  },
+  {
+   "key": "about.item4",
+   "value": "전화로 사진을 보고 금액을 말씀드리고, 직접 차를 가지러 갑니다.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(1)",
+   "max": 45
+  },
+  {
+   "key": "about.text5",
+   "value": "정비 담당 두 명",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(2)>b",
+   "max": 13
+  },
+  {
+   "key": "about.item5",
+   "value": "한 명이 고치고 다른 한 명이 다시 봅니다. 검수표에 두 사람이 모두 서명해요.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(2)",
+   "max": 55
+  },
+  {
+   "key": "about.text6",
+   "value": "상담 담당",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(3)>b",
+   "max": 9
+  },
+  {
+   "key": "about.item6",
+   "value": "시승 길을 같이 가고, 보험과 번호판까지 끝까지 챙깁니다.",
+   "at": "#about>div:nth-of-type(4)>div:nth-of-type(2)>ul>li:nth-of-type(3)",
+   "max": 40
+  },
+  {
+   "key": "about.heading4",
+   "value": "가게 정보",
+   "at": "#about>div:nth-of-type(5)>h2",
+   "max": 9
+  },
+  {
+   "key": "about.th",
+   "value": "상호",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "about.td",
+   "value": "구조픽 바이크",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(1)>td",
+   "max": 11
+  },
+  {
+   "key": "about.th2",
+   "value": "하는 일",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "about.td2",
+   "value": "중고 오토바이 매입, 정비, 판매",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(2)>td",
+   "max": 22
+  },
+  {
+   "key": "about.th3",
+   "value": "영업시간",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "about.td3",
+   "value": "화–일 10:00–19:30, 월요일 쉼",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(3)>td",
+   "max": 28
+  },
+  {
+   "key": "about.th4",
+   "value": "사업자번호",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(4)>th",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "about.td4",
+   "value": "000-00-00000",
+   "at": "#about>div:nth-of-type(5)>table>tbody>tr:nth-of-type(4)>td",
+   "business": "registration",
+   "max": 16
+  },
+  {
+   "key": "home.text16",
+   "value": "오시는길벌집 조명만 찾으세요",
+   "at": "#home>button:nth-of-type(1)>span",
+   "max": 19
+  },
+  {
+   "key": "home.text17",
+   "value": "상담문의사고, 타 보고, 팔고 싶을 때",
+   "at": "#home>button:nth-of-type(2)>span",
+   "max": 26
+  },
+  {
+   "key": "top.button",
+   "value": "홈",
+   "at": "#way>nav>button:nth-of-type(1)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "top.button2",
+   "value": "오시는길",
+   "at": "#way>nav>button:nth-of-type(2)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "top.button3",
+   "value": "상담문의",
+   "at": "#way>nav>button:nth-of-type(3)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "way.heading",
+   "value": "벌집 조명만 찾으세요",
+   "at": "#way>div:nth-of-type(1)>h2",
+   "max": 15
+  },
+  {
+   "key": "way.body",
+   "value": "서울 중랑구 구조로 27, 1층. 큰길에서 천장 조명이 바로 보입니다.",
+   "at": "#way>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 49
+  },
+  {
+   "key": "way.button",
+   "value": "주소 복사",
+   "at": "#copy",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "way.link",
+   "value": "길 물어보기",
+   "at": "#way>div:nth-of-type(1)>div:nth-of-type(2)>a",
+   "max": 10
+  },
+  {
+   "key": "way.body2",
+   "value": "약도와 주소는 예시입니다.",
+   "at": "#cm",
+   "max": 18
+  },
+  {
+   "key": "way.heading2",
+   "value": "도착하기 전에",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>h2",
+   "max": 11
+  },
+  {
+   "key": "way.th",
+   "value": "영업시간",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "way.td",
+   "value": "화–일 10:00–19:30",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(1)>td",
+   "max": 19
+  },
+  {
+   "key": "way.th2",
+   "value": "쉬는 날",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "way.td2",
+   "value": "월요일, 설날과 추석 당일",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(2)>td",
+   "max": 18
+  },
+  {
+   "key": "way.th3",
+   "value": "주차",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "way.td3",
+   "value": "매장 뒤 4대, 오토바이는 매장 앞",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(3)>td",
+   "max": 24
+  },
+  {
+   "key": "way.th4",
+   "value": "전화",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(4)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "way.td4",
+   "value": "02-000-0000",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(1)>table>tbody>tr:nth-of-type(4)>td",
+   "business": "phone",
+   "max": 15
+  },
+  {
+   "key": "way.heading3",
+   "value": "챙겨 오세요",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>h2",
+   "max": 10
+  },
+  {
+   "key": "way.text",
+   "value": "면허증",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)>b",
+   "max": 7
+  },
+  {
+   "key": "way.item",
+   "value": "시승하려면 꼭 필요합니다. 125cc가 넘으면 2종 소형이어야 해요.",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(1)",
+   "max": 48
+  },
+  {
+   "key": "way.text2",
+   "value": "발목을 덮는 신발",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)>b",
+   "max": 13
+  },
+  {
+   "key": "way.item2",
+   "value": "슬리퍼로는 시승할 수 없습니다.",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(2)",
+   "max": 21
+  },
+  {
+   "key": "way.text3",
+   "value": "파실 차의 서류",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)>b",
+   "max": 12
+  },
+  {
+   "key": "way.item3",
+   "value": "사용신고필증과 신분증이면 그 자리에서 금액을 드립니다.",
+   "at": "#way>div:nth-of-type(2)>div:nth-of-type(2)>ul>li:nth-of-type(3)",
+   "max": 38
+  },
+  {
+   "key": "way.text4",
+   "value": "상담문의사고, 타 보고, 팔고 싶을 때",
+   "at": "#way>button>span",
+   "max": 26
+  },
+  {
+   "key": "top.button4",
+   "value": "홈",
+   "at": "#ask>nav>button:nth-of-type(1)",
+   "ui": true,
+   "max": 5
+  },
+  {
+   "key": "top.button5",
+   "value": "오시는길",
+   "at": "#ask>nav>button:nth-of-type(2)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "top.button6",
+   "value": "상담문의",
+   "at": "#ask>nav>button:nth-of-type(3)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "ask.heading",
+   "value": "무엇을\n도와드릴까요",
+   "at": "#ask>div>div:nth-of-type(1)>h2",
+   "max": 14
+  },
+  {
+   "key": "ask.body",
+   "value": "영업시간에 남기시면 두 시간 안에 문자로 답합니다.",
+   "at": "#ask>div>div:nth-of-type(1)>p",
+   "max": 35
+  },
+  {
+   "key": "ask.text",
+   "value": "바로 통화하기",
+   "at": "#ask>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 11
+  },
+  {
+   "key": "ask.link",
+   "value": "02-000-0000",
+   "at": "#ask>div>div:nth-of-type(1)>div:nth-of-type(1)>a",
+   "business": "phone",
+   "max": 15
+  },
+  {
+   "key": "ask.button",
+   "value": "구매 상담",
+   "at": "#kind>button:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "ask.button2",
+   "value": "시승 예약",
+   "at": "#kind>button:nth-of-type(2)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "ask.button3",
+   "value": "팔기 상담",
+   "at": "#kind>button:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "ask.label",
+   "value": "관심 있는 매물",
+   "at": "#f>label:nth-of-type(1)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "ask.label2",
+   "value": "날짜",
+   "at": "#f>fieldset:nth-of-type(1)>legend",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "ask.label3",
+   "value": "시간",
+   "at": "#f>fieldset:nth-of-type(2)>legend",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "ask.label4",
+   "value": "모델",
+   "at": "#f>label:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "ask.label5",
+   "value": "연식",
+   "at": "#f>div>label:nth-of-type(1)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "ask.label6",
+   "value": "주행거리(km)",
+   "at": "#f>div>label:nth-of-type(2)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "ask.label7",
+   "value": "궁금한 점",
+   "at": "#f>label:nth-of-type(3)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "ask.label8",
+   "value": "연락받을 번호",
+   "at": "#f>label:nth-of-type(4)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "ask.heading2",
+   "value": "자주 묻는 것",
+   "at": "#ask>div>div:nth-of-type(2)>h2:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "ask.question",
+   "value": "자동차 면허만 있어도 탈 수 있나요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(1)>summary",
+   "max": 25
+  },
+  {
+   "key": "ask.body2",
+   "value": "125cc 이하는 1종이나 2종 보통 면허로 탈 수 있습니다. 125cc가 넘으면 2종 소형 면허가 필요해요.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(1)>p",
+   "max": 76
+  },
+  {
+   "key": "ask.question2",
+   "value": "처음 타는데 어떤 차가 좋을까요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(2)>summary",
+   "max": 22
+  },
+  {
+   "key": "ask.body3",
+   "value": "발이 바닥에 편하게 닿고 가벼운 차부터 보세요. 매장에서 여섯 대를 모두 앉아 볼 수 있습니다.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(2)>p",
+   "max": 66
+  },
+  {
+   "key": "ask.question3",
+   "value": "할부가 되나요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(3)>summary",
+   "max": 12
+  },
+  {
+   "key": "ask.body4",
+   "value": "제휴 금융사로 연결해 드립니다. 금리와 한도는 심사 뒤에 정해지고, 매장 수수료는 받지 않아요.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(3)>p",
+   "max": 66
+  },
+  {
+   "key": "ask.question4",
+   "value": "멀리 사는데 보내 주시나요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(4)>summary",
+   "max": 19
+  },
+  {
+   "key": "ask.body5",
+   "value": "전국으로 탁송합니다. 보내기 전에 영상 통화로 시동과 흠집을 같이 확인합니다.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(4)>p",
+   "max": 54
+  },
+  {
+   "key": "ask.question5",
+   "value": "타던 차를 팔고 바꿀 수 있나요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(5)>summary",
+   "max": 22
+  },
+  {
+   "key": "ask.body6",
+   "value": "매입가를 먼저 정하고 차액만 받습니다. 두 차의 서류도 한 번에 처리해요.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(5)>p",
+   "max": 51
+  },
+  {
+   "key": "ask.question6",
+   "value": "검수표에 없던 고장이 나오면요?",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(6)>summary",
+   "max": 21
+  },
+  {
+   "key": "ask.body7",
+   "value": "7일 안이면 환불, 그 뒤에는 보증 범위 안에서 무상으로 고칩니다.",
+   "at": "#ask>div>div:nth-of-type(2)>div>details:nth-of-type(6)>p",
+   "max": 46
+  },
+  {
+   "key": "ask.heading3",
+   "value": "팔 때는 이렇게",
+   "at": "#ask>div>div:nth-of-type(2)>h2:nth-of-type(2)",
+   "max": 12
+  },
+  {
+   "key": "ask.text2",
+   "value": "사진 네 장",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "ask.item",
+   "value": "좌우, 계기판, 흠집 난 곳이면 충분합니다.",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(1)",
+   "max": 30
+  },
+  {
+   "key": "ask.text3",
+   "value": "두 시간 안에 금액",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(2)>b",
+   "max": 14
+  },
+  {
+   "key": "ask.item2",
+   "value": "영업시간에 보내시면 매입가를 먼저 알려드려요.",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(2)",
+   "max": 31
+  },
+  {
+   "key": "ask.text4",
+   "value": "출장 확인 후 바로 입금",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(3)>b",
+   "max": 17
+  },
+  {
+   "key": "ask.item3",
+   "value": "수도권은 저희가 가지러 갑니다.",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(3)",
+   "max": 21
+  },
+  {
+   "key": "ask.text5",
+   "value": "준비할 서류",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(4)>b",
+   "max": 10
+  },
+  {
+   "key": "ask.item4",
+   "value": "사용폐지증명서, 양도증명서, 신분증. 폐지 신고는 구청이나 주민센터에서 합니다.",
+   "at": "#ask>div>div:nth-of-type(2)>ul>li:nth-of-type(4)",
+   "max": 55
+  },
+  {
+   "key": "footer.text",
+   "value": "구조픽 견본입니다. 구조픽 바이크는 가상 매장이며 매물, 가격, 보증 조건, 주소, 연락처는 모두 예시예요.",
+   "at": "#ask>footer>span",
+   "max": 75
+  },
+  {
+   "key": "footer.button",
+   "value": "오프닝 다시 보기",
+   "at": "#again",
+   "ui": true,
+   "max": 13
+  }
+ ],
+ "images": [
+  {
+   "key": "hero.image1",
+   "src": "img/moto-hero-0.webp",
+   "alt": "벌집 모양 조명 아래 서 있는 검은 로드스터 오토바이",
+   "at": "#off",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ],
+   "replace": "set",
+   "why": "조명별로 겹치는 같은 구도의 사진"
+  },
+  {
+   "key": "hero.image2",
+   "src": "img/moto-hero-a.webp",
+   "alt": "",
+   "at": "#lit>img",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ],
+   "replace": "set",
+   "why": "조명별로 겹치는 같은 구도의 사진"
+  },
+  {
+   "key": "hero.image3",
+   "src": "img/moto-hero-b.webp",
+   "alt": "",
+   "at": "#all>img",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ],
+   "replace": "set",
+   "why": "조명별로 겹치는 같은 구도의 사진"
+  },
+  {
+   "key": "home.image4",
+   "src": "img/moto-4.webp",
+   "alt": "빨간 로드스터 900 옆모습",
+   "at": "#pick>button>img",
+   "mobile": [
+    412,
+    232
+   ],
+   "pc": [
+    616,
+    346
+   ]
+  },
+  {
+   "key": "check.image5",
+   "src": "img/moto-0.webp",
+   "alt": "",
+   "at": "#cpic",
+   "mobile": [
+    412,
+    200
+   ],
+   "pc": [
+    1440,
+    560
+   ]
+  },
+  {
+   "key": "check.image6",
+   "src": "img/moto-tank.webp",
+   "alt": "검은 로드스터의 연료 탱크와 엔진. 탱크에 천장 조명이 비친다",
+   "at": "#check>img:nth-of-type(2)",
+   "mobile": [
+    412,
+    230
+   ],
+   "pc": [
+    1440,
+    600
+   ]
+  },
+  {
+   "key": "about.image7",
+   "src": "img/moto-room.webp",
+   "alt": "벌집 모양 조명이 켜진 매장 안. 가운데 스크램블러가 서 있고 오른쪽에 공구 벽이 이어진다",
+   "at": "#about>div:nth-of-type(1)>img",
+   "mobile": [
+    376,
+    300
+   ]
+  },
+  {
+   "key": "about.image8",
+   "src": "img/moto-row.webp",
+   "alt": "공구 벽 앞에 나란히 서 있는 오토바이들",
+   "at": "#about>div:nth-of-type(3)>div>img:nth-of-type(1)",
+   "mobile": [
+    412,
+    275
+   ],
+   "pc": [
+    552,
+    368
+   ]
+  },
+  {
+   "key": "about.image9",
+   "src": "img/moto-eng.webp",
+   "alt": "클래식 오토바이의 공랭 엔진과 배기관",
+   "at": "#about>div:nth-of-type(3)>div>img:nth-of-type(2)",
+   "mobile": [
+    412,
+    275
+   ],
+   "pc": [
+    552,
+    368
+   ]
+  },
+  {
+   "key": "way.image10",
+   "src": "img/moto-hero-b.webp",
+   "alt": "밤에도 켜져 있는 매장의 벌집 모양 천장 조명",
+   "at": "#way>img",
+   "mobile": [
+    411,
+    230
+   ],
+   "pc": [
+    1439,
+    600
+   ],
+   "replace": "set",
+   "why": "조명별로 겹치는 같은 구도의 사진"
+  },
+  {
+   "key": "script.image1",
+   "src": "img/${n}.webp",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image3",
+   "src": "img/moto-${i}.webp",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image4",
+   "src": "img/moto-${cur}.webp",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  }
+ ],
+ "videos": [
+  {
+   "key": "script.video1",
+   "sources": [
+    "img/ride-${v}.mp4"
+   ],
+   "at": "<script> 안"
+  }
+ ],
+ "collections": {
+  "BIKES": {
+   "label": "매물",
+   "where": "bike/index.html의 BIKES",
+   "count": 6,
+   "columns": [
+    "이름",
+    "연식(년)",
+    "주행거리(km)",
+    "배기량(cc)",
+    "가격(만원)",
+    "한 줄 소개",
+    "검수 결과(ROWS 순서, 앞에 !가 있으면 손볼 곳)"
+   ],
+   "rows": [
+    [
+     "로드스터 650",
+     2022,
+     12400,
+     649,
+     789,
+     "금색 도립식 포크, 앞 타이어 새것",
+     [
+      "이상 없음",
+      "누유 없음",
+      "원래 각도 그대로",
+      "앞 100%, 뒤 60%",
+      "앞뒤 70%",
+      "장력 정상",
+      "2건, 모두 소모품",
+      "!왼쪽 덮개에 3cm 긁힘"
+     ]
+    ],
+    [
+     "스크램블러 400",
+     2022,
+     8600,
+     398,
+     562,
+     "첫 주인이 출퇴근만 했습니다",
+     [
+      "이상 없음",
+      "누유 없음",
+      "원래 각도 그대로",
+      "앞뒤 80%",
+      "앞 85%, 뒤 75%",
+      "장력 정상",
+      "기록 없음",
+      "눈에 띄는 흠집 없음"
+     ]
+    ],
+    [
+     "클래식 350",
+     2020,
+     21800,
+     349,
+     398,
+     "체인과 스프로킷 새것입니다",
+     [
+      "이상 없음",
+      "!오른쪽 포크에서 조금 샘, 출고 전 교체",
+      "원래 각도 그대로",
+      "앞 50%, 뒤 40%",
+      "앞뒤 60%",
+      "새것으로 교체",
+      "1건, 제자리 넘어짐",
+      "!오른쪽 소음기에 눌린 자국"
+     ]
+    ],
+    [
+     "시티 125",
+     2023,
+     5400,
+     124,
+     268,
+     "2종 소형 없이 탈 수 있습니다",
+     [
+      "이상 없음",
+      "누유 없음",
+      "원래 각도 그대로",
+      "앞뒤 85%",
+      "앞뒤 90%",
+      "장력 정상",
+      "기록 없음",
+      "눈에 띄는 흠집 없음"
+     ]
+    ],
+    [
+     "로드스터 900",
+     2019,
+     33700,
+     889,
+     845,
+     "2만 km에 엔진 상부를 정비했습니다",
+     [
+      "이상 없음",
+      "누유 없음",
+      "원래 각도 그대로",
+      "앞 70%, 뒤 30%",
+      "!뒤 패드 25%, 출고 전 교체",
+      "장력 정상",
+      "3건, 모두 소모품",
+      "!연료 탱크 위 잔기스"
+     ]
+    ],
+    [
+     "카페레이서 650",
+     2021,
+     15300,
+     649,
+     698,
+     "낮은 핸들, 시트고 795mm",
+     [
+      "이상 없음",
+      "누유 없음",
+      "원래 각도 그대로",
+      "앞뒤 65%",
+      "앞뒤 70%",
+      "장력 정상",
+      "1건, 핸들 레버 교환",
+      "!왼쪽 스텝 안쪽 갈림"
+     ]
+    ]
+   ]
+  },
+  "ROWS": {
+   "label": "검수 항목",
+   "where": "bike/index.html의 ROWS",
+   "count": 8,
+   "rows": [
+    "냉간 시동",
+    "앞 포크",
+    "프레임",
+    "타이어 남은 양",
+    "브레이크 패드",
+    "체인",
+    "사고·수리 기록",
+    "외관"
+   ]
+  },
+  "KIND": {
+   "label": "배기량 구분",
+   "where": "bike/index.html의 KIND",
+   "count": 4,
+   "columns": [
+    "이름",
+    "조건식"
+   ],
+   "rows": [
+    [
+     "전체",
+     "<함수>"
+    ],
+    [
+     "125cc 이하",
+     "<함수>"
+    ],
+    [
+     "126–400cc",
+     "<함수>"
+    ],
+    [
+     "400cc 초과",
+     "<함수>"
+    ]
+   ]
+  },
+  "WAY": {
+   "label": "오시는 길",
+   "where": "bike/index.html의 WAY",
+   "count": 3,
+   "columns": [
+    "교통수단",
+    "요약",
+    "약도 경로 좌표",
+    "안내 단계 [경로 번호, 제목, 설명]"
+   ],
+   "rows": [
+    [
+     "지하철",
+     "구조역에서 걸어서 7분",
+     [
+      [
+       72,
+       310
+      ],
+      [
+       190,
+       310
+      ],
+      [
+       190,
+       150
+      ],
+      [
+       190,
+       90
+      ],
+      [
+       204,
+       90
+      ]
+     ],
+     [
+      [
+       0,
+       "구조역 2번 출구로 나오기",
+       "계단을 오르면 오른쪽으로 걷습니다."
+      ],
+      [
+       1,
+       "큰길에서 왼쪽",
+       "편의점이 있는 모퉁이예요. 구조로를 따라 올라옵니다."
+      ],
+      [
+       2,
+       "벌집사거리 건너기",
+       "횡단보도를 건너 그대로 직진합니다."
+      ],
+      [
+       4,
+       "오른쪽 1층, 벌집 조명",
+       "유리문이 무거우니 당겨 주세요."
+      ]
+     ]
+    ],
+    [
+     "버스",
+     "정류장에서 걸어서 2분",
+     [
+      [
+       110,
+       150
+      ],
+      [
+       190,
+       150
+      ],
+      [
+       190,
+       90
+      ],
+      [
+       204,
+       90
+      ]
+     ],
+     [
+      [
+       0,
+       "벌집사거리 정류장에서 내리기",
+       "내린 방향 그대로 사거리까지 걷습니다."
+      ],
+      [
+       1,
+       "사거리에서 왼쪽",
+       "건너편 인도로 건너오시면 편합니다."
+      ],
+      [
+       3,
+       "오른쪽 1층, 벌집 조명",
+       "정류장에서도 조명이 조금 보여요."
+      ]
+     ]
+    ],
+    [
+     "차·오토바이",
+     "강변도로에서 3분",
+     [
+      [
+       275,
+       372
+      ],
+      [
+       275,
+       150
+      ],
+      [
+       190,
+       150
+      ],
+      [
+       190,
+       45
+      ],
+      [
+       232,
+       45
+      ]
+     ],
+     [
+      [
+       0,
+       "강변도로를 타고 북쪽으로",
+       "벌집사거리 표지판이 보이면 속도를 줄입니다."
+      ],
+      [
+       1,
+       "벌집사거리 방향으로 좌회전",
+       "다음 신호까지 100m 남짓입니다."
+      ],
+      [
+       2,
+       "사거리에서 우회전",
+       "오른쪽에 매장이 보이면 지나쳐 주세요."
+      ],
+      [
+       4,
+       "첫 골목으로 들어와 주차",
+       "매장 뒤에 네 자리가 있습니다. 자리가 없으면 전화 주세요."
+      ]
+     ]
+    ]
+   ]
+  },
+  "HRS": {
+   "label": "시승 예약 시각",
+   "where": "bike/index.html의 HRS",
+   "count": 7,
+   "rows": [
+    "10:30",
+    "11:30",
+    "13:30",
+    "14:30",
+    "15:30",
+    "16:30",
+    "17:30"
+   ]
+  }
+ },
+ "rules": [
+  {
+   "name": "쉬는 요일",
+   "value": 1,
+   "label": "월요일",
+   "code": "if(d.getDay()!==1)DAYS.pus"
+  }
+ ],
+ "palette": [
+  "#ececee",
+  "#15161a",
+  "#0a0b0d",
+  "#c6c8cd",
+  "#c3c5ca",
+  "#a6a9b0",
+  "#4d5058",
+  "#b9bcc3"
+ ],
+ "theme": [
+  {
+   "key": "--k",
+   "value": "#0a0b0d",
+   "at": ":root --k"
+  },
+  {
+   "key": "--ink",
+   "value": "#15161a",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--dim",
+   "value": "#62656d",
+   "at": ":root --dim"
+  },
+  {
+   "key": "--line",
+   "value": "#d9dadd",
+   "at": ":root --line"
+  },
+  {
+   "key": "--red",
+   "value": "#c4281a",
+   "at": ":root --red"
+  },
+  {
+   "key": "--lamp",
+   "value": "#ffd9a0",
+   "at": ":root --lamp"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "ride",
+   "label": "시동 걸고 화면 밖으로 달려 나오는 오프닝",
+   "does": "불 꺼진 차고에서 시동이 걸리고 오토바이가 화면 앞으로 달려 나간 뒤 간판이 열리며 첫 화면이 된다. '시동 소리'를 켜면 배기음도 난다.",
+   "needs": [
+    "images: ride-l-0, ride-l-1, ride-p-0, ride-p-1(정지 두 장, 가로·세로)",
+    "videos: ride-l.mp4, ride-p.mp4",
+    "images: ride-l.webp, ride-p.webp(영상이 막힐 때 쓰는 36컷)"
+   ],
+   "code": [
+    "async function ride(me)",
+    "if(!await ride(me))return;",
+    "T1={crank:.35,lit:.72,go:2.0,end:3.57}",
+    "const engine=sr=>"
+   ],
+   "limits": "고객이 바꿀 수 없는 고정 연출이다. 정지 사진, 영상, 36컷, 시각표 T1이 한 묶음이라 하나만 바꾸면 어긋난다. 간판 이름만 바꾼다."
+  },
+  {
+   "key": "light",
+   "label": "천장 불 켜고 끄기",
+   "does": "벌집 조명을 껐다 켠다. 같은 구도의 사진 여러 장을 겹쳐 쓴다.",
+   "needs": [
+    "images: 첫 화면 조명별 사진 묶음"
+   ],
+   "code": [
+    "const light=on=>",
+    "classList.toggle('day',on)"
+   ],
+   "limits": "조명별 사진은 구도가 완전히 같아야 한다."
+  },
+  {
+   "key": "sheet",
+   "label": "매물 검수표",
+   "does": "매물을 고르면 검수 항목 8개가 나오고, 손볼 곳은 강조된다.",
+   "needs": [
+    "collections.BIKES: [이름, 연식, 주행km, 배기량cc, 가격(만원), 한 줄, 검수결과 8개]",
+    "collections.ROWS(검수 항목 이름)"
+   ],
+   "code": [
+    "const ROWS=[",
+    "data-see"
+   ],
+   "limits": "검수 결과 앞의 !는 '손볼 곳' 표시다. 편집기에서는 체크 항목으로 바꿔 저장한다. 결과 수는 ROWS 수와 같아야 한다."
+  },
+  {
+   "key": "filter",
+   "label": "배기량 필터",
+   "does": "배기량 구간으로 매물을 거르고 대수를 보여 준다.",
+   "needs": [
+    "BIKES의 배기량(숫자)"
+   ],
+   "code": [
+    "const KIND=["
+   ],
+   "limits": ""
+  },
+  {
+   "key": "pages",
+   "label": "오시는 길·상담 옆으로 넘기기",
+   "does": "매장 소개는 아래로, 오시는 길과 상담은 옆으로 넘어간다.",
+   "needs": [
+    "collections.WAY(교통수단별 길 안내와 약도 좌표)",
+    "collections.DAYS"
+   ],
+   "code": [
+    "const WAY=[",
+    "T.scrollTo({left:"
+   ],
+   "limits": "약도 좌표는 고객이 그릴 수 없다. 주소를 바꾸면 약도 대신 지도 링크를 쓴다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "bike",
+   "renderer": "frame-13"
+  }
+ }
+}

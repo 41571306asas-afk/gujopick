@@ -18,7 +18,7 @@ styleNode.textContent=gpFrame.css+'\n#gpContact{position:fixed;z-index:9990;righ
 if(gpFrame.id==='11')styleNode.append(' .hero{overflow:clip}')
 document.head.appendChild(styleNode)
 document.body.innerHTML=gpText
-document.querySelectorAll('[data-pic]').forEach(x=>{x.src=gpPic(+x.dataset.pic);x.alt=gpItem(+x.dataset.pic).name})
+document.querySelectorAll('[data-pic]').forEach(x=>{x.src=gpPic((gpFrame.id==='13'&&x.closest('#win')||gpFrame.id==='12'&&x.closest('picture'))?0:+x.dataset.pic);x.alt=gpItem(+x.dataset.pic).name})
 const gpContacts=document.createElement('details');gpContacts.id='gpContact'
 const gpLinks=[[phoneLink,pBiz.phone],[pBiz.place||(pBiz.address?'https://map.naver.com/p/search/'+encodeURIComponent(pBiz.address):''),'오시는 길'],[pBiz.instagram,'인스타그램'],[pBiz.kakao,'카카오톡']]
 gpContacts.innerHTML='<summary>'+(picBiz.logo?'<img src="'+gpEscape(picBiz.logo)+'" alt=""> ':'')+(isTrial?'무료 체험 · ':'')+gpData.Q+'</summary><p>'+gpEscape(gpData.F)+'</p>'+gpLinks.filter(x=>x[0]).map(([href,l])=>'<a rel="noreferrer" href="'+gpEscape(href)+'">'+gpEscape(l)+'</a>').join('')
@@ -27,10 +27,14 @@ document.querySelectorAll('a[href^="tel:"]').forEach(el=>el.href=phoneLink)
 document.querySelectorAll('svg text').forEach(el=>el.textContent='')
 if(gpFrame.id==='13')document.querySelectorAll('#way svg').forEach(el=>el.setAttribute('aria-label','방문 안내 도식'))
 
+function gpAmount(v){
+ const m=String(v||'').trim().replace(/[,\s]/g,'').match(/^(\d{1,9})(만)?원?$/)
+ return m?Number(m[1])*(m[2]?10000:1):0
+}
 function gpRooms(rooms){
  Object.values(rooms).forEach((r,i)=>{
   const x=gpItem(i)
-  Object.assign(r,{no:'0'+(i+1),name:gpEscape(x.name),display:gpEscape(x.price),img:gpPic(i),alt:gpEscape(x.name),desc:gpEscape(x.desc),sub:gpEscape(x.desc),feats:[gpEscape(gpData.T),gpEscape(gpData.L)],spec:[['분야',gpEscape(gpData.I)],['가격',gpEscape(x.price)],['문의',gpEscape(gpData.P)]],en:'0'+(i+1),price:0,weekday:0,weekend:0})
+  Object.assign(r,{no:'0'+(i+1),name:gpEscape(x.name),display:gpEscape(x.price),img:gpPic(i),alt:gpEscape(x.name),desc:gpEscape(x.desc),sub:gpEscape(x.desc),feats:[gpEscape(gpData.T),gpEscape(gpData.L)],spec:[['분야',gpEscape(gpData.I)],['가격',gpEscape(x.price)],['문의',gpEscape(gpData.P)]],en:'0'+(i+1),price:gpAmount(x.price),weekday:gpAmount(x.price),weekend:gpAmount(x.price)})
  })
  return rooms
 }
@@ -39,6 +43,20 @@ function gpCard(el,i){
  el.innerHTML='<img src="'+gpEscape(gpPic(i))+'" alt=""><div><h3>'+gpEscape(x.name)+'</h3><p class="spec">'+gpEscape(x.desc)+'</p></div><div class="room-side"><div class="amt">'+gpEscape(x.price)+'</div><button type="button" class="select-btn">선택</button></div>'
 }
 let gpChoice=0
+if(+gpFrame.id<=10||gpFrame.id==='12'){
+ const update=()=>{
+  const [a,b]=[...document.querySelectorAll('input[type=date]')].map(el=>el.valueAsNumber)
+  const nights=(b-a)/86400000
+  const amount=gpAmount(gpItem(gpChoice).price)
+  const total=amount&&nights>0&&nights<=365?nights+'박 · '+(amount*nights).toLocaleString('ko-KR')+'원':''
+  document.querySelectorAll('#sumTotal,#rTotal,#mTotal,#bbSum,#total,#totalPrice').forEach(el=>{el.textContent=total||gpItem(gpChoice).price})
+  let out=gpContacts.querySelector('output')
+  if(!out){out=document.createElement('output');gpContacts.append(out)}
+  out.textContent=total?'기본 숙박료 '+total:''
+ }
+ document.addEventListener('change',()=>requestAnimationFrame(update))
+ document.addEventListener('click',()=>requestAnimationFrame(update))
+}
 function gpSync(i){
  if(Number.isInteger(i)&&i>=0)gpChoice=i
  const x=gpItem(gpChoice)

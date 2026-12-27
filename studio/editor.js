@@ -7,7 +7,7 @@ function studioProfile(f,b,o,strict){
 }
 function editor(o){
  const p=o?.profile||{},editing=!!o,labels=['로고','대표 · 상품 1','상품 2','상품 3','상품 4','상품 5','매장','담당자 1','담당자 2','담당자 3']
- return '<details class="builder"><summary>'+(editing?'홈페이지 직접 수정':'홈페이지 직접 만들기 · 1시간 무료')+'</summary><p>어떤 시안을 고르든, 내 회사에 맞게. 디자인과 업종은 따로 선택하세요.</p><form data-action="'+(editing?'selfEdit':'selfPublish')+'"><div class="editorGrid"><div><label>01　디자인 선택<select name="template">'+styles.map(([key,name,category],i)=>enabled.includes(key)&&(!db.available||db.available.includes(key)||p.template===key)?'<option value="'+key+'" '+(key===(p.template||'hair')?'selected':'')+'>'+(i+1)+'. '+h(name)+' · '+h(category)+'</option>':'').join('')+kitChoices(p)+'</select></label>'+kitToolbar()+'<label>배경색 · 비우면 견본 기본색<input name="background" placeholder="#ffffff" pattern="#[a-fA-F0-9]{6}" maxlength="7" value="'+h(p.background||'')+'"></label><input type="color" data-background aria-label="배경색 고르기" value="'+h(p.background||'#ffffff')+'" style="height:44px"><small>영상과 사진 배경은 원본을 유지합니다.</small><p data-shop-note hidden>의류 견본의 주문은 체험용입니다. 상품은 한 줄에 상품명 | 가격(숫자) | 설명 | 분류 순서로 입력하세요. 사진과 상품을 생략하면 예시가 보입니다.</p><h3>02　업체 정보</h3><small>상호명·사업자번호는 최초 게시 후 고정됩니다. 이 화면의 모든 입력값은 공개됩니다.</small>'+
+ return '<details class="builder"><summary>'+(editing?'홈페이지 직접 수정':'홈페이지 직접 만들기 · 1시간 무료')+'</summary><p>어떤 시안을 고르든, 내 회사에 맞게. 디자인과 업종은 따로 선택하세요.</p><form data-action="'+(editing?'selfEdit':'selfPublish')+'"><div class="editorGrid"><div><label>01　디자인 선택<select name="template">'+styles.map(([key,name,category],i)=>enabled.includes(key)&&(!db.available||db.available.includes(key)||p.template===key)?'<option value="'+key+'" '+(key===(p.template||'hair')?'selected':'')+'>'+(i+1)+'. '+h(name)+' · '+h(category)+'</option>':'').join('')+kitChoices(p)+'</select></label>'+kitToolbar()+'<label>배경색 · 비우면 견본 기본색<input name="background" placeholder="#ffffff" pattern="#[a-fA-F0-9]{6}" maxlength="7" value="'+h(p.background||'')+'"></label><input type="color" data-background aria-label="배경색 고르기" value="'+h(p.background||'#ffffff')+'" style="height:44px"><small>영상과 사진 배경은 원본을 유지합니다.</small><label data-media hidden>자동차 영상과 3D 연출<select name="mediaMode"><option value="auto">업종에 따라 선택</option><option value="original" '+(p.mediaMode==='original'?'selected':'')+'>견본 차량 연출 사용 · 예시 표시</option><option value="company" '+(p.mediaMode==='company'?'selected':'')+'>내 상품 연출</option></select></label><p data-shop-note hidden>의류 견본의 주문은 체험용입니다. 상품은 한 줄에 상품명 | 가격(숫자) | 설명 | 분류 순서로 입력하세요. 사진과 상품을 생략하면 예시가 보입니다.</p><h3>02　업체 정보</h3><small>상호명·사업자번호는 최초 게시 후 고정됩니다. 이 화면의 모든 입력값은 공개됩니다.</small>'+
  bizFields.map(([k,label,len],i)=>'<label>'+label+(i<5?' *':'')+(['intro','items','team'].includes(k)?'<textarea name="'+k+'" maxlength="'+len+'">'+h(p[k])+'</textarea>':'<input maxlength="'+len+'" name="'+k+'" value="'+h(p[k])+'" '+(editing&&['registration','shop'].includes(k)?'readonly ':'')+(i<5?'required':'')+'>')+'</label>').join('')+
  '<h3>03　사진 배치</h3><p>상품 사진은 단색 배경을 자동으로 지우고 색감과 밝기를 보정합니다. 경계가 불분명하면 배경을 유지합니다. 게시 후 원본으로 되돌리려면 사진을 다시 올려주세요.</p><small>직접 사용할 권리가 있는 사진만 선택하세요. 빈 칸은 등록한 상품 사진을 순서대로 재사용합니다.</small>'+
  slots.map((k,i)=>'<label>'+labels[i]+'<input type="file" name="'+k+'" accept="image/jpeg,image/png,image/webp"></label>'+(i>=1&&i<=5?'<select aria-label="'+labels[i]+' 처리 방식" data-adjust="'+k+'"><option value="auto">자동 보정 · 배경 분리</option><option value="tone">보정만 적용</option><option value="original">원본 구도와 색 유지</option></select><small data-note="'+k+'" role="status"></small>':'')+(o?.images[k]?'<label><input type="checkbox" name="remove'+k+'"> 현재 사진 삭제</label>':'')).join('')+
@@ -120,6 +120,7 @@ function kitToolbar(){
 function kitKey(f){return 'gp:kit1:'+db.email+':'+(ownerOfForm(f)?.receipt||'new')}
 function kitSpec(f){return kitAvailable(ownerOfForm(f)?.profile||{}).find(r=>r.key===f.elements.template.value)?.spec}
 function kitControls(f,design){
+ f.querySelector('[data-media]').hidden=!['supercar','detailing'].includes(f.elements.template.value)
  f.querySelector('[data-shop-note]').hidden=!Object.hasOwn(wearKeys,f.elements.template.value)
  const k=kitSpec(f),box=f.querySelector('[data-options]')
  box.innerHTML=''
@@ -160,6 +161,7 @@ function kitSave(f,data){
 function kitApply(f,data){
  if(!data||![...f.elements.template.options].some(o=>o.value===data.template))throw Error('복구할 임시본 또는 견본이 없습니다.')
  f.elements.template.value=data.template
+ f.elements.mediaMode.value=data.mediaMode||'auto'
  f.elements.background.value=data.background||''
  f.querySelector('[data-background]').value=data.background||'#ffffff'
  kitControls(f,data)

@@ -1,0 +1,1222 @@
+{
+"bike/card.webp": {
+"bytes": 69334,
+"size": [
+1200,
+854
+]
+},
+"bike/img/moto-0.webp": {
+"bytes": 187180,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-1.webp": {
+"bytes": 209660,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-2.webp": {
+"bytes": 228298,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-3.webp": {
+"bytes": 218250,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-4.webp": {
+"bytes": 200778,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-5.webp": {
+"bytes": 186594,
+"size": [
+2560,
+1440
+]
+},
+"bike/img/moto-eng.webp": {
+"bytes": 388888,
+"size": [
+2400,
+1600
+]
+},
+"bike/img/moto-hero-0.webp": {
+"bytes": 176722,
+"size": [
+3840,
+2160
+]
+},
+"bike/img/moto-hero-a.webp": {
+"bytes": 202194,
+"size": [
+3840,
+2160
+]
+},
+"bike/img/moto-hero-b.webp": {
+"bytes": 316936,
+"size": [
+3840,
+2160
+]
+},
+"bike/img/moto-hero-m-0.webp": {
+"bytes": 122454,
+"size": [
+2160,
+4080
+]
+},
+"bike/img/moto-hero-m-a.webp": {
+"bytes": 151744,
+"size": [
+2160,
+4080
+]
+},
+"bike/img/moto-hero-m-b.webp": {
+"bytes": 292204,
+"size": [
+2160,
+4080
+]
+},
+"bike/img/moto-room.webp": {
+"bytes": 302278,
+"size": [
+2800,
+1800
+]
+},
+"bike/img/moto-row.webp": {
+"bytes": 148110,
+"size": [
+2400,
+1600
+]
+},
+"bike/img/moto-tank.webp": {
+"bytes": 294704,
+"size": [
+2560,
+1835
+]
+},
+"bike/img/ride-l-0.webp": {
+"bytes": 170390,
+"size": [
+3840,
+2160
+]
+},
+"bike/img/ride-l-1.webp": {
+"bytes": 175398,
+"size": [
+3840,
+2160
+]
+},
+"bike/img/ride-l.mp4": {
+"bytes": 2999196
+},
+"bike/img/ride-l.webp": {
+"bytes": 526860,
+"size": [
+5124,
+2880
+]
+},
+"bike/img/ride-p-0.webp": {
+"bytes": 65866,
+"size": [
+1440,
+2560
+]
+},
+"bike/img/ride-p-1.webp": {
+"bytes": 70290,
+"size": [
+1440,
+2560
+]
+},
+"bike/img/ride-p.mp4": {
+"bytes": 1577406
+},
+"bike/img/ride-p.webp": {
+"bytes": 392176,
+"size": [
+3240,
+5760
+]
+},
+"forge-colors.webp": {
+"bytes": 500428,
+"size": [
+1366,
+1152
+]
+},
+"forge-stories.webp": {
+"bytes": 449806,
+"size": [
+1366,
+1151
+]
+},
+"forge-tall.webp": {
+"bytes": 382198,
+"size": [
+863,
+1823
+]
+},
+"forge13-0.webp": {
+"bytes": 195250,
+"size": [
+1440,
+810
+]
+},
+"forge13-1.webp": {
+"bytes": 210772,
+"size": [
+1440,
+810
+]
+},
+"forge13-2.webp": {
+"bytes": 292452,
+"size": [
+1440,
+810
+]
+},
+"forge13-3.webp": {
+"bytes": 268614,
+"size": [
+1440,
+810
+]
+},
+"forge13-4.webp": {
+"bytes": 287070,
+"size": [
+1440,
+810
+]
+},
+"forge13-5.webp": {
+"bytes": 112426,
+"size": [
+1440,
+810
+]
+},
+"forge13-6.webp": {
+"bytes": 194702,
+"size": [
+1440,
+810
+]
+},
+"g63-mobile.mp4": {
+"bytes": 10928029
+},
+"g63-open.webp": {
+"bytes": 337334,
+"size": [
+1920,
+1080
+]
+},
+"stay/card.webp": {
+"bytes": 80066,
+"size": [
+1200,
+675
+]
+},
+"stay/img/stay-day-m.webp": {
+"bytes": 165910,
+"size": [
+900,
+1460
+]
+},
+"stay/img/stay-day.webp": {
+"bytes": 211000,
+"size": [
+1600,
+900
+]
+},
+"stay/img/stay-dusk-m.webp": {
+"bytes": 151460,
+"size": [
+900,
+1460
+]
+},
+"stay/img/stay-dusk.webp": {
+"bytes": 158048,
+"size": [
+1600,
+900
+]
+},
+"stay/img/stay-edge.webp": {
+"bytes": 93778,
+"size": [
+1000,
+1250
+]
+},
+"stay/img/stay-room.webp": {
+"bytes": 62586,
+"size": [
+1500,
+1000
+]
+},
+"wear/card-denim.webp": {
+"bytes": 22578,
+"size": [
+1200,
+854
+]
+},
+"wear/card-hood.webp": {
+"bytes": 33732,
+"size": [
+1200,
+854
+]
+},
+"wear/card-knit.webp": {
+"bytes": 79206,
+"size": [
+1200,
+854
+]
+},
+"wear/card-mono.jpg": {
+"bytes": 56220,
+"size": [
+800,
+569
+]
+},
+"wear/card-tailor.webp": {
+"bytes": 30700,
+"size": [
+1200,
+854
+]
+},
+"wear/card-used.webp": {
+"bytes": 51518,
+"size": [
+1200,
+854
+]
+},
+"wear/p/b0.webp": {
+"bytes": 94852,
+"size": [
+491,
+737
+]
+},
+"wear/p/b1.webp": {
+"bytes": 18156,
+"size": [
+685,
+1028
+]
+},
+"wear/p/b2.webp": {
+"bytes": 13218,
+"size": [
+571,
+857
+]
+},
+"wear/p/b3.webp": {
+"bytes": 30212,
+"size": [
+720,
+1080
+]
+},
+"wear/p/b4.webp": {
+"bytes": 70744,
+"size": [
+720,
+1080
+]
+},
+"wear/p/b5.webp": {
+"bytes": 21444,
+"size": [
+513,
+770
+]
+},
+"wear/p/b6.webp": {
+"bytes": 12868,
+"size": [
+586,
+880
+]
+},
+"wear/p/b7.webp": {
+"bytes": 79706,
+"size": [
+720,
+1080
+]
+},
+"wear/p/b8.webp": {
+"bytes": 28254,
+"size": [
+506,
+760
+]
+},
+"wear/p/b_blackpants.webp": {
+"bytes": 15310,
+"size": [
+720,
+960
+]
+},
+"wear/p/b_blackset.webp": {
+"bytes": 12314,
+"size": [
+720,
+960
+]
+},
+"wear/p/b_chino.webp": {
+"bytes": 13834,
+"size": [
+675,
+900
+]
+},
+"wear/p/b_cpuffer.webp": {
+"bytes": 22206,
+"size": [
+655,
+874
+]
+},
+"wear/p/b_cream.webp": {
+"bytes": 34528,
+"size": [
+680,
+907
+]
+},
+"wear/p/b_dpuffer.webp": {
+"bytes": 30836,
+"size": [
+633,
+844
+]
+},
+"wear/p/b_gray.webp": {
+"bytes": 12324,
+"size": [
+673,
+898
+]
+},
+"wear/p/b_green.webp": {
+"bytes": 21318,
+"size": [
+719,
+960
+]
+},
+"wear/p/b_greenside.webp": {
+"bytes": 21548,
+"size": [
+720,
+960
+]
+},
+"wear/p/b_half.webp": {
+"bytes": 29830,
+"size": [
+719,
+960
+]
+},
+"wear/p/b_jean.webp": {
+"bytes": 48704,
+"size": [
+719,
+960
+]
+},
+"wear/p/b_jeanside.webp": {
+"bytes": 49956,
+"size": [
+675,
+900
+]
+},
+"wear/p/b_knit.webp": {
+"bytes": 109998,
+"size": [
+720,
+960
+]
+},
+"wear/p/b_navy.webp": {
+"bytes": 56664,
+"size": [
+720,
+960
+]
+},
+"wear/p/b_walk.webp": {
+"bytes": 117342,
+"size": [
+616,
+822
+]
+},
+"wear/p/blackpants.webp": {
+"bytes": 26820,
+"size": [
+864,
+1300
+]
+},
+"wear/p/db_blackpants.webp": {
+"bytes": 8228,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_blackset.webp": {
+"bytes": 10192,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_chino.webp": {
+"bytes": 6486,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_cpuffer.webp": {
+"bytes": 14786,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_cream.webp": {
+"bytes": 10002,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_dpuffer.webp": {
+"bytes": 12236,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_gray.webp": {
+"bytes": 10216,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_green.webp": {
+"bytes": 12936,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_greenside.webp": {
+"bytes": 29724,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_half.webp": {
+"bytes": 20984,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_jean.webp": {
+"bytes": 27210,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_jeanside.webp": {
+"bytes": 47168,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_knit.webp": {
+"bytes": 55878,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_navy.webp": {
+"bytes": 34650,
+"size": [
+720,
+720
+]
+},
+"wear/p/db_walk.webp": {
+"bytes": 48454,
+"size": [
+720,
+720
+]
+},
+"wear/p/df0.webp": {
+"bytes": 28972,
+"size": [
+747,
+1500
+]
+},
+"wear/p/df1.webp": {
+"bytes": 53564,
+"size": [
+747,
+1500
+]
+},
+"wear/p/df2.webp": {
+"bytes": 57472,
+"size": [
+747,
+1500
+]
+},
+"wear/p/ds0.webp": {
+"bytes": 29448,
+"size": [
+793,
+1500
+]
+},
+"wear/p/ds1.webp": {
+"bytes": 60340,
+"size": [
+793,
+1500
+]
+},
+"wear/p/ds2.webp": {
+"bytes": 62406,
+"size": [
+793,
+1500
+]
+},
+"wear/p/dt_aran.webp": {
+"bytes": 36038,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_blackset.webp": {
+"bytes": 7488,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_cable.webp": {
+"bytes": 76916,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_cpuffer.webp": {
+"bytes": 20012,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_cream.webp": {
+"bytes": 7062,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_dpuffer.webp": {
+"bytes": 27280,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_gray.webp": {
+"bytes": 14804,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_green.webp": {
+"bytes": 3934,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_half.webp": {
+"bytes": 7016,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_jean.webp": {
+"bytes": 5666,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_knit.webp": {
+"bytes": 53090,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_mocha.webp": {
+"bytes": 7362,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_mocha2.webp": {
+"bytes": 12146,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_navy.webp": {
+"bytes": 27998,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_sit.webp": {
+"bytes": 5034,
+"size": [
+720,
+720
+]
+},
+"wear/p/dt_walk.webp": {
+"bytes": 65544,
+"size": [
+720,
+720
+]
+},
+"wear/p/greenside.webp": {
+"bytes": 33716,
+"size": [
+864,
+1300
+]
+},
+"wear/p/hc0.webp": {
+"bytes": 13884,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc1.webp": {
+"bytes": 13766,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc2.webp": {
+"bytes": 13818,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc3.webp": {
+"bytes": 13794,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc4.webp": {
+"bytes": 13798,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc5.webp": {
+"bytes": 13684,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc6.webp": {
+"bytes": 13702,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc7.webp": {
+"bytes": 13648,
+"size": [
+784,
+818
+]
+},
+"wear/p/hc8.webp": {
+"bytes": 13584,
+"size": [
+784,
+818
+]
+},
+"wear/p/hcream.webp": {
+"bytes": 57502,
+"size": [
+707,
+1500
+]
+},
+"wear/p/hctop.webp": {
+"bytes": 18378,
+"size": [
+784,
+702
+]
+},
+"wear/p/hgray.webp": {
+"bytes": 28404,
+"size": [
+816,
+1458
+]
+},
+"wear/p/hnavy.webp": {
+"bytes": 72846,
+"size": [
+875,
+1600
+]
+},
+"wear/p/k0.webp": {
+"bytes": 240852,
+"size": [
+1020,
+1168
+]
+},
+"wear/p/k1.webp": {
+"bytes": 234996,
+"size": [
+1000,
+1191
+]
+},
+"wear/p/k2.webp": {
+"bytes": 299728,
+"size": [
+894,
+1157
+]
+},
+"wear/p/ogray.webp": {
+"bytes": 29716,
+"size": [
+912,
+900
+]
+},
+"wear/p/onavy.webp": {
+"bytes": 19920,
+"size": [
+769,
+700
+]
+},
+"wear/p/t0.webp": {
+"bytes": 88774,
+"size": [
+622,
+622
+]
+},
+"wear/p/t1.webp": {
+"bytes": 13240,
+"size": [
+632,
+632
+]
+},
+"wear/p/t2.webp": {
+"bytes": 14248,
+"size": [
+760,
+760
+]
+},
+"wear/p/t3.webp": {
+"bytes": 38958,
+"size": [
+622,
+622
+]
+},
+"wear/p/t4.webp": {
+"bytes": 14136,
+"size": [
+760,
+760
+]
+},
+"wear/p/t5.webp": {
+"bytes": 13586,
+"size": [
+512,
+512
+]
+},
+"wear/p/t6.webp": {
+"bytes": 30876,
+"size": [
+680,
+680
+]
+},
+"wear/p/t7.webp": {
+"bytes": 19204,
+"size": [
+760,
+760
+]
+},
+"wear/p/t8.webp": {
+"bytes": 85696,
+"size": [
+760,
+760
+]
+},
+"wear/p/t_aran.webp": {
+"bytes": 93438,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_blackset.webp": {
+"bytes": 13338,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_cable.webp": {
+"bytes": 67554,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_cpuffer.webp": {
+"bytes": 33246,
+"size": [
+675,
+900
+]
+},
+"wear/p/t_cream.webp": {
+"bytes": 33754,
+"size": [
+675,
+900
+]
+},
+"wear/p/t_dpuffer.webp": {
+"bytes": 44406,
+"size": [
+660,
+880
+]
+},
+"wear/p/t_gray.webp": {
+"bytes": 16840,
+"size": [
+570,
+760
+]
+},
+"wear/p/t_green.webp": {
+"bytes": 17714,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_half.webp": {
+"bytes": 18160,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_jean.webp": {
+"bytes": 27384,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_knit.webp": {
+"bytes": 122594,
+"size": [
+645,
+860
+]
+},
+"wear/p/t_mocha.webp": {
+"bytes": 18822,
+"size": [
+675,
+900
+]
+},
+"wear/p/t_mocha2.webp": {
+"bytes": 25046,
+"size": [
+712,
+950
+]
+},
+"wear/p/t_navy.webp": {
+"bytes": 35272,
+"size": [
+720,
+960
+]
+},
+"wear/p/t_sit.webp": {
+"bytes": 15416,
+"size": [
+583,
+778
+]
+},
+"wear/p/t_walk.webp": {
+"bytes": 134414,
+"size": [
+637,
+850
+]
+},
+"wear/p/w_aran.webp": {
+"bytes": 134020,
+"size": [
+1000,
+1191
+]
+},
+"wear/p/w_blackpants.webp": {
+"bytes": 21944,
+"size": [
+864,
+1300
+]
+},
+"wear/p/w_blackset.webp": {
+"bytes": 16642,
+"size": [
+819,
+1300
+]
+},
+"wear/p/w_cable.webp": {
+"bytes": 139842,
+"size": [
+1020,
+1168
+]
+},
+"wear/p/w_chino.webp": {
+"bytes": 18630,
+"size": [
+671,
+1300
+]
+},
+"wear/p/w_cpuffer.webp": {
+"bytes": 27704,
+"size": [
+693,
+1300
+]
+},
+"wear/p/w_cream.webp": {
+"bytes": 37478,
+"size": [
+646,
+1300
+]
+},
+"wear/p/w_dpuffer.webp": {
+"bytes": 46058,
+"size": [
+722,
+1300
+]
+},
+"wear/p/w_gray.webp": {
+"bytes": 16832,
+"size": [
+728,
+1300
+]
+},
+"wear/p/w_green.webp": {
+"bytes": 21060,
+"size": [
+745,
+1300
+]
+},
+"wear/p/w_greenside.webp": {
+"bytes": 27120,
+"size": [
+864,
+1300
+]
+},
+"wear/p/w_half.webp": {
+"bytes": 37784,
+"size": [
+883,
+1300
+]
+},
+"wear/p/w_jean.webp": {
+"bytes": 34530,
+"size": [
+647,
+1300
+]
+},
+"wear/p/w_jeanside.webp": {
+"bytes": 29150,
+"size": [
+687,
+1300
+]
+},
+"wear/p/w_knit.webp": {
+"bytes": 222896,
+"size": [
+930,
+1280
+]
+},
+"wear/p/w_mocha.webp": {
+"bytes": 27780,
+"size": [
+921,
+1292
+]
+},
+"wear/p/w_mocha2.webp": {
+"bytes": 29052,
+"size": [
+908,
+1300
+]
+},
+"wear/p/w_navy.webp": {
+"bytes": 42036,
+"size": [
+711,
+1300
+]
+},
+"wear/p/w_sit.webp": {
+"bytes": 16516,
+"size": [
+584,
+957
+]
+},
+"wear/p/w_walk.webp": {
+"bytes": 131916,
+"size": [
+668,
+1300
+]
+}
+}

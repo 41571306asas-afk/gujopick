@@ -38,6 +38,8 @@ export function business(input,strict=true){
   const value=input.treatment?.[k]
   if(value&&typeof value.color==='string'&&/^[0-9a-f]{6}$/.test(value.color))p.treatment[k]={color:value.color,cut:value.cut===true}
  }
+ if(['supercar','detailing'].includes(p.template))p.originalMotion=input.mediaMode==='original'||(input.mediaMode!=='company'&&/자동차|중고차|모터스|슈퍼카|세차|디테일링|랩핑/.test(p.industry))
+ if(['original','company'].includes(input.mediaMode))p.mediaMode=input.mediaMode
  return p
 }
 export function businessPage(p,images={},canonical='',trial=true){
@@ -48,6 +50,7 @@ export function businessPage(p,images={},canonical='',trial=true){
  const schema={'@context':'https://schema.org','@type':'LocalBusiness',name,description:desc,telephone:p.phone,address:p.address||undefined,email:p.email||undefined,url:canonical||undefined,sameAs:[p.place,p.kakao,p.instagram].filter(Boolean),hasMap:map||undefined,...(p.items?{hasOfferCatalog:{'@type':'OfferCatalog',name:'서비스 안내',itemListElement:p.items.split('\n').filter(Boolean).map(name=>({'@type':'Service',name}))}}:{})}
  if(p.kit&&!p.design.sections.includes('items'))delete schema.hasOfferCatalog
  const frame=p.template==='dealer-3d'?'14':p.template==='detailing'?'15':p.template==='supercar'?'16':p.template==='bike'?'13':p.template==='fashion'?'11':p.template==='stay'?'12':/^pension-\d{2}$/.test(p.template)?p.template.slice(-2):null
+ const bikeRide=p.template==='bike'&&/바이크|오토바이|이륜차|모터사이클/.test(p.industry)
  const hasPhotos=['cover','second','third','fourth','fifth','space'].some(k=>images[k])
  const payload=JSON.stringify({profile:p,images,trial}).replaceAll('<','\\u003c')
  const head=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,7 +63,7 @@ export function businessPage(p,images={},canonical='',trial=true){
  }
  if(p.kit)return head+kitBody(p,images,esc,map)
  return head+`<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Serif+KR:wght@600;700;900&display=swap">${frame?'':'<link rel="stylesheet" href="/assets/index-j7k4jy51.css">'}<style>body{margin:0;overflow-wrap:anywhere}#starting{padding:6vw}img{object-fit:cover}</style></head>
- <body><div data-generated-space-root><div id="starting"><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>${esc(p.items)}</p></div></div><script id="gp-payload" type="application/json">${payload}</script>${hasPhotos?'<script defer src="/photo-motion.js"></script>':''}${(!hasPhotos||p.template==='dealer-3d')&&['dealer-3d','detailing','supercar','bike','cinematic'].includes(p.template)?'<script defer src="/industry-motion.js"></script>':''}<script defer src="/${frame?'frame-'+frame:'customer-layout'}.js"></script>${p.background?'<script defer src="/site-color.js"></script>':''}</body></html>`
+ <body><div data-generated-space-root><div id="starting"><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>${esc(p.items)}</p></div></div><script id="gp-payload" type="application/json">${payload}</script>${p.originalMotion&&p.template==='supercar'?'<script defer src="/velora-libs.js"></script>':''}${hasPhotos&&!p.originalMotion?'<script defer src="/photo-motion.js"></script>':''}${!bikeRide&&!p.originalMotion&&(!hasPhotos||p.template==='dealer-3d')&&['dealer-3d','detailing','supercar','bike','cinematic'].includes(p.template)?'<script defer src="/industry-motion.js"></script>':''}${p.background?'<script defer src="/site-color.js"></script>':''}<script defer src="/${frame?'frame-'+frame:'customer-layout'}.js"></script></body></html>`
 }
 export const enabled=['hair','dealer-3d','detailing','supercar','nail','bar','bakery','restaurant','pilates','gym','cafe','company','cinematic','car',...Object.keys(wearKeys),'stay','bike',...styles.filter(x=>x[0].startsWith('pension-')).map(x=>x[0])]
 

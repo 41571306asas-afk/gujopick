@@ -44,9 +44,9 @@ for(const path of fs.readdirSync('public',{recursive:true})){
  let html=read(p)
  if(path==='forge13.html')html=html.replace('<html lang="ko">','<html lang="ko"><head>').replace('<header>','</head><body><header>')
  if(!/<\/head>/i.test(html))throw Error('Missing head: '+path)
- const mode=path==='index.html'||path==='portfolio.html'||path.startsWith('portfolio/')||['contact.html','diagnosis.html'].includes(path)?'overlay':
+ const mode=path==='index.html'||path==='portfolio.html'||path==='examples.html'||path.startsWith('portfolio/')||['contact.html','diagnosis.html'].includes(path)?'overlay':
   path==='me.html'?'editor':
-  /^(dealer\/|stay\/|bike\/|wear\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
+  /^(dealer\/|stay\/|bike\/|wear\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
   path==='order.html'?'order':
   /^(me-service\.|me\/|menu-photo\.|profile\.|booth\.)/.test(path)?'tools':'simple'
  html=html.replace('<body', '<body data-gp-layout="'+mode+'"').replace(/<link\b[^>]*\brel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'')

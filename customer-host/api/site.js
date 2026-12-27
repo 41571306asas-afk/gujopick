@@ -6,7 +6,8 @@ export default async function site(req,res){
  if(req.method!=='GET'&&!lead||!/^[a-z0-9.-]+$/.test(host))return res.status(404).end()
  const url=new URL('https://gujopick.com/api/projects')
  url.searchParams.set('website',host)
- if(/^\/(?:site-color|wear-(?:mono|hood|used|knit|tailor|denim))\.js$/.test(path)||/^\/wear\/p\/[a-z0-9_-]+\.webp$/i.test(path)||/^\/frame-(0[1-9]|1[0-6])\.js$/.test(path)||['/assets/index-j7k4jy51.css','/customer-layout.js','/industry-motion.js','/photo-motion.js'].includes(path)){url.pathname=path;url.search=''}
+ if(/^\/(?:velora-libs\.js|forge13\.mp4|g63-mobile\.mp4|assets\/supercar-[a-z0-9-]+\.(?:glb|mp4)|dealer\/cars\/\d+\/[a-z0-9_-]+\.(?:json|webp|png))$/.test(path)){url.pathname=path;url.search=''}
+ else if(/^\/bike\/img\/ride-[lp](?:-[01])?\.(?:webp|mp4)$/.test(path)||/^\/(?:site-color|wear-(?:mono|hood|used|knit|tailor|denim))\.js$/.test(path)||/^\/wear\/p\/[a-z0-9_-]+\.webp$/i.test(path)||/^\/frame-(0[1-9]|1[0-6])\.js$/.test(path)||['/assets/index-j7k4jy51.css','/customer-layout.js','/industry-motion.js','/photo-motion.js'].includes(path)){url.pathname=path;url.search=''}
  else if(lead)url.searchParams.set('lead','host')
  else if(/^\/tpl\/media\/[a-z0-9-]+\.webp$/.test(path)){url.pathname=path;url.search=''}
  else if(path==='/sitemap.xml')url.searchParams.set('map','1')

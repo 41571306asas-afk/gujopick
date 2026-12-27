@@ -81,4 +81,8 @@ function sync(){
 let q=false;const tick=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;sync();const t=target();if(!t&&where||t&&t.key!==where)apply()})}
 new MutationObserver(tick).observe(document.documentElement,{childList:true,subtree:true});tick()
 globalThis.gpBackground=()=>color
+globalThis.gpMakeSite=id=>{
+ const pkg=/^(phone|hair|pet)-(.+)$/.exec(id)
+ location.assign(pkg?'/maker.html?sample='+encodeURIComponent(pkg[2])+'#/new':'/projects.html?sample='+encodeURIComponent(id)+(color?'&bg='+encodeURIComponent(color):''))
+}
 })()

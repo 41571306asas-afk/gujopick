@@ -1,0 +1,1043 @@
+{
+ "contract": 1,
+ "id": "pension-07",
+ "no": 21,
+ "name": "달빛정원",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 밤 시네마틱형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/07-moonlit-garden.html",
+  "url": "/pension/07-moonlit-garden.html"
+ },
+ "business": {
+  "name": "달빛정원"
+ },
+ "text": [
+  {
+   "key": "nav.link",
+   "value": "달빛정원MOONLIT GARDEN",
+   "at": "nav>a",
+   "ui": true,
+   "max": 22
+  },
+  {
+   "key": "nav.link2",
+   "value": "밤의 시간",
+   "at": "nav>div>a:nth-of-type(1)",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "nav.link3",
+   "value": "객실",
+   "at": "nav>div>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link4",
+   "value": "예약하기",
+   "at": "nav>div>a:nth-of-type(3)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "top.body",
+   "value": "— the night belongs to you",
+   "at": "#top>div:nth-of-type(3)>p:nth-of-type(1)",
+   "max": 32
+  },
+  {
+   "key": "top.title",
+   "value": "달이 뜨면,\n정원이 열립니다",
+   "at": "#top>div:nth-of-type(3)>h1",
+   "max": 19
+  },
+  {
+   "key": "top.body2",
+   "value": "해가 지고 나서야 비로소 시작되는 숙소입니다. 41도의 노천탕에 몸을 담그고, 김이 오르는 수면 너머로 달을 올려다보는 밤. 체크인은 늦게, 아침은 더 늦게.",
+   "at": "#top>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 110
+  },
+  {
+   "key": "top.text",
+   "value": "노천탕 수온 41℃ 유지",
+   "at": "#top>div:nth-of-type(3)>div>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "top.text2",
+   "value": "체크인 16:00",
+   "at": "#top>div:nth-of-type(3)>div>span:nth-of-type(2)",
+   "max": 13
+  },
+  {
+   "key": "top.text3",
+   "value": "체크아웃 12:00",
+   "at": "#top>div:nth-of-type(3)>div>span:nth-of-type(3)",
+   "max": 14
+  },
+  {
+   "key": "top.text4",
+   "value": "객실 단 세 채",
+   "at": "#top>div:nth-of-type(3)>div>span:nth-of-type(4)",
+   "max": 12
+  },
+  {
+   "key": "top.text5",
+   "value": "SCROLL INTO THE NIGHT",
+   "at": "#top>div:nth-of-type(4)",
+   "max": 26
+  },
+  {
+   "key": "night.body",
+   "value": "The Night Hours",
+   "at": "#night>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 19
+  },
+  {
+   "key": "night.heading",
+   "value": "하룻밤을 세 막으로\n나눠 드립니다",
+   "at": "#night>div:nth-of-type(1)>h2",
+   "max": 22
+  },
+  {
+   "key": "night.body2",
+   "value": "달빛정원의 시간표는 낮이 아니라 밤을 기준으로 짭니다. 도착해서 잠들기까지, 서두를 일은 하나도 없습니다.",
+   "at": "#night>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 74
+  },
+  {
+   "key": "night.caption",
+   "value": "ACT I — THE BATH",
+   "at": "#night>div:nth-of-type(2)>figure>figcaption",
+   "max": 20
+  },
+  {
+   "key": "night.text",
+   "value": "19:30",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "night.sub",
+   "value": "첫 번째 막, 물에 잠기는 시간",
+   "at": "#night>div:nth-of-type(2)>div>h3",
+   "max": 21
+  },
+  {
+   "key": "night.body3",
+   "value": "객실마다 딸린 노천탕은 도착 시간에 맞춰 41도로 데워 둡니다. 편백 향이 옅게 도는 물에 어깨까지 잠기면, 낮 동안 쌓인 소음이 천천히 가라앉습니다. 수건과 가운, 따뜻한 보리차는 탕 옆에 준비해 둡니다.",
+   "at": "#night>div:nth-of-type(2)>div>p",
+   "max": 144
+  },
+  {
+   "key": "night.note",
+   "value": "수온",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(1)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text2",
+   "value": "41℃",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(1)>span",
+   "max": 7
+  },
+  {
+   "key": "night.note2",
+   "value": "탕 깊이",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(2)>small",
+   "max": 8
+  },
+  {
+   "key": "night.text3",
+   "value": "72cm",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(2)>span",
+   "max": 8
+  },
+  {
+   "key": "night.note3",
+   "value": "이용",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(3)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text4",
+   "value": "밤새 자유롭게",
+   "at": "#night>div:nth-of-type(2)>div>div:nth-of-type(2)>div:nth-of-type(3)>span",
+   "max": 11
+  },
+  {
+   "key": "night.caption2",
+   "value": "ACT II — THE TABLE",
+   "at": "#night>div:nth-of-type(3)>figure>figcaption",
+   "max": 22
+  },
+  {
+   "key": "night.text5",
+   "value": "21:00",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "night.sub2",
+   "value": "두 번째 막, 와인과 늦은 저녁",
+   "at": "#night>div:nth-of-type(3)>div>h3",
+   "max": 21
+  },
+  {
+   "key": "night.body4",
+   "value": "정원이 보이는 다이닝에서 그날의 코스가 천천히 나옵니다. 하우스 와인은 밤공기와 어울리는 드라이한 레드로 골라 두었고, 원하시면 객실 테라스로도 옮겨 드립니다. 식사가 끝나도 자리는 비워 달라고 하지 않습니다.",
+   "at": "#night>div:nth-of-type(3)>div>p",
+   "max": 146
+  },
+  {
+   "key": "night.note4",
+   "value": "코스",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(1)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text6",
+   "value": "5가지",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(1)>span",
+   "max": 7
+  },
+  {
+   "key": "night.note5",
+   "value": "와인",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(2)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text7",
+   "value": "글라스 2잔 포함",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "night.note6",
+   "value": "마지막 주문",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(3)>small",
+   "max": 10
+  },
+  {
+   "key": "night.text8",
+   "value": "23:30",
+   "at": "#night>div:nth-of-type(3)>div>div:nth-of-type(2)>div:nth-of-type(3)>span",
+   "max": 9
+  },
+  {
+   "key": "night.caption3",
+   "value": "ACT III — THE SLEEP",
+   "at": "#night>div:nth-of-type(4)>figure>figcaption",
+   "max": 24
+  },
+  {
+   "key": "night.text9",
+   "value": "00:00",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "night.sub3",
+   "value": "세 번째 막, 아무것도 하지 않는 밤",
+   "at": "#night>div:nth-of-type(4)>div>h3",
+   "max": 25
+  },
+  {
+   "key": "night.body5",
+   "value": "침실 조명은 촛불 밝기까지 낮출 수 있고, 창밖으로는 정원 등불만 남습니다. 알람은 맞춰 두지 마세요. 조식은 열 시까지, 체크아웃은 정오입니다. 늦잠이 이 숙소의 마지막 서비스입니다.",
+   "at": "#night>div:nth-of-type(4)>div>p",
+   "max": 129
+  },
+  {
+   "key": "night.note7",
+   "value": "조식",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(1)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text10",
+   "value": "08:00 – 10:00",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(1)>span",
+   "max": 17
+  },
+  {
+   "key": "night.note8",
+   "value": "체크아웃",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(2)>small",
+   "max": 8
+  },
+  {
+   "key": "night.text11",
+   "value": "12:00",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(2)>span",
+   "max": 9
+  },
+  {
+   "key": "night.note9",
+   "value": "암막",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(3)>small",
+   "max": 6
+  },
+  {
+   "key": "night.text12",
+   "value": "완전 암막 커튼",
+   "at": "#night>div:nth-of-type(4)>div>div:nth-of-type(2)>div:nth-of-type(3)>span",
+   "max": 12
+  },
+  {
+   "key": "rooms.body",
+   "value": "Three Rooms Only",
+   "at": "#rooms>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 20
+  },
+  {
+   "key": "rooms.heading",
+   "value": "객실은 세 채뿐입니다",
+   "at": "#rooms>div:nth-of-type(1)>h2",
+   "max": 15
+  },
+  {
+   "key": "rooms.body2",
+   "value": "옆으로 끌어 넘겨 보세요. 세 채 모두 전용 노천탕을 갖추고 있고, 차이는 정원과의 거리와 침실의 크기뿐입니다.",
+   "at": "#rooms>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 78
+  },
+  {
+   "key": "rooms.sub",
+   "value": "초승달",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(1)>h3",
+   "max": 7
+  },
+  {
+   "key": "rooms.text",
+   "value": "Crescent",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(1)>span",
+   "max": 12
+  },
+  {
+   "key": "rooms.body3",
+   "value": "정원 가장 안쪽, 등불이 가장 적게 닿는 방. 둘이서 조용히 머물기 좋고, 탕에서 올려다보는 하늘의 폭이 가장 넓습니다.",
+   "at": "#carousel>article:nth-of-type(1)>div>p",
+   "max": 84
+  },
+  {
+   "key": "rooms.text2",
+   "value": "2인 기준 · 최대 3인",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text3",
+   "value": "전용 노천탕",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text4",
+   "value": "퀸 베드",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(2)>span:nth-of-type(3)",
+   "max": 8
+  },
+  {
+   "key": "rooms.text5",
+   "value": "18평",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(2)>span:nth-of-type(4)",
+   "max": 7
+  },
+  {
+   "key": "rooms.note",
+   "value": "1박",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(3)>div>small",
+   "max": 6
+  },
+  {
+   "key": "rooms.text6",
+   "value": "189,000",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(3)>div>b",
+   "max": 11
+  },
+  {
+   "key": "rooms.text7",
+   "value": "원부터",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(3)>div>em",
+   "max": 7
+  },
+  {
+   "key": "rooms.button",
+   "value": "이 방으로 예약",
+   "at": "#carousel>article:nth-of-type(1)>div>div:nth-of-type(3)>button",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "rooms.sub2",
+   "value": "반달",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(1)>h3",
+   "max": 6
+  },
+  {
+   "key": "rooms.text8",
+   "value": "Half Moon",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(1)>span",
+   "max": 13
+  },
+  {
+   "key": "rooms.body4",
+   "value": "침실과 거실이 나뉘어 있어 한 사람은 자고 한 사람은 깨어 있어도 서로 방해하지 않습니다. 테라스에서 와인 마시기 좋은 방입니다.",
+   "at": "#carousel>article:nth-of-type(2)>div>p",
+   "max": 90
+  },
+  {
+   "key": "rooms.text9",
+   "value": "2인 기준 · 최대 4인",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text10",
+   "value": "전용 노천탕",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "rooms.text11",
+   "value": "킹 베드 + 소파베드",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(2)>span:nth-of-type(3)",
+   "max": 15
+  },
+  {
+   "key": "rooms.text12",
+   "value": "24평",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(2)>span:nth-of-type(4)",
+   "max": 7
+  },
+  {
+   "key": "rooms.note2",
+   "value": "1박",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(3)>div>small",
+   "max": 6
+  },
+  {
+   "key": "rooms.text13",
+   "value": "249,000",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(3)>div>b",
+   "max": 11
+  },
+  {
+   "key": "rooms.text14",
+   "value": "원부터",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(3)>div>em",
+   "max": 7
+  },
+  {
+   "key": "rooms.button2",
+   "value": "이 방으로 예약",
+   "at": "#carousel>article:nth-of-type(2)>div>div:nth-of-type(3)>button",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "rooms.sub3",
+   "value": "보름달",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(1)>h3",
+   "max": 7
+  },
+  {
+   "key": "rooms.text15",
+   "value": "Full Moon",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(1)>span",
+   "max": 13
+  },
+  {
+   "key": "rooms.body5",
+   "value": "가장 큰 방이자 유일하게 프라이빗 풀을 함께 갖춘 객실. 가족이나 두 커플이 함께 와도 각자의 밤을 지킬 수 있는 구조입니다.",
+   "at": "#carousel>article:nth-of-type(3)>div>p",
+   "max": 88
+  },
+  {
+   "key": "rooms.text16",
+   "value": "4인 기준 · 최대 6인",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text17",
+   "value": "노천탕 + 프라이빗 풀",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "rooms.text18",
+   "value": "침실 2",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(2)>span:nth-of-type(3)",
+   "max": 8
+  },
+  {
+   "key": "rooms.text19",
+   "value": "38평",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(2)>span:nth-of-type(4)",
+   "max": 7
+  },
+  {
+   "key": "rooms.note3",
+   "value": "1박",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(3)>div>small",
+   "max": 6
+  },
+  {
+   "key": "rooms.text20",
+   "value": "389,000",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(3)>div>b",
+   "max": 11
+  },
+  {
+   "key": "rooms.text21",
+   "value": "원부터",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(3)>div>em",
+   "max": 7
+  },
+  {
+   "key": "rooms.button3",
+   "value": "이 방으로 예약",
+   "at": "#carousel>article:nth-of-type(3)>div>div:nth-of-type(3)>button",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "rooms.body6",
+   "value": "THAT'S ALL",
+   "at": "#carousel>article:nth-of-type(4)>div>p:nth-of-type(1)",
+   "max": 14
+  },
+  {
+   "key": "rooms.body7",
+   "value": "네 번째 방은\n만들지 않기로 했습니다",
+   "at": "#carousel>article:nth-of-type(4)>div>p:nth-of-type(2)",
+   "max": 25
+  },
+  {
+   "key": "rooms.body8",
+   "value": "조용함도 객실 수만큼\n나눠 가지니까요.",
+   "at": "#carousel>article:nth-of-type(4)>div>p:nth-of-type(3)",
+   "max": 26
+  },
+  {
+   "key": "rooms.text22",
+   "value": "← DRAG →",
+   "at": "#rooms>div:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 12
+  },
+  {
+   "key": "rooms.text23",
+   "value": "01",
+   "at": "#dragNow",
+   "max": 6
+  },
+  {
+   "key": "rooms.text24",
+   "value": "/ 03",
+   "at": "#rooms>div:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "booking.body",
+   "value": "Reservation",
+   "at": "#booking>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 15
+  },
+  {
+   "key": "booking.heading",
+   "value": "오늘 밤, 달빛 아래로",
+   "at": "#booking>div:nth-of-type(2)>h2",
+   "max": 16
+  },
+  {
+   "key": "booking.body2",
+   "value": "날짜와 객실을 고르면 금액이 바로 계산됩니다. 주말(금·토) 숙박은 1박당 40,000원이 더해집니다.",
+   "at": "#booking>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 71
+  },
+  {
+   "key": "booking.label",
+   "value": "객실",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "booking.option",
+   "value": "초승달 — 189,000원 / 1박 (2인 기준)",
+   "at": "#roomSel>option:nth-of-type(1)",
+   "ui": true,
+   "max": 34
+  },
+  {
+   "key": "booking.option2",
+   "value": "반달 — 249,000원 / 1박 (2인 기준)",
+   "at": "#roomSel>option:nth-of-type(2)",
+   "ui": true,
+   "max": 32
+  },
+  {
+   "key": "booking.option3",
+   "value": "보름달 — 389,000원 / 1박 (4인 기준)",
+   "at": "#roomSel>option:nth-of-type(3)",
+   "ui": true,
+   "max": 34
+  },
+  {
+   "key": "booking.label2",
+   "value": "체크인",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "booking.label3",
+   "value": "체크아웃",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "booking.label4",
+   "value": "인원 (기준 인원 초과 시 1인 1박 30,000원)",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(4)>label",
+   "ui": true,
+   "max": 36
+  },
+  {
+   "key": "booking.label5",
+   "value": "밤을 더하는 선택",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>label",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "booking.text",
+   "value": "와인 한 병",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(1)>span>b",
+   "max": 10
+  },
+  {
+   "key": "booking.note",
+   "value": "+45,000원",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(1)>span>small",
+   "max": 12
+  },
+  {
+   "key": "booking.text2",
+   "value": "늦은 저녁 코스",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(2)>span>b",
+   "max": 12
+  },
+  {
+   "key": "booking.note2",
+   "value": "2인 +68,000원",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(2)>span>small",
+   "max": 15
+  },
+  {
+   "key": "booking.text3",
+   "value": "늦은 체크아웃",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(3)>span>b",
+   "max": 11
+  },
+  {
+   "key": "booking.note3",
+   "value": "14시 +30,000원",
+   "at": "#bookForm>div:nth-of-type(1)>div:nth-of-type(5)>div>label:nth-of-type(3)>span>small",
+   "max": 16
+  },
+  {
+   "key": "booking.text4",
+   "value": "초승달 · 1박",
+   "at": "#rRoom",
+   "max": 12
+  },
+  {
+   "key": "booking.text5",
+   "value": "189,000원",
+   "at": "#rRoomAmt",
+   "max": 12
+  },
+  {
+   "key": "booking.text6",
+   "value": "주말 추가",
+   "at": "#rWeekend",
+   "max": 9
+  },
+  {
+   "key": "booking.text7",
+   "value": "추가 인원",
+   "at": "#rGuest",
+   "max": 9
+  },
+  {
+   "key": "booking.text8",
+   "value": "선택 항목",
+   "at": "#rExtra",
+   "max": 9
+  },
+  {
+   "key": "booking.note4",
+   "value": "총 금액",
+   "at": "#bookForm>div:nth-of-type(2)>div:nth-of-type(5)>small",
+   "max": 8
+  },
+  {
+   "key": "booking.text9",
+   "value": "189,000원",
+   "at": "#rTotal",
+   "max": 12
+  },
+  {
+   "key": "booking.button",
+   "value": "이 밤으로 예약하기",
+   "at": "#bookForm>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "footer.body",
+   "value": "달빛정원",
+   "at": "footer>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "footer.body2",
+   "value": "MOONLIT GARDEN · 밤에만 열리는 정원",
+   "at": "footer>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 34
+  },
+  {
+   "key": "footer.body3",
+   "value": "체크인 16:00 · 체크아웃 12:00",
+   "at": "footer>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 28
+  },
+  {
+   "key": "footer.body4",
+   "value": "노천탕은 객실마다 전용으로 운영됩니다",
+   "at": "footer>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 25
+  },
+  {
+   "key": "footer.body5",
+   "value": "이 페이지는 예시 템플릿입니다. 사진과 가격은 모두 예시 사진/가격이며, 실제 숙소·실제 예약이 아닙니다. 예약 버튼을 눌러도 실제 예약이나 결제가 진행되지 않습니다.",
+   "at": "footer>p",
+   "max": 116
+  }
+ ],
+ "images": [
+  {
+   "key": "top.image1",
+   "src": "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=80",
+   "alt": "밤하늘 아래 호숫가 숙소",
+   "at": "#top>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ]
+  },
+  {
+   "key": "top.image2",
+   "src": "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80",
+   "alt": "",
+   "at": "#top>div:nth-of-type(2)>img",
+   "mobile": [
+    255,
+    255
+   ],
+   "pc": [
+    520,
+    520
+   ]
+  },
+  {
+   "key": "night.image3",
+   "src": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1600&q=80",
+   "alt": "따뜻한 물에 몸을 담그는 노천탕",
+   "at": "#night>div:nth-of-type(2)>figure>img",
+   "mobile": [
+    363,
+    447
+   ],
+   "pc": [
+    667,
+    468
+   ]
+  },
+  {
+   "key": "night.image4",
+   "src": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "촛불이 켜진 저녁 식탁",
+   "at": "#night>div:nth-of-type(3)>figure>img",
+   "mobile": [
+    363,
+    447
+   ],
+   "pc": [
+    667,
+    468
+   ]
+  },
+  {
+   "key": "night.image5",
+   "src": "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=80",
+   "alt": "포근한 침구가 놓인 침실",
+   "at": "#night>div:nth-of-type(4)>figure>img",
+   "mobile": [
+    363,
+    447
+   ],
+   "pc": [
+    667,
+    468
+   ]
+  },
+  {
+   "key": "rooms.image6",
+   "src": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80",
+   "alt": "초승달 객실 침실",
+   "at": "#carousel>article:nth-of-type(1)>img",
+   "mobile": [
+    319,
+    327
+   ],
+   "pc": [
+    558,
+    342
+   ]
+  },
+  {
+   "key": "rooms.image7",
+   "src": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+   "alt": "반달 객실 침실",
+   "at": "#carousel>article:nth-of-type(2)>img",
+   "mobile": [
+    319,
+    327
+   ],
+   "pc": [
+    558,
+    342
+   ]
+  },
+  {
+   "key": "rooms.image8",
+   "src": "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=80",
+   "alt": "보름달 객실과 수영장",
+   "at": "#carousel>article:nth-of-type(3)>img",
+   "mobile": [
+    319,
+    327
+   ],
+   "pc": [
+    558,
+    342
+   ]
+  },
+  {
+   "key": "booking.image9",
+   "src": "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1600&q=80",
+   "alt": "",
+   "at": "#booking>div:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    1278
+   ],
+   "pc": [
+    1440,
+    1221
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/07-moonlit-garden.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "price": "number",
+    "base": "number",
+    "max": "number"
+   },
+   "alsoInHtml": {
+    "초승달": 4,
+    "반달": 3,
+    "보름달": 3
+   },
+   "rows": [
+    {
+     "name": "초승달",
+     "price": 189000,
+     "base": 2,
+     "max": 3
+    },
+    {
+     "name": "반달",
+     "price": 249000,
+     "base": 2,
+     "max": 4
+    },
+    {
+     "name": "보름달",
+     "price": 389000,
+     "base": 4,
+     "max": 6
+    }
+   ]
+  },
+  "extraNames": {
+   "label": "추가 항목 이름",
+   "where": "pension/07-moonlit-garden.html의 extraNames",
+   "count": 3,
+   "fields": {
+    "exWine": "text",
+    "exDinner": "text",
+    "exLate": "text"
+   },
+   "rows": {
+    "exWine": "와인 한 병",
+    "exDinner": "늦은 저녁 코스",
+    "exLate": "늦은 체크아웃"
+   }
+  }
+ },
+ "rules": [
+  {
+   "name": "WEEKEND",
+   "value": 40000,
+   "code": "WEEKEND=40000"
+  },
+  {
+   "name": "EXTRA_GUEST",
+   "value": 30000,
+   "code": "EXTRA_GUEST=30000"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 45000,
+   "label": "와인 한 병+45,000원",
+   "at": "#exWine"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 68000,
+   "label": "늦은 저녁 코스2인 +68,000원",
+   "at": "#exDinner"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 30000,
+   "label": "늦은 체크아웃14시 +30,000원",
+   "at": "#exLate"
+  }
+ ],
+ "palette": [
+  "#c6cbd9",
+  "#0a0f22",
+  "#e9e6da",
+  "#9aa3b8",
+  "#5d6580",
+  "#d8b978",
+  "#f0d9a0",
+  "#05070f"
+ ],
+ "theme": [
+  {
+   "key": "--ink",
+   "value": "#e9e6da",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--dim",
+   "value": "#9aa3b8",
+   "at": ":root --dim"
+  },
+  {
+   "key": "--faint",
+   "value": "#5d6580",
+   "at": ":root --faint"
+  },
+  {
+   "key": "--gold",
+   "value": "#d8b978",
+   "at": ":root --gold"
+  },
+  {
+   "key": "--gold2",
+   "value": "#f0d9a0",
+   "at": ":root --gold2"
+  },
+  {
+   "key": "--bg",
+   "value": "#05070f",
+   "at": ":root --bg"
+  },
+  {
+   "key": "--bg2",
+   "value": "#0a0f22",
+   "at": ":root --bg2"
+  },
+  {
+   "key": "--line",
+   "value": "rgba(233,230,218,.14)",
+   "at": ":root --line"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "stars",
+   "label": "반짝이는 별밤",
+   "does": "화면 전체에 별이 깜빡인다.",
+   "needs": [],
+   "code": [
+    "function drawStars()"
+   ],
+   "limits": "고객 데이터 없음. 어두운 배경에서만 보인다."
+  },
+  {
+   "key": "drag",
+   "label": "끌어서 넘기는 객실",
+   "does": "객실 카드를 끌면 진행 막대와 번호가 따라간다.",
+   "needs": [
+    "객실 카드 3장"
+   ],
+   "code": [
+    "car.scrollLeft=startScroll-dx"
+   ],
+   "limits": "번호 계산이 3장 기준이다."
+  },
+  {
+   "key": "booking",
+   "label": "숙박료 계산",
+   "does": "주말 추가와 인원 추가를 줄마다 보여 준다.",
+   "needs": [
+    "collections.ROOMS",
+    "rules"
+   ],
+   "code": [
+    "weekendNights*WEEKEND"
+   ],
+   "limits": ""
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-07",
+   "renderer": "frame-07"
+  }
+ }
+}

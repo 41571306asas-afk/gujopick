@@ -5,7 +5,9 @@ export function hall(){
  return [
  'const Env=(()=>{',src('src/env'),'return {HALL,bayZ,baySide,setBays,U,ENV_GLSL}})();',
  'const World=(()=>{const {HALL:H,U,ENV_GLSL,bayZ,baySide}=Env;',src('src/letters'),src('src/world'),'return {Mirror,makeHall,shadowDecal,beam}})();',
- 'const Showroom=(()=>{const {U,HALL:H,bayZ,baySide,setBays}=Env;const {Mirror,makeHall,shadowDecal,beam}=World;const modelOf=()=>({photo:true});',
+ 'const {MODELS,modelOf,PAINTS}=(()=>{',src('js/schema').split('const WALLS =')[0],'return {MODELS,modelOf,PAINTS}})();',
+ 'const {Car,paintState,DIR}=(()=>{const {U,ENV_GLSL}=Env;',src('src/car').replace("'cars/'","'/dealer/cars/'"),'return {Car,paintState,DIR}})();',
+ 'const Showroom=(()=>{const {U,HALL:H,bayZ,baySide,setBays}=Env;const {Mirror,makeHall,shadowDecal,beam}=World;',
  src('js/hall').replace('m.onload =','m.crossOrigin="anonymous";m.onload ='),'return Showroom})();',
  read('dealer/js/app.js').split('\n').slice(12,15).join('\n'),read('studio/hall-bind.js')].join('\n')
 }

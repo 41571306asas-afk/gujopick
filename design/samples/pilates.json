@@ -1,0 +1,611 @@
+{
+ "contract": 1,
+ "id": "pilates",
+ "no": 3,
+ "name": "숨결 필라테스",
+ "category": "필라테스",
+ "structure": "프로그램 · 후기형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "xR",
+  "data": "Ce[id=pilates]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "숨결 필라테스",
+  "address": "서울 성동구 성수이로 일대",
+  "hours": "평일 07:00 – 22:00 · 토 09:00 – 15:00",
+  "closed": "일요일 휴무"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#245c4d",
+   "at": "Ce[id=pilates].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#eef2ec",
+   "at": "Ce[id=pilates].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "한 번에 네 명까지만\n수업합니다",
+   "at": "Ce[id=pilates].headline",
+   "used": false,
+   "max": 21
+  },
+  {
+   "key": "sub",
+   "value": "강사가 자세를 직접 봐주는 소수 정원 수업. 처음 오시는 분도 부담 없이 시작할 수 있습니다.",
+   "at": "Ce[id=pilates].sub",
+   "used": true,
+   "max": 65
+  },
+  {
+   "key": "aboutTitle",
+   "value": "많이보다, 제대로 움직이는 수업",
+   "at": "Ce[id=pilates].aboutTitle",
+   "used": false,
+   "max": 21
+  },
+  {
+   "key": "about",
+   "value": "숨결 필라테스는 한 수업에 네 명까지만 받습니다. 강사가 한 사람 한 사람의 자세를 직접 확인하고 교정합니다. 허리 통증, 거북목, 산후 회복처럼 목적에 맞춘 프로그램도 상담 후 설계해 드립니다.",
+   "at": "Ce[id=pilates].about",
+   "used": false,
+   "max": 136
+  },
+  {
+   "key": "menuTitle",
+   "value": "수업과 가격",
+   "at": "Ce[id=pilates].menuTitle",
+   "used": false,
+   "max": 10
+  },
+  {
+   "key": "menuSub",
+   "value": "회당 가격을 그대로 적어 두었습니다. 어떤 수업이 맞을지 모르겠다면 체험 수업부터 받아보세요.",
+   "at": "Ce[id=pilates].menuSub",
+   "used": true,
+   "max": 65
+  },
+  {
+   "key": "cardAction",
+   "value": "수업 신청",
+   "at": "Ce[id=pilates].cardAction",
+   "used": true,
+   "max": 9
+  },
+  {
+   "key": "cta",
+   "value": "체험 수업 신청하기",
+   "at": "Ce[id=pilates].cta",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "체험 신청",
+   "at": "Ce[id=pilates].quote.navLabel",
+   "used": false,
+   "max": 9
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "체험 수업",
+   "at": "Ce[id=pilates].quote.eyebrow",
+   "used": true,
+   "max": 9
+  },
+  {
+   "key": "quote.title",
+   "value": "등록 전에, 한 번 받아보세요",
+   "at": "Ce[id=pilates].quote.title",
+   "used": true,
+   "max": 20
+  },
+  {
+   "key": "quote.desc",
+   "value": "체험 수업 50분 동안 체형을 분석하고 어떤 수업이 맞는지 함께 정합니다. 체험 후 등록을 강요하지 않습니다.",
+   "at": "Ce[id=pilates].quote.desc",
+   "used": true,
+   "max": 76
+  },
+  {
+   "key": "quote.cta",
+   "value": "체험 수업 전화 신청",
+   "at": "Ce[id=pilates].quote.cta",
+   "used": true,
+   "max": 15
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 신청하기",
+   "at": "Ce[id=pilates].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "목적별 프로그램"
+  },
+  {
+   "value": "수업과 가격"
+  },
+  {
+   "value": "시간표"
+  },
+  {
+   "value": "후기"
+  },
+  {
+   "value": "오시는 길"
+  },
+  {
+   "value": "체험 예약"
+  },
+  {
+   "value": "숨결 필라테스 · 성수"
+  },
+  {
+   "value": "네 명까지만,"
+  },
+  {
+   "value": "한 명씩 제대로 봅니다"
+  },
+  {
+   "value": "체험 수업 신청"
+  },
+  {
+   "value": "프로그램 보기"
+  },
+  {
+   "value": "숨결의 약속"
+  },
+  {
+   "value": "수업의 질은"
+  },
+  {
+   "value": "강사의 공부에서 나옵니다"
+  },
+  {
+   "value": "4명"
+  },
+  {
+   "value": "한 수업 최대 정원"
+  },
+  {
+   "value": "강사가 모든 회원의 자세를 직접 확인하고 교정할 수 있는 인원만 받습니다."
+  },
+  {
+   "value": "연 6회"
+  },
+  {
+   "value": "강사 재교육 세미나"
+  },
+  {
+   "value": "강사는 가르치는 사람인 동시에 배우는 사람. 정기 세미나로 전문성을 지킵니다."
+  },
+  {
+   "value": "체형 분석 상담"
+  },
+  {
+   "value": "첫 방문 시 체형을 분석하고, 목적에 맞는 프로그램 방향을 함께 정합니다."
+  },
+  {
+   "value": "지금 몸에서"
+  },
+  {
+   "value": "가장 불편한 곳은 어디인가요?"
+  },
+  {
+   "value": "허리 통증, 새로 맞은 엄마의 시간, 더 멀리 보내고 싶은 스윙 — 지금 당신의 이야기에 맞춰 평가하고 설계합니다."
+  },
+  {
+   "value": "${o.tag} 프로그램 상담 신청",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "상담 신청"
+  },
+  {
+   "value": "개인 · 듀엣 · 그룹"
+  },
+  {
+   "value": "수업 시간표"
+  },
+  {
+   "value": "이번 주 수업 시간"
+  },
+  {
+   "value": "개인 수업과 듀엣 수업은 원하시는 시간에 맞춰 따로 잡아 드립니다."
+  },
+  {
+   "value": "회원 후기"
+  },
+  {
+   "value": "실제 회원들의 변화"
+  },
+  {
+   "value": "후기는 견본 예시입니다. 실제 작업 때는 스튜디오 후기로 바꿉니다."
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/pilates-main-h7pve6ta.jpg",
+   "alt": "젊은 한국인 여성이 리포머 필라테스 수업을 받는 모습",
+   "at": "Ce[id=pilates].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/pilates-detail-v98mb0z2.jpg",
+   "alt": "젊은 한국인 필라테스 강사가 리포머에서 동작을 보여주는 모습",
+   "at": "Ce[id=pilates].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/pilates-space-zdczcq7m.jpg",
+   "alt": "햇빛이 드는 밝은 필라테스 스튜디오 내부",
+   "at": "Ce[id=pilates].spacePhoto"
+  },
+  {
+   "key": "code.image1",
+   "src": "/assets/pilates-rehab-ct9cb8az.jpg",
+   "alt": "",
+   "at": "xR 안의 Bd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image2",
+   "src": "/assets/pilates-private-wpgpsv0g.jpg",
+   "alt": "",
+   "at": "xR 안의 Ad",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image3",
+   "src": "/assets/pilates-prenatal-4zchy63j.jpg",
+   "alt": "",
+   "at": "xR 안의 Yd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image4",
+   "src": "/assets/pilates-group-4dxtq8p8.jpg",
+   "alt": "",
+   "at": "xR 안의 Cd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image5",
+   "src": "/assets/pilates-duet-v8f2xxxh.jpg",
+   "alt": "",
+   "at": "xR 안의 Kd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image6",
+   "src": "/assets/pilates-trial-c424nkxh.jpg",
+   "alt": "",
+   "at": "xR 안의 Ld",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=pilates].menu",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text"
+   },
+   "rows": [
+    {
+     "name": "1:1 개인 수업",
+     "desc": "체형과 목적에 맞춘 맞춤 수업",
+     "price": "60,000원~",
+     "photo": "/assets/pilates-private-wpgpsv0g.jpg",
+     "photoAlt": "강사가 리포머에서 개인 수업을 지도하는 모습"
+    },
+    {
+     "name": "2:1 듀엣 수업",
+     "desc": "친구, 가족과 함께하는 수업",
+     "price": "40,000원~",
+     "photo": "/assets/pilates-duet-v8f2xxxh.jpg",
+     "photoAlt": "두 명이 나란히 리포머 수업을 받는 모습"
+    },
+    {
+     "name": "4:1 그룹 수업",
+     "desc": "소수 정원 리포머 수업",
+     "price": "25,000원~",
+     "photo": "/assets/pilates-group-4dxtq8p8.jpg",
+     "photoAlt": "네 명이 리포머 그룹 수업을 받는 스튜디오",
+     "badge": "인기"
+    },
+    {
+     "name": "체험 수업",
+     "desc": "처음 오시는 분 대상 50분",
+     "price": "10,000원",
+     "photo": "/assets/pilates-trial-c424nkxh.jpg",
+     "photoAlt": "강사가 처음 온 회원의 자세를 교정하는 모습",
+     "badge": "처음이라면"
+    },
+    {
+     "name": "산전·산후 프로그램",
+     "desc": "시기별 맞춤 프로그램",
+     "price": "상담 후 안내",
+     "photo": "/assets/pilates-prenatal-4zchy63j.jpg",
+     "photoAlt": "임산부가 리포머에서 스트레칭하는 모습"
+    },
+    {
+     "name": "재활 운동 프로그램",
+     "desc": "통증 부위 중심 교정 운동",
+     "price": "상담 후 안내",
+     "photo": "/assets/pilates-rehab-ct9cb8az.jpg",
+     "photoAlt": "체어 기구에서 교정 운동을 하는 젊은 여성 강사"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=pilates].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "최대 4명 소수 정원",
+     "desc": "강사가 모든 회원의 자세를 직접 봐줍니다."
+    },
+    {
+     "title": "체형 분석 상담",
+     "desc": "첫 방문 시 체형을 분석하고 맞춤 방향을 잡습니다."
+    },
+    {
+     "title": "체험 수업 가능",
+     "desc": "등록 전에 한 번 받아보실 수 있습니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=pilates].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "수업과 가격 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "체험 수업 신청",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=pilates].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "희망 시간 보내기",
+     "desc": "전화나 카카오로 가능한 날짜와 시간을 알려주세요."
+    },
+    {
+     "title": "체형 분석 상담",
+     "desc": "수업 전에 체형과 통증 부위를 확인합니다."
+    },
+    {
+     "title": "50분 체험 수업",
+     "desc": "리포머 수업을 직접 받아보고 결정하시면 됩니다."
+    }
+   ]
+  },
+  "r": {
+   "label": "목적별 프로그램",
+   "where": "xR 안의 배열 r",
+   "count": 6,
+   "fields": {
+    "tag": "text",
+    "title": "text",
+    "desc": "text",
+    "photo": "image",
+    "alt": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "tag": "통증 케어",
+     "title": "아픈 곳이 있는데, 운동해도 될까요?",
+     "desc": "허리와 어깨 상태를 먼저 확인하고 무리 없는 범위에서 시작합니다.",
+     "photo": "/assets/pilates-rehab-ct9cb8az.jpg",
+     "alt": "체어 기구에서 교정 운동을 하는 젊은 여성 강사"
+    },
+    {
+     "tag": "자세 교정",
+     "title": "굽은 자세, 바로잡을 수 있을까요?",
+     "desc": "거북목과 굽은 등을 체형 분석부터 잡아 단계별로 교정합니다.",
+     "photo": "/assets/pilates-private-wpgpsv0g.jpg",
+     "alt": "강사가 리포머에서 개인 수업을 지도하는 모습"
+    },
+    {
+     "tag": "산전 · 산후",
+     "title": "임신과 출산, 몸을 지키며 함께해요",
+     "desc": "시기별로 가능한 동작만 골라 안전하게 수업합니다.",
+     "photo": "/assets/pilates-prenatal-4zchy63j.jpg",
+     "alt": "임산부가 리포머에서 스트레칭하는 모습"
+    },
+    {
+     "tag": "체형 관리",
+     "title": "스윙과 비거리, 더 늘리고 싶어요",
+     "desc": "코어와 회전 가동범위를 키워 운동 퍼포먼스까지 연결합니다.",
+     "photo": "/assets/pilates-group-4dxtq8p8.jpg",
+     "alt": "네 명이 리포머 그룹 수업을 받는 스튜디오"
+    },
+    {
+     "tag": "남성 필라테스",
+     "title": "필라테스, 남성에게 더 필요해요",
+     "desc": "뻣뻣한 몸, 자주 아픈 허리. 남성 체형에 맞춰 설계합니다.",
+     "photo": "/assets/pilates-duet-v8f2xxxh.jpg",
+     "alt": "두 명이 나란히 리포머 수업을 받는 모습"
+    },
+    {
+     "tag": "시니어",
+     "title": "나이 들수록, 움직임이 더 중요해요",
+     "desc": "근력과 균형을 무리 없이, 오래 스스로 움직일 몸을 만듭니다.",
+     "photo": "/assets/pilates-trial-c424nkxh.jpg",
+     "alt": "강사가 처음 온 회원의 자세를 교정하는 모습"
+    }
+   ]
+  },
+  "a": {
+   "label": "회원 후기",
+   "where": "xR 안의 배열 a",
+   "count": 3,
+   "fields": {
+    "tag": "text",
+    "text": "text",
+    "who": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "tag": "통증 케어",
+     "text": "허리 통증으로 운동을 못 하다가 주말 수업으로 시작했어요. 석 달째인데 앉아서 일하는 게 훨씬 편해졌습니다.",
+     "who": "김** · 성수동"
+    },
+    {
+     "tag": "체형 교정",
+     "text": "강사님이 자세를 한 명씩 봐주셔서 그룹 수업인데도 개인 수업 같아요. 거북목이 눈에 띄게 좋아졌습니다.",
+     "who": "이** · 왕십리"
+    },
+    {
+     "tag": "산전 · 산후",
+     "text": "임신 중기부터 다녔는데 시기마다 동작을 바꿔주셔서 안심하고 운동했어요. 출산 후에도 이어서 다니고 있습니다.",
+     "who": "박** · 마포구"
+    }
+   ]
+  },
+  "n": {
+   "label": "시간표",
+   "where": "xR 안의 배열 n",
+   "count": 3,
+   "fields": {
+    "day": "text",
+    "rows": "list"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "day": "월 · 수 · 금",
+     "rows": [
+      [
+       "07:00",
+       "그룹 리포머"
+      ],
+      [
+       "10:00",
+       "그룹 리포머"
+      ],
+      [
+       "18:30",
+       "그룹 리포머"
+      ],
+      [
+       "20:00",
+       "그룹 리포머"
+      ]
+     ]
+    },
+    {
+     "day": "화 · 목",
+     "rows": [
+      [
+       "09:00",
+       "듀엣 수업"
+      ],
+      [
+       "12:10",
+       "점심 그룹"
+      ],
+      [
+       "19:00",
+       "그룹 리포머"
+      ],
+      [
+       "20:30",
+       "재활 그룹"
+      ]
+     ]
+    },
+    {
+     "day": "토요일",
+     "rows": [
+      [
+       "09:00",
+       "그룹 리포머"
+      ],
+      [
+       "10:30",
+       "체험 수업"
+      ],
+      [
+       "12:00",
+       "산전 프로그램"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "timetable",
+   "label": "요일별 시간표와 목적별 카드",
+   "does": "목적별 프로그램 카드와 요일 묶음 시간표를 보여 준다. 별도 조작은 없다.",
+   "needs": [
+    "collections.r(목적별 프로그램)",
+    "collections.n(시간표)"
+   ],
+   "code": [
+    "월 · 수 · 금"
+   ],
+   "limits": "시간표는 요일 묶음마다 [시각, 수업명] 목록."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pilates",
+   "renderer": "customer-layout"
+  }
+ }
+}
