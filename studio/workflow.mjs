@@ -5,7 +5,7 @@ export function check(ok,message='요청을 처리할 수 없습니다.',code=40
 }
 const text=(s,n=160)=>String(s??'').trim().slice(0,n)
 const plans={single:[1,2900,'1장'],pack10:[10,19900,'10장 팩'],monthly50:[50,29900,'월 50장']}
-export const initial=()=>({accounts:[],orders:[],creditOrders:[],wallet:{},reports:[],audit:[],files:[]})
+export const initial=()=>({listings:[],settlements:[],orders:[],creditOrders:[],wallet:{},reports:[],audit:[],files:[]})
 const now=()=>new Date().toISOString()
 const owner=u=>u.role==='owner'
 const mine=(u,t)=>t.uid===u.id
@@ -15,7 +15,10 @@ export function view(s,u){
  const admin=owner(u)
  const list=rows=>rows.filter(t=>admin||mine(u,t))
  const orders=list(s.orders).map(o=>({...o,photos:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
- return {user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders),reports:list(s.reports)}
+ const listings=(s.listings||[]).filter(t=>admin||t.seller===u.id)
+ const settlements=(s.settlements||[]).filter(t=>admin||t.seller===u.id)
+ const sales=s.orders.filter(t=>t.seller===u.id).map(({receipt,date,request,pay,status,paid})=>({receipt,date,request,pay,status,paid}))
+ return {user:u,listings,settlements,sales,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders),reports:list(s.reports)}
 }
 export function fileAccess(s,u,id){
  const f=s.files.find(x=>x.id===id)
@@ -27,6 +30,18 @@ export function apply(s,u,b){
  const {op,id}=b,credits=s.wallet[uid]||0
  const log=(key)=>s.audit.push({op,key,uid,date})
  const isAdmin=()=>check(admin,'관리자 전용입니다.',403)
+ s.listings ||= [];s.settlements ||= []
+ if(op==='list'){
+  check(u.role==='customer'&&text(b.title,60)&&Number.isSafeInteger(b.price)&&b.price>=100&&b.price<=10000000)
+  const listing={id:randomUUID(),seller:uid,title:text(b.title,60),price:b.price,shop,active:false,date}
+  s.listings.unshift(listing);log(listing.id);return {listing:listing.id}
+ }
+ if(op==='activate'){
+  isAdmin()
+  const l=s.listings.find(t=>t.id===id)
+  check(l&&typeof b.active==='boolean')
+  l.active=b.active;log(id);return {}
+ }
  if(op==='file'){
   if(!s.files.some(f=>f.id===b.key))s.files.push({uid,id:b.key,date})
   return {key:b.key}
@@ -44,7 +59,9 @@ export function apply(s,u,b){
    s.creditOrders.unshift({...common,plan,credits:qty,price,status:'입금 확인 중'})
   }else if(op==='me'){
    check(Number.isInteger(b.qty)&&b.qty>=1&&b.qty<=10)
-   s.orders.unshift({...common,kind:'me',status:'접수됨',options:['ME 시험 주문'],request:'데모 상품 · '+b.qty+'개',photos:[],count:b.qty,use:0,pay:2900*b.qty})
+   const l=b.listing?s.listings.find(t=>t.id===b.listing&&t.active):{title:'데모 상품',price:2900}
+   check(l&&l.seller!==uid,'판매가 중지됐거나 본인 상품입니다.')
+   s.orders.unshift({...common,kind:'me',seller:l.seller,listing:l.id,status:'접수됨',options:['ME 주문'],request:l.title+' · '+b.qty+'개',photos:[],count:b.qty,use:0,pay:l.price*b.qty})
   }else if(op==='website'){
    check(text(b.shop),'가게명을 입력해 주세요.')
    const name=text(b.shop,70),industry=text(b.industry,50)||'매장'
@@ -70,6 +87,19 @@ export function apply(s,u,b){
  }
  const o=[...s.orders,...s.creditOrders].find(t=>t.receipt===id)
  scope(u,o)
+ if(op==='settle'||op==='reconcile'){
+  isAdmin();check(o.kind==='me'&&o.seller&&o.paid&&o.status==='완료','결제와 납품을 확인하세요.')
+  const existing=s.settlements.find(t=>t.receipt===id)
+  if(op==='settle'){
+   check(!existing,'이미 정산 내역이 있습니다.')
+   check([b.pg,b.fee,b.refund].every(f=>Number.isSafeInteger(f)&&f>=0)&&o.pay>=b.pg+b.fee+b.refund,'공제 금액을 확인하세요.')
+   s.settlements.unshift({receipt:id,seller:o.seller,gross:o.pay,pg:b.pg,fee:b.fee,refund:b.refund,net:o.pay-b.pg-b.fee-b.refund,date,status:'검토 대기'})
+  }else{
+   check(existing&&existing.status==='검토 대기'&&text(b.reference)&&!s.settlements.some(t=>t.reference===text(b.reference)),'중복 또는 누락된 확인 번호입니다.')
+   existing.reference=text(b.reference);existing.status='대조 완료';existing.checked=date
+  }
+  log(id);return {}
+ }
  if(op==='paid'||op==='confirmed'){
   if(op==='paid')isAdmin()
   check(o.status!=='취소됨'&&(o.price||o.pay)>0)

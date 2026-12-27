@@ -131,13 +131,16 @@ async function shrink(file){
  }finally{bmp.close()}
 }
 let returnTo='#/studio'
-function meCheckout(){
- if(!user||user.role==='guest'){returnTo='#/me-checkout';location.hash='#/auth';return}
- app.innerHTML='<section><div class="card"><h2>구조픽 ME · 데모 상품</h2><p>1개 2,900원 · 결제 연동 시험용</p><form class="field"><label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label><p>무통장 입금은 관리자가 확인합니다. 실제 입금은 하지 마세요.</p><button class="btn">시험 주문하기</button></form></div></section>'
+async function meCheckout(){
+ if(!user||user.role==='guest'){returnTo=location.hash;location.hash='#/auth';return}
+ const listing=location.hash.split('/')[2]
+ let item={title:'데모 상품',price:2900}
+ if(listing)try{item=await api({op:'listing',id:listing})}catch(e){error(e);return}
+ app.innerHTML='<section><div class="card"><h2>구조픽 ME · '+esc(item.title)+'</h2><p>1개 '+won(item.price)+' · 결제 연동 시험용</p><form class="field"><label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label><p>무통장 입금은 관리자가 확인합니다. 실제 입금은 하지 마세요.</p><button class="btn">시험 주문하기</button></form></div></section>'
  const key=crypto.randomUUID()
  app.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   const qty=Number(e.target.elements.qty.value)
-  run(async()=>{await api({op:'me',key,qty});location.hash='#/my'})
+  run(async()=>{await api({op:'me',key,qty,listing});location.hash='#/my'})
  }
 }

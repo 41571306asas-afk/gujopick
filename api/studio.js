@@ -48,8 +48,13 @@ export default async function handler(req,res){
    const o=[...s.creditOrders,...s.orders].find(t=>t.uid===user.id&&t.paymentId===b.orderId)
    cmd=await confirm(o,b)
   }else{
-   if(op==='me')check(preview,'프리뷰 전용입니다.',403)
-   check(['me','website','order','buy','paid','report','cancel','status','revision','result','prepare'].includes(op))
+   if(['me','list','activate','settle','reconcile','listing'].includes(op))check(preview,'프리뷰 전용입니다.',403)
+   if(op==='listing'){
+    const entry=(await read()).value.listings?.find(l=>l.id===b.id&&l.active)
+    check(entry,'판매 중인 상품이 아닙니다.',404)
+    return res.json({title:entry.title,shop:entry.shop,price:entry.price})
+   }
+   check(['list','activate','settle','reconcile','me','website','order','buy','paid','report','cancel','status','revision','result','prepare'].includes(op))
    if(op==='report')cmd={...b,verified:false}
    if(op==='prepare')check(paymentKeys(),'결제사 테스트 키를 확인하세요.')
    if(op==='paid')cmd={op,id:b.id,method:'입금 확인'}

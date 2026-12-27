@@ -401,7 +401,7 @@ write('public/index.html',read('public/index.html').replace('<head>',()=>'<head>
 await import('./seo/finalize.mjs')
 
 for(const f of ['photo','session'])fs.copyFileSync('studio/'+f+'.js','public/studio-'+f+'.js')
-write('public/studio-photo.js',read('studio/drafts.js')+'\n'+read('studio/photo.js'))
+write('public/studio-photo.js',read('studio/market.js')+'\n'+read('studio/drafts.js')+'\n'+read('studio/photo.js'))
 if(process.env.VERCEL_ENV==='preview'||process.env.GP_TEST_DB){
  const js=read('public/delivery.js')
  const insert=read('studio/preview-submit.js')

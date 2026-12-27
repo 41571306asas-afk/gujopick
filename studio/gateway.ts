@@ -1,3 +1,5 @@
+import {createClient} from "npm:@supabase/supabase-js@2"
+import {decodeBase64,encodeBase64} from "jsr:@std/encoding/base64"
 import {createRemoteJWKSet, jwtVerify} from "npm:jose@6"
 const globalIssuer="https://oidc.vercel.com"
 const issuers=[globalIssuer+"/itpick",globalIssuer].map(issuer=>({issuer,jwks:createRemoteJWKSet(new URL(issuer+"/.well-known/jwks"))}))
@@ -21,6 +23,31 @@ Deno.serve(async req=>{
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
  const headers={apikey:key,authorization:"Bearer "+key,"content-type":"application/json",Prefer:"return=representation"}
  const reply=(v:unknown)=>Response.json(v,{headers:{"cache-control":"private,no-store"}})
+ const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false,autoRefreshToken:false}})
+ if(id==='state'){
+  const {data:result,error}=await db.rpc('gp_studio_preview_store',{action:op,expected:rev??0,payload:op==='write'?JSON.parse(data):null})
+  if(error)return new Response(null,{status:502})
+  return reply(result)
+ }
+ if(id.startsWith('img-')){
+  const name='gp-studio-preview-private'
+  const bucket=db.storage.from(name)
+  if(op==='write'){
+   const src=JSON.parse(data)
+   if(!/^data:image\/(jpeg|png);base64,/.test(src)||src.length>3400000)return new Response(null,{status:400})
+   const {data:cfg}=await db.storage.getBucket(name)
+   if(cfg?.public)return new Response(null,{status:403})
+   if(!cfg){
+    const {error}=await db.storage.createBucket(name,{public:false,fileSizeLimit:2500000,allowedMimeTypes:['image/jpeg','image/png']})
+    if(error&&!(await db.storage.getBucket(name)).data)return new Response(null,{status:502})
+   }
+   const {error}=await bucket.upload(id,decodeBase64(src.split(',')[1]),{contentType:src.slice(5,src.indexOf(';')),upsert:false})
+   return reply(!error)
+  }
+  const {data:file}=await bucket.download(id)
+  if(file)return reply({rev:1,data:JSON.stringify('data:'+file.type+';base64,'+encodeBase64(new Uint8Array(await file.arrayBuffer())))})
+  // Earlier preview orders keep their protected originals.
+ }
  if(op==="read"){
   const r=await fetch(base+"?select=rev,data&id=eq."+id,{headers})
   if(!r.ok)return new Response(null,{status:502})
