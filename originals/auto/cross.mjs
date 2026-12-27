@@ -43,3 +43,5 @@ export const cross=[
  ["towns", "필라테스", "꽃집"],
  ["wave", "치과", "헬스장"]
 ]
+// 견본과 같은 업종으로 시작하는 조합. 원본 사진과 문구를 살리되 견본 업체의 사실이 남지 않는지 본다.
+export const same={bakery:'빵집',bar:'술집',bike:'오토바이 매매',cafe:'카페',car:'중고차',company:'회사',fashion:'옷가게',gym:'헬스장',hair:'미용실',nail:'네일샵',pilates:'필라테스',restaurant:'한식당',stay:'펜션',detailing:'랩핑','dealer-3d':'중고차',supercar:'슈퍼카','supercar-device':'노트북 매입','wear-hood':'옷가게','wear-knit':'옷가게','wear-tailor':'옷가게','wear-used':'옷가게','wear-denim':'옷가게',...Object.fromEntries(Array.from({length:10},(_,i)=>['pension-'+String(i+1).padStart(2,'0'),'펜션']))}
