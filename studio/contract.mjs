@@ -40,7 +40,7 @@ export function pdf(doc){
  page()
  write('고객 및 서비스',doc.shop+'  /  '+doc.service+'  /  '+doc.email)
  write('견적 발행일',time(doc.quote.date))
- write('최종 금액',doc.quote.price.toLocaleString('ko-KR')+'원  ·  할인 '+(doc.quote.discount||0).toLocaleString('ko-KR')+'원  ·  수정 '+doc.quote.limit+'회')
+ write('최종 금액',doc.quote.price.toLocaleString('ko-KR')+'원  ·  할인 '+(doc.quote.discount||0).toLocaleString('ko-KR')+'원  ·  '+(doc.quote.terms?.startsWith('셀프 홈페이지')?'직접 편집':'수정 '+doc.quote.limit+'회'))
  if(Number.isInteger(doc.choice))write('선택 시안',(doc.choice+1)+'안')
  write('작업 범위 및 합의 조건',doc.quote.terms)
  if(doc.accepted)write('고객 동의 기록',time(doc.accepted)+'  /  '+(doc.signer?'입력 서명  '+doc.signer:'온라인 동의'))

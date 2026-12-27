@@ -73,7 +73,7 @@ with sync_playwright() as pw:
  a.get_by_text('시안 선택',exact=True).wait_for()
  c.reload()
  c.locator('[data-sample="1"]').click()
- c.frame_locator('iframe').locator('h1').wait_for()
+ c.frame_locator('#sheet iframe').locator('h1').wait_for()
  c.keyboard.press('Escape')
  submit(c,'select',choice='1')
  submit(c,'publishTrial',consent=True)

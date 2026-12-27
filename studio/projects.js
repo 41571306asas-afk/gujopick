@@ -217,7 +217,7 @@ root.onclick=async e=>{
  }
  if(e.target.matches('[data-pdf]'))return download(o).catch(err=>msg.textContent=err.message)
  if(e.target.matches('[data-print]')){
-  sheet.innerHTML='<h2>구조픽 · '+(o.accepted?'계약 확인서':'견적서')+'</h2><p>'+h(o.receipt)+'<br>'+h(o.shop)+' · '+o.service+'<br>'+date(o.quote.date)+'</p><h3>'+won(o.quote.price)+'</h3><p>'+h(o.quote.terms)+'</p><p>수정 '+o.quote.limit+'회</p>'+(o.accepted?'<p>'+h(o.email)+' · 동의 '+date(o.accepted)+'</p>':'')+'<button onclick="print()">인쇄 / PDF 저장</button> <button onclick="this.closest(\'dialog\').close()">닫기</button>'
+  sheet.innerHTML='<h2>구조픽 · '+(o.accepted?'계약 확인서':'견적서')+'</h2><p>'+h(o.receipt)+'<br>'+h(o.shop)+' · '+o.service+'<br>'+date(o.quote.date)+'</p><h3>'+won(o.quote.price)+'</h3><p>'+h(o.quote.terms)+'</p><p>'+(o.profile?'직접 편집':'수정 '+o.quote.limit+'회')+'</p>'+(o.accepted?'<p>'+h(o.email)+' · 동의 '+date(o.accepted)+'</p>':'')+'<button onclick="print()">인쇄 / PDF 저장</button> <button onclick="this.closest(\'dialog\').close()">닫기</button>'
   sheet.showModal()
  }
  if(!db.admin&&o.delivery&&e.target.href===o.delivery)api({action:'opened',token:crypto.randomUUID(),id:o.receipt,version:o.version}).then(()=>{o.version++;o.log.push({label:"납품 링크 열기",by:"고객",date:new Date().toISOString()})}).catch(()=>{msg.textContent='열람 기록을 갱신하려면 새로고침하세요.'})

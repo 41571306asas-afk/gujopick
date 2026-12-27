@@ -21,8 +21,10 @@ const gpLines=txt=>txt.split('\n').filter(v=>v.trim()).map(line=>line.split('|')
 const gpOffers=gpLines(gpCompany.items||gpCompany.industry).map(([name,price,desc,group],i)=>({name,price:price||'문의',desc:desc||'',photo:gpPhoto(i),photoAlt:name,alt:name,group:group||gpCompany.industry}))
 const gpStaff=gpLines(gpCompany.team||gpCompany.representative+'|대표|'+gpCompany.phone).map(([name,role,desc],i)=>({name,role,desc,photo:gpPics['staff'+(i+1)]||gpPics.logo||gpPhoto(i),alt:name}))
 const gpSteps=(gpMobile?[['기종 확인','모델명과 저장 용량을 알려주세요.'],['상태 확인','화면과 본체 상태, 수리 이력을 알려주세요.'],['매입 상담','가격과 거래 방법을 문의하세요.']]:[['항목 선택',gpCollection],['문의',gpCompany.phone],['이용 안내',gpCompany.hours||gpCompany.shop]]).map(([title,desc])=>({title,desc}))
-const gpSample={...gpDesign,name:gpCompany.shop,category:gpCompany.industry,headline:gpCompany.tagline||gpCompany.shop,sub:gpCompany.intro||(gpCompany.tagline?gpCompany.shop:gpCompany.industry),about:gpCompany.intro||gpCompany.industry,aboutTitle:gpCompany.shop,
- photo:gpPhoto(0),detailPhoto:gpPhoto(1),spacePhoto:gpPics.space||gpPhoto(2),photoAlt:gpCompany.shop,spaceAlt:gpCompany.shop,detailAlt:gpCompany.industry,menu:gpOffers,
+const gpInfo=gpSteps.map(v=>({tag:v.title,text:v.desc,who:v.title}))
+const gpCounts=[{to:gpOffers.length,label:"항목",suffix:""},{to:gpStaff.length,label:"담당자",suffix:"명"}]
+const gpSample={...gpDesign,cardAction:gpAction,name:gpCompany.shop,category:gpCompany.industry,headline:gpCompany.tagline||gpCompany.shop,sub:gpCompany.intro||(gpCompany.tagline?gpCompany.shop:gpCompany.industry),about:gpCompany.intro||gpCompany.industry,aboutTitle:gpCompany.shop,
+ photo:gpPhoto(0),detailPhoto:gpPhoto(1),spacePhoto:gpPics.space||gpPhoto(2),photoAlt:gpCompany.shop,spaceAlt:gpCompany.shop,detailAlt:gpCompany.industry,menu:gpCompany.template==="car"?gpOffers.map(v=>({...v,meta:["1","전화",gpCompany.phone],detail:v.desc})):gpOffers,
  menuTitle:gpMobile?'중고폰 매입 안내':gpCompany.industry+' · 가격 안내',menuSub:gpMobile?'기종과 용량, 기기 상태에 따라 매입 금액이 달라질 수 있습니다.':gpCompany.tagline||gpCompany.industry,
  gallery:Array.from({length:Math.max(gpOffers.length,gpPhotos.length)},(_,i)=>gpOffers[i]||{name:gpCompany.industry,alt:gpCompany.industry,photo:gpPhoto(i)}),
  team:gpStaff,features:[{title:'문의',desc:gpCompany.phone},{title:'영업시간',desc:gpCompany.hours||'전화 문의'},{title:'위치',desc:gpCompany.address||'전화 문의'}],

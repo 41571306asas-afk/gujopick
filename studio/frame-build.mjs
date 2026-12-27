@@ -1,0 +1,73 @@
+import {original,read,hall} from './showroom.mjs'
+import {slotsFor,counts} from './frame-copy.mjs'
+import {parseHTML} from 'linkedom'
+import fs from 'node:fs'
+export function makeFrames(path){
+ const runtime=fs.readFileSync('studio/frame-runtime.js','utf8')
+ const files=fs.readdirSync('pension').filter(x=>/^\d\d-.*\.html$/.test(x)).sort()
+ if(files.length!==10)throw Error('Check pension catalog')
+ files.push('fashion14.html','stay/index.html','bike/index.html','dealer/index.html','forge13.html','supercar')
+ files.forEach((file,i)=>{
+  const {document:d}=parseHTML(original(i<10?'pension/'+file:file,path))
+  const id=String(i+1).padStart(2,'0'),slots=slotsFor(i)
+  let code=[...d.querySelectorAll('script')].at(-1).textContent
+  const css=i===13?read('dealer/css/dealer.css'):i>=14?[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/url\([^)]*\)/g,'none'):d.querySelector('style').textContent
+  if(i>=13){
+   for(const el of d.querySelectorAll('source'))el.remove()
+   for(const el of d.querySelectorAll('video,[style]')){el.removeAttribute('poster');el.removeAttribute('src');if(el.getAttribute('style')?.includes('url('))el.removeAttribute('style')}
+  }
+  for(const el of d.querySelectorAll('script,style'))el.remove()
+  let index=0,photo=0
+  function walk(el){
+   if(el.localName==='svg')return
+   for(const x of el.childNodes){
+    if(x.nodeType===3&&x.textContent.trim()){
+     const v=slots[index++]
+     if(v)x.textContent='{{'+v+'}}'
+     else if(i>=13||/[가-힣]/.test(x.textContent))x.textContent=''
+    }else walk(x)
+   }
+  }
+  walk(d.body)
+  if(index!==counts[i])throw Error('Review changed frame slots '+id+' '+index)
+  for(const x of d.querySelectorAll('*')){
+   for(const a of [...x.attributes])if(a.name==='srcset'||a.name==='title'||/^on/i.test(a.name)||a.name==='placeholder'||/^https?:/.test(a.value))x.removeAttribute(a.name)
+   if(x.localName==='img'){x.removeAttribute('src');x.alt='';x.dataset.pic=String(photo++)}
+   if(x.hasAttribute('data-count'))x.removeAttribute('data-count')
+   if(x.hasAttribute('data-text'))x.dataset.text=x.textContent
+   if(x.hasAttribute('data-dot'))x.dataset.dot=String([...d.querySelectorAll('[data-dot]')].indexOf(x)+1).padStart(2,'0')
+   if(x.hasAttribute('data-title'))x.dataset.title='{{N}}'
+   if(x.hasAttribute('aria-label')&&/[가-힣]/.test(x.getAttribute('aria-label')))x.removeAttribute('aria-label')
+  }
+  // Keep the original navigation, slides, dates and scrolling. No sample booking or totals.
+  code=code.replace(/function calc\(\)\s*\{/,'function calc(){return gpSync();').replace(/https?:\/\/[^'"\s]+/g,'')
+   .replace(/(var|const) ROOMS\s*=\s*(\[.*?\]|\{.*?\})\s*;/s,'$1 ROOMS=gpRooms($2);')
+   .replace(/var DAY = \[.*?\];/s,'var DAY=gpDay;')
+   .replace(/const items = \[.*?\];/s,'const items=["01","02","03"];')
+   .replaceAll('선택된 객실','선택됨').replaceAll('이 객실로 계산하기','선택하기').replaceAll('이 객실 선택','선택하기')
+   .replace(/o.textContent=r.name\+.*?;/,'o.textContent=gpItem(i).name;')
+   .replaceAll('1박 기준','안내').replaceAll('1박 · 기준 ${r.base}명','안내').replaceAll('${fmt(r.price)}원','${r.display}').replaceAll('${fmt(r.price)}','${r.display}').replaceAll('<span class="won">원</span>','')
+  if(id==='02')code=code.replace('[3,4,11,18,25].forEach','[].forEach').replace(/function update\(\)\{/, 'function update(){renderRooms();gpSync(state.room);return;').replace(/el.innerHTML=.*?;\s*el.querySelector/s,'gpCard(el,i);el.querySelector')
+  if(id==='11')code=code.replace(/const items=.*?;let i=/s,'const items=gpList.map((x,k)=>[x.name,x.price,gpPic(k)]);let i=').replace('name.textContent','document.getElementById("name").textContent').replace('d.innerHTML='+String.fromCharCode(96)+'<img src="${x[2]}" alt="${x[0]}">'+String.fromCharCode(96),'const img=document.createElement("img");img.src=x[2];img.alt=x[0];d.append(img)').replace('render();\n','render();\n')
+  if(id==='12')code=code.replace(/full=d=>\{.*?\};/,'full=d=>false;').replace(/won\(d\)\/1e4\+'만'/,"'선택'").replace(/\$\('at'\).innerHTML=pick.*?;\$\('send'\)/,"$('at').textContent=pick?nmDate(d)+' · '+gpData.P:'상담 희망일을 선택해 주세요.';$('send')").replace("const cal=()=>","const nmDate=d=>d.toLocaleDateString('ko-KR');const cal=()=>").replace(/\$\('send'\).onclick=.*?\n/,"$('send').onclick=()=>gpContacts.open=true;\n").replace("$('sunset').textContent=hm(set)","$('sunset').textContent=gpData.T")
+  if(id==='13')code=code.replace(/const BIKES=\[.*?const KIND=.*?;/s,`const BIKES=gpList.map((v,i)=>[gpEscape(v.name),gpEscape(gpData.I),0,0,gpEscape(v.price),gpEscape(v.desc),[v.name,v.desc,v.price,gpData.P,gpData.T,gpData.R,gpData.L,gpData.N].map(gpEscape)]),ROWS=['항목','설명','가격','문의','시간','휴무','주소','상호'],KIND=[['전체',()=>1],['가격 표시',b=>/[0-9]/.test(b[4])],['문의',b=>!/[0-9]/.test(b[4])]];`)
+   .replace('if(!await ride(me))return;', '')
+   .replaceAll('img/moto-${i}.webp','${gpEscape(gpPic(i))}').replaceAll('img/moto-${cur}.webp','${gpPic(cur)}')
+   .replaceAll('${b[1]}년 · ${b[2].toLocaleString()}km · ${b[3]}cc','${b[1]}').replaceAll('${b[1]}년','${b[1]}').replaceAll('${b[4]}만 원','${b[4]}')
+   .replaceAll('검수표','상세 정보').replaceAll('시승','방문').replace('const WAY=[','const WAY=[')
+   .replace(/const WAY=\[.*?;\s*\$\('hexs'\)/s,"const WAY=[['안내',gpData.L,[[72,310],[190,310],[190,150],[190,90],[204,90]],[[0,'위치',gpEscape(gpData.L)],[2,'이용 시간',gpEscape(gpData.T)],[4,'전화',gpEscape(gpData.P)]]]];$('hexs')")
+   .replace("'서울 중랑구 구조로 27, 1층'",'gpData.L').replace('견본이라 실제 주소는 아니에요.','').replace("on?'지금 영업 중':'지금은 닫혀 있어요'",'gpData.T')
+   .replace(/\$\('send'\).textContent=\[.*?;/,"$('send').textContent=gpData.Q;")
+  if(id==='12')code=code.replace(/\$\('ct'\).textContent=.*?;\$\('cl'\).textContent=.*?;/,"$('ct').textContent=gpData.T;$('cl').textContent=gpData.N;")
+  if(id==='13')code="document.documentElement.classList.add('js');"+code
+
+  if(i===13)code=hall()
+  if(i===14)code=read('studio/forge-bind.js').replace('/* DRAW */',read(file).split('\n').slice(99,117).join('\n').replace('idx=n','idx=n;v.poster=gpPic(n)'))
+  if(i===15){
+   const lines=original(file,path).split('\n')
+   code=read('studio/velora-bind.js').replace('/* ORIGINAL */',()=>[...lines.slice(836,855),...lines.slice(1091,1232),...lines.slice(1320,1326)].join('\n'))
+  }
+  const output='(()=>{const gpFrame='+JSON.stringify({id,css,html:d.body.innerHTML})+';\n'+runtime+'\n;(()=>{\n'+code+'\n})();gpSync();})();'
+  fs.writeFileSync(path+'/frame-'+id+'.js',output)
+ })
+}

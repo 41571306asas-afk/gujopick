@@ -19,6 +19,7 @@ export async function serveTrial(req,res,read){
  const active=o.profile&&o.paid&&!o.test
  const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujopick.com/site/'+o.publicKey):''
  if(req.query.asset){
+  res.setHeader('Access-Control-Allow-Origin','*')
   const slot=req.query.asset
   if(!o.profile||!slots.includes(slot)||!o.images[slot])return missing()
   const src=(await read(o.images[slot])).value
@@ -45,7 +46,7 @@ export async function serveTrial(req,res,read){
  const page=o.profile?businessPage(o.profile,pics,canonical,!o.paid):site(o.design,o.choice,image)
  if(!live(o))return closed()
  const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
- return res.send(page.replace('<script defer src="/customer-layout.js"',()=>'<script nonce="'+nonce+'" defer src="/customer-layout.js"').replace('</html>',()=>timer+'</html>'))
+ return res.send(page.replace('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</html>',()=>timer+'</html>'))
 }
 function site(d,layout,image){
  const b=layout===1,c=d.color

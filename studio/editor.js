@@ -30,7 +30,7 @@ function paint(f){
  const state=previews.get(f)||{}
  for(const k of slots){
   if(state[k])pics[k]=state[k]
-  else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/studio?id='+o.images[k]
+  else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k
  }
  f.querySelector('iframe').srcdoc=businessPage(business(b,false),pics,'',!o?.paid)
 }

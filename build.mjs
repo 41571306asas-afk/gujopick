@@ -426,6 +426,10 @@ write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
 
+import {makeFrames} from './studio/frame-build.mjs'
+makeFrames('public')
+import {preview as demoPreview} from './studio/demo.mjs'
+if(process.env.VERCEL_ENV==='preview')demoPreview('public',read(order))
 import {compileLayout} from './studio/layout-build.mjs'
 write('public/customer-layout.js',compileLayout(read(order),read('studio/bind.js')))
 execFileSync('node',['--check','public/customer-layout.js'])
