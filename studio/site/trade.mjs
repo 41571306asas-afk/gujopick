@@ -66,7 +66,7 @@ const NEUTRAL={
 const REST={...NEUTRAL,
  book:'s978 s981|s982 s985|s964|s987 s980 s59|s983 s985 s980 s982 s981 s160 s58 s969 s40 s59 s987',
  shop:'s657 s855|s981 s505|s658|s659 s518 s515|s985 s982 s981 s978 s160 s58 s59 s980 s969 s386',
- class:'s789 s363|s791 s982|s964|s353 s354 s349 s355|s790 s791 s968 s978 s985 s982 s58 s59 s980 s595 s969',
+ class:'s789 s363|s791 s982|s964|s353 s354 s349 s355|s790 s791 s968 s978 s985 s982 s58 s59 s980 s595 s969 s981 s987 s40 s160 s62 s42',
  quote:'s682 s978|s59 s980|s672 s962|s964 s969 s58|s679 s386 s684 s985 s981 s982 s64 s42'}
 const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
 function make(kind,thing,near){
