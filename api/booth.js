@@ -95,7 +95,7 @@ export default async function handler(req,res){
    if(op==='activity'){
     const {event,screen,source,campaign,shared,proof}=req.body
     if(!['beat','view','apply_click','applied','share','share_ig','share_threads','share_link','share_invite','share_talk','download','done'].includes(event)||
-      (screen!==page&&!['form','cinematic','listing','timetable','gym','profile','gallery','today','corporate','bar','restaurant','menu-board','supercar','detailing','fashion','dealer','bike','stay'].includes(screen))||
+      (screen!==page&&!['form','cinematic','listing','timetable','gym','profile','gallery','today','corporate','bar','restaurant','menu-board','supercar','detailing','fashion','dealer','bike','stay','wear'].includes(screen))||
       typeof source!=='string'||!/^(instagram|threads|kakao|naver|google|facebook|youtube|daum|share|qr|other|direct)(_ad)?$/.test(source)||
       typeof campaign!=='string'||!/^[a-zA-Z가-힣0-9_-]{0,40}$/.test(campaign)||/[0-9]{8}/.test(campaign)||(event==='applied'&&!hex(proof)))return fail('invalid')
     action=event==='view'?'sitehit':'activity'

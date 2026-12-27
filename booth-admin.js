@@ -6,7 +6,7 @@
  }
  const channel={instagram:'인스타그램',threads:'Threads',kakao:'카카오톡',naver:'네이버',google:'구글',facebook:'페이스북',youtube:'유튜브',daum:'다음',share:'공유 링크',qr:'QR',other:'기타 유입',direct:'직접·출처 미상'}
  const source=s=>(channel[s.replace(/_ad$/,'')]||'기타')+(s.endsWith('_ad')?' 광고':'')
- const views={home:'메인',card:'공유 프로필',profile:'프로필',order:'홈페이지 제작',account:'계정',photo:'사진 서비스',booth:'실사네컷',sample:'견본',other:'기타 메뉴',form:'신청서 작성',detailing:'지바겐 견본',fashion:'패션 견본',bike:'오토바이 견본',stay:'숙소 견본',supercar:'스포츠카 견본',listing:'매물 견본',timetable:'시간표 견본',gym:'헬스장 견본',gallery:'갤러리 견본',cinematic:'시네마틱 견본',corporate:'기업 견본',bar:'바 견본',restaurant:'음식점 견본',today:'오늘의 메뉴 견본','menu-board':'메뉴판 견본'}
+ const views={home:'메인',card:'공유 프로필',profile:'프로필',order:'홈페이지 제작',account:'계정',photo:'사진 서비스',booth:'실사네컷',sample:'견본',other:'기타 메뉴',form:'신청서 작성',detailing:'지바겐 견본',fashion:'패션 견본',bike:'오토바이 견본',stay:'숙소 견본',wear:'의류 쇼핑몰 견본',supercar:'스포츠카 견본',listing:'매물 견본',timetable:'시간표 견본',gym:'헬스장 견본',gallery:'갤러리 견본',cinematic:'시네마틱 견본',corporate:'기업 견본',bar:'바 견본',restaurant:'음식점 견본',today:'오늘의 메뉴 견본','menu-board':'메뉴판 견본'}
  const action={apply_click:'신청 클릭',applied:'신청 접수 완료',share:'공유 클릭',share_ig:'인스타 공유 클릭',share_threads:'Threads 공유 클릭',share_talk:'카카오 공유 클릭',share_invite:'초대 공유 클릭',share_link:'링크 복사 클릭',download:'저장 클릭',done:'결과 확인'}
  const time=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'})
  function el(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n}
