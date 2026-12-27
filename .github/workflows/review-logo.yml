@@ -37,6 +37,10 @@ jobs:
             for(const path of [w.image,w.mock||w.full,w.thumb].filter(Boolean)) assert(fs.statSync('public'+path).size>1024)
           }
           console.log('ALL LOGO DETAILS PASS')
+          const sharp=(await import('sharp')).default
+          const sheets=await Promise.all(logos.map(async(w,i)=>({input:await sharp('public'+(w.mock||w.image)).resize(170,240,{fit:'contain',background:'#eee'}).toBuffer(),left:i%5*170,top:Math.floor(i/5)*240})))
+          const raw=(await sharp({create:{width:850,height:960,channels:3,background:'white'}}).composite(sheets).jpeg({quality:76}).toBuffer()).toString('base64')
+          for(let i=0;i<raw.length;i+=3000)console.log('sheet=',raw.slice(i,i+3000))
           NODE
       - run: |
           npm install --no-save --no-audit --no-fund playwright-core
