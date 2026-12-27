@@ -1,0 +1,853 @@
+{
+ "contract": 1,
+ "id": "cafe",
+ "no": 11,
+ "name": "로스팅하우스 연남",
+ "category": "카페",
+ "structure": "프랜차이즈 메뉴형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "fR",
+  "data": "Ce[id=cafe]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "로스팅하우스 연남",
+  "address": "서울 마포구 연남로 일대",
+  "hours": "매일 08:00 – 21:00",
+  "closed": "연중무휴"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#8a5a2b",
+   "at": "Ce[id=cafe].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#f7efe4",
+   "at": "Ce[id=cafe].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "아침 8시,\n첫 커피를 내립니다",
+   "at": "Ce[id=cafe].headline",
+   "used": false,
+   "max": 21
+  },
+  {
+   "key": "sub",
+   "value": "출근길에 들르기 좋은 연남동 동네 카페. 원두는 매주 직접 골라 볶고, 모든 음료는 주문받고 바로 만듭니다.",
+   "at": "Ce[id=cafe].sub",
+   "used": true,
+   "max": 75
+  },
+  {
+   "key": "aboutTitle",
+   "value": "동네 사람들이 매일 들르는 카페",
+   "at": "Ce[id=cafe].aboutTitle",
+   "used": false,
+   "max": 21
+  },
+  {
+   "key": "about",
+   "value": "연남동 골목에서 아침 8시에 문을 엽니다. 출근길에 한 잔, 점심 뒤에 한 잔. 부담 없이 매일 들를 수 있는 가격과 맛을 지키는 것이 저희가 가장 중요하게 생각하는 일입니다.",
+   "at": "Ce[id=cafe].about",
+   "used": true,
+   "max": 122
+  },
+  {
+   "key": "menuTitle",
+   "value": "메뉴",
+   "at": "Ce[id=cafe].menuTitle",
+   "used": false,
+   "max": 6
+  },
+  {
+   "key": "menuSub",
+   "value": "가격은 그대로 적어 두었습니다. 단체 주문은 미리 전화 주시면 시간 맞춰 준비합니다.",
+   "at": "Ce[id=cafe].menuSub",
+   "used": true,
+   "max": 59
+  },
+  {
+   "key": "cardAction",
+   "value": "주문 문의",
+   "at": "Ce[id=cafe].cardAction",
+   "used": true,
+   "max": 9
+  },
+  {
+   "key": "cta",
+   "value": "전화 주문하기",
+   "at": "Ce[id=cafe].cta",
+   "used": true,
+   "max": 11
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "단체 주문",
+   "at": "Ce[id=cafe].quote.navLabel",
+   "used": false,
+   "max": 9
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "단체 주문 · 예약",
+   "at": "Ce[id=cafe].quote.eyebrow",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.title",
+   "value": "단체 주문, 미리 알려주세요",
+   "at": "Ce[id=cafe].quote.title",
+   "used": true,
+   "max": 19
+  },
+  {
+   "key": "quote.desc",
+   "value": "사무실 커피, 행사 케이크처럼 양이 많은 주문은 하루 전에 알려주시면 시간에 맞춰 준비해 둡니다.",
+   "at": "Ce[id=cafe].quote.desc",
+   "used": true,
+   "max": 68
+  },
+  {
+   "key": "quote.cta",
+   "value": "단체 주문 전화하기",
+   "at": "Ce[id=cafe].quote.cta",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 주문하기",
+   "at": "Ce[id=cafe].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "전체"
+  },
+  {
+   "value": "겨울 신메뉴 말차라테 출시 · 텀블러 할인 500원"
+  },
+  {
+   "value": "브랜드"
+  },
+  {
+   "value": "메뉴"
+  },
+  {
+   "value": "매장 찾기"
+  },
+  {
+   "value": "창업 안내"
+  },
+  {
+   "value": "소식"
+  },
+  {
+   "value": "단체 주문 문의"
+  },
+  {
+   "value": "창업 상담"
+  },
+  {
+   "value": "단체 주문"
+  },
+  {
+   "value": "시즌 캠페인",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "메뉴 보기"
+  },
+  {
+   "value": "이벤트 보기"
+  },
+  {
+   "value": "영업시간"
+  },
+  {
+   "value": "아메리카노"
+  },
+  {
+   "value": "4,500원부터"
+  },
+  {
+   "value": "캠페인 슬라이드",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "${P+1}번째 캠페인 보기",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "이전 캠페인",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "다음 캠페인",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "메뉴 카테고리 바로가기",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "커피"
+  },
+  {
+   "value": "논커피"
+  },
+  {
+   "value": "디저트"
+  },
+  {
+   "value": "브런치"
+  },
+  {
+   "value": "이벤트"
+  },
+  {
+   "value": "메뉴 소개"
+  },
+  {
+   "value": "메뉴 카테고리",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "메뉴 검색"
+  },
+  {
+   "value": "${a} 메뉴",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "찾으시는 메뉴가 없습니다. 다른 이름으로 검색해 보세요."
+  },
+  {
+   "value": "브랜드 이야기"
+  },
+  {
+   "value": "개"
+  },
+  {
+   "value": "직영 매장"
+  },
+  {
+   "value": "시"
+  },
+  {
+   "value": "매일 오픈"
+  },
+  {
+   "value": "종"
+  },
+  {
+   "value": "대표 메뉴"
+  },
+  {
+   "value": "연남 본점"
+  },
+  {
+   "value": "진행 중인 이벤트"
+  },
+  {
+   "value": "가까운 매장을 검색해 보세요. 모든 매장에서 같은 원두와 같은 가격으로 만나실 수 있습니다."
+  },
+  {
+   "value": "매장명이나 지역을 입력하세요"
+  },
+  {
+   "value": "매장 검색",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "지역 필터",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "서울"
+  },
+  {
+   "value": "경기"
+  },
+  {
+   "value": "검색 결과가 없습니다. 다른 지역으로 찾아보세요."
+  },
+  {
+   "value": "동네 카페 창업,"
+  },
+  {
+   "value": "본사와 함께 시작하세요"
+  },
+  {
+   "value": "원두 공급부터 교육, 메뉴 개발까지 본사가 함께합니다. 창업 비용은 항목별로 투명하게 공개합니다."
+  },
+  {
+   "value": "곳"
+  },
+  {
+   "value": "재계약 희망률"
+  },
+  {
+   "value": "일"
+  },
+  {
+   "value": "오픈 교육 기간"
+  },
+  {
+   "value": "창업 상담 전화하기"
+  },
+  {
+   "value": "카카오로 상담하기"
+  },
+  {
+   "value": "창업 비용 안내"
+  },
+  {
+   "value": "(10평 기준)"
+  },
+  {
+   "value": "가맹비"
+  },
+  {
+   "value": "500만원"
+  },
+  {
+   "value": "교육비"
+  },
+  {
+   "value": "200만원"
+  },
+  {
+   "value": "인테리어"
+  },
+  {
+   "value": "평당 180만원~"
+  },
+  {
+   "value": "장비 · 집기"
+  },
+  {
+   "value": "2,800만원~"
+  },
+  {
+   "value": "초도 물품"
+  },
+  {
+   "value": "300만원"
+  },
+  {
+   "value": "예상 총비용"
+  },
+  {
+   "value": "약 5,600만원~"
+  },
+  {
+   "value": "상담 신청"
+  },
+  {
+   "value": "상권 분석"
+  },
+  {
+   "value": "계약 · 교육"
+  },
+  {
+   "value": "오픈"
+  },
+  {
+   "value": "카페 소식"
+  },
+  {
+   "value": "${R.title} ${W===P?\"접기\":\"펼쳐 보기\"}",
+   "hidden": "aria-label",
+   "template": true
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/cafe-main-nq5npgc7.jpg",
+   "alt": "젊은 한국인 바리스타가 카페에서 라테아트를 하며 커피를 내리는 모습",
+   "at": "Ce[id=cafe].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/cafe-detail-f49r57v4.jpg",
+   "alt": "바리스타가 스팀밀크를 부어 라테아트를 완성하는 클로즈업",
+   "at": "Ce[id=cafe].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/cafe-space-7hs6xd2a.jpg",
+   "alt": "밝은 우드 카운터가 있는 서울 카페 내부",
+   "at": "Ce[id=cafe].spacePhoto"
+  },
+  {
+   "key": "code.image1",
+   "src": "/assets/cafe-matcha-37f3k9ae.jpg",
+   "alt": "",
+   "at": "fR 안의 xc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image2",
+   "src": "/assets/cafe-croffle-yv82mnvh.jpg",
+   "alt": "",
+   "at": "fR 안의 Nd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image3",
+   "src": "/assets/cafe-latte-w2q1c3r3.jpg",
+   "alt": "",
+   "at": "fR 안의 Ic",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image4",
+   "src": "/assets/cafe-cheesecake-qqt3fmae.jpg",
+   "alt": "",
+   "at": "fR 안의 Rc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image5",
+   "src": "/assets/cafe-sandwich-4nv85x29.jpg",
+   "alt": "",
+   "at": "fR 안의 vc",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image6",
+   "src": "/assets/cafe-americano-zqb1hgkd.jpg",
+   "alt": "",
+   "at": "fR 안의 Jd",
+   "hardcoded": true
+  },
+  {
+   "key": "code.image7",
+   "src": "/assets/cafe-strawberry-e0kv7cfq.jpg",
+   "alt": "",
+   "at": "fR 안의 Op",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=cafe].menu",
+   "count": 12,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "badge": "text",
+    "group": "text"
+   },
+   "rows": [
+    {
+     "name": "아메리카노",
+     "desc": "깔끔한 산미의 하우스 블렌드",
+     "price": "4,500원",
+     "photo": "/assets/cafe-americano-zqb1hgkd.jpg",
+     "photoAlt": "얼음이 가득한 아이스 아메리카노 유리잔",
+     "badge": "대표 메뉴",
+     "group": "커피"
+    },
+    {
+     "name": "카페라테",
+     "desc": "고소한 우유와 에스프레소의 균형",
+     "price": "5,000원",
+     "photo": "/assets/cafe-latte-w2q1c3r3.jpg",
+     "photoAlt": "라테아트가 그려진 카페라테 한 잔",
+     "group": "커피"
+    },
+    {
+     "name": "바닐라라테",
+     "desc": "직접 만든 바닐라 시럽 사용",
+     "price": "5,500원",
+     "photo": "/assets/cafe-vanilla-9qa5cbdj.jpg",
+     "photoAlt": "층이 나뉜 아이스 바닐라라테",
+     "group": "커피"
+    },
+    {
+     "name": "말차라테",
+     "desc": "제주 말차를 격불해 만듭니다",
+     "price": "6,000원",
+     "photo": "/assets/cafe-matcha-37f3k9ae.jpg",
+     "photoAlt": "초록빛 말차라테 한 잔",
+     "group": "논커피"
+    },
+    {
+     "name": "크로플",
+     "desc": "주문 즉시 구워 드립니다",
+     "price": "6,500원",
+     "photo": "/assets/cafe-croffle-yv82mnvh.jpg",
+     "photoAlt": "아이스크림을 올린 크로플 디저트",
+     "badge": "인기",
+     "group": "디저트"
+    },
+    {
+     "name": "바스크 치즈케이크",
+     "desc": "매일 아침 굽는 수제 케이크",
+     "price": "6,000원",
+     "photo": "/assets/cafe-cheesecake-qqt3fmae.jpg",
+     "photoAlt": "겉이 진하게 구워진 바스크 치즈케이크 한 조각",
+     "group": "디저트"
+    },
+    {
+     "name": "콜드브루",
+     "desc": "12시간 천천히 내린 부드러운 커피",
+     "price": "5,000원",
+     "photo": "/assets/cafe-coldbrew-rz94wz3e.jpg",
+     "photoAlt": "얼음이 가득한 콜드브루 유리잔",
+     "group": "커피"
+    },
+    {
+     "name": "아인슈페너",
+     "desc": "진한 커피 위에 쫀쫀한 크림",
+     "price": "6,000원",
+     "photo": "/assets/cafe-einspanner-g8zba0j9.jpg",
+     "photoAlt": "크림이 듬뿍 올라간 아인슈페너 한 잔",
+     "badge": "시그니처",
+     "group": "커피"
+    },
+    {
+     "name": "딸기라테",
+     "desc": "생딸기를 으깨 만든 겨울 시즌 메뉴",
+     "price": "6,500원",
+     "photo": "/assets/cafe-strawberry-e0kv7cfq.jpg",
+     "photoAlt": "층이 나뉜 딸기라테 유리잔",
+     "badge": "NEW",
+     "group": "논커피"
+    },
+    {
+     "name": "블루레몬 에이드",
+     "desc": "상큼한 레몬과 청량한 탄산",
+     "price": "5,500원",
+     "photo": "/assets/cafe-ade-w0zc5q7h.jpg",
+     "photoAlt": "레몬 슬라이스를 올린 파란 에이드 한 잔",
+     "group": "논커피"
+    },
+    {
+     "name": "플레인 스콘",
+     "desc": "버터 향 가득, 매일 굽는 스콘",
+     "price": "3,800원",
+     "photo": "/assets/cafe-scone-vdqj9b91.jpg",
+     "photoAlt": "접시에 담긴 갓 구운 스콘과 커피",
+     "group": "디저트"
+    },
+    {
+     "name": "클럽 샌드위치",
+     "desc": "신선한 채소와 닭가슴살 브런치",
+     "price": "8,500원",
+     "photo": "/assets/cafe-sandwich-4nv85x29.jpg",
+     "photoAlt": "샌드위치와 샐러드, 커피가 놓인 브런치 테이블",
+     "group": "브런치"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=cafe].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "매주 볶는 원두",
+     "desc": "신선한 원두만 사용해 향이 살아 있는 커피를 내립니다."
+    },
+    {
+     "title": "아침 8시 오픈",
+     "desc": "출근길에도 들를 수 있게 이른 시간에 문을 엽니다."
+    },
+    {
+     "title": "텀블러 할인",
+     "desc": "개인 텀블러를 가져오시면 500원을 빼 드립니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=cafe].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "메뉴 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "단체 주문 문의",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=cafe].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "메뉴와 수량 보내기",
+     "desc": "전화나 카카오로 메뉴, 수량, 픽업 시간을 알려주세요."
+    },
+    {
+     "title": "금액 확인",
+     "desc": "총금액을 먼저 안내드립니다. 단체 주문은 할인해 드립니다."
+    },
+    {
+     "title": "시간 맞춰 픽업",
+     "desc": "약속한 시간에 바로 가져가실 수 있게 준비합니다."
+    }
+   ]
+  },
+  "r": {
+   "label": "메뉴 분류 순서",
+   "where": "fR 안의 배열 r",
+   "count": 5,
+   "hardcoded": true,
+   "rows": [
+    "전체",
+    "커피",
+    "논커피",
+    "디저트",
+    "브런치"
+   ]
+  },
+  "m": {
+   "label": "첫 화면 배너",
+   "where": "fR 안의 배열 m",
+   "count": 3,
+   "fields": {
+    "bg": "text",
+    "fg": "text",
+    "badge": "text",
+    "title": "text",
+    "sub": "text",
+    "photo": "image",
+    "alt": "text",
+    "tag": "text",
+    "tagLabel": "text",
+    "plain": "boolean"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "bg": "#ffd51e",
+     "fg": "#17130f",
+     "badge": "NEW · 겨울 시즌 메뉴",
+     "title": "겨울 한정\n말차라테\n출시",
+     "sub": "제주 말차를 격불해 우유 위에 천천히 올립니다. 아침 8시, 출근길 첫 커피로 만나보세요.",
+     "photo": "/assets/cafe-matcha-37f3k9ae.jpg",
+     "alt": "초록빛 말차라테 한 잔",
+     "tag": "6,000원",
+     "tagLabel": "시즌 한정",
+     "plain": false
+    },
+    {
+     "bg": "#17130f",
+     "fg": "#ffffff",
+     "badge": "SIGNATURE · 하우스 블렌드",
+     "title": "매주 볶는\n원두로\n내립니다",
+     "sub": "신선한 원두만 골라 매주 직접 볶습니다. 모든 음료는 주문받고 바로 만들어 드립니다.",
+     "photo": "/assets/cafe-main-nq5npgc7.jpg",
+     "alt": "젊은 한국인 바리스타가 카페에서 라테아트를 하며 커피를 내리는 모습",
+     "tag": "4,500원~",
+     "tagLabel": "아메리카노",
+     "plain": true
+    },
+    {
+     "bg": "#f6ead9",
+     "fg": "#3a2410",
+     "badge": "DESSERT · 매일 굽는 디저트",
+     "title": "커피와 함께\n매일 굽는\n디저트",
+     "sub": "크로플은 주문 즉시 굽고, 바스크 치즈케이크는 매일 아침 매장에서 직접 굽습니다.",
+     "photo": "/assets/cafe-croffle-yv82mnvh.jpg",
+     "alt": "아이스크림을 올린 크로플 디저트",
+     "tag": "6,500원",
+     "tagLabel": "크로플",
+     "plain": false
+    }
+   ]
+  },
+  "I": {
+   "label": "진행 중인 이벤트",
+   "where": "fR 안의 배열 I",
+   "count": 3,
+   "fields": {
+    "tag": "text",
+    "title": "text",
+    "date": "text",
+    "photo": "image",
+    "alt": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "tag": "신메뉴",
+     "title": "겨울 한정 말차라테 출시",
+     "date": "12.01 – 02.28",
+     "photo": "/assets/cafe-matcha-37f3k9ae.jpg",
+     "alt": "초록빛 말차라테 한 잔"
+    },
+    {
+     "tag": "이벤트",
+     "title": "텀블러 가져오면 500원 할인",
+     "date": "상시 진행",
+     "photo": "/assets/cafe-latte-w2q1c3r3.jpg",
+     "alt": "라테아트가 그려진 카페라테"
+    },
+    {
+     "tag": "디저트",
+     "title": "매일 굽는 바스크 치즈케이크",
+     "date": "소진 시 종료",
+     "photo": "/assets/cafe-cheesecake-qqt3fmae.jpg",
+     "alt": "바스크 치즈케이크 한 조각"
+    }
+   ]
+  },
+  "v": {
+   "label": "매장",
+   "where": "fR 안의 배열 v",
+   "count": 3,
+   "fields": {
+    "name": "text",
+    "area": "text",
+    "address": "text",
+    "hours": "text",
+    "phone": "text",
+    "photo": "image",
+    "alt": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "name": "연남 본점",
+     "area": "서울",
+     "address": "서울 마포구 연남로 일대",
+     "hours": "매일 08:00 – 21:00",
+     "phone": "전화 문의",
+     "photo": "/assets/cafe-space-7hs6xd2a.jpg",
+     "alt": "밝은 우드 카운터가 있는 서울 카페 내부"
+    },
+    {
+     "name": "성수점",
+     "area": "서울",
+     "address": "서울 성동구 성수이로 일대",
+     "hours": "매일 08:00 – 22:00",
+     "phone": "전화 문의",
+     "photo": "/assets/cafe-detail-f49r57v4.jpg",
+     "alt": "바리스타가 스팀밀크를 부어 라테아트를 완성하는 클로즈업"
+    },
+    {
+     "name": "분당 정자점",
+     "area": "경기",
+     "address": "경기 성남시 분당구 정자일로 일대",
+     "hours": "매일 08:00 – 21:00",
+     "phone": "전화 문의",
+     "photo": "/assets/cafe-sandwich-4nv85x29.jpg",
+     "alt": "브런치 샌드위치와 커피가 놓인 카페 테이블"
+    }
+   ]
+  },
+  "y": {
+   "label": "소식",
+   "where": "fR 안의 배열 y",
+   "count": 3,
+   "fields": {
+    "date": "text",
+    "tag": "text",
+    "title": "text",
+    "body": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "date": "2026.12.01",
+     "tag": "신메뉴",
+     "title": "겨울 시즌 메뉴 말차라테와 딸기라테를 출시했습니다",
+     "body": "제주 말차를 격불해 올린 말차라테와 생딸기를 으깨 만든 딸기라테를 겨울 시즌 동안 만나보실 수 있습니다. 텀블러를 가져오시면 500원 할인됩니다."
+    },
+    {
+     "date": "2026.11.18",
+     "tag": "매장 소식",
+     "title": "분당 정자점이 문을 열었습니다",
+     "body": "연남 본점과 성수점에 이어 분당 정자점이 문을 열었습니다. 정자점에서는 브런치 메뉴를 오전 11시부터 오후 3시까지 준비합니다."
+    },
+    {
+     "date": "2026.11.02",
+     "tag": "공지",
+     "title": "연말 단체 주문 예약 안내",
+     "body": "연말 모임 단체 주문은 이틀 전까지 전화로 예약해 주세요. 20잔 이상 주문하시면 픽업 시간을 맞춰 준비해 드립니다."
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "hero",
+   "label": "색이 바뀌는 첫 화면 배너",
+   "does": "배경색과 사진이 다른 배너 세 장이 5.5초마다 넘어간다. 화살표와 점으로도 넘긴다.",
+   "needs": [
+    "collections.m: bg, fg, badge, title(줄바꿈 포함), sub, photo, tag, tagLabel"
+   ],
+   "code": [
+    "#ffd51e",
+    "5500"
+   ],
+   "limits": "제목은 3줄 이하. bg와 fg는 짝으로 바꾼다."
+  },
+  {
+   "key": "search",
+   "label": "메뉴·매장 검색",
+   "does": "메뉴는 분류와 이름으로, 매장은 지역과 이름으로 찾는다.",
+   "needs": [
+    "collections.menu: group",
+    "collections.v(매장): name, area, address, hours"
+   ],
+   "code": [
+    "논커피",
+    "연남 본점"
+   ],
+   "limits": "매장이 하나면 매장 검색을 숨긴다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "cafe",
+   "renderer": "customer-layout"
+  }
+ }
+}

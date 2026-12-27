@@ -1,0 +1,1095 @@
+{
+ "contract": 1,
+ "id": "pension-08",
+ "no": 22,
+ "name": "소요스테이",
+ "category": "펜션 · 풀빌라",
+ "structure": "펜션 미니멀 인덱스형 구조",
+ "source": {
+  "kind": "html",
+  "file": "pension/08-soyo-stay.html",
+  "url": "/pension/08-soyo-stay.html"
+ },
+ "business": {
+  "name": "소요스테이"
+ },
+ "text": [
+  {
+   "key": "topbar.text",
+   "value": "소요스테이SOYO STAY",
+   "at": "header>div:nth-of-type(1)",
+   "max": 18
+  },
+  {
+   "key": "topbar.text2",
+   "value": "객실3",
+   "at": "header>div:nth-of-type(2)",
+   "max": 7
+  },
+  {
+   "key": "topbar.text3",
+   "value": "체크인15:00",
+   "at": "header>div:nth-of-type(3)",
+   "max": 12
+  },
+  {
+   "key": "topbar.text4",
+   "value": "체크아웃11:00",
+   "at": "header>div:nth-of-type(4)",
+   "max": 13
+  },
+  {
+   "key": "topbar.link",
+   "value": "객실 보기 ↓",
+   "at": "header>a:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "topbar.link2",
+   "value": "예약 ↓",
+   "at": "header>a:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "page.text",
+   "value": "Stay, reduced to the essential",
+   "at": "div>div:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 38
+  },
+  {
+   "key": "page.text2",
+   "value": "Est. — Example",
+   "at": "div>div:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 18
+  },
+  {
+   "key": "page.title",
+   "value": "SOYO.",
+   "at": "div>h1",
+   "max": 9
+  },
+  {
+   "key": "page.body",
+   "value": "소요(所要)는 ‘필요한 만큼’이라는 뜻입니다. 잘 자는 데 필요한 침대, 씻는 데 필요한 욕실, 쉬는 데 필요한 의자 하나. 그 이상은 넣지 않았고, 그 이하도 아닙니다.",
+   "at": "div>div:nth-of-type(2)>p",
+   "max": 119
+  },
+  {
+   "key": "page.note",
+   "value": "Rooms",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(1)>small",
+   "max": 9
+  },
+  {
+   "key": "page.text3",
+   "value": "3",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(1)>b",
+   "max": 5
+  },
+  {
+   "key": "page.text4",
+   "value": "가지",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(1)>em",
+   "max": 6
+  },
+  {
+   "key": "page.note2",
+   "value": "From",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(2)>small",
+   "max": 8
+  },
+  {
+   "key": "page.text5",
+   "value": "99,000",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(2)>b",
+   "max": 10
+  },
+  {
+   "key": "page.text6",
+   "value": "원 / 1박",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(2)>em",
+   "max": 10
+  },
+  {
+   "key": "page.note3",
+   "value": "Check-out",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(3)>small",
+   "max": 13
+  },
+  {
+   "key": "page.text7",
+   "value": "11:00",
+   "at": "div>div:nth-of-type(2)>div>div:nth-of-type(3)>b",
+   "max": 9
+  },
+  {
+   "key": "page.text8",
+   "value": "Fig. 01",
+   "at": "figure>figcaption>span:nth-of-type(1)>b",
+   "max": 11
+  },
+  {
+   "key": "page.text9",
+   "value": "— 객실 B, 오전의 빛",
+   "at": "figure>figcaption>span:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "page.text10",
+   "value": "예시 사진",
+   "at": "figure>figcaption>span:nth-of-type(2)",
+   "max": 9
+  },
+  {
+   "key": "about.text",
+   "value": "01원칙 / Principles",
+   "at": "#about>div>div:nth-of-type(1)",
+   "max": 21
+  },
+  {
+   "key": "about.heading",
+   "value": "장식을 빼면\n가격도 빠집니다",
+   "at": "#about>div>div:nth-of-type(2)>h2",
+   "max": 19
+  },
+  {
+   "key": "about.body",
+   "value": "소요스테이는 세 가지를 하지 않기로 했습니다. 하지 않는 것들이 곧 가격표의 숫자입니다.",
+   "at": "#about>div>div:nth-of-type(2)>p",
+   "max": 61
+  },
+  {
+   "key": "about.text2",
+   "value": "a.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(1)>span",
+   "max": 6
+  },
+  {
+   "key": "about.sub",
+   "value": "불필요한 가구를 두지 않습니다",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(1)>h3",
+   "max": 20
+  },
+  {
+   "key": "about.body2",
+   "value": "침대, 테이블, 의자, 옷걸이. 방마다 목록이 같고, 그래서 청소와 관리가 단순해집니다.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(1)>p",
+   "max": 61
+  },
+  {
+   "key": "about.text3",
+   "value": "b.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(2)>span",
+   "max": 6
+  },
+  {
+   "key": "about.sub2",
+   "value": "조식을 팔지 않습니다",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(2)>h3",
+   "max": 15
+  },
+  {
+   "key": "about.body3",
+   "value": "대신 도보 3분 안에 있는 빵집과 카페 세 곳을 지도에 표시해 둡니다. 아침은 동네에서 드세요.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(2)>p",
+   "max": 66
+  },
+  {
+   "key": "about.text4",
+   "value": "c.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(3)>span",
+   "max": 6
+  },
+  {
+   "key": "about.sub3",
+   "value": "가격을 숨기지 않습니다",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(3)>h3",
+   "max": 16
+  },
+  {
+   "key": "about.body4",
+   "value": "주말 요금, 추가 인원 요금까지 아래 표에 전부 적어 두었습니다. 결제 직전에 늘어나는 금액은 없습니다.",
+   "at": "#about>div>div:nth-of-type(2)>div>div:nth-of-type(3)>p",
+   "max": 72
+  },
+  {
+   "key": "rooms.text",
+   "value": "02객실 / Rooms",
+   "at": "#rooms>div>div:nth-of-type(1)",
+   "max": 16
+  },
+  {
+   "key": "rooms.heading",
+   "value": "객실은 세 가지.\n차이는 크기와 창뿐입니다",
+   "at": "#rooms>div>div:nth-of-type(2)>h2",
+   "max": 29
+  },
+  {
+   "key": "rooms.body",
+   "value": "행을 누르면 사진과 사양이 펼쳐집니다. 마음에 드는 객실을 고르면 아래 예약 표에 그대로 반영됩니다.",
+   "at": "#rooms>div>div:nth-of-type(2)>p",
+   "max": 70
+  },
+  {
+   "key": "rooms.text2",
+   "value": "A—01",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "rooms.text3",
+   "value": "작은 방Small Room",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(2)",
+   "max": 18
+  },
+  {
+   "key": "rooms.text4",
+   "value": "Size9평 · 창 1",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(3)",
+   "max": 16
+  },
+  {
+   "key": "rooms.text5",
+   "value": "Capacity2인 기준 · 최대 2인",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(4)",
+   "max": 26
+  },
+  {
+   "key": "rooms.text6",
+   "value": "99,000원",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(5)>b",
+   "max": 11
+  },
+  {
+   "key": "rooms.note",
+   "value": "1박 · 주말 +20,000원",
+   "at": "#roomIndex>div:nth-of-type(1)>button>span:nth-of-type(5)>small",
+   "max": 20
+  },
+  {
+   "key": "rooms.caption",
+   "value": "Fig. A—01 · 작은 방 (예시 사진)",
+   "at": "#roomIndex>div:nth-of-type(1)>div>figure>figcaption",
+   "max": 30
+  },
+  {
+   "key": "rooms.body2",
+   "value": "혼자 또는 둘이 하룻밤 자기 위한 방입니다. 침대 머리맡에 콘센트 두 개와 독서등 하나, 그게 전부입니다.",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>p",
+   "max": 74
+  },
+  {
+   "key": "rooms.th",
+   "value": "침대",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td",
+   "value": "퀸 1",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(1)>td",
+   "max": 7
+  },
+  {
+   "key": "rooms.th2",
+   "value": "욕실",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td2",
+   "value": "샤워 · 어메니티 기본",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(2)>td",
+   "max": 16
+  },
+  {
+   "key": "rooms.th3",
+   "value": "작업",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td3",
+   "value": "테이블 1 · 의자 1",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>table>tbody>tr:nth-of-type(3)>td",
+   "max": 16
+  },
+  {
+   "key": "rooms.button",
+   "value": "이 객실로 예약하기 →",
+   "at": "#roomIndex>div:nth-of-type(1)>div>div>button",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "rooms.text7",
+   "value": "B—02",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "rooms.text8",
+   "value": "긴 방Long Room",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "rooms.text9",
+   "value": "Size14평 · 창 2",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(3)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text10",
+   "value": "Capacity2인 기준 · 최대 3인",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(4)",
+   "max": 26
+  },
+  {
+   "key": "rooms.text11",
+   "value": "139,000원",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(5)>b",
+   "max": 12
+  },
+  {
+   "key": "rooms.note2",
+   "value": "1박 · 주말 +20,000원",
+   "at": "#roomIndex>div:nth-of-type(2)>button>span:nth-of-type(5)>small",
+   "max": 20
+  },
+  {
+   "key": "rooms.caption2",
+   "value": "Fig. B—02 · 긴 방 (예시 사진)",
+   "at": "#roomIndex>div:nth-of-type(2)>div>figure>figcaption",
+   "max": 29
+  },
+  {
+   "key": "rooms.body3",
+   "value": "길게 뻗은 구조라 침대와 테이블 사이 거리가 멉니다. 한 사람은 자고 한 사람은 일해도 되는, 출장과 워케이션에 맞는 방입니다.",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>p",
+   "max": 89
+  },
+  {
+   "key": "rooms.th4",
+   "value": "침대",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td4",
+   "value": "킹 1",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(1)>td",
+   "max": 7
+  },
+  {
+   "key": "rooms.th5",
+   "value": "욕실",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td5",
+   "value": "샤워 · 욕조 없음",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(2)>td",
+   "max": 14
+  },
+  {
+   "key": "rooms.th6",
+   "value": "작업",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td6",
+   "value": "테이블 1 · 의자 2 · 모니터 대여",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>table>tbody>tr:nth-of-type(3)>td",
+   "max": 26
+  },
+  {
+   "key": "rooms.button2",
+   "value": "이 객실로 예약하기 →",
+   "at": "#roomIndex>div:nth-of-type(2)>div>div>button",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "rooms.text12",
+   "value": "C—03",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(1)",
+   "max": 8
+  },
+  {
+   "key": "rooms.text13",
+   "value": "모서리 방Corner Room",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(2)",
+   "max": 20
+  },
+  {
+   "key": "rooms.text14",
+   "value": "Size19평 · 창 3",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(3)",
+   "max": 17
+  },
+  {
+   "key": "rooms.text15",
+   "value": "Capacity3인 기준 · 최대 4인",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(4)",
+   "max": 26
+  },
+  {
+   "key": "rooms.text16",
+   "value": "189,000원",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(5)>b",
+   "max": 12
+  },
+  {
+   "key": "rooms.note3",
+   "value": "1박 · 주말 +20,000원",
+   "at": "#roomIndex>div:nth-of-type(3)>button>span:nth-of-type(5)>small",
+   "max": 20
+  },
+  {
+   "key": "rooms.caption3",
+   "value": "Fig. C—03 · 모서리 방 (예시 사진)",
+   "at": "#roomIndex>div:nth-of-type(3)>div>figure>figcaption",
+   "max": 31
+  },
+  {
+   "key": "rooms.body4",
+   "value": "건물 모서리에 있어 두 면이 창입니다. 아침 빛이 가장 먼저 들어오고, 세 명이 각자 다른 방향을 보고 앉을 수 있습니다.",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>p",
+   "max": 85
+  },
+  {
+   "key": "rooms.th7",
+   "value": "침대",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td7",
+   "value": "퀸 1 · 싱글 1",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(1)>td",
+   "max": 14
+  },
+  {
+   "key": "rooms.th8",
+   "value": "욕실",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td8",
+   "value": "샤워 · 욕조 1",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(2)>td",
+   "max": 13
+  },
+  {
+   "key": "rooms.th9",
+   "value": "작업",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "rooms.td9",
+   "value": "테이블 1 · 의자 3",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>table>tbody>tr:nth-of-type(3)>td",
+   "max": 16
+  },
+  {
+   "key": "rooms.button3",
+   "value": "이 객실로 예약하기 →",
+   "at": "#roomIndex>div:nth-of-type(3)>div>div>button",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "info.text",
+   "value": "03안내 / Information",
+   "at": "#info>div>div:nth-of-type(1)",
+   "max": 22
+  },
+  {
+   "key": "info.heading",
+   "value": "묻기 전에\n표로 답합니다",
+   "at": "#info>div>div:nth-of-type(2)>h2",
+   "max": 17
+  },
+  {
+   "key": "info.th",
+   "value": "체크인 / 체크아웃",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(1)>th",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "info.td",
+   "value": "15:00 이후 / 11:00 이전. 짐 보관은 체크인 전후 모두 가능합니다.",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(1)>td",
+   "max": 54
+  },
+  {
+   "key": "info.th2",
+   "value": "주말 요금",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(2)>th",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "info.td2",
+   "value": "금·토 숙박은 객실과 관계없이 1박당 20,000원이 더해집니다.",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(2)>td",
+   "max": 45
+  },
+  {
+   "key": "info.th3",
+   "value": "추가 인원",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(3)>th",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "info.td3",
+   "value": "기준 인원을 넘으면 1인 1박 15,000원. 침구는 추가 인원 수만큼 준비합니다.",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(3)>td",
+   "max": 58
+  },
+  {
+   "key": "info.th4",
+   "value": "주차",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(4)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "info.td4",
+   "value": "건물 뒤편 4면. 예약 시 선택하면 1박 5,000원입니다.",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(4)>td",
+   "max": 41
+  },
+  {
+   "key": "info.th5",
+   "value": "취소",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(5)>th",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "info.td5",
+   "value": "체크인 3일 전까지 전액 환불, 이후에는 첫날 요금의 50%가 차감됩니다. (예시 조건)",
+   "at": "#info>div>div:nth-of-type(2)>table>tbody>tr:nth-of-type(5)>td",
+   "max": 61
+  },
+  {
+   "key": "booking.text",
+   "value": "04예약 / Reservation",
+   "at": "#booking>div>div:nth-of-type(1)",
+   "max": 22
+  },
+  {
+   "key": "booking.heading",
+   "value": "표에 적으면\n금액이 나옵니다",
+   "at": "#booking>div>div:nth-of-type(2)>h2",
+   "max": 19
+  },
+  {
+   "key": "booking.body",
+   "value": "객실, 날짜, 인원을 고르는 즉시 아래 합계가 다시 계산됩니다. 숨은 항목은 없습니다.",
+   "at": "#booking>div>div:nth-of-type(2)>p",
+   "max": 60
+  },
+  {
+   "key": "booking.sub",
+   "value": "예약 표",
+   "at": "#bookForm>div:nth-of-type(1)>h3",
+   "max": 8
+  },
+  {
+   "key": "booking.text2",
+   "value": "단위: 원(KRW) · 부가세 포함",
+   "at": "#bookForm>div:nth-of-type(1)>span",
+   "max": 24
+  },
+  {
+   "key": "booking.text3",
+   "value": "A—01 작은 방",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(1)>span>b",
+   "max": 13
+  },
+  {
+   "key": "booking.note",
+   "value": "99,000원 / 1박 · 2인 기준",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(1)>span>small",
+   "max": 25
+  },
+  {
+   "key": "booking.text4",
+   "value": "B—02 긴 방",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(2)>span>b",
+   "max": 12
+  },
+  {
+   "key": "booking.note2",
+   "value": "139,000원 / 1박 · 2인 기준",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(2)>span>small",
+   "max": 26
+  },
+  {
+   "key": "booking.text5",
+   "value": "C—03 모서리 방",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(3)>span>b",
+   "max": 14
+  },
+  {
+   "key": "booking.note3",
+   "value": "189,000원 / 1박 · 3인 기준",
+   "at": "#bookForm>div:nth-of-type(2)>label:nth-of-type(3)>span>small",
+   "max": 26
+  },
+  {
+   "key": "booking.label",
+   "value": "체크인 Check-in",
+   "at": "#bookForm>div:nth-of-type(3)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 16
+  },
+  {
+   "key": "booking.label2",
+   "value": "체크아웃 Check-out",
+   "at": "#bookForm>div:nth-of-type(3)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 18
+  },
+  {
+   "key": "booking.label3",
+   "value": "인원 Guests",
+   "at": "#bookForm>div:nth-of-type(3)>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "booking.body2",
+   "value": "작은 방은 최대 2인까지입니다.",
+   "at": "#guestHint",
+   "max": 21
+  },
+  {
+   "key": "booking.label4",
+   "value": "숙박 Nights",
+   "at": "#bookForm>div:nth-of-type(3)>div:nth-of-type(4)>label",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "booking.body3",
+   "value": "1박",
+   "at": "#nightsOut",
+   "max": 6
+  },
+  {
+   "key": "booking.body4",
+   "value": "주말 숙박 없음",
+   "at": "#weekendHint",
+   "max": 12
+  },
+  {
+   "key": "booking.text6",
+   "value": "주차",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(1)>span:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "booking.text7",
+   "value": "건물 뒤편, 1대 기준",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(1)>span:nth-of-type(2)",
+   "max": 16
+  },
+  {
+   "key": "booking.text8",
+   "value": "1박 5,000원",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(1)>span:nth-of-type(3)",
+   "max": 13
+  },
+  {
+   "key": "booking.text9",
+   "value": "얼리 체크인",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "booking.text10",
+   "value": "13:00부터 입실",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 14
+  },
+  {
+   "key": "booking.text11",
+   "value": "20,000원",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(2)>span:nth-of-type(3)",
+   "max": 11
+  },
+  {
+   "key": "booking.text12",
+   "value": "모니터 대여",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(3)>span:nth-of-type(1)",
+   "max": 10
+  },
+  {
+   "key": "booking.text13",
+   "value": "27인치, HDMI 케이블 포함",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(3)>span:nth-of-type(2)",
+   "max": 21
+  },
+  {
+   "key": "booking.text14",
+   "value": "10,000원",
+   "at": "#bookForm>div:nth-of-type(4)>label:nth-of-type(3)>span:nth-of-type(3)",
+   "max": 11
+  },
+  {
+   "key": "booking.th",
+   "value": "A—01 작은 방 × 1박",
+   "at": "#rRoom",
+   "ui": true,
+   "max": 18
+  },
+  {
+   "key": "booking.td",
+   "value": "99,000원",
+   "at": "#rRoomAmt",
+   "max": 11
+  },
+  {
+   "key": "booking.th2",
+   "value": "주말 추가",
+   "at": "#rWeekend",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "booking.th3",
+   "value": "추가 인원",
+   "at": "#rGuest",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "booking.th4",
+   "value": "선택 항목",
+   "at": "#rExtra",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "booking.th5",
+   "value": "합계 Total",
+   "at": "#bookForm>table>tbody>tr:nth-of-type(5)>th",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "booking.td2",
+   "value": "99,000원",
+   "at": "#rTotal",
+   "max": 11
+  },
+  {
+   "key": "booking.body5",
+   "value": "이 표는 예시 템플릿의 계산기입니다. 버튼을 눌러도 실제 예약·결제는 진행되지 않습니다.",
+   "at": "#bookForm>div:nth-of-type(5)>p",
+   "max": 61
+  },
+  {
+   "key": "booking.button",
+   "value": "예약 신청 →",
+   "at": "#bookForm>div:nth-of-type(5)>button",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "footer.text",
+   "value": "SOYO.",
+   "at": "footer>div>div:nth-of-type(1)",
+   "max": 9
+  },
+  {
+   "key": "footer.text2",
+   "value": "소요스테이\n머무는 데 필요한 만큼만",
+   "at": "footer>div>div:nth-of-type(2)",
+   "max": 24
+  },
+  {
+   "key": "footer.text3",
+   "value": "체크인 15:00\n체크아웃 11:00",
+   "at": "footer>div>div:nth-of-type(3)",
+   "max": 25
+  },
+  {
+   "key": "footer.link",
+   "value": "객실",
+   "at": "footer>div>div:nth-of-type(4)>a:nth-of-type(1)",
+   "max": 6
+  },
+  {
+   "key": "footer.link2",
+   "value": "안내",
+   "at": "footer>div>div:nth-of-type(4)>a:nth-of-type(2)",
+   "max": 6
+  },
+  {
+   "key": "footer.link3",
+   "value": "예약",
+   "at": "footer>div>div:nth-of-type(4)>a:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "footer.body",
+   "value": "이 페이지는 예시 템플릿입니다. 사진과 가격은 모두 예시 사진/가격이며 실제 숙소·실제 예약이 아닙니다. 실제 운영 시 숙소명, 가격, 취소 조건을 실제 정보로 교체해 사용하세요.",
+   "at": "footer>p",
+   "max": 125
+  }
+ ],
+ "images": [
+  {
+   "key": "page.image1",
+   "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+   "alt": "빛이 드는 소요스테이 객실",
+   "at": "figure>img",
+   "mobile": [
+    412,
+    533
+   ],
+   "pc": [
+    1440,
+    558
+   ]
+  },
+  {
+   "key": "rooms.image2",
+   "src": "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1600&q=80",
+   "alt": "작은 방 침실",
+   "at": "#roomIndex>div:nth-of-type(1)>div>figure>img"
+  },
+  {
+   "key": "rooms.image3",
+   "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+   "alt": "긴 방 거실과 침실",
+   "at": "#roomIndex>div:nth-of-type(2)>div>figure>img"
+  },
+  {
+   "key": "rooms.image4",
+   "src": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80",
+   "alt": "모서리 방의 큰 창과 거실",
+   "at": "#roomIndex>div:nth-of-type(3)>div>figure>img"
+  },
+  {
+   "key": "page.image5",
+   "src": null,
+   "alt": "",
+   "at": "#floatImg",
+   "filledByScript": true,
+   "mobile": [
+    300,
+    210
+   ],
+   "pc": [
+    300,
+    210
+   ]
+  },
+  {
+   "key": "script.image1",
+   "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image2",
+   "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  },
+  {
+   "key": "script.image3",
+   "src": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "ROOMS": {
+   "label": "객실",
+   "where": "pension/08-soyo-stay.html의 ROOMS",
+   "count": 3,
+   "fields": {
+    "code": "text",
+    "name": "text",
+    "price": "number",
+    "base": "number",
+    "max": "number",
+    "img": "image"
+   },
+   "alsoInHtml": {
+    "작은 방": 6,
+    "긴 방": 4,
+    "모서리 방": 4
+   },
+   "rows": [
+    {
+     "code": "A—01",
+     "name": "작은 방",
+     "price": 99000,
+     "base": 2,
+     "max": 2,
+     "img": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+     "code": "B—02",
+     "name": "긴 방",
+     "price": 139000,
+     "base": 2,
+     "max": 3,
+     "img": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+     "code": "C—03",
+     "name": "모서리 방",
+     "price": 189000,
+     "base": 3,
+     "max": 4,
+     "img": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80"
+    }
+   ]
+  },
+  "extraNames": {
+   "label": "추가 항목 이름",
+   "where": "pension/08-soyo-stay.html의 extraNames",
+   "count": 3,
+   "fields": {
+    "exParking": "text",
+    "exEarly": "text",
+    "exMonitor": "text"
+   },
+   "rows": {
+    "exParking": "주차",
+    "exEarly": "얼리 체크인",
+    "exMonitor": "모니터 대여"
+   }
+  }
+ },
+ "rules": [
+  {
+   "name": "WEEKEND",
+   "value": 20000,
+   "code": "WEEKEND=20000"
+  },
+  {
+   "name": "EXTRA_GUEST",
+   "value": 15000,
+   "code": "EXTRA_GUEST=15000"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 5000,
+   "label": "주차 건물 뒤편, 1대 기준 1박 5,000원",
+   "at": "#exParking"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 20000,
+   "label": "얼리 체크인 13:00부터 입실 20,000원",
+   "at": "#exEarly"
+  },
+  {
+   "name": "옵션 금액(HTML value)",
+   "value": 10000,
+   "label": "모니터 대여 27인치, HDMI 케이블 포함 10,000원",
+   "at": "#exMonitor"
+  }
+ ],
+ "palette": [
+  "#6f6f6f",
+  "#dcdcdc",
+  "#1a3cff",
+  "#f7f7f7",
+  "#eef1ff",
+  "#c81e1e"
+ ],
+ "theme": [
+  {
+   "key": "--ink",
+   "value": "#111",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--gray",
+   "value": "#6f6f6f",
+   "at": ":root --gray"
+  },
+  {
+   "key": "--hair",
+   "value": "#111",
+   "at": ":root --hair"
+  },
+  {
+   "key": "--hair-light",
+   "value": "#dcdcdc",
+   "at": ":root --hair-light"
+  },
+  {
+   "key": "--blue",
+   "value": "#1a3cff",
+   "at": ":root --blue"
+  },
+  {
+   "key": "--bg",
+   "value": "#fff",
+   "at": ":root --bg"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "index",
+   "label": "목록형 객실 펼치기",
+   "does": "줄을 누르면 객실이 펼쳐지고, PC에서는 마우스를 따라 사진이 떠다닌다.",
+   "needs": [
+    "collections.ROOMS: code, name, price, img"
+   ],
+   "code": [
+    "floatImg.src=ROOMS"
+   ],
+   "limits": "떠다니는 사진은 PC에서만."
+  },
+  {
+   "key": "booking",
+   "label": "숙박료 계산",
+   "does": "객실, 날짜, 인원, 부가 항목으로 총액을 계산한다.",
+   "needs": [
+    "rules"
+   ],
+   "code": [
+    "EXTRA_GUEST"
+   ],
+   "limits": ""
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "pension-08",
+   "renderer": "frame-08"
+  }
+ }
+}

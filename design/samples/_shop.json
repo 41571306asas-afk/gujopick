@@ -1,0 +1,250 @@
+{
+ "contract": 1,
+ "id": "_shop",
+ "label": "의류 쇼핑몰 6종 공용(shop.js)",
+ "sizes": {
+  "top": [
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "pant": [
+   "28",
+   "30",
+   "32",
+   "34",
+   "36"
+  ],
+  "set": [
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ "sizeTables": {
+  "top": [
+   [
+    "cm",
+    "총장",
+    "어깨",
+    "가슴",
+    "소매"
+   ],
+   [
+    "M",
+    68,
+    54,
+    59,
+    58
+   ],
+   [
+    "L",
+    70,
+    56,
+    62,
+    59.5
+   ],
+   [
+    "XL",
+    72,
+    58,
+    65,
+    61
+   ],
+   [
+    "2XL",
+    74,
+    60,
+    68,
+    62
+   ]
+  ],
+  "pant": [
+   [
+    "cm",
+    "허리",
+    "허벅지",
+    "밑단",
+    "기장"
+   ],
+   [
+    "28",
+    37,
+    31,
+    23,
+    100
+   ],
+   [
+    "30",
+    39.5,
+    32.5,
+    24,
+    102
+   ],
+   [
+    "32",
+    42,
+    34,
+    25,
+    103
+   ],
+   [
+    "34",
+    44.5,
+    35.5,
+    26,
+    104
+   ],
+   [
+    "36",
+    47,
+    37,
+    27,
+    105
+   ]
+  ]
+ },
+ "photoLinks": {
+  "t_mocha": [
+   "t_mocha2"
+  ],
+  "b_green": [
+   "b_greenside"
+  ],
+  "b_blackset": [
+   "b_blackpants"
+  ],
+  "t_blackset": [
+   "t_sit"
+  ],
+  "b_jean": [
+   "b_jeanside"
+  ],
+  "t_knit": [
+   "t_walk"
+  ],
+  "b_walk": [
+   "b_knit"
+  ],
+  "t_green": [
+   "t_jean"
+  ],
+  "df0": [
+   "ds0"
+  ],
+  "df1": [
+   "ds1",
+   "db_jean"
+  ],
+  "df2": [
+   "ds2"
+  ],
+  "w_cream": [
+   "t_cream",
+   "dt_cream",
+   "b_cream"
+  ],
+  "w_sit": [
+   "t_blackset",
+   "b_blackset",
+   "db_blackpants"
+  ],
+  "w_gray": [
+   "t_gray",
+   "dt_gray",
+   "b_gray"
+  ]
+ },
+ "fixedText": [
+  {
+   "value": "<a class=\"lg\" href=\"#/\">${X.logo||X.name}</a><nav aria-label=\"상품 분류\">${['전체',...X.cats].map(c=>",
+   "template": true
+  },
+  {
+   "value": ").join('')}<button data-g=\"1\">이용 안내</button></nav><div class=\"ic\"><button id=\"sh-sb\" aria-label=\"상품 검색\">${IC.s}</button><button id=\"sh-bb\" aria-label=\"장바구니\">${IC.b}<em hidden></em></button></div>",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-s\"><div class=\"sh-t\"><div><h2>${X.bt}</h2><p>${X.bs}</p></div></div><div class=\"sh-g b\">${best.map((i,k)=>card(i,k+1)).join('')}</div></div><div class=\"sh-s\" id=\"sh-all\"><div class=\"sh-t\"><h2>${X.at||'전체 상품'}</h2></div><div class=\"sh-f\"></div><div class=\"sh-g a\"></div></div>",
+   "template": true
+  },
+  {
+   "value": "<button data-c=\"${c}\" aria-pressed=\"${c===cat}\">${c} ${c==='전체'?I.length:I.filter(i=>i.c===c).length}</button>",
+   "template": true
+  },
+  {
+   "value": "<select aria-label=\"정렬\">${['추천순','낮은 가격순','높은 가격순','할인율순'].map((t,i)=>",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-gd\" id=\"sh-gd\"><h2>배송과 교환</h2><dl><div><dt>오후 2시 전 주문은 당일 출고</dt><dd>보통 하루나 이틀 뒤 도착합니다. 제주와 섬 지역은 이틀 더 걸립니다.</dd></div><div><dt>${won(X.free)}부터 무료 배송</dt><dd>그 아래 금액은 배송비 3,000원이 붙습니다.</dd></div><div><dt>${X.ret||'교환과 반품은 7일 안에'}</dt><dd>${X.retd||'상표를 떼지 않은 옷만 됩니다. 사이즈 교환은 첫 한 번 왕복 배송비를 받지 않습니다.'}</dd></div><div><dt>사이즈가 고민되면</dt><dd>키와 몸무게를 카카오톡으로 보내 주세요. 평일 10시부터 18시까지 답합니다.</dd></div></dl></div><div class=\"sh-ft\"><div><b>${X.name}</b><p>상호 ${X.name} · 대표 ${B.owner||'홍길동'} · 사업자등록번호 ${B.num||'000-00-00000'} · 통신판매업신고 ${B.mail||'제0000-서울-0000호'}</p><p>${B.addr||'서울시 예시구 견본로 1'} · 고객센터 ${B.tel||'0000-0000'} · ${B.hour||'평일 10:00~18:00, 점심 12:30~13:30'}</p><p>구조픽이 만든 쇼핑몰 견본입니다. 상품, 가격, 사업자 정보는 예시이고 주문은 접수되지 않습니다.</p></div></div>",
+   "template": true
+  },
+  {
+   "value": "장바구니, ${n}벌",
+   "template": true
+  },
+  {
+   "value": "<div class=\"hd\"><h2>장바구니</h2><button data-x aria-label=\"닫기\" style=\"width:46px;height:46px;display:grid;place-items:center\">${IC.x}</button></div><div class=\"bd\">${cart.length?cart.map((x,i)=>",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-q\"><button data-q=\"${i},-1\" aria-label=\"하나 빼기\">−</button><span>${x.q}</span><button data-q=\"${i},1\" aria-label=\"하나 더\">+</button></div>",
+   "template": true
+  },
+  {
+   "value": "${x.n} 삭제",
+   "template": true
+  },
+  {
+   "value": ").join(''):'<p class=\"sh-non\">아직 담은 옷이 없어요.</p>'}</div>${cart.length?",
+   "template": true
+  },
+  {
+   "value": "${won(left)} 더 담으면 무료 배송",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-tb\"><button data-b aria-label=\"뒤로\">${IC.l}</button><button data-k aria-label=\"장바구니\">${IC.b}<em hidden style=\"position:absolute;right:2px;top:3px;min-width:19px;height:19px;border-radius:10px;background:var(--sa);color:var(--sac);font:700 12px/19px sans-serif\"></em></button></div><div class=\"sh-pd\"><div class=\"sh-gw\" style=\"position:relative\"><div class=\"sh-ga\" tabindex=\"0\" aria-label=\"상품 사진 ${g.length}장\">${g.map((k,j)=>",
+   "template": true
+  },
+  {
+   "value": ":''}</div><div class=\"sh-in\"><h2>${i.n}</h2>${pr(i)}<p class=\"de\">${i.d}</p><div class=\"sh-op\"><span>색: ${v[0]}</span><div>${i.v.map((q,j)=>",
+   "template": true
+  },
+  {
+   "value": "}<div class=\"sh-by\"><button class=\"cta w\" data-a>장바구니</button><button class=\"cta\" data-n>바로 구매</button></div><div class=\"sh-dt\">${tb?",
+   "template": true
+  },
+  {
+   "value": ":''}<details><summary>소재와 세탁</summary><div>${i.m}</div></details><details><summary>배송과 교환</summary><div>오후 2시 전 주문은 당일 출고합니다. ${won(X.free)}부터 무료 배송이고, ${X.retd||'상표를 떼지 않은 옷은 7일 안에 교환하거나 반품할 수 있습니다.'}</div></details></div></div></div>${rel.length?",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-tb\"><button data-b aria-label=\"쇼핑 계속하기\">${IC.l}</button></div><form class=\"sh-fm\"><h2>주문서</h2><p class=\"sh-nt\">견본이라 적은 내용은 어디로도 보내지 않습니다. 비워 두고 넘어가도 됩니다.</p><h3>받는 분</h3><label>이름<input type=\"text\" autocomplete=\"off\"></label><label>휴대폰<input type=\"tel\" autocomplete=\"off\"></label><label>주소<input type=\"text\" autocomplete=\"off\"></label><h3>결제</h3><div class=\"py\">${['신용카드','계좌이체','카카오페이','네이버페이'].map((t,i)=>",
+   "template": true
+  },
+  {
+   "value": ").join('')}</div><h3>주문 상품</h3><div>${cart.map(x=>",
+   "template": true
+  },
+  {
+   "value": ").join('')}</div><div class=\"sh-sm\" style=\"padding:0\"><p><span>상품 금액</span><span>${won(sum())}</span></p><p><span>배송비</span><span>${fee()?won(fee()):'무료'}</span></p><p class=\"t\"><span>결제 금액</span><span>${won(sum()+fee())}</span></p><button class=\"cta\">${won(sum()+fee())} 결제하기</button></div></form>",
+   "template": true
+  },
+  {
+   "value": "<div class=\"bg\"><s></s><b>${X.name}</b></div><h2>주문이 끝났어요</h2><p>${n}벌, ${won(s)}<br>견본이라 실제로 결제되지는 않았어요.</p><button>쇼핑 계속하기</button>",
+   "template": true
+  },
+  {
+   "value": "<div class=\"sh-tb\"><span></span><button data-b aria-label=\"닫기\">${IC.x}</button></div><form role=\"search\"><input type=\"search\" placeholder=\"찾는 옷 이름\" aria-label=\"찾는 옷 이름\"></form><div class=\"r\"><div class=\"sh-g\"></div></div>",
+   "template": true
+  },
+  {
+   "value": "<p class=\"sh-non\">'${t.replace(/[<>&]/g,'')}'에 맞는 옷이 없어요.</p>",
+   "template": true
+  }
+ ],
+ "overrides": "글자, 색, 상품은 STORE를 바꾸면 반영된다. 하단 사업자 정보는 STORE.biz(owner, num, mail, addr, tel, hour)가 있으면 그 값을 쓴다."
+}

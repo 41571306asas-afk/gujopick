@@ -1,0 +1,1312 @@
+{
+ "contract": 1,
+ "id": "supercar",
+ "no": 12,
+ "name": "벨로라 모터스",
+ "category": "슈퍼카 · 자동차 브랜드",
+ "structure": "3D 시네마틱 스크롤형 구조",
+ "source": {
+  "kind": "html-in-bundle",
+  "file": "public/assets/index-e56e1dsf.js",
+  "data": "Hg(문자열로 든 HTML)"
+ },
+ "business": {
+  "name": "벨로라 모터스"
+ },
+ "text": [
+  {
+   "key": "nav.link",
+   "value": "VELORA.",
+   "at": "#nav>a",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "nav.link2",
+   "value": "3D 스튜디오",
+   "at": "#nav>div>a:nth-of-type(1)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "nav.link3",
+   "value": "모델",
+   "at": "#nav>div>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.link4",
+   "value": "쇼룸",
+   "at": "#nav>div>a:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "nav.button",
+   "value": "시승 신청",
+   "at": "#nav>button",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "top.body",
+   "value": "Film loading 0%",
+   "at": "#filmLoad",
+   "max": 19
+  },
+  {
+   "key": "top.text",
+   "value": "2027",
+   "at": "#phase1>p:nth-of-type(1)>b",
+   "max": 8
+  },
+  {
+   "key": "top.body2",
+   "value": "Velora Motors · Seoul",
+   "at": "#phase1>p:nth-of-type(1)",
+   "max": 26
+  },
+  {
+   "key": "top.title",
+   "value": "Noctis GT",
+   "at": "#phase1>h1",
+   "max": 13
+  },
+  {
+   "key": "top.body3",
+   "value": "V12 하이브리드 플래그십. 스크롤을 내리면 차가 모습을 드러내고, 이어서 360도로 돌려볼 수 있습니다.",
+   "at": "#phase1>p:nth-of-type(2)",
+   "max": 74
+  },
+  {
+   "key": "top.button",
+   "value": "시승 신청하기",
+   "at": "#phase1>div>button:nth-of-type(1)",
+   "ui": true,
+   "max": 11
+  },
+  {
+   "key": "top.button2",
+   "value": "3D로 돌려보기",
+   "at": "#phase1>div>button:nth-of-type(2)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "top.text2",
+   "value": "Flagship",
+   "at": "#phase2>p>b",
+   "max": 12
+  },
+  {
+   "key": "top.body4",
+   "value": "V12 Hybrid · 499 Units",
+   "at": "#phase2>p",
+   "max": 28
+  },
+  {
+   "key": "top.text3",
+   "value": "최고출력",
+   "at": "#specRows>div:nth-of-type(1)>span",
+   "max": 8
+  },
+  {
+   "key": "top.text4",
+   "value": "1,180PS",
+   "at": "#specRows>div:nth-of-type(1)>b",
+   "max": 11
+  },
+  {
+   "key": "top.text5",
+   "value": "0–100km/h",
+   "at": "#specRows>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "top.text6",
+   "value": "2.4SEC",
+   "at": "#specRows>div:nth-of-type(2)>b",
+   "max": 10
+  },
+  {
+   "key": "top.text7",
+   "value": "최고속도",
+   "at": "#specRows>div:nth-of-type(3)>span",
+   "max": 8
+  },
+  {
+   "key": "top.text8",
+   "value": "352KM/H",
+   "at": "#specRows>div:nth-of-type(3)>b",
+   "max": 11
+  },
+  {
+   "key": "top.text9",
+   "value": "건조중량",
+   "at": "#specRows>div:nth-of-type(4)>span",
+   "max": 8
+  },
+  {
+   "key": "top.text10",
+   "value": "1,485KG",
+   "at": "#specRows>div:nth-of-type(4)>b",
+   "max": 11
+  },
+  {
+   "key": "top.text11",
+   "value": "01",
+   "at": "#sceneNum",
+   "max": 6
+  },
+  {
+   "key": "top.text12",
+   "value": "02",
+   "at": "#top>div>div:nth-of-type(7)>span:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "top.text13",
+   "value": "Night City — Seoul",
+   "at": "#sceneName",
+   "max": 22
+  },
+  {
+   "key": "top.text14",
+   "value": "Scroll",
+   "at": "#top>div>div:nth-of-type(8)>span:nth-of-type(2)",
+   "max": 10
+  },
+  {
+   "key": "stats-sec.text",
+   "value": "1",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "stats-sec.note",
+   "value": "PS",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(1)>div:nth-of-type(1)>small",
+   "max": 6
+  },
+  {
+   "key": "stats-sec.body",
+   "value": "6.5L V12 + 모터 3개\n시스템 합산 출력",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(1)>p",
+   "max": 32
+  },
+  {
+   "key": "stats-sec.text2",
+   "value": "1",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(2)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "stats-sec.note2",
+   "value": "SEC",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(2)>div:nth-of-type(1)>small",
+   "max": 7
+  },
+  {
+   "key": "stats-sec.body2",
+   "value": "0–100km/h\n런치 컨트롤, 드라이 노면",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(2)>p",
+   "max": 30
+  },
+  {
+   "key": "stats-sec.text3",
+   "value": "1",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(3)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "stats-sec.note3",
+   "value": "KM/H",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(3)>div:nth-of-type(1)>small",
+   "max": 8
+  },
+  {
+   "key": "stats-sec.body3",
+   "value": "최고속도\n트랙 모드에서 한정 해제",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(3)>p",
+   "max": 22
+  },
+  {
+   "key": "stats-sec.text4",
+   "value": "1",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(4)>div:nth-of-type(1)>span",
+   "max": 5
+  },
+  {
+   "key": "stats-sec.note4",
+   "value": "KG",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(4)>div:nth-of-type(1)>small",
+   "max": 6
+  },
+  {
+   "key": "stats-sec.body4",
+   "value": "카본 모노코크 무게\n도어·루프 포함",
+   "at": "section:nth-of-type(1)>div>div>div:nth-of-type(4)>p",
+   "max": 24
+  },
+  {
+   "key": "studio.body",
+   "value": "우라칸 EVO 모델 불러오는 중…",
+   "at": "#glStatus",
+   "max": 22
+  },
+  {
+   "key": "studio.text",
+   "value": "360°",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(1)>p>b",
+   "max": 8
+  },
+  {
+   "key": "studio.body2",
+   "value": "Studio — Noctis GT",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(1)>p",
+   "max": 22
+  },
+  {
+   "key": "studio.heading",
+   "value": "스크롤하면\n차가 돕니다",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(1)>h2",
+   "max": 16
+  },
+  {
+   "key": "studio.text2",
+   "value": "38°",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(2)>b",
+   "max": 7
+  },
+  {
+   "key": "studio.text3",
+   "value": "Camera Angle",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(1)",
+   "max": 16
+  },
+  {
+   "key": "studio.text4",
+   "value": "높이 — · 확대 100%",
+   "at": "#studio>div>div:nth-of-type(2)>div:nth-of-type(2)>span:nth-of-type(2)",
+   "max": 18
+  },
+  {
+   "key": "studio.text5",
+   "value": "01 / 04",
+   "at": "#annoNum",
+   "max": 11
+  },
+  {
+   "key": "studio.text6",
+   "value": "Front Aero",
+   "at": "#annoTag",
+   "max": 14
+  },
+  {
+   "key": "studio.sub",
+   "value": "앞모습부터 봅니다",
+   "at": "#annoTitle",
+   "max": 13
+  },
+  {
+   "key": "studio.body3",
+   "value": "범퍼 하단 플랩은 속도에 따라 열리고 닫힙니다. 250km/h에서 앞축에 180kg의 다운포스를 만듭니다.",
+   "at": "#annoBody",
+   "max": 74
+  },
+  {
+   "key": "studio.body4",
+   "value": "Drag to orbit · Pinch to zoom",
+   "at": "#studio>div>p:nth-of-type(2)",
+   "max": 36
+  },
+  {
+   "key": "studio.body5",
+   "value": "드래그해 360° 회전 · 위아래로 기울이기 · 두 손가락으로 확대",
+   "at": "#orbitHint",
+   "max": 46
+  },
+  {
+   "key": "studio.text7",
+   "value": "100%",
+   "at": "#zoomRead",
+   "max": 8
+  },
+  {
+   "key": "studio.button",
+   "value": "프론트",
+   "at": "#studio>div>div:nth-of-type(5)>div:nth-of-type(1)>button:nth-of-type(1)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "studio.button2",
+   "value": "사이드",
+   "at": "#studio>div>div:nth-of-type(5)>div:nth-of-type(1)>button:nth-of-type(2)",
+   "ui": true,
+   "max": 7
+  },
+  {
+   "key": "studio.button3",
+   "value": "리어",
+   "at": "#studio>div>div:nth-of-type(5)>div:nth-of-type(1)>button:nth-of-type(3)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "studio.button4",
+   "value": "탑 · 컬러",
+   "at": "#studio>div>div:nth-of-type(5)>div:nth-of-type(1)>button:nth-of-type(4)",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "studio.text8",
+   "value": "번트 오렌지",
+   "at": "#colorName",
+   "max": 10
+  },
+  {
+   "key": "studio.text9",
+   "value": "기본 컬러",
+   "at": "#colorNote",
+   "max": 9
+  },
+  {
+   "key": "studio.body6",
+   "value": "₩690,000,000",
+   "at": "#colorPrice",
+   "max": 16
+  },
+  {
+   "key": "manifesto.text",
+   "value": "Engineering",
+   "at": "section:nth-of-type(3)>div>p:nth-of-type(1)>b",
+   "max": 15
+  },
+  {
+   "key": "manifesto.body",
+   "value": "Why it looks like this",
+   "at": "section:nth-of-type(3)>div>p:nth-of-type(1)",
+   "max": 28
+  },
+  {
+   "key": "manifesto.body2",
+   "value": "카본 모노코크는 147kg. V12는 운전석 뒤, 가장 낮은 자리에 얹혔습니다. 무게중심을 낮추는 데 쓴 시간만큼, 필요 없는 장식을 덜어내는 데도 시간을 썼습니다. 그래서 이 차에는 이유 없는 선이 없습니다.",
+   "at": "#manifestoText",
+   "max": 146
+  },
+  {
+   "key": "models.text",
+   "value": "Lineup",
+   "at": "#models>div>div:nth-of-type(1)>div:nth-of-type(1)>p>b",
+   "max": 10
+  },
+  {
+   "key": "models.body",
+   "value": "Three cars, one platform",
+   "at": "#models>div>div:nth-of-type(1)>div:nth-of-type(1)>p",
+   "max": 30
+  },
+  {
+   "key": "models.heading",
+   "value": "세 대의 머신",
+   "at": "#models>div>div:nth-of-type(1)>div:nth-of-type(1)>h2",
+   "max": 11
+  },
+  {
+   "key": "models.body2",
+   "value": "옆으로 밀어보세요",
+   "at": "#models>div>div:nth-of-type(1)>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 13
+  },
+  {
+   "key": "models.text2",
+   "value": "01",
+   "at": "#modelIdx",
+   "max": 6
+  },
+  {
+   "key": "models.body3",
+   "value": "/ 03",
+   "at": "#models>div>div:nth-of-type(1)>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 8
+  },
+  {
+   "key": "models.text3",
+   "value": "Lineup",
+   "at": "#modelsTrack>div>p>b",
+   "max": 10
+  },
+  {
+   "key": "models.body4",
+   "value": "Night Run",
+   "at": "#modelsTrack>div>p",
+   "max": 13
+  },
+  {
+   "key": "models.body5",
+   "value": "03 Cars",
+   "at": "#modelsTrack>div>div:nth-of-type(2)>p:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "models.body6",
+   "value": "같은 카본 플랫폼에서 성격이 다른 세 대를 만들었습니다. 옆으로 밀거나, 계속 스크롤하면 넘어갑니다.",
+   "at": "#modelsTrack>div>div:nth-of-type(2)>p:nth-of-type(2)",
+   "max": 70
+  },
+  {
+   "key": "models.text4",
+   "value": "01",
+   "at": "#modelsTrack>article:nth-of-type(1)>p>b",
+   "max": 6
+  },
+  {
+   "key": "models.body7",
+   "value": "Grand Tourer",
+   "at": "#modelsTrack>article:nth-of-type(1)>p",
+   "max": 16
+  },
+  {
+   "key": "models.sub",
+   "value": "Aurelion R",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>h3",
+   "max": 14
+  },
+  {
+   "key": "models.body8",
+   "value": "장거리를 편하게, 빠르게. 승차감을 남긴 그랜드 투어러",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>p",
+   "max": 38
+  },
+  {
+   "key": "models.text5",
+   "value": "920 PS",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "models.text6",
+   "value": "최고출력",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 8
+  },
+  {
+   "key": "models.text7",
+   "value": "2.7초",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>b",
+   "max": 8
+  },
+  {
+   "key": "models.text8",
+   "value": "0–100km/h",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "models.text9",
+   "value": "338",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>b",
+   "max": 7
+  },
+  {
+   "key": "models.text10",
+   "value": "km/h",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>span",
+   "max": 8
+  },
+  {
+   "key": "models.body9",
+   "value": "₩5.4억부터 · 부가세 포함",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(2)>p",
+   "max": 20
+  },
+  {
+   "key": "models.button",
+   "value": "시승 신청",
+   "at": "#modelsTrack>article:nth-of-type(1)>div:nth-of-type(2)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "models.text11",
+   "value": "02",
+   "at": "#modelsTrack>article:nth-of-type(2)>p>b",
+   "max": 6
+  },
+  {
+   "key": "models.body10",
+   "value": "Flagship · 499대 한정",
+   "at": "#modelsTrack>article:nth-of-type(2)>p",
+   "max": 22
+  },
+  {
+   "key": "models.sub2",
+   "value": "Noctis GT",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>h3",
+   "max": 13
+  },
+  {
+   "key": "models.body11",
+   "value": "VELORA의 정점. 위에서 돌려본 그 차입니다",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>p",
+   "max": 32
+  },
+  {
+   "key": "models.text12",
+   "value": "1,180 PS",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>b",
+   "max": 12
+  },
+  {
+   "key": "models.text13",
+   "value": "최고출력",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 8
+  },
+  {
+   "key": "models.text14",
+   "value": "2.4초",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>b",
+   "max": 8
+  },
+  {
+   "key": "models.text15",
+   "value": "0–100km/h",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "models.text16",
+   "value": "352",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>b",
+   "max": 7
+  },
+  {
+   "key": "models.text17",
+   "value": "km/h",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>span",
+   "max": 8
+  },
+  {
+   "key": "models.body12",
+   "value": "₩6.9억부터 · 부가세 포함",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(2)>p",
+   "max": 20
+  },
+  {
+   "key": "models.button2",
+   "value": "시승 신청",
+   "at": "#modelsTrack>article:nth-of-type(2)>div:nth-of-type(2)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "models.text18",
+   "value": "03",
+   "at": "#modelsTrack>article:nth-of-type(3)>p>b",
+   "max": 6
+  },
+  {
+   "key": "models.body13",
+   "value": "Track Focused",
+   "at": "#modelsTrack>article:nth-of-type(3)>p",
+   "max": 17
+  },
+  {
+   "key": "models.sub3",
+   "value": "Kairos S",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>h3",
+   "max": 12
+  },
+  {
+   "key": "models.body14",
+   "value": "출력보다 무게를 줄인 서킷 전용 세팅",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>p",
+   "max": 25
+  },
+  {
+   "key": "models.text19",
+   "value": "780 PS",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>b",
+   "max": 10
+  },
+  {
+   "key": "models.text20",
+   "value": "최고출력",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(1)>span",
+   "max": 8
+  },
+  {
+   "key": "models.text21",
+   "value": "2.9초",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>b",
+   "max": 8
+  },
+  {
+   "key": "models.text22",
+   "value": "0–100km/h",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(2)>span",
+   "max": 13
+  },
+  {
+   "key": "models.text23",
+   "value": "1,310kg",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>b",
+   "max": 11
+  },
+  {
+   "key": "models.text24",
+   "value": "건조중량",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(1)>div:nth-of-type(3)>span",
+   "max": 8
+  },
+  {
+   "key": "models.body15",
+   "value": "₩4.6억부터 · 부가세 포함",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(2)>p",
+   "max": 20
+  },
+  {
+   "key": "models.button3",
+   "value": "시승 신청",
+   "at": "#modelsTrack>article:nth-of-type(3)>div:nth-of-type(2)>div>div:nth-of-type(2)>button",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "cockpit.text",
+   "value": "0",
+   "at": "#cockpitSpeed",
+   "max": 5
+  },
+  {
+   "key": "cockpit.text2",
+   "value": "KM/H",
+   "at": "#cockpit>div>div:nth-of-type(3)>p:nth-of-type(1)>span",
+   "max": 8
+  },
+  {
+   "key": "cockpit.body",
+   "value": "N단 · 정지",
+   "at": "#cockpit>div>div:nth-of-type(3)>p:nth-of-type(2)",
+   "max": 11
+  },
+  {
+   "key": "cockpit.text3",
+   "value": "Cockpit",
+   "at": "#cockpitUi>p:nth-of-type(1)>b",
+   "max": 11
+  },
+  {
+   "key": "cockpit.body2",
+   "value": "Driver first",
+   "at": "#cockpitUi>p:nth-of-type(1)",
+   "max": 16
+  },
+  {
+   "key": "cockpit.heading",
+   "value": "앉으면,\n도시가 배경이 됩니다",
+   "at": "#cockpitUi>h2",
+   "max": 20
+  },
+  {
+   "key": "cockpit.body3",
+   "value": "시트는 낮고, 스티어링은 가깝습니다. 자주 쓰는 기능만 물리 버튼으로 남기고 나머지는 화면 뒤로 숨겼습니다.",
+   "at": "#cockpitUi>p:nth-of-type(2)",
+   "max": 75
+  },
+  {
+   "key": "cockpit.text4",
+   "value": "시트 포지션",
+   "at": "#cockpitUi>div>div:nth-of-type(1)>span",
+   "max": 10
+  },
+  {
+   "key": "cockpit.text5",
+   "value": "지면에서 285mm",
+   "at": "#cockpitUi>div>div:nth-of-type(1)>b",
+   "max": 14
+  },
+  {
+   "key": "cockpit.text6",
+   "value": "계기 디스플레이",
+   "at": "#cockpitUi>div>div:nth-of-type(2)>span",
+   "max": 12
+  },
+  {
+   "key": "cockpit.text7",
+   "value": "12.3인치 곡면",
+   "at": "#cockpitUi>div>div:nth-of-type(2)>b",
+   "max": 13
+  },
+  {
+   "key": "cockpit.text8",
+   "value": "드라이브 모드",
+   "at": "#cockpitUi>div>div:nth-of-type(3)>span",
+   "max": 11
+  },
+  {
+   "key": "cockpit.text9",
+   "value": "스트리트 · 스포츠 · 트랙",
+   "at": "#cockpitUi>div>div:nth-of-type(3)>b",
+   "max": 19
+  },
+  {
+   "key": "showroom.text",
+   "value": "Showroom",
+   "at": "#showroom>div>p>b",
+   "max": 12
+  },
+  {
+   "key": "showroom.body",
+   "value": "Seongsu, Seoul",
+   "at": "#showroom>div>p",
+   "max": 18
+  },
+  {
+   "key": "showroom.heading",
+   "value": "밤에만 여는 쇼룸, 이유는 단순합니다",
+   "at": "#showroom>div>h2",
+   "max": 25
+  },
+  {
+   "key": "showroom.sub",
+   "value": "위치",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(1)>h3",
+   "max": 6
+  },
+  {
+   "key": "showroom.text2",
+   "value": "서울 성수 플래그십",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(1)>p>b",
+   "max": 14
+  },
+  {
+   "key": "showroom.body2",
+   "value": "성수이로 VELORA 타워 1–2F. 지하 주차장에 슈퍼카 전용 구역이 따로 있습니다.",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(1)>p",
+   "max": 60
+  },
+  {
+   "key": "showroom.sub2",
+   "value": "운영 시간",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(2)>h3",
+   "max": 9
+  },
+  {
+   "key": "showroom.text3",
+   "value": "매일 18:00 – 24:00",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(2)>p>b",
+   "max": 20
+  },
+  {
+   "key": "showroom.body3",
+   "value": "낮에는 정비와 출고만 진행합니다. 전시는 해가 진 뒤부터입니다.",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(2)>p",
+   "max": 44
+  },
+  {
+   "key": "showroom.sub3",
+   "value": "야간 시승",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(3)>h3",
+   "max": 9
+  },
+  {
+   "key": "showroom.body4",
+   "value": "19시 · 21시 · 23시, 하루 세 타임 예약제. 인스트럭터가 동승해 한강변 코스를 약 40분 주행합니다.",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(3)>p",
+   "max": 76
+  },
+  {
+   "key": "showroom.sub4",
+   "value": "시승 조건",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(4)>h3",
+   "max": 9
+  },
+  {
+   "key": "showroom.body5",
+   "value": "만 26세 이상, 운전면허 취득 3년 이상. 신분증과 면허증을 지참해 주세요.",
+   "at": "#showroom>div>div>div:nth-of-type(2)>div:nth-of-type(4)>p",
+   "max": 54
+  },
+  {
+   "key": "apply.text",
+   "value": "Test Drive",
+   "at": "#apply>div>div:nth-of-type(1)>p:nth-of-type(1)>b",
+   "max": 14
+  },
+  {
+   "key": "apply.body",
+   "value": "Night session",
+   "at": "#apply>div>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 17
+  },
+  {
+   "key": "apply.heading",
+   "value": "야간 시승\n신청하기",
+   "at": "#apply>div>div:nth-of-type(1)>h2",
+   "max": 14
+  },
+  {
+   "key": "apply.body2",
+   "value": "희망 모델과 날짜를 남겨주세요. 신청 내용을 정리해 드리니 복사해서 상담 채널로 보내주시면, 담당자가 일정 확정 후 연락드립니다.",
+   "at": "#apply>div>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 90
+  },
+  {
+   "key": "apply.text2",
+   "value": "주행 코스",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(1)>span",
+   "max": 9
+  },
+  {
+   "key": "apply.text3",
+   "value": "한강변 약 40분",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(1)>b",
+   "max": 13
+  },
+  {
+   "key": "apply.text4",
+   "value": "하루 운영",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(2)>span",
+   "max": 9
+  },
+  {
+   "key": "apply.text5",
+   "value": "3타임 · 예약제",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(2)>b",
+   "max": 13
+  },
+  {
+   "key": "apply.text6",
+   "value": "동승",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(3)>span",
+   "max": 6
+  },
+  {
+   "key": "apply.text7",
+   "value": "인스트럭터 1:1",
+   "at": "#apply>div>div:nth-of-type(1)>div>div:nth-of-type(3)>b",
+   "max": 13
+  },
+  {
+   "key": "apply.label",
+   "value": "이름",
+   "at": "#applyForm>div:nth-of-type(1)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "apply.label2",
+   "value": "휴대폰 번호",
+   "at": "#applyForm>div:nth-of-type(1)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 10
+  },
+  {
+   "key": "apply.label3",
+   "value": "희망 모델",
+   "at": "#applyForm>div:nth-of-type(2)>div:nth-of-type(1)>label",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "apply.option",
+   "value": "NOCTIS GT — 플래그십",
+   "at": "#fModel>option:nth-of-type(1)",
+   "ui": true,
+   "max": 20
+  },
+  {
+   "key": "apply.option2",
+   "value": "AURELION R — 그랜드 투어러",
+   "at": "#fModel>option:nth-of-type(2)",
+   "ui": true,
+   "max": 25
+  },
+  {
+   "key": "apply.option3",
+   "value": "KAIROS S — 트랙 머신",
+   "at": "#fModel>option:nth-of-type(3)",
+   "ui": true,
+   "max": 20
+  },
+  {
+   "key": "apply.label4",
+   "value": "희망 시간",
+   "at": "#applyForm>div:nth-of-type(2)>div:nth-of-type(2)>label",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "apply.option4",
+   "value": "19:00 타임",
+   "at": "#fTime>option:nth-of-type(1)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "apply.option5",
+   "value": "21:00 타임",
+   "at": "#fTime>option:nth-of-type(2)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "apply.option6",
+   "value": "23:00 타임",
+   "at": "#fTime>option:nth-of-type(3)",
+   "ui": true,
+   "max": 12
+  },
+  {
+   "key": "apply.label5",
+   "value": "희망 날짜",
+   "at": "#applyForm>div:nth-of-type(3)>label",
+   "ui": true,
+   "max": 9
+  },
+  {
+   "key": "apply.button",
+   "value": "신청 내용 정리하기",
+   "at": "#applyForm>button",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "apply.sub",
+   "value": "신청이 정리됐습니다",
+   "at": "#result>h3",
+   "max": 14
+  },
+  {
+   "key": "apply.body3",
+   "value": "아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.",
+   "at": "#result>p",
+   "max": 56
+  },
+  {
+   "key": "apply.button2",
+   "value": "신청 내용 복사하기",
+   "at": "#copyBtn",
+   "ui": true,
+   "max": 14
+  },
+  {
+   "key": "footer.body",
+   "value": "VELORA.",
+   "at": "footer>div>div>div:nth-of-type(1)>p:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "footer.body2",
+   "value": "VELORA와 NOCTIS GT, AURELION R, KAIROS S는 콘셉트 쇼케이스를 위해 만든 가상 브랜드와 모델입니다. 표시된 성능·가격·쇼룸 정보는 연출용 예시이며 실제 판매 차량이 아닙니다. 3D 스튜디오의 차량 모델은 “Lamborghini Huracan Evo” by Apple (CC BY 4.0, ZeroXR 경유)를 경량화해 사용했습니다.",
+   "at": "footer>div>div>div:nth-of-type(1)>p:nth-of-type(2)",
+   "max": 251
+  },
+  {
+   "key": "footer.link",
+   "value": "3D 스튜디오",
+   "at": "footer>div>div>div:nth-of-type(2)>a:nth-of-type(1)",
+   "max": 11
+  },
+  {
+   "key": "footer.link2",
+   "value": "모델",
+   "at": "footer>div>div>div:nth-of-type(2)>a:nth-of-type(2)",
+   "max": 6
+  },
+  {
+   "key": "footer.link3",
+   "value": "쇼룸",
+   "at": "footer>div>div>div:nth-of-type(2)>a:nth-of-type(3)",
+   "max": 6
+  },
+  {
+   "key": "footer.link4",
+   "value": "시승 신청",
+   "at": "footer>div>div>div:nth-of-type(2)>a:nth-of-type(4)",
+   "max": 9
+  }
+ ],
+ "images": [
+  {
+   "key": "top.image1",
+   "src": "assets/city-poster.jpg",
+   "alt": "야간 대도시 고속도로를 달리는 슈퍼카",
+   "at": "#layerCity>picture>img",
+   "replace": "fixed",
+   "why": "영상 첫 장면"
+  },
+  {
+   "key": "top.image2",
+   "src": "assets/hero-poster.jpg",
+   "alt": "젖은 거리 위 오렌지색 VELORA NOCTIS GT",
+   "at": "#layerCar>picture>img",
+   "replace": "fixed",
+   "why": "영상 첫 장면"
+  },
+  {
+   "key": "studio.image3",
+   "src": "assets/noctis-orange.webp",
+   "alt": "",
+   "at": "#glPoster>img"
+  },
+  {
+   "key": "models.image4",
+   "src": "assets/city-night.webp",
+   "alt": "야간 고속도로를 달리는 VELORA",
+   "at": "#modelsTrack>div>picture>img"
+  },
+  {
+   "key": "models.image5",
+   "src": "assets/showroom.webp",
+   "alt": "쇼룸의 딥 그린 AURELION R",
+   "at": "#modelsTrack>article:nth-of-type(1)>img"
+  },
+  {
+   "key": "models.image6",
+   "src": "assets/noctis-orange.webp",
+   "alt": "오렌지색 플래그십 NOCTIS GT",
+   "at": "#modelsTrack>article:nth-of-type(2)>picture>img"
+  },
+  {
+   "key": "models.image7",
+   "src": "assets/showroom.webp",
+   "alt": "쇼룸의 크림슨 레드 KAIROS S",
+   "at": "#modelsTrack>article:nth-of-type(3)>img"
+  },
+  {
+   "key": "cockpit.image8",
+   "src": "assets/cockpit-poster.jpg",
+   "alt": "",
+   "at": "#cockpitPoster",
+   "replace": "fixed",
+   "why": "영상 첫 장면"
+  },
+  {
+   "key": "showroom.image9",
+   "src": "assets/showroom.webp",
+   "alt": "쇼룸에 나란히 선 세 대의 VELORA",
+   "at": "#showroomImg"
+  },
+  {
+   "key": "script.image7",
+   "src": "assets/cockpit-poster-portrait.jpg",
+   "alt": "",
+   "at": "<script> 안",
+   "hardcoded": true,
+   "replace": "fixed",
+   "why": "영상 첫 장면"
+  }
+ ],
+ "videos": [
+  {
+   "key": "top.video1",
+   "sources": [
+    "assets/city-portrait.mp4",
+    "assets/city-landscape.mp4"
+   ],
+   "poster": null,
+   "at": "#cityVideo"
+  },
+  {
+   "key": "top.video2",
+   "sources": [
+    "assets/hero-portrait.mp4",
+    "assets/hero-landscape.mp4"
+   ],
+   "poster": null,
+   "at": "#heroVideo"
+  },
+  {
+   "key": "cockpit.video3",
+   "sources": [
+    "assets/cockpit-portrait.mp4",
+    "assets/cockpit-drive.mp4"
+   ],
+   "poster": "assets/cockpit-poster.jpg",
+   "at": "#cockpitVideo"
+  },
+  {
+   "key": "script.video1",
+   "sources": [
+    "assets/city-portrait.mp4"
+   ],
+   "at": "<script> 안"
+  },
+  {
+   "key": "script.video2",
+   "sources": [
+    "assets/city-landscape.mp4"
+   ],
+   "at": "<script> 안"
+  },
+  {
+   "key": "script.video3",
+   "sources": [
+    "assets/hero-portrait.mp4"
+   ],
+   "at": "<script> 안"
+  },
+  {
+   "key": "script.video4",
+   "sources": [
+    "assets/hero-landscape.mp4"
+   ],
+   "at": "<script> 안"
+  },
+  {
+   "key": "script.video5",
+   "sources": [
+    "assets/cockpit-portrait.mp4"
+   ],
+   "at": "<script> 안"
+  },
+  {
+   "key": "script.video6",
+   "sources": [
+    "assets/cockpit-drive.mp4"
+   ],
+   "at": "<script> 안"
+  }
+ ],
+ "collections": {
+  "COLORS": {
+   "label": "차체 색과 가격",
+   "where": "public/assets/index-e56e1dsf.js의 COLORS",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "note": "text",
+    "hex": "text",
+    "extra": "number"
+   },
+   "rows": [
+    {
+     "name": "번트 오렌지",
+     "note": "기본 컬러",
+     "hex": "#e85a17",
+     "extra": 0
+    },
+    {
+     "name": "딥 그린",
+     "note": "메탈릭",
+     "hex": "#0e5a50",
+     "extra": 18000000
+    },
+    {
+     "name": "실버 그레이",
+     "note": "메탈릭",
+     "hex": "#b9bec7",
+     "extra": 12000000
+    },
+    {
+     "name": "미드나잇 블루",
+     "note": "메탈릭",
+     "hex": "#1d3f8f",
+     "extra": 18000000
+    },
+    {
+     "name": "크림슨 레드",
+     "note": "메탈릭",
+     "hex": "#9c1620",
+     "extra": 15000000
+    },
+    {
+     "name": "카본 블랙",
+     "note": "무광",
+     "hex": "#17181c",
+     "extra": 24000000
+    }
+   ]
+  }
+ },
+ "rules": [],
+ "palette": [
+  "#0a0a0b",
+  "#e8e6e0",
+  "#08090b",
+  "#ff5a1a",
+  "#d8d6d0",
+  "#b9bab6",
+  "#101216",
+  "#f4f2ed"
+ ],
+ "theme": [
+  {
+   "key": "--bg",
+   "value": "#08090b",
+   "at": ":root --bg"
+  },
+  {
+   "key": "--panel",
+   "value": "#101216",
+   "at": ":root --panel"
+  },
+  {
+   "key": "--ink",
+   "value": "#f4f2ed",
+   "at": ":root --ink"
+  },
+  {
+   "key": "--dim",
+   "value": "#a8a9ac",
+   "at": ":root --dim"
+  },
+  {
+   "key": "--faint",
+   "value": "#6d6f73",
+   "at": ":root --faint"
+  },
+  {
+   "key": "--accent",
+   "value": "#ff5a1a",
+   "at": ":root --accent"
+  },
+  {
+   "key": "--steel",
+   "value": "#9db8c6",
+   "at": ":root --steel"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "scrub",
+   "label": "스크롤이 곧 영상 시간",
+   "does": "스크롤한 만큼 도시와 차량 영상이 앞뒤로 감긴다. 멈추면 프레임도 멈춘다.",
+   "needs": [
+    "videos: city(가로, 세로), hero(가로, 세로)",
+    "각 영상 첫 장면 사진"
+   ],
+   "code": [
+    "function makeScrub(video)",
+    "video.currentTime = q"
+   ],
+   "limits": "영상은 키프레임 8프레임 간격, 24fps로 다시 인코딩해야 끊기지 않는다. 일반 업로드 영상을 그대로 넣으면 버벅인다."
+  },
+  {
+   "key": "studio",
+   "label": "3D 자동차와 도색 바꾸기",
+   "does": "스크롤로 카메라가 차를 돌고, 색을 고르면 차체가 다시 칠해진다.",
+   "needs": [
+    "3D 모델 파일",
+    "색 목록: name, hex"
+   ],
+   "code": [
+    "function initStudio()",
+    "setPaintTarget"
+   ],
+   "limits": "모델은 고객이 올릴 수 없다. 모델 저작자 표기(CC BY 4.0)를 지우지 않는다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "supercar",
+   "renderer": "frame-16"
+  }
+ }
+}

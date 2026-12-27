@@ -1,0 +1,432 @@
+{
+ "contract": 1,
+ "id": "bar",
+ "no": 9,
+ "name": "밤온도",
+ "category": "술집 · 바",
+ "structure": "무드 · 탭메뉴형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "vR",
+  "data": "Ce[id=bar]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "밤온도",
+  "address": "서울 마포구 합정로 일대 지하 1층",
+  "hours": "화–일 18:00 – 02:00",
+  "closed": "월요일 휴무"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#c98a2d",
+   "at": "Ce[id=bar].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#2a2118",
+   "at": "Ce[id=bar].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "밤 12시,\n마지막 잔까지",
+   "at": "Ce[id=bar].headline",
+   "used": true,
+   "max": 18
+  },
+  {
+   "key": "sub",
+   "value": "합정 골목 지하의 작은 바. 바텐더가 취향을 묻고, 그날의 기분에 맞는 한 잔을 만들어 드립니다.",
+   "at": "Ce[id=bar].sub",
+   "used": true,
+   "max": 68
+  },
+  {
+   "key": "aboutTitle",
+   "value": "시끄럽지 않은 밤을 위해",
+   "at": "Ce[id=bar].aboutTitle",
+   "used": false,
+   "max": 17
+  },
+  {
+   "key": "about",
+   "value": "밤온도는 열여덟 석뿐인 작은 바입니다. 음악은 대화가 끊기지 않을 만큼만 틀고, 잔은 한 잔씩 정성껏 만듭니다. 혼자 오셔도, 둘이 오셔도 편한 밤을 준비합니다.",
+   "at": "Ce[id=bar].about",
+   "used": true,
+   "max": 112
+  },
+  {
+   "key": "menuTitle",
+   "value": "메뉴",
+   "at": "Ce[id=bar].menuTitle",
+   "used": false,
+   "max": 6
+  },
+  {
+   "key": "menuSub",
+   "value": "주종별로 나눠 두었습니다. 도수와 맛이 궁금하시면 바텐더에게 물어보세요.",
+   "at": "Ce[id=bar].menuSub",
+   "used": true,
+   "max": 50
+  },
+  {
+   "key": "cardAction",
+   "value": "예약하기",
+   "at": "Ce[id=bar].cardAction",
+   "used": false,
+   "max": 8
+  },
+  {
+   "key": "cta",
+   "value": "자리 예약하기",
+   "at": "Ce[id=bar].cta",
+   "used": true,
+   "max": 11
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "예약",
+   "at": "Ce[id=bar].quote.navLabel",
+   "used": false,
+   "max": 6
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "자리 예약",
+   "at": "Ce[id=bar].quote.eyebrow",
+   "used": true,
+   "max": 9
+  },
+  {
+   "key": "quote.title",
+   "value": "금요일 밤은 예약이 빠릅니다",
+   "at": "Ce[id=bar].quote.title",
+   "used": true,
+   "max": 19
+  },
+  {
+   "key": "quote.desc",
+   "value": "바 좌석과 테이블 모두 예약하실 수 있습니다. 인원과 시간을 알려주시면 자리를 잡아 둡니다.",
+   "at": "Ce[id=bar].quote.desc",
+   "used": true,
+   "max": 64
+  },
+  {
+   "key": "quote.cta",
+   "value": "전화로 예약하기",
+   "at": "Ce[id=bar].quote.cta",
+   "used": true,
+   "max": 12
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 예약하기",
+   "at": "Ce[id=bar].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "칵테일"
+  },
+  {
+   "value": "메뉴"
+  },
+  {
+   "value": "분위기"
+  },
+  {
+   "value": "예약"
+  },
+  {
+   "value": "오시는 길"
+  },
+  {
+   "value": "자리 예약하기"
+  },
+  {
+   "value": "합정 ·"
+  },
+  {
+   "value": "메뉴 보기"
+  },
+  {
+   "value": "오늘의 추천"
+  },
+  {
+   "value": "취향을 말씀해 주시면,"
+  },
+  {
+   "value": "메뉴에 없는 잔도 만듭니다"
+  },
+  {
+   "value": "오렌지 껍질을 올린 올드패션드 칵테일 잔",
+   "hidden": "alt"
+  },
+  {
+   "value": "대표 메뉴 · 올드패션드"
+  },
+  {
+   "value": "16,000원"
+  },
+  {
+   "value": "바 좌석 8석, 테이블 3개. 열여덟 석뿐이라 밤이 조용합니다."
+  },
+  {
+   "value": "오늘 밤의 메뉴"
+  },
+  {
+   "value": "메뉴 카테고리",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "${a} 메뉴",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "메뉴에 없는 칵테일도 재료가 있으면 만들어 드립니다. 바텐더에게 물어보세요."
+  },
+  {
+   "value": "미성년자는 출입할 수 없습니다. 신분증을 지참해 주세요."
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "/assets/bar-main-kd9bjrbs.jpg",
+   "alt": "젊은 한국인 바텐더가 어두운 바에서 칵테일을 따르는 모습",
+   "at": "Ce[id=bar].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/bar-detail-0kmny2zv.jpg",
+   "alt": "어두운 바 카운터 위 얼음이 든 위스키 잔 클로즈업",
+   "at": "Ce[id=bar].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/bar-space-d0dcxjc9.jpg",
+   "alt": "백바 선반에 술병이 가득 진열된 어두운 바 내부",
+   "at": "Ce[id=bar].spacePhoto"
+  },
+  {
+   "key": "code.image1",
+   "src": "/assets/bar-oldfashioned-ryqq7mrr.jpg",
+   "alt": "",
+   "at": "vR 안의 np",
+   "hardcoded": true
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=bar].menu",
+   "count": 10,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "badge": "text",
+    "group": "text"
+   },
+   "rows": [
+    {
+     "name": "올드패션드",
+     "desc": "버번위스키에 오렌지 향을 입힌 클래식",
+     "price": "16,000원",
+     "photo": "/assets/bar-oldfashioned-ryqq7mrr.jpg",
+     "photoAlt": "오렌지 껍질을 올린 올드패션드 칵테일 잔",
+     "badge": "대표 메뉴",
+     "group": "칵테일"
+    },
+    {
+     "name": "진토닉",
+     "desc": "라임과 허브 향이 깔끔한 한 잔",
+     "price": "13,000원",
+     "photo": "/assets/bar-gintonic-91aym5vf.jpg",
+     "photoAlt": "라임을 곁들인 진토닉 두 잔",
+     "group": "칵테일"
+    },
+    {
+     "name": "위스키 하이볼",
+     "desc": "탄산 가득, 가볍게 시작하기 좋은 잔",
+     "price": "12,000원",
+     "photo": "/assets/bar-highball-vq81cnjd.jpg",
+     "photoAlt": "얼음이 가득한 하이볼 잔",
+     "group": "칵테일"
+    },
+    {
+     "name": "싱글몰트 위스키",
+     "desc": "잔으로 즐기는 위스키 12종 보유",
+     "price": "15,000원~",
+     "photo": "/assets/bar-detail-0kmny2zv.jpg",
+     "photoAlt": "얼음이 든 위스키 잔 클로즈업",
+     "group": "위스키 · 와인"
+    },
+    {
+     "name": "하우스 와인",
+     "desc": "레드 · 화이트, 잔으로 주문 가능",
+     "price": "11,000원",
+     "photo": "/assets/bar-wine-1h8666jb.jpg",
+     "photoAlt": "와인잔에 레드와인을 따르는 모습",
+     "group": "위스키 · 와인"
+    },
+    {
+     "name": "생맥주",
+     "desc": "매주 바뀌는 크래프트 생맥주 2종",
+     "price": "8,000원",
+     "photo": "/assets/bar-beer-446sdee9.jpg",
+     "photoAlt": "맥주 탭에서 생맥주를 따르는 모습",
+     "group": "맥주 · 소주"
+    },
+    {
+     "name": "소주 · 전통주",
+     "desc": "소주와 계절 전통주를 준비합니다",
+     "price": "6,000원~",
+     "photo": "/assets/bar-soju-0e2pvr3x.jpg",
+     "photoAlt": "나무 테이블 위 소주병과 소주잔",
+     "group": "맥주 · 소주"
+    },
+    {
+     "name": "치즈 플래터",
+     "desc": "와인과 곁들이기 좋은 치즈 4종",
+     "price": "19,000원",
+     "photo": "/assets/bar-cheese-nt3t3kj9.jpg",
+     "photoAlt": "치즈와 포도를 담은 플래터와 와인잔",
+     "group": "안주"
+    },
+    {
+     "name": "숯불 꼬치 모둠",
+     "desc": "주문 즉시 숯불에 굽는 꼬치 6종",
+     "price": "21,000원",
+     "photo": "/assets/bar-skewers-seratdm8.jpg",
+     "photoAlt": "접시에 담긴 숯불 꼬치구이",
+     "badge": "인기",
+     "group": "안주"
+    },
+    {
+     "name": "해물파전",
+     "desc": "비 오는 날 더 맛있는 바삭한 파전",
+     "price": "17,000원",
+     "photo": "/assets/bar-pajeon-ps4bm554.jpg",
+     "photoAlt": "노릇하게 부친 해물파전 한 접시",
+     "group": "안주"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=bar].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "취향을 묻는 바텐더",
+     "desc": "좋아하는 맛을 말씀해 주시면 메뉴에 없는 잔도 만들어 드립니다."
+    },
+    {
+     "title": "18석 소규모 운영",
+     "desc": "바 좌석 8석과 테이블 3개만 받아 조용한 분위기를 지킵니다."
+    },
+    {
+     "title": "새벽 2시까지",
+     "desc": "막차 걱정 없이 마지막 잔까지 천천히 즐기실 수 있습니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=bar].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "메뉴 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "자리 예약하기",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=bar].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "인원과 시간 보내기",
+     "desc": "전화나 카카오로 날짜, 시간, 인원을 알려주세요."
+    },
+    {
+     "title": "자리 확인",
+     "desc": "바 좌석과 테이블 중 가능한 자리를 안내드립니다."
+    },
+    {
+     "title": "예약 확정",
+     "desc": "예약 시간 10분 전까지 오시면 됩니다."
+    }
+   ]
+  },
+  "r": {
+   "label": "메뉴 탭 순서",
+   "where": "vR 안의 배열 r",
+   "count": 4,
+   "hardcoded": true,
+   "rows": [
+    "칵테일",
+    "위스키 · 와인",
+    "맥주 · 소주",
+    "안주"
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "tabs",
+   "label": "메뉴 탭",
+   "does": "칵테일, 위스키, 안주처럼 분류를 눌러 메뉴를 바꾼다.",
+   "needs": [
+    "collections.menu: group",
+    "분류 순서"
+   ],
+   "code": [
+    "위스키 · 와인"
+   ],
+   "limits": "분류 순서가 코드 안 배열에 있다. 상품의 group에서 만들되 순서를 지정할 수 있어야 한다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "bar",
+   "renderer": "customer-layout"
+  }
+ }
+}

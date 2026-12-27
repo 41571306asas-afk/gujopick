@@ -1,0 +1,462 @@
+{
+ "contract": 1,
+ "id": "bakery",
+ "no": 7,
+ "name": "빵굽는집 소담",
+ "category": "베이커리",
+ "structure": "대표빵 컬렉션형 구조",
+ "source": {
+  "kind": "component",
+  "file": "public/assets/index-e56e1dsf.js",
+  "component": "PR",
+  "data": "Ce[id=bakery]",
+  "note": "묶음 파일은 저장소에 samples*.tar로 들어 있고 빌드 때 풀린다. 이름이 짧게 줄어 있으니 함수 이름이 아니라 견본 id와 문구로 찾는다."
+ },
+ "business": {
+  "name": "빵굽는집 소담",
+  "address": "경기 성남시 분당구 정자동 일대",
+  "hours": "화–일 09:00 – 빵 소진 시까지",
+  "closed": "월요일 휴무"
+ },
+ "theme": [
+  {
+   "key": "accent",
+   "value": "#8a3324",
+   "at": "Ce[id=bakery].accent"
+  },
+  {
+   "key": "accentSoft",
+   "value": "#f7efe3",
+   "at": "Ce[id=bakery].accentSoft"
+  }
+ ],
+ "text": [
+  {
+   "key": "headline",
+   "value": "아침에 구운 빵만\n팝니다",
+   "at": "Ce[id=bakery].headline",
+   "used": false,
+   "max": 17
+  },
+  {
+   "key": "sub",
+   "value": "그날 구운 빵이 다 팔리면 문을 닫습니다. 방부제 없이, 매일 새벽부터 반죽합니다.",
+   "at": "Ce[id=bakery].sub",
+   "used": true,
+   "max": 58
+  },
+  {
+   "key": "aboutTitle",
+   "value": "새벽 4시, 반죽부터 시작합니다",
+   "at": "Ce[id=bakery].aboutTitle",
+   "used": true,
+   "max": 21
+  },
+  {
+   "key": "about",
+   "value": "소담의 빵은 전날 반죽해 두지 않습니다. 새벽에 반죽하고, 아침에 구워 그날 안에만 팝니다. 남은 빵은 다음 날 팔지 않습니다. 그래서 오후 늦게 오시면 빵이 없을 수도 있습니다.",
+   "at": "Ce[id=bakery].about",
+   "used": true,
+   "max": 125
+  },
+  {
+   "key": "menuTitle",
+   "value": "오늘의 빵",
+   "at": "Ce[id=bakery].menuTitle",
+   "used": false,
+   "max": 9
+  },
+  {
+   "key": "menuSub",
+   "value": "그날 구운 빵이 다 팔리면 문을 닫습니다. 원하는 빵이 있으면 전화로 미리 빼 두세요.",
+   "at": "Ce[id=bakery].menuSub",
+   "used": false,
+   "max": 60
+  },
+  {
+   "key": "cardAction",
+   "value": "빵 예약",
+   "at": "Ce[id=bakery].cardAction",
+   "used": false,
+   "max": 8
+  },
+  {
+   "key": "cta",
+   "value": "빵 예약하기",
+   "at": "Ce[id=bakery].cta",
+   "used": true,
+   "max": 10
+  },
+  {
+   "key": "quote.navLabel",
+   "value": "빵 예약",
+   "at": "Ce[id=bakery].quote.navLabel",
+   "used": false,
+   "max": 8
+  },
+  {
+   "key": "quote.eyebrow",
+   "value": "빵 예약 · 단체 주문",
+   "at": "Ce[id=bakery].quote.eyebrow",
+   "used": true,
+   "max": 16
+  },
+  {
+   "key": "quote.title",
+   "value": "원하는 빵, 미리 빼 둘게요",
+   "at": "Ce[id=bakery].quote.title",
+   "used": true,
+   "max": 19
+  },
+  {
+   "key": "quote.desc",
+   "value": "늦게 오시면 빵이 없을 수 있습니다. 전화나 카카오로 예약하시면 따로 빼 두고 기다립니다.",
+   "at": "Ce[id=bakery].quote.desc",
+   "used": true,
+   "max": 62
+  },
+  {
+   "key": "quote.cta",
+   "value": "전화로 빵 예약하기",
+   "at": "Ce[id=bakery].quote.cta",
+   "used": true,
+   "max": 14
+  },
+  {
+   "key": "quote.subCta",
+   "value": "카카오로 예약하기",
+   "at": "Ce[id=bakery].quote.subCta",
+   "used": true,
+   "max": 13
+  }
+ ],
+ "fixedText": [
+  {
+   "value": "대표 빵 컬렉션"
+  },
+  {
+   "value": "오늘의 빵"
+  },
+  {
+   "value": "빵 이야기"
+  },
+  {
+   "value": "빵 예약"
+  },
+  {
+   "value": "오시는 길"
+  },
+  {
+   "value": "빵 예약하기"
+  },
+  {
+   "value": "SINCE 1998 · 분당"
+  },
+  {
+   "value": "아침에 구운 빵만 팝니다"
+  },
+  {
+   "value": "대표 빵 컬렉션 보기"
+  },
+  {
+   "value": "소담 대표 빵 컬렉션"
+  },
+  {
+   "value": "오랜 시간 사랑받아 온 대표 빵들입니다. 순위를 눌러 한 가지씩 살펴보세요."
+  },
+  {
+   "value": "· 대표 메뉴"
+  },
+  {
+   "value": "대표 빵 컬렉션 순위 선택",
+   "hidden": "aria-label"
+  },
+  {
+   "value": "대표 빵 컬렉션 ${m+1}위 ${p.name} 보기",
+   "hidden": "aria-label",
+   "template": true
+  },
+  {
+   "value": "오늘의 빵 현황"
+  },
+  {
+   "value": "지금 남아 있는 빵"
+  },
+  {
+   "value": "품절"
+  },
+  {
+   "value": "품절된 빵은 전화로 예약하시면 내일 따로 빼 둡니다."
+  },
+  {
+   "value": "빵이 나오는 시간"
+  },
+  {
+   "value": "하루가 이렇게 흘러갑니다"
+  },
+  {
+   "value": "새벽 4:00"
+  },
+  {
+   "value": "반죽 시작 — 그날 쓸 반죽만 새로 칩니다"
+  },
+  {
+   "value": "아침 7:30"
+  },
+  {
+   "value": "첫 빵이 오븐에서 나옵니다"
+  },
+  {
+   "value": "오전 9:00"
+  },
+  {
+   "value": "문 열어요 — 소금빵과 식빵부터 나옵니다"
+  },
+  {
+   "value": "오후 2:00"
+  },
+  {
+   "value": "타르트와 치아바타가 나옵니다"
+  },
+  {
+   "value": "빵 소진 시"
+  },
+  {
+   "value": "그날 구운 빵이 다 팔리면 문을 닫습니다"
+  },
+  {
+   "value": "연혁"
+  },
+  {
+   "value": "걸어온 길"
+  }
+ ],
+ "images": [
+  {
+   "key": "photo",
+   "src": "<$H>",
+   "alt": "진열대에 갓 구운 빵과 크루아상이 가득 놓인 베이커리",
+   "at": "Ce[id=bakery].photo"
+  },
+  {
+   "key": "detailPhoto",
+   "src": "/assets/bakery-detail-ftmcgg60.jpg",
+   "alt": "쟁반에 담긴 갓 구운 식빵들",
+   "at": "Ce[id=bakery].detailPhoto"
+  },
+  {
+   "key": "spacePhoto",
+   "src": "/assets/bakery-space-njb533pj.jpg",
+   "alt": "진열대에 빵이 가득 놓인 베이커리 내부",
+   "at": "Ce[id=bakery].spacePhoto"
+  }
+ ],
+ "videos": [],
+ "collections": {
+  "menu": {
+   "label": "상품",
+   "where": "Ce[id=bakery].menu",
+   "count": 6,
+   "fields": {
+    "name": "text",
+    "desc": "text",
+    "price": "text",
+    "photo": "image",
+    "photoAlt": "text",
+    "badge": "text"
+   },
+   "rows": [
+    {
+     "name": "소금빵",
+     "desc": "겉은 바삭, 속은 촉촉한 대표 메뉴",
+     "price": "3,200원",
+     "photo": "/assets/bakery-salt-bwgzpbyq.jpg",
+     "photoAlt": "갓 구운 소금빵들",
+     "badge": "대표 메뉴"
+    },
+    {
+     "name": "통밀 식빵",
+     "desc": "통밀 70% 고소한 식빵",
+     "price": "6,500원",
+     "photo": "/assets/bakery-loaf-2m7d3szj.jpg",
+     "photoAlt": "썰어 놓은 통밀 식빵"
+    },
+    {
+     "name": "크루아상",
+     "desc": "버터 향이 진한 겹겹이 페이스트리",
+     "price": "4,000원",
+     "photo": "/assets/bakery-croissant-j1sd2tmm.jpg",
+     "photoAlt": "쟁반에 담긴 갓 구운 크루아상"
+    },
+    {
+     "name": "단팥빵",
+     "desc": "직접 쑨 팥소를 가득 넣었습니다",
+     "price": "3,500원",
+     "photo": "/assets/bakery-redbean-b0t4dfg7.jpg",
+     "photoAlt": "검은깨가 올라간 단팥빵 쟁반"
+    },
+    {
+     "name": "치아바타",
+     "desc": "샌드위치용으로 좋은 담백한 빵",
+     "price": "4,500원",
+     "photo": "/assets/bakery-ciabatta-fwa57d01.jpg",
+     "photoAlt": "담백한 치아바타 빵"
+    },
+    {
+     "name": "계절 과일 타르트",
+     "desc": "제철 과일로 만드는 한정 메뉴",
+     "price": "7,000원",
+     "photo": "/assets/bakery-tart-e3cd0cx9.jpg",
+     "photoAlt": "딸기가 올라간 과일 타르트",
+     "badge": "한정"
+    }
+   ]
+  },
+  "features": {
+   "label": "특징",
+   "where": "Ce[id=bakery].features",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "당일 생산, 당일 판매",
+     "desc": "남은 빵은 다음 날 팔지 않습니다."
+    },
+    {
+     "title": "방부제 무첨가",
+     "desc": "아이도 먹을 수 있게 재료부터 고릅니다."
+    },
+    {
+     "title": "예약 주문 가능",
+     "desc": "전화 주시면 원하는 빵을 따로 빼 둡니다."
+    }
+   ]
+  },
+  "heroActions": {
+   "label": "첫 화면 버튼",
+   "where": "Ce[id=bakery].heroActions",
+   "count": 3,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "primary": "boolean"
+   },
+   "rows": [
+    {
+     "label": "오늘의 빵 보기",
+     "href": "#preview-menu",
+     "primary": true
+    },
+    {
+     "label": "빵 예약하기",
+     "href": "#preview-quote"
+    },
+    {
+     "label": "오시는 길",
+     "href": "#preview-visit"
+    }
+   ]
+  },
+  "steps": {
+   "label": "진행 과정",
+   "where": "Ce[id=bakery].quote.steps",
+   "count": 3,
+   "fields": {
+    "title": "text",
+    "desc": "text"
+   },
+   "rows": [
+    {
+     "title": "빵과 수량 알려주기",
+     "desc": "원하는 빵, 수량, 픽업 시간을 보내주세요."
+    },
+    {
+     "title": "준비 확인",
+     "desc": "준비 가능 여부와 총금액을 바로 알려드립니다."
+    },
+    {
+     "title": "픽업",
+     "desc": "약속한 시간에 오시면 바로 가져가실 수 있습니다."
+    }
+   ]
+  },
+  "o": {
+   "label": "연혁",
+   "where": "PR 안의 배열 o",
+   "count": 4,
+   "fields": {
+    "year": "text",
+    "text": "text"
+   },
+   "hardcoded": true,
+   "rows": [
+    {
+     "year": "1998",
+     "text": "분당 골목 작은 빵집에서 시작했습니다. 소금빵 하나로 동네 줄이 생겼습니다."
+    },
+    {
+     "year": "2008",
+     "text": "새벽 반죽 원칙을 세웠습니다. 전날 반죽해 두지 않고, 그날 구운 빵만 팝니다."
+    },
+    {
+     "year": "2018",
+     "text": "통밀 식빵이 대표 메뉴로 자리 잡았고, 예약 주문을 받기 시작했습니다."
+    },
+    {
+     "year": "2026",
+     "text": "두 번째 매장을 준비하고 있습니다. 그래도 빵은 여전히 새벽에 굽습니다."
+    }
+   ]
+  },
+  "l": {
+   "label": "남은 수량",
+   "where": "PR 안의 배열 l",
+   "count": 6,
+   "hardcoded": true,
+   "rows": [
+    "남은 수량 12개",
+    "남은 수량 4개",
+    "품절",
+    "남은 수량 8개",
+    "남은 수량 6개",
+    "남은 수량 3개"
+   ]
+  }
+ },
+ "rules": [],
+ "interactions": [
+  {
+   "key": "pick",
+   "label": "대표 빵 컬렉션 선택",
+   "does": "번호가 붙은 빵을 고르면 큰 사진과 설명이 바뀐다.",
+   "needs": [
+    "collections.menu"
+   ],
+   "code": [
+    "남은 수량 12개"
+   ],
+   "limits": "상품 2개 이상."
+  },
+  {
+   "key": "stock",
+   "label": "오늘의 빵 현황",
+   "does": "빵마다 남은 수량 또는 품절을 보여 준다.",
+   "needs": [
+    "상품별 stock(남은 수량) 또는 soldout"
+   ],
+   "code": [
+    "남은 수량 4개"
+   ],
+   "limits": "지금은 상품과 따로 떨어진 고정 배열이다. 상품에 stock 항목이 필요하다. 값이 없으면 표시하지 않는다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "bakery",
+   "renderer": "customer-layout"
+  }
+ }
+}

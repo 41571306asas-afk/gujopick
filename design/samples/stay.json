@@ -1,0 +1,444 @@
+{
+ "contract": 1,
+ "id": "stay",
+ "no": 27,
+ "name": "물낯",
+ "category": "펜션 · 풀빌라",
+ "structure": "낮밤 전환 스크롤형 구조",
+ "source": {
+  "kind": "html",
+  "file": "stay/index.html",
+  "url": "/stay/index.html"
+ },
+ "business": {
+  "name": "물낯"
+ },
+ "text": [
+  {
+   "key": "bar.link",
+   "value": "방 보기",
+   "at": "#bar>a:nth-of-type(1)",
+   "ui": true,
+   "max": 8
+  },
+  {
+   "key": "bar.text",
+   "value": "물낯",
+   "at": "#bar>b",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "bar.link2",
+   "value": "예약",
+   "at": "#bar>a:nth-of-type(2)",
+   "ui": true,
+   "max": 6
+  },
+  {
+   "key": "shrink.title",
+   "value": "물가에\n집 한 채",
+   "at": "#hi>h1",
+   "max": 13
+  },
+  {
+   "key": "shrink.body",
+   "value": "천천히 내리면 해가 집니다",
+   "at": "#hi>p",
+   "max": 18
+  },
+  {
+   "key": "shrink.text",
+   "value": "체크인",
+   "at": "#cl",
+   "max": 7
+  },
+  {
+   "key": "shrink.text2",
+   "value": "오후 3:00",
+   "at": "#ct",
+   "max": 11
+  },
+  {
+   "key": "tell.body",
+   "value": "물낯은 물의 겉면을 이르는 우리말입니다. 바람이 자면 이 집은 두 채가 됩니다. 하루에 한 팀만 받으니, 불을 끄는 시간은 묵는 분이 정하시면 됩니다.",
+   "at": "#words",
+   "max": 105
+  },
+  {
+   "key": "room.heading",
+   "value": "누우면 물이 먼저 보입니다",
+   "at": "#room>div>div>h2",
+   "max": 18
+  },
+  {
+   "key": "room.body",
+   "value": "침대와 창 사이에 아무것도 두지 않았습니다. 창은 끝에서 끝까지 열려서, 여름에는 침대에서 물까지 열 걸음입니다.",
+   "at": "#room>div>div>p",
+   "max": 79
+  },
+  {
+   "key": "room.term",
+   "value": "크기",
+   "at": "#room>div>dl>div:nth-of-type(1)>dt",
+   "max": 6
+  },
+  {
+   "key": "room.desc",
+   "value": "실내 92㎡, 마당 400㎡",
+   "at": "#room>div>dl>div:nth-of-type(1)>dd",
+   "max": 19
+  },
+  {
+   "key": "room.term2",
+   "value": "인원",
+   "at": "#room>div>dl>div:nth-of-type(2)>dt",
+   "max": 6
+  },
+  {
+   "key": "room.desc2",
+   "value": "기준 2명, 최대 4명",
+   "at": "#room>div>dl>div:nth-of-type(2)>dd",
+   "max": 16
+  },
+  {
+   "key": "room.term3",
+   "value": "수영장",
+   "at": "#room>div>dl>div:nth-of-type(3)>dt",
+   "max": 7
+  },
+  {
+   "key": "room.desc3",
+   "value": "19 × 15m, 5월부터 10월까지 온수",
+   "at": "#room>div>dl>div:nth-of-type(3)>dd",
+   "max": 29
+  },
+  {
+   "key": "room.term4",
+   "value": "부엌",
+   "at": "#room>div>dl>div:nth-of-type(4)>dt",
+   "max": 6
+  },
+  {
+   "key": "room.desc4",
+   "value": "인덕션 두 구, 그릇 4인분",
+   "at": "#room>div>dl>div:nth-of-type(4)>dd",
+   "max": 19
+  },
+  {
+   "key": "day.heading",
+   "value": "하루는 이렇게 흐릅니다",
+   "at": "#day>div>div>h2",
+   "max": 16
+  },
+  {
+   "key": "day.text",
+   "value": "15:00",
+   "at": "#day>div>div>ol>li:nth-of-type(1)>time",
+   "max": 9
+  },
+  {
+   "key": "day.body",
+   "value": "체크인. 열쇠 없이 문자로 받은 번호로 들어오세요.",
+   "at": "#day>div>div>ol>li:nth-of-type(1)>p",
+   "max": 35
+  },
+  {
+   "key": "day.text2",
+   "value": "17:20",
+   "at": "#sunset",
+   "max": 9
+  },
+  {
+   "key": "day.body2",
+   "value": "오늘 양평에서 해가 지는 시각. 물이 가장 조용합니다.",
+   "at": "#day>div>div>ol>li:nth-of-type(2)>p",
+   "max": 38
+  },
+  {
+   "key": "day.text3",
+   "value": "22:00",
+   "at": "#day>div>div>ol>li:nth-of-type(3)>time",
+   "max": 9
+  },
+  {
+   "key": "day.body3",
+   "value": "수영장 불이 꺼집니다. 더 켜 두고 싶으면 벽 스위치를 누르세요.",
+   "at": "#day>div>div>ol>li:nth-of-type(3)>p",
+   "max": 45
+  },
+  {
+   "key": "day.text4",
+   "value": "08:30",
+   "at": "#day>div>div>ol>li:nth-of-type(4)>time",
+   "max": 9
+  },
+  {
+   "key": "day.body4",
+   "value": "문 앞에 빵과 수프를 놓아둡니다. 벨은 누르지 않습니다.",
+   "at": "#day>div>div>ol>li:nth-of-type(4)>p",
+   "max": 39
+  },
+  {
+   "key": "day.text5",
+   "value": "11:00",
+   "at": "#day>div>div>ol>li:nth-of-type(5)>time",
+   "max": 9
+  },
+  {
+   "key": "day.body5",
+   "value": "체크아웃. 설거지는 그대로 두고 가셔도 됩니다.",
+   "at": "#day>div>div>ol>li:nth-of-type(5)>p",
+   "max": 32
+  },
+  {
+   "key": "book.heading",
+   "value": "묵을 날",
+   "at": "#book>div>div:nth-of-type(1)>h2",
+   "max": 8
+  },
+  {
+   "key": "book.term",
+   "value": "평일·일요일",
+   "at": "#ask>dl>div:nth-of-type(1)>dt",
+   "max": 10
+  },
+  {
+   "key": "book.desc",
+   "value": "390,000원",
+   "at": "#ask>dl>div:nth-of-type(1)>dd",
+   "max": 12
+  },
+  {
+   "key": "book.term2",
+   "value": "금·토요일, 공휴일 전날",
+   "at": "#ask>dl>div:nth-of-type(2)>dt",
+   "max": 17
+  },
+  {
+   "key": "book.desc2",
+   "value": "520,000원",
+   "at": "#ask>dl>div:nth-of-type(2)>dd",
+   "max": 12
+  },
+  {
+   "key": "book.term3",
+   "value": "7일 전까지 취소",
+   "at": "#ask>dl>div:nth-of-type(3)>dt",
+   "max": 13
+  },
+  {
+   "key": "book.desc3",
+   "value": "전액 환불",
+   "at": "#ask>dl>div:nth-of-type(3)>dd",
+   "max": 9
+  },
+  {
+   "key": "book.button",
+   "value": "이 날로 문의하기",
+   "at": "#send",
+   "ui": true,
+   "max": 13
+  },
+  {
+   "key": "footer.heading",
+   "value": "경기 양평군, 강을 등진 골짜기 끝",
+   "at": "footer>div>h2",
+   "max": 24
+  },
+  {
+   "key": "footer.body",
+   "value": "서울에서 차로 한 시간 · 전화 031‑000‑0000",
+   "at": "footer>div>p",
+   "max": 38
+  },
+  {
+   "key": "footer.text",
+   "value": "구조픽 견본 · 물낯은 가상 숙소이며 예약 현황과 가격은 예시입니다",
+   "at": "footer>div>small>span",
+   "max": 46
+  },
+  {
+   "key": "footer.button",
+   "value": "처음부터 다시 보기",
+   "at": "#again",
+   "ui": true,
+   "max": 14
+  }
+ ],
+ "images": [
+  {
+   "key": "shrink.image1",
+   "src": "img/stay-day.webp",
+   "alt": "낮의 수영장 너머로 보이는 콘크리트 단층집",
+   "at": "#frame>picture:nth-of-type(1)>img",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ],
+   "replace": "set",
+   "why": "낮과 저녁이 같은 구도로 겹친다"
+  },
+  {
+   "key": "shrink.image2",
+   "src": "img/stay-dusk.webp",
+   "alt": "해가 진 뒤 불이 켜진 같은 집",
+   "at": "#eve",
+   "mobile": [
+    412,
+    860
+   ],
+   "pc": [
+    1440,
+    900
+   ],
+   "replace": "set",
+   "why": "낮과 저녁이 같은 구도로 겹친다"
+  },
+  {
+   "key": "room.image3",
+   "src": "img/stay-room.webp",
+   "alt": "침대에서 바라본 큰 창과 저녁 수영장",
+   "at": "#room>img",
+   "mobile": [
+    412,
+    320
+   ],
+   "pc": [
+    1440,
+    760
+   ]
+  },
+  {
+   "key": "day.image4",
+   "src": "img/stay-edge.webp",
+   "alt": "물가에서 비스듬히 본 저녁의 집",
+   "at": "#day>div>img",
+   "mobile": [
+    371,
+    464
+   ],
+   "pc": [
+    435,
+    543
+   ]
+  }
+ ],
+ "videos": [],
+ "collections": {},
+ "rules": [
+  {
+   "name": "1박 요금",
+   "value": 520000,
+   "label": "금·토",
+   "code": "[5,6].includes(d.getDay())?520000:390000"
+  },
+  {
+   "name": "1박 요금",
+   "value": 390000,
+   "label": "일~목",
+   "code": "[5,6].includes(d.getDay())?520000:390000"
+  },
+  {
+   "name": "예약 마감 예시 계산식",
+   "code": "full=d=>"
+  },
+  {
+   "name": "위치(해 지는 시각 계산)",
+   "value": [
+    37.5,
+    127.5
+   ],
+   "code": "la=37.5*Math.PI/180"
+  }
+ ],
+ "palette": [
+  "#241f2c",
+  "#f1e7df",
+  "#b9acb2",
+  "#e3e5e3",
+  "#f6b983",
+  "#1d1f23",
+  "#f6eee7",
+  "#8a8f92"
+ ],
+ "theme": [
+  {
+   "key": "--day",
+   "value": "#e3e5e3",
+   "at": ":root --day"
+  },
+  {
+   "key": "--eve",
+   "value": "#241f2c",
+   "at": ":root --eve"
+  },
+  {
+   "key": "--dim",
+   "value": "#b9acb2",
+   "at": ":root --dim"
+  },
+  {
+   "key": "--line",
+   "value": "#ffffff2e",
+   "at": ":root --line"
+  },
+  {
+   "key": "--lamp",
+   "value": "#f6b983",
+   "at": ":root --lamp"
+  }
+ ],
+ "interactions": [
+  {
+   "key": "dusk",
+   "label": "내리면 해가 지는 첫 화면",
+   "does": "스크롤하면 사진이 작아지며 낮에서 저녁으로 바뀌고 시각이 흐른다. 해 지는 시각은 날짜와 위치로 계산한다.",
+   "needs": [
+    "images: 같은 구도의 낮 사진과 저녁 사진",
+    "위도와 경도(현재 37.5, 127.5)"
+   ],
+   "code": [
+    "la=37.5*Math.PI/180",
+    "$('eve').style.opacity=d"
+   ],
+   "limits": "낮과 저녁 사진은 구도가 완전히 같아야 한다. 저녁 사진이 없으면 전환 없이 낮 사진만 쓴다. 주소를 바꾸면 위도와 경도도 바꾼다."
+  },
+  {
+   "key": "words",
+   "label": "한 단어씩 또렷해지는 소개",
+   "does": "소개 문장이 스크롤에 따라 단어마다 또렷해진다.",
+   "needs": [
+    "소개 문장"
+   ],
+   "code": [
+    "W.innerHTML=txt.split(' ')"
+   ],
+   "limits": "30~90자. 문장은 텍스트로만 넣는다."
+  },
+  {
+   "key": "calendar",
+   "label": "날짜별 요금 달력",
+   "does": "평일과 주말 요금을 달력에 보여 주고 날짜를 고른다.",
+   "needs": [
+    "평일 요금 390000, 주말 요금 520000",
+    "예약 마감 날짜 목록"
+   ],
+   "code": [
+    "?520000:390000",
+    "full=d=>"
+   ],
+   "limits": "마감일은 지금 계산식으로 만든 예시다. 실제 데이터가 없으면 마감 표시를 하지 않는다."
+  }
+ ],
+ "engine": {
+  "template-core": {
+   "template": "stay",
+   "renderer": "frame-12"
+  }
+ }
+}
