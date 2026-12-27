@@ -59,20 +59,33 @@ function gpBrandFilm({hd,standard,compact,original,poster}){
     buffer=media.addSourceBuffer(mime)
     buffer.addEventListener('error',fallback,options)
     media.duration=Infinity
-    const response=await fetch(spec[0],options)
+    const response=await fetch(spec[0],{...options,priority:'high'})
     if(!response.ok||!response.body)throw Error('Stream unavailable')
     const reader=response.body.getReader(),chunks=[]
-    let bytes=0
+    let bytes=0,queued=0,from=0
     while(!closed){
      const {value,done}=await reader.read()
-     if(done)break
      if(closed)return
-     chunks.push(value)
-     bytes+=value.length
+     if(!done){
+      chunks.push(value)
+      bytes+=value.length
+      queued+=value.length
+      // Limit main-thread callbacks on mobile connections with tiny chunks.
+      if(queued<65536)continue
+     }
+     if(!queued)break
+     const batch=chunks.length===from+1?chunks[from]:new Uint8Array(queued)
+     if(chunks.length>from+1){
+      let start=0
+      for(let i=from;i<chunks.length;i++){batch.set(chunks[i],start);start+=chunks[i].length}
+     }
+     from=chunks.length
+     queued=0
      await new Promise(resolve=>{
       buffer.addEventListener('updateend',resolve,{once:true})
-      buffer.appendBuffer(value)
+      buffer.appendBuffer(batch)
      })
+     if(done)break
     }
     if(closed)return
     const ranges=buffer.buffered

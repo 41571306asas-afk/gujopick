@@ -59,7 +59,7 @@ function apply(){
 const look=r=>watch?.observe(r,{childList:true,subtree:true})
 const choose=c=>{color=ok(c)?c.toLowerCase():'';write(color);apply();sync()}
 color=read()
-const style=document.createElement('style');style.textContent=`.gp-bgb{pointer-events:auto;display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 10px;border-radius:99px;background:#fff;color:#10151d;font-weight:800;font-size:14px;box-shadow:0 4px 14px #0003;white-space:nowrap}.gp-bgb i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.gp-bgn{background:conic-gradient(#ff8a80,#ffe57f,#a7ffb0,#80d8ff,#c5a3ff,#ff8a80)}
+const style=document.createElement('style');style.textContent=`.gp-preview gp-header,.gp-preview gp-quick{display:none!important}.gp-bgb{pointer-events:auto;display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 10px;border-radius:99px;background:#fff;color:#10151d;font-weight:800;font-size:14px;box-shadow:0 4px 14px #0003;white-space:nowrap}.gp-bgb i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.gp-bgn{background:conic-gradient(#ff8a80,#ffe57f,#a7ffb0,#80d8ff,#c5a3ff,#ff8a80)}
 .gp-bgp{position:fixed;z-index:60;top:66px;left:50%;translate:-50% 0;width:min(360px,calc(100vw - 24px));background:#fff;color:#191f28;border-radius:22px;padding:18px;box-shadow:0 14px 50px #0f172a40;letter-spacing:-.025em}.gp-bgp b{font-size:17px}.gp-bgp a{display:block;margin-top:14px;min-height:50px;line-height:50px;text-align:center;border-radius:14px;background:#2064e8;color:#fff;font-weight:750;font-size:16px}
 .gp-sw{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:12px}.gp-sw>*{aspect-ratio:1;border-radius:12px!important;box-shadow:inset 0 0 0 1px #0f172a2b;position:relative;cursor:pointer;min-width:0}.gp-sw [aria-pressed=true]{outline:3px solid #2064e8;outline-offset:2px}.gp-sw input{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;opacity:0;cursor:pointer;padding:0!important}.gp-bgr{margin-top:10px;min-height:44px;font-size:14px;font-weight:650;color:#4e5968;text-decoration:underline;text-underline-offset:3px}.gp-bgp p,.gp-bgf p{font-size:14px;color:#5b6675;margin-top:10px;line-height:1.5}
 .gp-bgf{background:#f7f9fc;border-radius:18px;padding:18px;margin-top:18px}.gp-bgf>b{font-size:16px}@media(max-width:389px){.gp-bgb{padding:0 9px}.gp-bgb span{display:none}}`;document.head.append(style)
@@ -72,6 +72,7 @@ addEventListener('pointerdown',e=>{if(pop&&!e.target.closest?.('.gp-bgp,.gp-bgb'
 const dot=()=>color?`style="background:${color}"`:'class="gp-bgn"'
 function sync(){
  const b=back()
+ document.documentElement.classList.toggle('gp-preview',!!b)
  if(!b){pop?.remove();pop=null}
  else{let q=b.parentElement.querySelector('.gp-bgb');if(!q){q=document.createElement('button');q.type='button';q.className='gp-bgb';q.onclick=show;b.parentElement.lastElementChild.before(q)}const h=`<i ${dot()}></i><span>배경색</span>`;if(q.dataset.c!==color+'.'){q.dataset.c=color+'.';q.innerHTML=h;q.setAttribute('aria-label','배경색 고르기')}}
  // 신청서 첫 단계

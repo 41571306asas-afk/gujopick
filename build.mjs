@@ -308,7 +308,7 @@ b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style
 for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
 card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
 new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
-write('public/order.html',read('public/order.html').replaceAll('열두 가지','서른두 가지').replace('</body>',()=>pensionFilter+'<script defer src="/paint.js?v=1"></script></body>'));
+write('public/order.html',read('public/order.html').replaceAll('열두 가지','서른두 가지').replace('</body>',()=>pensionFilter+'<script defer src="/paint.js?v=2"></script></body>'));
 fs.copyFileSync('paint.js','public/paint.js');
 write(order,read(order).replaceAll('열두 가지','서른두 가지').replaceAll('열세 가지','서른두 가지').replaceAll('열네 가지','서른두 가지'));
 execFileSync('node',['--check',order]);
