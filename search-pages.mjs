@@ -21,7 +21,7 @@ function data(src,marker){
  }
  return unpack(parseExpressionAt(src,start+marker.length,{ecmaVersion:'latest'}))
 }
-const samples=data(bundle,'var Ce=')
+export const samples=data(bundle,'var Ce=')
 const fashion=data(bundle,'Ce.push(')
 if(fashion.photo.startsWith('data:')){
  write('search/fashion.jpg',Buffer.from(fashion.photo.split(',')[1],'base64'));fashion.photo='/search/fashion.jpg'
@@ -39,7 +39,7 @@ for(const item of services){
  item.url=item.id==='homepage'?'/order.html':item.id==='menu-photo'?'/menu-photo':'/services/'+item.id
 }
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
-const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'구조픽은 소상공인을 위한 간편 웹제작·홈페이지 제작, 영상제작, 광고물 제작·마케팅 서비스입니다. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','영상제작','광고 영상 제작','릴스·쇼츠 영상제작','광고물 제작','광고물제작','인쇄 광고물 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:{'@type':'ImageObject',url:origin+'/icon-512.png',width:512,height:512},image:origin+'/icon-512.png'}
 const website={'@type':'WebSite','@id':origin+'/#website',name:'구조픽',alternateName:['GUJOPICK','gujopick.com'],url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
@@ -123,7 +123,7 @@ const root=/<div\s+data-generated-space-root=""\s*>/
 const directory=h('제작 서비스와 이용 요금')+cards(services)
 const serviceGroup=['/services','제작 서비스'],sampleGroup=['/examples','홈페이지 견본']
 const home=regular[0],photo=regular.find(x=>x.id==='menu-photo')
-const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
+export const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
 const allSamples='업종별 홈페이지 견본 '+(samples.length+18)+'종'
 const cta=(link,label)=>a(link,label,'cta')
 const webGuide=h('웹제작, 간편하게 시작하는 방법')+p('구조픽의 간편웹제작은 사이트제작이 처음인 소상공인도 부담 없이 웹만들기를 시작할 수 있게 만든 방식이에요. 업종별 견본에서 원하는 구조를 고르면 두 가지 시안을 먼저 비교할 수 있고, 마음에 들 때만 기본 제작비 99,000원을 결제해요.')+list(['웹제작 비용: 기본 제작비 99,000원. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.','사이트제작 순서: 견본 구조 선택 → 두 가지 시안 비교 → 마음에 드는 시안 선택 후 결제 → 가게 사진·문구 반영.','웹만들기가 처음이어도 가게 소개, 대표 사진, 전화·예약 링크만 준비하면 시작할 수 있어요.'])
