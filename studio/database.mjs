@@ -7,6 +7,7 @@ async function local(op,b){
   db=new DatabaseSync(process.env.GP_TEST_DB||'/tmp/gp-studio-v1.sqlite')
   db.exec('PRAGMA busy_timeout=5000;CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, rev INTEGER, data TEXT);')
  }
+ if(op==='remove'){db.prepare("DELETE FROM records WHERE id=?").run(b.id);return true}
  if(op==='read')return db.prepare('SELECT rev,data FROM records WHERE id=?').get(b.id)
  const stmt=b.rev===0?db.prepare('INSERT OR IGNORE INTO records VALUES(?,1,?)'):db.prepare('UPDATE records SET rev=rev+1,data=? WHERE id=? AND rev=?')
  return (b.rev===0?stmt.run(b.id,b.data):stmt.run(b.data,b.id,b.rev)).changes===1
@@ -15,7 +16,7 @@ export const preview=process.env.VERCEL_ENV==='preview'||(!process.env.VERCEL&&p
 async function storage(op,b){
  if(!process.env.VERCEL&&process.env.GP_TEST_DB)return local(op,b)
  if(!preview&&process.env.VERCEL_ENV!=='production')throw Error('Invalid environment')
- const url=preview?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-preview':'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-live'
+ const url=preview&&(b.id==='state'||b.id.startsWith('img-'))?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-ops-qa':preview?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-preview':'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-studio-live'
  if(!url||!url.startsWith('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/'))throw Error('Gateway unavailable')
  const token=await getVercelOidcToken()
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({op,...b}),redirect:'error',signal:AbortSignal.timeout(18000)})
@@ -37,4 +38,19 @@ export async function change(fn,id='state'){
 export async function saveImage(id,src){
  const ok=await storage('write',{id,rev:0,data:JSON.stringify(src)})
  if(!ok&&!(await read(id)).value)throw Error('Upload failed')
+}
+import {sweep} from './ops.mjs'
+export async function cleanup(){
+ const {ids}=await change(s=>({ids:sweep(s)}))
+ const done=[]
+ for(let i=0;i<ids.length;i+=5){
+  await Promise.all(ids.slice(i,i+5).map(async id=>{
+   if(/^img-[a-f0-9]{64}$/.test(id)&&await storage('remove',{id}).catch(()=>false))done.push(id)
+  }))
+ }
+ if(done.length)await change(s=>{
+  for(const f of s.files)if(f.removing&&done.includes(f.id)){f.deleted=new Date().toISOString();delete f.removing}
+  return {}
+ })
+ return {removed:done.length,failed:ids.length-done.length}
 }
