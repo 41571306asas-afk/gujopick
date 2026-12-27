@@ -1,0 +1,19 @@
+// Dedicated tenant host. Never forward customer cookies or expose account endpoints.
+export default async function site(req,res){
+ const host=req.headers.host, path=req.url.split('?')[0]
+ res.setHeader('Cache-Control','private,no-store')
+ const lead=path==='/lead'&&['POST','OPTIONS'].includes(req.method)
+ if(req.method!=='GET'&&!lead||!/^[a-z0-9.-]+$/.test(host))return res.status(404).end()
+ const url=new URL('https://gujopick.com/api/projects')
+ url.searchParams.set('website',host)
+ if(/^\/(?:site-color|wear-(?:mono|hood|used|knit|tailor|denim))\.js$/.test(path)||/^\/wear\/p\/[a-z0-9_-]+\.webp$/i.test(path)||/^\/frame-(0[1-9]|1[0-6])\.js$/.test(path)||['/assets/index-j7k4jy51.css','/customer-layout.js','/industry-motion.js','/photo-motion.js'].includes(path)){url.pathname=path;url.search=''}
+ else if(lead)url.searchParams.set('lead','host')
+ else if(/^\/tpl\/media\/[a-z0-9-]+\.webp$/.test(path)){url.pathname=path;url.search=''}
+ else if(path==='/sitemap.xml')url.searchParams.set('map','1')
+ else if(/^\/image\/[a-z0-9]+$/.test(path))url.searchParams.set('asset',path.slice(7))
+ else if(path==='/robots.txt')return res.setHeader('Content-Type','text/plain').end('User-agent: *\nAllow: /\nSitemap: https://'+host+'/sitemap.xml')
+ else if(path!=='/')return res.status(404).end()
+ const r=await fetch(url,{method:lead?req.method:'GET',...(lead&&req.method==='POST'?{headers:{'Content-Type':'text/plain'},body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'error',signal:AbortSignal.timeout(12000)})
+ for(const key of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','access-control-allow-origin'])if(r.headers.has(key))res.setHeader(key,r.headers.get(key))
+ return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
+}

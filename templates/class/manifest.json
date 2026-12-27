@@ -1,0 +1,97 @@
+{
+ "id": "class",
+ "version": "1.0.0",
+ "title": "첫 수업",
+ "kind": "standard",
+ "summary": "넓은 배너, 과정 카드, 눌러서 고르는 상담 신청과 오른쪽 빠른 메뉴가 있는 구조",
+ "category": "애견",
+ "industries": [
+  "pet",
+  "company",
+  "hair",
+  "phone",
+  "cafe"
+ ],
+ "style": "class@1.0.0",
+ "price": "free",
+ "flags": [
+  "new"
+ ],
+ "public": true,
+ "order": 30,
+ "thumbs": {
+  "pc": "/tpl/class/pc.webp",
+  "mobile": "/tpl/class/mobile.webp"
+ },
+ "required": [
+  "shop",
+  "owner",
+  "registration",
+  "phone"
+ ],
+ "modules": [
+  "inquiry",
+  "search",
+  "price",
+  "photos",
+  "visit",
+  "staff",
+  "compare",
+  "gallery",
+  "call",
+  "sms",
+  "kakao",
+  "booking",
+  "reviews",
+  "notices",
+  "faq"
+ ],
+ "media": {
+  "required": [
+   {
+    "slot": "hero.image",
+    "label": "대표 사진",
+    "min": [
+     1600,
+     900
+    ],
+    "ratio": "16:9",
+    "why": "첫 화면 전체를 채웁니다. 주인공이 오른쪽에 있는 가로 사진이 좋습니다."
+   }
+  ],
+  "optional": [
+   {
+    "slot": "items.image",
+    "label": "상품 사진",
+    "min": [
+     800,
+     600
+    ],
+    "ratio": "4:3"
+   },
+   {
+    "slot": "gallery.image",
+    "label": "갤러리 사진",
+    "min": [
+     900,
+     1200
+    ],
+    "ratio": "3:4"
+   },
+   {
+    "slot": "branches.image",
+    "label": "지점 사진",
+    "min": [
+     1200,
+     900
+    ],
+    "ratio": "4:3"
+   }
+  ],
+  "fallback": "사진이 없으면 색 바탕과 문구로 자리를 채웁니다.",
+  "video": "영상이 없어도 완성되는 견본입니다. 홍보 영상은 유튜브 주소로 연결합니다."
+ },
+ "motion": {
+  "reveal": "카드가 순서대로 나타나는 동작"
+ }
+}

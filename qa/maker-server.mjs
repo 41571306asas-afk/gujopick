@@ -1,0 +1,39 @@
+// 로컬 시험 서버. 메모리 저장소만 쓰고 외부로 요청하지 않는다. 실행: node --no-warnings qa/maker-server.mjs 4173
+import http from 'node:http'
+import fs from 'node:fs'
+import {randomUUID} from 'node:crypto'
+import {pathToFileURL} from 'node:url'
+if(process.env.VERCEL)process.exit(1)
+process.env.GP_TEST_DB=':memory:'
+global.fetch=()=>{throw Error('offline')}
+const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
+const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default}
+const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
+const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json'}
+const server=http.createServer(async(q,r)=>{
+ const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
+ const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
+ r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
+ try{
+  if(path==='/qa/login'){ // 시험 계정 만들기: ?who=customer|owner
+   const who=query.who||'customer';let cookie;const res={setHeader(k,v){if(/set-cookie/i.test(k))cookie=v.split(';')[0]},status(){return this},json(){},send(){}}
+   await fns['/api/account']({method:'POST',headers:{origin:'https://qa.local',host:'qa.local','content-type':'application/json'},query:{},body:{op:'register',p:{email:who+'-'+randomUUID().slice(0,6)+'@example.invalid',password:randomUUID()}}},res)
+   if(who==='owner')await change(s=>{s.user.role='owner';return {}},'session-'+digest(cookie.split('=')[1]))
+   r.setHeader('Set-Cookie','qa='+cookie.split('=')[1]+'; Path=/; HttpOnly');return r.json({ok:true})
+  }
+  if(path==='/qa/expire'){await change(s=>{for(const o of s.orders)if(o.trial&&!o.paid)o.trial.end=new Date(Date.now()-1000).toISOString();return {}});return r.json({ok:true})}
+  if(path==='/qa/state')return r.json((await read()).value.orders)
+  if(fns[path]){
+   const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}
+   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
+   return await fns[path]({method:q.method,headers,query,body},r)
+  }
+  const list=assets(),f=path.slice(1)
+  if(f==='maker/photo-process.mjs'){r.setHeader('Content-Type',type.mjs);return r.end(photoModule())}
+  if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
+  const src=list[f]||(f==='projects.html'?'studio/projects.html':null)
+  if(!src)return r.status(404).end('not found')
+  r.setHeader('Content-Type',type[f.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
+ }catch(e){console.error(e);if(!r.headersSent)r.status(500).json({error:String(e.message)})}
+})
+server.listen(port,()=>console.log('ready http://localhost:'+port+'/maker.html'))

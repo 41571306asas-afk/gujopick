@@ -1,7 +1,11 @@
 // Use the activated site origin for FormSubmit. Never retry an uncertain response.
 window.sendRequest=async function(a){
  const {photos,revision,...details}=a;
- const {receipt}=await window.gpCall(revision?'submitRevisionRequest':'submit',revision||{...details,services:a.services||['homepage']});
+ const {receipt,preview}=await window.gpCall(revision?'submitRevisionRequest':'submit',revision||{...details,services:a.services||['homepage']});
+ if(preview){
+  alert('프리뷰에 접수했습니다. 메일은 보내지 않습니다. 내 프로젝트에서 확인하세요.')
+  return {receipt,notifyStatus:'preview'}
+ }
  try {
  const fields={_subject:'[구조픽] '+receipt+' '+a.type,_template:'table',접수번호:receipt,신청종류:a.type,이름:a.name,연락처:a.phone,이메일:a.email||'',가게명:a.shop,업종:a.industry||'',선택구조:a.structure||'',요청사항:a.message||'',예상금액:a.estimate||''};
  const headers={Accept:'application/json'};
@@ -62,7 +66,10 @@ window.websiteActions=(describe,calc,options)=>{
   },
   async requestAddon({applicationId,addonId}){
    const a=sent.get(applicationId);
-   if(!a)throw Error('접수번호를 확인해 주세요.');
+   if(!a){
+    if(!applicationId)throw Error('접수번호를 확인해 주세요.')
+    throw Error('추가 문의가 전송되지 않았습니다. 내 프로젝트에서 접수번호 '+applicationId+'와 함께 문의해 주세요.')
+   }
    return sendRequest({...a,type:'추가 옵션 문의',message:applicationId+' / '+(options().find(o=>o.id===addonId)?.name||addonId)});
   }
  };

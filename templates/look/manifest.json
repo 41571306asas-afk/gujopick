@@ -1,0 +1,97 @@
+{
+ "id": "look",
+ "version": "1.0.0",
+ "title": "하얀 룩북",
+ "kind": "standard",
+ "summary": "가운데 로고와 화보, 반반으로 나뉘는 소개가 이어지는 잡지형 구조",
+ "category": "헤어",
+ "industries": [
+  "hair",
+  "cafe",
+  "pet",
+  "company",
+  "phone"
+ ],
+ "style": "look@1.0.0",
+ "price": "free",
+ "flags": [
+  "new"
+ ],
+ "public": true,
+ "order": 60,
+ "thumbs": {
+  "pc": "/tpl/look/pc.webp",
+  "mobile": "/tpl/look/mobile.webp"
+ },
+ "required": [
+  "shop",
+  "owner",
+  "registration",
+  "phone"
+ ],
+ "modules": [
+  "inquiry",
+  "search",
+  "price",
+  "photos",
+  "visit",
+  "staff",
+  "compare",
+  "gallery",
+  "call",
+  "sms",
+  "kakao",
+  "booking",
+  "reviews",
+  "notices",
+  "faq"
+ ],
+ "media": {
+  "required": [
+   {
+    "slot": "hero.image",
+    "label": "대표 사진",
+    "min": [
+     1600,
+     900
+    ],
+    "ratio": "16:9",
+    "why": "첫 화면 전체를 채웁니다. 배경이 단순한 화보가 어울립니다."
+   }
+  ],
+  "optional": [
+   {
+    "slot": "items.image",
+    "label": "상품 사진",
+    "min": [
+     800,
+     600
+    ],
+    "ratio": "4:3"
+   },
+   {
+    "slot": "gallery.image",
+    "label": "갤러리 사진",
+    "min": [
+     900,
+     1200
+    ],
+    "ratio": "3:4"
+   },
+   {
+    "slot": "branches.image",
+    "label": "지점 사진",
+    "min": [
+     1200,
+     900
+    ],
+    "ratio": "4:3"
+   }
+  ],
+  "fallback": "사진이 없으면 색 바탕과 문구로 자리를 채웁니다.",
+  "video": "영상이 없어도 완성되는 견본입니다. 홍보 영상은 유튜브 주소로 연결합니다."
+ },
+ "motion": {
+  "reveal": "카드가 순서대로 나타나는 동작"
+ }
+}

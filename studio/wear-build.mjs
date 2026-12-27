@@ -1,0 +1,32 @@
+import fs from 'node:fs'
+import {wearKeys} from './self.mjs'
+const read=p=>fs.readFileSync(p,'utf8')
+export function makeWear(dir){
+ // Compile the actual gallery sources, never execute code from a customer document.
+ const paint=read('paint.js').split('\n').slice(4,46).join('\n')
+ if(!paint.includes('function paint(root)'))throw Error('Review background integration')
+ fs.writeFileSync(dir+'/site-color.js',`(()=>{const back=()=>null;\n${paint}\ncolor=JSON.parse(document.querySelector('#gp-payload').textContent).profile.background
+ if(color)requestAnimationFrame(()=>requestAnimationFrame(()=>paint(document.body)))})()`)
+ for(const [key,slug] of Object.entries(wearKeys)){
+  const raw=read('wear/'+slug+'.html')
+  const css=[...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|<link[^>]*shop\.css[^>]*>/g)].map(x=>x[1]||read('wear/shop.css')).join('\n')
+  const body=raw.split('<body>')[1].split('</body>')[0]
+  const scripts=[]
+  const markup=body.replace(/<script(?: src="(.*?)")?>([\s\S]*?)<\/script>/g,(_,src,js)=>{
+   if(src==='theme.js')scripts.push(read('studio/wear-bind.js'),read('wear/theme.js').replace('set(d?.bg||vb,d?.ac)','set(gpProfile.background||d?.bg||vb,d?.ac)'))
+   else if(src==='shop.js')scripts.push(read('wear/shop.js').replace("src=k=>k.startsWith('data:')?k:`p/\${k}.webp`","src=k=>gpPhoto(k)").replace("B.mail||'제0000-서울-0000호'","B.mail||'—'").replace("B.addr||'서울시 예시구 견본로 1'","B.addr||''").replace(/B.hour\|\|'[^']*'/,"B.hour||''").replace('상품, 가격, 사업자 정보는 예시이고 주문은 접수되지 않습니다.','체험 주문은 접수되거나 결제되지 않습니다.'))
+   else if(src)throw Error(src)
+   else scripts.push(js)
+   return ''
+  }).replaceAll('src="p/','src="/wear/p/')
+  if(!scripts[0].startsWith('globalThis.STORE=')||!scripts.some(s=>s.includes('src=k=>gpPhoto(k)')))throw Error('Review '+key)
+  const binding=read('studio/wear-start.js')
+  let code=scripts.join('\n;\n')
+  if(slug==='mono')code=code.replace('const IT=',`if(gpCustom)for(const [j,rows] of [T,B].entries())rows.forEach((_,i)=>{const item=STORE.items[(i*2+j)%STORE.items.length];rows[i]=[item.n,item.p,item.v[0][0]]})
+const IT=`).replaceAll('src="p/t${i}.webp"','src="${gpPhoto("t"+i)}"').replaceAll('src="p/b${i}.webp"','src="${gpPhoto("b"+i)}"')
+  if(slug==='denim')code=code.replace("n:'카펜터 데님',p:[69000,75000,82000][ct]","n:STORE.hero.n,p:gpCustom?STORE.hero.p:[69000,75000,82000][ct]").replace("const TX=","if(gpCustom)CT.forEach(v=>v[2]=SHOP.won(STORE.hero.p));const TX=")
+  if(slug==='tailor')code=code.replaceAll('src="p/hc${i}.webp"','src="${gpPhoto("hc"+i)}"')
+  const bundle='(()=>{\n'+binding.replace('/*CSS*/',()=>JSON.stringify(css)).replace('/*HTML*/',()=>JSON.stringify(markup))+'\n'+code+'\n})();'
+  fs.writeFileSync(dir+'/wear-'+slug+'.js',bundle)
+ }
+}

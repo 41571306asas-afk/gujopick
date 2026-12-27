@@ -32,7 +32,7 @@ export async function qaAuth(req,res,b){
  const {value}=await read(key)
  if(b.op==='register'){
   const salt=random(),hash=(await derive(b.password,salt,64)).toString('hex')
-  const user={email,id:random(),shopName:String(b.shopName||'').slice(0,60),phone:'',role:'customer'}
+  const user={email,id:random(),shopName:String(b.shopName||'').slice(0,60),phone:'',role:process.env.GP_QA_OWNER&&digest(email)===process.env.GP_QA_OWNER?'owner':'customer'}
   await change(old=>{check(!old,'이미 사용 중입니다.');return {value:{user,salt,hash}}},key)
  }else{
   check(value&&timingSafeEqual(await derive(b.password,value.salt,64),Buffer.from(value.hash,'hex')),'로그인 정보를 확인하세요.')

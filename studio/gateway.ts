@@ -18,7 +18,7 @@ async function allowed(req:Request) {
 Deno.serve(async req=>{
  if(req.method!=='POST'||!await allowed(req))return new Response(null,{status:403})
  const {id,op,rev,data}=await req.json()
- if(!/^(bank|state|(?:img-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op))return new Response(null,{status:400})
+ if(!/^(bank|state|(?:img-|doc-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op)&&!(op==='remove'&&id.startsWith('img-')))return new Response(null,{status:400})
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
  const reply=(v:unknown)=>Response.json(v,{headers:{"cache-control":"private,no-store"}})
  const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false,autoRefreshToken:false}})
@@ -32,9 +32,25 @@ Deno.serve(async req=>{
   if(error)return new Response(null,{status:502})
   return reply(result)
  }
+ // 고객 홈페이지 문서와 견본 패키지. docs.sql 을 먼저 적용해야 한다.
+ if(id.startsWith('doc-')){
+  if(op==='read'){
+   const {data:row,error}=await db.from('gp_studio_docs').select('rev,body').eq('id',id).maybeSingle()
+   if(error)return new Response(null,{status:502})
+   return reply(row?{rev:row.rev,data:JSON.stringify(row.body)}:null)
+  }
+  if(!Number.isSafeInteger(rev)||rev<0||typeof data!=='string'||data.length>3000000)return new Response(null,{status:400})
+  const {data:done,error}=await db.rpc('gp_studio_doc_write',{doc:id,expected:rev,payload:JSON.parse(data)})
+  if(error)return new Response(null,{status:502})
+  return reply(done===true)
+ }
  if(id.startsWith('img-')){
   const name='gp-studio-live-private'
   const bucket=db.storage.from(name)
+  if(op==='remove'){
+   const {error}=await bucket.remove([id])
+   return reply(!error)
+  }
   if(op==='write'){
    const src=JSON.parse(data)
    if(!/^data:image\/(jpeg|png);base64,/.test(src)||src.length>3400000)return new Response(null,{status:400})

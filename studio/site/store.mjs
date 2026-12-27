@@ -1,0 +1,171 @@
+// 고객 홈페이지 저장·게시·버전·문의. 체험, 입금 확인, 연장, 도메인은 기존 projects 흐름을 그대로 쓴다.
+import {randomUUID} from 'node:crypto'
+import {read,change,saveImage,preview} from '../database.mjs'
+import {check,digest} from '../workflow.mjs'
+import {live} from '../trial.mjs'
+import {record,expired} from '../ops.mjs'
+import {businessOrder} from '../self-orders.mjs'
+import {normalize,compose,switchTemplate,matchIndustry,cleanInfo,images,samples,review,INFO} from './model.mjs'
+import {getPackage,catalog} from './catalog.mjs'
+import {industries} from '../../templates/registry.mjs'
+export const siteOn=()=>!!preview||process.env.GP_TEMPLATES==='enabled'
+const must=(ok,msg,code=409)=>check(ok,msg,code)
+export const docId=(kind,key)=>'doc-'+digest(kind+'|'+key)
+const rowId=id=>docId('site',id),leadId=id=>docId('leads',id)
+const KEEP=10,LEAD_DAYS=90
+const packOf=doc=>industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
+export const short=k=>k.slice(4,24)
+const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,n)
+
+function own(s,u,id){
+ const o=s.orders.find(x=>x.kind==='site'&&x.receipt===id)
+ must(o&&o.uid===u.id&&!o.expired,'홈페이지를 찾을 수 없습니다.',404);return o
+}
+const service=(s,site)=>site.order?s.orders.find(x=>x.kind==='service'&&x.receipt===site.order):null
+// 사진은 본인이 올린 것과 견본에 등록된 것만 쓸 수 있다.
+function checkPhotos(s,u,doc){
+ const shared=new Set(s.orders.filter(o=>o.kind==='tpl').flatMap(o=>o.photos.map(p=>p.dataUrl))),mine=new Set(s.files.filter(f=>f.uid===u.id&&!f.deleted&&!f.removing).map(f=>f.id))
+ const list=images(doc);must(list.every(k=>mine.has(k)||shared.has(k)),'직접 올린 사진만 사용할 수 있습니다. 사진을 다시 올려 주세요.')
+ return list.filter(k=>mine.has(k))
+}
+const keepPhotos=row=>[...new Set([row.draft,row.live?.doc,row.base,...row.history.map(h=>h.doc)].filter(Boolean).flatMap(images))]
+async function linkPhotos(u,id,row){
+ const want=keepPhotos(row).sort()
+ const s=(await read()).value,o=own(s,u,id),has=o.photos.filter(p=>!p.lead).map(p=>p.dataUrl).sort()
+ if(want.join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
+ await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:''}))];o.touched=new Date().toISOString();return {}})
+}
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.end,key:o.trial?.key,publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,order:summary(service(s,o))})
+
+function publishState(s,u,id,doc,now){
+ const site=own(s,u,id),info=doc.info
+ const photos=checkPhotos(s,u,doc)
+ const profile={v2:true,template:doc.tpl.id,shop:info.shop,representative:info.owner,registration:info.registration,phone:info.phone,industry:doc.ind.label}
+ let o=service(s,site),first=!o
+ if(first){
+  o=businessOrder(s,u,profile,!!preview,now);o.site=id;o.status='견적 제안'
+  o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label:'견적 제안',note:'셀프 홈페이지 1시간 무료 게시',by:'고객',date:now})
+  s.orders.unshift(o);site.order=o.receipt
+ }else{
+  must(live(o),'체험 시간이 끝났습니다. 입금 확인이나 관리자 연장 뒤에 다시 게시할 수 있습니다. 작성한 내용은 저장되어 있습니다.')
+  must(o.shop===info.shop&&o.profile.registration===info.registration,'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
+  o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label:'홈페이지 수정 게시',note:'',by:'고객',date:now});if(o.log.length>400)o.log.splice(1,o.log.length-400)
+ }
+ Object.assign(o,{shop:info.shop,profile,edited:now,design:{one:info.shop},request:doc.tpl.title+' · '+doc.ind.label,images:Object.fromEntries(images(doc).map(k=>[short(k),k])),photos:photos.map(dataUrl=>({dataUrl,result:''}))})
+ Object.assign(site,{shop:info.shop,industry:doc.ind.label,status:'게시됨',touched:now,v:(site.v||0)+1})
+ record(s,u,o,first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
+ return o
+}
+export async function siteAction(u,b){
+ must(siteOn(),'홈페이지 편집기는 준비 중입니다.',404)
+ const act=b.action.slice(5),now=new Date().toISOString()
+ if(act==='catalog'){
+  const entries=await catalog(),published=(await read()).value.catalog||[]
+  for(const r of published.filter(r=>r.status==='live'))entries.push({id:r.key,engine:1,title:r.spec.name,category:r.spec.category,summary:r.spec.name,industries:[],thumbs:{},flags:[],price:'free'})
+  return {templates:entries,user:{role:u.role,email:u.email,shop:u.shopName||''}}}
+ if(act==='template'){const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');return {pkg}}
+ must(u.role==='customer','고객 계정으로 이용하세요.',403)
+ if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
+ if(act==='create'){
+  const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.')
+  const pack=matchIndustry(industries,b.industry),info=cleanInfo(b.info||{},false)
+  const doc=compose(pkg,pack,{label:text(b.industry,30)||pack.label,info})
+  const id='ST-'+randomUUID(),row={id,uid:u.id,rev:1,draft:doc,base:doc,schema:pkg.schema,live:null,history:[],at:now}
+  const s0=(await read()).value;must(s0.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&Date.now()-Date.parse(o.date)<86400000).length<10,'오늘 만들 수 있는 홈페이지 수를 넘었습니다. 기존 홈페이지를 이어서 수정해 주세요.')
+  await change(()=>({value:row}),rowId(id))
+  await change(s=>{s.orders.unshift({kind:'site',test:!!preview,receipt:id,date:now,touched:now,uid:u.id,email:u.email,shop:info.shop||'',industry:doc.ind.label,tpl:{id:doc.tpl.id,version:doc.tpl.version,title:doc.tpl.title},status:'작성 중',photos:[]});return {}})
+  return {id}
+ }
+ const id=text(b.id,60),state=(await read()).value,site=own(state,u,id)
+ const load=async()=>{const {value}=await read(rowId(id));must(value?.draft&&value.uid===u.id,'홈페이지 내용을 찾을 수 없습니다.',404);return value}
+ const update=fn=>change(row=>{must(row?.uid===u.id&&row.draft,'홈페이지 내용을 찾을 수 없습니다.',404);if(b.rev!==undefined)must(row.rev===b.rev,'다른 기기나 창에서 먼저 저장했습니다. 새로고침한 뒤 이어서 수정해 주세요.');fn(row);row.rev++;row.at=now;return {value:row,rev:row.rev,draft:row.draft}},rowId(id))
+ if(act==='open'){
+  const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
+  return {site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&JSON.stringify(row.live.doc)===JSON.stringify(row.draft)}
+ }
+ if(act==='save'){
+  const doc=normalize(b.doc);checkPhotos(state,u,doc)
+  const r=await update(row=>{must(doc.tpl.id===row.draft.tpl.id&&doc.tpl.version===row.draft.tpl.version,'견본 정보가 다릅니다. 새로고침해 주세요.');doc.tpl=row.draft.tpl;row.draft=doc})
+  await linkPhotos(u,id,r.value);return {rev:r.rev}
+ }
+ if(act==='publish'){
+  must(b.consent===true,'업체 정보와 사진 공개에 동의해 주세요.')
+  const row=await load();must(row.rev===b.rev,'저장이 끝나지 않았습니다. 잠시 뒤 다시 게시해 주세요.')
+  const doc=normalize(row.draft,{strict:true}),r=review(doc,packOf(doc));must(!r.block.length,r.block[0])
+  publishState(structuredClone(state),u,id,doc,now) // 저장 전에 같은 규칙으로 먼저 확인한다.
+  const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc}})
+  let o;await change(s=>{o=publishState(s,u,id,doc,now);return {}})
+  await linkPhotos(u,id,saved.value)
+  return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
+ }
+ if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc}}
+ if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});return {rev:r.rev,draft:r.draft}}
+ if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections}});return {rev:r.rev,draft:r.draft}}
+ if(act==='switch'){
+  const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.')
+  const r=await update(row=>{row.draft=switchTemplate(row.draft,pkg,packOf(row.draft));row.base=row.draft;row.schema=pkg.schema})
+  await change(s=>{own(s,u,id).tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};return {}})
+  return {rev:r.rev,draft:r.draft,schema:pkg.schema}
+ }
+ if(act==='remove'){
+  must(!service(state,site)||['취소됨','완료'].includes(service(state,site).status),'게시한 홈페이지는 취소 처리한 뒤 삭제할 수 있습니다.')
+  await change(s=>{const o=own(s,u,id);o.expired=true;o.wiped=true;o.photos=[];return {}})
+  for(const k of [rowId(id),leadId(id)])await change(()=>({value:{gone:now}}),k);return {}
+ }
+ if(act==='leads'){
+  const cut=Date.now()-LEAD_DAYS*86400000,row=(await read(leadId(id))).value
+  if(!row?.rows)return {rows:[]}
+  if(row.rows.some(x=>Date.parse(x.at)<cut))await change(r=>{r.rows=r.rows.filter(x=>Date.parse(x.at)>=cut);return {value:r}},leadId(id))
+  return {rows:row.rows.filter(x=>Date.parse(x.at)>=cut).reverse()}
+ }
+ if(act==='lead'){
+  must(['신규','연락함','완료','삭제'].includes(b.status),'처리 상태를 확인하세요.')
+  let gone=[];await change(r=>{const x=r?.rows?.find(x=>x.id===b.lead);must(x,'문의를 찾을 수 없습니다.');if(b.status==='삭제'){gone=x.photos||[];r.rows=r.rows.filter(y=>y!==x)}else x.status=b.status;return {value:r}},leadId(id))
+  if(gone.length)await change(s=>{const o=own(s,u,id);o.photos=o.photos.filter(p=>!gone.includes(p.dataUrl));return {}})
+  return {}
+ }
+ check(false,'지원하지 않는 작업입니다.',400)
+}
+
+// ---- 방문자 문의. 로그인 없이 받으므로 게시 중인 홈페이지, 건수, 크기를 모두 제한한다.
+export async function receiveLead(req,res){
+ res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','no-store')
+ if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Headers','content-type');return res.status(204).end()}
+ const no=(m,c=400)=>res.status(c).json({error:m})
+ if(req.method!=='POST'||!siteOn())return no('접수할 수 없습니다.',404)
+ const key=req.query.lead,host=req.query.website
+ const s=(await read()).value,o=s.orders.find(x=>x.kind==='service'&&x.site&&(host?x.custom?.active&&x.custom.host===host:typeof key==='string'&&key.length===36&&(x.trial?.key===key||x.publicKey===key)))
+ if(!o||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
+ let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{}
+ if(!b||typeof b!=='object')return no('입력 내용을 확인해 주세요.')
+ if(b.website)return res.json({ok:true,no:'0000'}) // 자동 입력 프로그램용 빈칸
+ const name=text(b.name,30),phone=text(b.phone,18)
+ if(!name||!/^[0-9 ()+-]+$/.test(phone)||!/^\d{8,12}$/.test(phone.replace(/\D/g,'')))return no('성함과 연락처를 확인해 주세요.')
+ if(b.consent!=='on'&&b.consent!==true)return no('개인정보 전달에 동의해 주세요.')
+ const doc=(await read(rowId(o.site))).value?.live?.doc
+ if(!doc?.sections.some(x=>x.type==='inquiry'&&!x.hide))return no('문의 접수를 받지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
+ const rows=(await read(leadId(o.site))).value?.rows||[],hour=Date.now()-3600000
+ if(rows.filter(x=>Date.parse(x.at)>hour).length>=20||rows.length>=500)return no('문의가 많아 잠시 접수를 멈췄습니다. 전화로 문의해 주세요.',429)
+ if(rows.some(x=>x.phone===phone&&x.message===text(b.message,500)&&Date.now()-Date.parse(x.at)<120000))return no('방금 접수한 문의입니다.',409)
+ const photos=[]
+ if(Array.isArray(b.photos)&&b.photos.length&&doc.form.some(f=>f.type==='photos')){
+  const {default:sharp}=await import('sharp')
+  for(const src of b.photos.slice(0,3)){
+   if(typeof src!=='string'||src.length>1300000||!/^data:image\/(jpeg|png|webp);base64,/.test(src))return no('사진 형식이나 용량을 확인해 주세요.')
+   const buf=await sharp(Buffer.from(src.split(',')[1],'base64'),{limitInputPixels:24000000}).rotate().resize(1280,1280,{fit:'inside',withoutEnlargement:true}).jpeg({quality:80}).toBuffer().catch(()=>null)
+   if(!buf)return no('사진을 읽지 못했습니다.')
+   const id='img-'+digest('lead|'+randomUUID());await saveImage(id,'data:image/jpeg;base64,'+buf.toString('base64'));photos.push(id)
+  }
+ }
+ const at=new Date().toISOString(),id=randomUUID().slice(0,8).toUpperCase()
+ const answers=doc.form.map((f,i)=>[f.label,text(b.answers?.['q'+i],80)]).filter(x=>x[1])
+ await change(r=>{r=r?.rows?r:{rows:[]};r.rows.push({id,at,name,phone,item:text(b.item,60),answers,message:text(b.message,500),photos,status:'신규'});return {value:r}},leadId(o.site))
+ await change(s=>{const x=s.orders.find(y=>y.receipt===o.receipt),site=s.orders.find(y=>y.receipt===o.site)
+  for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
+  record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
+ return res.json({ok:true,no:id})
+}
+// 게시 화면에 필요한 문서. 게시본만 읽고, 작성 중인 내용은 내보내지 않는다.
+export async function liveDoc(id){return (await read(rowId(id))).value?.live?.doc||null}
+export {samples,INFO}

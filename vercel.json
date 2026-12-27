@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
   "framework": null,
   "buildCommand": "node build.mjs",
   "outputDirectory": "public",
@@ -7,6 +8,8 @@
     {"source": "/diagnosis", "destination": "/diagnosis.html"},
     {"source": "/contact", "destination": "/contact.html"},
     {"source": "/portfolio/:slug", "destination": "/portfolio/:slug.html"},
+    {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},
+    {"source":"/site/:key","destination":"/api/projects?trial=:key"},
     {
       "source": "/menu-photo",
       "destination": "/menu-photo.html"
@@ -241,6 +244,7 @@
     }
   ],
   "functions": {
+    "api/projects.js": {"includeFiles":"node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2"},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"

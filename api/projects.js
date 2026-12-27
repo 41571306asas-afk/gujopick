@@ -1,0 +1,81 @@
+import {serveTrial} from '../studio/trial.mjs'
+import {previous,attach,blockers} from '../studio/membership.mjs'
+import {broadcast,settings,subscribe} from '../studio/notices.mjs'
+import {identity} from '../studio/identity.mjs'
+import {preview,read,change} from '../studio/database.mjs'
+import {check} from '../studio/workflow.mjs'
+import {dashboard,project} from '../studio/projects.mjs'
+import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
+import {templateAction,catalog} from '../studio/site/catalog.mjs'
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','private,no-store')
+ try{
+  if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
+  if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
+  check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
+  const u=await identity(req)
+  check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
+  const b=req.body
+  if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))
+  if(typeof b.action==='string'&&b.action.startsWith('tpl.')){check(siteOn(),'견본 관리는 준비 중입니다.',404);return res.json(await templateAction(u,b))}
+  if(b.action==='attach'){
+   check(!preview,'운영 신청 가져오기는 프리뷰에서 차단됩니다.',403)
+   const old=await previous(req,u,b.receipt)
+   return res.json(await change(s=>attach(s,u,b,old)))
+  }
+  if(b.action==='push'){
+   check(!preview&&!!settings(),'알림 서비스 준비 중입니다.',403)
+   return res.json(await change(s=>subscribe(s,u,b.address,b.remove===true)))
+  }
+  if(b.action==='pdf'){
+   const o=(await read()).value.orders.find(x=>x.kind==='service'&&x.receipt===b.id)
+   check(o?.quote&&(u.role==='owner'||o.uid===u.id),'문서를 확인하세요.',403)
+   const {pdf}=await import('../studio/contract.mjs')
+   res.setHeader('Content-Type','application/pdf')
+   res.setHeader('Content-Disposition','attachment; filename="gujopick-'+o.receipt+'.pdf"')
+   return res.send(pdf(o.contract||o))
+  }
+  if(b.action==='list'){
+   const s=(await read()).value,data=dashboard(s,u,!!preview,u.role==='owner'?b.month:undefined)
+   if(siteOn()&&!data.admin)data.available=(await catalog()).filter(t=>t.engine===1).map(t=>t.id)
+   if(!preview&&!data.admin&&data.rows.some(o=>o.profile&&o.status==='입금 대기')){
+    const cfg=(await read('bank')).value
+    if(cfg?.account)data.depositInfo=[cfg.bank,cfg.account,cfg.holder].join(' ')
+   }
+   if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)
+   return res.json({...data,maker:siteOn(),pushKey:preview?null:settings()?.pub})
+  }
+  if(b.action==='verifyDomain'){
+   check(!preview,'프리뷰에서는 실제 DNS를 연결하지 않습니다.',409)
+   const owned=s=>s.orders.find(x=>x.kind==='service'&&x.receipt===b.id&&x.uid===u.id&&u.role==='customer')
+   const state=(await read()).value,o=owned(state)
+   check(o?.custom&&!state.orders.some(x=>x.custom?.active&&x.custom.host===o.custom.host),'도메인 신청을 확인하세요.',409)
+   const {connectDomain}=await import('../studio/domains.mjs')
+   const result=await connectDomain(o)
+   return res.json(await change(s=>{
+    const row=owned(s)
+    check(row?.custom?.token===result.token&&row.status==='정식 운영'&&!s.orders.some(x=>x.custom?.active&&x.custom.host===result.host),'신청 내역을 확인하세요.',409)
+    row.custom.active=true;row.custom.connected=new Date().toISOString()
+    row.log.push({actor:u.id,label:'도메인 연결',note:result.host,by:'고객',date:row.custom.connected})
+    return {id:row.receipt}
+   }))
+  }
+  if(siteOn()&&['selfEdit','selfPublish'].includes(b.action)&&!String(b.profile?.template).startsWith('kit-')){
+   const existing=b.action==='selfEdit'&&(await read()).value.orders.find(x=>x.uid===u.id&&x.receipt===b.id)
+   check(existing?.profile?.template===b.profile?.template||(await catalog()).some(t=>t.engine===1&&t.id===b.profile?.template),'공개된 견본을 선택하세요.',409)
+  }
+  const result=await change(s=>project(s,u,b,!!preview))
+  if(!preview&&process.env.GP_PUSH==='enabled'&&!['catalog','expense','production','saveDraft','manage','restore','opened'].includes(b.action)){
+   try{
+    const s=(await read()).value
+    const row=s.orders.find(x=>x.receipt===result.id)
+    if(row)await broadcast(s,row.uid,u.role!=='owner')
+   }catch{console.warn('Project notification unavailable')}
+  }
+  return res.json(result)
+ }catch(e){
+  const ok=e.status>=400&&e.status<500
+  if(!ok)console.error('projects unavailable')
+  return res.status(ok?e.status:503).json({error:ok?e.message:'처리 결과를 확인하지 못했습니다. 내역을 다시 확인하세요.'})
+ }
+}

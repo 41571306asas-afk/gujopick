@@ -433,3 +433,68 @@ write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
 await import('./experience/install.mjs')
+
+import {makeFrames} from './studio/frame-build.mjs'
+makeFrames('public')
+import {makeWear} from './studio/wear-build.mjs'
+makeWear('public')
+write('public/photo-motion.js',read('studio/photo-motion.js'))
+import {preview as demoPreview} from './studio/demo.mjs'
+import {photoPreview} from './studio/photo-demo.mjs'
+if(process.env.VERCEL_ENV==='preview')photoPreview('public')
+if(process.env.VERCEL_ENV==='preview')demoPreview('public',read(order))
+import {compileLayout} from './studio/layout-build.mjs'
+write('public/customer-layout.js',compileLayout(read(order),read('studio/bind.js')))
+execFileSync('node',['--check','public/customer-layout.js'])
+// Private customer projects. Keep account and marketing pages independent.
+for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/projects.'+ext)
+write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/photo-process.js')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
+const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
+let linked=read(target)
+for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
+ if(!linked.includes(key))throw Error('Project link target missing')
+ linked=linked.replace(key,projectLink+key)
+}
+write(target,linked)
+write('public/index.html',read('public/index.html').replace('index-vf1xhrg0.js?v='+v,'index-vf1xhrg0.js?v='+createHash('sha256').update(linked).digest('hex').slice(0,12)))
+if(process.env.VERCEL_ENV==='preview'){
+ write('public/template-lab.html',read('public/projects.html').replace('id="root"','id="root" data-kit-lab'))
+ write('public/template-example.json',read('templates/example.json'))
+ write('public/template-brief.txt',read('templates/legacy-kit.md').split('## 구조픽 관리자 등록')[0].replace('./example.json','https://gujopick-git-preview-template-core-itpick.vercel.app/template-example.json'))
+ for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
+ for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/catalog-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
+}
+write('public/tm.html',read('public/tm.html').replace(/tm\.js(?:\?v=\w+)?"/,'tm.js?v='+createHash('sha256').update(read('public/tm.js')).digest('hex').slice(0,12)+'"'))
+if(process.env.VERCEL_ENV==='preview'){
+ write('public/order.html',read('public/order.html').replace(/<body[^>]*>/,'$&<aside style="padding:10px;background:#edf4ff;text-align:center">프리뷰 전용 · 실제 연락처와 사진을 입력하지 마세요. <a href="/menu-photo#/auth">시험 로그인</a> · <a href="/projects.html">내 프로젝트</a></aside>'))
+}
+if(process.env.VERCEL_ENV==='preview'){
+ // The legacy order bundle sends its own email for unrecognized notifyStatus values.
+ const marker='T.notifyStatus==="sent"'
+ if(!read(order).includes(marker))throw Error('Check preview mail fallback')
+ write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
+ execFileSync('node',['--check',order])
+ write('public/site-visits.js','// Preview traffic is excluded.\n')
+ for(const f of ['index.html','order.html','projects.html','tm.html','menu-photo.html']){
+  const path='public/'+f
+  write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
+ }
+}
+if(process.env.VERCEL_ENV==='preview'){
+ // No credentials or remote database in synthetic API tests.
+ for(const suite of ['studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
+  execFileSync(process.execPath,[suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ }
+}
+fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')
+// 고객 홈페이지 편집기, 견본 관리, 견본 사진. 목록은 studio/site/assets.mjs 한 곳에서 관리한다.
+import {assets as makerAssets,photoModule} from './studio/site/assets.mjs'
+execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'})
+for(const [to,src] of Object.entries(makerAssets())){fs.mkdirSync('public/'+to.split('/').slice(0,-1).join('/'),{recursive:true});fs.copyFileSync(src,'public/'+to)}
+write('public/maker/photo-process.mjs',photoModule())
+if(process.env.VERCEL_ENV==='preview'){
+ execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ const {demo}=await import('./studio/site/demo.mjs');demo('public')
+}
+import {collection} from './studio/collection.mjs'
+if(process.env.VERCEL_ENV==='preview')collection('public')

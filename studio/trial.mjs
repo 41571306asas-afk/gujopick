@@ -1,0 +1,74 @@
+import {businessPage,slots} from './self.mjs'
+import {renderPage} from './site/render.mjs'
+import {liveDoc,short,siteOn} from './site/store.mjs'
+import {styles as sheets,media} from '../templates/registry.mjs'
+import {randomUUID} from 'node:crypto'
+import {expired} from './ops.mjs'
+const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+export function live(o,at=Date.now()){
+ return !!(o?.trial&&o.design&&o.status!=='취소됨'&&!expired(o,at)&&(o.paid||Date.parse(o.trial.end)>at))
+}
+export async function serveTrial(req,res,read){
+ const key=req.query?.trial,host=req.query?.website
+ res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
+ res.setHeader('Referrer-Policy','no-referrer')
+ res.setHeader('Content-Type','text/html; charset=utf-8')
+ const missing=()=>res.status(404).send('공개 중인 홈페이지가 없습니다.')
+ if(!host&&(typeof key!=='string'||!/^[-a-f0-9]{36}$/.test(key)))return missing()
+ const o=(await read()).value.orders.find(x=>x.kind==='service'&&(host?x.custom?.active&&x.custom.host===host:x.trial?.key===key||x.publicKey===key))
+ if(!o||!o.design||o.status==='취소됨'||expired(o))return missing()
+ const closed=()=>res.status(410).send('무료 체험이 종료되었습니다. 입금 확인 또는 관리자 연장 후 다시 열립니다.')
+ if(!live(o))return closed()
+ const active=o.profile&&o.paid&&!o.test
+ const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujopick.com/site/'+o.publicKey):''
+ if(req.query.asset){
+  res.setHeader('Access-Control-Allow-Origin','*')
+  const slot=req.query.asset
+  if(!o.profile||!(o.site?Object.hasOwn(o.images,slot):slots.includes(slot))||!o.images[slot])return missing()
+  const src=(await read(o.images[slot])).value
+  if(!live(o)||!/^data:image\/(jpeg|png|webp);base64,/.test(src))return missing()
+  res.setHeader('Content-Type',src.slice(5,src.indexOf(';')))
+  res.setHeader('X-Content-Type-Options','nosniff')
+  if(o.site)res.setHeader('Cache-Control','private, max-age=3600')
+  return res.send(Buffer.from(src.split(',')[1],'base64'))
+ }
+ if(req.query.map==='1'){
+  if(!canonical)return missing()
+  res.setHeader('Content-Type','application/xml; charset=utf-8')
+  return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc><lastmod>'+[o.edited,o.paid,o.custom?.connected].filter(Boolean).sort().at(-1)+'</lastmod></url></urlset>')
+ }
+ if(canonical&&(host||key===o.publicKey))res.setHeader('X-Robots-Tag','index, follow')
+ if(o.site)return await serveSite(o,res,{host,key,canonical})
+ const hero=o.design.hero||''
+ let image=/^\/assets\/[a-z0-9.-]+$/i.test(hero)?hero:''
+ if(/^img-[a-f0-9]{64}$/.test(hero)){
+  const src=(await read(hero)).value
+  if(/^data:image\/(png|jpeg|webp);base64,/.test(src))image=src
+ }
+ const nonce=randomUUID()
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts; default-src 'none'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'`)
+ const pics=Object.fromEntries(Object.keys(o.images||{}).map(k=>[k,host?'/image/'+k:'/api/projects?trial='+key+'&asset='+k]))
+ const page=o.profile?businessPage(o.profile,pics,canonical,!o.paid):site(o.design,o.choice,image)
+ if(!live(o))return closed()
+ const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
+ return res.send(page.replaceAll('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</html>',()=>timer+'</html>'))
+}
+// 새 편집기로 만든 홈페이지. 고객 콘텐츠는 별도 출처로 격리(sandbox)하고, 전화·새 창 이동만 허용한다.
+async function serveSite(o,res,{host,key,canonical}){
+ const doc=siteOn()&&await liveDoc(o.site)
+ if(!doc||!live(o))return res.status(404).send('공개 중인 홈페이지가 없습니다.')
+ const nonce=randomUUID(),paid=!!o.paid
+ res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
+ const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,lead:host?'/lead':'/api/projects?lead='+key,image:k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):''})
+ const left=Date.parse(o.trial.end)-Date.now()
+ const timer=paid?'':`<script nonce="${nonce}">setTimeout(()=>location.reload(),${Math.min(2147483000,Math.max(1000,left))});onpageshow=e=>{if(e.persisted)location.reload()}</script>`
+ return res.send(page.replace('</body>',()=>timer+'</body>'))
+}
+function site(d,layout,image){
+ const b=layout===1,c=d.color
+ const points=d.detail.split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>'<div class="point"><small>'+String(i+1).padStart(2,'0')+'</small><p>'+h(x)+'</p></div>').join('')
+ return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${h(d.one)}</title>
+ <style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;color:${b?'#fff':'#161e2a'};background:${b?'#121820':'#fff'};word-break:keep-all;overflow-wrap:anywhere}nav{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:22px 6%;font-weight:800}header{display:grid;grid-template-columns:${b?'1fr':'1fr 1fr'};align-items:center;position:relative;margin:${b?'0':'2% 6%'};min-height:56vh}figure{margin:0;min-height:320px;align-self:stretch;border-radius:${b?'0':'28px'};background:linear-gradient(135deg,${c},#111924);overflow:hidden;position:${b?'absolute':'relative'};inset:0}img{position:absolute;object-fit:cover;width:100%;height:100%;inset:0}main{z-index:1;padding:${b?'12% 7%':'10% 8% 10% 0'};background:${b?'linear-gradient(90deg,#07111bd9,#07111b55)':'transparent'};align-self:stretch;display:grid;align-content:center;justify-items:start}h1{font-size:clamp(32px,5vw,76px);line-height:1.18;letter-spacing:-.05em;margin:15px 0}a{background:${b?'#fff':c};color:${b?'#151e2a':'white'};display:inline-block;border-radius:99px;text-decoration:none;font-weight:750;padding:12px 21px;margin-top:14px}section{padding:6%} .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:28px 0}.point{border-top:1px solid #8392a755;padding-top:22px}.point small{opacity:.7}.point p{font-size:19px}strong{font-size:24px}footer{padding:5% 6%;border-top:1px solid #8795a844}@media(max-width:610px){header{grid-template-columns:1fr}figure{min-height:270px}main{min-height:300px}}</style>
+ <nav>${h(d.one)}<small>${h(d.price)}</small></nav><header><main><small>${h(b?d.one:d.subtitle)}</small><h1>${h(b?d.headline:d.one)}</h1><div>${h(b?d.subtitle:d.headline)}</div><a href="${h(d.target||'#info')}" rel="noreferrer">${h(d.cta)} ↗</a></main><figure>${image?'<img src="'+h(image)+'" alt="'+h(d.one)+'">':''}</figure></header>
+ <section id="info"><strong>${h(d.subtitle)}</strong><div class="points">${points}</div>${h(d.price)}</section><footer>${h(d.one)}</footer></html>`
+}

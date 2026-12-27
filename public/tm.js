@@ -31,6 +31,57 @@ async function load(){
  if(!db.owner)$('#logout').onclick=run(async()=>{await api('logout');login()})
  list()
 }
+function csv(raw){
+ const out=[],end=()=>{row.push(v.trim());if(row.some(Boolean))out.push(row);v='';row=[]}
+ let quoted=false,row=[],v=''
+ raw=raw.replace(/^\ufeff/,'')
+ for(let i=0;i<raw.length;i++){
+  const c=raw[i]
+  if(c==='"'){
+   if(quoted&&raw[i+1]==='"'){v+='"';i++}else quoted=!quoted
+  }else if(!quoted&&c===','){row.push(v.trim());v=''}
+  else if(!quoted&&c==='\n')end()
+  else v+=c
+ }
+ if(quoted)throw Error('CSV 따옴표를 확인하세요.')
+ end()
+ return out
+}
+function batchTools(){
+ const box=document.createElement('details')
+ box.className='panel'
+ box.innerHTML='<summary>Excel용 CSV 가져오기 · 내보내기</summary><p>UTF-8 CSV 첫 행은 업체명,전화번호,출처,업종,지역 순서입니다. 기존 번호와 중복 번호는 제외합니다. 연락 근거는 별도 입력하며 문자는 보내지 않습니다.</p><input type="file" accept=".csv"><p id="batchNote"></p><button id="commitBatch" disabled>검토한 업체 등록</button> <button id="leadsExport">전체 CSV</button>'
+ $('#new').closest('.bar').after(box)
+ const input=box.querySelector('input'),note=$('#batchNote'),send=$('#commitBatch')
+ let items=[]
+ input.onchange=run(async()=>{
+  items=[];send.disabled=true
+  if(!input.files[0]||input.files[0].size>500000)throw Error('500KB 이하 CSV를 선택하세요.')
+  const [head,...rows]=csv(await input.files[0].text())
+  if(head?.join(',')!=='업체명,전화번호,출처,업종,지역'||rows.length>200)throw Error('첫 행과 건수(최대 200건)를 확인하세요.')
+  const seen=new Set(db.rows.map(r=>r.data.phone.replace(/\D/g,'')))
+  for(const [name,number,source,industry='',region=''] of rows){
+   const phone=number?.replace(/[- ]/g,'')
+   if(!name||!source||!/^0\d{8,10}$/.test(phone)||seen.has(phone))continue
+   seen.add(phone);items.push({name,phone,source,industry,region,call:'미통화',deal:'미정',sms:'미동의',amount:'0',next:'',proof:'',basis:'',memo:''})
+  }
+  note.textContent='등록 예정 '+items.length+'건 · 중복 및 입력 오류 제외 '+(rows.length-items.length)+'건 · '+items.map(x=>x.name).join(', ')
+  send.disabled=!items.length
+ })
+ send.onclick=run(async()=>{
+  if(!items.length||!confirm(items.length+'건을 문자 발송 없이 등록할까요?'))return
+  let count=0
+  input.disabled=true
+  try{while(items.length){await api('save',{data:items[0]});items.shift();note.textContent=++count+'건 등록됨. 남은 업체 '+items.length+'건'}}
+  finally{input.disabled=false}
+  await load()
+ })
+ $('#leadsExport').onclick=()=>{
+  const body=[['업체명','전화번호','출처','업종','지역','계약 상태','금액','재통화','문자'],...db.rows.map(({data:d})=>[d.name,d.phone,d.source,d.industry,d.region,d.deal,d.amount,d.next,d.sms])].map(r=>r.map(v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body]));a.download='contacts.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+}
+
 function list(){
  err.textContent=''
  const today=time(Date.now()).slice(0,10),now=time(Date.now()).replace(" ","T")
@@ -56,6 +107,7 @@ function list(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;query=call=deal=sms='';list()})
  $('#new').onclick=()=>edit();$('#reload').onclick=run(load)
  if(db.owner){
+  batchTools()
   for(const id of ['issue','stop'])$('#'+id).onclick=run(async()=>{
    if(!confirm('기존 직원 비밀번호와 세션이 즉시 해제됩니다. 계속할까요?'))return
    const r=await api(id==='issue'?id:'disable')

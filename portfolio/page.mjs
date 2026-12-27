@@ -90,7 +90,11 @@ export async function portfolio({publish,esc,read,write,origin}){
    .replace(/<header>[\s\S]*?<p class="lead">[\s\S]*?<\/p>/,()=>(path.startsWith('/portfolio/')?nav:nav.replace(' aria-current="page"',''))+'<main><div class="project">')
    .replace('</body>',()=>script+'</body>')
   if(!site.includes('class="project"'))throw Error(file)
-  if(video)site=site.replace('</head>',()=>'<script type="application/ld+json">'+JSON.stringify(video)+'</script></head>')
+  if(video)site=site.replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/s,(_,open,json,close)=>{
+   const ld=JSON.parse(json)
+   ld['@graph'].push({...video,'@context':undefined})
+   return open+JSON.stringify(ld).replaceAll('<','\\u003c')+close
+  })
   write(file,site)
  }
  for(const [i,w] of works.entries()){
@@ -108,6 +112,6 @@ export async function portfolio({publish,esc,read,write,origin}){
    <section class="wrap more"><h2>다른 작품 보기<span>.</span></h2><div class="grid">${next.map(card).join('')}</div><a href="/portfolio">전체 목록으로 돌아가기 →</a></section>`,w.thumb,'',videos.find(v=>v.contentUrl===origin+w.video))
  }
  const catalog=Object.fromEntries(works.map(w=>[w.id,{name:w.name,type:w.type}]))
- page('/contact','제작 상담 신청','원하는 작업과 연락처를 남겨 주세요.',`<div class="wrap contact"><div><b>GUJOPICK　 /　 CONTACT</b><h1>어떤 작업이<br>필요하세요<span>?</span></h1><p>신청만으로 결제되지 않아요.</p><a href="tel:07080271512">070-8027-1512 ↗</a></div><div class="panel">${form}</div>`,null,`<script src="/members.js"></script><script src="/delivery.js"></script><script type="module">const catalog=${JSON.stringify(catalog)};\n${fs.readFileSync('portfolio/contact.js','utf8')}</script>`)
+ page('/contact','제작 상담 신청','원하는 작업과 연락처를 남겨 주세요.',`<div class="wrap contact"><div><b>GUJOPICK　 /　 CONTACT</b><p><a href="/diagnosis">홈페이지 무료 진단 →</a></p><h1>어떤 작업이<br>필요하세요<span>?</span></h1><p>신청만으로 결제되지 않아요.</p><a href="tel:07080271512">070-8027-1512 ↗</a></div><div class="panel">${form}</div>`,null,`<script src="/members.js"></script><script src="/delivery.js"></script><script type="module">const catalog=${JSON.stringify(catalog)};\n${fs.readFileSync('portfolio/contact.js','utf8')}</script>`)
  page('/diagnosis','AI 검색 무료 진단','홈페이지의 검색 수집과 정보 구조를 공개 신호 12개로 확인하세요.',fs.readFileSync('experience/diagnosis.html','utf8'),null,'<script type="module">'+fs.readFileSync('experience/diagnosis.js','utf8')+'</script>')
 }
