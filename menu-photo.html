@@ -60,7 +60,7 @@ const credits=()=>user?(store.get('credits',{})[user.email]||0):0;
 const setCredits=(email,n)=>{const c=store.get('credits',{});c[email]=n;store.set('credits',c)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const won=n=>n.toLocaleString()+'원';
-function compare(img,label=''){return `<div class="compare"><img class="before" src="${img}" alt=""><img class="after" src="${img}" alt=""><span class="tag l">원본</span><span class="tag r">${label||'보정 예시'}</span><input type="range" min="0" max="100" value="50" aria-label="좌우로 밀어보세요" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></div><p class="muted" style="font-size:13px">좌우로 밀어보세요 · 컨셉 예시 이미지</p>`}
+function compare(img,label=''){return `<div class="compare"><img class="before" src="${img}" alt="변환 전 메뉴 사진"><img class="after" src="${img}" alt="변환 후 메뉴 사진"><span class="tag l">원본</span><span class="tag r">${label||'보정 예시'}</span><input type="range" min="0" max="100" value="50" aria-label="좌우로 밀어보세요" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></div><p class="muted" style="font-size:13px">좌우로 밀어보세요 · 컨셉 예시 이미지</p>`}
 function head(){const h=$('#headAuth');h.innerHTML=user?`<a class="pill" href="#/pricing">크레딧 ${credits()}장</a> <a class="btn ghost" href="#/my">마이페이지</a>${user.role==='owner'?' <a class="btn dark" href="#/admin">관리자</a>':''}`:`<a class="btn" href="#/auth">로그인</a>`;
  const r=location.hash||'#/';$('#tabs').innerHTML=[['#/','홈'],['#/studio','사진 변환'],['#/pricing','요금제'],['#/my','마이']].map(([h,t])=>`<a class="${r===h?'on':''}" href="${h}">${t}</a>`).join('')}
 function planCards(){return `<div class="grid">${PLANS.map(p=>`<div class="card plan ${p.pop?'pop':''}">${p.pop?'<span class="badge">가장 많이 선택</span>':''}<h3>${p.name}</h3><div class="price">${won(p.price)}</div><p class="muted">${p.desc}<br>장당 ${won(Math.round(p.price/p.credits))}</p><button class="btn" onclick="buyPlan('${p.id}')">충전 신청</button></div>`).join('')}</div><p class="muted">사진 1장 변환 = 크레딧 1장, 선택 옵션 개수와 무관합니다. 크레딧이 부족하면 부족한 장수만큼만 금액을 안내합니다. 충전 신청 후 입금 확인 시 지급됩니다.</p>`}
@@ -87,7 +87,7 @@ function studio(msg=''){const use=Math.min(credits(),photos.length),pay=Math.max
  app.innerHTML=`<section><h2>사진 변환 신청</h2><p class="muted">${user?`보유 크레딧 ${credits()}장`:'로그인이 필요합니다. 먼저 사진을 올려보고 신청할 때 로그인하세요.'}</p>${msg}
  <div class="layout"><div>
  <h3>1단계 · 사진 올리기</h3><div class="upload"><b>메뉴 사진을 올려주세요</b><p class="muted">한 번에 최대 10장 · 폰 사진 그대로</p><input type="file" accept="image/*" multiple onchange="addPhotos(this)"></div>
- <div class="thumbs">${photos.map((p,i)=>`<div class="thumb"><img src="${p.dataUrl}"><button onclick="delPhoto(${i})">×</button><input placeholder="메뉴명 (선택)" value="${esc(p.menu)}" oninput="photos[${i}].menu=this.value"></div>`).join('')}</div>
+ <div class="thumbs">${photos.map((p,i)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기"><button onclick="delPhoto(${i})">×</button><input placeholder="메뉴명 (선택)" value="${esc(p.menu)}" oninput="photos[${i}].menu=this.value"></div>`).join('')}</div>
  <p class="muted">${photos.length}/10장</p>
  <h3>2단계 · 변환 옵션</h3><div class="opts">${FEATURES.map(f=>`<button class="opt ${opts.has(f.id)?'on':''}" onclick="toggleOpt('${f.id}')"><b>${opts.has(f.id)?'✓ ':''}${f.name}</b><p class="muted">${f.desc}</p></button>`).join('')}</div>
  ${opts.has('bg')?`<div class="field"><label>배경 테마</label><div class="chips">${THEMES.map(t=>`<button class="chip ${theme===t?'on':''}" onclick="theme='${t}';render()">${t}</button>`).join('')}</div></div>`:''}
@@ -103,7 +103,7 @@ function studio(msg=''){const use=Math.min(credits(),photos.length),pay=Math.max
  <div><span>보유 크레딧</span><b>${credits()}장</b></div><div><span>크레딧 사용</span><b>${use}장</b></div><div><span>결제 예정 금액</span><b>${won(pay)}</b></div></div>
  <button class="btn" style="width:100%;margin-top:18px" onclick="submitOrder()">${user?'변환 신청하기':'로그인하고 신청하기'}</button></div></aside></div></section>`;renderPreview()}
 window.renderPreview=()=>{const el=$('#preview');if(!el)return;const src=photos[0]?.dataUrl||'/assets/rest-bibimbap-c2w2msma.jpg';
- el.innerHTML=`<img src="${src}" style="filter:brightness(${1+bright/100})"><span class="tag l">${esc(theme)}</span><div class="overlay"><div>${esc(txt.event)}</div><b style="font-size:26px">${esc(txt.menu)}</b><div>${esc(txt.price)}</div></div>`};
+ el.innerHTML=`<img src="${src}" alt="메뉴 사진 보정 미리보기" style="filter:brightness(${1+bright/100})"><span class="tag l">${esc(theme)}</span><div class="overlay"><div>${esc(txt.event)}</div><b style="font-size:26px">${esc(txt.menu)}</b><div>${esc(txt.price)}</div></div>`};
 window.toggleOpt=id=>{opts.has(id)?opts.delete(id):opts.add(id);render()};
 window.delPhoto=i=>{photos.splice(i,1);render()};
 window.addPhotos=async input=>{const files=[...input.files];let added=0;
@@ -140,7 +140,7 @@ function my(){if(!user){location.hash='#/auth';return}const orders=store.get('or
  <div class="card" style="background:#191f28;color:#fff"><p>남은 크레딧</p><div class="price">${credits()}장</div><p><a class="btn" href="#/pricing">충전하기</a> <a class="btn ghost" href="#/studio">사진 변환</a></p></div>
  <h3>충전 신청 내역</h3>${cos.map(o=>`<div class="card"><b>${o.plan}</b> ${won(o.price)} · ${new Date(o.date).toLocaleDateString()} <span class="status">${o.status}</span></div>`).join('')||'<p class="muted">충전 신청이 없습니다.</p>'}
  <h3>신청 내역</h3>${orders.map(o=>`<div class="card"><b>${o.receipt}</b> <span class="status">${o.status}</span><p class="muted">${new Date(o.date).toLocaleDateString()} · ${o.count}장${o.pay?' · 결제 예정 '+won(o.pay):''}<br>${o.options.map(id=>FEATURES.find(f=>f.id===id)?.name).join(', ')}<br>${esc(o.request)}</p>
- <div class="thumbs">${o.photos.map(p=>`<div class="thumb"><img src="${p.result||p.dataUrl}"><p class="muted">${esc(p.menu)} ${p.result?'· 완성본':'· 제작 대기'}</p>${p.result?`<a class="btn ghost" href="${p.result}" download>완성본 다운로드</a>`:''}</div>`).join('')}</div>
+ <div class="thumbs">${o.photos.map(p=>`<div class="thumb"><img src="${p.result||p.dataUrl}" alt="메뉴 사진 변환 결과 미리보기"><p class="muted">${esc(p.menu)} ${p.result?'· 완성본':'· 제작 대기'}</p>${p.result?`<a class="btn ghost" href="${p.result}" download>완성본 다운로드</a>`:''}</div>`).join('')}</div>
  ${o.status==='완료'?`<div class="field"><textarea id="rev-${o.receipt}" placeholder="수정 요청 내용"></textarea></div><button class="btn ghost" onclick="revision('${o.receipt}')">수정 요청하기</button>`:''}
  ${o.status==='접수됨'?`<button class="btn ghost" onclick="cancelOrder('${o.receipt}')">신청 취소</button>`:''}</div>`).join('')||'<p class="muted">신청 내역이 없습니다.</p><a class="btn" href="#/studio">사진 변환 신청하기</a>'}</section>`}
 window.logout=()=>{user=null;store.set('user',null);location.hash='#/';render()};
@@ -152,7 +152,7 @@ function admin(){if(user?.role!=='owner'){app.innerHTML='<section><p class="erro
  app.innerHTML=`<section><h2>관리자</h2><div class="grid">${[['전체 신청',orders.length],['제작 대기·진행',orders.filter(o=>['접수됨','제작 중','수정 요청'].includes(o.status)).length],['완료',orders.filter(o=>o.status==='완료').length],['충전 대기',cos.filter(o=>o.status!=='지급 완료').length]].map(x=>`<div class="card"><p class="muted">${x[0]}</p><div class="price">${x[1]}</div></div>`).join('')}</div>
  <h3>입금 확인 대기</h3>${cos.map((o,i)=>`<div class="card">${esc(o.email)} · ${o.plan} ${won(o.price)} <span class="status">${o.status}</span> ${o.status!=='지급 완료'?`<button class="btn" onclick="confirmCredit(${i})">입금 확인·크레딧 지급</button>`:''}</div>`).join('')}
  <h3>신청 목록</h3>${orders.map((o,oi)=>`<div class="card"><b>${o.receipt}</b> ${esc(o.email)} ${esc(o.shop)} <span class="status">${o.status}</span><p class="muted">${o.options.join(', ')} · ${esc(o.request)} ${esc(o.revision)}</p>
- <div class="thumbs">${o.photos.map((p,pi)=>`<div class="thumb"><img src="${p.dataUrl}">${p.result?`<img src="${p.result}">`:''}<input type="file" accept="image/*" onchange="uploadResult(${oi},${pi},this)"></div>`).join('')}</div>
+ <div class="thumbs">${o.photos.map((p,pi)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기">${p.result?`<img src="${p.result}" alt="메뉴 사진 변환 결과">`:''}<input type="file" accept="image/*" onchange="uploadResult(${oi},${pi},this)"></div>`).join('')}</div>
  ${['접수됨','제작 중','완료','취소됨'].map(s=>`<button class="chip" onclick="setStatus(${oi},'${s}')">${s}</button>`).join(' ')}</div>`).join('')}</section>`}
 window.confirmCredit=i=>{const list=store.get('creditOrders',[]),o=list[i];o.status='지급 완료';setCredits(o.email,(store.get('credits',{})[o.email]||0)+o.credits);store.set('creditOrders',list);render()};
 window.setStatus=(i,s)=>{const list=store.get('orders',[]);list[i].status=s;store.set('orders',list);render()};

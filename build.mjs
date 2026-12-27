@@ -315,6 +315,7 @@ await import('./search-pages.mjs')
   write(file,html);
  }
  write(file,read(file).replaceAll('견본 구조 14종','견본 구조 25종'));
+ for(const f of ['public/feed.xml','public/search/routes.js'])write(f,read(f).replaceAll('견본 14종','견본 25종').replaceAll('견본 구조 14종','견본 구조 25종'));
 }
 
 // 펜션 시안 SEO: sitemap(이미지 포함)·llms 반영 + canonical/OG/Twitter/구조화 데이터 보완 (딜러 시안은 noindex라 제외)
@@ -335,7 +336,7 @@ await import('./search-pages.mjs')
   if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))llms+=pensionLlms;
   write(f,llms);
  }
- const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 사진·가격은 예시입니다.','https://gujopick.com/search/pension-homepage.jpg'],
+ const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 달력 예약형·별장형·키즈형·한옥형 예약 화면과 금액 계산을 확인하세요. 사진·가격은 예시입니다.','https://gujopick.com/search/pension-homepage.jpg'],
   ...pensions.map(v=>['public'+v.src,'https://gujopick.com'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.',v.photo])];
  for(const [file,url,title,desc,img] of targets){
   let html=read(file);

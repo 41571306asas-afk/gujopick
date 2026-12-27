@@ -77,8 +77,8 @@ header.open{background:var(--forest);color:#fff}
 .hero-copy .slide-text{display:none}
 .hero-copy .slide-text.active{display:block;animation:riseIn 1s var(--ease)}
 @keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-.hero h1{font-size:clamp(38px,7.2vw,84px);font-weight:500;line-height:1.22;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.hero h1 em{font-style:normal;color:#e8d5ae}
+.hero h1,.hero h2.hero-title{font-size:clamp(38px,7.2vw,84px);font-weight:500;line-height:1.22;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.hero h1 em,.hero h2.hero-title em{font-style:normal;color:#e8d5ae}
 .hero-sub{margin-top:22px;font-size:clamp(15px,2vw,18px);color:rgba(255,255,255,.88);max-width:600px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
 .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:16px 32px;font-size:15px;letter-spacing:.04em;transition:.3s;border:1px solid transparent}
@@ -373,15 +373,15 @@ footer .logo{color:var(--ivory)}
         <p class="hero-sub">숲결스테이는 방 하나를 빌리는 곳이 아닙니다. 나무 그늘과 물소리, 저녁 불빛까지 — 하루 전체를 통째로 쉬는 독채입니다.</p>
       </div>
       <div class="slide-text">
-        <h1>나무 사이로 들어온 빛이<br><em>머무는</em> 자리</h1>
+        <h2 class="hero-title">나무 사이로 들어온 빛이<br><em>머무는</em> 자리</h2>
         <p class="hero-sub">숙소 뒤로 이어지는 숲길을 천천히 걷고 돌아오면, 마당의 해먹과 따뜻한 차가 기다리고 있습니다.</p>
       </div>
       <div class="slide-text">
-        <h1>밤이 깊어질수록,<br>더 <em>조용해지는</em> 침실</h1>
+        <h2 class="hero-title">밤이 깊어질수록,<br>더 <em>조용해지는</em> 침실</h2>
         <p class="hero-sub">조명을 낮추면 창밖이 먼저 어두워집니다. 마지막 소리가 바람과 잎사귀인 밤을 준비했습니다.</p>
       </div>
       <div class="slide-text">
-        <h1>계절이 바뀌어도,<br>돌아오고 싶은 <em>온기</em></h1>
+        <h2 class="hero-title">계절이 바뀌어도,<br>돌아오고 싶은 <em>온기</em></h2>
         <p class="hero-sub">봄의 새잎부터 겨울의 첫눈까지. 같은 집이 계절마다 다른 표정으로 맞이합니다.</p>
       </div>
     </div>
