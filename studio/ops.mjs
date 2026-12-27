@@ -39,7 +39,7 @@ export function details(s,u){
  const admin=u.role==='owner'
  const events=s.audit.filter(x=>x.op==='activity'&&(admin||x.uid===u.id)).map(({actor,key,...e})=>e)
  const seen=new Set(s.audit.filter(x=>x.op==='seen'&&x.uid===u.id).map(x=>x.event))
- const alerts=events.filter(e=>!seen.has(e.event)&&(admin?['사진 신청','충전 신청','수정 요청','사진 취소 · 복구','환불 요청 · 사용 보류','충전 신청 취소'].includes(e.label):true)).slice(-40).reverse()
+ const alerts=events.filter(e=>!seen.has(e.event)&&(admin?e.label.startsWith('서비스 · ')||['사진 신청','충전 신청','수정 요청','사진 취소 · 복구','환불 요청 · 사용 보류','충전 신청 취소'].includes(e.label):true)).slice(-40).reverse()
  const extras={alerts,history:events.filter(e=>e.delta||e.label.includes('환불')).reverse()}
  if(admin){
   const sums={live:{gross:0,refund:0,net:0},test:{gross:0,refund:0,net:0}}
@@ -111,7 +111,7 @@ export function sweep(s,at=Date.now()){
    for(const id of [p.dataUrl,p.result])if(id)(gone?expiredIds:keep).add(id)
    if(gone){p.dataUrl='';p.result=''}
   }
-  if(gone)o.expired=true
+  if(gone){o.expired=true;delete o.delivery;delete o.samples}
  }
  for(const f of s.files){
   if(!f.deleted&&!keep.has(f.id)&&(expiredIds.has(f.id)||Date.parse(f.date)+day<=at))f.removing=true

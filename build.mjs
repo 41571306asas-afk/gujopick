@@ -425,3 +425,18 @@ const mainNew=main.replace(anchor,'s("a",{href:"/menu-photo#/my",className:"bloc
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
+
+// Private customer projects. Keep account and marketing pages independent.
+for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/projects.'+ext)
+const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"서비스 신청 · 견적 · 납품 관리 →"}),'
+let linked=read(target)
+for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
+ if(!linked.includes(key))throw Error('Project link target missing')
+ linked=linked.replace(key,projectLink+key)
+}
+write(target,linked)
+write('public/index.html',read('public/index.html').replace('index-vf1xhrg0.js?v='+v,'index-vf1xhrg0.js?v='+createHash('sha256').update(linked).digest('hex').slice(0,12)))
+if(process.env.VERCEL_ENV==='preview'){
+ for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
+ for(const test of ['studio/projects-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
+}

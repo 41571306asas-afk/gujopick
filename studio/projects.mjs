@@ -1,0 +1,115 @@
+import {randomUUID} from 'node:crypto'
+import {check,digest} from './workflow.mjs'
+import {record,expired} from './ops.mjs'
+const services=['홈페이지','메뉴 사진','영상','상세페이지','플레이스','광고','유지관리','월 관리']
+const jobs=s=>s.orders.filter(x=>x.kind==='service')
+const clean=(v,n=300)=>String(v??'').trim().slice(0,n)
+const must=(ok,msg='진행 단계와 입력값을 확인해 주세요.')=>check(ok,msg,409)
+const amount=v=>Number.isSafeInteger(v)&&v>=0&&v<=1e9
+function link(v){
+ let url
+ try{url=new URL(v)}catch{}
+ must(url?.protocol==='https:'&&!url.username&&!url.password&&url.href.length<=1500,'HTTPS 주소를 입력하세요.')
+ return url.href
+}
+function visible(o,admin){
+ const {staff,photos,key,uid,deposit,transfer,log,...rest}=o
+ if(expired(o)){delete rest.delivery;delete rest.samples}
+ return {...rest,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{staff,deposit,transfer,uid}:{})}
+}
+export function dashboard(s,user,test){
+ const admin=user.role==='owner'
+ const rows=jobs(s).filter(o=>admin||o.uid===user.id)
+ const result={admin,test,services,email:user.email,rows:rows.map(o=>visible(o,admin))}
+ if(admin){
+  const totals={}
+  for(const o of rows){
+   const k=(o.test?'시험':'실제')+' · '+o.service
+   const t=totals[k]??={count:0,paid:0,refund:0,cost:0,won:0}
+   t.count++;t.paid+=o.paid?towon(o):0;t.refund+=o.refund||0;t.cost+=o.staff.cost;t.won+=Number(!!o.accepted)
+  }
+  result.totals=totals
+ }
+ return result
+}
+const towon=o=>o.quote.price
+export function project(s,u,b,test=false){
+ const admin=u.role==='owner',action=b.action,now=new Date().toISOString()
+ must(typeof b.token==='string'&&/^[a-f0-9-]{36}$/.test(b.token))
+ const token=digest(u.id+'|'+b.token)
+ const duplicate=jobs(s).find(x=>x.log.some(e=>e.token===token))
+ if(duplicate)return {id:duplicate.receipt}
+ let o=jobs(s).find(x=>x.receipt===b.id)
+ const customer=()=>check(!admin&&(!o||o.uid===u.id),'고객 전용입니다.',403)
+ const owner=()=>check(admin,'대표 전용입니다.',403)
+ let internal=false,label='',note=clean(b.note,1200)
+ const at=(...statuses)=>must(statuses.includes(o.status))
+ const next=v=>{o.status=v;label=v}
+ if(action==='create'){
+  customer()
+  must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
+  const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
+  must(prior.length<5&&!prior.some(x=>x.request===note&&x.service===b.service),'방금 신청한 내역을 확인해 주세요.')
+  o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:now}
+  s.orders.unshift(o);next('신청 접수')
+ }else{
+  check(o&&(admin||o.uid===u.id),'접수 내역을 확인하세요.',403)
+  must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
+  switch(action){
+   case 'manage':{
+    owner();must(amount(b.cost)&&(!b.follow||/^\d{4}-\d{2}-\d{2}$/.test(b.follow)))
+    o.staff={cost:b.cost,manager:clean(b.manager,50),follow:clean(b.follow,10),memo:note}
+    internal=true;label='상담 기록';break
+   }
+   case 'quote':
+    owner();at('신청 접수','견적 제안');must(amount(b.price)&&b.price&&note&&Number.isInteger(b.limit)&&b.limit>=0&&b.limit<=30)
+    o.quote={price:b.price,terms:note,limit:b.limit,date:now};next('견적 제안');note=b.price+'원 · '+note;break
+   case 'accept':
+    customer();at('견적 제안');must(b.consent===true&&b.price===towon(o))
+    o.accepted=now;next('입금 대기');break
+   case 'paid':
+    owner();at('입금 대기');must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note),'견적 금액과 고유 입금 확인번호를 확인하세요.')
+    o.deposit=note;o.paid=now;note='입금 확인';next('제작 중');break
+   case 'samples':
+    owner();at('제작 중','수정 요청');o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
+   case 'select':
+    customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next('시안 확정');break
+   case 'deliver':
+    owner();at('제작 중','시안 확정','수정 요청')
+    o.delivery=link(b.url);o.delivered=now;next('납품 확인');break
+   case 'revise':
+    customer();at('납품 확인');must(note&&o.revisions<o.quote.limit,'수정 횟수 또는 내용을 확인하세요.')
+    o.revisions++;next('수정 요청');break
+   case 'finish':
+    customer();at('납품 확인');next('완료');break
+   case 'review':
+    customer();at('완료');must(!o.review&&note&&Number.isInteger(b.rating)&&b.rating>=1&&b.rating<=5)
+    o.review={rating:b.rating,body:note,permission:b.consent===true};label='후기 등록';break
+   case 'cancel':
+    at('신청 접수','견적 제안','입금 대기');must(note);next('취소됨');break
+   case 'dispute':
+    customer();at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료')
+    must(note&&amount(b.price)&&b.price>0&&b.price<=towon(o)-(o.refund||0))
+    o.claim={status:o.status,price:b.price,reason:note};next('환불 검토');break
+   case 'resolve':{
+    owner();at('환불 검토');must(note&&typeof b.approve==='boolean')
+    const {price,status}=o.claim
+    if(b.approve){
+     must(price===b.price&&!jobs(s).some(x=>x.transfer?.includes(note)),'송금 번호 또는 금액을 확인하세요.')
+     ;(o.transfer??=[]).push(note);o.refund=(o.refund||0)+price;note=price+'원 환불 완료'
+    }else note='거절 · '+note
+    next(o.refund===towon(o)?'취소됨':status);delete o.claim;break
+   }
+   case 'message':must(note);label=admin?'담당자 답변':'고객 문의';break
+   case 'report':
+    owner();must(o.paid&&o.status!=='취소됨'&&note&&(!b.until||/^\d{4}-\d{2}-\d{2}$/.test(b.until)))
+    o.report=note;o.until=clean(b.until,10);label='관리 보고서';break
+   case 'opened':customer();must(o.delivery&&!expired(o));label='납품 링크 열기';note='';break
+   default:check(false,'지원하지 않는 작업입니다.',400)
+  }
+ }
+ if(['완료','취소됨'].includes(o.status)&&!o.keepUntil)o.keepUntil=new Date(Date.now()+30*86400000).toISOString()
+ o.log.push({token,actor:u.id,internal,label,note,by:admin?'담당자':'고객',date:now})
+ if(!internal&&action!=='opened')record(s,u,o,'서비스 · '+label)
+ return {id:o.receipt}
+}
