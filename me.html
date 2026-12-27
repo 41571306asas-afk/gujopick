@@ -708,6 +708,7 @@ const cxDefs={
  timeline:['연혁·이력','╎',[cxTitle],[['when','시기',50],cxLabel,cxCaption],12],
  pdfShare:['공개 PDF 공유','⇩',[cxLabel,['pdf','누구나 다운로드 가능한 PDF · 최대 512KB',700000,'pdf']]],
  globalShop:['해외 판매 링크','◎',[cxLabel,[...cxPhoto,true],['currency','표시 통화',3,['USD','JPY']],['amount','판매 가격 · 엔화는 정수로 입력',12,'money'],['url','판매자의 외부 결제 URL',500,'url'],cxCaption]],
+ tiktok:['TikTok 영상','♪',[cxLabel,['url','TikTok 동영상 주소 · @아이디/video/번호',500,'tiktok']]],
  clips:['영상 모음','▷',[cxTitle,['layout','영상 배치',8,['목록','가로 넘김']],['auto','유튜브 재생',12,['클릭 재생','음소거 자동 재생']]],[cxLabel,cxUrl],8],
  musicList:['음악 목록','♫',[cxTitle],[cxLabel,cxUrl],12],
  attachment:['파일 링크','⇩',[cxLabel,cxUrl,['body','파일 형식·용량',80,'text',true]]],
@@ -743,6 +744,7 @@ function cxRules(rule,v){
  if(Array.isArray(type))return type.includes(v)
  if(['spotify','soundcloud','url','vimeo','kakao','store'].includes(type))return !!cxSafeUrl(v,type)
  if(type==='photo'&&typeof demo!=='undefined'&&demo&&sample.gallery.includes(v))return true
+ if(type==='tiktok')return /^https:\/\/(?:www\.)?tiktok\.com\/@[a-zA-Z0-9_.]+\/video\/[0-9]{10,24}\/?(?:\?[^\s]*)?$/.test(v)
  if(type==='money')return /^[1-9]\d{0,8}(?:\.\d{1,2})?$|^0\.\d{1,2}$/.test(v)&&Number(v)>0
  if(type==='pdf')return /^data:application\/pdf;base64,JVBERi0[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.split(',')[1].length%4===0&&atob(v.split(',')[1]).length<=524288&&atob(v.split(',')[1]).trimEnd().endsWith('%%EOF')
  if(type==='photo')return /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(v)
@@ -900,8 +902,10 @@ function contentRender(b,doc,s){
  case 'pdfShare':value=card(title+btn('pdf','PDF 다운로드 ↓')+desc(Math.ceil((d.pdf.length-28)*.75/1024)+' KB · 게시자가 올린 파일'));break
  case 'globalShop':value=card((d.photo?img(d.photo,d.label):'')+title+itemTitle(d.currency+' '+Number(d.amount).toLocaleString('en-US',{minimumFractionDigits:d.currency==='USD'?2:0}))+body+action(url,'Checkout ↗')+desc(new URL(url).hostname+' · 외부 판매자 결제'));break
  case 'musicList':value=title+list(x=>action(x.url,'♫ '+esc(x.label)+' ↗','cxOutline'));break
+ case 'tiktok':value=title+btn('media','▶ TikTok에서 영상 불러오기')+action(url,'TikTok에서 보기 ↗','cxNote');break
  case 'clips':value=title+list((x)=>{
   const id=youtube(x.url)
+  if(cxRules(['url','TikTok',500,'tiktok'],x.url))return '<div><iframe loading="lazy" title="'+esc(x.label)+'" style="width:min(100%,390px);height:auto;aspect-ratio:9/16" src="https://www.tiktok.com/player/v1/'+new URL(x.url).pathname.split('/')[3]+'?autoplay=0"></iframe>'+action(x.url,esc(x.label)+' ↗','cxOutline')+'</div>'
   return '<div style="min-width:0">'+(id?'<iframe loading="lazy" allow="autoplay; fullscreen" title="'+esc(x.label)+'" src="https://www.youtube-nocookie.com/embed/'+id+(d.auto==='음소거 자동 재생'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'?autoplay=1&amp;mute=1':'')+'"></iframe>':'')+action(x.url,'▶ '+esc(x.label)+' ↗','cxOutline')+'</div>'
  },d.layout==='목록'?'cxList':'cxSlides');break
  case 'attachment':value=card(action(url,esc(d.label)+' ↗','cxOutline')+desc(d.body)+desc(new URL(url).hostname));break
@@ -932,6 +936,7 @@ function cxLoadMedia(btn,b){
  node.referrerPolicy='no-referrer'
  node.setAttribute('allow','encrypted-media; fullscreen; picture-in-picture')
  if(b.kind==='location'){node.src='https://maps.google.com/maps?q='+encodeURIComponent(d.address)+'&output=embed';node.className='cxMap'}
+ if(b.kind==='tiktok'){node.src='https://www.tiktok.com/player/v1/'+new URL(url).pathname.split('/')[3]+'?autoplay=0&controls=1';node.style.cssText='width:min(100%,390px);height:auto;aspect-ratio:9/16;margin:auto;display:block;border:0'}
  if(b.kind==='vimeo')node.src='https://player.vimeo.com/video/'+new URL(url).pathname.match(/\d+/)[0]+'?dnt=1'
  if(b.kind==='soundcloud'){node.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(url);node.className='cxMusic'}
  if(b.kind==='spotify'){node.src='https://open.spotify.com/embed'+new URL(url).pathname.replace(/^\/intl-\w{2}/,'');node.className='cxMusic'}
@@ -1439,7 +1444,7 @@ const sets=[
  ['판매·예약','goods digital vod tip globalShop menuList storefront affiliate reservation membership sponsor'],
  ['소통','inquiry subscribe application poll guest faq notice copytext pageSearch'],
  ['링크·연락처','group sns imageLink contact mail kakao vcard location hours'],
- ['사진·영상·음악','slider beforeAfter spotify soundcloud audio vimeo movie clips musicList attachment pdfShare'],
+ ['사진·영상·음악','slider beforeAfter spotify soundcloud audio vimeo movie tiktok clips musicList attachment pdfShare'],
  ['소개·일정','rich list quote space countdown calendar timeline statsBox profileCard steps']
 ]
 const pic={about:'☺',social:'＠',gallery:'▦',link:'↗',title:'T',text:'≡',photo:'▧',line:'—',video:'▷',guest:'✎',...businessIcons,...contentIcons}
@@ -1722,7 +1727,7 @@ function sellerControls(s){
  return '<section class="panel"><b class="mePill">'+(s.alerts?'발송 설정됨':'선택 사항')+'</b><h2>새 접수 알림톡</h2><p>주문·문의·신청·예약이 들어오면 판매자 본인에게 알려요. 고객 정보는 알림에 포함하지 않아요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림 중지 및 키 삭제</button>':'')+'</section>'+
  '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill">'+(s.stripeOn?'서명 키 저장됨':'판매자 직접 수금')+'</b><h2>결제 확인과 자료 전달</h2><p>Stripe 결제 링크를 쓰면 결제 후 접수증에 자료를 자동으로 열어 드려요. 다른 결제 링크는 기존처럼 직접 확인하세요.</p>'+
  (!hook?'<button id="stripeInit" class="btn ghost wide">내 웹훅 주소 만들기</button>':'<details open><summary>Stripe 설정 방법</summary><p>① Stripe에서 아래 주소에 checkout.session.completed 및 checkout.session.async_payment_succeeded 이벤트를 연결하세요.</p><small>'+esc(hook)+'</small><button class="accent" id="copyHook">주소 복사</button><p>② 운영 서명 키를 저장하고 상품별 Payment Link ID를 등록하세요. 원화 고정가, 수량 1개로 설정하세요. 테스트 결제와 금액이 다른 주문은 자동 처리하지 않아요.</p><button id="stripeSetup" class="btn ghost wide">서명 키 '+(s.stripeOn?'변경':'저장')+'</button></details>'+
- (s.stripeOn?'<p>③ 디지털 상품과 VOD는 자료 주소를 등록하면 결제 후 최대 7일 동안 접수증에 표시돼요. 환불 시 접수함에서 직접 취소하세요.</p>'+(s.products||[]).map((p,i)=>'<button class="btn ghost wide" data-pay="'+i+'">'+esc(p.label)+' · '+esc(bizWon(+p.price))+'</button>').join('')+
+ (s.stripeOn?'<p>③ 디지털 상품과 VOD는 자료 주소를 등록하면 결제 후 최대 7일 동안 접수증에 표시돼요. 환불 시 접수함에서 직접 취소하세요.</p>'+(s.products||[]).map((p,i)=>'<button class="btn ghost wide" data-pay="'+i+'">'+esc(p.label)+' · '+esc(p.ccy?p.ccy+' '+p.price:bizWon(+p.price))+'</button>').join('')+
  (!s.products?.length?'<a href="/me/editor">상품 블록부터 추가하기 ↗</a>':'')+
  (s.offers||[]).map((o,i)=>'<p>'+esc(o.label)+' · '+esc(o.link)+(o.auto?' · 자료 등록됨':'')+' <button class="warn" data-unpay="'+i+'">해제</button></p>').join('')+'<small>상품명·가격·링크 변경 시 다시 등록하세요. 해제하면 대기 중인 주문도 직접 확인해야 해요.</small>':'')+'<button id="stripeOff" class="warn">결제 자동화 해제</button>')+'</section>'
 }
@@ -1738,40 +1743,77 @@ function wireSeller(s,root,h,bind,call){
   const p=s.products[+btn.dataset.pay]
   if(!p.url?.startsWith('https://buy.stripe.com/')||!(+p.price>0))return toast('편집기에서 Stripe 링크와 금액을 저장하세요.')
   const fields=[['link','결제 링크 ID · plink_…']]
-  if(p.kind!=='goods')fields.push(['target','구매자에게만 보낼 HTTPS 자료 주소','url'])
+  if(!['goods','globalShop'].includes(p.kind))fields.push(['target','구매자에게만 보낼 HTTPS 자료 주소','url'])
   integrationForm(p.label,'판매자 계정의 '+p.url+'에 해당하는 ID를 입력하세요. 기존 설정을 대체해요.',fields,'상품 연결',d=>save('offerSet',{...d,block:p.block}))
  })
  root.querySelectorAll('[data-unpay]').forEach(btn=>btn.onclick=async()=>{if(confirm('이 상품 자동화를 해제할까요?'))try{await call('offerSet',{off:true,block:s.offers[+btn.dataset.unpay].block});await growth(root,h)}catch(e){toast(e.message)}})
 }
 
 
-async function growth(root,h){
+function fxLabel(ccy,n){return ccy.toUpperCase()+' '+(n/(ccy==='usd'?100:1)).toLocaleString('en-US',{minimumFractionDigits:ccy==='usd'?2:0})}
+async function studioTools(root,call,h){
+ const area=root.querySelector('[data-studio-tools]')
+ if(!area)return
+ try{
+ const s=await call('studioInfo'),plan=s.plan||{},campaign=s.campaign
+ if(!area.isConnected||!s.queue)return
+ const status=plan.ended?'해지됨':plan.failed?'갱신 결제 확인 필요':plan.active?'이용 중':plan.ongoing?'기간 종료':'무료 이용 중'
+ area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>내 서비스 구독</h2><p>'+status+'</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>유료 구독은 아직 열리지 않았어요. 현재 기능은 그대로 이용할 수 있어요.</small>')+'</section>'+
+ '<section class="panel"><b class="mePill">USD · JPY</b><h2>해외 결제 확인</h2><p>외화 상품별로 전용 Stripe 링크를 연결하세요. 통화와 금액이 일치하는 결제만 집계해요.</p><div class="cols">'+['usd','jpy'].map(k=>'<b>'+fxLabel(k,s.fx[k]||0)+'</b>').join('')+'</div><small>환불·수수료 차감 전 누적 금액이에요. 원화 매출과 분리해요.</small>'+
+ '<details><summary>최근 결제 30건</summary>'+s.payments.map(r=>'<p>'+esc(r.title)+' · '+fxLabel(r.ccy,r.amount)+'<small>'+bizDate(r.created)+'</small></p>').join('')+'</details><label>예상 정산 계산 · 환율과 수수료 직접 입력<select data-ccy><option value="usd">USD</option><option value="jpy">JPY</option></select></label><label>1달러 또는 1엔당 원화<input type="number" data-fx min="0" step="any"></label><label>수수료율 (%)<input type="number" min="0" max="100" step="any" value="0" data-fee></label><p data-total></p></section>'+
+ '<section class="panel"><h2>광고 매칭</h2><small>페이지 소개·직업·태그와 모집 키워드가 겹치는 순서로 추천해요. 계약은 광고주와 직접 협의하세요.</small>'+
+ (s.matches.map(m=>'<div class="meCall"><b>'+esc(m.title)+'</b><p>'+bizWon(m.budget)+' · '+esc(m.expires)+'까지</p><small>'+esc(m.tags.join(' · '))+'</small><a href="/@'+encodeURIComponent(m.handle)+'" target="_blank" rel="noopener">광고주 @'+esc(m.handle)+' ↗</a></div>').join('')||'<p>현재 일치하는 모집 공고가 없어요.</p>')+
+ (campaign?'<p>내 공고 · '+esc(campaign.title)+' · '+esc(campaign.expires)+'까지</p><button class="warn" data-stop-ad>공고 내리기</button>':'')+'<button class="btn ghost wide" data-offer>광고 모집 공고 '+(campaign?'수정':'등록')+'</button></section>'+
+ '<section class="panel"><h2>정산 확인 목록</h2><small>계약 기간이 끝난 광고와 입금 대기 건을 모았어요. 송금은 실행되지 않아요.</small>'+
+ s.queue.map(a=>'<p>'+esc(a.advertiser)+' · '+bizWon(a.net)+'<small>'+esc(a.ends)+' · '+(a.status==='confirmed'?'입금 대기':'정산 검토')+'</small></p>').join('')+
+ (s.queue.length?'<button class="btn ghost wide" data-queue>정산 목록 CSV 저장</button>':'<p>확인할 정산이 없어요.</p>')+'</section>'
+ const q=sel=>area.querySelector('[data-'+sel+']')
+ area.oninput=()=>{
+ const rate=+q('fx').value,fee=+q('fee').value,k=q('ccy').value
+ q('total').textContent=rate>0&&fee>=0&&fee<=100?'예상 수령액 '+bizWon(Math.round((s.fx[k]||0)*rate*(1-fee/100)/(k==='usd'?100:1))):'환율과 수수료율을 확인하세요.'
+ }
+ if(q('queue'))q('queue').onclick=()=>{
+ const rows=[['광고주','배너','시작일','종료일','정산액(원)','상태'],...s.queue.map(a=>[a.advertiser,a.title,a.starts,a.ends,a.net,a.status==='confirmed'?'입금 대기':'검토'])]
+ const csv=rows.map(row=>row.map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.download='ME-settlement.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ if(q('bill'))q('bill').onclick=async()=>{try{const r=await call(plan.ongoing?'billingManage':'billingStart');location.assign(r.url)}catch(e){toast(e.message)}}
+ const save=async d=>{await call('campaign',d);$('modal').close();await studioTools(root,call,h)}
+ if(q('stop-ad'))q('stop-ad').onclick=async()=>{if(confirm('광고 모집을 중단할까요?'))try{await save({remove:true})}catch(e){toast(e.message)}}
+ q('offer').onclick=()=>integrationForm('광고 모집','등록하면 공고와 페이지 주소가 다른 페이지 소유자에게 추천돼요. 연락처와 비공개 정보는 적지 마세요. 한 페이지에 공고 하나만 운영할 수 있어요.',[['title','공고 제목','text',campaign?.title],['tags','키워드 최대 10개 · 쉼표로 구분','text',campaign?.keywords.join(', ')],['budget','제안 예산 (원)','number',campaign?.budget],['expires','마감일 · 오늘부터 90일 이내','date',campaign?.expires]],'추천 목록에 공개',d=>save({...d,budget:Number(d.budget)}))
+ }catch{area.textContent='구독과 정산 정보를 다시 불러와 주세요.'}
+}
+
+async function growth(root,h,channel=''){
  if(!h){root.innerHTML='<div class="panel"><h3>내 페이지 연동 관리</h3><p>페이지를 공개하면 gujopick.com/@아이디 주소가 생겨요. 기본 주소는 별도 DNS 설정 없이 바로 공유할 수 있어요.</p><h4>Google 스프레드시트</h4><p>개인정보 없이 최근 30일 접수 건수와 신청 금액을 가져올 수 있어요.</p><h4>개인 도메인</h4><p>보유한 도메인이 있을 때만 선택하세요. DNS를 설정하면 등록과 SSL 인증을 자동으로 확인해요.</p><h4>인스타그램</h4><p>댓글 키워드와 답장 초안을 준비하세요. 자동 발송은 준비 중이에요.</p><a href="/me/editor">내 페이지 만들기 →</a></div>';return}
  root.innerHTML='<div class="panel">연결 상태 확인 중…</div>'
  const call=(op,d={})=>api(op,{h,d})
  try{
- const s=await call('settings')
+ const s=await call('settings',{channel})
  if(!root.isConnected)return
  if(!s.proof)throw Error('페이지 소유자로 로그인해 주세요.')
  const rule=s.rule||{},rules=rule.rules||(rule.post?[rule]:[]),active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
  root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
  domainPanel(s,h)+
- '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>페이지마다 계정 하나와 규칙 20개를 연결할 수 있어요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
+ '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>기본 계정과 추가 계정 4개를 연결할 수 있어요. 규칙은 모든 계정을 합쳐 20개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
+ '<label>관리할 계정<select id="igChannel"><option value="">기본 계정 '+esc(s.primaryName||'미연결')+'</option>'+(s.accounts||[]).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===channel?'selected':'')+'>@'+esc(a.name)+'</option>').join('')+'</select></label>'+
  (s.account?'<p>@'+esc(s.account)+' · 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
- '<button class="btn ghost wide" id="igDirect">판매자 Meta 앱 직접 연결</button>'+
- (s.oauthReady?'<button class="btn ghost" id="igLogin">Instagram 계정 연결 ↗</button>':'<small>본인 앱과 프로 계정, 댓글·메시지 권한이 필요해요. 실제 발송은 Meta 권한과 웹훅 설정에 따라 달라져요.</small>')+
+ '<button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button>'+
+ (s.oauthReady&&!s.primaryName&&!channel?'<button class="btn ghost" id="igLogin">Instagram 계정 연결 ↗</button>':'<small>본인 앱과 프로 계정, 댓글·메시지 권한이 필요해요. 실제 발송은 Meta 권한과 웹훅 설정에 따라 달라져요.</small>')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
- '<div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
  '<section class="panel"><h2>상품 연동</h2><p>편집기 → 블록 추가에서 스마트스토어 상품과 쿠팡 파트너스 링크를 가져오세요.</p><a class="accent" href="/me/editor">편집기 열기 ↗</a></section>'+
  '<section class="panel"><h2>광고 측정 ID</h2><p>편집기 → 주소·공개 → 검색·공유 설정에서 관리하세요.</p>'+[['GA4','ga'],['Meta','meta'],['TikTok','tt']].map(([title,key])=>'<div class="row"><b>'+title+'</b><span>'+(settings()[key]?'ID 입력됨 · 수신 미확인':'미설정')+'</span></div>').join('')+'</section></div>'
  const bind=(id,fn)=>{const button=$(id);if(!button)return;button.onclick=async()=>{
   button.disabled=true
-  try{if(await fn()!==false&&root.isConnected){toast('설정을 저장했어요.');await growth(root,h)}}
+  try{if(await fn()!==false&&root.isConnected){toast('설정을 저장했어요.');await growth(root,h,id==='igOff'?'':channel)}}
   catch(e){toast(e.message)}finally{button.disabled=false}
  }}
+ $('igChannel').onchange=e=>growth(root,h,e.target.value)
+ studioTools(root,call,h)
  $('igDirect').onclick=()=>directInstagram(h,root)
  for(const b of root.querySelectorAll('[data-cancelmail]'))b.onclick=async()=>{if(confirm('예약을 취소할까요?'))try{await call('cancelMail',{id:b.dataset.cancelmail});await growth(root,h)}catch(e){toast(e.message)}}
  bind('domainSave',()=>{
@@ -1785,7 +1827,7 @@ async function growth(root,h){
  bind('domainCheck',async()=>{await call('domainVerify');toast('확인을 요청했어요. 잠시 후 상태를 새로고침하세요.');return false})
  bind('domainOff',()=>confirm('이 페이지 연결을 해제할까요? 등록처 DNS는 직접 정리하세요.')?call('domainSet',{host:''}):false)
  bind('igLogin',async()=>{location.assign((await call('igStart')).url);return false})
- bind('igOff',()=>confirm('자동 DM을 중지하고 계정 연결을 지울까요?')?call('igOff'):false)
+ bind('igOff',()=>confirm('자동 DM을 중지하고 계정 연결을 지울까요?')?call('igOff',{channel}):false)
  wireSeller(s,root,h,bind,call)
  revenuePanel(root,call)
  const selected=()=>rules[Number($('rules').value)]
@@ -1797,12 +1839,12 @@ async function growth(root,h){
   $('ruleRemove').hidden=!r
  }
  $('rules').onchange()
- bind('ruleRemove',()=>selected()&&confirm('이 규칙만 삭제할까요?')?call('igRule',{rid:selected().rid||'legacy',remove:true}):false)
+ bind('ruleRemove',()=>selected()&&confirm('이 규칙만 삭제할까요?')?call('igRule',{channel,rid:selected().rid||'legacy',remove:true}):false)
  const prepare=enabled=>{
   const post=$('igPost').value.trim(),keyword=$('igKey').value.trim(),message=$('igReply').value.trim()
   if(!post||!keyword||!message)throw Error('게시물 주소, 단어와 답장 내용을 채워 주세요.')
   if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
-  return call('igRule',{rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled})
+  return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled})
  }
  bind('igSave',()=>prepare(false));bind('igEnable',()=>prepare(true))
  bind('sheetOff',()=>confirm('기존 시트의 자동 갱신을 중지할까요?')?call('sheet'):false)
