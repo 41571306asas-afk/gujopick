@@ -223,6 +223,14 @@
     {
       "source": "/landing-page-design",
       "destination": "/landing-page-design.html"
+    },
+    {
+      "source": "/insights",
+      "destination": "/insights.html"
+    },
+    {
+      "source": "/insights/:slug",
+      "destination": "/insights/:slug.html"
     }
   ],
   "functions": {
@@ -776,6 +784,26 @@
     {
       "source": "/landing-page-design.html",
       "destination": "/landing-page-design",
+      "permanent": true
+    },
+    {
+      "source": "/insights.html",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/:slug.html",
+      "destination": "/insights/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/insights/:slug/",
+      "destination": "/insights/:slug",
       "permanent": true
     }
   ]

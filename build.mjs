@@ -321,12 +321,12 @@ await import('./search-pages.mjs')
 // 펜션 시안 SEO: sitemap(이미지 포함)·llms 반영 + canonical/OG/Twitter/구조화 데이터 보완 (딜러 시안은 noindex라 제외)
 {
  const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
- const today=new Date().toISOString().slice(0,10);
+
  const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
  let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 25종');
  for(const [i,u] of pensionUrls.entries())if(!sm.includes('<loc>'+u+'</loc>')){
   const v=pensions[i-1],img=v?v.photo:'https://gujopick.com/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
-  sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><lastmod>'+today+'</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
+  sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
  }
  write('public/sitemap.xml',sm);
  const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
@@ -367,3 +367,5 @@ function resolveMeHost(){
  }).catch(()=>location.replace('https://gujopick.com/me'))
 }
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
+
+await import('./seo/finalize.mjs')

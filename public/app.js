@@ -1121,7 +1121,7 @@ function authForm(mode){
   const users=store.get("users",[]);
   if(mode==="signup"){
    if(users.some(u=>u.email===email)){$("#aErr").textContent="이미 가입된 이메일입니다.";return}
-   const user={name:fd.get("name"),email,pw,role:email.startsWith("admin@")?"admin":"customer",
+   const user={name:fd.get("name"),email,pw,role:"customer",
     credits:0,createdAt:new Date().toISOString()};
    users.push(user);store.set("users",users);store.set("user",{name:user.name,email,role:user.role});
   }else{

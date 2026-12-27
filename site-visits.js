@@ -15,10 +15,19 @@
  const sites={instagram:['instagram.com'],threads:['threads.net','threads.com'],kakao:['kakao.com','kakaocorp.com'],naver:['naver.com','naver.me'],google:['google.com','google.co.kr'],facebook:['facebook.com','fb.com'],youtube:['youtube.com','youtu.be'],daum:['daum.net']}
  const known=Object.keys(sites).find(k=>sites[k].some(domain=>ref===domain||ref.endsWith('.'+domain)))
  const alias=new Map([['ig','instagram'],['fb','facebook'],['kakaotalk','kakao'],['thread','threads'],['share','share'],['qr','qr']])
- const source=alias.get(utm)||(Object.hasOwn(sites,utm)?utm:utm?'other':known||(/KAKAOTALK/i.test(navigator.userAgent)?'kakao':/Instagram/i.test(navigator.userAgent)?'instagram':ref&&ref!==location.hostname?'other':'direct'))
- const paid=/^(cpc|ppc|paid|paid_social|display|cpm)$/i.test(params.get('utm_medium')||'')
+ let source=alias.get(utm)||(Object.hasOwn(sites,utm)?utm:utm?'other':known||(/KAKAOTALK/i.test(navigator.userAgent)?'kakao':/Instagram/i.test(navigator.userAgent)?'instagram':ref&&ref!==location.hostname?'other':'direct'))
+ let paid=/^(cpc|ppc|paid|paid_social|display|cpm)$/i.test(params.get('utm_medium')||'')
  const raw=params.get('utm_campaign')||''
- const campaign=/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(raw)&&!/[0-9]{8}/.test(raw)?raw:''
+ let campaign=/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(raw)&&!/[0-9]{8}/.test(raw)?raw:''
+ // Carry attribution for 30 minutes across internal navigation. No URL or search terms stored.
+ try{
+  const key='gp-source-v1',now=Date.now(),saved=JSON.parse(sessionStorage.getItem(key)||'null')
+  if(!utm&&!raw&&(!ref||ref===location.hostname)&&saved?.until>now&&
+    Object.hasOwn(sites,saved.source)&&/^[a-zA-Z가-힣0-9_-]{0,40}$/.test(saved.campaign)&&!/[0-9]{8}/.test(saved.campaign)){
+   source=saved.source;campaign=saved.campaign;paid=saved.paid===true
+  }else if(Object.hasOwn(sites,source))sessionStorage.setItem(key,JSON.stringify({source,paid,campaign,until:now+1800000}))
+  else if(utm||raw||ref&&ref!==location.hostname)sessionStorage.removeItem(key)
+ }catch{}
  const shared=params.get('utm_medium')==='share'||location.hash.startsWith('#join=')||params.has('join')
  let last='',fallback='',screen=''
  function send(event='view',proof){
