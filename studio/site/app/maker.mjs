@@ -14,7 +14,9 @@ const flags={new:'신규',popular:'인기',recommended:'추천'}
 async function boot(){
  if(me)return true
  try{const r=await api('site.catalog');me=r.user;templates=r.templates;return true}catch(e){
-  if(e.status===401){app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="/menu-photo?next=maker#/auth">로그인 · 회원가입</a></p><p class="hint">로그인을 마치면 이 화면으로 돌아옵니다.</p></main>';try{sessionStorage.setItem('gp-maker-next',location.hash)}catch{}return false}
+  if(e.status===401){const trial=/\.vercel\.app$|^localhost$/.test(location.hostname);app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="/menu-photo?next=maker#/auth">로그인 · 회원가입</a></p><p class="hint">로그인을 마치면 이 화면으로 돌아옵니다.</p>'+(trial?'<hr class="sep"><h2>시험용 화면입니다</h2><p>아이디와 비밀번호 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><p><button type="button" class="go" data-guest>바로 시험해 보기</button></p>':'')+'</main>'
+   if(trial)$('[data-guest]').onclick=async x=>{x.target.disabled=true;const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).catch(()=>null);if(r?.ok)return route();x.target.disabled=false;toast('들어가지 못했습니다. 잠시 뒤 다시 눌러 주세요.')}
+   try{sessionStorage.setItem('gp-maker-next',location.hash)}catch{}return false}
   app.innerHTML=bar('홈페이지 만들기')+`<main class="page box"><h1>지금은 열 수 없습니다</h1><p>${h(e.message)}</p><button type="button" class="go" onclick="location.reload()">다시 시도</button></main>`;return false
  }
 }

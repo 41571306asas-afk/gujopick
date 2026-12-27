@@ -23,7 +23,7 @@ export default async function handler(req,res){
     return res.json({receipt:id,preview:true})
    }
    if(op==='getViewerAccess'){const user=await identity(req);return res.json({user,isOwner:user?.role==='owner'})}
-   if(['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,{...p,op}))
+   if(['register','login','logout','guest'].includes(op))return res.json(await qaAuth(req,res,{...p,op}))
    return res.status(403).json({error:'운영 계정과 분리된 시험 환경입니다.'})
   }
   const r=await account({op,p,sid})

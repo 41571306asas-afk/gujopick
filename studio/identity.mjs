@@ -25,6 +25,13 @@ export async function qaAuth(req,res,b){
   if(sid(req))await change(()=>({value:{until:0}}),'session-'+digest(sid(req)))
   clear();return {}
  }
+ // 시험 입장: 비밀번호 없이 새 시험 고객으로 하루 동안 들어간다. 프리뷰에서만 되고(맨 위 확인), 늘 고객 권한이다.
+ if(b.op==='guest'){
+  const user={email:'guest-'+random().slice(0,10)+'@example.invalid',id:random(),shopName:'',phone:'',role:'customer'},token=random()
+  await change(()=>({value:{user,until:Date.now()+86400000}}),'session-'+digest(token))
+  res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400')
+  return {user}
+ }
  const email=String(b.email||'').trim().toLowerCase()
  check(/^[a-z0-9._+-]{2,55}@example\.invalid$/.test(email),'시험용 주소만 사용하세요. 예시 shop@example.invalid')
  check(typeof b.password==='string'&&b.password.length>=8&&b.password.length<=100,'시험용 비밀번호를 8자 이상 입력하세요.')

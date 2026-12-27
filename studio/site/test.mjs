@@ -146,3 +146,8 @@ console.log('PASS retention')
  for(const [to,src] of Object.entries(list))if(/^maker\/.*\.mjs$|^templates\/.*\.mjs$/.test(to))for(const m of fs.readFileSync(src,'utf8').matchAll(/(?:^|[;\n])\s*(?:import|export)\s[^;\n]*?from\s*'(\.[^']+)'|import\('(\.[^']+)'\)/g)){const x=new URL(m[1]||m[2],'http://x/'+to).pathname.slice(1);if(!list[x]&&x!=='maker/photo-process.mjs')bad.push(to+' → '+x)}
  assert.deepEqual(bad,[],'공개 목록에 없는 모듈')}
 console.log('PASS modules')
+// 시험 입장은 프리뷰에서만 되고 고객 권한이다. 운영 환경에서는 같은 요청을 거절한다.
+{const {default:account}=await import('../../api/account.js'),call=async()=>{let code=200,body,cookie='';const res={setHeader(k,v){if(/set-cookie/i.test(k))cookie=v},status(c){code=c;return this},json(v){body=v;return v}};await account({method:'POST',headers:{'content-type':'application/json',origin:'https://qa.local',host:'qa.local'},body:{op:'guest',p:{role:'owner'}}},res);return {code,body,cookie}}
+ const a=await call();assert.equal(a.code,200);assert.equal(a.body.user.role,'customer');assert(/@example\.invalid$/.test(a.body.user.email)&&/Secure; HttpOnly/.test(a.cookie))
+ const fs=await import('node:fs'),src=fs.readFileSync('api/account.js','utf8'),id=fs.readFileSync('studio/identity.mjs','utf8');assert(src.indexOf("'guest'")>src.indexOf('if(preview){')&&src.indexOf("'guest'")<src.indexOf('운영 계정과 분리된'));assert(id.indexOf("check(preview,'프리뷰 전용입니다.',403)")<id.indexOf("b.op==='guest'"))}
+console.log('PASS preview guest')
