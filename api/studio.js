@@ -20,6 +20,12 @@ export default async function handler(req,res){
   if(op==='state'&&!user)return res.json({...info,user:null})
   check(user,'로그인이 필요합니다.',401)
   if(user.role==='guest')check(['state','website'].includes(op),'시험 계정으로 로그인해 주세요.',401)
+  if(op==='buy'||op==='state'){
+   const account=preview?'351-****-****-73':(process.env.GP_CREDIT_ACCOUNT||'').replace(/[ -]/g,'')
+   const ready=preview||/^351[0-9]{10}$/.test(account)
+   if(op==='buy')check(ready,'입금 계좌 설정 전입니다. 관리자에게 문의해 주세요.')
+   if(op==='state'&&ready)info.creditBank={bank:'농협',holder:'전자마켓',account}
+  }
   if(op==='state'&&user.role==='owner'&&configured())info.google=!!await credential(user)
   if(op==='website')check(preview,'홈페이지 제작 신청서를 이용하세요.')
   if(op==='monthly'){

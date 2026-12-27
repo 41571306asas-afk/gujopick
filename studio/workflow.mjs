@@ -4,7 +4,7 @@ export function check(ok,message='요청을 처리할 수 없습니다.',code=40
  if(!ok)throw Object.assign(new Error(message),{status:code})
 }
 const text=(s,n=160)=>String(s??'').trim().slice(0,n)
-const plans={single:[1,2900,'1장'],pack10:[10,19900,'10장 팩'],monthly50:[50,29900,'월 50장']}
+const plans={single:[1,2900,'1장'],pack10:[10,19900,'10장 팩'],monthly50:[50,29900,'50장 팩']}
 export const initial=()=>({listings:[],settlements:[],orders:[],creditOrders:[],wallet:{},reports:[],audit:[],files:[]})
 const now=()=>new Date().toISOString()
 const owner=u=>u.role==='owner'
@@ -56,7 +56,11 @@ export function apply(s,u,b){
   if(op==='buy'){
    check(Object.hasOwn(plans,b.plan))
    const [qty,price,plan]=plans[b.plan]
-   s.creditOrders.unshift({...common,plan,credits:qty,price,status:'입금 확인 중'})
+   const pending=s.creditOrders.find(x=>mine(u,x)&&x.bankCode&&!x.paid&&x.plan===plan&&x.status!=='취소됨')
+   if(pending)return {receipt:pending.receipt}
+   const bankCode='GP'+receipt.slice(3,11).toUpperCase()
+   check(!s.creditOrders.some(x=>x.bankCode===bankCode),'충전 신청을 다시 시도해 주세요.',409)
+   s.creditOrders.unshift({...common,bankCode,plan,credits:qty,price,status:'입금 대기'})
   }else if(op==='me'){
    check(Number.isInteger(b.qty)&&b.qty>=1&&b.qty<=10)
    const l=b.listing?s.listings.find(t=>t.id===b.listing&&t.active):{title:'데모 상품',price:2900}
@@ -76,7 +80,8 @@ export function apply(s,u,b){
     check(s.files.some(f=>f.uid===uid&&f.id===p.id),'사진 저장을 확인해 주세요.')
     return {dataUrl:p.id,menu:text(p.menu),result:''}
    })
-   const count=photos.length,use=Math.min(credits,count),pay=(count-use)*2900
+   const count=photos.length,use=count,pay=0
+   check(credits>=count,'크레딧이 부족합니다. 마이페이지에서 충전해 주세요.',409)
    check(use===b.use,'잔액이 변경됐습니다. 새로 확인해 주세요.',409)
    s.wallet[uid]=credits-use
    s.orders.unshift({...common,kind:'photo',options:b.options,theme:text(b.theme),bright:Number(b.bright)||0,
@@ -110,7 +115,7 @@ export function apply(s,u,b){
   o.paid=true;o.method=b.method;o.paidAt=date
   if(o.price){o.status='지급 완료';s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.credits}
  }else if(op==='prepare'){
-  check(mine(u,o)&&!o.paid&&o.status!=='취소됨'&&(o.price||o.pay)>0)
+  check(!o.bankCode&&mine(u,o)&&!o.paid&&o.status!=='취소됨'&&(o.price||o.pay)>0)
   o.paymentId ||= randomUUID()
   return {orderId:o.paymentId,amount:o.price||o.pay,orderName:o.plan||(o.kind==='me'?'구조픽 ME 데모':'구조픽 포토')}
  }else if(op==='report'){

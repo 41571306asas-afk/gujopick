@@ -23,6 +23,10 @@ async function run(fn){
 const mutate=b=>run(async()=>{await api(b);await refresh();render()})
 window.buyPlan=id=>run(async()=>{
  if(!user||user.role==='guest'){returnTo='#/pricing';location.hash='#/auth';return}
+ const pack=PLANS.find(p=>p.id===id)
+ if(!pack||!db.creditBank)throw Error('계좌 안내를 확인할 수 없습니다.')
+ if(db.creditOrders.some(o=>o.bankCode&&!o.paid&&o.plan===pack.name&&o.status!=='취소됨')){location.hash='#/my';return}
+ if(!confirm(pack.name+' · '+won(pack.price)+' 무통장 충전을 신청할까요?'+(db.test?' 시험용입니다. 송금하지 마세요.':'')))return
  if(planKey?.plan!==id)planKey={plan:id,key:crypto.randomUUID()}
  await api({op:'buy',...planKey});planKey=null
  await refresh();location.hash='#/my';render()
@@ -47,7 +51,8 @@ window.logout=()=>run(async()=>{
 window.submitOrder=()=>run(async()=>{
  if(!photos.length||!opts.size)throw Error('사진과 옵션을 선택해 주세요.')
  if(!user||user.role==='guest'){location.hash='#/auth';return}
- const use=Math.min(credits(),photos.length)
+ const use=photos.length
+ if(use>credits()){location.hash='#/pricing';return}
  const files=[]
  for(const p of photos){
   const {key}=await api({op:'file',src:p.dataUrl})
@@ -58,15 +63,19 @@ window.submitOrder=()=>run(async()=>{
  if(attempt?.signature!==signature)attempt={signature,key:crypto.randomUUID()}
  const {receipt}=await api({...payload,key:attempt.key})
  if(!receipt)throw Error('접수번호를 확인하지 못했습니다.')
- const pay=(photos.length-use)*2900
+
  photos=[];attempt=null
  await refresh()
- app.innerHTML='<section><div class="card" style="text-align:center;padding:48px 16px"><h2>신청이 접수됐어요</h2><p style="overflow-wrap:anywhere">접수번호 <b>'+esc(receipt)+'</b></p><p>크레딧 사용 '+use+'장 · 남은 결제 금액 '+won(pay)+'</p><a class="btn" href="#/my">마이페이지에서 진행 상태 보기</a></div></section>'
+ app.innerHTML='<section><div class="card" style="text-align:center;padding:48px 16px"><h2>신청이 접수됐어요</h2><p style="overflow-wrap:anywhere">접수번호 <b>'+esc(receipt)+'</b></p><p>크레딧 사용 '+use+'장 · 남은 크레딧 '+credits()+'장</p><a class="btn" href="#/my">마이페이지에서 진행 상태 보기</a></div></section>'
  head()
 })
 window.cancelOrder=id=>mutate({op:'cancel',id})
 window.revision=id=>mutate({op:'revision',id,message:document.getElementById('rev-'+id).value})
-window.confirmCredit=i=>markPaid(db.creditOrders[i].receipt)
+window.confirmCredit=i=>{
+ const o=db.creditOrders[i]
+ if(o.paid)return
+ if(confirm((db.test?'시험용 입금 확인':'실제 입금 내역을 확인하세요')+'\n'+(o.bankCode||o.receipt)+' · '+won(o.price)+' · '+o.credits+'장\n'+o.email+' 계정에 지급할까요?'))return mutate({op:'paid',id:o.receipt})
+}
 window.markPaid=id=>{if(confirm('입금 금액과 접수번호를 확인했나요?'))return mutate({op:'paid',id})}
 window.setStatus=(i,status)=>mutate({op:'status',id:db.orders[i].receipt,status})
 window.uploadResult=(i,index,input)=>run(async()=>{
@@ -85,7 +94,14 @@ window.report=(e,id)=>{
 }
 function extras(o,admin=false){
  if(o.kind!=='website'){
-  if(o.status==='취소됨')return ''
+  if(o.status==='취소됨')return o.use?'<p>크레딧 '+o.use+'장 복구</p>':''
+  if(o.kind==='photo'&&o.use&&!o.pay)return '<p class="ok">크레딧 '+o.use+'장 사용</p>'
+  if(o.bankCode){
+   if(o.paid)return '<p class="ok">크레딧 '+o.credits+'장 지급 · '+esc(o.bankCode)+'</p>'
+   const bank=db.creditBank
+   if(!bank)return '<p>계좌 확인이 필요합니다. 송금하지 마세요.</p>'
+   return '<p><b>'+esc(bank.bank)+' '+esc(bank.account)+'</b> · 예금주 '+esc(bank.holder)+'</p><p>입금액 '+won(o.price)+' · 입금자명 <b>'+esc(o.bankCode)+'</b></p><p class="muted">'+(db.test?'시험용입니다. 실제 송금하지 마세요.':'받는 분 통장 표시란에 위 입금자명을 입력해 주세요. 관리자가 입금을 확인하면 충전됩니다.')+'</p>'
+  }
   if(o.paid)return '<p class="ok">결제 완료</p>'
   if(admin)return '<button class="btn" onclick="markPaid(\''+o.receipt+'\')">입금 확인 · '+won(o.pay)+'</button>'
   return '<p class="muted">무통장 입금 대기 · '+won(o.price||o.pay)+'</p>'+(db.clientKey?'<button class="btn" onclick="payCard(\''+o.receipt+'\')">토스 카드 테스트</button>':'')
