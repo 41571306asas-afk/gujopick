@@ -47,13 +47,22 @@ export async function gateway(op,p,db){
  if(op==='smsSetup'){
   if(p.off==='yes')return db('configure',{off:'yes'})
   const c={key:p.key,secret:p.secret,from:p.from}
+  let step="발신번호 API"
   try{
    const ids=await sol(c,'/senderid/v1/numbers/active')
-   if(!ids.some(x=>x.phoneNumber===c.from&&x.status==='ACTIVE'))throw Error()
+   const arr=Array.isArray(ids)?ids:ids?.data??ids?.senderIds??ids?.senderNumbers
+   if(!Array.isArray(arr))return {error:'발신번호 목록 형식 오류'}
+   const match=arr.some(x=>{
+    const phone=typeof x==='string'?x:x?.status==='ACTIVE'?x.phoneNumber:''
+    return typeof phone==='string'&&phone.replace(/-/g,'')===c.from
+   })
+   if(!match)return {error:'솔라피 활성 발신번호와 등록 번호 불일치'}
+   step='차단 목록 API'
    const numbers=await denied(c)
+   step='설정 저장'
    const r=await db('configure',c)
    return r.error?r:db('sync',{from:c.from,numbers})
-  }catch{return {error:'서울 서버 연결 및 활성 발신번호, API 키와 차단 조회 권한을 확인하세요.'}}
+  }catch(e){return {error:step+' 확인 실패 · '+(['offline','timeout','provider','gateway'].includes(e.message)?e.message:'응답 확인 필요')}}
  }
  if(!info.enabled)return op==='smsOverview'?info:{error:'솔라피 미연결'}
  const c=await db('credentials',{})
