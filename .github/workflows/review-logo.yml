@@ -19,5 +19,5 @@ jobs:
           const s=require('fs').readFileSync('/tmp/catalog/assets/index-vf1xhrg0.js','utf8')
           for(const m of s.matchAll(/\.\/assets\/logo-[\w-]+\.jpg/g))console.log(s.slice(m.index-10,m.index+m[0].length+1))
           let i=s.indexOf('종이 압인 · 한글 자모 심볼')
-          console.log(s.slice(i-1100,i+10000))
+          console.log(s.slice(i-1100,i+14000))
           NODE
