@@ -2,7 +2,8 @@
  "theme": {
   "accent": "#08775d",
   "font": "pretendard",
-  "motion": true
+  "motion": true,
+  "keep": true
  },
  "menu": [
   {

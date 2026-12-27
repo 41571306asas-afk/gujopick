@@ -2,7 +2,7 @@
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
 import {blocks,looks} from './blocks.mjs'
 export const DOC=2
-export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20}
+export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 export const fail=(msg,status=409)=>{throw Object.assign(Error(msg),{status})}
 const need=(ok,msg)=>{if(!ok)fail(msg)}
@@ -19,7 +19,7 @@ export const INFO={
 }
 // 여러 섹션이 함께 쓰는 목록. 가격을 한 번 고치면 전표·목록·가격표·문의 선택지에 모두 반영된다.
 export const LISTS={
- items:{label:'상품·서비스',max:LIMITS.items,fields:{name:['이름',40,1],group:['분류',20],price:['가격',24],desc:['설명',90],image:['사진','4:3']}},
+ items:{label:'상품·서비스',max:LIMITS.items,fields:{name:['이름',40,1],group:['분류',20],price:['가격',24],desc:['설명',90],image:['사진','4:3'],grades:['옵션별 가격',200]}},
  staff:{label:'담당자',max:LIMITS.staff,fields:{name:['이름',20,1],role:['역할',30],desc:['소개',90],image:['사진','4:5']}},
  reviews:{label:'후기',max:LIMITS.reviews,fields:{body:['후기 내용',240,1],title:['제목',40],by:['작성자',24],from:['출처',30],image:['사진','4:3']}},
  notices:{label:'공지',max:LIMITS.notices,fields:{title:['제목',60,1],body:['내용',400],date:['날짜',12]}},
@@ -28,12 +28,15 @@ export const LISTS={
  gallery:{label:'갤러리',max:LIMITS.gallery,fields:{image:['사진','4:3'],title:['제목',40],desc:['짧은 설명',60]}},
  compare:{label:'전후 비교',max:8,fields:{before:['전','4:3'],after:['후','4:3'],title:['설명',40]}},
  banners:{label:'첫 화면 추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
- deals:{label:'거래 내역',max:LIMITS.deals,fields:{name:['제품',40,1],price:['금액',24],date:['날짜',12],note:['짧은 설명',30],image:['사진','1:1']}}
+ deals:{label:'거래 내역',max:LIMITS.deals,fields:{name:['제품',40,1],price:['금액',24],date:['날짜',12],note:['짧은 설명',30],image:['사진','1:1']}},
+ branches:{label:'지점',max:LIMITS.branches,fields:{name:['지점 이름',30,1],group:['지역',12],address:['주소',120],phone:['전화',18],hours:['영업시간',60],note:['안내',40],image:['사진','4:3']}},
+ stats:{label:'숫자',max:LIMITS.stats,fields:{value:['숫자',14,1],label:['설명',24],note:['덧붙임',40]}}
 }
 export const FONTS={
  plex:{label:'기본 (IBM Plex)',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
  pretendard:{label:'프리텐다드',css:"'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
  serif:{label:'명조',css:"'Noto Serif KR','Noto Serif CJK KR',serif"},
+ jua:{label:'주아',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"Jua,'IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
  round:{label:'고운돋움',css:"'Gowun Dodum','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"}
 }
 export function link(v,hosts){
@@ -160,7 +163,7 @@ export function matchIndustry(packs,text){
  return best||packs.find(p=>p.id==='general')
 }
 // 견본이 부르는 사진 자리. 업종 팩에 없으면 가까운 사진으로 대신한다. cut-으로 시작하는 사진은 배경을 지운 제품 사진이다.
-const NEAR={product:'hero',product2:'process',product3:'process'}
+const NEAR={product:'hero',product2:'process',product3:'process',scene1:'hero',scene2:'process',scene3:'hero',detail:'process'}
 export function compose(pkg,pack,{label,info={},data={},logo}={}){
  const m=pack.media||{},focus=pack.focus||{}
  const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,...(/^cut-/.test(name)?{cut:true}:{}),z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
@@ -179,7 +182,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(m.items?.[i%(m.items.length||1)])})
  return normalize({v:DOC,tpl:{id:pkg.manifest.id,version:pkg.manifest.version,title:pkg.manifest.title,style:pkg.manifest.style},
   ind:{id:pack.id,label:name},vocab:{...pack.vocab,...copy},
-  form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
+  form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent&&!pkg.defaults.theme?.keep?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
   data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map((n,i)=>({...pack.gallery?.[i],image:shot(n)})),
   banners:own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))}})
 }

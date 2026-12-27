@@ -5,7 +5,7 @@ import {blocks,looks} from '../blocks.mjs'
 import {validatePackage,FLAGS,PLACES} from '../package.mjs'
 import {industries,packages,latest} from '../../../templates/registry.mjs'
 const app=$('#app');let db,find='',cat='',kind=''
-const PERM=[['move','순서 이동'],['hide','숨기기'],['remove','삭제'],['text','문구 수정'],['image','사진 교체'],['variant','모양 변경']],PLACE={hero:'업종 대표 사진',process:'업종 과정 사진',store:'업종 매장 사진',product:'업종 대표 상품 사진',product2:'업종 상품 사진 2',product3:'업종 상품 사진 3'}
+const PERM=[['move','순서 이동'],['hide','숨기기'],['remove','삭제'],['text','문구 수정'],['image','사진 교체'],['variant','모양 변경']],PLACE={hero:'업종 대표 사진',process:'업종 과정 사진',store:'업종 매장 사진',product:'업종 대표 상품 사진',product2:'업종 상품 사진 2',product3:'업종 상품 사진 3',scene1:'넓은 배경 사진 1',scene2:'넓은 배경 사진 2',scene3:'넓은 배경 사진 3',detail:'업종 소품 사진'}
 const source={repo:'기본 견본',custom:'관리자 견본',legacy:'기존 방식'}
 const bar=(t,x='')=>`<header class="bar"><a class="ic" href="${t==='홈페이지 견본 관리'?'/projects.html':'#/'}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a><b>${h(t)}</b><span class="sp"></span>${x}</header>`
 async function load(){db=await api('tpl.list')}

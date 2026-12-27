@@ -1,0 +1,134 @@
+{
+ "theme": {
+  "accent": "#ffcf1f",
+  "font": "pretendard",
+  "motion": true,
+  "keep": true
+ },
+ "menu": [
+  {
+   "label": "{grade}",
+   "to": "items"
+  },
+  {
+   "label": "{steps}",
+   "to": "steps"
+  },
+  {
+   "label": "{gallery}",
+   "to": "gallery"
+  },
+  {
+   "label": "{visit}",
+   "to": "branches"
+  }
+ ],
+ "sections": [
+  {
+   "id": "hero",
+   "type": "hero",
+   "variant": "lookup",
+   "d": {
+    "kicker": "{cKicker}",
+    "title": "{cHeadline}",
+    "body": "{cLead}",
+    "cta": {
+     "label": "{action}",
+     "to": "inquiry"
+    },
+    "image": "product",
+    "note": "{cPriceNote}",
+    "cta2": {
+     "label": "{gallery} 보기",
+     "to": "#gallery"
+    }
+   }
+  },
+  {
+   "id": "stats",
+   "type": "stats",
+   "variant": "line",
+   "d": {}
+  },
+  {
+   "id": "items",
+   "type": "items",
+   "variant": "grade",
+   "d": {
+    "title": "{grade}",
+    "body": "{cItemsLead}"
+   }
+  },
+  {
+   "id": "steps",
+   "type": "steps",
+   "variant": "row",
+   "d": {
+    "title": "{cSteps}"
+   }
+  },
+  {
+   "id": "gallery",
+   "type": "gallery",
+   "variant": "strip",
+   "d": {
+    "title": "{cGallery}"
+   }
+  },
+  {
+   "id": "branches",
+   "type": "branches",
+   "variant": "cards",
+   "d": {
+    "title": "{visit}",
+    "image": "store"
+   }
+  },
+  {
+   "id": "reviews",
+   "type": "reviews",
+   "variant": "cards",
+   "d": {
+    "title": "{review}"
+   }
+  },
+  {
+   "id": "band",
+   "type": "banner",
+   "variant": "band",
+   "d": {
+    "title": "{cBand}",
+    "cta": {
+     "label": "{action}",
+     "to": "inquiry"
+    }
+   }
+  },
+  {
+   "id": "inquiry",
+   "type": "inquiry",
+   "variant": "form",
+   "d": {
+    "title": "{cInquiry}",
+    "body": "{cInquiryLead}",
+    "done": "접수했습니다. 확인 후 연락드리겠습니다."
+   }
+  },
+  {
+   "id": "notices",
+   "type": "notices",
+   "variant": "list",
+   "d": {
+    "title": "공지사항"
+   }
+  },
+  {
+   "id": "faq",
+   "type": "faq",
+   "variant": "fold",
+   "d": {
+    "title": "자주 묻는 질문"
+   }
+  }
+ ]
+}

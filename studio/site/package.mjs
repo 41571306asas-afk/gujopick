@@ -1,7 +1,7 @@
 // 견본 패키지 규격 검사. 관리자 화면 등록과 저장소 빌드가 같은 규칙을 쓴다.
 import {blocks,looks} from './blocks.mjs'
 import {normalize,FONTS,DOC,ACTIONS,fail} from './model.mjs'
-export const PLACES=['hero','process','store','product','product2','product3']
+export const PLACES=['hero','process','store','product','product2','product3','scene1','scene2','scene3','detail']
 export const FLAGS={new:'신규',popular:'인기',recommended:'추천'}
 const need=(ok,msg)=>{if(!ok)fail(msg)}
 const str=(v,n)=>String(v??'').trim().slice(0,n)

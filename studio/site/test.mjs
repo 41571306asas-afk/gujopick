@@ -22,6 +22,7 @@ await change(s=>{s.user.role='owner';return {}},'session-'+digest(jar.owner.spli
 const px='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const upload=async who=>{const r=await call(who,studio,{body:{op:'file',src:'data:image/png;base64,'+px}});assert.equal(r.status,200);return r.body.key}
 
+const info={shop:'시험전자',owner:'시험대표',registration:'0000000000',phone:'0200000000',address:'서울 중구 세종대로 110',hours:'평일 10시'}
 // 1. 견본 × 업종: 토큰이 남지 않고, 저장소에 등록된 모든 견본이 5개 업종으로 그려진다.
 for(const id of Object.keys(latest))for(const f of fixtures){
  const pkg=packages[id+'@'+latest[id]],pack=model.matchIndustry(industries,f.industry);assert.equal(pack.id,f.id)
@@ -43,10 +44,17 @@ for(const c of ['#ffffff','#000000','#ffee00','#0000ff','#ff4a1c']){const p=mode
  const odd=model.normalize({...d,sections:[...d.sections,{id:'odd',type:'hero',variant:'slip',d:{}}]});assert.equal(odd.sections.at(-1).variant,'shop')
  const old=packages['slip@'+latest.slip],back=model.switchTemplate(own,old,pack);assert.equal(back.data.deals.length,1);assert(back.sections.every(s=>!['quick','board'].includes(s.type)))
  assert.throws(()=>validatePackage({...structuredClone(old),defaults:{...old.defaults,sections:[...old.defaults.sections,{id:'board',type:'board',variant:'flow',d:{}}]}},{styles:Object.keys(styles)}))}
+// 스타일이 허용한 모든 섹션 모양을 빈 내용과 가득 찬 내용으로, 편집 화면과 공개 화면에서 그려 본다.
+{const {blocks,looks}=await import('./blocks.mjs'),{renderBody}=await import('./render.mjs'),full=Object.fromEntries(Object.entries(model.LISTS).map(([k,l])=>[k,Array.from({length:3},(_,i)=>Object.fromEntries(Object.entries(l.fields).map(([n,[,x]])=>[n,typeof x==='string'?{src:'media:phone-desk'}:n==='grades'?'가: 1,000원\n나 2,000원':n==='price'?'1,000원':'내용'+i])))]))
+ let n=0;for(const style of Object.keys(styles)){const id=style.split('@')[0],pkg=packages[style],base=model.compose(pkg,industries[0],{info})
+  for(const type of Object.keys(blocks))if(type!=='hero')for(const variant of looks(style,type))for(const data of [full,Object.fromEntries(Object.keys(full).map(k=>[k,[]]))]){
+   const d=model.normalize({...base,data,sections:[base.sections[0],{id:'probe',type,variant,d:{title:'시험 제목',body:'본문',image:{src:'media:phone-desk'},url:'https://youtu.be/x'}}]});assert.equal(d.sections[1].variant,variant)
+   for(const edit of [true,false]){const h=renderBody(d,{edit,media});assert(!/undefined|\[object|NaN/.test(h),[id,type,variant,edit].join(' '));n++}}
+  if(id!=='slip')assert(renderBody(base,{media}).includes('class="dock"'),id+' 모바일 빠른 문의')}
+ const g=(await import('./blocks.mjs')).gradesOf({w:{}},{price:'문의',grades:'S급 520,000원\nA급: 410,000원\n파손'});assert.deepEqual(g,[['S급','520,000원'],['A급','410,000원'],['파손','문의']]);console.log('  섹션 모양 '+n+'가지 확인')}
 console.log('PASS templates x industries, tokens, contrast, SEO')
 
 // 2. 작성 → 저장 → 게시
-const info={shop:'시험전자',owner:'시험대표',registration:'0000000000',phone:'0200000000',address:'서울 중구 세종대로 110',hours:'평일 10시'}
 assert((await api('a',{action:'site.catalog'})).templates.some(t=>t.id==='mall'))
 const {id}=await api('a',{action:'site.create',template:'mall',industry:'중고폰 매입',info})
 let o=await api('a',{action:'site.open',id});assert.equal(o.draft.ind.id,'phone');assert.equal(o.live,null)

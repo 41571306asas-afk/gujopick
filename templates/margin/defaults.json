@@ -1,0 +1,160 @@
+{
+ "theme": {
+  "accent": "#5f4b9b",
+  "font": "pretendard",
+  "motion": true,
+  "keep": true
+ },
+ "menu": [
+  {
+   "label": "{shop} 소개",
+   "to": "panel"
+  },
+  {
+   "label": "{visit}",
+   "to": "branches"
+  },
+  {
+   "label": "{gallery}",
+   "to": "gallery"
+  },
+  {
+   "label": "{price}",
+   "to": "items"
+  },
+  {
+   "label": "{inquiry}",
+   "to": "inquiry"
+  }
+ ],
+ "data": {
+  "banners": [
+   {
+    "small": "{steps}",
+    "title": "{cBannerOne}",
+    "image": "scene1"
+   },
+   {
+    "small": "{items}",
+    "title": "{cBannerTwo}",
+    "image": "scene2"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "hero",
+   "type": "hero",
+   "variant": "wide",
+   "d": {
+    "kicker": "{cKicker}",
+    "title": "{cHeadline}",
+    "body": "{cLead}",
+    "cta": {
+     "label": "{action}",
+     "to": "inquiry"
+    },
+    "image": "scene3"
+   }
+  },
+  {
+   "id": "items",
+   "type": "items",
+   "variant": "course",
+   "d": {
+    "title": "{cItems}",
+    "body": "{cItemsLead}"
+   }
+  },
+  {
+   "id": "panel",
+   "type": "panel",
+   "variant": "center",
+   "d": {
+    "title": "{cSceneOne}",
+    "body": "{cSceneTwo}",
+    "cta": {
+     "label": "{steps}",
+     "to": "#steps"
+    },
+    "image": "process"
+   }
+  },
+  {
+   "id": "branches",
+   "type": "branches",
+   "variant": "strip",
+   "d": {
+    "title": "{visit}",
+    "image": "store"
+   }
+  },
+  {
+   "id": "zone",
+   "type": "quick",
+   "variant": "zone",
+   "d": {
+    "title": "{cSide}",
+    "image": "detail"
+   }
+  },
+  {
+   "id": "gallery",
+   "type": "gallery",
+   "variant": "stage",
+   "d": {
+    "title": "{cGallery}"
+   }
+  },
+  {
+   "id": "steps",
+   "type": "steps",
+   "variant": "row",
+   "d": {
+    "title": "{cSteps}"
+   }
+  },
+  {
+   "id": "staff",
+   "type": "staff",
+   "variant": "row",
+   "d": {
+    "title": "{cStaff}"
+   }
+  },
+  {
+   "id": "reviews",
+   "type": "reviews",
+   "variant": "cards",
+   "d": {
+    "title": "{review}"
+   }
+  },
+  {
+   "id": "inquiry",
+   "type": "inquiry",
+   "variant": "form",
+   "d": {
+    "title": "{cInquiry}",
+    "body": "{cInquiryLead}",
+    "done": "접수했습니다. 확인 후 연락드리겠습니다."
+   }
+  },
+  {
+   "id": "notices",
+   "type": "notices",
+   "variant": "list",
+   "d": {
+    "title": "공지사항"
+   }
+  },
+  {
+   "id": "faq",
+   "type": "faq",
+   "variant": "fold",
+   "d": {
+    "title": "자주 묻는 질문"
+   }
+  }
+ ]
+}

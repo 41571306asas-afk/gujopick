@@ -53,7 +53,8 @@ export function runtime(win){
  $('[data-find]').forEach(b=>b.onclick=()=>boxes[0]?.find())
  $('[data-kind]').forEach(a=>a.addEventListener('click',()=>boxes[0]?.pick(a.dataset.kind)))
  // 상품에서 문의를 누르면 문의 양식에 그 상품을 골라 둔다.
- $('[data-ask]').forEach(a=>a.addEventListener('click',()=>{const s=d.querySelector('form[data-lead] select[name=item]');if(s&&[...s.options].some(o=>o.value===a.dataset.ask))s.value=a.dataset.ask}))
+ const choose=v=>{const s=d.querySelector('form[data-lead] select[name=item]');if(s&&[...s.options].some(o=>o.value===v))s.value=v;$('form[data-lead] input[name=item]').forEach(x=>{if(x.value===v)x.checked=true})}
+ $('[data-ask]').forEach(a=>a.addEventListener('click',()=>{choose(a.dataset.ask)}))
  $('[data-up]').forEach(b=>{b.onclick=()=>win.scrollTo({top:0,behavior:motion?'smooth':'auto'});const see=()=>{b.hidden=win.scrollY<500};win.addEventListener('scroll',see,{passive:true});see()})
  // 배너: 손가락으로 넘기거나 버튼으로 넘기고, 5초마다 자동으로 넘어간다. 멈춤 버튼과 초점·마우스에서 멈춘다.
  $('[data-slides]').forEach(box=>{
@@ -66,6 +67,12 @@ export function runtime(win){
   box.addEventListener('pointerenter',()=>over=true);box.addEventListener('pointerleave',()=>over=false);box.addEventListener('focusin',()=>over=true);box.addEventListener('focusout',()=>over=false)
   win.setInterval(()=>{if(!stop&&!over&&!d.hidden&&box.getBoundingClientRect().bottom>0)to(at()+1)},5000)
  })
+ // 품목을 고르면 옵션별 금액을 바꿔 보여준다.
+ $('[data-lookup]').forEach(box=>{const s=box.querySelector('select'),L=$('.lk-i',box),show=()=>L.forEach(x=>{x.hidden=x.dataset.n!==s.value});s.onchange=show;show();$('[data-ask-now]',box).forEach(a=>a.addEventListener('click',()=>choose(s.options[s.selectedIndex].text)))})
+ // 옆으로 넘기는 줄: 한 장씩 이동
+ $('[data-rail]').forEach(box=>{const u=box.querySelector('ul');$('[data-go]',box).forEach(b=>b.onclick=()=>{const w=u.children[0]?.getBoundingClientRect().width||u.clientWidth,end=u.scrollWidth-u.clientWidth-4,x=u.scrollLeft+b.dataset.go*w;u.scrollTo({left:x<-w/2?end:u.scrollLeft>=end&&b.dataset.go>0?0:x,behavior:motion?'smooth':'auto'})})})
+ // 세로 화면 이동 점
+ $('[data-dots]').forEach(n=>{const L=$('a',n),T=L.map(a=>d.querySelector(a.getAttribute('href')));const see=()=>{let k=-1;T.forEach((t,i)=>{if(t.getBoundingClientRect().top<win.innerHeight*.5)k=i});const last=T[T.length-1].getBoundingClientRect().bottom;n.classList.toggle('gone',last<win.innerHeight*.4);d.documentElement.classList.toggle('past',last<win.innerHeight*.35);L.forEach((a,i)=>a.classList.toggle('on',i===k))};win.addEventListener('scroll',see,{passive:true});see()})
  // 시세판: 칸보다 내용이 길 때만 흐르게 한다. 움직임을 끈 기기에서는 직접 넘겨 본다.
  if(motion)$('[data-flow]').forEach(box=>{
   const cols=$('ul',box),side=win.getComputedStyle(box).flexDirection==='column'
@@ -82,7 +89,7 @@ export function runtime(win){
    e.preventDefault();if(!form.dataset.lead||btn.disabled)return
    const bad=$('input,select,textarea',form).find(x=>!x.checkValidity())
    if(bad){bad.focus();say(bad.name==='consent'?'개인정보 전달에 동의해 주세요.':'필수 항목을 입력해 주세요.',true);return}
-   const v={answers:{}};new win.FormData(form).forEach((x,k)=>{if(typeof x!=='string')return;if(/^q\d+$/.test(k))v.answers[k]=x;else v[k]=x})
+   const v={answers:{}};new win.FormData(form).forEach((x,k)=>{if(typeof x!=='string')return;if(/^q\d+$/.test(k))v.answers[k]=x;else v[k]=k==='item'&&v.item?v.item+', '+x:x})
    btn.disabled=true;say('보내는 중입니다.')
    try{
     v.photos=[];for(const f of [...(form.querySelector('input[type=file]')?.files||[])].slice(0,3))v.photos.push(await shrink(f))

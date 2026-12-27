@@ -366,6 +366,118 @@
    "alt": "갤럭시 세 대",
    "w": 1077,
    "h": 954
+  },
+  "hair-braid": {
+   "from": "https://unsplash.com/photos/ZvPoZtY-0ng",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "땋은 머리 뒷모습",
+   "w": 1800,
+   "h": 1196
+  },
+  "hair-mono": {
+   "from": "https://unsplash.com/photos/I9BkyUasL1Y",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "낮게 땋은 머리",
+   "w": 1800,
+   "h": 1196
+  },
+  "hair-red": {
+   "from": "https://unsplash.com/photos/p5MaMz7rxYU",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "붉은 컬러와 옆 땋기",
+   "w": 561,
+   "h": 876
+  },
+  "hair-twist": {
+   "from": "https://unsplash.com/photos/S2QtsqLkysk",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "트위스트 브레이드",
+   "w": 592,
+   "h": 834
+  },
+  "hair-short": {
+   "from": "https://unsplash.com/photos/fmbnp_Oy1-I",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "짧은 머리 뒷모습",
+   "w": 592,
+   "h": 740
+  },
+  "hair-dry": {
+   "from": "https://unsplash.com/photos/FkAZqQJTbXM",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "드라이하는 손",
+   "w": 1800,
+   "h": 1196
+  },
+  "hair-tools": {
+   "from": "https://unsplash.com/photos/KVVjmb3IIL8",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "빗과 가위를 든 손",
+   "w": 1800,
+   "h": 1196
+  },
+  "hair-studio": {
+   "from": "https://unsplash.com/photos/jsuWg7IXx1k",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "거울이 있는 미용실",
+   "w": 1032,
+   "h": 896
+  },
+  "hair-barber": {
+   "from": "https://unsplash.com/photos/fa0DqQ91dWU",
+   "license": "Unsplash License",
+   "scope": "sample",
+   "alt": "조명이 있는 미용 의자",
+   "w": 596,
+   "h": 896
+  },
+  "pet-tie": {
+   "from": "https://unsplash.com/photos/_SwQCNo5X6E",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "넥타이를 한 비숑",
+   "w": 592,
+   "h": 706
+  },
+  "pet-corgi": {
+   "from": "https://unsplash.com/photos/_Uno-jA_9Ns",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "웃는 코기",
+   "w": 1190,
+   "h": 896
+  },
+  "pet-banana": {
+   "from": "https://unsplash.com/photos/Qb7D1xw28Co",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "잠옷을 입은 강아지",
+   "w": 594,
+   "h": 766
+  },
+  "pet-duo": {
+   "from": "https://unsplash.com/photos/gWNnnzho1ds",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "꽃밭 앞의 강아지 두 마리",
+   "w": 592,
+   "h": 460
+  },
+  "pet-terrier": {
+   "from": "https://unsplash.com/photos/N04FIfHhv_k",
+   "license": "Unsplash License",
+   "scope": "customer",
+   "alt": "분홍 배경의 강아지",
+   "w": 1800,
+   "h": 1196
   }
  }
 }

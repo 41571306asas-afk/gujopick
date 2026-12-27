@@ -133,6 +133,25 @@ def shop(v,mode):
     v.click('[data-items] .goods>li:visible .ask');v.wait_for_timeout(500);ok(f'{mode} 상품에서 문의로 이동',v.input_value('form select[name=item]')=='맥북')
     v.click('[data-all]');v.wait_for_timeout(200);ok(f'{mode} 접기',v.locator('.items-shelf.all').count()==0)
 
+def templates(b):
+    """새 견본마다: 만들기 → 편집 화면에서 글자 수정 → 게시 → 방문자 PC·모바일"""
+    c=b.new_context(viewport={'width':1440,'height':900});g=c.new_page();g.on('pageerror',lambda e:ok('스크립트 오류 '+str(e),False));g.goto(B+'/qa/login?who=customer')
+    for n,(t,kind,act) in enumerate([('gauge','중고 전자제품','이 기종으로 문의하기'),('fork','중고 전자제품','판매하기'),('class','애견미용실','여러 개 고를 수 있습니다'),('wave','애견미용실','길찾기'),('towns','헤어샵','길찾기'),('look','헤어샵','예약 문의'),('margin','헤어샵','예약 문의'),('panels','헤어샵','예약 문의')]):
+        g.goto(B+'/qa/login?who=customer')  # 계정마다 무료 게시 수에 한도가 있어 견본마다 새 계정을 쓴다
+        r=g.evaluate(api,{'action':'site.create','template':t,'industry':kind,'info':{'shop':'시험 '+t,'owner':'시험대표','registration':'22081100%02d'%n,'phone':'010-3000-100'+str(n),'address':'인천 남동구 예술로 149','hours':'평일 10:00–19:00'}});g.goto(B+'/maker.html#/edit/'+r['j']['id']);g.reload();g.wait_for_selector('.ed');g.wait_for_timeout(700)
+        f=g.frame_locator('.frame');h=f.locator('h1');h.click();g.keyboard.press('Control+A');g.keyboard.type('새 제목 '+t);f.locator('.foot').click(position={'x':5,'y':5});g.wait_for_timeout(500);g.wait_for_function("document.querySelector('.st').textContent==='저장됨'",timeout=9000);shot(g,f'tpl-{t}-edit.png')
+        g.click('[data-a=publish]');g.check('dialog input[type=checkbox]');g.click('dialog .go');g.wait_for_selector('text=게시했습니다',timeout=15000);u=g.input_value('dialog input')
+        for mode,w,hh in [('pc',1440,900),('m',390,844)]:
+            v=b.new_context(viewport={'width':w,'height':hh}).new_page();v.on('pageerror',lambda e:ok('스크립트 오류 '+str(e),False));v.goto(u);v.wait_for_timeout(1500);t1=v.inner_text('h1');body=v.inner_text('body');wide=v.evaluate('document.documentElement.scrollWidth-innerWidth');broken=v.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length")
+            ok(f'{t} {mode} 만들기·수정·게시',t1=='새 제목 '+t and act in body and wide<=0 and broken==0 and not re.search(r'\{[a-zA-Z]+',body))
+            if t=='gauge':v.select_option('[data-lookup] select',label='맥북');ok('gauge '+mode+' 품목을 고르면 금액이 바뀜',v.locator('.lk-i:visible img').get_attribute('alt')=='맥북');v.click('[data-ask-now]');ok('gauge '+mode+' 고른 품목이 문의에 들어감',v.input_value('form select[name=item]')=='맥북')
+            if t=='class' and mode=='m':
+                v.check('input[name=item] >> nth=0',force=True);v.check('input[name=item] >> nth=1',force=True);v.fill('form [name=name]','김손님');v.fill('form [name=phone]','010-2222-3333');[x.fill('푸들 3살') for x in v.locator('form input[required][name^=q]').all()];v.check('form [name=consent]');v.click('form button[type=submit]');v.wait_for_timeout(1500);ok('class 여러 메뉴 문의 접수','접수번호' in v.inner_text('.q-msg'))
+                s=g.evaluate(api,{'action':'site.leads','id':r['j']['id']})['j'];ok('class 고른 메뉴가 함께 저장됨',', ' in json.dumps(s,ensure_ascii=False).split('"item": "')[1].split('"')[0])
+            v.close()
+        g.evaluate("document.querySelector('dialog').close()")
+    c.close()
+
 def industries(b):
     # 서로 다른 다섯 업종을 화면에서 직접 만들고 게시한다
     cases=[('중고 전자제품','전자마켓','매입 견적 신청','phone'),('애견미용실','몽글살롱','미용 예약 문의','pet'),('헤어샵','결 헤어','예약 문의','hair'),('동네 카페','느린오후','메뉴 보기','cafe'),('경영 컨설팅','정리와실행','상담 신청','company')]
@@ -150,7 +169,7 @@ def industries(b):
 
 def admin(b):
     c=b.new_context(viewport={'width':1440,'height':950},accept_downloads=True);a=c.new_page();a.on('pageerror',lambda e:print('ERR',e));a.on('console',lambda m:m.type=='error' and 'load resource' not in m.text and print('CON',m.text[:240]))
-    a.goto(B+'/qa/login?who=owner');a.goto(B+'/maker-admin.html');a.wait_for_selector('.adm-r');a.wait_for_timeout(500);n=a.locator('.adm-r').count();ok(f'견본 목록 {n}개',n==29);shot(a,'s1.png')
+    a.goto(B+'/qa/login?who=owner');a.goto(B+'/maker-admin.html');a.wait_for_selector('.adm-r');a.wait_for_timeout(500);n=a.locator('.adm-r').count();ok(f'견본 목록 {n}개',n==37);shot(a,'s1.png')
     a.fill('.tools input','새로고침');ok('견본 검색',a.locator('.adm-r').count()==1);a.locator('[data-id=mall] [name=flag][value=popular]').check();a.wait_for_timeout(400)
     # 실제 고객 정보로 시험
     a.click('[data-id=mall] [data-do=view]');a.wait_for_function("document.querySelectorAll('dialog [data-c] option').length>1");a.select_option('dialog [data-c]',index=1);a.wait_for_timeout(2500);t=a.locator('dialog iframe').get_attribute('srcdoc');ok('실제 고객 정보로 미리보기','전자마켓' in t and '정식 운영' in t or '전자마켓' in t);shot(a,'s2.png');a.click('dialog [data-m=m]');a.wait_for_timeout(400);a.click('dialog [data-close]')
@@ -178,7 +197,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     only=sys.argv[2] if len(sys.argv)>2 else ''
     if not only:c,U=start(b);editing(b,c,U)
-    for k,fn in (('industries',industries),('journey',journey),('admin',admin)):
+    for k,fn in (('templates',templates),('industries',industries),('journey',journey),('admin',admin)):
         if only in ('',k):fn(b)
     b.close()
 print('실패 '+str(len(bad))+'건');sys.exit(bool(bad))
