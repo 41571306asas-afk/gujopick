@@ -1,8 +1,23 @@
 const previews=new WeakMap(),adjustments=new WeakMap(),photoRuns=new WeakMap()
+function studioLinks(){
+ document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[href]')
+  if(!a)return
+  const url=a.getAttribute('href')
+  if(!url.startsWith('#'))return
+  e.preventDefault()
+  if(url.startsWith('#/')){location.hash=url;return}
+  const dest=document.getElementById(url.slice(1))
+  if(dest)dest.scrollIntoView({behavior:'smooth'})
+  else if(url==='#'||url==='#top')window.scrollTo(0,0)
+ },true)
+}
 function studioProfile(f,b,o,strict){
  const treatment={...o?.profile?.treatment,...adjustments.get(f)}
  for(const k of slots)if(b['remove'+k]&&!f.elements[k].files.length)delete treatment[k]
- return business({...b,treatment},strict)
+ const source=o?.profile||f.gpSeed
+ const same=source?.industry===b.industry
+ return business({...b,treatment,sector:same?source.sector:'',action:same?source.action:'',background:source?.background},strict)
 }
 function editor(o){
  const p=o?.profile||{},editing=!!o,labels=['로고','대표 · 상품 1','상품 2','상품 3','상품 4','상품 5','매장','담당자 1','담당자 2','담당자 3']
@@ -10,7 +25,7 @@ function editor(o){
  bizFields.map(([k,label,len],i)=>'<label>'+label+(i<5?' *':'')+(['intro','items','team'].includes(k)?'<textarea name="'+k+'" maxlength="'+len+'">'+h(p[k])+'</textarea>':'<input maxlength="'+len+'" name="'+k+'" value="'+h(p[k])+'" '+(editing&&['registration','shop'].includes(k)?'readonly ':'')+(i<5?'required':'')+'>')+'</label>').join('')+
  '<h3>03　사진 배치</h3><p>상품 사진은 단색 배경을 자동으로 지우고 색감과 밝기를 보정합니다. 경계가 불분명하면 배경을 유지합니다. 게시 후 원본으로 되돌리려면 사진을 다시 올려주세요.</p><small>직접 사용할 권리가 있는 사진만 선택하세요. 빈 칸은 등록한 상품 사진을 순서대로 재사용합니다.</small>'+
  slots.map((k,i)=>'<label>'+labels[i]+'<input type="file" name="'+k+'" accept="image/jpeg,image/png,image/webp"></label>'+(i>=1&&i<=5?'<select aria-label="'+labels[i]+' 처리 방식" data-adjust="'+k+'"><option value="auto">자동 보정 · 배경 분리</option><option value="tone">보정만 적용</option><option value="original">원본 구도와 색 유지</option></select><small data-note="'+k+'" role="status"></small>':'')+(o?.images[k]?'<label><input type="checkbox" name="remove'+k+'"> 현재 사진 삭제</label>':'')).join('')+
- '</div><div class="stickyPreview"><strong>실시간 미리보기</strong><small data-motion></small><iframe sandbox="allow-scripts" title="선택한 원본 시안"></iframe><button type="button" data-expand="1">크게 보기</button><p data-error role="alert"></p></div></div>'+
+ '</div><div class="stickyPreview"><strong>실시간 미리보기</strong><small data-motion></small><iframe sandbox="allow-scripts" title="선택한 원본 시안"></iframe><button type="button" data-expand="1">PC · 모바일 크게 보기</button><p data-error role="alert"></p></div></div>'+
  consent('업체 정보와 사진을 인터넷에 공개하며 게시 권한이 있습니다.')+'<p>사업자번호당 최초 1시간 무료 · 입금 확인 후 정식 운영 · 제작비 99,000원 · 자동 결제 없음</p><button type="submit">'+(editing?'변경 내용 게시':'무료 홈페이지 게시')+'</button></form></details>'
 }
 function projectSite(o,a){
@@ -39,7 +54,7 @@ function paint(f){
   if(state[k])pics[k]=state[k]
   else if(!b['remove'+k]&&o?.images[k])pics[k]='/api/projects?trial='+o.trial.key+'&asset='+k
  }
- f.querySelector('iframe').srcdoc=businessPage(studioProfile(f,b,o,false),pics,'',!o?.paid)
+ f.querySelector('iframe').srcdoc=businessPage(studioProfile(f,b,o,false),pics,'',!o?.paid).replace('</head>',()=>'<script>('+studioLinks.toString()+')()</script></head>')
 }
 async function readPicture(input){
  const f=input.form,k=input.name,file=input.files[0]
@@ -84,9 +99,22 @@ root.addEventListener('change',e=>{if(e.target.matches('.builder input[type=file
 root.addEventListener('click',e=>{
  if(e.target.dataset.expand){
   const f=e.target.form;paint(f)
-  sheet.innerHTML='<button type="button">닫기</button><iframe sandbox="allow-scripts" title="크게 보기" style="width:100%;height:75vh;border:0"></iframe>'
-  sheet.querySelector('button').onclick=()=>sheet.close()
-  sheet.querySelector('iframe').srcdoc=f.querySelector('iframe').srcdoc
+  sheet.classList.add('wideView')
+  sheet.innerHTML='<div><button type="button" data-device="1366">PC</button><button type="button" data-device="390">모바일</button><button type="button" data-close>닫기</button></div><div class="stage"><iframe sandbox="allow-scripts" title="크게 보기"></iframe></div>'
+  const stage=sheet.querySelector('.stage'),frame=stage.querySelector('iframe')
+  let width=innerWidth<850?390:1366
+  const fit=()=>{
+   const scale=Math.min(1,stage.clientWidth/width)
+   if(!scale)return
+   Object.assign(frame.style,{width:width+'px',height:Math.ceil(stage.clientHeight/scale)+'px',transform:'scale('+scale+')',left:Math.max(0,(stage.clientWidth-width*scale)/2)+'px'})
+   for(const b of sheet.querySelectorAll('[data-device]'))b.setAttribute('aria-pressed',String(+b.dataset.device===width))
+  }
+  for(const b of sheet.querySelectorAll('[data-device]'))b.onclick=()=>{width=+b.dataset.device;fit()}
+  sheet.querySelector('[data-close]').onclick=()=>sheet.close()
+  const ro=new ResizeObserver(fit)
+  sheet.addEventListener('close',()=>{ro.disconnect();sheet.classList.remove('wideView');sheet.replaceChildren()},{once:true})
   sheet.showModal()
+  ro.observe(stage);fit()
+  frame.srcdoc=f.querySelector('iframe').srcdoc
  }
 })
