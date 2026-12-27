@@ -28,6 +28,17 @@ export default async function handler(req,res){
   }
   if(op==='state'&&user.role==='owner'&&configured())info.google=!!await credential(user)
   if(op==='website')check(preview,'홈페이지 제작 신청서를 이용하세요.')
+  if(op==='previewDeposit'){
+   check(preview&&user.role==='owner', '프리뷰 관리자 전용입니다.',403)
+   const {reconcile,kst}=await import('../studio/deposits.mjs')
+   const {result}=await change(s=>{
+    const order=s.creditOrders.find(t=>t.receipt===b.id)
+    check(order?.bankCode&&order.email.endsWith('@example.invalid'))
+    const sample={tid:order.receipt.slice(3).replaceAll('-',''),accIn:String(order.price),accOut:'0',trdt:kst(Date.now()),remark1:order.bankCode}
+    return {result:reconcile(s,[sample],'remark1')}
+   })
+   return res.json(result)
+  }
   if(op==='monthly'){
    const {month,commands,failed}=await collectMonthly((await read()).value,user)
    if(!commands.length)return res.json({month,failed,saved:0})
