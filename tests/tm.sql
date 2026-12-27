@@ -1,0 +1,36 @@
+begin;
+do $$
+declare x jsonb; s text; t text; code text; id uuid; d jsonb:='{"phone":"01000000000","name":"테스트","call":"재통화","next":"2026-12-29T11:00","source":"테스트","deal":"계약","amount":99000,"sms":"1회 동의","proof":"테스트"}';
+begin
+ s:=encode(extensions.gen_random_bytes(32),'hex');
+ insert into gp.sessions(digest,member,expires) select extensions.digest(s,'sha256'),m.id,now()+interval '1 minute' from gp.members m where owner and active limit 1;
+ assert public.gp_tm_v1('list','{}','','')->>'auth'='false';
+ code:=public.gp_tm_v1('issue','{}',s,'')->>'code';
+ assert code is not null;
+ x:=jsonb_build_object('code',code,'id','7127','password',s);
+ t:=public.gp_tm_v1('activate',x,'','')->>'token';
+ assert t is not null;
+ assert public.gp_tm_v1('activate',x,'','')?'error';
+ assert public.gp_tm_v1('issue','{}','',t)?'error';
+ assert public.gp_tm_v1('list','{}','',t)->>'who'='유상덕';
+ perform public.gp_tm_v1('logout','{}','',t);
+ assert public.gp_tm_v1('list','{}','',t)?'error';
+ t:=public.gp_tm_v1('login',x,'','')->>'token';
+ assert t is not null;
+ id:=(public.gp_tm_v1('save',jsonb_build_object('data',d),'',t)->>'id')::uuid;
+ assert id is not null;
+ assert public.gp_tm_v1('save',jsonb_build_object('data',d),'',t)?'error';
+ x:=jsonb_build_object('id',id,'version',1,'body','테스트 발송 기록입니다.');
+ assert public.gp_tm_v1('sent',x,'',t)?'error';
+ perform public.gp_tm_v1('config','{"sender":"01000000000","optout":"0800000000"}',s,'');
+ assert public.gp_tm_v1('sent',x,'',t)?'id';
+ assert public.gp_tm_v1('sent',x,'',t)?'error';
+ x:=x||jsonb_build_object('version',2,'data',d||'{"call":"수신거부"}');
+ assert public.gp_tm_v1('save',x,'',t)?'id';
+ assert public.gp_tm_v1('sent',x||'{"version":3}','','')?'error';
+ assert public.gp_tm_v1('sent',x||'{"version":3}','',t)?'error';
+ assert jsonb_array_length(public.gp_tm_v1('history',x,s,'')->'events')=3;
+ perform public.gp_tm_v1('disable','{}',s,'');
+ assert public.gp_tm_v1('list','{}','',t)?'error';
+end $$;
+rollback;
