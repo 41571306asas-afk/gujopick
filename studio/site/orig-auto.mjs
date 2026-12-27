@@ -43,15 +43,40 @@ function source(name,p){
  return S[name]()
 }
 export function native(tpl,pack,label=''){const n=tpl.auto?.native;return !!n&&(n.packs||[]).includes(pack.id)&&(!n.words||new RegExp(n.words).test(label))}
-// 업종이 같아 원본 문구를 그대로 쓰는 견본도, 견본 상표가 적힌 자리는 업체 이름으로 바꾼다.
-export function brand(tpl,pack,label){const N=tpl.words||[],R=tpl.auto||{},W=lexicon(pack,label),t={};if(N.length)for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.g||!N.some(n=>s.v.includes(n)))continue;const v=R.t?.[k]??R.v?.[s.v.trim()];t[k]=v!==undefined?pour(v,W).trim():N.reduce((x,n)=>x.split(n).join('{shop}'),s.v)}
- const l={};for(const [k,L] of Object.entries(tpl.l)){let hit=0;const rows=L.rows.map(r=>{const o={...r};for(const c in r)if(typeof r[c]==='string'&&N.includes(r[c].replace(/[.·\s]+$/,'').trim())){o[c]=N.reduce((x,n)=>x.split(n).join('{shop}'),r[c]);hit=1}return o});if(hit)l[k]=rows}
- return {t,l}}
+// 업종이 같으면 원본 문구와 사진을 그대로 쓴다. 다만 견본 상표, 견본 업체의 실적·연혁·평점·할인·직원·동네 이름처럼 새 업체의 사실일 수 없는 자리는 업종에 맞춘 말로 바꾼다.
+const CLAIM=/\d+\s*%\s*(?:성장|증가|달성|만족)|할인|쿠폰|무료|무상|환불|무첨가|방부제|\d+개 항목|특허|인증받|당일|보증|since|평점|별점|만족도|재방문|재계약|누적|1위|수상|한정|경력|텀블러|가장 많|가장 잘|\d+명의|(?:19|20)\d\d(?:년(?!식)|\.|\s|$)|\d+\s*(?:년째|년 동안|년간|명으로)/i
+const TOWN=/분당|정자동|성수|연남|합정|홍대|북촌|종로|강남|논현|테헤란|마포|상암|송도|판교|용인|수원|성남|양평|가평|포천|강릉|속초|양양|태안|남해|거제|여수|제주|담양|서울|경기|강원/
+const KEEPNUM=/^별점$|연박|묶음|2박 이상|주말|박 ×|객실료|1인 1박|기준 인원|금요일/
+const WHOLE=/이벤트|^매장$|소식|지점|디자이너|트레이너|배너|사업|조직|한 팀에서|쇼룸/
+// soft: 견본이 가상의 제품을 소개하는 화면이라 제품 이름과 제원은 두고 동네 이름만 바꾼다.
+const free=v=>{const x=v.replace(/\s*(?:무료|무상|한정)\s*/g,' ').replace(/\s+/g,' ').trim();return v.length<24&&!/[.!?]/.test(v)&&x!==v&&(x.match(/[가-힣]/g)||[]).length>1&&!odd(x)&&!/[은는이가을를]$|부터$/.test(x)?x:v==='전액 환불'?'문의 후 안내':''}
+export const odd=v=>(CLAIM.test(v)||TOWN.test(v))&&!KEEPNUM.test(v)&&!/^(https?:|\/)/.test(v)
+const some=v=>typeof v==='string'?odd(v):!!v&&typeof v==='object'&&Object.values(v).some(some)
+const lean=v=>v.split(/[.!?]/.test(v)?/(?<=[.!?])\s+/:/(?<=,)\s+/).filter(x=>!odd(x)).join(' ').replace(/,\s*$/,'.').trim() // 사실일 수 없는 문장만 덜어 낸다
+export function brand(tpl,pack,label){
+ const R=tpl.auto||{},N=R.soft?[]:tpl.words||[],t={},l={},n={},zones=new Set(),A=autoOrig(tpl,pack,{label,force:1});if(!A)return {}
+ for(const [k,L] of Object.entries(tpl.l)){
+  if(!L.rows.length||L.laptop||(R.keep||[]).includes(k)||R.soft&&!TOWN.test(JSON.stringify(L.rows)))continue;const main=L.main!==undefined,mine=x=>N.some(y=>JSON.stringify(x).includes(y))
+  if(A.l[k]&&!main&&(L.fact||WHOLE.test(L.label)&&(some(L.rows)||/디자이너|트레이너/.test(L.label)))){
+   const swap=R.l[k]?.[0]!=='items'||!mine(L.rows)
+   l[k]=A.l[k].map((r,j)=>{const b=L.rows[r.$??j]||{},o={...r};if(swap)for(const [c,,x] of L.f)if(x.t==='img'&&b[c]!==undefined)o[c]=b[c];if(b.$pic)delete o.$pic;return o});if(L.s>=0&&!/배너/.test(L.label))zones.add(L.s);continue}
+  let hit=0;const rows=L.rows.map((r,j)=>{const a=A.l[k]?.[j],o={...r};let bad=0
+   for(const c in r){const v=r[c];if(typeof v==='string'&&N.includes(v.replace(/[.·\s]+$/,'').trim())){o[c]=N.reduce((x,y)=>x.split(y).join('{shop}'),v);hit=1;continue}
+    if(c[0]==='$'||String(L.main)===c)continue;const f=L.f.find(([x])=>String(x)===c)?.[2];if(f?.t==='text'&&typeof v==='string'&&odd(v)){hit=1;const x=free(v)||lean(v);if(x)o[c]=x;else if(main)o[c]='';else if(v.length<20&&a?.[c]!==undefined&&!/제목|이름/.test(L.f.find(([x])=>String(x)===c)[1]||''))o[c]=a[c];else bad=1}}
+   if(bad&&a){const y={...a,$:j};for(const [c,,x] of L.f)if(x.t==='img'&&r[c]!==undefined)y[c]=r[c];if(r.$pic)delete y.$pic;return y}return bad&&!L.fix?null:o}).filter(Boolean)
+  if(hit&&rows.length)l[k]=rows
+ }
+ for(const [k,s] of Object.entries(tpl.t)){if(s.a&&!TOWN.test(s.v)||s.off||s.g)continue;const name=N.some(x=>s.v.includes(x));if(!name&&!(R.soft?TOWN.test(s.v):odd(s.v)||zones.has(s.s)))continue
+  const x=R.soft||name||zones.has(s.s)||!/대여|주차/.test(s.v)?'':free(s.v);if(x)t[k]=x;else if(A.t[k]!==undefined)t[k]=A.t[k];else if(name)t[k]=N.reduce((x,y)=>x.split(y).join('{shop}'),s.v)}
+ for(const [k,v] of Object.entries(R.n||{}))if(v===0&&tpl.n[k])n[k]=0
+ return {t,l,n,hide:[...new Set([...(tpl.off||[]),...(R.own||[])])]}
+}
 // 다른 업종의 견본 후기를 보이지 않게, 후기 목록은 안내 문구로 비워 둔다. 안내 문구가 남은 채로는 게시되지 않는다.
 export const ASK='받은 후기를 여기에 적어 주세요'
-export function autoOrig(tpl,pack,{label='',take}={}){
- const R=tpl.auto;if(!R||native(tpl,pack,label))return null
- const W=lexicon(pack,label),A=allot(pack),shot=n=>n?{src:'media:'+n,fx:50,fy:50,z:1}:undefined,t={},l={},i={},n={},m={},alts=[]
+export function autoOrig(tpl,pack,{label='',force}={}){
+ const R=tpl.auto;if(!R||!force&&native(tpl,pack,label))return null
+ const W=lexicon(pack,label),A=allot(pack),own=force&&Object.entries(R.l||{}).find(([k,v])=>v[0]==='items'&&tpl.l[k]?.main!==undefined);if(own)W.ni=String(tpl.l[own[0]].rows.length)
+ const shot=n=>n?{src:'media:'+n,fx:50,fy:50,z:1}:undefined,t={},l={},i={},n={},m={},alts=[]
  A.keep(pack.items.length)
  // 사진 자리: 첫 화면, 과정, 공간 순서로 채우고 나머지는 갤러리 사진을 쓴다.
  const order=['hero','process','store','scene'];let at=0

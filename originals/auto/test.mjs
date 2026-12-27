@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {understand,trades,trade} from '../../studio/site/trade.mjs'
 import {composeOrig,normalizeOrig,fit,reviewOrig} from '../../studio/site/orig-model.mjs'
 import {render,textOf,rowsOf} from '../../studio/site/orig-render.mjs'
-import {native} from '../../studio/site/orig-auto.mjs'
+import {native,odd} from '../../studio/site/orig-auto.mjs'
 import {stock} from '../../templates/stock.mjs'
 import {compose} from '../../studio/site/model.mjs'
 import {packages,latest} from '../../templates/registry.mjs'
@@ -26,7 +26,9 @@ for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json
  const [kind,[,word]]=Object.entries(FAMILY).find(([,[re]])=>re.test(tpl.id))||[0,[0,null]]
  for(const [label,pack] of packs){
   const doc=composeOrig(tpl,{label,info,pack}),who=tpl.id+' × '+label;made++
-  if(native(tpl,pack,label)){{const N=tpl.words||[],x=Object.keys(doc.t).find(k=>!N.some(n=>tpl.t[k].v.includes(n)));if(x)say(who,'같은 업종인데 원본 문구가 바뀜',x);const y=reviewOrig(doc,tpl).left.find(x=>x.kind==='t'||N.includes(x.text.replace(/\W+$/,'')));if(y)say(who,'견본 상표가 남음',y.text)};continue}
+  if(native(tpl,pack,label)){{const N=tpl.words||[],see=s=>!(s.s>=0&&doc.hide.includes(s.s)),L0=[];const y=reviewOrig(doc,tpl).left.find(x=>!tpl.auto.soft&&(x.kind==='t'||N.includes(x.text.replace(/\W+$/,''))));if(y)say(who,'견본 상표가 남음',y.text)
+   if(!tpl.auto.soft){for(const [k,s] of Object.entries(tpl.t))if(!s.a&&!s.off&&!s.g&&see(s)&&odd(textOf(tpl,doc,k)))say(who,'견본 업체의 실적이나 동네가 남음',k,textOf(tpl,doc,k).slice(0,40))
+    for(const [k,X] of Object.entries(tpl.l))if(see(X)&&X.main===undefined&&!X.laptop&&!(tpl.auto.keep||[]).includes(k))(function go(v){if(typeof v==='string'){if(odd(v))say(who,'견본 업체의 실적이나 동네가 남음',k,v.slice(0,40))}else if(v&&typeof v==='object'&&!v.src)Object.values(v).forEach(go)})(rowsOf(tpl,doc,k))}}continue}
   if(!doc.auto||doc.ind.id!==pack.id)say(who,'업종 기록 없음')
   // 저장했다가 다시 열어도 그대로여야 한다
   if(JSON.stringify(fit(normalizeOrig(JSON.parse(JSON.stringify(doc))),tpl))!==JSON.stringify(doc))say(who,'저장 뒤 달라짐')
