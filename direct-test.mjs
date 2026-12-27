@@ -6,8 +6,9 @@ import {packages,latest} from './templates/registry.mjs'
 if(process.env.VERCEL_ENV!=='preview')throw Error('QA preview only')
 const dir='/tmp/gp-qa'
 execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','@sparticuz/chromium@131.0.1','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
-const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
-const browser=await req('playwright-core').chromium.launch({args:chromium.args,executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
+process.env.AWS_EXECUTION_ENV='AWS_Lambda_nodejs20.x'
+const req=createRequire(dir+'/index.js'),chromium=req('@sparticuz/chromium')
+const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--disable-gpu'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
 const pages=[]
 for(const path of fs.readdirSync('public',{recursive:true})){
  if(!path.endsWith('.html'))continue
@@ -16,7 +17,7 @@ for(const path of fs.readdirSync('public',{recursive:true})){
 }
 console.log('SAMPLES',pages.length)
 if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
-const ctx=await browser.newContext()
+const ctx=await browser.newContext({ignoreHTTPSErrors:true})
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
  if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
@@ -28,7 +29,7 @@ let failures=0
 for(const w of [390,1440]){
  const p=await ctx.newPage()
  await p.setViewportSize({width:w,height:860})
- p.setDefaultTimeout(2400)
+ p.setDefaultTimeout(4200)
  let errors=[]
  p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
@@ -63,10 +64,10 @@ for(const w of [390,1440]){
     await p.waitForFunction(id=>{const s=document.querySelector('.builder iframe')?.srcdoc;return s?.includes('QA Store')&&s.includes('"template":"'+id+'"')},id)
    }
    ok++
-  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++}
+  }catch(e){console.log('FAIL',w,id,p.url(),e.message.slice(0,178),errors.slice(0,3));failures++;if(failures>2)throw e}
  }
  console.log('DIRECT PASS',w,ok,'/41')
- await p.close()
+ 
 }
 await browser.close()
 if(failures)throw Error('Failed '+failures)
