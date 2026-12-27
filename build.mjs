@@ -522,10 +522,9 @@ if(process.env.VERCEL_ENV==='preview'){const {pairs}=await import('./qa/compare.
 if(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='preview/unified-studio-1228'){
  const deps=fs.mkdtempSync('/tmp/gp-parity-')
  try{
-  const {exercise,archive}=await import('./qa/inspect.mjs')
-  await exercise().catch(()=>console.warn('Preview account check unavailable'))
+  const {inspect}=await import('./qa/inspect.mjs')
   const env={QA_SHOTS:deps,PATH:process.env.PATH,HOME:deps,TMPDIR:deps,npm_config_fetch_retries:'3',QA_DEPS:deps+'/package.json',VERCEL_ENV:'preview'}
-  execFileSync('npm',['install','--prefix',deps,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1','@sparticuz/chromium@131.0.1'],{env,stdio:'inherit',timeout:120000})
+  execFileSync('npm',['install','--prefix',deps,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1','@sparticuz/chromium@131.0.1','@fontsource/noto-sans-kr@5'],{env,stdio:'inherit',timeout:120000})
   // The Amazon Linux build host lacks Chromium runtime libraries.
   const {brotliDecompressSync}=await import('node:zlib')
   const lib=deps+'/node_modules/@sparticuz/chromium/bin/al2023.tar.br'
@@ -533,6 +532,6 @@ if(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='prev
    execFileSync('tar',['xf','-','-C',deps],{input:brotliDecompressSync(fs.readFileSync(lib))})
    env.LD_LIBRARY_PATH=deps+'/al2023/lib:'+deps+'/lib:'+deps
   }
-  try{execFileSync(process.execPath,['qa/parity.mjs'],{env,stdio:'inherit',timeout:850000})}finally{if(fs.existsSync('public/qa-results.json'))await archive(deps).catch(()=>console.warn('Could not archive QA'))}
+  await inspect(deps,env)
  }finally{fs.rmSync(deps,{recursive:true,force:true})}
 }

@@ -11,6 +11,8 @@ const packaged=process.env.QA_DEPS?get('@sparticuz/chromium'):null
 const executablePath=packaged?await packaged.executablePath():process.env.TEST_CHROME
 const browser=await chromium.launch({executablePath,args:[...(packaged?packaged.args.filter(x=>x!=='--single-process'):[]),'--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-accelerated-video-decode']})
 const result=[]
+const fontDir=process.env.QA_SHOTS+'/node_modules/@fontsource/noto-sans-kr'
+const font=fs.existsSync(fontDir+'/400.css')?fs.readFileSync(fontDir+'/400.css','utf8').replaceAll('./files/','https://qa.local/qa-font/')+'\nbody,button,input,select,textarea{font-family:"Noto Sans KR",sans-serif}':''
 for(const width of [390,1440])for(const [id,src,html] of cases){
  const row=[id,width]
  for(const original of [true,false]){
@@ -20,6 +22,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  page.on('pageerror',e=>errors.push(e.message.slice(0,100)))
  await ctx.route('**/*',r=>{
   const u=new URL(r.request().url())
+  if(/^\/qa-font\/[a-z0-9-]+\.woff2?$/.test(u.pathname))return r.fulfill({path:fontDir+'/files/'+path.basename(u.pathname)})
   if(u.origin!=='https://qa.local')return r.abort()
   if(u.pathname==='/made')return r.fulfill({body:html,contentType:'text/html; charset=utf-8'})
   const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
@@ -38,6 +41,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  try{
   await page.goto('https://qa.local'+(original?src:'/made'),{waitUntil:'domcontentloaded'})
   await page.waitForFunction(()=>document.body?.innerText.trim().length>0,null,{timeout:12000})
+  if(font)await page.addStyleTag({content:font})
   await page.waitForTimeout(350)
   if(!original&&id==='pension-01'){
    await page.waitForSelector('#amount',{state:'attached'})
@@ -102,6 +106,10 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
  delete a.gray;delete b.gray
  console.log('PAIR',id,width,JSON.stringify([a,b,diff]))
  result.push([...row,diff])
+ if(process.env.QA_SHOTS&&(result.length%4===0||result.length===82)){
+  const n=Math.floor((result.length-1)/4),file=process.env.QA_SHOTS+'/batch'+n+'.json'
+  fs.writeFileSync(file+'.tmp',JSON.stringify(result.slice(n*4)));fs.renameSync(file+'.tmp',file)
+ }
 }
 await browser.close()
 fs.writeFileSync('public/qa-results.json',JSON.stringify(result))
