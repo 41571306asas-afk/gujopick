@@ -252,6 +252,15 @@
   },
   "headers": [
     {
+      "source": "/auto/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/p/:slug",
       "headers": [
         {

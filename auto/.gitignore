@@ -1,0 +1,7 @@
+studio/render/*.tex
+studio/render/*.msh
+studio/render/pt
+studio/render/f/
+studio/out/
+studio/tex/*.png
+__pycache__/

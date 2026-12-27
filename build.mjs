@@ -11,6 +11,8 @@ if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw 
 write(file,code.replaceAll(/userId:Or\(([OdK])\)/g,"userId:($1||null)").replace('if(r)await X.logout','await X.logout').replace('T.role==="customer"?n("button",{type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"', 'T.role==="customer"?n("button",{hidden:true,type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"').replace('placeholder:"예: ABCDE-23456"','placeholder:"GP- 접수번호 입력"').replace('z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})','z.receipt&&s("p",{className:"mt-3 text-xs font-bold",children:"접수번호 "+z.receipt}),z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})'));
 
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public']);
+// 고객 데이터로 자동 제작한 홈페이지. 원본 견본 번들이 수정되기 전에 만든다.
+execFileSync('node',['auto/build.mjs','auto/clients/it49.json','public/auto/it49','public/assets/index-e56e1dsf.js'],{stdio:'inherit'});
 const scripts='<script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
@@ -324,7 +326,7 @@ for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hano
 for(const dir of ['dealer','bike','stay'])fs.cpSync(dir,'public/'+dir,{recursive:true});
 fs.copyFileSync('site-visits.js','public/site-visits.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
- if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
+ if(!name.endsWith('.html')||name.startsWith('_next/')||name.startsWith('auto/')||name==='404.html')continue
  const target='public/'+name
  const page=read(target)
  if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=3"></script></head>'))
