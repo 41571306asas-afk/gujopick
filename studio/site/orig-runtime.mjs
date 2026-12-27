@@ -42,7 +42,8 @@ export function boot(D){
    }
   },
   pick(rows,at){const got=at.map(n=>rows.find(r=>r.$===n)).filter(Boolean);return got.length?got:rows.slice(0,at.length)},
-  own:s=>/^(data:|https?:|\/api\/|\/image\/)/.test(s||''),
+  own:s=>/^(data:|https?:|\/(api|image|assets|tpl|originals)\/)/.test(s||''),
+  or:(a,b)=>D.auto?b:a,u:p=>D.auto?D.m?.[p.slice(1)]||p:p,won:(n,s)=>D.free&&!n?'상담 후 안내':s,
   law:()=>D.law.map(x=>x.replace(/[<>&]/g,'')).join(' · '),
   info:D.info,
   map:()=>D.info.address?'https://map.naver.com/p/search/'+encodeURIComponent(D.info.address):'#gp-law',
@@ -89,6 +90,12 @@ export function boot(D){
   if(note&&note.length>1&&!/입력|확인해|남겨/.test(note))out.push(note.replace(/<[^>]*>/g,' ').trim())
   return [...new Set(out)].join('\n').slice(0,480)
  }
+ // 하루만 고르면 되는 업종: 끝나는 날은 다음 날로 맞추고, 쓰지 않는 칸은 감춘다.
+ const away=e=>{let p=e;const own=e.closest('label')||e;while(p.parentElement&&!/^(FORM|SECTION|ARTICLE|MAIN|BODY|DIALOG)$/.test(p.parentElement.tagName)&&[...p.parentElement.querySelectorAll('input,select,textarea,button')].every(x=>own.contains(x)||p.contains(x)||x.tagName==='BUTTON'&&p.parentElement.querySelectorAll('input,select,textarea').length===1))p=p.parentElement;p.style.setProperty('display','none','important')}
+ if(D.cal){const two=()=>{const s=w.state;if(!s?.checkin||s.checkout&&s.checkout-s.checkin<13e7)return;const a=new Date(s.checkin),t=new Date(a);t.setDate(t.getDate()+1);if(s.checkout)w.pickDate(a);w.pickDate(t)};w.addEventListener('click',e=>{if(e.target.closest?.('.days'))two()});d.addEventListener('DOMContentLoaded',()=>setTimeout(two,0))}
+ if(D.one||D.gone){const next=()=>{const [a,b]=(D.one||[]).map(s=>d.querySelector(s));if(!a||!b||!a.value)return null;const t=new Date(a.value+'T12:00:00');t.setDate(t.getDate()+1);const v=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,'0')).join('-');if(b.value===v)return null;b.min='';b.value=v;return b}
+  for(const e of ['input','change'])w.addEventListener(e,x=>{if(D.one&&x.target.matches?.(D.one[0]))next()},true)
+  d.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{const b=D.one&&d.querySelector(D.one[1]);if(b)away(b);const c=next();if(c)for(const e of ['input','change'])c.dispatchEvent(new Event(e,{bubbles:true}));for(const s of D.gone||[]){const e=d.querySelector(s);if(e)away(e)}},0))}
  w.addEventListener('click',e=>{const a=e.target.closest?.('[data-gp-ask]');if(a){e.preventDefault();e.stopPropagation();gp.ask()}},true)
  d.addEventListener('DOMContentLoaded',()=>{const q=d.getElementById('gp-law'),z=q?.dataset.to&&d.querySelector(q.dataset.to);if(z)z.append(q);for(const x of d.querySelectorAll('[data-gp-on]'))for(const p of x.dataset.gpOn.split(' ')){const [ev,n]=p.split(':');let used=false;const run=e=>{if(ev==='error'){if(used)return;used=true}if(gp.on[n].call(x,e)===false)e.preventDefault()};x.addEventListener(ev,run);if(ev==='error'&&x.tagName==='IMG'&&x.complete&&!x.naturalWidth)run(new Event('error'))}})
 }

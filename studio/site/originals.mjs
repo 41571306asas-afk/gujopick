@@ -3,10 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {read,change} from '../database.mjs'
 import {digest} from '../workflow.mjs'
+import {rules} from '../../originals/auto/index.mjs'
 const DIR=path.join(process.cwd(),'originals/dist');let list
 const file=id=>/^[a-z][a-z0-9-]{1,39}$/.test(id)&&fs.existsSync(path.join(DIR,id+'.json'))?path.join(DIR,id+'.json'):null
 const cache=new Map()
-export function original(id){if(!cache.has(id)){const f=file(id);cache.set(id,f?{kind:'orig',...JSON.parse(fs.readFileSync(f,'utf8'))}:null)}return cache.get(id)}
+export function original(id){if(!cache.has(id)){const f=file(id),t=f?{kind:'orig',...JSON.parse(fs.readFileSync(f,'utf8'))}:null;if(t)t.auto=rules(id,t);cache.set(id,t)}return cache.get(id)}
 export function originals(){return list??=fs.existsSync(DIR)?JSON.parse(fs.readFileSync(path.join(DIR,'_index.json'),'utf8')):[]}
 const key=(id,v)=>'doc-'+digest('orig|'+id+'@'+v)
 export async function pinned(id,version){const o=original(id);if(o?.version===version)return o;const v=(await read(key(id,version))).value;return v?.id===id?v:null}

@@ -136,7 +136,7 @@ function withJosa(word,p){
 }
 export function words(doc){return {...doc.vocab,...doc.info,label:doc.ind.label}}
 export function fill(text,w,depth=0){
- return String(text??'').replace(/\{([a-zA-Z]+)(?:\|([가-힣]{1,2}))?\}/g,(_,k,p)=>{
+ return String(text??'').replace(/\{([a-zA-Z][a-zA-Z0-9]*)(?:\|([가-힣]{1,2}))?\}/g,(_,k,p)=>{
   let v=w[k]??'';if(depth<3&&/\{/.test(v))v=fill(v,w,depth+1)
   return p&&v?withJosa(v,p):v
  })

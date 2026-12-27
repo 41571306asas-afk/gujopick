@@ -1,0 +1,80 @@
+// 원본 견본 자동 구성. 견본의 구조와 움직임은 그대로 두고, 업종 팩의 문구·목록·사진을 편집 자리에 맞춰 넣는다.
+// 규칙(tpl.auto)은 originals/auto 에 견본마다 하나씩 있다. t: 원문 → 틀, l: 목록 연결표, i: 사진 자리, hide: 업종과 맞지 않아 숨기는 구역.
+import {fill} from './model.mjs'
+import {allot,stockAlt} from './photos.mjs'
+export const mark=v=>{let h=2166136261;for(const c of JSON.stringify(v))h=Math.imul(h^c.codePointAt(0),16777619);return (h>>>0).toString(36)}
+const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
+const won=n=>n?n.toLocaleString('en-US')+'원':'상담 후 안내'
+const one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim()
+// 정해진 길이를 넘으면 문장, 낱말 순서로 자연스러운 곳에서 끊는다.
+export function cut(v,max){
+ if(!max||v.length<=max)return v
+ const s=v.match(/[^.!?\n]+[.!?]?\s*/g)||[v];let out='';for(const x of s){if((out+x).trim().length>max)break;out+=x}
+ if(out.trim())return out.trim();const w=v.slice(0,max+1),at=Math.max(w.lastIndexOf(' '),w.lastIndexOf('\n'));return w.slice(0,at>max*.5?at:max).replace(/[\s·,]+$/,'')
+}
+const half=v=>{const a=String(v||'').split(/\s*\n\s*/).filter(Boolean);if(a.length>1)return [a[0],a.slice(1).join(' ')];const w=one(v).split(' ');if(w.length<2)return [one(v),''];let best=1,gap=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<gap){gap=d;best=i}}return [w.slice(0,best).join(' '),w.slice(best).join(' ')]}
+// 업종 팩에서 틀이 쓰는 낱말표를 만든다. 업체 정보({shop} 등)는 그대로 남겨 나중에 채운다.
+export function lexicon(p,label){
+ const c=p.copy,W={...p.vocab,label:label||p.label,unit:p.unit,place:p.place,guest:p.guest,en:p.en,see:p.see}
+ for(const k of ['lead','body','itemsLead','priceNote','inquiryLead','band','quickAsk','quickSee','trust','bannerOne','bannerTwo','sceneOne','sceneTwo','side','headline','grades'])W[k]=c[k]||''
+ W.headline1=one(c.headline);W.side1=one(c.side);W.scene1=one(c.sceneOne);W.scene2=one(c.sceneTwo);W.banner1=one(c.bannerOne);W.banner2=one(c.bannerTwo)
+ for(const k of ['items','price','steps','staff','inquiry','gallery']){const n='q'+k[0].toUpperCase()+k.slice(1);W[n]=c[k]||W[k];[W[n+'A'],W[n+'B']]=half(W[n])}
+ for(const k of ['headline','side','sceneOne','bannerOne','bannerTwo','trust','band'])[W[k+'A'],W[k+'B']]=half(c[k])
+ p.heads.forEach(([a,b],i)=>{const n='h'+(i+1);W[n]=[a,b].filter(Boolean).join(' ');W[n+'a']=a;W[n+'b']=b||W.label})
+ p.feats.forEach(([a,b],i)=>{W['f'+(i+1)]=a;W['fd'+(i+1)]=b});p.steps.forEach((x,i)=>{W['s'+(i+1)]=x.title;W['sd'+(i+1)]=x.body});p.faq.forEach((x,i)=>{W['q'+(i+1)]=x.title;W['a'+(i+1)]=x.body})
+ p.points.forEach((x,i)=>W['p'+(i+1)]=x);p.flow.forEach(([k,a,b],i)=>{W['w'+(i+1)]=k;W['wt'+(i+1)]=a;W['wd'+(i+1)]=b});p.opts.forEach(([a,b,w],i)=>{W['o'+(i+1)]=a;W['od'+(i+1)]=b;W['ow'+(i+1)]=won(w)})
+ const G=[...new Set(p.items.map(x=>x.group))];p.items.forEach((x,i)=>{W['i'+(i+1)]=x.name;W['id'+(i+1)]=x.desc;W['iw'+(i+1)]=x.price;W['ig'+(i+1)]=x.group});for(let i=0;i<6;i++){W['g'+(i+1)]=G[i]||p.points[i];W['i'+(i+1)]??=p.items[i%p.items.length].name;W['iw'+(i+1)]??=p.items[i%p.items.length].price;W['id'+(i+1)]??=p.items[i%p.items.length].desc}
+ const stay=p.kind==='stay',room=['pension','hotel','camp'].includes(p.id),unit=String(p.unit||'').replace(/^1/,'')||'회',many=/shop|buy|quote|b2b/.test(p.kind)
+ Object.assign(W,room?{start:'체크인',end:'체크아웃',night:'박',length:'숙박',n1:'1박 2일',n2:'2박 3일',n3:'3박 4일',n4:'4박 5일'}:{start:stay?'시작일':'희망일',end:stay?'종료일':'다음 날',night:unit,length:'기간',n1:'1'+unit,n2:'2'+unit,n3:'3'+unit,n4:'4'+unit},{accent:p.accent,cart:p.kind==='shop'||p.kind==='food'?'장바구니':'담은 목록',count:many?'수량':'인원',cu:many?'개':'명',calc:p.kind==='buy'?'예상 매입가':'예상 금액',first:stay?'첫 번째 클릭이':'누른 날짜가',second:stay?', 두 번째 클릭이':', 이어지는 날이',base:stay?'2':'1',max:stay?'6':'10'})
+ const hl=String(c.headline).split('\n');W.hl1=hl[0];W.hl2=hl[1]||'';W.hl3=hl[2]||'';p.opts.forEach((x,i)=>W['on'+(i+1)]=String(x[2]||0));p.items.forEach((x,i)=>W['won'+(i+1)]=String(x.won||0));W.before=p.vocab.before||'전';W.after=p.vocab.after||'후'
+ W.ni=String(p.items.length);W.ng=String(G.length);W.groups=G.join(' · ');return W
+}
+const INFO=/\{(shop|shopHead|shopInitial|shopSecond|shopTail|shopA|shopB|owner|registration|phone|email|address|hours|closed|slogan|intro|tel)(\|[가-힣]{1,2})?\}/g
+// 업체 정보 자리를 남겨 두고 업종 낱말만 채운다.
+export function pour(v,W){const keep=[];const x=String(v).replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`);const y=fill(x,Object.fromEntries(Object.entries(W).map(([k,s])=>[k,typeof s==='string'?s.replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`):s])));return y.replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[i])}
+function source(name,p){
+ const row=(t,d,x={})=>({t,d,w:'',g:'',won:0,k:'',...x,man:String(Math.max(0,Math.round((x.won||0)/1e4)))})
+ const S={items:()=>p.items.map(x=>row(x.name,x.desc,{w:x.price,g:x.group,won:x.won})),feats:()=>p.feats.map(([a,b])=>row(a,b,{g:p.label})),steps:()=>p.steps.map(x=>row(x.title,x.body)),faq:()=>p.faq.map(x=>row(x.title,x.body)),flow:()=>p.flow.map(([k,a,b])=>row(a,b,{k})),opts:()=>p.opts.map(([a,b,w])=>row(a,b,{w:won(w),won:w})),points:()=>p.points.map(x=>row(x,'')),groups:()=>[...new Set(p.items.map(x=>x.group))].map(g=>row(g,p.items.filter(x=>x.group===g).map(x=>x.name).join(', ')))}
+ S.mix=()=>[...S.groups(),...S.points()];S.mixed=()=>[...S.feats(),...S.opts()].map((x,i)=>({...x,g:p.points[i]||p.label}));S.gallery=()=>[...S.points()];S.things=()=>[...S.items(),...S.opts().map((x,i)=>({...x,g:p.items[i%p.items.length].group}))]
+ return S[name]()
+}
+export function native(tpl,pack,label=''){const n=tpl.auto?.native;return !!n&&(n.packs||[]).includes(pack.id)&&(!n.words||new RegExp(n.words).test(label))}
+export function autoOrig(tpl,pack,{label='',take}={}){
+ const R=tpl.auto;if(!R||native(tpl,pack,label))return null
+ const W=lexicon(pack,label),A=allot(pack),shot=n=>n?{src:'media:'+n,fx:50,fy:50,z:1}:undefined,t={},l={},i={},n={},m={},alts=[]
+ A.keep(pack.items.length)
+ // 사진 자리: 첫 화면, 과정, 공간 순서로 채우고 나머지는 갤러리 사진을 쓴다.
+ const order=['hero','process','store','scene'];let at=0
+ for(const [k,s] of Object.entries(tpl.i)){if(s.g)continue;const want=R.i?.[k]??order[at]??'gallery';at++;if(want==='-')continue;if(want[0]==='='){if(i[want.slice(1)])i[k]=i[want.slice(1)];continue}const x=shot(A.get(want));if(x){i[k]=x;alts.push(stockAlt(x.src.slice(6))||W.label)}}
+ for(const [url,want] of Object.entries(R.m||{})){const x=shot(A.get(want));if(x)m[url]=x}
+ for(let j=0;j<6;j++)W['alt'+(j+1)]=alts[j]||W.label+' 사진'
+ const pic1=(v,j)=>shot(v==='@item'?A.item(j):A.get(v.slice(1)))
+ const put=(v,x)=>typeof v==='string'?/^@[a-z]+$/.test(v)?pic1(v,x.j):pour(v,{...W,...x}):Array.isArray(v)?v.map(y=>put(y,x)).filter(y=>y!==''):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,put(y,x)])):v
+ for(const [k,s] of Object.entries(tpl.t)){
+  if(s.off||s.g&&s.g[2]!=='#')continue;const v=R.t?.[k]??R.v?.[s.v.trim()];if(v===undefined)continue
+  const x=v==='-'?'':cut(pour(v,W).trim(),s.m);if(x||v==='-')t[k]=x
+ }
+ const cast=(v,s)=>s.t==='bool'?v===true||v==='true':s.t==='num'||s.t==='fig'?Number(String(v).replace(/[^\d.-]/g,''))||0:s.t==='text'&&typeof v==='string'?cut(v,s.max):s.t==='nums'?(Array.isArray(v)?v:[v]).map(x=>Number(x)||0):s.t==='strs'?(Array.isArray(v)?v:[v]).filter(Boolean):s.t==='rows'&&Array.isArray(v)?v.map((r,i)=>({$:i,...Object.fromEntries(Object.entries(r).map(([k,y])=>{const f=s.f.find(([c])=>String(c)===k);return [k,f?cast(y,f[2]):y]}))})):v
+ for(const [k,[src,map,count,skip=0]] of Object.entries(R.l||{})){
+  const L=tpl.l[k];if(!L)continue;const N=L.rows.length
+  let rows=src==='='?map.map((x,j)=>({fixed:x,n:j+1})):source(src,pack).slice(skip).map((x,j)=>({...x,n:j+1}))
+  let want=L.fix?N:Math.min(count||(src==='items'||src==='='?rows.length:Math.min(rows.length,N||rows.length)),L.max||60);while(rows.length&&rows.length<(L.fix?N:Math.min(want,L.min||1)))rows=rows.concat(source(src==='='||src==='points'?'points':'mixed',pack).slice(0,want-rows.length).map((x,j)=>({...x,...(src==='='?{fixed:null}:{}),n:rows.length+j+1})))
+  // 업종 사진이 모자라면 관계없는 사진을 넣지 않고 줄을 줄인다.
+  if(!L.fix&&src!=='items'&&src!=='='&&Object.values(map).includes('@gallery')&&!map.year)want=Math.max(Math.min(want,3),Math.min(want,A.left().length))
+  l[k]=rows.slice(0,want).map((x,j)=>{
+   const o={$:j%Math.max(1,N)},from=x.fixed||(src==='='?map[j%map.length]:map);let pic
+   for(const [c,name,s] of L.f){
+    let v=from[c]??(s.t==='id'&&name==='사진'?'@gallery':undefined);if(v===undefined)continue
+    if(typeof v==='string'&&v[0]==='@'){const q=shot(v==='@item'?A.item(j):A.get(v.slice(1)));if(!q)continue;pic=q;o[c]=q;continue}
+    o[c]=cast(put(v,{...x,n:String(j+1),j}),s)
+   }
+   if(from.$pic){const q=shot(from.$pic==='@item'?A.item(j):A.get(from.$pic.slice(1)));if(q)o.$pic=pic=q}
+   if(pic)for(const [c,name] of L.f)if(/^사진 설명$|^alt$/i.test(name)&&from[c]===undefined)o[c]=x.t||stockAlt(pic.src.slice(6))||W.label
+   return o
+  })
+ }
+ const x=R.x?Object.fromEntries(Object.entries(R.x).map(([k,v])=>[k,cut(pour(v,W),300)])):null
+ const single=pack.kind!=='stay',nums={...(single?R.n0:{}),...R.n}
+ for(const [k,v] of Object.entries(nums))if(tpl.n[k])n[k]=typeof v==='string'?Number(pour(v,W).replace(/[^\d.]/g,''))||0:v
+ return {t,l,i,n,m,hide:[...new Set([...(tpl.off||[]),...(R.hide||[])])],auto:{id:pack.id,...(x?{x}:{}),...(single?{one:1}:{}),...(pack.items.every(x=>!x.won)?{free:1}:{}),l:Object.fromEntries(Object.entries(l).filter(([k])=>tpl.l[k].f.some(([,,s])=>s.t==='num')||JSON.stringify(l[k]).includes('원')).map(([k,v])=>[k,1]))}}
+}

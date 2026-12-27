@@ -2,10 +2,12 @@
 import {boot} from './orig-runtime.mjs'
 import {bridge} from './orig-bridge.mjs'
 import {fill} from './model.mjs'
+import {stockUrl,stockAlt,HOST} from './photos.mjs'
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 // 스크립트가 그리는 자리에는 HTML로 읽힐 수 있는 글자를 모양이 같은 다른 글자로 바꿔 넣는다.
 export const flat=v=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'’').replace(/&(?=#|[a-z]+;)/gi,'＆')
-export const words=i=>({...i,shop:i.shop||'업체명',shopHead:[...(i.shop||'업체명')].slice(0,-1).join(''),shopInitial:[...(i.shop||'업')][0],shopTail:[...(i.shop||'업체명')].at(-1),tel:(i.phone||'').replace(/[^\d+]/g,'')})
+const halves=v=>{const w=v.trim().split(/\s+/);if(w.length>1)return [w[0],w.slice(1).join(' ')];const c=[...v],n=Math.ceil(c.length/2);return [c.slice(0,n).join(''),c.slice(n).join('')]}
+export const words=i=>({...i,shop:i.shop||'업체명',shopHead:[...(i.shop||'업체명')].slice(0,-1).join(''),shopInitial:[...(i.shop||'업')][0],shopSecond:[...(i.shop||'업체명').replace(/\s/g,'')][1]||'',shopTail:[...(i.shop||'업체명')].at(-1),shopA:halves(i.shop||'업체명')[0],shopB:halves(i.shop||'업체명')[1],tel:(i.phone||'').replace(/[^\d+]/g,'')})
 // 비어 있는 업체 정보 자리에 남는 가운뎃점을 정리한다.
 export const say=(v,w)=>{const t=fill(v,w);return t===v?t:t.replace(/(?:\s*[·|]\s*){2,}/g,' · ').replace(/^[ \t]*[·|][ \t]*|[ \t]*[·|][ \t]*$/gm,'').replace(/^(문의|전화|주소|이메일)[ \t]*$/gm,'')}
 const json=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')
@@ -21,7 +23,7 @@ const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
- const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
+ const w=words(doc.info),put=v=>flat(say(v,w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
  for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
@@ -63,7 +65,17 @@ function foot(tpl,doc,o){
  const shop=o.sample?' · 일부 사진은 예시 이미지입니다':''
  return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p></div>`
 }
+// 업종 사진(media:)은 어디에서 열든 같은 주소로 바꾼다.
+const withMedia=o=>o.media?o:{...o,media:1,image:src=>/^media:/.test(src||'')?stockUrl(src.slice(6),1600,o.base||'')||(o.base||'')+'/tpl/media/'+src.slice(6)+'.webp':o.image?.(src)||''}
+// 편집 자리가 아닌 곳에 박힌 견본 사진까지 업종 사진으로 바꾼다.
+function swap(html,doc,o){
+ const M=Object.entries(doc.m||{}).map(([k,v])=>[k,o.image(v.src)]).filter(x=>x[1]).sort((a,b)=>b[0].length-a[0].length);if(!M.length)return html
+ const at=new Map(M),re=new RegExp('('+M.map(([k])=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(\\?[\\w=&.%;,-]*)?','g')
+ // 한 번에 훑어 바꾼 주소가 다시 바뀌지 않게 한다. 크기를 정하는 뒷부분은 같은 사진 서버일 때만 남긴다.
+ return html.replace(re,(_,k,q='')=>{const u=at.get(k);return k.startsWith(HOST)&&u.startsWith(HOST)&&q?u.split('?')[0]+q:u})
+}
 export function render(tpl,doc,o={}){
+ o=withMedia(o)
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
  for(const p of tpl.parts){
   if(typeof p==='string'){out.push(p);continue}
@@ -80,13 +92,16 @@ export function render(tpl,doc,o={}){
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
   else if(p.nonce)out.push(nonce)
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
-  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${spots(doc,o)}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
  }
- return out.join('')
+ if(!doc.auto)return out.join('')
+ let html=swap(out.join(''),doc,o);for(const u of tpl.auto?.mute||[])html=html.split(u).join('data:,') // 업종과 맞지 않는 견본 영상은 내려받지 않는다
+ if(tpl.auto?.app)html=html.replace(new RegExp('src="'+tpl.auto.app[0]+'[^"]*"'),()=>'src="'+root(tpl.auto.app[1])+'"').replace(/<script[^>]*src="[^"]*three-kit[^"]*"><\/script>/,'')
+ return html
 }
 // 고객 홈페이지는 별도 출처로 격리하고, 견본이 실제로 쓰는 주소만 연다.
 // 고객 도메인에서는 견본에 딸린 정적 파일을 구조픽 주소로 넘기므로(from) 그 주소도 함께 연다.
 export function csp(tpl,nonce,from=''){
  const h=tpl.hosts||{},j=(...a)=>[...new Set(a.flat().concat(from?[from]:[]))].join(' '),F=from?' '+from:''
- return `sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src ${j("'self'",'data:','blob:',h.img||[])}; style-src ${j("'self'","'unsafe-inline'",'https://fonts.googleapis.com','https://cdn.jsdelivr.net',h.style||[])}; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net${F}; script-src 'nonce-${nonce}'${F}${tpl.d3?" 'self' 'wasm-unsafe-eval' blob:":''}; media-src 'self' blob:${F}; connect-src 'self'${F}${tpl.d3?' blob: data:':''};${tpl.d3?' worker-src blob:;':''} form-action 'none'; frame-ancestors 'none'; base-uri 'none'`
+ return `sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src ${j("'self'",'data:','blob:',HOST,h.img||[])}; style-src ${j("'self'","'unsafe-inline'",'https://fonts.googleapis.com','https://cdn.jsdelivr.net',h.style||[])}; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net${F}; script-src 'nonce-${nonce}'${F}${tpl.d3?" 'self' 'wasm-unsafe-eval' blob:":''}; media-src 'self' blob:${F}; connect-src 'self'${F}${tpl.d3?' blob: data:':''};${tpl.d3?' worker-src blob:;':''} form-action 'none'; frame-ancestors 'none'; base-uri 'none'`
 }

@@ -57,7 +57,7 @@ export function understand(text,choice=''){
 const thingOf=(label,q)=>{const a=ACT.find(([w])=>q.endsWith(w)&&q.length>w.length);return a?label.replace(/\s+/g,' ').replace(new RegExp(a[0]+'$'),'').trim()||label:label}
 const merge=(a,b)=>({...a,...b,vocab:{...a.vocab,...b.vocab},copy:{...a.copy,...b.copy}})
 const NEUTRAL={
- book:'s40 s160 s59|s59 s42|s354|s310 s713 s160 s58 s452 s585|s443 s399 s15 s17 s323 s757',shop:'s657 s505 s585|s505 s524|s658|s657 s518 s585 s580 s443 s557|s659 s582 s452 s407 s658 s515 s61 s59 s449 s383 s584 s758',
+ book:'s40 s160 s59|s59 s42|s354|s160 s58 s399 s15 s17 s61|s386 s59 s757 s18 s401 s383 s16',shop:'s657 s505 s59|s505 s524|s658|s657 s518 s659 s515 s407 s383|s658 s61 s59 s386 s584 s758 s160 s58 s401',
  food:'s119 s104 s86|s85 s122|a-rest-main s704|s88 s103 s123 s92 s125 s126|s121 s705 s93 s87 s107 s129',quote:'s432 s414 s671|s253 s414|s672 s382|s433 s413 s671 s665 s378 s669|s657 s674 s430 s432 s382 s253 s383 s61 s401 s74 s59',
  class:'s363 s791 s353|s789 s363|s354|s353 s354 s349 s355 s357 s369|s790 s362 s582 s736 s791 s72 s76 s59 s64 s45 s74 s62 s61 s58 s595',stay:'s40 s682 s59|s59 s61|s160|s15 s16 s42 s754 s386 s58|s17 s399 s18 s753 s64 s45',
  buy:'s657 s74 s453|s61|s68 s734|s453 s557 s523 s407 s274 s532|s658 s595 s659 s565 s76 s516',b2b:'a-company-main a-company-hero s56|a-company-space s45|s52 s68|s51 s74 s62 s595 s42 s64|a-company-detail s57 s58 s59 s61 s734'
