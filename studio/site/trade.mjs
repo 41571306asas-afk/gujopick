@@ -63,7 +63,11 @@ const NEUTRAL={
  buy:'s657 s855 s453|s61|s68 s962|s453 s557 s523 s407 s274 s532|s658 s595 s659 s565 s959 s516',b2b:'a-company-main a-company-hero s56|a-company-space s45|s962 s68|s987 s64 s62 s595 s42 s981|a-company-detail s57 s58 s59 s978 s980 s983'
 }
 // 업종 사진이 모자랄 때만 쓰는 중립 사진. 공구처럼 다른 업종으로 보이는 사진은 넣지 않는다.
-const REST={...NEUTRAL,quote:'s682 s383 s978|s59 s980|s672 s962|s964 s969 s58|s401 s679 s386 s684 s985 s981 s42 s64'}
+const REST={...NEUTRAL,
+ book:'s978 s981|s982 s985|s964|s987 s980 s59|s983 s985 s980 s982 s981 s160 s58 s969 s40 s59 s987',
+ shop:'s657 s855|s981 s505|s658|s659 s518 s515|s985 s982 s981 s978 s160 s58 s59 s980 s969 s386',
+ class:'s789 s363|s791 s982|s964|s353 s354 s349 s355|s790 s791 s968 s978 s985 s982 s58 s59 s980 s595 s969',
+ quote:'s682 s978|s59 s980|s672 s962|s964 s969 s58|s679 s386 s684 s985 s981 s982 s64 s42'}
 const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
 function make(kind,thing,near){
  const base=kinds[kind];return finish({...base,id:'kind-'+kind+(near?'-'+near.id:''),kind,label:thing,thing:thing||'물건',shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})})
@@ -77,7 +81,8 @@ const won=n=>n?n.toLocaleString('en-US')+'원':''
 const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.map(n=>n.replace(/^m-/,''))]))
 // 기존 편집 엔진(compose)이 쓰는 업종 팩 모양으로 맞춘다. 사진은 자리마다 겹치지 않게 나눠 줄 수 있도록 묶음 그대로 둔다.
 function finish(p){
- return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},shots:fix(p.shots),reserve:pools(REST[p.kind]),
+ return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},copy:{...p.copy,grades:p.kind==='buy'?'예상 금액':'금액'}, // 등급별 금액을 적기 전에는 같은 금액을 여러 칸에 되풀이하지 않는다
+ shots:fix(p.shots),reserve:pools(REST[p.kind]),
   items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의'})),
   steps:p.steps.map(([title,body])=>({title,body})),faq:p.faq.map(([title,body])=>({title,body})),form:p.form,media:{},gallery:[],focus:{}}
 }

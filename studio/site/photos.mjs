@@ -8,11 +8,11 @@ export function stockUrl(name,big=true,base=''){
  return p[0]==='/'?base+p:`https://images.unsplash.com/photo-${p}?auto=format&fit=crop&w=${big===true?1800:big||720}&q=${big?78:72}`
 }
 export const HOST='https://images.unsplash.com'
-const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',item:'ghxwi',gallery:'gxhwi'}
+const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',before:'wghxi',after:'xghwi',item:'ghxwi',gallery:'gxhwi'}
 // 필요한 자리를 차례로 부르면 아직 쓰지 않은 사진을 준다. 업종 사진이 모자라면 같은 성격의 중립 사진으로 채운다.
 export function allot(pack){
  const used=new Set(),S=pack.shots||{},R=pack.reserve||{},free=n=>n&&!used.has(n),mark=n=>(used.add(n),n)
  const item=i=>{const n=S.i?.[i];return free(n)?mark(n):get('item')}
- const get=place=>{const o=ORDER[place.replace(/\d+$/,'')]||ORDER.gallery;for(const pool of [S,R])for(const k of o){const n=(pool[k]||[]).find(x=>free(x)&&!hold.has(x));if(n)return mark(n)}for(const k of 'ghxwi'){const n=(S[k]||[]).find(free);if(n)return mark(n)}return ''}
- const hold=new Set();return {get,item,left:()=>[...new Set([...(S.g||[]),...(S.x||[]),...(S.h||[]),...(S.w||[])])].filter(free),keep(n){for(let i=0;i<n;i++)if(S.i?.[i])hold.add(S.i[i])},used}
+ const get=place=>{const two=/^(before|after)$/.test(place)&&S.b?.[place==='after'?1:0];if(free(two))return mark(two);const o=ORDER[place.replace(/\d+$/,'')]||ORDER.gallery;for(const pool of [S,R])for(const k of o){const n=(pool[k]||[]).find(x=>free(x)&&!hold.has(x));if(n)return mark(n)}for(const k of 'ghxwi'){const n=(S[k]||[]).find(free);if(n)return mark(n)}return S.g?.[used.size%S.g.length]||''} // 끝까지 모자라면 견본 사진이 남지 않게 업종 사진을 다시 쓴다
+ const hold=new Set(S.b||[]);return {get,item,left:()=>[...new Set([...(S.g||[]),...(S.x||[]),...(S.h||[]),...(S.w||[])])].filter(free),keep(n){for(let i=0;i<n;i++)if(S.i?.[i])hold.add(S.i[i])},used}
 }

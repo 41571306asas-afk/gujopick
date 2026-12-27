@@ -1,7 +1,8 @@
 // 업종 팩. kind 는 base.mjs 의 바탕, from 은 이어받을 팩. 적지 않은 값은 바탕의 문구를 쓴다.
 // items: [이름, 분류, 설명, 예시 금액]  shots: h 첫 화면, x 공간·외관, w 작업, i 품목 순서대로, g 갤러리 (사진 이름은 stock.json)
 const U=s=>s.split(' ').map(x=>/^\d/.test(x)?'s'+x:x)
-export const P=(h,x,w,i,g)=>({h:U(h),x:U(x),w:U(w),i:U(i),g:U(g)})
+// b 는 전후 비교에 쓰는 두 장(전, 후)이다.
+export const P=(h,x,w,i,g,b)=>({h:U(h),x:U(x),w:U(w),i:U(i),g:U(g),...(b?{b:U(b)}:{})})
 export const packs=[
 {id:'phone',kind:'buy',label:'중고폰 매입',match:'중고폰 휴대폰 핸드폰 스마트폰 폰 아이폰 갤럭시 공기계 중고휴대폰 휴대폰매입 중고폰매입 폰매입 전자제품 중고전자제품 전자기기 태블릿 아이패드 휴대폰매장 휴대폰가게 폰가게',thing:'중고폰',schema:'ElectronicsStore',en:'PHONE BUYBACK',
  heads:[['서랍 속 휴대폰','값부터 확인'],['쓰던 폰','제값에 정리하세요'],['상태를 함께 보고','금액을 정합니다']],

@@ -52,7 +52,8 @@ export function autoOrig(tpl,pack,{label='',take}={}){
  for(const [url,want] of Object.entries(R.m||{})){const x=shot(A.get(want));if(x)m[url]=x}
  for(let j=0;j<6;j++)W['alt'+(j+1)]=alts[j]||W.label+' 사진'
  const solo=pack.kind!=='stay',quiet=pack.items.every(x=>!x.won)?noPrice:v=>v
- const pic1=(v,j)=>shot(v==='@item'?A.item(j):A.get(v.slice(1)))
+ const twin=j=>pack.shots.i?.[j]||'' // 화면에 나오지 않는 짝 목록은 같은 품목 사진을 함께 쓴다
+ const pic1=(v,j)=>shot(v==='@item'?A.item(j):v==='@twin'?twin(j):A.get(v.slice(1)))
  const put=(v,x)=>typeof v==='string'?/^@[a-z]+$/.test(v)?pic1(v,x.j):pour(v,{...W,...x}):Array.isArray(v)?v.map(y=>put(y,x)).filter(y=>y!==''):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,put(y,x)])):v
  for(const [k,s] of Object.entries(tpl.t)){
   if(s.off||s.g&&s.g[2]!=='#')continue;const v=R.t?.[k]??(solo&&R.sv?.[s.v.trim()]||R.v?.[s.v.trim()]);if(v===undefined)continue
@@ -69,7 +70,7 @@ export function autoOrig(tpl,pack,{label='',take}={}){
    const o={$:j%Math.max(1,N)},from=x.fixed||(src==='='?map[j%map.length]:map);let pic
    for(const [c,name,s] of L.f){
     let v=from[c]??(s.t==='id'&&name==='사진'?'@gallery':undefined);if(v===undefined)continue
-    if(typeof v==='string'&&v[0]==='@'){const q=shot(v==='@item'?A.item(j):A.get(v.slice(1)));if(!q)continue;pic=q;o[c]=q;continue}
+    if(typeof v==='string'&&v[0]==='@'){const q=pic1(v,j);if(!q)continue;pic=q;o[c]=q;continue}
     o[c]=cast(put(v,{...x,n:String(j+1),j}),s)
    }
    if(from.$pic){const q=shot(from.$pic==='@item'?A.item(j):A.get(from.$pic.slice(1)));if(q)o.$pic=pic=q}

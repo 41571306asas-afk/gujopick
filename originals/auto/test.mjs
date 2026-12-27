@@ -36,7 +36,7 @@ for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json
   const all=out.join('\n'),own=(pack.kind==='stay'?'체크인 체크아웃 숙박 투숙 ':'')+JSON.stringify([Object.values(pack.shots).flat().map(n=>stock[n]?.[1]),pack.vocab,pack.copy,pack.items,pack.heads,pack.feats,pack.steps,pack.faq,pack.points,pack.flow,pack.opts,label])
   const tok=all.match(/\{(?!shop|address|hours|closed|phone|email|registration|owner)[a-zA-Z0-9]+(\|[가-힣]+)?\}|undefined|NaN|\[object/);if(tok)say(who,'채워지지 않은 자리',tok[0])
   if(word)for(const m of all.matchAll(new RegExp(word,'g')))if(!own.includes(m[0])){const i=all.indexOf(m[0]);say(who,'다른 업종 낱말',m[0],'“'+all.slice(Math.max(0,i-12),i+14).replace(/\n/g,' ')+'”');break}
-  const pics=[...Object.entries(doc.i).filter(([k])=>tpl.auto.i?.[k]?.[0]!=='=').map(([,v])=>v),...Object.values(doc.l),...Object.values(doc.m||{})],src=[...JSON.stringify(pics).matchAll(/"src":"media:([a-z0-9-]+)"/g)].map(m=>m[1]),dup=src.filter((x,i)=>src.indexOf(x)!==i);if(dup.length)say(who,'같은 사진 반복',dup.join())
+  const pics=[...Object.entries(doc.i).filter(([k])=>tpl.auto.i?.[k]?.[0]!=='=').map(([,v])=>v),...Object.entries(doc.l).filter(([k])=>!JSON.stringify(tpl.auto.l[k]||'').includes('@twin')).map(([,v])=>v),...Object.values(doc.m||{})],src=[...JSON.stringify(pics).matchAll(/"src":"media:([a-z0-9-]+)"/g)].map(m=>m[1]),dup=src.filter((x,i)=>src.indexOf(x)!==i);if(dup.length)say(who,'같은 사진 반복',dup.join())
   for(const n of src)if(!stock[n]&&!/^(cut-|pet-|phone-|hair-|cafe-|biz-)/.test(n))say(who,'없는 사진',n)
   if(DEEP.has(label)){
    const html=render(tpl,doc,{nonce:'n'}),text=html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,'\n');deep++
