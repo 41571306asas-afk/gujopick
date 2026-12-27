@@ -49,3 +49,4 @@
 - 사업자 정보는 확정 후 푸터에 표기 (기존 사업자와 겹치지 않게)
 - 견본·포트폴리오는 개념 작업으로 표기. 가짜 후기·실적 없음
 - 12번 견본 3D 모델 출처: Lamborghini Huracán EVO (CC BY 4.0, Apple via ZeroXR)
+- 25번 견본(`dealer/`) 중고차 딜러 3D 전시관: 비공개 저장소 `gujopick-3d-studio`에서 `sh tools/make_dealer.sh <폴더>`로 만든 파일이다. 3D 모델은 CC BY 4.0(911 카레라 4S는 CC BY-SA 4.0)이고 저작자 표기는 시안 아래쪽 "3D 모델 출처"에 있다. 지우지 않는다.

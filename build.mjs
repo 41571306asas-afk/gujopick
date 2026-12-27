@@ -243,6 +243,11 @@ const pensions=[
 addContact(order,'];Ce.push('+JSON.stringify(fashion)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){','];Ce.push('+JSON.stringify(fashion)+');Ce.push(...'+JSON.stringify(pensions)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"fashion":case"detailing":case"supercar":return c("div"','case"pension":case"fashion":case"detailing":case"supercar":return c("div"');
 addContact(order,'children:e.layout==="fashion"?s("iframe",{src:"/fashion14.html"','children:e.layout==="pension"?s("iframe",{src:e.src,title:e.name+" 펜션 견본",className:"block h-full w-full border-0"}):e.layout==="fashion"?s("iframe",{src:"/fashion14.html"');
+// 중고차 딜러 3D 전시관: /dealer/ 아래 실제 시안을 iframe 미리보기로 연다. 25번으로 노출된다.
+const dealer={id:'dealer-3d',name:'구조픽 모터스',category:'중고차 · 딜러 3D 전시관',headline:'차를 돌려보고 고르는 중고차 매장',sub:'수입차 · 국산차 · 슈퍼카 매장 전환',desc:'밤의 전시관에 세운 차를 360도로 돌려보고, 매물별 총비용과 점검 항목까지 확인합니다. 관리 화면에서 매물과 전시 차량을 직접 바꿔 볼 수 있습니다.',accent:'#1f63d8',photo:'/dealer/card.jpg',photoAlt:'3D 전시관에 세운 아우디 A7과 매물 가격',structureLabel:'중고차 3D 전시관형 구조',layout:'dealer',src:'/dealer/index.html'};
+addContact(order,');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',');Ce.push('+JSON.stringify(dealer)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
+addContact(order,'case"pension":case"fashion":case"detailing":case"supercar":return c("div"','case"dealer":case"pension":case"fashion":case"detailing":case"supercar":return c("div"');
+addContact(order,'children:e.layout==="pension"?s("iframe",{src:e.src','children:e.layout==="dealer"?s("iframe",{src:e.src,title:"중고차 딜러 3D 전시관 견본",className:"block h-full w-full border-0"}):e.layout==="pension"?s("iframe",{src:e.src');
 // 카테고리 필터: 전체 / 펜션·풀빌라 / 그 외 구조
 const pensionFilter=`<script>(()=>{let mode='all';const labels=[['all','전체 구조'],['pension','펜션 · 풀빌라'],['other','그 외 구조']];
 function apply(){const sec=document.getElementById('samples');if(!sec)return;const grid=sec.querySelector('div.grid');if(!grid)return;
@@ -259,8 +264,8 @@ b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style
 for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
 card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
 new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
-write('public/order.html',read('public/order.html').replaceAll('열두 가지','스물네 가지').replace('</body>',()=>pensionFilter+'</body>'));
-write(order,read(order).replaceAll('열두 가지','스물네 가지').replaceAll('열세 가지','스물네 가지').replaceAll('열네 가지','스물네 가지'));
+write('public/order.html',read('public/order.html').replaceAll('열두 가지','스물다섯 가지').replace('</body>',()=>pensionFilter+'</body>'));
+write(order,read(order).replaceAll('열두 가지','스물다섯 가지').replaceAll('열세 가지','스물다섯 가지').replaceAll('열네 가지','스물다섯 가지'));
 execFileSync('node',['--check',order]);
 
 
@@ -278,6 +283,7 @@ write('public/index.html',read('public/index.html').replace('</head>','<script d
 
 fs.mkdirSync('public/pension',{recursive:true});
 for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html','06-laonhaje-poolvilla.html','07-moonlit-garden.html','08-soyo-stay.html','09-sea-forest-resort.html','10-cheongunjae-private-villa.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
+fs.cpSync('dealer','public/dealer',{recursive:true});
 fs.copyFileSync('site-visits.js','public/site-visits.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
@@ -298,16 +304,17 @@ await import('./search-pages.mjs')
 // 검색용 정적 페이지에도 펜션 카테고리를 반영한다 (search-pages는 기존 14종만 읽음).
 {
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
- const cards=pensions.map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+esc(v.photo)+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>펜션 · 풀빌라 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('');
+ const cards=pensions.map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+esc(v.photo)+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>펜션 · 풀빌라 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('')
+  +'<a href="/order.html?sample='+dealer.id+'#/homepage"><img src="'+dealer.photo+'" alt="'+esc(dealer.photoAlt)+'" width="500" height="320" loading="lazy"><b>'+esc(dealer.category)+' 홈페이지 견본</b><span>'+esc(dealer.structureLabel)+'</span></a>';
  const anchor='3D 행거 스와이프 쇼핑형 구조</span></a>';
  for(const file of ['public/examples.html','public/order.html','public/index.html']){
   let html=read(file);
   if(!html.includes(anchor))throw Error('Pension search anchor missing in '+file);
   html=html.replace(anchor,()=>anchor+cards)
-   .replaceAll('견본 14종','견본 24종').replaceAll('견본 구조 14종','견본 구조 24종');
+   .replaceAll('견본 14종','견본 25종').replaceAll('견본 구조 14종','견본 구조 25종');
   write(file,html);
  }
- write(file,read(file).replaceAll('견본 구조 14종','견본 구조 24종'));
+ write(file,read(file).replaceAll('견본 구조 14종','견본 구조 25종'));
 }
 
 function resolveMeHost(){

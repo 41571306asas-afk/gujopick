@@ -146,6 +146,11 @@
       "source": "/pension",
       "destination": "/pension/",
       "permanent": false
+    },
+    {
+      "source": "/dealer",
+      "destination": "/dealer/",
+      "permanent": false
     }
   ]
 }
