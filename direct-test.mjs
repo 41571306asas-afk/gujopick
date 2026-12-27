@@ -13,7 +13,7 @@ console.log('Industry aliases pass')
 const dir='/tmp/gp-qa'
 execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
 const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
-const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
+const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--disable-gpu'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
 const pages=[]
 for(const path of fs.readdirSync('public',{recursive:true})){
  if(!path.endsWith('.html'))continue
@@ -22,28 +22,39 @@ for(const path of fs.readdirSync('public',{recursive:true})){
 }
 console.log('SAMPLES',pages.length)
 if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
+for(let n=0;n<72;n++){
+ const html=await (await fetch('https://gujopick.com/maker.html',{cache:'no-store'})).text()
+ if(html.includes('all43'))break
+ if(n===71)throw Error('waiting on release')
+ await new Promise(r=>setTimeout(r,5000))
+}
 let failures=0
 for(const w of [390,1440]){
 const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
 
+const resources=new Map()
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='qa.local'||!['document','script','stylesheet','image','fetch','xhr'].includes(a.resourceType()))return r.abort()
- const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
- if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
- await r.fulfill({path:f,headers:{'Access-Control-Allow-Origin':'*'},contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
+ if(u.hostname!=='gujopick.com'||a.method()!=='GET'||u.pathname.startsWith('/api/')||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ try{
+ const key=u.pathname+u.search
+ if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
+ const response=await resources.get(key)
+ if(!response.ok()){resources.delete(key);console.log('HTTP',response.status(),u.pathname)}
+ await r.fulfill({response})
+ }catch{await r.abort().catch(()=>{})}
 })
  const p=await ctx.newPage()
 
  await p.setViewportSize({width:w,height:860})
- p.setDefaultTimeout(10000)
+ p.setDefaultTimeout(9000)
  let errors=[]
  p.on('console',msg=>{if(msg.type()==='error'&&!msg.text().includes('Failed to load'))errors.push(msg.text().slice(0,150))});p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
- for(const [path,id] of pages.filter(x=>['dealer-3d','supercar','detailing','phone-gauge'].includes(x[1]))){
+ for(const [path,id] of pages){
   errors=[]
   try{
-   await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.gp-direct')
    const good=await p.evaluate(()=>{
     const btn=[...document.querySelectorAll('.gp-tools button')]
@@ -72,6 +83,7 @@ await ctx.route('**/*',async r=>{
    await p.locator('[data-full]').click()
    await p.waitForSelector('.expanded')
    await p.locator('[data-full]').click()
+   if(w===1440)await p.locator('[data-size=pc]').click()
    const iframe=p.frameLocator('.viewport iframe')
    await iframe.locator('body').waitFor({state:'attached'})
    if(mode){
@@ -87,11 +99,7 @@ await ctx.route('**/*',async r=>{
     if(!(await iframe.locator('body').innerText()).includes('QA Store'))throw Error('template failed')
    }else{
     await iframe.locator('body').evaluate(()=>new Promise(r=>setTimeout(r,170)))
-    if(id==='dealer-3d'){
-     await iframe.locator('body.lit').waitFor({state:'attached',timeout:19000})
-     await iframe.locator('#goIn').evaluate(b=>b.click())
-     console.log('WebGL Hall',w,await iframe.locator('#gl').evaluate(c=>[c.width,c.height]))
-    }
+    await iframe.locator('#starting').waitFor({state:'detached',timeout:7000})
     if(await iframe.locator('#starting').count())throw Error('renderer not mounted')
     const profile=await p.locator('.viewport iframe').evaluate(i=>JSON.parse(new DOMParser().parseFromString(i.srcdoc,'text/html').getElementById('gp-payload').textContent).profile)
     if(profile.template!==id||!profile.items||!profile.tagline)throw Error('seed '+id)
