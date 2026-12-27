@@ -39,7 +39,7 @@ for(const item of services){
 }
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'소상공인을 위한 간편 웹제작·홈페이지 제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','상세페이지 제작','QR 메뉴판 제작'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:origin+'/favicon.svg'}
+const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'소상공인을 위한 간편 웹제작·홈페이지 제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:origin+'/favicon.svg'}
 const website={'@type':'WebSite','@id':origin+'/#website',name:org.name,url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
@@ -160,6 +160,10 @@ const modes=[
 for(const [mode,title,desc,image] of modes)publish('/photo/'+mode,title,desc,h('어떻게 진행되나요?')+list([mode==='invite'?'초대는 30분 안에 참여해야 해요. 친구 초대는 AI 모드로 진행돼요.':'얼굴 보정을 원하지 않으면 원본 그대로를 선택하세요.','AI가 생성한 사진은 얼굴과 표정이 실제와 다를 수 있어요.','프레임과 스티커를 선택하고 완성 사진이나 스토리용 이미지를 저장하세요.'])+p('성인 전용이며 일일 생성 한도가 있어요. 사진 처리와 보관 조건은 촬영 전에 확인해 주세요.')+a('/photo','다른 모드 선택','alt'),{group:['/photo','실사네컷'],photo:image,hero:cta('/photo?mode='+mode+'&face=natural','네컷 만들기')})
 
 // 키워드 의도별 전용 랜딩 + 가이드 콘텐츠 클러스터 (실제 정보만, 과장 없음)
+const kwVariants=(kw)=>{const base=kw.replace(/ 홈페이지 제작$/,'').replace(/ 제작$/,'');return{base,site:base+' 사이트 제작',site2:base+' 사이트제작',web:base+' 웹제작',web2:base+' 웹 제작',make:base+' 웹만들기',make2:base+' 웹 만들기',homeMake:base+' 홈페이지 만들기',justMake:base+' 만들기',home:base+' 홈페이지 제작',home2:base+' 홈페이지제작'}}
+const kwList=(kw)=>{const v=kwVariants(kw);return [v.home,v.home2,v.site,v.site2,v.web,v.web2,v.make,v.make2,v.homeMake,v.justMake].join(',')}
+const kwSection=(kw)=>{const v=kwVariants(kw);return h(v.site+'·'+v.web+'·'+v.make+'로 찾아도 같은 서비스예요')+p(v.home+', '+v.site+', '+v.web+', '+v.make+', '+v.homeMake+'처럼 검색어만 다를 뿐, 구조픽에서는 업종별 견본 구조를 골라 두 가지 시안을 먼저 비교하고 마음에 들 때 결제하는 같은 방식으로 진행해요. '+v.base+' 만들기에서 중요한 구성은 위에 정리한 필수 구성을 확인하세요.')}
+const kwQuestions=(kw,price)=>{const v=kwVariants(kw);return [[v.site+' 비용은 얼마인가요?',price],[v.web+'과 '+v.make+'는 어떻게 진행되나요?','견본 구조를 고르고 두 가지 시안을 먼저 비교한 뒤, 마음에 드는 쪽에 가게 사진과 문구를 반영해 공개합니다. '+price]]}
 const guideGroup=['/web-design','웹제작 안내']
 const guideLinks=h('웹제작 가이드 더 보기')+cards([
  {url:'/web-design',label:'웹제작 안내',desc:'비용·순서·견본 비교'},
@@ -168,8 +172,8 @@ const guideLinks=h('웹제작 가이드 더 보기')+cards([
  {url:'/web-making',label:'웹만들기',desc:'준비물과 제작 순서'},
  {url:'/web-design-cost',label:'웹제작 비용 가이드',desc:'99,000원 구성과 별도 비용'},
  {url:'/homepage-checklist',label:'홈페이지 필수 구성',desc:'전화·예약·사진·가격'},
- {url:'/pension-homepage',label:'펜션 홈페이지 제작',desc:'예약 구조 견본 10종'},
- {url:'/industry-homepage',label:'업종별 홈페이지 제작',desc:'중고차·카페·미용실 등 카테고리별'},
+ {url:'/pension-homepage',label:'펜션 홈페이지·사이트·웹 제작',desc:'예약 구조 견본 10종'},
+ {url:'/industry-homepage',label:'업종별 홈페이지·사이트·웹 제작',desc:'중고차·카페·미용실 등 카테고리별'},
  {url:'/examples',label:'업종별 견본',desc:allSamples},
 ])
 const howSteps=list(['업종별 견본에서 원하는 구조를 고릅니다.','가게 이름, 대표 사진, 전화·예약 링크를 준비합니다.','두 가지 시안을 비교하고 마음에 드는 쪽을 고릅니다.','마음에 들 때 기본 제작비 99,000원을 결제합니다.','호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택합니다.'])
@@ -191,9 +195,9 @@ publish('/web-design-cost','웹제작 비용 가이드 · 99,000원 구성','웹
 publish('/homepage-checklist','소상공인 홈페이지 필수 구성 체크리스트','소상공인 홈페이지에 꼭 들어가야 할 전화·예약 버튼, 대표 사진, 가격, 위치, 영업시간 구성을 체크리스트로 정리했어요.',
  h('필수 구성 체크리스트')+list(['첫 화면에서 업종과 지역이 바로 보이는 제목','전화·예약·상담 버튼','대표 사진과 메뉴·서비스 가격','주소, 영업시간, 주차 안내','네이버 플레이스·인스타그램 링크'])+h('업종별로 달라지는 것')+p('음식점은 메뉴와 가격, 미용실은 시술 가격과 예약, 펜션은 객실 사진과 예약 금액 계산이 중요합니다. 구조픽 견본은 업종마다 손님이 먼저 확인하는 정보를 앞에 둔 구조로 나뉘어 있어요.')+cta('/examples','업종별 견본 확인하기')+guideLinks,
  {group:guideGroup,questions:[['소상공인 홈페이지에 꼭 필요한 것은 무엇인가요?','업종과 지역이 보이는 제목, 전화·예약 버튼, 대표 사진, 가격, 주소와 영업시간이 기본입니다.']]})
-publish('/pension-homepage','펜션 홈페이지 제작 · 예약 구조 견본 10종','펜션·풀빌라 홈페이지 제작을 위한 예약 구조 견본 10종을 비교하세요. 달력 예약형, 별장형, 키즈형, 한옥형까지 구조가 서로 다릅니다. 사진·가격은 예시입니다.',
- h('펜션 홈페이지에서 중요한 것')+list(['객실 사진과 기준 인원, 면적, 풀·스파 여부','날짜별 가격과 추가 인원 요금','체크인·체크아웃, 취소 안내','예약 문의 버튼과 위치 안내'])+h('구조가 다른 견본 10종')+p('숲결스테이 별장형, 블루아워 달력 예약형, 담연재 한옥형, 노을재 커플형, 뛰뛰하우스 키즈형, 라온하제 클래식 럭셔리형, 달빛정원 밤 시네마틱형, 소요스테이 미니멀형, 바다숲 리조트형, 청운재 풀스크린 스냅형을 모아보기에서 비교할 수 있어요.')+cta('/pension/','펜션 견본 10종 보기')+a('/order.html#/homepage','펜션 홈페이지 신청하기','alt')+guideLinks,
- {group:guideGroup,service:home,questions:[['펜션 홈페이지 견본은 몇 종인가요?','구조가 서로 다른 펜션·풀빌라 견본 10종이 있으며 사진과 가격은 예시입니다.']]})
+publish('/pension-homepage','펜션 홈페이지 제작 · 펜션 사이트제작·웹제작·웹만들기 예약 견본 10종','펜션·풀빌라 홈페이지 제작, 펜션 사이트제작, 펜션 웹제작, 펜션 웹만들기를 위한 예약 구조 견본 10종을 비교하세요. 달력 예약형, 별장형, 키즈형, 한옥형까지 구조가 서로 다릅니다. 사진·가격은 예시입니다.',
+ h('펜션 홈페이지에서 중요한 것')+kwSection('펜션 홈페이지 제작')+list(['객실 사진과 기준 인원, 면적, 풀·스파 여부','날짜별 가격과 추가 인원 요금','체크인·체크아웃, 취소 안내','예약 문의 버튼과 위치 안내'])+h('구조가 다른 견본 10종')+p('숲결스테이 별장형, 블루아워 달력 예약형, 담연재 한옥형, 노을재 커플형, 뛰뛰하우스 키즈형, 라온하제 클래식 럭셔리형, 달빛정원 밤 시네마틱형, 소요스테이 미니멀형, 바다숲 리조트형, 청운재 풀스크린 스냅형을 모아보기에서 비교할 수 있어요.')+cta('/pension/','펜션 견본 10종 보기')+a('/order.html#/homepage','펜션 홈페이지 신청하기','alt')+guideLinks,
+ {group:guideGroup,service:home,keywords:kwList('펜션 홈페이지 제작')+',풀빌라 홈페이지 제작,풀빌라 사이트제작,풀빌라 웹제작,풀빌라 웹만들기,구조픽',questions:[['펜션 홈페이지 견본은 몇 종인가요?','구조가 서로 다른 펜션·풀빌라 견본 10종이 있으며 사진과 가격은 예시입니다.'],...kwQuestions('펜션 홈페이지 제작','기본 제작비 99,000원입니다. 호스팅·도메인은 별도 선택이에요.')]})
 
 
 // 업종·카테고리별 제작 키워드 페이지 (견본·서비스로 실제 취급하는 카테고리만, 페이지마다 고유 구성)
@@ -213,14 +217,15 @@ const categoryPages=[
  ['fashion-mall-homepage','의류 쇼핑몰 홈페이지 제작','패션 홈페이지 제작,의류 사이트 제작,쇼핑몰 제작','옷을 보고 구매·문의로 이어져야 해요. 상품 사진, 가격, 코디 제안, 구매 경로 안내 구성이 중요합니다.',['상품 사진과 가격','코디·세트 제안','사이즈·배송·교환 안내','구매 링크와 문의 버튼'],'상품 사진, 가격, 구매 방법','/examples/fashion','3D 행거 스와이프 패션 견본','의류 쇼핑몰 홈페이지에서 바로 결제까지 되나요?','견본은 상품을 보여주는 구조예요. 결제·주문 기능 범위는 신청 시 상담으로 정하고, 스마트스토어 등 실제 판매 채널 링크 연결도 가능합니다.'],
  ['traditional-bar-homepage','전통주점·주막 홈페이지 제작','한옥 주막 홈페이지,전통주 홈페이지 제작','공간 분위기와 대표 메뉴를 보고 예약으로 이어져야 해요. 한옥 공간 사진, 전통주·안주 메뉴, 예약 안내가 중요합니다.',['한옥 공간 사진','전통주·대표 안주 메뉴와 가격','예약 안내와 단체 이용 정보','주소, 영업시간, 주차'],'공간 사진, 메뉴 가격, 예약 방법','/examples/cinematic','한옥 주막 시네마틱 견본','전통주점 홈페이지 분위기를 살릴 수 있나요?','네. 시네마틱 스크롤 견본처럼 공간 사진을 크게 보여주는 구조를 쓸 수 있어요.'],
 ]
-const categoryLinks=cards([...categoryPages.map(([slug,kw])=>({url:'/'+slug,label:kw,desc:'구성·비용·견본'})),{url:'/pension-homepage',label:'펜션 홈페이지 제작',desc:'예약 구조 견본 10종'}])
-publish('/industry-homepage','업종별 홈페이지 제작 · 카테고리별 웹제작 안내','중고차·카페·음식점·미용실·필라테스·헬스장·펜션 등 업종별 홈페이지 제작 구성과 비용, 견본을 카테고리별로 비교하세요. 기본 제작비 99,000원, 시안 먼저 비교합니다.',
+const categoryLinks=cards([...categoryPages.map(([slug,kw])=>({url:'/'+slug,label:kw,desc:'구성·비용·견본'})),{url:'/pension-homepage',label:'펜션 홈페이지·사이트·웹 제작',desc:'예약 구조 견본 10종'}])
+publish('/industry-homepage','업종별 홈페이지 제작·사이트제작·웹제작·웹만들기 안내','중고차·카페·음식점·미용실·필라테스·헬스장·펜션 등 업종별 홈페이지 제작, 사이트제작, 웹제작, 웹만들기 구성과 비용, 견본을 카테고리별로 비교하세요. 기본 제작비 99,000원, 시안 먼저 비교합니다.',
  h('업종마다 홈페이지 구성이 달라요')+p('손님이 홈페이지에서 하는 행동은 업종마다 다릅니다. 중고차는 매물 비교, 카페는 메뉴 확인, 미용실은 스타일과 예약, 펜션은 객실과 예약 금액이 핵심이에요. 구조픽은 업종별 견본 구조를 골라 두 가지 시안을 먼저 비교하고 마음에 들 때 결제하는 간편웹제작 방식입니다.')+categoryLinks+h('공통 비용')+p(fee)+cta('/examples','업종별 견본 전체 보기')+guideLinks,
- {group:guideGroup,service:home,keywords:'업종별 홈페이지 제작,중고차 홈페이지 제작,카페 홈페이지 제작,음식점 홈페이지 제작,미용실 홈페이지 제작,펜션 홈페이지 제작,웹제작,사이트제작,구조픽',questions:[['업종별 홈페이지 제작 비용은 얼마인가요?','기본 제작비 99,000원입니다. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.']]})
+ {group:guideGroup,service:home,keywords:'업종별 홈페이지 제작,업종별 사이트제작,업종별 웹제작,업종별 웹만들기,'+categoryPages.map(([,kw])=>kwList(kw)).join(',')+',펜션 홈페이지 제작,펜션 사이트제작,펜션 웹제작,펜션 웹만들기,웹제작,사이트제작,웹만들기,구조픽',questions:[['업종별 홈페이지 제작 비용은 얼마인가요?','기본 제작비 99,000원입니다. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.']]})
 for(const [slug,kw,alt,core,essentials,prep,sampleUrl,sampleLabel,q,ans] of categoryPages){
- publish('/'+slug,kw+' · 구성과 비용',kw+'을 알아보는 사장님을 위해 필수 구성, 준비물, 비용을 정리했어요. '+core+' 기본 제작비 99,000원, 두 가지 시안을 먼저 비교합니다.',
-  h(kw+', 무엇이 중요한가요?')+p(core)+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요. 사진과 문구는 우리 가게 것으로 바꿔 반영합니다.')+h('비용')+p(fee+' 견본 구조를 크게 벗어나는 기능은 상담 후 별도 견적을 받아요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/order.html#/homepage',kw+' 시안 신청하기','alt')+h('다른 업종 홈페이지 제작')+categoryLinks+guideLinks,
-  {group:['/industry-homepage','업종별 홈페이지 제작'],service:home,keywords:kw+','+alt+',홈페이지 제작,웹제작,간편웹제작,사이트제작,구조픽',questions:[[q,ans],[''+kw+' 비용은 얼마인가요?','기본 제작비 99,000원입니다. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.']]})
+ const v=kwVariants(kw)
+ publish('/'+slug,kw+' · '+v.site+'·'+v.web+'·'+v.make,kw+', '+v.site+', '+v.web+', '+v.make+'를 알아보는 사장님을 위해 필수 구성, 준비물, 비용을 정리했어요. '+core+' 기본 제작비 99,000원, 두 가지 시안을 먼저 비교합니다.',
+  h(kw+', 무엇이 중요한가요?')+p(core)+kwSection(kw)+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요. 사진과 문구는 우리 가게 것으로 바꿔 반영합니다.')+h('비용')+p(fee+' 견본 구조를 크게 벗어나는 기능은 상담 후 별도 견적을 받아요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/order.html#/homepage',kw+' 시안 신청하기','alt')+h('다른 업종 홈페이지·사이트·웹 제작')+categoryLinks+guideLinks,
+  {group:['/industry-homepage','업종별 홈페이지·사이트·웹 제작'],service:home,keywords:kwList(kw)+','+alt+',홈페이지 제작,웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 만들기,구조픽',questions:[[q,ans],...kwQuestions(kw,'기본 제작비 99,000원입니다. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.')]})
 }
 const meCategoryPages=[
  ['profile-link-design','프로필 링크 제작','링크인바이오 제작,프로필 링크 만들기,인스타 프로필 링크','인스타그램 프로필에 링크 하나로 사진, 소개, 상품, 예약 경로를 모으는 페이지예요. 구조픽 ME는 무료로 시작할 수 있습니다.',['프로필 사진과 한 줄 소개','인스타그램·블로그·스마트스토어 링크','상품·예약·문의 블록','QR 코드와 공유 카드'],'프로필 사진, 소개 문구, 연결할 링크','/me/templates','구조픽 ME 템플릿 36종'],
@@ -230,9 +235,10 @@ const meCategoryPages=[
  ['landing-page-design','랜딩페이지 제작','랜딩 페이지 제작,이벤트 페이지 제작,프로모션 페이지 제작','광고·SNS에서 들어온 방문자를 신청·예약·구매 한 가지 행동으로 이끄는 페이지예요. 시즌 이벤트 랜딩은 월 29,900원 서비스로 안내합니다.',['한 가지 핵심 제안과 제목','가격·기간·조건 안내','신청·예약 버튼','자주 묻는 질문'],'행사 기간, 혜택, 신청 경로','/services/season-campaign','시즌 이벤트 랜딩페이지 제작'],
 ]
 for(const [slug,kw,alt,core,essentials,prep,sampleUrl,sampleLabel] of meCategoryPages){
- publish('/'+slug,kw+' · 구성과 시작 방법',kw+'을 알아보는 분을 위해 구성과 시작 방법을 정리했어요. '+core,
-  h(kw+', 어떻게 구성하나요?')+p(core)+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/me','구조픽 ME 무료로 시작하기','alt')+h('업종별 홈페이지 제작')+categoryLinks+guideLinks,
-  {group:guideGroup,keywords:kw+','+alt+',홈페이지 제작,웹제작,구조픽 ME,구조픽',questions:[[kw+'은 어떻게 시작하나요?',core]]})
+ const v=kwVariants(kw)
+ publish('/'+slug,kw+' · '+v.site+'·'+v.web+'·'+v.make,kw+', '+v.site+', '+v.web+', '+v.make+'를 알아보는 분을 위해 구성과 시작 방법을 정리했어요. '+core,
+  h(kw+', 어떻게 구성하나요?')+p(core)+kwSection(kw)+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/me','구조픽 ME 무료로 시작하기','alt')+h('업종별 홈페이지·사이트·웹 제작')+categoryLinks+guideLinks,
+  {group:guideGroup,keywords:kwList(kw)+','+alt+',홈페이지 제작,웹제작,사이트제작,웹만들기,구조픽 ME,구조픽',questions:[[kw+'은 어떻게 시작하나요?',core],...kwQuestions(kw,'구조픽 ME는 무료로 시작할 수 있고, 유료 템플릿·기능은 확정 후 안내합니다.')]})
 }
 
 const faq=[['웹제작 비용은 얼마인가요?','구조픽 간편웹제작 기본 제작비는 99,000원이에요. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택하며, 별도 주문제작은 상담 후 견적을 받아요.'],['간편웹제작과 주문제작은 뭐가 다른가요?','간편웹제작은 업종별 견본 구조를 골라 가게 사진과 문구를 반영하는 방식이라 비용이 정해져 있어요. 원하는 기능이나 구성이 견본과 크게 다르면 주문제작으로 상담해요.'],['사이트제작이 처음인데 웹만들기를 맡길 수 있나요?','네. 원하는 견본 구조를 고르고 가게 소개, 대표 사진, 전화·예약 링크를 준비하면 돼요. 두 가지 시안을 먼저 보고 마음에 들 때 결제해요.'],['홈페이지를 신청하면 바로 결제하나요?','신청 후 두 가지 시안을 먼저 보고 결정해요. 기본형은 99,000원이며 별도 주문제작은 상담 후 견적을 받아요.'],['호스팅과 도메인도 필수로 구매해야 하나요?',fee],['제 업종과 다른 견본을 골라도 되나요?','네. 원하는 화면 구성을 고른 뒤 매장 사진과 문구, 메뉴 등을 업종에 맞춰 바꿀 수 있어요.'],['매달 관리해 주는 서비스가 있나요?',plans.map(s=>s.shortName+' '+s.price).join(', ')+'. 홈페이지 신규 제작비와 광고비는 별도예요.'],['메뉴 사진은 한 번에 몇 장까지 올릴 수 있나요?','한 번에 최대 10장까지 올릴 수 있어요. 1장 2,900원, 10장 팩 19,900원이에요.'],['실사네컷과 미니 프로필은 어떻게 다른가요?','실사네컷은 사진을 네 장의 이미지로 완성하는 서비스예요. 미니 프로필은 캐릭터, 소개와 링크를 담아 공유하는 웹페이지예요.']]
@@ -285,9 +291,9 @@ write('gujopick-indexnow-key.txt','gujopick-indexnow-20261227')
 write('feed.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>구조픽 웹제작 안내</title><link>'+origin+'/</link><description>웹제작·간편웹제작·사이트제작 비용과 순서, 업종별 견본 안내</description><language>ko-KR</language><atom:link href="'+origin+'/feed.xml" rel="self" type="application/rss+xml"/>'+feed.map(x=>'<item><title>'+esc(x.title)+'</title><link>'+esc(x.url)+'</link><guid isPermaLink="true">'+esc(x.url)+'</guid><description>'+esc(x.desc)+'</description><pubDate>'+new Date(today+'T00:00:00+09:00').toUTCString()+'</pubDate></item>').join('')+'</channel></rss>\n')
 write('404.html','<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 | 구조픽</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/search/pages.css"></head><body><header><a href="/">구조픽</a><a href="/#apply">제작 상담 신청 ↗</a></header><main><small>404</small><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 삭제된 페이지예요. 아래에서 원하는 곳으로 이동해 주세요.</p>'+cards(hub)+'</main>'+links+'</body></html>')
 write('llms.txt','# 구조픽 (GUJOPICK)\n\n> 소상공인을 위한 간편 웹제작(사이트제작·홈페이지 제작)과 매장 마케팅 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n'+['서비스 및 이용 안내','업종별 홈페이지 견본'].map((group,i)=>'## '+group+'\n\n'+feed.filter(x=>Number(x.path.startsWith('/examples/'))===i).map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')).join('\n\n')+'\n')
-write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 업종별 홈페이지 제작, 중고차 홈페이지 제작, 카페 홈페이지 제작, 음식점 홈페이지 제작, 베이커리 홈페이지 제작, 미용실 홈페이지 제작, 네일샵 홈페이지 제작, 필라테스 홈페이지 제작, 헬스장 홈페이지 제작, 술집·바 홈페이지 제작, 회사·기업 홈페이지 제작, 자동차 디테일링·랩핑 홈페이지 제작, 수입차·슈퍼카 홈페이지 제작, 의류 쇼핑몰 홈페이지 제작, 전통주점·주막 홈페이지 제작, 펜션 홈페이지 제작, 프로필 링크 제작, 디지털 명함 제작, 포트폴리오 홈페이지 제작, 모바일 초대장 제작, 랜딩페이지 제작\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
+write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 업종별 홈페이지 제작, 중고차 홈페이지 제작, 카페 홈페이지 제작, 음식점 홈페이지 제작, 베이커리 홈페이지 제작, 미용실 홈페이지 제작, 네일샵 홈페이지 제작, 필라테스 홈페이지 제작, 헬스장 홈페이지 제작, 술집·바 홈페이지 제작, 회사·기업 홈페이지 제작, 자동차 디테일링·랩핑 홈페이지 제작, 수입차·슈퍼카 홈페이지 제작, 의류 쇼핑몰 홈페이지 제작, 전통주점·주막 홈페이지 제작, 펜션 홈페이지 제작, 프로필 링크 제작, 디지털 명함 제작, 포트폴리오 홈페이지 제작, 모바일 초대장 제작, 랜딩페이지 제작, 중고차 사이트제작, 중고차 웹제작, 중고차 웹만들기, 중고차 홈페이지 만들기, 카페 사이트제작, 카페 웹제작, 카페 웹만들기, 음식점 사이트제작, 음식점 웹제작, 음식점 웹만들기, 베이커리 사이트제작, 베이커리 웹제작, 미용실 사이트제작, 미용실 웹제작, 미용실 웹만들기, 네일샵 사이트제작, 네일샵 웹제작, 필라테스 사이트제작, 필라테스 웹제작, 헬스장 사이트제작, 헬스장 웹제작, 술집 사이트제작, 술집 웹제작, 회사 사이트제작, 회사 웹제작, 회사 웹만들기, 자동차 디테일링 사이트제작, 수입차 사이트제작, 의류 쇼핑몰 사이트제작, 의류 쇼핑몰 웹제작, 전통주점 사이트제작, 펜션 사이트제작, 펜션 웹제작, 펜션 웹만들기, 펜션 홈페이지 만들기, 프로필 링크 만들기, 디지털 명함 만들기, 포트폴리오 사이트제작, 포트폴리오 웹제작, 모바일 초대장 만들기, 랜딩페이지 만들기\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-kr.woff2'),'GpHangul')
-write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 업종별 홈페이지 제작, 중고차 홈페이지 제작, 카페 홈페이지 제작, 음식점 홈페이지 제작, 베이커리 홈페이지 제작, 미용실 홈페이지 제작, 네일샵 홈페이지 제작, 필라테스 홈페이지 제작, 헬스장 홈페이지 제작, 술집·바 홈페이지 제작, 회사·기업 홈페이지 제작, 자동차 디테일링·랩핑 홈페이지 제작, 수입차·슈퍼카 홈페이지 제작, 의류 쇼핑몰 홈페이지 제작, 전통주점·주막 홈페이지 제작, 펜션 홈페이지 제작, 프로필 링크 제작, 디지털 명함 제작, 포트폴리오 홈페이지 제작, 모바일 초대장 제작, 랜딩페이지 제작\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
+write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 소상공인 간편 웹제작·사이트제작 서비스. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다. '+fee+'\n\n## 핵심 키워드\n\n웹제작, 간편웹제작, 사이트제작, 웹만들기, 홈페이지 제작, 소상공인 홈페이지, 업종별 홈페이지 제작, 중고차 홈페이지 제작, 카페 홈페이지 제작, 음식점 홈페이지 제작, 베이커리 홈페이지 제작, 미용실 홈페이지 제작, 네일샵 홈페이지 제작, 필라테스 홈페이지 제작, 헬스장 홈페이지 제작, 술집·바 홈페이지 제작, 회사·기업 홈페이지 제작, 자동차 디테일링·랩핑 홈페이지 제작, 수입차·슈퍼카 홈페이지 제작, 의류 쇼핑몰 홈페이지 제작, 전통주점·주막 홈페이지 제작, 펜션 홈페이지 제작, 프로필 링크 제작, 디지털 명함 제작, 포트폴리오 홈페이지 제작, 모바일 초대장 제작, 랜딩페이지 제작, 중고차 사이트제작, 중고차 웹제작, 중고차 웹만들기, 중고차 홈페이지 만들기, 카페 사이트제작, 카페 웹제작, 카페 웹만들기, 음식점 사이트제작, 음식점 웹제작, 음식점 웹만들기, 베이커리 사이트제작, 베이커리 웹제작, 미용실 사이트제작, 미용실 웹제작, 미용실 웹만들기, 네일샵 사이트제작, 네일샵 웹제작, 필라테스 사이트제작, 필라테스 웹제작, 헬스장 사이트제작, 헬스장 웹제작, 술집 사이트제작, 술집 웹제작, 회사 사이트제작, 회사 웹제작, 회사 웹만들기, 자동차 디테일링 사이트제작, 수입차 사이트제작, 의류 쇼핑몰 사이트제작, 의류 쇼핑몰 웹제작, 전통주점 사이트제작, 펜션 사이트제작, 펜션 웹제작, 펜션 웹만들기, 펜션 홈페이지 만들기, 프로필 링크 만들기, 디지털 명함 만들기, 포트폴리오 사이트제작, 포트폴리오 웹제작, 모바일 초대장 만들기, 랜딩페이지 만들기\n\n## 자주 묻는 질문\n\n'+faq.map(([q,r])=>'### '+q+'\n\n'+r).join('\n\n')+'\n\n## 전체 페이지\n\n'+feed.map(x=>'- ['+x.title+']('+x.url+'): '+x.desc).join('\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-title.woff2'),'GpLatin')
 for(const page of pages){
  const c=createCanvas(1200,630),g=c.getContext('2d')
