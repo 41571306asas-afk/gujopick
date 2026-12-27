@@ -23,6 +23,7 @@ let bundle=read(main)
 const title=parseHTML(read('index.html')).document.title
 for(const [a,b] of [
  [homeAnchor,homeSection],
+ ['var OR=[{label:"대표 서비스",href:"#services"},','var OR=[{label:"대표 서비스",href:"#services"},{label:"포트폴리오",href:"/portfolio"},'],
  ['{label:"자주 묻는 질문",href:"#faq"}];function TR','{label:"자주 묻는 질문",href:"#faq"},{label:"가이드",href:"/insights"}];function TR'],
  ['"구조픽 — 소상공인 홈페이지·플레이스·로고·릴스 제작"},[i,H,l,o,h,U]',JSON.stringify(title)+'},[i,H,l,o,h,U]'],
  ['children:["시안 먼저 보고"','children:[s("span",{className:"sr-only",children:"소상공인 홈페이지 제작 · "}),"시안 먼저 보고"'],

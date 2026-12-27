@@ -27,3 +27,6 @@
 }
 #gp-home-guides strong{word-break:keep-all;overflow-wrap:anywhere}
 #gp-home-guides .gh-cards img[src$="guide-feature.webp"]{object-position:50% 66%}
+/* 상단 메뉴가 9개로 늘어 좁은 화면과 로그인 상태에서 줄바꿈되지 않게 간격을 줄인다 */
+@media(min-width:1024px){header nav[aria-label="주요 메뉴"]>*{white-space:nowrap}header nav[aria-label="주요 메뉴"]>a{display:inline-flex;align-items:center}header nav[aria-label="주요 메뉴"]{gap:20px}header nav[aria-label="주요 메뉴"]:has(a[href="#/mypage"],a[href="#/admin"]){gap:11px}}
+@media(min-width:1024px) and (max-width:1160px){header nav[aria-label="주요 메뉴"]{gap:11px}header nav[aria-label="주요 메뉴"]>*{font-size:14px}header nav[aria-label="주요 메뉴"]:has(a[href="#/mypage"],a[href="#/admin"]){gap:7px}header nav[aria-label="주요 메뉴"]:has(a[href="#/mypage"],a[href="#/admin"])>*{font-size:13px;letter-spacing:-.05em}}

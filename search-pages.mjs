@@ -53,7 +53,7 @@ for(const s of samples){
  s.label=s.category+' 홈페이지 견본';s.url='/examples/'+s.id
 }
 const hub=[{url:'/services',label:'제작 서비스',desc:'제작 범위와 비용'},{url:'/examples',label:'홈페이지 견본',desc:'업종별 실제 화면'},{url:'/pricing',label:'가격표',desc:'건별 비용과 월 구독'},{url:'/photo',label:'실사네컷',desc:'솔로·친구 초대'},{url:'/me',label:'개인 홈페이지',desc:'사진·소개·포트폴리오'},{url:'/profile',label:'미니 프로필',desc:'사진으로 만드는 캐릭터'},{url:'/menu-photo',label:'메뉴 사진 변환',desc:'보정·포스터·배경 교체'},{url:'/faq',label:'자주 묻는 질문',desc:'신청부터 결제까지'},{url:'/web-design',label:'웹제작 안내',desc:'비용·순서·견본 비교'},{url:'/easy-web-design',label:'간편웹제작',desc:'시안 먼저 비교'},{url:'/site-making',label:'사이트제작',desc:'처음이어도 쉽게'},{url:'/web-making',label:'웹만들기',desc:'준비물과 순서'}]
-const links='<nav class="gp-links" aria-label="구조픽 전체 서비스">'+[{url:'/',label:'구조픽 홈'},...hub,{url:'/industry-homepage',label:'업종별 제작 안내'},{url:'/insights',label:'구조픽 가이드'},...['profile-link','digital-business-card','portfolio-homepage','mobile-invitation','landing-page'].map((id,i)=>({url:'/'+id+'-design',label:['프로필 링크','디지털 명함','포트폴리오','모바일 초대장','랜딩페이지'][i]})),{url:'/terms',label:'이용약관'},{url:'/privacy',label:'개인정보처리방침'}].map(x=>a(x.url,x.label)).join('')+'</nav>'
+const links='<nav class="gp-links" aria-label="구조픽 전체 서비스">'+[{url:'/',label:'구조픽 홈'},{url:'/portfolio',label:'포트폴리오'},...hub,{url:'/industry-homepage',label:'업종별 제작 안내'},{url:'/insights',label:'구조픽 가이드'},...['profile-link','digital-business-card','portfolio-homepage','mobile-invitation','landing-page'].map((id,i)=>({url:'/'+id+'-design',label:['프로필 링크','디지털 명함','포트폴리오 홈페이지','모바일 초대장','랜딩페이지'][i]})),{url:'/terms',label:'이용약관'},{url:'/privacy',label:'개인정보처리방침'}].map(x=>a(x.url,x.label)).join('')+'</nav>'
 const simple='<style>.gp-links[hidden]{display:none!important}.gp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;padding:24px 16px 42px;background:#f6f8fc;font:500 13px/1.6 system-ui;letter-spacing:-.03em}.gp-links a{color:#41516a;text-decoration:none}.gp-links a:hover{text-decoration:underline}'+
 'html.gp-loading .gp-prerender,html.gp-loading .gp-links,html.gp-ready .gp-prerender{display:none!important}'+
 'html.gp-loading body{background:#fff}'+
@@ -262,6 +262,7 @@ const faq=[['웹제작 비용은 얼마인가요?','구조픽 간편웹제작 �
 publish('/faq','웹제작 비용·사이트제작 자주 묻는 질문','웹제작과 홈페이지 제작 신청 전에 결제 시점, 호스팅 비용과 업종별 견본 선택 방법을 확인하세요.',faq.map(([q,r])=>'<article>'+h(q)+p(r)+'</article>').join('')+h('서비스 바로가기')+cards(hub.slice(0,-1)),{questions:faq})
 for(const [id,x] of Object.entries(legal))publish('/'+id,x.title,'구조픽 서비스 이용과 개인정보 처리에 관한 '+x.title+'입니다. '+x.sections.map(([t])=>t).join(', ')+' 항목을 확인하세요.',x.sections.map(([title,body])=>h(title)+p(body)).join(''))
 await (await import('./guide/pages.mjs')).guides({publish,esc,write})
+;(await import('./portfolio/page.mjs')).portfolio({publish,esc,read,write,origin})
 
 const map=Object.fromEntries(pages.map(x=>[x.path,[x.title,x.desc,x.card]]))
 write('search/routes.js',`(()=>{

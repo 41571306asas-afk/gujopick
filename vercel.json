@@ -225,6 +225,10 @@
       "destination": "/landing-page-design.html"
     },
     {
+      "source": "/portfolio",
+      "destination": "/portfolio.html"
+    },
+    {
       "source": "/insights",
       "destination": "/insights.html"
     },
@@ -794,6 +798,16 @@
     {
       "source": "/landing-page-design.html",
       "destination": "/landing-page-design",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio.html",
+      "destination": "/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/",
+      "destination": "/portfolio",
       "permanent": true
     },
     {
