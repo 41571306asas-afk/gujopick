@@ -225,7 +225,42 @@ const fashion={id:'fashion',name:'모노 옷장',category:'패션 · 의류 쇼�
 addContact(order,'];[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){','];Ce.push('+JSON.stringify(fashion)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"detailing":case"supercar":return c("div"','case"fashion":case"detailing":case"supercar":return c("div"');
 addContact(order,'children:e.layout==="detailing"?s("iframe",{src:"/forge13.html?v=fullbleed",title:"포지 오토 스튜디오 견본",className:"block h-full w-full border-0"}):s(yg,{})','children:e.layout==="fashion"?s("iframe",{src:"/fashion14.html",title:"모노 옷장 견본",className:"block h-full w-full border-0"}):e.layout==="detailing"?s("iframe",{src:"/forge13.html?v=fullbleed",title:"포지 오토 스튜디오 견본",className:"block h-full w-full border-0"}):s(yg,{})');
-write(order,read(order).replaceAll('열두 가지','열네 가지').replaceAll('열세 가지','열네 가지'));
+// 펜션 카테고리: 펜션 예약 시안 10종을 구조 견본 카탈로그에 적용한다.
+// 각 시안은 /pension/ 아래 실제 페이지를 iframe 미리보기로 열고,
+// 신청 폼 구조 선택에도 15~24번으로 그대로 노출된다.
+const pensions=[
+ {id:'pension-01',name:'숲결스테이',headline:'숲속 별장에서 보내는 하루',sub:'별장형 풀스크린 히어로',desc:'풀스크린 사진 슬라이드와 객실 교차 배치, 예약 금액 계산까지 담은 감성 별장 구조입니다.',accent:'#3d5a3a',photo:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',photoAlt:'숲속 별장 전경',structureLabel:'펜션 별장형 구조',src:'/pension/01-forest-stay.html'},
+ {id:'pension-02',name:'블루아워',headline:'날짜부터 고르는 풀빌라 예약',sub:'달력 먼저, 가격은 실시간',desc:'사진보다 달력이 주인공입니다. 날짜를 고르면 객실별 총액이 바로 계산되는 예약 앱형 구조입니다.',accent:'#2064e8',photo:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80',photoAlt:'풀빌라 수영장',structureLabel:'펜션 달력 예약형 구조',src:'/pension/02-pool-villa.html'},
+ {id:'pension-03',name:'담연재',headline:'한옥에서 보내는 고요한 하루',sub:'두루마리 · 병풍 패널',desc:'한지와 먹, 붉은 낙관. 병풍처럼 옆으로 넘기며 보는 한옥 독채 구조입니다.',accent:'#8a3324',photo:'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=1200&q=80',photoAlt:'한옥 독채 마당',structureLabel:'펜션 한옥 두루마리형 구조',src:'/pension/03-hanok-stay.html'},
+ {id:'pension-04',name:'노을재',headline:'노을과 스파, 둘만의 기념일',sub:'선셋 분할화면 · 옵션 구성',desc:'좌우로 갈라진 노을 화면에서 기념일 옵션을 골라 금액까지 합산하는 커플 스파 구조입니다.',accent:'#d95d39',photo:'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80',photoAlt:'커플 스파 공간',structureLabel:'펜션 커플 분할화면형 구조',src:'/pension/04-couple-spa.html'},
+ {id:'pension-05',name:'뛰뛰하우스',headline:'아이랑 마음껏 뛰는 키즈 풀펜션',sub:'파스텔 놀이터 · 연령별 추천',desc:'웃는 태양과 마스코트, 연령별 추천과 부모 안심 섹션까지 담은 키즈 풀펜션 구조입니다.',accent:'#f59e0b',photo:'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',photoAlt:'키즈 풀펜션 수영장',structureLabel:'펜션 키즈 놀이터형 구조',src:'/pension/05-family-kids.html'},
+ {id:'pension-06',name:'라온하제',headline:'고요한 하루를 위한 프라이빗 풀빌라',sub:'클래식 럭셔리 호텔',desc:'중앙 정렬과 넓은 자간, 얇은 라인. 여백으로 말하는 감성 풀빌라 구조입니다.',accent:'#8a6d3b',photo:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=80',photoAlt:'프라이빗 풀빌라 객실',structureLabel:'펜션 클래식 럭셔리형 구조',src:'/pension/06-laonhaje-poolvilla.html'},
+ {id:'pension-07',name:'달빛정원',headline:'밤에 머무는 노천탕 스테이',sub:'밤 시네마틱 다크',desc:'검은 밤과 달빛 글로우, 가로로 드래그하는 객실. 밤에 보는 숙소 구조입니다.',accent:'#5b6ee1',photo:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=80',photoAlt:'밤의 노천탕 스테이',structureLabel:'펜션 밤 시네마틱형 구조',src:'/pension/07-moonlit-garden.html'},
+ {id:'pension-08',name:'소요스테이',headline:'머무는 데 필요한 것만',sub:'스위스 미니멀 인덱스',desc:'거대한 타이포와 헤어라인 그리드. 객실은 사진 없는 인덱스 리스트로 보여주는 구조입니다.',accent:'#2064e8',photo:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',photoAlt:'화이트 미니멀 스테이 내부',structureLabel:'펜션 미니멀 인덱스형 구조',src:'/pension/08-soyo-stay.html'},
+ {id:'pension-09',name:'바다숲',headline:'숲과 바다 사이, 베이지 리조트',sub:'리조트 브로슈어 · 아치',desc:'아치형 창과 물결 구분선, 태양이 움직이는 하루 일정. 휴양지 브로슈어 구조입니다.',accent:'#b4552d',photo:'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80',photoAlt:'바다 앞 리조트 풀',structureLabel:'펜션 리조트 브로슈어형 구조',src:'/pension/09-sea-forest-resort.html'},
+ {id:'pension-10',name:'청운재',headline:'화면 가득한 프라이빗 풀빌라',sub:'풀스크린 스냅 시네마틱',desc:'섹션마다 화면 가득한 사진, 객실도 풀스크린 슬라이드. 예약은 바텀시트로 올라오는 구조입니다.',accent:'#12332a',photo:'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80',photoAlt:'프라이빗 풀빌라 전경',structureLabel:'펜션 풀스크린 스냅형 구조',src:'/pension/10-cheongunjae-private-villa.html'}
+].map(v=>({category:'펜션 · 풀빌라',layout:'pension',...v}));
+addContact(order,'];Ce.push('+JSON.stringify(fashion)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){','];Ce.push('+JSON.stringify(fashion)+');Ce.push(...'+JSON.stringify(pensions)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
+addContact(order,'case"fashion":case"detailing":case"supercar":return c("div"','case"pension":case"fashion":case"detailing":case"supercar":return c("div"');
+addContact(order,'children:e.layout==="fashion"?s("iframe",{src:"/fashion14.html"','children:e.layout==="pension"?s("iframe",{src:e.src,title:e.name+" 펜션 견본",className:"block h-full w-full border-0"}):e.layout==="fashion"?s("iframe",{src:"/fashion14.html"');
+// 카테고리 필터: 전체 / 펜션·풀빌라 / 그 외 구조
+const pensionFilter=`<script>(()=>{let mode='all';const labels=[['all','전체 구조'],['pension','펜션 · 풀빌라'],['other','그 외 구조']];
+function apply(){const sec=document.getElementById('samples');if(!sec)return;const grid=sec.querySelector('div.grid');if(!grid)return;
+const cards=[...grid.children];if(cards.length<15)return;
+let nav=document.getElementById('gp-sample-filter');
+if(!nav){nav=document.createElement('div');nav.id='gp-sample-filter';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','구조 카테고리');
+nav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:36px';
+for(const [key,label] of labels){const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=label;
+b.style.cssText='border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s';
+b.onclick=()=>{mode=key;apply()};nav.append(b)}
+grid.before(nav)}
+for(const b of nav.children){const on=b.dataset.key===mode;b.setAttribute('aria-selected',on);
+b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style.border='1px solid '+(on?'#2064e8':'#d8dee7')}
+for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
+card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
+new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
+write('public/order.html',read('public/order.html').replaceAll('열두 가지','스물네 가지').replace('</body>',()=>pensionFilter+'</body>'));
+write(order,read(order).replaceAll('열두 가지','스물네 가지').replaceAll('열세 가지','스물네 가지').replaceAll('열네 가지','스물네 가지'));
 execFileSync('node',['--check',order]);
 
 
