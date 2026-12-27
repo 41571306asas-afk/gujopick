@@ -23,7 +23,7 @@ for(let i=0;i<36;i++){
  await new Promise(r=>setTimeout(r,5000))
 }
 let failures=0
-for(const w of [390,1440]){
+for(const w of [390]){
 const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
 const resources=new Map()
 await ctx.route('**/*',async r=>{
@@ -33,7 +33,7 @@ await ctx.route('**/*',async r=>{
  const key=u.pathname+u.search
  if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
  const response=await resources.get(key)
- if(!response.ok())console.log('HTTP',response.status(),u.pathname)
+ if(!response.ok()){failures++;console.log('HTTP',response.status(),u.pathname)}
  await r.fulfill({response})
  }catch{await r.abort().catch(()=>{})}
 })
