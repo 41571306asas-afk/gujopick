@@ -13,7 +13,7 @@
  ]
  const sample=document.body.dataset.gpSample
  if(sample)links.splice(2,0,['이 구조로 신청','/order.html?gpForm=1&sample='+encodeURIComponent(sample),'M5 4H19V20H5ZM8 12L11 15L16 9'])
- if(sample&&location.pathname.startsWith('/sites/'))links.splice(3,0,['직접 만들기','/maker.html#/new/'+sample.split('-')[1],'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10'])
+ if(sample&&location.pathname.startsWith('/sites/'))links.splice(3,0,['직접 만들기','/maker.html#/sample/'+encodeURIComponent(sample),'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10'])
  root.innerHTML=`<style>
  :host{all:initial;position:fixed;z-index:39;right:14px;top:48%;transform:translateY(-50%);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#172339}
  :host([hidden]){display:none}

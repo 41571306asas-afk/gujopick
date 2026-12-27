@@ -19,17 +19,13 @@ if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
 let failures=0
 for(const w of [390,1440]){
 const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
-const resources=new Map()
+
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='gujopick.com'||a.method()!=='GET'||u.pathname.startsWith('/api/')||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
- try{
- const key=u.pathname+u.search
- if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
- const response=await resources.get(key)
- if(!response.ok())console.log('HTTP',response.status(),u.pathname)
- await r.fulfill({response})
- }catch{await r.abort().catch(()=>{})}
+ if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
+ if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
+ await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
 })
  const p=await ctx.newPage()
 
@@ -41,7 +37,7 @@ await ctx.route('**/*',async r=>{
  for(const [path,id] of pages){
   errors=[]
   try{
-   await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.gp-direct')
    const good=await p.evaluate(()=>{
     const btn=[...document.querySelectorAll('.gp-tools button')]
@@ -51,7 +47,17 @@ await ctx.route('**/*',async r=>{
     })
    })
    if(!good)throw Error('bounds '+await p.locator('.gp-tools button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.offsetLeft,b.offsetWidth])))
-   await p.locator('.gp-direct')[w===390?'tap':'click']()
+   const press=w===390?'tap':'click'
+   if(path.startsWith('sites/')){
+    await p.locator('.gp-bgb')[press]()
+    const link=p.locator('.gp-industry')
+    await link.waitFor({state:'visible'})
+    await link[press]()
+    await p.waitForSelector('#ind')
+    if(await p.inputValue('#ind')||!(await p.innerText('h1')).includes('어떤 업종'))throw Error('industry picker')
+    await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
+   }
+   await p.locator('.gp-direct')[press]()
    if(path.startsWith('wear/')){
     await p.waitForSelector('#sel',{state:'attached'})
     const shop=path.split('/').pop().split('.')[0]
@@ -63,9 +69,13 @@ await ctx.route('**/*',async r=>{
     await p.waitForFunction(()=>window.GPEDIT.draft.name==='QA Store')
    }else if(path.startsWith('sites/')){
     const key=id.split('-')[1],title=packages[key+'@'+latest[key]].manifest.title
+    await p.fill('#ind','중고노트북매입')
+    await p.locator('[data-next]')[press]()
     await p.fill('input[name=shop]','QA Store')
     if(await p.innerText('form strong')!==title)throw Error('site id')
     await p.waitForFunction(()=>document.querySelector('form iframe')?.srcdoc.includes('QA Store'))
+    const html=await p.locator('form iframe').getAttribute('srcdoc')
+    if(!html.includes('노트북')||!html.includes('매입')||!html.includes('macbook')||html.includes('헤어샵'))throw Error('industry content '+[html.includes('노트북'),html.includes('매입'),html.includes('macbook'),html.includes('헤어샵')])
    }else{
     const f='form[data-action=selfPublish]'
     await p.fill(f+' input[name=shop]','QA Store')
