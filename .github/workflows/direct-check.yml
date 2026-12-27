@@ -16,9 +16,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: node build.mjs
-        env:
-          VERCEL_ENV: preview
-      - run: node direct-test.mjs
-        env:
-          VERCEL_ENV: preview
+      - run: node photos-check.mjs
