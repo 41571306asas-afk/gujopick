@@ -512,3 +512,23 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 await import('./experience/install.mjs')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
+
+if(process.env.VERCEL_ENV==='preview'){const {pairs}=await import('./qa/compare.mjs');pairs(directSamples)}
+
+if(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='preview/visual41'){
+ const deps=fs.mkdtempSync('/tmp/gp-parity-')
+ try{
+  const {inspect,record}=await import('./qa/inspect.mjs')
+  await record(0,{stage:"install"})
+  const env={QA_SHOTS:deps,PATH:process.env.PATH,HOME:deps,TMPDIR:deps,npm_config_fetch_retries:'3',QA_DEPS:deps+'/package.json',VERCEL_ENV:'preview'}
+  execFileSync('npm',['install','--prefix',deps,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1','@sparticuz/chromium@131.0.1'],{env,stdio:'inherit',timeout:120000})
+  // The Amazon Linux build host lacks Chromium runtime libraries.
+  const {brotliDecompressSync}=await import('node:zlib')
+  const lib=deps+'/node_modules/@sparticuz/chromium/bin/al2023.tar.br'
+  if(fs.existsSync(lib)){
+   execFileSync('tar',['xf','-','-C',deps],{input:brotliDecompressSync(fs.readFileSync(lib))})
+   env.LD_LIBRARY_PATH=deps+'/al2023/lib:'+deps+'/lib:'+deps
+  }
+  await inspect(deps,env)
+ }finally{fs.rmSync(deps,{recursive:true,force:true})}
+}
