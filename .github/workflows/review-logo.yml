@@ -17,7 +17,21 @@ jobs:
           for archive in media{1..6}.tar; do tar xf "$archive" -C /tmp/catalog; done
           node <<'NODE'
           const s=require('fs').readFileSync('/tmp/catalog/assets/index-vf1xhrg0.js','utf8')
-          for(const m of s.matchAll(/\.\/assets\/logo-[\w-]+\.jpg/g))console.log(s.slice(m.index-10,m.index+m[0].length+1))
-          let i=s.indexOf('종이 압인 · 한글 자모 심볼')
-          console.log(s.slice(i-1100,i+14000))
+          const a=s.indexOf('_i=[{id:',s.indexOf('종이 압인 · 한글 자모 심볼')-5000)
+          console.log(s.slice(a,a+4100))
           NODE
+          python3 - <<'PY'
+          from PIL import Image,ImageOps
+          import glob,base64,io
+          out=Image.new('RGB',(800,800))
+          files=sorted(glob.glob('/tmp/catalog/assets/logo-*.jpg'))
+          for i,f in enumerate(files[:25]):
+              name=f.split('/')[-1].split('-')[1]
+              newer=glob.glob('logos/logo-'+name+'-2612.jpg')
+              print(i,name)
+              out.paste(ImageOps.fit(Image.open((newer or [f])[0]),(160,160)),(i%5*160,i//5*160))
+          b=io.BytesIO()
+          out.save(b,format='JPEG',quality=78)
+          v=base64.b64encode(b.getvalue()).decode()
+          for i in range(0,len(v),3000):print('sheet=',v[i:i+3000])
+          PY
