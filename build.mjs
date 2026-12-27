@@ -516,3 +516,5 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 import {collection} from './studio/collection.mjs'
 if(process.env.VERCEL_ENV==='preview')collection('public',[...catalog.samples,...pensions,dealer,...framed])
+
+if(process.env.VERCEL_ENV==='preview')write('public/qa-paths.json',JSON.stringify(directSamples.map(x=>x.id)))
