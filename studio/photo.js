@@ -32,10 +32,10 @@ window.doAuth=(e,mode)=>{
  const data=Object.fromEntries(new FormData(e.target))
  return run(async()=>{
   const op=mode==='join'?'register':'login'
-  if(db.test)await api({...data,op})
-  else await gpCall(op,{...data,name:data.shopName||data.email.split('@')[0]})
+  const d=db.test?await api({...data,op}):await gpCall(op,{...data,name:data.shopName||data.email.split('@')[0]})
+  if(!d?.user||typeof d.user!=='object')throw Error('인증을 완료하지 못했습니다.')
   await refresh()
-  if(!user)throw Error('로그인 상태를 확인해 주세요.')
+  if(!user||user.email?.toLowerCase()!==data.email.trim().toLowerCase())throw Error('로그인 상태를 확인해 주세요.')
   location.hash=user.role==='owner'?'#/admin':returnTo;returnTo='#/studio';render()
  })
 }
