@@ -587,6 +587,16 @@
       "permanent": true
     },
     {
+      "source": "/bike",
+      "destination": "/bike/",
+      "permanent": true
+    },
+    {
+      "source": "/stay",
+      "destination": "/stay/",
+      "permanent": true
+    },
+    {
       "source": "/industry-homepage/",
       "destination": "/industry-homepage",
       "permanent": true
