@@ -2,6 +2,7 @@
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
 import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
+import {allot,isStock} from './photos.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
@@ -167,26 +168,31 @@ export function matchIndustry(packs,text){
 // 견본이 부르는 사진 자리. 업종 팩에 없으면 가까운 사진으로 대신한다. cut-으로 시작하는 사진은 배경을 지운 제품 사진이다.
 const NEAR={product:'hero',product2:'process',product3:'process',scene1:'hero',scene2:'process',scene3:'hero',detail:'process'}
 export function compose(pkg,pack,{label,info={},data={},logo}={}){
- const m=pack.media||{},focus=pack.focus||{}
+ const A=pack.shots?allot(pack):null,own=k=>Array.isArray(data[k])&&data[k].length
+ let m=pack.media||{},focus=pack.focus||{}
+ // 새 업종 팩은 화면에 필요한 자리만큼 서로 다른 사진을 나눠 받는다.
+ if(A)A.keep(own('items')&&!data.items.auto?0:pack.items.length)
  const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,...(/^cut-/.test(name)?{cut:true}:{}),z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
- const place=n=>m[n]??m[NEAR[n]]
+ const place=n=>A?A.get(n):m[n]??m[NEAR[n]]
  const sections=pkg.defaults.sections.map(s=>{
   const d=structuredClone(s.d||{})
-  for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){d[k]=shot(place(d[k]));if(!d[k])delete d[k]}
+  for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){d[k]=A&&s.when&&!(pack.modules||[]).includes(s.when)?null:shot(place(d[k]));if(!d[k])delete d[k]}
   if(pack.go)for(const v of Object.values(d))if(v?.label==='{action}')v.to=pack.go
   const skip=s.when&&!(pack.modules||[]).includes(s.when)
   return {id:s.id,type:s.type,variant:s.variant,...(s.hide||skip?{hide:true}:{}),d}
  })
  const copy=Object.fromEntries(Object.entries(pack.copy||{}).map(([k,v])=>['c'+k[0].toUpperCase()+k.slice(1),v])),name=clean(label,30)||pack.label
+ if(pack.en)copy.en=pack.en;if(pack.see)copy.see=pack.see
+ const banners=own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))
+ if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:A.left().slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<6){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}}
  // 직접 입력한 업종에 이미 들어 있는 낱말은 소개 줄에서 되풀이하지 않는다. (중고폰 매입 + 매입 · 판매)
  if(/^\{label\} /.test(copy.cKicker||'')&&copy.cKicker.slice(8).split(/[\s·]+/).some(x=>x&&name.includes(x)))copy.cKicker='{label}'
- const own=k=>Array.isArray(data[k])&&data[k].length
- const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(m.items?.[i%(m.items.length||1)])})
+ const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(A?m.items[i]:m.items?.[i%(m.items.length||1)])})
  return normalize({v:DOC,tpl:{id:pkg.manifest.id,version:pkg.manifest.version,title:pkg.manifest.title,style:pkg.manifest.style},
   ind:{id:pack.id,label:name},vocab:{...pack.vocab,...copy},
   form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent&&!pkg.defaults.theme?.keep?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
   data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map((n,i)=>({...pack.gallery?.[i],image:shot(n)})),
-  banners:own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))}})
+  banners}})
 }
 // 견본만 바꾸고 콘텐츠는 유지
 export function switchTemplate(doc,pkg,pack){

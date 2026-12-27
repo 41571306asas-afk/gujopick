@@ -4,6 +4,7 @@ import {isImage,INFO} from '../model.mjs'
 import {styles,media} from '../../../templates/registry.mjs'
 import {studioPhoto} from '../photo-process.mjs'
 import {render as renderOriginal} from '../orig-render.mjs'
+import {stockUrl} from '../photos.mjs'
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 export const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export const icon={up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M3 3l18 18M10 6c7-2 12 6 12 6s-1 2-3 4M6 7c-3 2-4 5-4 5s4 7 10 7c1 0 3 0 4-1',x:'M5 5l14 14M19 5L5 19',undo:'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12',copy:'M8 8h12v12H8zM4 16V4h12',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',pc:'M3 4h18v12H3zM8 20h8',ph:'M7 2h10v20H7zM11 18h2',list:'M4 6h16M4 12h16M4 18h16',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01',paint:'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9zM7 11h.01M10 7h.01M15 7h.01',shop:'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',menu:'M4 7h10M4 12h16M4 17h7',mail:'M3 5h18v14H3zM3 6l9 7 9-7',hist:'M3 12a9 9 0 1 0 3-7L3 8M3 3v5h5M12 7v5l4 2'}
@@ -18,7 +19,7 @@ export function dialog(html,cls=''){const d=document.createElement('dialog');d.c
 export const ask=(title,body,ok)=>new Promise(res=>{const d=dialog(`<div class="dlg"><h2>${h(title)}</h2><p>${h(body)}</p><div class="acts"><button type="button" data-close>취소</button><button type="button" class="go" data-ok>${h(ok)}</button></div></div>`);let v=false;$('[data-ok]',d).onclick=()=>{v=true;d.close()};d.addEventListener('close',()=>res(v))})
 // ---- 사진: 원본은 따로 올려 두고, 보정본을 화면에 쓴다.
 const cache=new Map()
-export const url=src=>/^media:/.test(src)?'/tpl/media/'+src.slice(6)+'-s.webp':src?cache.get(src)||'/api/studio?id='+src:''
+export const url=src=>/^media:/.test(src)?stockUrl(src.slice(6),false)||'/tpl/media/'+src.slice(6)+'-s.webp':src?cache.get(src)||'/api/studio?id='+src:''
 export async function putPhoto(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 읽지 못했습니다. JPG, PNG, WebP 파일을 골라 주세요.'));i.src=src})
 // 해상도, 흐림, 밝기 검사와 자동 초점. 초점은 윤곽이 많이 모인 곳으로 잡는다.

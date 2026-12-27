@@ -2,6 +2,7 @@
 import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
+import {stockUrl,stockAlt} from './photos.mjs'
 const FONT_CSS={
  plex:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
  pretendard:'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
@@ -15,14 +16,14 @@ export const BASE_CSS='.pic img{object-position:var(--fx,50%) var(--fy,50%);tran
 export function mediaUrl(src,big,{media={},paid=false,base=''}={}){
  const name=/^media:([a-z0-9-]+)$/.exec(src||'')?.[1]
  if(!name)return null
- const m=media[name]
+ const m=media[name];if(!m){const u=stockUrl(name,big,base);if(u)return u}
  if(!m||paid&&m.scope!=='customer')return ''
  return base+'/tpl/media/'+name+(big?'':'-s')+'.webp'
 }
 function context(doc,o){
  const w=words(doc)
  return {doc,w,edit:!!o.edit,lead:o.lead||'',paid:!!o.paid,
-  alt:src=>/^media:/.test(src)?o.media?.[src.slice(6)]?.alt||'':'',
+  alt:src=>/^media:/.test(src)?o.media?.[src.slice(6)]?.alt||stockAlt(src.slice(6)):'',
   img:(src,big)=>{const m=mediaUrl(src,big,o);return m!==null?m:(o.image?o.image(src)||'':'')}}
 }
 // 표시할 사진이 없는 갤러리·비교 항목은 공개 화면에서 뺀다.

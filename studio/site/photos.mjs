@@ -1,0 +1,18 @@
+// 사진 자리. 업종 자동 구성에 쓰는 실제 사진 목록(templates/media/stock.json)을 주소로 바꾸고, 한 화면에 같은 사진이 두 번 나오지 않게 나눠 준다.
+import {stock} from '../../templates/stock.mjs'
+export const isStock=src=>/^media:/.test(src||'')&&Object.hasOwn(stock,src.slice(6))
+export const stockAlt=name=>stock[name]?.[1]||''
+// 사진은 Unsplash 원본 주소에서 바로 불러온다(고해상도, 추가 비용 없음). 크기만 자리에 맞춰 요청한다.
+export function stockUrl(name,big=true,base=''){
+ const p=Object.hasOwn(stock,name)?stock[name][0]:'';if(!p)return ''
+ return p[0]==='/'?base+p:`https://images.unsplash.com/photo-${p}?auto=format&fit=crop&w=${big===true?1800:big||720}&q=${big?78:72}`
+}
+export const HOST='https://images.unsplash.com'
+const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',item:'ghxwi',gallery:'gxhwi'}
+// 필요한 자리를 차례로 부르면 아직 쓰지 않은 사진을 준다. 업종 사진이 모자라면 같은 성격의 중립 사진으로 채운다.
+export function allot(pack){
+ const used=new Set(),S=pack.shots||{},R=pack.reserve||{},free=n=>n&&!used.has(n),mark=n=>(used.add(n),n)
+ const item=i=>{const n=S.i?.[i];return free(n)?mark(n):get('item')}
+ const get=place=>{const o=ORDER[place.replace(/\d+$/,'')]||ORDER.gallery;for(const pool of [S,R])for(const k of o){const n=(pool[k]||[]).find(x=>free(x)&&!hold.has(x));if(n)return mark(n)}for(const k of 'ghxwi'){const n=(S[k]||[]).find(free);if(n)return mark(n)}return ''}
+ const hold=new Set();return {get,item,left:()=>[...new Set([...(S.g||[]),...(S.x||[]),...(S.h||[]),...(S.w||[])])].filter(free),keep(n){for(let i=0;i<n;i++)if(S.i?.[i])hold.add(S.i[i])},used}
+}
