@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 const read=p=>fs.readFileSync(p,'utf8'),write=(p,v)=>fs.writeFileSync(p,v);
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','media'+i+'.tar','-C','public']);
 let file='public/assets/index-vf1xhrg0.js';
@@ -400,11 +399,3 @@ function resolveMeHost(){
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
 await import('./seo/finalize.mjs')
-
-// 본문 스크립트는 1년 캐시라, 내용이 바뀌면 주소도 바뀌게 한다 (finalize 이후 최종본 기준).
-{
-  const v = createHash('sha256').update(read(file)).digest('hex').slice(0, 8), page = read('public/index.html');
-  const src = './assets/index-vf1xhrg0.js"';
-  if (page.split(src).length !== 2) throw Error('Unexpected main script tag');
-  write('public/index.html', page.replace(src, () => './assets/index-vf1xhrg0.js?v=' + v + '"'));
-}
