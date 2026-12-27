@@ -1,3 +1,4 @@
+import '../studio/site/originals.mjs'
 import {serveTrial} from '../studio/trial.mjs'
 import {previous,attach,blockers} from '../studio/membership.mjs'
 import {broadcast,settings,subscribe} from '../studio/notices.mjs'
@@ -8,6 +9,8 @@ import {dashboard,project} from '../studio/projects.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
+ if(req.query?.diag==='1'){const {originals,original}=await import('../studio/site/originals.mjs');return res.status(200).json({n:originals().length,ok:originals().filter(o=>original(o.id)?.parts?.length).length,cwd:process.cwd()})}
+
  res.setHeader('Cache-Control','private,no-store')
  try{
   if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
