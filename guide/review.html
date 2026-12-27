@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구조픽 가이드 검토</title>
+<style>*{box-sizing:border-box}body{font:16px/1.6 system-ui;color:#162134;max-width:900px;padding:22px;margin:auto;background:#f4f7fb}section{background:white;padding:22px;border-radius:18px}label{display:block;margin:12px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;border:1px solid #cad3df;border-radius:10px;padding:10px;font:inherit}textarea{min-height:100px}button{background:#174fd2;color:white;font:inherit;border:none;border-radius:12px;padding:12px;margin:5px;cursor:pointer}button:disabled{opacity:.5}p{overflow-wrap:anywhere}output{color:#1646ae;font-weight:bold}</style>
+<h1>구조픽 가이드 검토</h1><p>비공개 작업함 · 승인 뒤에도 발행 작업이 활성화돼야 게시됩니다.</p>
+<select id="list" aria-label="수집 목록"></select><output id="msg" role="status"></output>
+<section hidden><a id="source" target="_blank" rel="noreferrer">원문 확인 ↗</a><p id="excerpt"></p>
+<div id="fields"></div>
+<label>발행 예약 (한국 시간)<input type="datetime-local" id="at"></label>
+<label><input type="checkbox" id="sourceOK"> 원문과 발표일 대조</label>
+<label><input type="checkbox" id="market"> 적용 국가와 대상 확인</label>
+<label><input type="checkbox" id="facts"> 수치·가격과 실제 예시 확인</label>
+<label><input type="checkbox" id="rights"> 저작권과 대표 이미지 검토</label>
+<button data-act="draft">초안 저장</button><button data-act="hold">보류·예약 취소</button><button data-act="approve">승인 및 예약</button></section>
+<script nonce="NONCE">
+const $=id=>document.getElementById(id),list=$('list'),part=document.querySelector('section')
+let data,row,article
+const labels={needs_review:'검토 전',scheduled:'예약',hold:'보류',published:'발행 반영',draft:'초안'}
+function render(){
+ row=data.rows.find(r=>r.id===list.value)
+ part.hidden=!row
+ if(!row)return
+ article=structuredClone(row.article)
+ $('source').href=row.url
+ $('excerpt').textContent=row.date+' · '+(row.excerpt||row.title)
+ $('fields').replaceChildren()
+ function field(label,obj,k,type='input'){
+  const node=document.createElement(type),wrap=document.createElement('label')
+  if(type==='select')data.topics.forEach((x,i)=>node.add(new Option(x,i)))
+  node.value=obj[k]
+  node.oninput=()=>obj[k]=type==='select'?Number(node.value):node.value
+  wrap.append(label,node);$('fields').append(wrap)
+ }
+ field('카테고리와 대표 이미지',article,'topic','select')
+ field('제목',article,'title');field('주소 끝부분',article,'slug');field('요약',article,'summary','textarea')
+ field('키워드 (쉼표로 구분)',article,'keywords')
+ for(const [i,pair] of article.sections.entries()){field('소제목 '+(i+1),pair,0);field('본문',pair,1,'textarea')}
+ for(const pair of article.faq){field('질문',pair,0);field('답변',pair,1,'textarea')}
+ $('at').value=new Date((Date.parse(row.at)||Date.now())+32400000).toISOString().slice(0,16)
+ document.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false)
+ part.querySelectorAll('input,textarea,button,select').forEach(x=>x.disabled=row.status==='published')
+}
+async function submit(action){
+ try{
+ const body={id:row?.id,action,article:article&&{...article,keywords:String(article.keywords).split(',').map(x=>x.trim()).filter(Boolean)},version:row?.version,checks:{source:$('sourceOK').checked,market:$('market').checked,facts:$('facts').checked,rights:$('rights').checked},at:$('at').value+':00+09:00'}
+ const r=await fetch('/review',{method:'POST',headers:{'X-Review':'NONCE'},body:JSON.stringify(body)})
+ if(!r.ok)throw Error(await r.text())
+ data=await r.json()
+ list.replaceChildren(...data.rows.map(x=>new Option(labels[x.status]+' · '+x.title,x.id)))
+ if(row)list.value=row.id
+ render()
+ $('msg').textContent=action==='list'?data.rows.length+'건':'저장 완료'
+ }catch(e){$('msg').textContent=e.message}
+}
+list.onchange=render;part.querySelectorAll('button').forEach(x=>x.onclick=()=>submit(x.dataset.act))
+submit('list')
+</script></html>

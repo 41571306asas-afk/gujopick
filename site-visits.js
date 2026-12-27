@@ -19,14 +19,17 @@
  let paid=/^(cpc|ppc|paid|paid_social|display|cpm)$/i.test(params.get('utm_medium')||'')
  const raw=params.get('utm_campaign')||''
  let campaign=/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(raw)&&!/[0-9]{8}/.test(raw)?raw:''
+ const guide=location.pathname.match(/^\/insights\/([a-z0-9-]{1,34})$/)?.[1]
  // Carry attribution for 30 minutes across internal navigation. No URL or search terms stored.
  try{
   const key='gp-source-v1',now=Date.now(),saved=JSON.parse(sessionStorage.getItem(key)||'null')
   if(!utm&&!raw&&(!ref||ref===location.hostname)&&saved?.until>now&&
-    Object.hasOwn(sites,saved.source)&&/^[a-zA-Z가-힣0-9_-]{0,40}$/.test(saved.campaign)&&!/[0-9]{8}/.test(saved.campaign)){
+    (Object.hasOwn(sites,saved.source)||saved.source==="direct"||saved.source==="other")&&/^[a-zA-Z가-힣0-9_-]{0,40}$/.test(saved.campaign)&&!/[0-9]{8}/.test(saved.campaign)){
    source=saved.source;campaign=saved.campaign;paid=saved.paid===true
   }else if(Object.hasOwn(sites,source))sessionStorage.setItem(key,JSON.stringify({source,paid,campaign,until:now+1800000}))
   else if(utm||raw||ref&&ref!==location.hostname)sessionStorage.removeItem(key)
+  if(guide&&!campaign)campaign='guide-'+guide
+  if(campaign.startsWith('guide-'))sessionStorage.setItem(key,JSON.stringify({source,paid,campaign,until:saved?.campaign===campaign&&saved.until>now?saved.until:now+1800000}))
  }catch{}
  const shared=params.get('utm_medium')==='share'||location.hash.startsWith('#join=')||params.has('join')
  let last='',fallback='',screen=''

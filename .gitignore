@@ -4,3 +4,5 @@ node_modules
 /indexnow-state.json
 
 /payments.json
+/.guide-*
+/review-queue.json.tmp

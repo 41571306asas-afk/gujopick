@@ -18,6 +18,7 @@ const main='assets/index-vf1xhrg0.js'
 let bundle=read(main)
 const title=parseHTML(read('index.html')).document.title
 for(const [a,b] of [
+ ['{label:"자주 묻는 질문",href:"#faq"}];function TR','{label:"자주 묻는 질문",href:"#faq"},{label:"가이드",href:"/insights"}];function TR'],
  ['"구조픽 — 소상공인 홈페이지·플레이스·로고·릴스 제작"},[i,H,l,o,h,U]',JSON.stringify(title)+'},[i,H,l,o,h,U]'],
  ['children:["시안 먼저 보고"','children:[s("span",{className:"sr-only",children:"소상공인 홈페이지 제작 · "}),"시안 먼저 보고"'],
  ['src:t,alt:"",className:"absolute inset-0 h-full w-full object-cover",style:l?', 'src:t,loading:c?"eager":"lazy",fetchPriority:c?"high":"low",alt:"",className:"absolute inset-0 h-full w-full object-cover",style:l?'],

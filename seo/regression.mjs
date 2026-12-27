@@ -23,6 +23,12 @@ await visit('/','https://www.google.com/','?utm_source=google&utm_medium=cpc&utm
 assert.equal(events.at(-1).source,'google_ad')
 await visit('/','','','#/admin')
 assert.equal(events.length,5)
+memory.clear()
+await visit('/insights/first-year-cost','https://search.naver.com/')
+await visit('/order.html','https://gujopick.com/insights/first-year-cost')
+assert(events.slice(-2).every(e=>e.campaign==='guide-first-year-cost'&&e.source==='naver'))
+await visit('/insights/free-site','https://www.google.com/','?utm_source=google&utm_campaign=keep')
+assert.equal(events.at(-1).campaign,'keep')
 const original=global.fetch
 try{
  for(const op of ['signup','login','getViewerAccess','logout','createApplication']){
