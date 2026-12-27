@@ -19,7 +19,7 @@ function galleryCard(esc){
 }
 async function gallery(works,esc,fee,groups){
  const examples=Boolean(fee)
- const tabs=examples?['전체',...groups.filter(k=>works.some(w=>w.type===k))]:['전체','홈페이지','상세페이지','광고영상','로고','SNS']
+ const tabs=examples?['전체',...groups.filter(k=>works.some(w=>w.type===k))]:['전체','홈페이지','상세페이지','광고영상','로고']
  const featured=examples?works.filter(w=>!w.poster.startsWith('https://')).slice(0,18):works
  const {default:sharp}=await import('sharp')
  for(const w of works){
@@ -92,14 +92,11 @@ export async function portfolio({publish,esc,read,write,origin}){
   ['onda','온다 클리닉','상세페이지','뷰티','수영장과 코발트블루를 배경으로 부위별 프로그램과 가격을 한눈에 보여주는 프로모션 시안입니다.',asset('onda.webp')],
   ['dealer','구조픽 모터스','홈페이지','자동차','차량을 직접 돌려 보며 살펴보는 3D 전시관입니다.','/dealer/card.jpg','/dealer/'],
   ['yeou','여우커피','로고','카페','간판과 컵에 사용할 수 있는 카페 심벌입니다.','/assets/logo-yeou-2612.jpg'],
-  ['cake','케이크','SNS','카페','디저트의 질감과 색을 살린 인스타그램 피드용 사진입니다.','/assets/insta-cake-53rp2a1c.jpg'],
   ['stay','물낯','홈페이지','숙박','스크롤에 따라 낮에서 밤으로 바뀌는 풀빌라 예약 페이지입니다.','/stay/card.webp','/stay/'],
   ['hongyeon','홍연','로고','음식점','매장 이름을 중심에 놓은 음식점 브랜드 디자인입니다.','/assets/logo-hongyeon-2612.jpg'],
-  ['latte','라테','SNS','카페','커피 한 잔을 주인공으로 담은 메뉴 소개용 피드입니다.','/assets/insta-latte-h0jc65fv.jpg'],
   ['bike','구조픽 바이크','홈페이지','자동차','매물과 검수 정보를 확인하고 시승을 신청하는 바이크 매장입니다.','/bike/card.webp','/bike/'],
   ['him','힘짐','로고','스포츠','한글 자모를 바벨 형태로 조합한 피트니스 센터 간판입니다.','/assets/logo-him-2612.jpg'],
   ['forge','포지 오토 스튜디오','홈페이지','자동차','자동차의 표면과 빛을 강조한 디테일링 스튜디오입니다.','/forge-tall.webp','/forge13.html'],
-  ['dessert','디저트','SNS','카페','디저트 메뉴를 소개하는 카페 피드용 사진입니다.','/assets/insta-dessert-xnmrh7vv.jpg'],
   ['barrel','배럴노트','로고','음식점','매장 분위기를 담은 바 브랜드 로고입니다.','/assets/logo-barrel-2612.jpg']
  ].map(([id,name,type,kind,text,poster,url])=>({id,name,type,kind,text,poster,url}))
  all.forEach((v,i)=>works.splice(1+i*4,0,{...v,type:'광고영상',kind:['금융','IT','IT','패션'][i]||v.kind}))
@@ -115,8 +112,8 @@ export async function portfolio({publish,esc,read,write,origin}){
  <label><input type="checkbox" required> 상담을 위한 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다.</label>
  <button class="primary">상담 신청하기</button></form><p role="status" id="status"></p>`
 
- const title='구조픽 포트폴리오',desc='홈페이지, 상세페이지, 광고영상, 로고, SNS 제작 시안을 업종별로 비교하고 원하는 스타일로 상담을 신청하세요.'
- publish('/portfolio',title,desc,body,{photo:all[0].poster,keywords:'구조픽 포트폴리오,광고 영상 제작,홈페이지 제작,상세페이지 제작,로고 디자인,SNS 콘텐츠'})
+ const title='구조픽 포트폴리오',desc='홈페이지, 상세페이지, 광고영상, 로고 제작 시안을 업종별로 비교하고 원하는 스타일로 상담을 신청하세요.'
+ publish('/portfolio',title,desc,body,{photo:all[0].poster,keywords:'구조픽 포트폴리오,광고 영상 제작,홈페이지 제작,상세페이지 제작,로고 디자인'})
  const videos=all.map(t=>({'@type':'VideoObject',name:t.name+' 콘셉트 영상 광고',description:t.text,thumbnailUrl:origin+t.poster,contentUrl:origin+t.video,uploadDate:t.date+'T18:00:00+09:00',duration:'PT'+t.sec+'S',inLanguage:'ko-KR'}))
  const swap=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Portfolio anchor '+a);return s.replace(a,()=>b)}
  let html=read('portfolio.html')
