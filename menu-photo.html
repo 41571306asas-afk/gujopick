@@ -55,6 +55,7 @@ const THEMES=['밝은 스튜디오','나무 테이블','대리석','검정 배�
 const FONTS=['굵은 고딕','명조','둥근 고딕','손글씨 느낌'],RATIOS=['정사각 1:1','스토리 9:16','배달앱 썸네일 4:3','가로 16:9'];
 const PLANS=[{id:'single',name:'1장',price:2900,credits:1,desc:'급하게 한 장만 바꿀 때'},{id:'pack10',name:'10장 팩',price:19900,credits:10,desc:'메뉴판 전체를 새로 찍은 것처럼',pop:1},{id:'monthly50',name:'월 50장',price:29900,credits:50,desc:'신메뉴·이벤트가 잦은 매장용'}];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gp-photo-'+k))??d}catch{return d}},set(k,v){localStorage.setItem('gp-photo-'+k,JSON.stringify(v))}};
+try{localStorage.removeItem('gp-photo-users')}catch{}
 let user=store.get('user',null),photos=[],opts=new Set(['bg']),theme=THEMES[0],bright=15,props='',txt={menu:'',price:'',event:''},font=FONTS[0],ratio=RATIOS[2],request='';
 const credits=()=>user?(store.get('credits',{})[user.email]||0):0;
 const setCredits=(email,n)=>{const c=store.get('credits',{});c[email]=n;store.set('credits',c)};
@@ -128,12 +129,9 @@ function auth(msg='',mode='login'){app.innerHTML=`<section style="max-width:520p
  <button class="btn" style="width:100%">${mode==='login'?'로그인':'회원가입'}</button></form></section>`}
 window.doAuth=async(e,mode)=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  try{const d=await gpCall(mode==='login'?'login':'register',{email:f.email,password:f.password,name:f.shopName||f.email.split('@')[0],phone:f.phone||'',shopName:f.shopName||''});
-  user={...d.user,email:f.email};}catch(err){
-  const users=store.get('users',{});if(mode==='join'){if(users[f.email])return render('<p class="error">이미 가입된 이메일입니다.</p>','join');
-   users[f.email]={...f};store.set('users',users);user={email:f.email,name:f.shopName,shopName:f.shopName,phone:f.phone};}
-  else{if(!users[f.email])return render('<p class="error">가입되지 않은 이메일입니다.</p>','login');
-   if(users[f.email].password!==f.password)return render('<p class="error">비밀번호가 일치하지 않습니다.</p>','login');
-   user={email:f.email,name:users[f.email].shopName,shopName:users[f.email].shopName,phone:users[f.email].phone};}}
+  if(!d?.user||typeof d.user!=='object')throw Error('인증 미완료');
+  const u=d.user;user={email:f.email,name:u.name,shopName:u.shopName,phone:u.phone,role:u.role};
+ }catch{return render('<p class="error">인증을 완료하지 못했습니다. 입력 정보를 확인하고 다시 시도해 주세요.</p>',mode)}
  store.set('user',user);location.hash='#/studio';render()};
 function my(){if(!user){location.hash='#/auth';return}const orders=store.get('orders',[]).filter(o=>o.email===user.email),cos=store.get('creditOrders',[]).filter(o=>o.email===user.email);
  app.innerHTML=`<section><h2>${esc(user.shopName||user.email)}</h2><p><button class="btn ghost" onclick="logout()">로그아웃</button></p>
