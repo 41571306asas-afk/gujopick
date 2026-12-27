@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   if u.hostname=='desk.local' and f.is_file():return r.fulfill(path=f)
   return r.abort()
  p.route('**/*',route)
- pages=sorted(root.glob('demo-*.html'))
+ pages=sorted(root.glob('selfdemo-*.html'))
  assert len(pages)==28
  bad=[]
  for w in [390,1440]:

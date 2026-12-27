@@ -40,7 +40,7 @@ const assets=['ui.js','ui.css'].map(f=>{
 const inject='<link rel="stylesheet" href="'+assets[1]+'"><script defer src="'+assets[0]+'"></script>'
 let count=0
 for(const path of fs.readdirSync('public',{recursive:true})){
- if(!path.endsWith('.html')||/^(tm\.html|me-view\.html|mini-|_next\/|maker|template-demo|projects\.html)/.test(path))continue
+ if(!path.endsWith('.html')||/^(tm\.html|me-view\.html|mini-|_next\/|maker|projects\.html|template-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo)/.test(path))continue
  const p='public/'+path
  let html=read(p)
  if(path==='forge13.html')html=html.replace('<html lang="ko">','<html lang="ko"><head>').replace('<header>','</head><body><header>')
