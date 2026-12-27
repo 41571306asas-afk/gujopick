@@ -295,6 +295,21 @@ fs.copyFileSync('me-templates.js','public/me-templates.js')
 execFileSync('node',['--check','public/me-templates.js'])
 await import('./search-pages.mjs')
 
+// 검색용 정적 페이지에도 펜션 카테고리를 반영한다 (search-pages는 기존 14종만 읽음).
+{
+ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const cards=pensions.map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+esc(v.photo)+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>펜션 · 풀빌라 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('');
+ const anchor='3D 행거 스와이프 쇼핑형 구조</span></a>';
+ for(const file of ['public/examples.html','public/order.html','public/index.html']){
+  let html=read(file);
+  if(!html.includes(anchor))throw Error('Pension search anchor missing in '+file);
+  html=html.replace(anchor,()=>anchor+cards)
+   .replaceAll('견본 14종','견본 24종').replaceAll('견본 구조 14종','견본 구조 24종');
+  write(file,html);
+ }
+ write(file,read(file).replaceAll('견본 구조 14종','견본 구조 24종'));
+}
+
 function resolveMeHost(){
  const host=location.hostname.toLowerCase()
  if(location.pathname!=='/'||['gujopick.com','www.gujopick.com','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
