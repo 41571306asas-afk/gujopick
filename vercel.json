@@ -2,7 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
   "framework": null,
+<<<<<<< HEAD
   "buildCommand": "node build.mjs > /tmp/b.log 2>&1; mkdir -p public; tail -c 6000 /tmp/b.log > public/build-log.txt; true",
+=======
+  "regions": ["icn1"],
+  "buildCommand": "node build.mjs",
+>>>>>>> feature/template-system-1227
   "outputDirectory": "public",
   "rewrites": [
     {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},
