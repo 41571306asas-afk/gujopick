@@ -13,7 +13,7 @@ export function samplePages(samples,esc){
   const {id,name,category}=sample
   if(!/^[a-z0-9-]+$/.test(id))throw Error('Invalid sample id: '+id)
   const site=sample.src||({fashion:'/wear/mono.html',detailing:'/forge13.html'})[id]
-  const url=site||'/demo-'+id+'.html'
+  const url=site||'/demo-view-'+id+'.html'
   const file='public'+url
   if(paths.has(url))throw Error('Duplicate demo: '+url)
   paths.add(url)
