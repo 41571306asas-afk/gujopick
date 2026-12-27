@@ -1,3 +1,5 @@
+import {preview} from '../studio/database.mjs'
+import {previewLeads} from '../studio/leads.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  if(req.method!=='POST'||req.headers.origin!=='https://'+req.headers.host||
@@ -5,6 +7,7 @@ export default async function handler(req,res){
  const {op,p={}}=req.body||{}
  const cookie=name=>(req.headers.cookie||'').split(/; */).find(v=>v.startsWith(name+'='))?.split('=')[1]||''
  try{
+  if(preview)return await previewLeads(req,res,op,p)
   const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-tm',{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({op,p,sid:cookie('__Host-gp'),staff:cookie('__Host-gptm')}),signal:AbortSignal.timeout(28000)})

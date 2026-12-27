@@ -3,6 +3,7 @@ import {check,digest} from './workflow.mjs'
 import {record,expired} from './ops.mjs'
 const services=['홈페이지','메뉴 사진','영상','상세페이지','플레이스','광고','유지관리','월 관리']
 const jobs=s=>s.orders.filter(x=>x.kind==='service')
+const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v
 const clean=(v,n=300)=>String(v??'').trim().slice(0,n)
 const must=(ok,msg='진행 단계와 입력값을 확인해 주세요.')=>check(ok,msg,409)
 const amount=v=>Number.isSafeInteger(v)&&v>=0&&v<=1e9
@@ -50,20 +51,22 @@ export function project(s,u,b,test=false){
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
   const prior=jobs(s).filter(x=>x.uid===u.id&&Date.now()-Date.parse(x.date)<60000)
   must(prior.length<5&&!prior.some(x=>x.request===note&&x.service===b.service),'방금 신청한 내역을 확인해 주세요.')
-  o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:now}
+  o={kind:'service',test:!!test,receipt:'PJ-'+randomUUID(),date:now,uid:u.id,email:u.email,shop:clean(b.shop,80),campaign:clean(b.campaign,70),service:b.service,request:note,source:clean(b.source,80)||'직접',staff:{cost:0},log:[],photos:[],revisions:0,consentAt:now}
   s.orders.unshift(o);next('신청 접수')
  }else{
   check(o&&(admin||o.uid===u.id),'접수 내역을 확인하세요.',403)
   must(b.version===o.log.length,'내역이 바뀌었습니다. 새로고침 후 다시 확인하세요.')
   switch(action){
    case 'manage':{
-    owner();must(amount(b.cost)&&(!b.follow||/^\d{4}-\d{2}-\d{2}$/.test(b.follow)))
-    o.staff={cost:b.cost,manager:clean(b.manager,50),follow:clean(b.follow,10),memo:note}
+    owner();must(amount(b.cost)&&(!b.follow||validDate(b.follow)))
+    o.staff={previous:{...o.staff,previous:undefined},cost:b.cost,manager:clean(b.manager,50),follow:clean(b.follow,10),memo:note}
     internal=true;label='상담 기록';break
    }
    case 'quote':
     owner();at('신청 접수','견적 제안');must(amount(b.price)&&b.price&&note&&Number.isInteger(b.limit)&&b.limit>=0&&b.limit<=30)
-    o.quote={price:b.price,terms:note,limit:b.limit,date:now};next('견적 제안');note=b.price+'원 · '+note;break
+    const discount=b.discount??0
+    must(amount(discount)&&discount<b.price&&(!discount||o.campaign),'할인 금액과 프로모션 코드를 확인하세요.')
+    o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
    case 'accept':
     customer();at('견적 제안');must(b.consent===true&&b.price===towon(o))
     o.accepted=now;next('입금 대기');break
@@ -100,10 +103,19 @@ export function project(s,u,b,test=false){
     }else note='거절 · '+note
     next(o.refund===towon(o)?'취소됨':status);delete o.claim;break
    }
+   case 'restore':
+    owner();must(o.staff.previous,'복원할 이전 기록이 없습니다.')
+    o.staff=o.staff.previous;internal=true;label='상담 기록 복원';note='';break
+   case 'renew':
+    customer();must(o.until&&o.paid&&!o.renewal&&o.status!=='취소됨')
+    o.renewal=true;label='갱신 상담 요청';note='';break
+   case 'privacy':
+    customer();must(['개인정보 정정','회원 탈퇴'].includes(b.request))
+    label=b.request+' 요청';o.privacy=label;note='';break
    case 'message':must(note);label=admin?'담당자 답변':'고객 문의';break
    case 'report':
-    owner();must(o.paid&&o.status!=='취소됨'&&note&&(!b.until||/^\d{4}-\d{2}-\d{2}$/.test(b.until)))
-    o.report=note;o.until=clean(b.until,10);label='관리 보고서';break
+    owner();must(o.paid&&o.status!=='취소됨'&&note&&(!b.until||validDate(b.until)))
+    if(b.until&&b.until!==o.until)o.renewal=false;o.report=note;o.until=clean(b.until,10);label='관리 보고서';break
    case 'opened':customer();must(o.delivery&&!expired(o));label='납품 링크 열기';note='';break
    default:check(false,'지원하지 않는 작업입니다.',400)
   }
