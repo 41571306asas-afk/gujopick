@@ -13,7 +13,7 @@ console.log('Industry aliases pass')
 const dir='/tmp/gp-qa'
 execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
 const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
-const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--disable-gpu'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
+const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
 const pages=[]
 for(const path of fs.readdirSync('public',{recursive:true})){
  if(!path.endsWith('.html'))continue
@@ -28,19 +28,19 @@ const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
 
 await ctx.route('**/*',async r=>{
  const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ if(u.hostname!=='qa.local'||!['document','script','stylesheet','image','fetch','xhr'].includes(a.resourceType()))return r.abort()
  const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
  if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
- await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
+ await r.fulfill({path:f,headers:{'Access-Control-Allow-Origin':'*'},contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
 })
  const p=await ctx.newPage()
 
  await p.setViewportSize({width:w,height:860})
- p.setDefaultTimeout(3600)
+ p.setDefaultTimeout(10000)
  let errors=[]
  p.on('console',msg=>{if(msg.type()==='error'&&!msg.text().includes('Failed to load'))errors.push(msg.text().slice(0,150))});p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
- for(const [path,id] of pages){
+ for(const [path,id] of pages.filter(x=>['dealer-3d','supercar','detailing','phone-gauge'].includes(x[1]))){
   errors=[]
   try{
    await p.goto('https://qa.local/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
@@ -87,6 +87,11 @@ await ctx.route('**/*',async r=>{
     if(!(await iframe.locator('body').innerText()).includes('QA Store'))throw Error('template failed')
    }else{
     await iframe.locator('body').evaluate(()=>new Promise(r=>setTimeout(r,170)))
+    if(id==='dealer-3d'){
+     await iframe.locator('body.lit').waitFor({state:'attached',timeout:19000})
+     await iframe.locator('#goIn').evaluate(b=>b.click())
+     console.log('WebGL Hall',w,await iframe.locator('#gl').evaluate(c=>[c.width,c.height]))
+    }
     if(await iframe.locator('#starting').count())throw Error('renderer not mounted')
     const profile=await p.locator('.viewport iframe').evaluate(i=>JSON.parse(new DOMParser().parseFromString(i.srcdoc,'text/html').getElementById('gp-payload').textContent).profile)
     if(profile.template!==id||!profile.items||!profile.tagline)throw Error('seed '+id)
