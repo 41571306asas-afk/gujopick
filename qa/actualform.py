@@ -12,6 +12,7 @@ def route(r,role):
  if f in ('api/account','api/projects'):
   d=call(role,r.request.post_data_json)
   if d['status']!=200:print(d,flush=True)
+  if 'pdf' in d['d']:return r.fulfill(content_type='application/pdf',body=__import__('base64').b64decode(d['d']['pdf']))
   return r.fulfill(status=d['status'],json=d['d'])
  if (assets/f).resolve().is_relative_to(assets.resolve()) and (assets/f).is_file():return r.fulfill(path=assets/f)
  if f=='v2':return r.fulfill(body=b'DELIVERY 2026',headers={'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename=result.txt'})
@@ -58,6 +59,10 @@ with sync_playwright() as pw:
  submit(a,'samples',first='https://example.invalid/a',second='https://example.invalid/b')
  c.reload();submit(c,'select',choice='1')
  c.reload();submit(c,'accept',signer='시험 고객',consent=True)
+ with c.expect_download(timeout=8000) as doc:
+  c.locator('[data-pdf]').click()
+ assert doc.value.path().read_bytes().startswith(b'%PDF')
+ print('PASS signed document download')
  c.locator('[data-print]').click();assert '계약 확인서' in c.locator('dialog').inner_text();c.keyboard.press('Escape')
  a.reload();submit(a,'paid',price=99000,note='DEMO-1')
  a.reload();submit(a,'deliver',url='https://example.invalid/v1',note='첫 전달')

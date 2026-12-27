@@ -5,10 +5,12 @@ import {record} from './ops.mjs'
 const base=v=>Buffer.from(JSON.stringify(v)).toString('base64url')
 export function settings(){
  if(process.env.VERCEL_ENV!=='production'||process.env.GP_PUSH!=='enabled'||!process.env.GP_VAPID_KEY)return null
+ try{
  const key=createPrivateKey(process.env.GP_VAPID_KEY.replaceAll('\\n','\n'))
  const {x,y,crv}=createPublicKey(key).export({format:'jwk'})
  if(crv!=='P-256')return null
  return {key,pub:Buffer.concat([Buffer.from([4]),Buffer.from(x,'base64url'),Buffer.from(y,'base64url')]).toString('base64url')}
+ }catch{console.warn("Push configuration unavailable");return null}
 }
 function endpoint(value){
  const u=new URL(value)

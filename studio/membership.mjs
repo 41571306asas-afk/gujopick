@@ -40,3 +40,18 @@ export function purgeTrial(s,uid){
  delete s.wallet[uid]
  return {erased:rows.length}
 }
+
+// Run on the trusted server with a database client. Returns counts, never contact details.
+export const retentionCheck=`
+select
+ exists(select 1 from gp.members where id=$1::uuid and not owner) as eligible_customer,
+ (select count(*) from gp.requests where member=$1::uuid) as applications,
+ (select count(*) from gp.revisions where member=$1::uuid) as amendments,
+ (select count(*) from gp.me_sites where owner=$1::uuid) as sites,
+ (select count(*) from gp.me_team where member=$1::uuid) as teams,
+ (select count(*) from gp.me_billing where owner=$1::uuid) as billing,
+ (select count(*) from gp.sessions where member=$1::uuid) as sessions,
+ (select count(*) from public.gp_studio_live_rows where
+    (category='wallet' and identity_key=$1::text and body<>'0'::jsonb)
+    or (category in ('orders','creditOrders','files') and body->>'uid'=$1::text)) as studio
+`

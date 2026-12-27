@@ -45,7 +45,7 @@ function subscriptions(o,a){
  if(z.requested)ui+='<p>갱신 신청 · 입금 확인 대기</p>'
  if(a&&z.requested)ui+=form('payPlan','입금 확인 후 한 달 연장',hidden+text('price','확인한 금액','','number')+text('reference','입금 확인번호'))
  if(!a&&z.left<=7&&!z.requested)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
- if(!a&&!z.stopped)ui+=form('stopPlan','다음 갱신 중단',hidden)
+ if(!a&&!z.stopped&&!z.requested)ui+=form('stopPlan','다음 갱신 중단',hidden)
  return ui+z.paid.map(t=>'<small>'+t.date+' · '+won(t.price)+' · '+t.end+'까지</small><br>').join('')
 }
 async function download(o){
@@ -57,13 +57,14 @@ function card(o,i){
  const a=db.admin,s=o.status,q=o.quote,m=o.staff
  let x=''
  if(a){
+  if(o.automatic)x+='<p>시험 쿠폰 '+won(o.automatic)+' 자동 적용 · 할인 전 금액을 입력하세요.</p>'
   if(['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
   if(s==='입금 대기')x+=form('paid','입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
   if(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지')x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
   if(o.paid&&s!=='취소됨')x+=fold('성과 보고 · 구독 기한',form('report','보고서 전달',text('until','관리 만료일',o.until,'date',false)+memo('측정 기간 · 자료 출처 · 검색 및 광고 성과',o.report)))
-  if(o.privacy)x+='<p>처리 전 확인 · '+h(o.blockers?.join(', ')||'계정 및 연결 서비스 확인 필요')+'</p>'
+  if(o.privacy)x+='<p>처리 전 확인 · '+h(o.blockers?.join(', ')||'별도 확인 필요')+'<br>회원 삭제 전 ME 사이트, 팀, 결제 기록과 기존 신청을 추가로 확인하세요.</p>'
   if(m.previous)x+=form('restore','직전 상담 기록 복원')
   x+=fold('내부 상담 · 비용',form('manage','기록 저장',text('manager','담당자',m.manager)+text('cost','직접 원가',m.cost,'number')+text('follow','다음 연락일',m.follow,'date',false)+memo('내부 메모',m.memo)))
  }else{

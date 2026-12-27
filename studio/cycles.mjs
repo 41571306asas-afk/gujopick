@@ -22,7 +22,7 @@ export function subscription(s,o,b,admin,today=day()){
  const p=o.plan,z=cycle(o,today)
  ok(p&&b.end===p.end)
  if(b.action==='stopPlan'){
-  ok(!admin&&!p.stop)
+  ok(!admin&&!p.stop&&!p.request,'갱신 신청 후에는 담당자에게 입금 상태를 먼저 확인하세요.')
   p.stop=true;p.request=false;return '기간 종료 후 갱신 중단'
  }
  if(b.action==='requestPlan'){

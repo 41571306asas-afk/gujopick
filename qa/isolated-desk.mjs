@@ -11,7 +11,7 @@ const {default:tm}=await mod('api/tm.js')
 const clients={}
 async function request(who,body,fn){
  let status=200,d
- const res={setHeader(k,v){if(k==='Set-Cookie')clients[who]=v.split(';')[0]},status(v){status=v;return this},json(value){d=value}}
+ const res={setHeader(k,v){if(k==='Set-Cookie')clients[who]=v.split(';')[0]},status(v){status=v;return this},send(buf){d={pdf:buf.toString("base64")}},json(value){d=value}}
  await fn({headers:{origin:'https://desk.local',host:'desk.local','content-type':'application/json',cookie:clients[who]||''},method:'POST',body},res)
  return {status,d}
 }
