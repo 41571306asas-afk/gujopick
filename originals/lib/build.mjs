@@ -66,7 +66,11 @@ export function build(id,C,root){
  // 글자가 모두 안내 문구였던 칸은 통째로 숨긴다.
  const gone=[],live=n=>{if(n.comment)return false;if(n.text!==undefined)return wordy(decode(n.text))&&!(blank.has(n.parent)&&!alive.has(n.parent)||[...edits].some(e=>e[0]<=n.start+n.text.length&&e[1]>=n.start&&e[1]>e[0]&&e[2][0]===''));if(/^(script|style|template)$/.test(n.tag))return false;if(MEDIA.test(n.tag))return true;const k=n.kids.filter(x=>!x.comment&&!(x.text!==undefined&&!x.text.trim()));if(!k.length)return !!(attr(n,'id')||attr(n,'class')||attr(n,'style'));return k.some(live)}
  const sweep=n=>{for(const k of n.kids||[]){if(!k.tag||/^(script|style|head|html|body|main)$/.test(k.tag)){if(k.kids)sweep(k);continue}if([...walk(k)].some(x=>x.tag&&blank.has(x))&&!live(k)){gone.push(k);continue}sweep(k)}}
- sweep(tree);for(const n of gone)at(n.start+1+n.tag.length,n.start+1+n.tag.length,' data-gp-gone')
+ sweep(tree)
+ // "이 페이지는 <b>예시</b>입니다"처럼 문장 가운데만 비는 안내는 토막이 남지 않게 문장째 숨긴다.
+ for(const n of blank){let b=n;while(b.parent&&/^(b|strong|em|i|span|a|small|mark|u)$/.test(b.tag))b=b.parent;if(!b.tag||/^(#root|html|body|main|section|header|footer)$/.test(b.tag)||gone.some(g=>within(b,g)))continue
+  const all=[...walk(b)].filter(x=>x.text!==undefined&&!x.comment).map(x=>decode(x.text)).join('');if(all.length<220&&/^\s*이 (페이지|사이트|화면)[은는]/.test(all)){for(let i=gone.length-1;i>=0;i--)if(within(gone[i],b))gone.splice(i,1);gone.push(b)}}
+ for(const n of gone)at(n.start+1+n.tag.length,n.start+1+n.tag.length,' data-gp-gone')
  // 5. 속성: 설명 글, 사진, 전화, 단추 동작, 옵션 금액
  const hosts={img:new Set(),style:new Set(),script:new Set(),media:new Set()},host=(k,u)=>{const m=/^https:\/\/[^/"'\s]+/.exec(u);if(m)hosts[k].add(m[0])}
  const pics=[],on=[],pictures=new Map(),slots=[]
