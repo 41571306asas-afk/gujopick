@@ -25,6 +25,8 @@ export function fit(raw,tpl){
   if(s.t==='text')return typeof v==='string'||typeof v==='number'?clean(v,s.max||200):undefined
   if(s.t==='date')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined
   if(s.t==='num')return num(v);if(s.t==='bool')return v===true||v===false?v:undefined;if(s.t==='color')return hex(v)
+  if(s.t==='fig'){const x=num(v);return x!==undefined&&x>=s.lo&&x<=s.hi?x:undefined}
+  if(s.t==='figs')return Array.isArray(v)&&v.length===s.n&&v.every(x=>typeof x==='number'&&x>=s.lo&&x<=s.hi)?v:undefined
   if(s.t==='nums')return Array.isArray(v)?(b||v).map((x,i)=>num(v[i])??x).slice(0,12):undefined
   if(s.t==='img')return PIC(v)?image(v):typeof v==='string'&&v===b?v:undefined
   if(s.t==='strs')return Array.isArray(v)?v.map(x=>clean(x,s.max||60)).filter(Boolean).slice(0,40):undefined
@@ -70,5 +72,5 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  if(!i.address)warn.push('주소가 없어 주소가 들어갈 자리가 비어 있습니다.')
  return {block,warn,facts,left}
 }
-export function sampleCount(doc,tpl){let n=0;const shown=s=>!(s.s>=0&&doc.hide.includes(s.s));for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!doc.i[k]&&shown(s))n++;const go=(r,f)=>{for(const [k,,s] of f)if(s.t==='img'&&!PIC(r[k]))n++;else if(s.t==='rows')for(const x of r[k]||[])go(x,s.f)};for(const [k,L] of Object.entries(tpl.l))if(shown(L))for(const r of doc.l[k]||L.rows){go(r,L.f);if(L.pic&&!r.$pic)n++}return n}
+export function sampleCount(doc,tpl){let n=0;const shown=s=>!(s.s>=0&&doc.hide.includes(s.s));for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!doc.i[k]&&shown(s))n++;const go=(r,f)=>{for(const [k,,s] of f)if(s.t==='img'&&s.made!==2&&!PIC(r[k]))n++;else if(s.t==='rows')for(const x of r[k]||[])go(x,s.f)};for(const [k,L] of Object.entries(tpl.l))if(shown(L))for(const r of doc.l[k]||L.rows){go(r,L.f);if(L.pic&&!r.$pic)n++}return n}
 export const label=(v,info)=>fill(v,{...info,shop:info.shop||'업체명'})

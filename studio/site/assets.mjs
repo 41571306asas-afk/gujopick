@@ -1,6 +1,6 @@
 // 편집기·관리자·견본 자산을 공개 폴더로 옮기는 목록. 빌드와 로컬 시험 서버가 함께 쓴다.
 import fs from 'node:fs'
-const from=(dir,to,ok=()=>true)=>fs.existsSync(dir)?fs.readdirSync(dir).filter(ok).map(f=>[to+f,dir+f]):[]
+const from=(dir,to,ok=()=>true)=>fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?from(dir+f.name+'/',to+f.name+'/',ok):ok(f.name)?[[to+f.name,dir+f.name]]:[]):[]
 export function assets(){
  const shared=['blocks','model','render','runtime','package','orig-model','orig-render','orig-runtime','orig-bridge'].map(f=>['maker/'+f+'.mjs','studio/site/'+f+'.mjs'])
  return Object.fromEntries([...shared,...from('studio/site/app/','maker/app/',f=>!f.endsWith('.html')),...from('studio/site/app/','',f=>f.endsWith('.html')).map(([to,src])=>[to==='admin.html'?'maker-admin.html':to,src]),['templates/registry.mjs','templates/registry.mjs'],...from('originals/static/','originals/'),...from('originals/thumbs/','originals/thumbs/'),...from('templates/media/','tpl/media/',f=>f.endsWith('.webp')),

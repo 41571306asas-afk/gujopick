@@ -21,6 +21,6 @@ export function tokens(s,brand={}){
   s=s.replace(new RegExp(esc(n)+'(으로|은|는|이|가|을|를|과|와|로)?(?=$|[\\s,.!?·)\\n\'"”’:|<—-])','g'),(m,p)=>'{shop'+(p?'|'+p:'')+'}').replace(new RegExp(esc(n),'g'),'{shop}')
  }
  for(const [k,list] of Object.entries(brand))if(k!=='shop')for(const n of [].concat(list))s=s.split(n).join('{'+k+'}')
- return s.replace(/000-00-00000/g,'{registration}').replace(new RegExp('\\+?0\\d{1,2}'+HY+'0{3,4}'+HY+'0{4}|0000-0000','g'),'{phone}').replace(/홍길동/g,'{owner}').replace(/(\{phone\})\s*\{phone\}/g,'$1')
+ return s.replace(/000-00-00000/g,'{registration}').replace(new RegExp('\\+?0\\d{1,2}'+HY+'0{3,4}'+HY+'0{4}(?! 형식)|0000-0000(?! 형식)','g'),'{phone}').replace(/홍길동/g,'{owner}').replace(/(\{phone\})\s*\{phone\}/g,'$1')
 }
 export const settle=(s,brand)=>tokens(clean(tokens(s,{shop:brand?.shop})),{...brand,shop:[]})

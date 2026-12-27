@@ -1,6 +1,7 @@
 // 견본마다 다른 점만 적는다. 새 견본은 {file, title, category} 만 있어도 편집 자리가 자동으로 만들어진다.
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
+import {car,device,DEVICE_CSS} from './velora/make.mjs'
 const pension={category:'펜션 · 숙소',schema:'LodgingBusiness'}
 const ROOMS=(cols={},o={})=>({label:'객실',main:'name',...o,cols:{name:'객실 이름',price:{label:'1박 가격',unit:'원'},weekday:{label:'평일 1박',unit:'원'},weekend:{label:'주말 1박',unit:'원'},base:{label:'기준 인원',unit:'명'},max:{label:'최대 인원',unit:'명'},alt:false,...cols}})
 const FAQ={label:'자주 묻는 질문'}
@@ -57,6 +58,13 @@ const LIST={
   set:{'견본이라 실제로 전송되지는 않았어요. 매장에 맞춰 만들 때 문자나 카카오톡으로 연결합니다.':'문의 창에서 연락처를 남겨 주세요.'},
   patch:[['src="img/moto-${i}.webp"','src="${$gp.at(\'BIKES\',i,j=>`/bike/img/moto-${j}.webp`)}"'],["$('cpic').src=`img/moto-${cur}.webp`","$('cpic').src=$gp.at('BIKES',cur,j=>`/bike/img/moto-${j}.webp`)"],["if(d.see){cur=+d.see;","if(d.see){cur=Math.min(+d.see,BIKES.length-1);"],["const t=BIKES[cur][6][i],","const t=BIKES[cur][6][i]||'확인 중',"]],
   lists:{BIKES:{label:'매물',main:0,pic:'사진',cols:{0:'이름',1:{label:'연식',unit:'년'},2:{label:'주행거리',unit:'km'},3:{label:'배기량',unit:'cc'},4:{label:'가격',unit:'만원'},5:'한 줄 소개',6:{label:'검수 결과 (검수 항목 순서대로 한 줄에 하나, 손볼 곳은 앞에 !)',max:60}}},ROWS:{label:'검수 항목'},KIND:{label:'배기량 구분',fix:1,cols:{0:'이름'}},WAY:{label:'오시는 길',fix:1,cols:{0:'교통수단',1:'요약',2:false,3:{label:'안내 단계',cols:{0:false,1:'제목',2:'설명'}}}},textContent:{label:'상담 버튼 문구'}}},
+ supercar:{file:'originals/velora/source.html',read:car,base:'/',dirs:[],title:'벨로라 모터스',category:'슈퍼카 · 자동차 브랜드',schema:'AutoDealer',d3:1,brand:{shop:['VELORA','Velora Motors','벨로라']},words:['Noctis','NOCTIS','Aurelion','AURELION','Kairos','KAIROS'],
+  set:{'V E L O R A':'{shop}','아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','희망 모델과 날짜를 남겨주세요. 신청 내용을 정리해 드리니 복사해서 상담 채널로 보내주시면, 담당자가 일정 확정 후 연락드립니다.':'희망 모델과 날짜를 남겨주세요. 담당자가 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기','위치':'위치'},
+  keep:['Lamborghini Huracan Evo'],nums:{BASE_PRICE:'기본 가격'},drop:['rows'],
+  lists:{COLORS:{label:'3D 자동차 색상',main:'name',cols:{name:'색 이름',note:'설명',hex:'색',extra:{label:'추가 금액',unit:'원'}}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'모델 카드'},G4:{label:'운전석 설명'},G5:{label:'쇼룸 안내'},G6:{label:'신청 옆 안내'}}},
+ 'supercar-device':{file:'originals/velora/source.html',read:device,css:DEVICE_CSS,base:'/',dirs:[],title:'벨로라 · 전자제품',category:'중고 전자제품',schema:'ElectronicsStore',d3:1,brand:{shop:['구조픽 전자'],address:['서울 예시구 예시로 1']},words:[],drop:['rows'],
+  set:{'아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기'},
+  lists:{ITEMS:{label:'3D로 돌려 보는 제품',main:'name',max:8,laptop:1,hint:'노트북을 펼친 사진 한 장에서 화면과 키보드의 네 모서리를 맞추면 3D 제품이 됩니다.',plus:{quad:{t:'figs',n:12,lo:0,hi:1}},cols:{name:'제품 이름',note:'설명',model:'모델명',thumb:{made:2},deck:{made:1},lid:{made:2},body:'몸체 색',glow:'화면 빛 색',w:{t:'fig',lo:.15,hi:.5},d:{t:'fig',lo:.1,hi:.4},th:{t:'fig',lo:.004,hi:.04},lt:{t:'fig',lo:.002,hi:.015},rc:{t:'fig',lo:.001,hi:.02},screen:{t:'figs',n:4,lo:0,hi:1},glowPower:{t:'fig',lo:0,hi:1},bright:{t:'fig',lo:.3,hi:2.5},metal:{t:'fig',lo:0,hi:1},rough:{t:'fig',lo:0,hi:1}}},CHECKS:{label:'검수 순서',fix:1,cols:{0:false,1:'단계 이름'}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'제품 카드'},G4:{label:'검수 항목'},G5:{label:'매입 안내'},G6:{label:'신청 옆 안내'}}},
  detailing:{file:'forge13.html',base:'/',title:'포지',category:'자동차 랩핑 · PPF',schema:'AutoRepair',brand:{shop:['FORGE AUTO STUDIO','포지 오토 스튜디오'],instagramId:['@forge.example']},words:['FORGE'],
   cut:['여기서 실제 예약도 되나요'],hide:['reviews'],set:{'가상 고객 후기 · 예시':'손님 후기','예약 체험 전용입니다. 날짜와 시간은 예시이며 실제 접수나 결제는 이루어지지 않습니다.':'원하는 날짜와 시간을 고르면 문의 창이 열립니다.','예약 미리보기 · ':'예약 문의 · ','STUDIO JOURNAL / 시공 예시':'STUDIO JOURNAL / 시공 사례',' · 예시 ':' · '},
   patchAll:[['src="forge13-\'+i','src="/forge13-\'+i']],

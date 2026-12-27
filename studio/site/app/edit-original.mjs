@@ -1,8 +1,9 @@
 // 원본 견본 편집. 화면은 견본 원본을 격리된 창에서 그대로 실행하고, 고객은 글자·사진·목록·금액·색만 바꾼다.
 // 저장, 게시, 문의함, 기록, 사진 자르기는 edit.mjs 것을 함께 쓴다.
-import {$,$$,h,ic,url,photoData} from './kit.mjs'
+import {$,$$,h,ic,url,photoData,putPhoto} from './kit.mjs'
 import {fill,INFO} from '../model.mjs'
 import {fit,reviewOrig} from '../orig-model.mjs'
+import {laptopMaker} from './laptop.mjs'
 import {render,textOf,rowsOf,say,words,hideCss} from '../orig-render.mjs'
 const clone=v=>structuredClone(v),PIC=v=>v&&typeof v==='object'&&typeof v.src==='string',J=a=>h(JSON.stringify(a)),flatText=v=>String(v||'').replace(/\s+/g,' ').trim()
 const INFO_ONLY=/^\s*\{(shop|phone|address|hours|closed|registration|owner|email)\}\s*$/
@@ -42,6 +43,7 @@ export function originalEditor(E,tpl,T){
  const picBox=(path,v,s,l)=>{const u=PIC(v)?X.data[v.src]||url(v.src):typeof v==='string'?(s.base&&!/^[/h]/.test(v)?s.base+v+(s.ext||''):v):'';return `<div class="px"><button type="button" class="pb" data-photo="${J(path)}"><i style="${u?`background-image:url('${h(u)}')`:''}"></i><span>${h(l||'사진')}<small class="${PIC(v)?'':'warn'}">${PIC(v)?'내 사진':'견본 사진'}</small></span></button></div>`}
  const input=(path,v,s,l)=>{
   const x=`data-x="${J(path)}"`
+  if(s.made||s.t==='fig'||s.t==='figs')return ''
   if(s.t==='img')return picBox(path,v,s,l)
   if(s.t==='num')return `<label>${label(l,s)}<input ${x} data-k="num" inputmode="decimal" value="${v===undefined?'':h(typeof v==='number'?v.toLocaleString('en-US'):v)}"></label>`
   if(s.t==='bool')return `<label class="tog"><input type="checkbox" ${x} data-k="bool" ${v?'checked':''}> ${h(l||'사용')}</label>`
@@ -55,9 +57,10 @@ export function originalEditor(E,tpl,T){
   const t=shown(v),m=s.max||s.m||200;return `<label>${label(l,s)}${m>54||/\n/.test(t)||s.lines?`<textarea ${x} data-k="text" maxlength="${m}" rows="${Math.min(7,Math.max(2,Math.ceil(t.length/28)))}">${h(t)}</textarea>`:`<input ${x} data-k="text" maxlength="${m}" value="${h(t)}">`}</label>`
  }
  // ---- 목록 한 줄
+ const lapBox=(k,i,r)=>{const u=PIC(r.thumb)?X.data[r.thumb.src]||url(r.thumb.src):r.thumb;return `<div class="px"><button type="button" class="pb" data-lap="${J([k,i])}"><i style="background-image:url('${h(u)}')"></i><span>노트북 사진으로 3D 만들기<small class="${PIC(r.deck)?'':'warn'}">${PIC(r.deck)?'내 사진':'견본 사진'}</small></span></button></div>`}
  const nameOf=(k,r,i)=>{const L=tpl.l[k],c=L.main??L.f.find(([,,s])=>s.t==='text')?.[0];return shown(typeof r[c]==='string'?r[c]:'').replace(/\n/g,' ').slice(0,40)||(L.f.find(([,,s])=>s.t==='date')?r[0]:'')||(i+1)+'번째'}
  const thumbOf=(k,r)=>{const L=tpl.l[k];if(L.pic)return PIC(r.$pic)?X.data[r.$pic.src]||url(r.$pic.src):'';const find=(f,o)=>{for(const [c,,s] of f){if(s.t==='img'){const v=o?.[c];if(PIC(v))return X.data[v.src]||url(v.src);if(typeof v==='string')return s.base&&!/^[/h]/.test(v)?s.base+v+(s.ext||''):v}if(s.t==='rows'&&o?.[c]?.[0]){const u=find(s.f,o[c][0]);if(u)return u}}return ''};return find(L.f,r)}
- const rowBody=(k,i,r)=>{const L=tpl.l[k],R=E.doc.l[k]||L.rows;return `${L.pic?picBox(['l',k,i,'$pic'],r.$pic,{},L.pic):''}${L.f.map(([c,n,s])=>s.t==='id'?'':input(['l',k,i,c],r[c]??(L.rows[r.$]?.[c]),s,n)).join('')}${L.fix?'':`<div class="acts"><button type="button" data-xdup="${J([k,i])}">복제</button>${R.length>Math.max(1,L.min||0)||!L.rows.length?`<button type="button" class="bad" data-xrm="${J([k,i])}">삭제</button>`:''}</div>`}`}
+ const rowBody=(k,i,r)=>{const L=tpl.l[k],R=E.doc.l[k]||L.rows;return `${L.laptop?lapBox(k,i,r):''}${L.pic?picBox(['l',k,i,'$pic'],r.$pic,{},L.pic):''}${L.f.map(([c,n,s])=>s.t==='id'?'':input(['l',k,i,c],r[c]??(L.rows[r.$]?.[c]),s,n)).join('')}${L.fix?'':`<div class="acts"><button type="button" data-xdup="${J([k,i])}">복제</button>${R.length>Math.max(1,L.min||0)||!L.rows.length?`<button type="button" class="bad" data-xrm="${J([k,i])}">삭제</button>`:''}</div>`}`}
  const listBody=k=>{
   if(k==='#n')return Object.entries(tpl.n).filter(([,s])=>!s.g).map(([q,s])=>input(['n',q],E.doc.n[q]??s.v,{t:'num'},s.label)).join('')||'<p>이 견본에는 따로 계산하는 금액이 없습니다.</p>'
   const L=tpl.l[k],R=E.doc.l[k]||L.rows
@@ -78,9 +81,9 @@ export function originalEditor(E,tpl,T){
   },
   photos(){
    const out=[];for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,s.label])
-   const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
+   const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
    for(const [k,L] of Object.entries(tpl.l))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n]);go(k,L,r,i,L.f,['l',k,i],r,n)})
-   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
+   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
    const C=Object.entries(tpl.c);return `<h2>디자인</h2><p>견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(E.doc.theme.c[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>견본 바꾸기</h3><p class="hint">업체 정보는 그대로 옮기고 화면 내용은 새 견본에 맞춥니다.</p><div class="acts"><button type="button" data-switch>다른 견본 고르기</button></div><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`
@@ -141,12 +144,18 @@ export function originalEditor(E,tpl,T){
   T.commit(()=>{const [o,k]=X.spot(path,true);if(v===undefined)delete o[k];else o[k]=v},{key:path,soft:true,quiet:true});later(600)
  }
  X.input=e=>{const t=e.target;if(t.dataset?.x&&!(e.type==='input'&&(t.type==='checkbox'||t.tagName==='SELECT'||t.type==='date'))){write(t);return true}if('xlist' in (t.dataset||{})&&e.type==='change'){X.list=t.value;T.show();return true}return false}
+ async function makeLaptop(k,i){
+  const r=(E.doc.l[k]||tpl.l[k].rows)[i];closePop();let src='';if(PIC(r.deck)&&r.deck.orig)src=await photoData(r.deck.orig).catch(()=>'')
+  const out=await laptopMaker({src,quad:r.quad});if(!out)return
+  try{T.toast('3D 제품을 올리고 있습니다.');const orig=await putPhoto(out.orig),val=async(s,o)=>({src:await putPhoto(s),fx:50,fy:50,z:1,...(o?{orig:o}:{})}),deck=await val(out.sheets.deck,orig),lid=await val(out.sheets.lid),thumb=await val(out.sheets.thumb);list(k,R=>Object.assign(R[i],out.values,{deck,lid,thumb}));T.toast('3D 제품을 바꿨습니다. 화면에서 돌려 보세요.')}catch(e){T.toast(e.message)}
+ }
  const list=(k,fn)=>T.commit(()=>{E.doc.l[k]??=clone(tpl.l[k].rows);fn(E.doc.l[k])})
  X.click=D=>{
   if('popx' in D){closePop();return true}
   if(D.tback){const k=D.tback;T.commit(d=>{delete d.t[k]});closePop();return true}
   if(D.cback){T.commit(d=>{delete d.theme.c[D.cback]});return true}
   if(D.golist){X.list=D.golist;T.tab('lists');return true}
+  if(D.lap){makeLaptop(...JSON.parse(D.lap));return true}
   if(D.zhide){const i=+D.zhide;T.commit(d=>{d.hide=d.hide.includes(i)?d.hide.filter(x=>x!==i):[...d.hide,i]},{soft:true});post({gp:'css',id:'gp-hide',css:hideCss(tpl,E.doc)});T.show();return true}
   if(D.xadd){const k=D.xadd,L=tpl.l[k],R=E.doc.l[k]||L.rows;if(!L.rows.length){list(k,r=>r.push({$:0,0:new Date(Date.now()+864e5).toLocaleDateString('sv-SE')}));return true}const n=R.length;list(k,r=>r.push({...clone(r.at(-1)),$c:99}));T.toast('마지막 항목을 복사해 넣었습니다. 내용을 바꿔 주세요.');setTimeout(()=>{const d=$(`li[data-i="${n}"] details`,T.panel);if(d){d.open=true;d.scrollIntoView({block:'center'})}},40);return true}
   if(D.xdup){const [k,i]=JSON.parse(D.xdup);if((E.doc.l[k]||tpl.l[k].rows).length>=tpl.l[k].max){T.toast('더 넣을 수 없습니다.');return true}closePop();list(k,r=>r.splice(i+1,0,{...clone(r[i]),$c:99}));return true}

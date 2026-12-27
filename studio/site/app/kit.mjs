@@ -19,7 +19,7 @@ export const ask=(title,body,ok)=>new Promise(res=>{const d=dialog(`<div class="
 // ---- 사진: 원본은 따로 올려 두고, 보정본을 화면에 쓴다.
 const cache=new Map()
 export const url=src=>/^media:/.test(src)?'/tpl/media/'+src.slice(6)+'-s.webp':src?cache.get(src)||'/api/studio?id='+src:''
-async function put(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
+export async function putPhoto(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 읽지 못했습니다. JPG, PNG, WebP 파일을 골라 주세요.'));i.src=src})
 // 해상도, 흐림, 밝기 검사와 자동 초점. 초점은 윤곽이 많이 모인 곳으로 잡는다.
 export function inspect(img,spec){
@@ -39,11 +39,11 @@ export async function addPhoto(file,spec={},mode){
   const img=await load(o),q=inspect(img,spec),k=Math.min(1,2000/Math.max(q.w,q.h)),c=document.createElement('canvas');c.width=Math.round(q.w*k);c.height=Math.round(q.h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height)
   let raw=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.9);if(raw.length>3200000)raw=c.toDataURL('image/jpeg',.82);if(raw.length>3200000)throw Error('사진 용량이 큽니다. 더 작은 파일을 골라 주세요.')
   const {src,color,cut}=await studioPhoto(file,mode||(spec.logo?'logo':spec.cut?'auto':'tone'))
-  const orig=await put(raw),key=await put(src)
+  const orig=await putPhoto(raw),key=await putPhoto(src)
   return {value:{src:key,orig,fx:cut?50:q.fx,fy:cut?50:q.fy,z:1,w:c.width,h:c.height,...(cut?{cut:true}:{})},notes:q.notes,color:'#'+color,file}
  }finally{URL.revokeObjectURL(o)}
 }
-export async function rework(orig,mode){const b=await(await fetch(url(orig))).blob(),{src,color,cut}=await studioPhoto(new File([b],'o',{type:b.type}),mode);return {key:await put(src),cut,color:'#'+color}}
+export async function rework(orig,mode){const b=await(await fetch(url(orig))).blob(),{src,color,cut}=await studioPhoto(new File([b],'o',{type:b.type}),mode);return {key:await putPhoto(src),cut,color:'#'+color}}
 // 격리된 미리보기 화면에는 로그인 쿠키가 전달되지 않으므로 사진을 데이터로 바꿔 넣는다.
 export async function photoData(key){const u=cache.get(key);if(u)return u;const b=await(await fetch('/api/studio?id='+key)).blob();const s=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});cache.set(key,s);return s}
 export async function pageOf(doc,{paid=false,tpl}={}){

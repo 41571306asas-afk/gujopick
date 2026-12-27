@@ -56,7 +56,7 @@ export function texts(root){
    const first=kids[0].start,last=kids.at(-1).end;let value='';for(const k of kids)value+=k.tag==='br'?'\n':flat(k.text)
    out.push({node:n,start:first,end:last,value:value.split('\n').map(x=>x.trim()).join('\n').replace(/^\n+|\n+$/g,''),full:true});continue
   }
-  for(const k of t){const lead=/^\s*/.exec(k.text)[0].length,tail=/\s*$/.exec(k.text)[0].length;out.push({node:n,start:k.start+lead,end:k.end-tail,value:flat(k.text).trim()})}
+  for(const k of t){const lead=/^(?:\s|&nbsp;)*/.exec(k.text)[0].length,tail=/(?:\s|&nbsp;)*$/.exec(k.text)[0].length;out.push({node:n,start:k.start+lead,end:k.end-tail,value:flat(k.text).trim()})}
  }
  return out
 }

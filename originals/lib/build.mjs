@@ -57,9 +57,11 @@ export function build(id,C,root){
   if(!wordy(v)&&!/\{/.test(v)){if(v!==t.value.trim()){at(t.start,t.end,'');blank.add(t.node)}else alive.add(t.node);continue}
   alive.add(t.node)
   if(C.skipText?.includes(t.value))continue
+  if(t.full&&t.node.attrs.some(x=>/^data-(count|to|target|num)$/.test(x.name)&&/^\d+(\.\d+)?$/.test(x.value))){alive.add(t.node);continue} // 숫자가 올라가는 칸: 숫자 자리로만 고친다
+  if(C.keep?.some(x=>t.value.includes(x))){at(t.start,t.end,v.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';'));alive.add(t.node);continue} // 저작자 표시처럼 지우면 안 되는 문구
   const k='h'+ ++nt,z=zoneOf(t.node);M.t[k]={v,m:room(v),...(z>=0?{s:z}:{}),...(!t.full?{part:1}:{}),...(/\n/.test(v)?{lines:1}:{}),...(/^h[1-6]$/.test(t.node.tag)?{h:1}:{}),...(!/\p{L}/u.test(v)&&v.length<3?{tiny:1}:{})}
   at(t.start,t.end,{t:k,c:1,...(t.svg?{svg:1}:{})});found.push({k,type:'t',node:t.node,start:t.start,full:t.full,v})
-  if(t.full)for(const x of t.node.attrs)if(/^data-/.test(x.name)&&decode(x.value).trim()===t.value.trim())at(x.start,x.end,x.name+'="',{t:k},'"') // 스크립트가 다시 써 넣는 글자
+  if(t.full&&/\p{L}{2}|\d{3}/u.test(t.value))for(const x of t.node.attrs)if(/^data-/.test(x.name)&&decode(x.value).trim()===t.value.trim())at(x.start,x.end,x.name+'="',{t:k},'"') // 스크립트가 다시 써 넣는 글자
  }
  // 글자가 모두 안내 문구였던 칸은 통째로 숨긴다.
  const gone=[],live=n=>{if(n.comment)return false;if(n.text!==undefined)return wordy(decode(n.text))&&!(blank.has(n.parent)&&!alive.has(n.parent)||[...edits].some(e=>e[0]<=n.start+n.text.length&&e[1]>=n.start&&e[1]>e[0]&&e[2][0]===''));if(/^(script|style|template)$/.test(n.tag))return false;if(MEDIA.test(n.tag))return true;const k=n.kids.filter(x=>!x.comment&&!(x.text!==undefined&&!x.text.trim()));if(!k.length)return !!(attr(n,'id')||attr(n,'class')||attr(n,'style'));return k.some(live)}
@@ -76,13 +78,14 @@ export function build(id,C,root){
    else if(a.name==='href'&&/^tel:/.test(a.value))at(a.start,a.end,'href="',{tel:1},'"')
    else if(n.tag==='link'&&a.name==='href'&&/stylesheet/.test(attr(n,'rel')?.value||''))host('style',a.value)
    else if(n.tag==='script'&&a.name==='src')host('script',a.value)
+   else if(/^data-(count|to|target|num)$/.test(a.name)&&/^\d+(\.\d+)?$/.test(a.value)){const k='m'+ ++nn,lab=label(n);M.n[k]={v:+a.value,label:lab||'숫자 '+nn,...(zoneOf(n)>=0?{s:zoneOf(n)}:{})};at(a.start,a.end,{nmark:k},a.name+'="',{n:k},'"');found.push({k,type:'n',node:n,start:a.start,v:+a.value,label:lab})}
    else if(/^(value|data-[a-z-]*(price|won|cost|fee|amount)[a-z-]*|data-p|data-v)$/.test(a.name)&&/^\d{4,7}$/.test(a.value)&&+a.value>=1000&&!/^(option)$/.test('')){const lab=label(n),k='m'+ ++nn;M.n[k]={v:+a.value,label:lab||'금액 '+nn,...(zoneOf(n)>=0?{s:zoneOf(n)}:{})};at(a.start,a.end,{nmark:k},a.name+'="',{n:k},'"');found.push({k,type:'n',node:n,start:a.start,v:+a.value,label:lab})}
   }
   const s=attr(n,'src'),ss=attr(n,'srcset')
   if(n.tag==='img'&&s&&s.value&&!/\.svg(\?|$)|^data:/.test(s.value)){const pic=n.parent.tag==='picture'?n.parent:null,k=C.same?.[s.value]||'i'+ ++ni;pics.push([n,s,k]);if(pic)pictures.set(pic,k);const alt=decode(attr(n,'alt')?.value||'');if(!M.i[k])M.i[k]={v:s.value,label:cut(settle(alt,brand).replace(/\{shop[^}]*\}/g,'상호'),40)||'사진 '+ni,...(zoneOf(n)>=0?{s:zoneOf(n)}:{})};host('img',s.value);found.push({k,type:'i',node:n,start:s.start,v:s.value});at(s.start,s.end,{mark:k},'src="',{i:k,d:s.value},'"');if(ss)at(ss.start,ss.end,{i:k,d:ss.value,full:'srcset'})}
  }
  for(const n of nodes)if(n.tag==='source'&&pictures.has(n.parent)){const ss=attr(n,'srcset');if(ss)at(ss.start,ss.end,'srcset="',{i:pictures.get(n.parent),d:ss.value},'"')}
- function label(n){const l=(()=>{for(let p=n;p;p=p.parent)if(p.tag==='label')return p})()||nodes.find(x=>x.tag==='label'&&attr(x,'for')?.value&&attr(x,'for').value===attr(n,'id')?.value)||n.parent;const t=T.filter(t=>within(t.node,l)).map(t=>tidy(t.value)).join(' ').replace(/\{\w+\}/g,'').trim();return cut(t,34)}
+ function label(n){const l=(()=>{for(let p=n;p;p=p.parent)if(p.tag==='label')return p})()||nodes.find(x=>x.tag==='label'&&attr(x,'for')?.value&&attr(x,'for').value===attr(n,'id')?.value)||(()=>{let p=n.parent;for(let i=0;i<3&&p.parent&&!T.some(t=>within(t.node,p)&&KO.test(t.value));i++)p=p.parent;return p})();const t=T.filter(t=>within(t.node,l)&&t.node!==n).map(t=>tidy(t.value)).join(' ').replace(/\{\w+\}/g,'').trim();return cut(t,34)}
  // 인라인 스타일과 <style>의 배경 사진
  const cssPics=(text,from,z)=>{for(const m of text.matchAll(/url\((["']?|&quot;)([^"')]+\.(?:webp|jpe?g|png|avif)(?:\?[^"')]*)?|https:\/\/images\.unsplash\.com\/[^"')]+)\1\)/gi)){const st=from+m.index+m[0].indexOf(m[2]),k='i'+ ++ni;M.i[k]={v:decode(m[2]),label:'배경 사진 '+ni,css:1,...(z>=0?{s:z}:{})};host('img',m[2]);at(st,st+m[2].length,{i:k,d:m[2],css:1})}}
  for(const n of nodes){if(!n.tag)continue;const st=attr(n,'style');if(st&&/url\(/.test(st.value))cssPics(src.slice(st.vs,st.ve),st.vs,zoneOf(n))}
@@ -126,17 +129,17 @@ export function build(id,C,root){
  for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&C.dead?.includes(s.v))s.off=1
  const tf=path.join(root,'originals/trace',id+'.json');if(fs.existsSync(tf)){const dead=new Set(JSON.parse(fs.readFileSync(tf,'utf8')).dead);for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&dead.has(s.v))s.off=1}
  // 값이 업체 정보 하나뿐인 자리는 업체 정보에서 고친다.
- const pkg={id,title:C.title,category:C.category,group:C.group,summary:C.summary||'',info:brand,words:C.words||[],hosts:Object.fromEntries(Object.entries(hosts).map(([k,v])=>[k,[...v]])),law:C.law!==false,...(C.foot?{foot:C.foot}:{}),...(off.length?{off}:{}),...(C.css?{css:C.css}:{}),...(C.pad?{pad:C.pad}:{}),...(C.schema?{schema:C.schema}:{}),...M,parts:out}
+ const pkg={id,title:C.title,category:C.category,group:C.group,summary:C.summary||'',info:brand,words:C.words||[],hosts:Object.fromEntries(Object.entries(hosts).map(([k,v])=>[k,[...v]])),law:C.law!==false,...(C.foot?{foot:C.foot}:{}),...(off.length?{off}:{}),...(C.css?{css:C.css}:{}),...(C.pad?{pad:C.pad}:{}),...(C.d3?{d3:C.d3}:{}),...(C.schema?{schema:C.schema}:{}),...M,parts:out}
  pkg.version=createHash('sha256').update(JSON.stringify(pkg)).digest('hex').slice(0,12);pkg.source=createHash('sha256').update(src).digest('hex').slice(0,16)
  return pkg
 }
-const label2=(f,cfg)=>f.map(([k,l,s])=>{const c=cfg.cols?.[k],o=typeof c==='string'?{label:c}:c||{};const sh={...s};if(c===false)sh.t='id';if(o.t)sh.t=o.t;for(const x of ['base','ext','ref','hint','unit','fact','max'])if(o[x]!==undefined)sh[x]=o[x];if(sh.f)sh.f=label2(sh.f,o);return [k,o.label||l||labelOf(k)||(typeof k==='number'?null:String(k)),sh]})
+const label2=(f,cfg)=>f.map(([k,l,s])=>{const c=cfg.cols?.[k],o=typeof c==='string'?{label:c}:c||{};const sh={...s};if(c===false)sh.t='id';if(o.t)sh.t=o.t;for(const x of ['base','ext','ref','hint','unit','fact','max','lo','hi','n','made'])if(o[x]!==undefined)sh[x]=o[x];if(sh.f)sh.f=label2(sh.f,o);return [k,o.label||l||labelOf(k)||(typeof k==='number'?null:String(k)),sh]})
 // 스크립트에서 찾은 자리를 목록에 올린다.
 export function register(M,C,o,tidy,host,hosts){for(const [k,v] of Object.entries(o.text)){const l=/^\s*/.exec(v)[0],r=v.trim()?/\s*$/.exec(v)[0]:'',t=tidy(v.trim()),ask=ASK.test(v)&&!C.noask?.some(x=>v.includes(x));if(ask)M.ask.push(k);M.t[k]={v:t,o:v,m:room(t),j:1,...(t?{...(l?{l}:{}),...(r?{r}:{})}:{blank:1}),...(C.names?.[o.labels?.[k]]||FIELD[o.labels?.[k]]?{n:C.names?.[o.labels[k]]||FIELD[o.labels[k]]}:{})}}
   for(const [k,v] of Object.entries(o.colors||{}))M.c[k]={v,label:/Soft/.test(k)?'옅은 포인트':'포인트',j:1}
   for(const [k,v] of Object.entries(o.nums))M.n[k]={v,label:C.nums?.[k]||'계산 금액',j:1}
   for(const [k,v] of Object.entries(o.pics)){M.i[k]={v,label:FIELD[o.labels?.[k]]||'움직이는 화면 사진 '+k.replace(/\D/g,''),j:1};host('img',v)}
-  for(const [k,L] of Object.entries(o.lists)){const cfg=C.lists?.[k]||{};if(cfg===false)continue;const s=row(L.rows);for(const [c,x] of Object.entries(cfg.plus||{}))s.f.push([c,x.label,x]);s.f=label2(s.f,cfg);const plain=toRows(L.rows,s,tidy);if(L.keys)plain.rows.forEach((r,i)=>r.$key=L.keys[i]);M.l[k]={label:cfg.label||k,kind:L.keys?'m':s.kind,f:s.f,rows:plain.rows,...(plain.changed?{changed:1}:{}),...(L.fix||cfg.fix?{fix:1}:{}),...(cfg.pic?{pic:cfg.pic}:{}),...(cfg.fact?{fact:cfg.fact}:{}),...(cfg.main!==undefined?{main:cfg.main}:{}),...(cfg.hint?{hint:cfg.hint}:{}),...(cfg.add?{add:cfg.add}:{}),...(cfg.min?{min:cfg.min}:{}),max:cfg.max||Math.max(30,L.rows.length),...(cfg.s!==undefined?{s:cfg.s}:{})};for(const u of JSON.stringify(L.rows).matchAll(/https:\/\/[^/"\\]+/g))hosts.img.add(u[0])}}
+  for(const [k,L] of Object.entries(o.lists)){const cfg=C.lists?.[k]||{};if(cfg===false)continue;const s=row(L.rows);for(const [c,x] of Object.entries(cfg.plus||{}))s.f.push([c,x.label,x]);s.f=label2(s.f,cfg);const plain=toRows(L.rows,s,tidy);if(L.keys)plain.rows.forEach((r,i)=>r.$key=L.keys[i]);M.l[k]={label:cfg.label||k,kind:L.keys?'m':s.kind,f:s.f,rows:plain.rows,...(plain.changed?{changed:1}:{}),...(L.fix||cfg.fix?{fix:1}:{}),...(cfg.pic?{pic:cfg.pic}:{}),...(cfg.fact?{fact:cfg.fact}:{}),...(cfg.main!==undefined?{main:cfg.main}:{}),...(cfg.hint?{hint:cfg.hint}:{}),...(cfg.laptop?{laptop:1}:{}),...(cfg.add?{add:cfg.add}:{}),...(cfg.min?{min:cfg.min}:{}),max:cfg.max||Math.max(30,L.rows.length),...(cfg.s!==undefined?{s:cfg.s}:{})};for(const u of JSON.stringify(L.rows).matchAll(/https:\/\/[^/"\\]+/g))hosts.img.add(u[0])}}
 // 원본 줄 → 편집용 줄. {$:원래 순서, 칸:값}
 function toRows(rows,s,tidy){
  let changed=false;const T=v=>{const x=tidy(v);if(x!==v)changed=true;return x}
