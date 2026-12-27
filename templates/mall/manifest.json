@@ -1,0 +1,108 @@
+{
+ "id": "mall",
+ "version": "1.0.0",
+ "title": "새로고침",
+ "kind": "standard",
+ "summary": "배너, 품목 바로가기, 상품 카드, 흐르는 시세판으로 이어지는 쇼핑몰형 구조",
+ "category": "중고 전자제품",
+ "industries": [
+  "phone",
+  "cafe",
+  "hair",
+  "pet",
+  "company"
+ ],
+ "style": "mall@1.0.0",
+ "price": "free",
+ "flags": [
+  "new"
+ ],
+ "public": true,
+ "order": 5,
+ "thumbs": {
+  "pc": "/tpl/mall/pc.webp",
+  "mobile": "/tpl/mall/mobile.webp"
+ },
+ "required": [
+  "shop",
+  "owner",
+  "registration",
+  "phone"
+ ],
+ "modules": [
+  "inquiry",
+  "search",
+  "price",
+  "photos",
+  "visit",
+  "staff",
+  "compare",
+  "gallery",
+  "call",
+  "sms",
+  "kakao",
+  "booking",
+  "reviews",
+  "notices",
+  "faq"
+ ],
+ "media": {
+  "required": [
+   {
+    "slot": "hero.image",
+    "label": "대표 상품 사진",
+    "min": [
+     1200,
+     900
+    ],
+    "ratio": "4:3",
+    "why": "첫 배너 오른쪽에 놓입니다. 배경을 지운 제품 사진이 가장 잘 어울립니다."
+   }
+  ],
+  "optional": [
+   {
+    "slot": "items.image",
+    "label": "상품 사진",
+    "min": [
+     800,
+     800
+    ],
+    "ratio": "1:1"
+   },
+   {
+    "slot": "banners.image",
+    "label": "추가 배너 사진",
+    "min": [
+     1200,
+     900
+    ],
+    "ratio": "4:3"
+   },
+   {
+    "slot": "steps.image",
+    "label": "과정 사진",
+    "min": [
+     1000,
+     1200
+    ],
+    "ratio": "4:5"
+   },
+   {
+    "slot": "visit.image",
+    "label": "매장 사진",
+    "min": [
+     1200,
+     900
+    ],
+    "ratio": "4:3"
+   }
+  ],
+  "fallback": "사진이 없으면 배너는 문구만 넓게 쓰고, 상품 카드는 이름을 적은 타일로 바꿉니다.",
+  "video": "영상이 없어도 완성되는 견본입니다. 홍보 영상은 유튜브 주소로 연결합니다."
+ },
+ "motion": {
+  "slides": "배너가 옆으로 넘어가는 동작. 멈춤 버튼이 있습니다.",
+  "flow": "시세 카드가 위아래로 천천히 흐르는 동작",
+  "reveal": "카드가 순서대로 나타나는 동작"
+ }
+}

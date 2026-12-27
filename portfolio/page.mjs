@@ -48,11 +48,13 @@ async function gallery(works,esc,fee,groups){
 }
 export async function examplesPage({samples,fee,esc}){
  const groups={
+  '전자제품':['phone-*'],
+  '반려동물':['pet-*'],
   '식음료':['cinematic','cafe','bar','bakery','restaurant'],
   '자동차':['detailing','car','supercar','dealer-3d','bike'],
   '쇼핑몰':['fashion','wear-*'],
   '숙박':['pension-*','stay'],
-  '뷰티·운동':['pilates','gym','hair','nail'],
+  '뷰티·운동':['pilates','gym','hair','hair-*','nail'],
   '기업':['company']
  }
  const works=samples.map(sample=>{
