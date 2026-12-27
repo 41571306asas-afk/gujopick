@@ -160,6 +160,16 @@ export function matchIndustry(packs,text){
   const s=q===k?100+k.length:q.includes(k)?10+k.length:k.includes(q)&&q.length>1?5+q.length:0
   if(s>score){score=s;best=p}
  }
+ // Keep the electronics schema while composing laptop-specific sample content.
+ if(best?.id==='phone'&&/(노트북|맥북)/.test(q)&&/매입/.test(q)&&!/(휴대폰|중고폰|스마트폰|태블릿)/.test(q)){
+  return {...best,label:'중고 노트북 매입',
+   vocab:{...best.vocab,item:'모델',action:'노트북 매입 견적',inquiry:'노트북 매입 문의',gallery:'노트북 살펴보기'},
+   copy:{...best.copy,headline:'내 노트북,\n얼마에 팔 수 있을까요?',kicker:'{label}',lead:'모델명과 사양, 사용 상태를 알려주시면 예상 매입가를 안내해 드립니다.',items:'매입 가능한 노트북',price:'노트북 매입 안내',inquiry:'노트북 견적 문의',gallery:'노트북 살펴보기',bannerTwo:'모델명과 사양으로\n견적을 문의하세요',side:'사용하지 않는 노트북이 있나요?'},
+   media:{...best.media,hero:'phone-macbook',product:'cut-macbook',product2:'cut-desk',product3:'cut-macbook',scene1:'phone-macbook',scene2:'phone-desk',scene3:'phone-macbook',detail:'phone-macbook',store:'phone-desk',items:['cut-macbook'],gallery:['phone-macbook']},
+   gallery:[{title:'노트북 상태 확인',desc:'화면과 키보드, 외관이 보이는 사진을 준비해 주세요.'}],
+   items:[['맥북','칩과 메모리, 저장 용량을 알려주세요.'],['일반 노트북','모델명과 CPU, 메모리 용량을 알려주세요.'],['게이밍 노트북','그래픽카드와 화면 사양을 함께 알려주세요.']].map(([name,desc])=>({name,desc,group:'노트북',price:'상태별 견적'})),
+   form:best.form.map(f=>f.k==='model'?{...f,label:'모델명 · 사양',ph:'예: 맥북 에어 M2, 16GB, 512GB'}:f)}
+ }
  return best||packs.find(p=>p.id==='general')
 }
 // 견본이 부르는 사진 자리. 업종 팩에 없으면 가까운 사진으로 대신한다. cut-으로 시작하는 사진은 배경을 지운 제품 사진이다.

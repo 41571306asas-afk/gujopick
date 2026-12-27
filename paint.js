@@ -67,8 +67,9 @@ const swatches=()=>`<div class="gp-sw" role="group" aria-label="배경색">${SW.
 const wire=(e,after)=>{e.addEventListener('click',x=>{const b=x.target.closest('[data-gpc]');if(b){x.preventDefault();x.stopPropagation();choose(b.dataset.gpc);after()}});e.addEventListener('input',x=>{if(x.target.type==='color'){x.stopPropagation();choose(x.target.value)}})}
 let pop
 const EDIT={'/wear/mono':'mono','/wear/hood':'hood','/wear/knit':'knit','/wear/tailor':'tailor','/wear/used':'used','/wear/denim':'denim'}
+const industryEditor=standalone&&location.pathname.startsWith('/sites/')?'/maker.html#/sample/'+encodeURIComponent(standalone):''
 const show=()=>{if(pop){pop.remove();pop=null;return}pop=document.createElement('div');pop.className='gp-bgp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','배경색 고르기');const src=(standalone?location.pathname:back()?.closest('.fixed')?.parentElement?.querySelector('main iframe')?.getAttribute('src')||'').replace(/\.html.*/,''),ed=EDIT[src]
- const fill=()=>{pop.innerHTML=`<b>배경색 고르기</b>${swatches()}<p>고른 색은 신청서에 함께 적힙니다. 사진과 영상은 바뀌지 않아요.</p>${ed?`<a href="/wear/edit.html?s=${ed}${color?'&bg='+color.slice(1):''}">글자, 상품, 사진도 직접 꾸미기</a>`:''}`};fill();wire(pop,fill);document.body.append(pop)}
+ const fill=()=>{pop.innerHTML=`<b>배경색 고르기</b>${swatches()}<p>고른 색은 신청서에 함께 적힙니다. 사진과 영상은 바뀌지 않아요.</p>${industryEditor?`<a class="gp-industry" href="${industryEditor}">직접 만들기</a>`:""}${ed?`<a href="/wear/edit.html?s=${ed}${color?'&bg='+color.slice(1):''}">글자, 상품, 사진도 직접 꾸미기</a>`:''}`};fill();wire(pop,fill);document.body.append(pop)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){pop.remove();pop=null;document.querySelector('.gp-bgb')?.focus()}})
 addEventListener('pointerdown',e=>{if(pop&&!e.target.closest?.('.gp-bgp,.gp-bgb')){pop.remove();pop=null}},true)
 const dot=()=>color?`style="background:${color}"`:'class="gp-bgn"'
@@ -82,7 +83,7 @@ function direct(q){
  button.onclick=()=>{
   const shop=EDIT[location.pathname.replace(/\.html$/,'')]
   if(shop)return location.assign('/wear/edit.html?s='+shop+(color?'&bg='+color.slice(1):''))
-  if(location.pathname.startsWith('/sites/'))return location.assign('/maker.html#/sample/'+encodeURIComponent(id))
+  if(industryEditor)return location.assign(industryEditor)
   location.assign('/projects.html?sample='+encodeURIComponent(id))
  }
  q.after(button)
