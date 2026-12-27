@@ -278,6 +278,14 @@ const dealer={id:'dealer-3d',name:'구조픽 모터스',category:'중고차 · �
 addContact(order,');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',');Ce.push('+JSON.stringify(dealer)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"pension":case"fashion":case"detailing":case"supercar":return c("div"','case"dealer":case"pension":case"fashion":case"detailing":case"supercar":return c("div"');
 addContact(order,'children:e.layout==="pension"?s("iframe",{src:e.src','children:e.layout==="dealer"?s("iframe",{src:e.src,title:"중고차 딜러 3D 전시관 견본",className:"block h-full w-full border-0"}):e.layout==="pension"?s("iframe",{src:e.src');
+// 26번 구조픽 바이크, 27번 물낯: /bike/, /stay/ 아래 실제 시안을 iframe 미리보기로 연다.
+const framed=[
+ {id:'bike',name:'구조픽 바이크',category:'중고 오토바이 매장',headline:'시동부터 걸어 보세요',sub:'매물, 검수표, 시승 예약까지 한 번에',desc:'오토바이가 달려 나오는 오프닝으로 시작해 매물과 검수표를 살펴보고, 약도 위 길 안내와 시승 예약까지 이어서 확인해 보세요.',accent:'#c4281a',photo:'/bike/card.webp',photoAlt:'벌집 모양 조명 아래 서 있는 검은 오토바이',structureLabel:'주행 오프닝형 구조',layout:'bike',src:'/bike/index.html'},
+ {id:'stay',name:'물낯',category:'펜션 · 풀빌라',headline:'물가에 집 한 채',sub:'천천히 내리면 해가 집니다',desc:'화면을 채운 사진이 스크롤에 따라 작아지며 낮에서 저녁으로 바뀝니다. 방 소개와 하루 일정, 날짜별 요금 달력까지 살펴보세요.',accent:'#a5622f',photo:'/stay/card.webp',photoAlt:'해가 진 뒤 불이 켜진 물가의 단층집',structureLabel:'낮밤 전환 스크롤형 구조',layout:'stay',src:'/stay/index.html'}
+];
+addContact(order,');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',');Ce.push(...'+JSON.stringify(framed)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
+addContact(order,'case"dealer":case"pension":case"fashion"','case"bike":case"stay":case"dealer":case"pension":case"fashion"');
+addContact(order,'children:e.layout==="dealer"?s("iframe",{src:e.src','children:e.layout==="bike"||e.layout==="stay"?s("iframe",{src:e.src,title:e.name+" 견본",allow:"autoplay; clipboard-write",className:"block h-full w-full border-0"}):e.layout==="dealer"?s("iframe",{src:e.src');
 // 카테고리 필터: 전체 / 펜션·풀빌라 / 그 외 구조
 const pensionFilter=`<script>(()=>{let mode='all';const labels=[['all','전체 구조'],['pension','펜션 · 풀빌라'],['other','그 외 구조']];
 function apply(){const sec=document.getElementById('samples');if(!sec)return;const grid=sec.querySelector('div.grid');if(!grid)return;
@@ -294,8 +302,8 @@ b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style
 for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
 card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
 new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
-write('public/order.html',read('public/order.html').replaceAll('열두 가지','스물다섯 가지').replace('</body>',()=>pensionFilter+'</body>'));
-write(order,read(order).replaceAll('열두 가지','스물다섯 가지').replaceAll('열세 가지','스물다섯 가지').replaceAll('열네 가지','스물다섯 가지'));
+write('public/order.html',read('public/order.html').replaceAll('열두 가지','스물일곱 가지').replace('</body>',()=>pensionFilter+'</body>'));
+write(order,read(order).replaceAll('열두 가지','스물일곱 가지').replaceAll('열세 가지','스물일곱 가지').replaceAll('열네 가지','스물일곱 가지'));
 execFileSync('node',['--check',order]);
 
 
@@ -313,7 +321,7 @@ write('public/index.html',read('public/index.html').replace('</head>','<script d
 
 fs.mkdirSync('public/pension',{recursive:true});
 for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html','06-laonhaje-poolvilla.html','07-moonlit-garden.html','08-soyo-stay.html','09-sea-forest-resort.html','10-cheongunjae-private-villa.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
-fs.cpSync('dealer','public/dealer',{recursive:true});
+for(const dir of ['dealer','bike','stay'])fs.cpSync(dir,'public/'+dir,{recursive:true});
 fs.copyFileSync('site-visits.js','public/site-visits.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
@@ -335,17 +343,17 @@ await import('./search-pages.mjs')
 {
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
  const cards=pensions.map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+esc(v.photo)+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>펜션 · 풀빌라 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('')
-  +'<a href="/order.html?sample='+dealer.id+'#/homepage"><img src="'+dealer.photo+'" alt="'+esc(dealer.photoAlt)+'" width="500" height="320" loading="lazy"><b>'+esc(dealer.category)+' 홈페이지 견본</b><span>'+esc(dealer.structureLabel)+'</span></a>';
+  +[dealer,...framed].map(v=>'<a href="/order.html?sample='+v.id+'#/homepage"><img src="'+v.photo+'" alt="'+esc(v.photoAlt)+'" width="500" height="320" loading="lazy"><b>'+esc(v.category)+' 홈페이지 견본</b><span>'+esc(v.structureLabel)+'</span></a>').join('');
  const anchor='3D 행거 스와이프 쇼핑형 구조</span></a>';
  for(const file of ['public/examples.html','public/order.html','public/index.html']){
   let html=read(file);
   if(!html.includes(anchor))throw Error('Pension search anchor missing in '+file);
   html=html.replace(anchor,()=>anchor+cards)
-   .replaceAll('견본 14종','견본 25종').replaceAll('견본 구조 14종','견본 구조 25종');
+   .replaceAll('견본 14종','견본 27종').replaceAll('견본 구조 14종','견본 구조 27종');
   write(file,html);
  }
- write(file,read(file).replaceAll('견본 구조 14종','견본 구조 25종'));
- for(const f of ['public/feed.xml','public/search/routes.js'])write(f,read(f).replaceAll('견본 14종','견본 25종').replaceAll('견본 구조 14종','견본 구조 25종'));
+ write(file,read(file).replaceAll('견본 구조 14종','견본 구조 27종'));
+ for(const f of ['public/feed.xml','public/search/routes.js'])write(f,read(f).replaceAll('견본 14종','견본 27종').replaceAll('견본 구조 14종','견본 구조 27종'));
 }
 
 // 펜션 시안 SEO: sitemap(이미지 포함)·llms 반영 + canonical/OG/Twitter/구조화 데이터 보완 (딜러 시안은 noindex라 제외)
@@ -353,7 +361,7 @@ await import('./search-pages.mjs')
  const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
  const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
- let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 25종');
+ let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 27종');
  for(const [i,u] of pensionUrls.entries())if(!sm.includes('<loc>'+u+'</loc>')){
   const v=pensions[i-1],img=v?v.photo:'https://gujopick.com/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
   sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
@@ -362,7 +370,7 @@ await import('./search-pages.mjs')
  const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
   +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujopick.com'+v.src+'): '+v.desc).join('\n')+'\n';
  for(const f of ['public/llms.txt','public/llms-full.txt']){
-  let llms=read(f).replaceAll('견본 14종','견본 25종');
+  let llms=read(f).replaceAll('견본 14종','견본 27종');
   if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))llms+=pensionLlms;
   write(f,llms);
  }

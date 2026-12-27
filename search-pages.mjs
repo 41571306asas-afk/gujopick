@@ -124,7 +124,7 @@ const directory=h('제작 서비스와 이용 요금')+cards(services)
 const serviceGroup=['/services','제작 서비스'],sampleGroup=['/examples','홈페이지 견본']
 const home=regular[0],photo=regular.find(x=>x.id==='menu-photo')
 const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
-const allSamples='업종별 홈페이지 견본 '+(samples.length+11)+'종'
+const allSamples='업종별 홈페이지 견본 '+(samples.length+13)+'종'
 const cta=(link,label)=>a(link,label,'cta')
 const webGuide=h('웹제작, 간편하게 시작하는 방법')+p('구조픽의 간편웹제작은 사이트제작이 처음인 소상공인도 부담 없이 웹만들기를 시작할 수 있게 만든 방식이에요. 업종별 견본에서 원하는 구조를 고르면 두 가지 시안을 먼저 비교할 수 있고, 마음에 들 때만 기본 제작비 99,000원을 결제해요.')+list(['웹제작 비용: 기본 제작비 99,000원. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.','사이트제작 순서: 견본 구조 선택 → 두 가지 시안 비교 → 마음에 드는 시안 선택 후 결제 → 가게 사진·문구 반영.','웹만들기가 처음이어도 가게 소개, 대표 사진, 전화·예약 링크만 준비하면 시작할 수 있어요.'])
 publish('/','소상공인 홈페이지 제작 99,000원 · 시안 먼저 보고 결정','구조픽은 소상공인 홈페이지 제작, 영상제작, 광고물 제작을 한곳에서 만듭니다. 시안 두 가지를 비교하고 마음에 들 때 결제하세요. 기본 제작비 99,000원.',cards(hub)+webGuide+directory+h(allSamples)+cards(samples),{file:'index.html',slot:root,items:hub})
