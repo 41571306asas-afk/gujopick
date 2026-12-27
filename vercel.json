@@ -143,6 +143,86 @@
     {
       "source": "/pension-homepage",
       "destination": "/pension-homepage.html"
+    },
+    {
+      "source": "/industry-homepage",
+      "destination": "/industry-homepage.html"
+    },
+    {
+      "source": "/used-car-homepage",
+      "destination": "/used-car-homepage.html"
+    },
+    {
+      "source": "/cafe-homepage",
+      "destination": "/cafe-homepage.html"
+    },
+    {
+      "source": "/restaurant-homepage",
+      "destination": "/restaurant-homepage.html"
+    },
+    {
+      "source": "/bakery-homepage",
+      "destination": "/bakery-homepage.html"
+    },
+    {
+      "source": "/hair-salon-homepage",
+      "destination": "/hair-salon-homepage.html"
+    },
+    {
+      "source": "/nail-salon-homepage",
+      "destination": "/nail-salon-homepage.html"
+    },
+    {
+      "source": "/pilates-homepage",
+      "destination": "/pilates-homepage.html"
+    },
+    {
+      "source": "/gym-homepage",
+      "destination": "/gym-homepage.html"
+    },
+    {
+      "source": "/bar-homepage",
+      "destination": "/bar-homepage.html"
+    },
+    {
+      "source": "/company-homepage",
+      "destination": "/company-homepage.html"
+    },
+    {
+      "source": "/car-detailing-homepage",
+      "destination": "/car-detailing-homepage.html"
+    },
+    {
+      "source": "/supercar-homepage",
+      "destination": "/supercar-homepage.html"
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "destination": "/fashion-mall-homepage.html"
+    },
+    {
+      "source": "/traditional-bar-homepage",
+      "destination": "/traditional-bar-homepage.html"
+    },
+    {
+      "source": "/profile-link-design",
+      "destination": "/profile-link-design.html"
+    },
+    {
+      "source": "/digital-business-card-design",
+      "destination": "/digital-business-card-design.html"
+    },
+    {
+      "source": "/portfolio-homepage-design",
+      "destination": "/portfolio-homepage-design.html"
+    },
+    {
+      "source": "/mobile-invitation-design",
+      "destination": "/mobile-invitation-design.html"
+    },
+    {
+      "source": "/landing-page-design",
+      "destination": "/landing-page-design.html"
     }
   ],
   "functions": {
@@ -496,6 +576,206 @@
     {
       "source": "/dealer",
       "destination": "/dealer/",
+      "permanent": true
+    },
+    {
+      "source": "/industry-homepage/",
+      "destination": "/industry-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/industry-homepage.html",
+      "destination": "/industry-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/used-car-homepage/",
+      "destination": "/used-car-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/used-car-homepage.html",
+      "destination": "/used-car-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/cafe-homepage/",
+      "destination": "/cafe-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/cafe-homepage.html",
+      "destination": "/cafe-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/restaurant-homepage/",
+      "destination": "/restaurant-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/restaurant-homepage.html",
+      "destination": "/restaurant-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/bakery-homepage/",
+      "destination": "/bakery-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/bakery-homepage.html",
+      "destination": "/bakery-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/hair-salon-homepage/",
+      "destination": "/hair-salon-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/hair-salon-homepage.html",
+      "destination": "/hair-salon-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/nail-salon-homepage/",
+      "destination": "/nail-salon-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/nail-salon-homepage.html",
+      "destination": "/nail-salon-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/pilates-homepage/",
+      "destination": "/pilates-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/pilates-homepage.html",
+      "destination": "/pilates-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/gym-homepage/",
+      "destination": "/gym-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/gym-homepage.html",
+      "destination": "/gym-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/bar-homepage/",
+      "destination": "/bar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/bar-homepage.html",
+      "destination": "/bar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/company-homepage/",
+      "destination": "/company-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/company-homepage.html",
+      "destination": "/company-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/car-detailing-homepage/",
+      "destination": "/car-detailing-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/car-detailing-homepage.html",
+      "destination": "/car-detailing-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/supercar-homepage/",
+      "destination": "/supercar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/supercar-homepage.html",
+      "destination": "/supercar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage/",
+      "destination": "/fashion-mall-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage.html",
+      "destination": "/fashion-mall-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/traditional-bar-homepage/",
+      "destination": "/traditional-bar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/traditional-bar-homepage.html",
+      "destination": "/traditional-bar-homepage",
+      "permanent": true
+    },
+    {
+      "source": "/profile-link-design/",
+      "destination": "/profile-link-design",
+      "permanent": true
+    },
+    {
+      "source": "/profile-link-design.html",
+      "destination": "/profile-link-design",
+      "permanent": true
+    },
+    {
+      "source": "/digital-business-card-design/",
+      "destination": "/digital-business-card-design",
+      "permanent": true
+    },
+    {
+      "source": "/digital-business-card-design.html",
+      "destination": "/digital-business-card-design",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio-homepage-design/",
+      "destination": "/portfolio-homepage-design",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio-homepage-design.html",
+      "destination": "/portfolio-homepage-design",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-invitation-design/",
+      "destination": "/mobile-invitation-design",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-invitation-design.html",
+      "destination": "/mobile-invitation-design",
+      "permanent": true
+    },
+    {
+      "source": "/landing-page-design/",
+      "destination": "/landing-page-design",
+      "permanent": true
+    },
+    {
+      "source": "/landing-page-design.html",
+      "destination": "/landing-page-design",
       "permanent": true
     }
   ]
