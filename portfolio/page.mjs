@@ -47,7 +47,7 @@ export async function portfolio({publish,esc,read,write,origin}){
   return '<div class="rail"><div>'+strip+'</div><div>'+strip+'</div></div>'
  }).join('')
  const card=w=>`<article id="${w.id}" data-type="${w.type}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
- <a class="tile" href="${w.video||w.poster}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt=""><span>${w.type}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
+ <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt=""><span>${w.type}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
  <p hidden>${esc(w.text)}</p></article>`
  const body=`<section class="intro"><div class="wrap"><div class="copy"><b>GUJOPICK　 /　 PORTFOLIO</b>
  <h1>우리 브랜드에 맞는<br>디자인을 찾아보세요<span>.</span></h1>
@@ -58,9 +58,9 @@ export async function portfolio({publish,esc,read,write,origin}){
  <select aria-label="업종 선택"><option value="">업종 전체</option>${[...new Set(works.map(w=>w.kind))].map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>
  <div class="grid">${works.map(card).join('')}</div><p role="status" id="empty" hidden>선택한 업종의 작품이 없습니다. <button>필터 초기화</button></p>
  <p class="legal">콘셉트 시안에 표시된 가격은 예시입니다. ${esc(all.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.</p></section>
- <section class="cta"><div class="wrap"><h2>다음 포트폴리오는<br><em>당신의 브랜드</em>가 될 차례입니다.</h2><button id="ask">제작 상담 신청하기 <i>↗</i></button></div></section>
- <dialog id="detail" aria-labelledby="title"><button class="close" aria-label="닫기">×</button><div id="media"></div><div class="panel"><small id="meta"></small><h2 id="title"></h2><p id="description"></p><a id="visit" target="_blank" rel="noopener">홈페이지 견본 열기 ↗</a><button class="primary" id="choose">이 스타일로 제작 신청 ↗</button></div></dialog>
- <dialog id="request" aria-labelledby="contact"><button class="close" aria-label="닫기">×</button><div class="panel"><h2 id="contact">제작 상담 신청</h2><form>
+ <section class="cta"><div class="wrap"><h2>다음 포트폴리오는<br><em>당신의 브랜드</em>가 될 차례입니다.</h2><a class="ask" href="/contact">제작 상담 신청하기 <i>↗</i></a></div></section>
+`
+ const form=`<h2 id="contact">제작 상담 신청</h2><form>
  <strong id="reference"></strong>
  <label>이름<input required autocomplete="name" maxlength="40" name="customer"></label>
  <label>연락처<input required type="tel" autocomplete="tel" placeholder="010-0000-0000" pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}" name="phone"></label>
@@ -68,16 +68,45 @@ export async function portfolio({publish,esc,read,write,origin}){
  <label>업종<input required maxlength="50" name="industry"></label>
  <label>제작 요청사항<textarea name="note" maxlength="700" rows="3"></textarea></label>
  <label><input type="checkbox" required> 상담을 위한 <a href="/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다.</label>
- <button class="primary">상담 신청하기</button></form><p role="status" id="status"></p></div></dialog>`
+ <button class="primary">상담 신청하기</button></form><p role="status" id="status"></p>`
+
  const title='구조픽 포트폴리오',desc='홈페이지, 상세페이지, 광고영상, 로고, SNS 제작 시안을 업종별로 비교하고 원하는 스타일로 상담을 신청하세요.'
  publish('/portfolio',title,desc,body,{photo:all[0].poster,keywords:'구조픽 포트폴리오,광고 영상 제작,홈페이지 제작,상세페이지 제작,로고 디자인,SNS 콘텐츠'})
  const videos=all.map(t=>({'@type':'VideoObject',name:t.name+' 콘셉트 영상 광고',description:t.text,thumbnailUrl:origin+t.poster,contentUrl:origin+t.video,uploadDate:t.date+'T18:00:00+09:00',duration:'PT'+t.sec+'S',inLanguage:'ko-KR'}))
  const swap=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Portfolio anchor '+a);return s.replace(a,()=>b)}
  let html=read('portfolio.html')
  html=swap(html,'<link rel="stylesheet" href="/search/pages.css">','<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
- html=html.replace(/<header>[\s\S]*?<section class="intro">/,'<header><a href="/" class="brand"><span>✣</span> 구조픽</a><a href="/portfolio" aria-current="page">포트폴리오</a><a href="/examples">홈페이지 견본</a><a href="/" class="home">구조픽 홈</a><a href="/#apply" id="topAsk">제작 상담 ↗</a></header><main><section class="intro">')
+ html=html.replace(/<header>[\s\S]*?<section class="intro">/,'<header><a href="/" class="brand"><img width="24" height="24" src="/favicon.svg" alt=""> 구조픽</a><a href="/portfolio" aria-current="page">포트폴리오</a><a href="/examples">홈페이지 견본</a><a href="/" class="home">구조픽 홈</a><a href="/contact" id="topAsk">제작 상담 ↗</a></header><main><section class="intro">')
  if(!html.includes('id="topAsk"'))throw Error('Portfolio header missing')
  html=swap(html,'</div></main>','</main>')
  html=html.replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/s,(_,a,raw,b)=>{const g=JSON.parse(raw);g['@graph'].push(...videos);return a+JSON.stringify(g).replaceAll('<','\\u003c')+b})
- write('portfolio.html',swap(html,'</body>','<script src="/members.js"></script><script src="/delivery.js"></script><script type="module">'+fs.readFileSync('portfolio/view.js','utf8')+'</script></body>'))
+ write('portfolio.html',swap(html,'</body>','<script type="module">'+fs.readFileSync('portfolio/view.js','utf8')+'</script></body>'))
+ const nav=html.slice(html.indexOf('<header>'),html.indexOf('<main>'))
+ function page(path,name,summary,markup,photo,script='',video){
+  publish(path,name,summary,markup,{photo,group:path.startsWith('/portfolio/')?['/portfolio','포트폴리오']:null})
+  const file=path.slice(1)+'.html'
+  let site=read(file).replace('<link rel="stylesheet" href="/search/pages.css">','<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
+   .replace(/<header>[\s\S]*?<p class="lead">[\s\S]*?<\/p>/,()=>nav+'<main><div class="project">')
+   .replace('</body>',()=>script+'</body>')
+  if(!site.includes('class="project"'))throw Error(file)
+  if(video)site=site.replace('</head>',()=>'<script type="application/ld+json">'+JSON.stringify(video)+'</script></head>')
+  write(file,site)
+ }
+ for(const [i,w] of works.entries()){
+  if(w.url)continue
+  const next=works.slice(i+1).concat(works.slice(0,i)).slice(0,4)
+  const media=w.video?`<video controls playsinline preload="metadata" poster="${w.poster}" aria-label="${w.name} 광고" src="${w.video}"></video>`:`<img src="${w.poster}" alt="${esc(w.name)} ${w.type} 전체 시안">`
+  page('/portfolio/'+w.id,w.name+' '+w.type+' 시안',w.text,`
+   <div class="case wrap"><aside><a href="/portfolio">← 포트폴리오</a>　/　${w.type}
+   <h1>${esc(w.name)}<span>.</span></h1><p>${esc(w.text)}</p>
+   <dl><dt>업종</dt><dd>${w.kind}</dd><dt>제작 분야</dt><dd>${w.type}${w.style?' · '+w.style:''}</dd>
+   <dt>구분</dt><dd>콘셉트 시안${w.sec?' · '+w.sec+'초':''}</dd></dl>
+   <a class="primary" href="/contact?work=${w.id}">이 스타일로 제작 문의 ↗</a>
+   <small>${w.concept?'해당 브랜드가 의뢰하거나 집행한 공식 광고가 아닙니다.':w.id==='onda'?'시안에 표시된 병원명과 가격은 예시입니다.':''}</small></aside>
+   <div class="piece">${media}</div></div>
+   <section class="wrap more"><h2>다른 작품 보기<span>.</span></h2><div class="grid">${next.map(card).join('')}</div><a href="/portfolio">전체 목록으로 돌아가기 →</a></section>`,w.thumb,'',videos.find(v=>v.contentUrl===origin+w.video))
+ }
+ const catalog=Object.fromEntries(works.map(w=>[w.id,{name:w.name,type:w.type}]))
+ page('/contact','제작 상담 신청','원하는 작업과 연락처를 남겨 주세요.',`<div class="wrap contact"><div><b>GUJOPICK　 /　 CONTACT</b><h1>어떤 작업이<br>필요하세요<span>?</span></h1><p>신청만으로 결제되지 않아요.</p><a href="tel:07080271512">070-8027-1512 ↗</a></div><div class="panel">${form}</div>`,null,`<script src="/members.js"></script><script src="/delivery.js"></script><script type="module">const catalog=${JSON.stringify(catalog)};\n${fs.readFileSync('portfolio/contact.js','utf8')}</script>`)
+ page('/diagnosis','AI 검색 무료 진단','홈페이지의 검색 수집과 정보 구조를 공개 신호 12개로 확인하세요.',fs.readFileSync('experience/diagnosis.html','utf8'),null,'<script type="module">'+fs.readFileSync('experience/diagnosis.js','utf8')+'</script>')
 }
