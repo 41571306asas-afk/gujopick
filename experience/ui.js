@@ -35,49 +35,7 @@
   for(const d of document.querySelectorAll('.gp-drop[open]'))if(!d.contains(e.target)||e.target.closest('a'))d.open=false
  })
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);for(const d of document.querySelectorAll('.gp-drop[open]'))d.open=false}})
- let current
- function mount(){
-  const canvas=document.querySelector('.gp-visual canvas')
-  if(canvas===current)return
-  current=canvas
-  if(!canvas)return
-  const ctx=canvas.getContext('2d'),pause=document.querySelector('#gp-motion'),word=document.querySelector('#gp-key')
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
-  const labels=['상세페이지','광고영상','로고 디자인','플레이스','SNS 콘텐츠']
-  const dots=[]
-  for(let i=0;i<4;i++){
-   const ox=135+i%2*217,oy=74+(i>>1)*217-(i===1?35:0)
-   for(let x=0;x<19;x++)for(let y=0;y<19;y++){
-    if(Math.hypot(Math.max(0,Math.abs(x-9)-6),Math.max(0,Math.abs(y-9)-6))>3.6)continue
-    const t=dots.length*.276
-    dots.push([ox+x*10,oy+y*10,340+Math.cos(t)*(120+80*Math.sin(t*.126)),270+Math.sin(t)*(170+55*Math.sin(t*.126)),i,t])
-   }
-  }
-  let elapsed=0,last=0,playing=!calm,active=false,frame=0
-  function render(now){
-   if(!canvas.isConnected)return
-   if(last)elapsed+=Math.min(80,now-last)
-   last=now
-   const t=elapsed/1000,cycle=(t+2)%10
-   const mix=cycle<5?0:Math.sin(Math.PI*(cycle-5)/5)**2
-   const label=labels[Math.floor(t/2.5)%labels.length]
-   if(word.textContent!==label){word.textContent=label;word.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:350})}
-   ctx.clearRect(0,0,680,540)
-   for(const [x,y,sx,sy,i,z] of dots){
-    const a=t*.52+z
-    const px=x+(sx-x)*mix+Math.cos(t+i)*6+mix*18*Math.cos(a)
-    const py=y+(sy-y)*mix+Math.sin(t*1.5+i)*9+mix*18*Math.sin(a)
-    ctx.fillStyle=['#96b7ff','#1855fa','#5489ff','#346bff'][i]
-    ctx.beginPath();ctx.arc(px,py,3.4+.65*Math.sin(t*2+x*.012+y*.009),0,Math.PI*2);ctx.fill()
-   }
-   if(playing&&active)frame=requestAnimationFrame(render)
-  }
-  pause.hidden=calm
-  function update(){cancelAnimationFrame(frame);last=0;render(performance.now())}
-  pause.onclick=()=>{playing=!playing;pause.textContent=playing?'Ⅱ':'▶';pause.setAttribute('aria-label',playing?'애니메이션 일시정지':'애니메이션 재생');update()}
-  const io=new IntersectionObserver(([e])=>{if(!canvas.isConnected){io.disconnect();return}active=e.isIntersecting;update()})
-  io.observe(canvas)
- }
- const app=document.querySelector('[data-generated-space-root]')
- if(app){mount();new MutationObserver(mount).observe(app,{childList:true,subtree:true})}
+ document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('.gp-drop[open]'))for(const other of document.querySelectorAll('.gp-drop[open]'))if(other!==e.target)other.open=false
+ },true)
 })()
