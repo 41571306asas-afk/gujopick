@@ -5,9 +5,8 @@ import {resolve,extname} from 'node:path'
 import {packages,latest} from './templates/registry.mjs'
 if(process.env.VERCEL_ENV!=='preview')throw Error('QA preview only')
 const dir='/tmp/gp-qa'
-execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','@sparticuz/chromium@131.0.1','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
-process.env.AWS_EXECUTION_ENV='AWS_Lambda_nodejs20.x'
-const req=createRequire(dir+'/index.js'),chromium=req('@sparticuz/chromium')
+execFileSync('npm',['install','--prefix',dir,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1'],{stdio:'inherit',env:{PATH:process.env.PATH,HOME:'/tmp'}})
+const req=createRequire(dir+'/index.js'),chromium={args:['--no-sandbox'],executablePath:()=>'/usr/bin/google-chrome'}
 const browser=await req('playwright-core').chromium.launch({args:[...chromium.args,'--disable-gpu'],executablePath:await chromium.executablePath(),env:{HOME:'/tmp',PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH||''}})
 const pages=[]
 for(const path of fs.readdirSync('public',{recursive:true})){
@@ -17,26 +16,32 @@ for(const path of fs.readdirSync('public',{recursive:true})){
 }
 console.log('SAMPLES',pages.length)
 if(new Set(pages.map(p=>p[1])).size!==41)throw Error('41 required')
-const ctx=await browser.newContext({ignoreHTTPSErrors:true})
-await ctx.route('**/*',async r=>{
- const a=r.request(),u=new URL(a.url())
- if(u.hostname!=='qa.local'||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
- const f=resolve('public','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''))
- if(!f.startsWith(resolve('public')+'/')||!fs.existsSync(f))return r.abort()
- await r.fulfill({path:f,contentType:({'.mjs':'application/javascript','.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(f)]||'text/plain'})
-})
 let failures=0
 for(const w of [390,1440]){
+const ctx=await browser.newContext({isMobile:w===390,hasTouch:w===390})
+const resources=new Map()
+await ctx.route('**/*',async r=>{
+ const a=r.request(),u=new URL(a.url())
+ if(u.hostname!=='gujopick.com'||a.method()!=='GET'||u.pathname.startsWith('/api/')||!['document','script','stylesheet'].includes(a.resourceType()))return r.abort()
+ try{
+ const key=u.pathname+u.search
+ if(!resources.has(key))resources.set(key,r.fetch({timeout:18000,maxRedirects:0}))
+ const response=await resources.get(key)
+ if(!response.ok())console.log('HTTP',response.status(),u.pathname)
+ await r.fulfill({response})
+ }catch{await r.abort().catch(()=>{})}
+})
  const p=await ctx.newPage()
+
  await p.setViewportSize({width:w,height:860})
- p.setDefaultTimeout(4200)
+ p.setDefaultTimeout(8000)
  let errors=[]
  p.on('pageerror',e=>errors.push(e.message.slice(0,95)))
  let ok=0
  for(const [path,id] of pages){
   errors=[]
   try{
-   await p.goto('https://qa.local/'+path,{waitUntil:'domcontentloaded'})
+   await p.goto('https://gujopick.com/'+path.replace(/index\.html$/,''),{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.gp-direct')
    const good=await p.evaluate(()=>{
     const btn=[...document.querySelectorAll('.gp-tools button')]
@@ -46,12 +51,16 @@ for(const w of [390,1440]){
     })
    })
    if(!good)throw Error('bounds '+await p.locator('.gp-tools button').evaluateAll(bs=>bs.map(b=>[b.textContent,b.offsetLeft,b.offsetWidth])))
-   await p.locator('.gp-direct').click()
+   await p.locator('.gp-direct')[w===390?'tap':'click']()
    if(path.startsWith('wear/')){
     await p.waitForSelector('#sel',{state:'attached'})
     const shop=path.split('/').pop().split('.')[0]
     if(await p.inputValue('#sel')!==shop)throw Error('wear id')
     await p.waitForFunction(shop=>document.querySelector('#fr')?.src.includes('/'+shop+'.html'),shop)
+    await p.waitForFunction(()=>!!window.GPEDIT?.base)
+    await p.click('[data-t=shop]')
+    await p.fill('[data-p=name]','QA Store')
+    await p.waitForFunction(()=>window.GPEDIT.draft.name==='QA Store')
    }else if(path.startsWith('sites/')){
     const key=id.split('-')[1],title=packages[key+'@'+latest[key]].manifest.title
     await p.fill('input[name=shop]','QA Store')
