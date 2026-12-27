@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s)
-const shown=gpList.slice(0,7).map((x,i)=>({...x,model:x.name,photo:gpPic(i),show:{model:MODELS.find(v=>v.by&&(x.name.toLowerCase()===v.id||x.name.toLowerCase()===v.name.toLowerCase()))?.id||'photo',wall:'#282c32',name:x.name}}))
+const shown=gpList.slice(0,7).map((x,i)=>({...x,model:x.name,photo:gpPic(i),show:{model:MODELS.find(v=>v.by&&(x.extra[2]===v.id||x.name.toLowerCase()===v.id||x.name.toLowerCase()===v.name.toLowerCase()))?.id||'photo',paint:Math.max(0,PAINTS.findIndex(v=>v[0]===x.extra[0])),wall:/^#[a-f0-9]{6}$/i.test(x.extra[1])?x.extra[1]:'#282c32',name:x.name}}))
 for(const x of shown){
  const m=modelOf(x.show.model)
  if(m?.by){const a=document.createElement('a');a.href=m.src;a.textContent=m.name+' · '+m.by+' · CC BY 4.0 · 모델 최적화';gpContacts.append(a)}

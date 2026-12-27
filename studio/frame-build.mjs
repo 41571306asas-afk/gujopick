@@ -53,14 +53,15 @@ export function makeFrames(path){
    if(x.hasAttribute('aria-label')&&/[가-힣]/.test(x.getAttribute('aria-label')))x.removeAttribute('aria-label')
   }
   // Keep the original navigation, slides, dates and scrolling. No sample booking or totals.
-  code=code.replace(/function calc\(\)\s*\{/,'function calc(){return gpSync();').replace(/https?:\/\/[^'"\s]+/g,'')
+  const beforeCalc=({'03':'guests=Math.max(1,guests);guestsEl.textContent=guests;', '04':'gpChoice=state.room;', '05':'gpChoice=Math.max(0,Object.values(ROOMS).indexOf(state.room));','08':'gpChoice=Math.max(0,Object.keys(ROOMS).indexOf(String(selectedRoom())));','09':'guests=Math.max(1,guests);document.getElementById("guestVal").textContent=guests;','10':'guests=Math.max(1,guests);document.getElementById("guestVal").textContent=guests;gpChoice=Math.max(0,Object.keys(ROOMS).indexOf(String(currentRoom)));'})[id]||''
+  code=code.replace(/function calc\(\)\s*\{/,'function calc(){'+beforeCalc+'return gpSync();').replace(/https?:\/\/[^'"\s]+/g,'')
    .replace(/(var|const) ROOMS\s*=\s*(\[.*?\]|\{.*?\})\s*;/s,'$1 ROOMS=gpRooms($2);')
    .replace(/var DAY = \[.*?\];/s,'var DAY=gpDay;')
    .replace(/const items = \[.*?\];/s,'const items=["01","02","03"];')
    .replaceAll('선택된 객실','선택됨').replaceAll('이 객실로 계산하기','선택하기').replaceAll('이 객실 선택','선택하기')
    .replace(/o.textContent=r.name\+.*?;/,'o.textContent=gpItem(i).name;')
    .replaceAll('1박 기준','안내').replaceAll('1박 · 기준 ${r.base}명','안내').replaceAll('${fmt(r.price)}원','${r.display}').replaceAll('${fmt(r.price)}','${r.display}').replaceAll('<span class="won">원</span>','')
-  if(id==='02')code=code.replace('[3,4,11,18,25].forEach','[].forEach').replace(/function update\(\)\{/, 'function update(){renderRooms();gpSync(state.room);return;').replace(/el.innerHTML=.*?;\s*el.querySelector/s,'gpCard(el,i);el.querySelector')
+  if(id==='02')code=code.replace('[3,4,11,18,25].forEach','[].forEach').replace(/function update\(\)\{/, 'function update(){renderRooms();gpCalendar(state);return;').replace(/el.innerHTML=.*?;\s*el.querySelector/s,'gpCard(el,i);el.querySelector')
   if(id==='11')code=code.replace(/const items=.*?;let i=/s,'const items=gpList.map((x,k)=>[x.name,x.price,gpPic(k)]);let i=').replace('name.textContent','document.getElementById("name").textContent').replace('d.innerHTML='+String.fromCharCode(96)+'<img src="${x[2]}" alt="${x[0]}">'+String.fromCharCode(96),'const img=document.createElement("img");img.src=x[2];img.alt=x[0];d.append(img)').replace('render();\n','render();\n')
   if(id==='12')code=code.replace(/full=d=>\{.*?\};/,'full=d=>false;').replace(/won\(d\)\/1e4\+'만'/,"'선택'").replace(/\$\('at'\).innerHTML=pick.*?;\$\('send'\)/,"$('at').textContent=pick?nmDate(d)+' · '+gpData.P:'상담 희망일을 선택해 주세요.';$('send')").replace("const cal=()=>","const nmDate=d=>d.toLocaleDateString('ko-KR');const cal=()=>").replace(/\$\('send'\).onclick=.*?\n/,"$('send').onclick=()=>gpContacts.open=true;\n").replace("$('sunset').textContent=hm(set)","$('sunset').textContent=gpData.T")
   if(id==='13')code=code.replace(/const BIKES=\[.*?const KIND=.*?;/s,`const BIKES=gpList.map((v,i)=>[gpEscape(v.name),gpEscape(gpData.I),0,0,gpEscape(v.price),gpEscape(v.desc),[v.name,v.desc,v.price,gpData.P,gpData.T,gpData.R,gpData.L,gpData.N].map(gpEscape)]),ROWS=['항목','설명','가격','문의','시간','휴무','주소','상호'],KIND=[['전체',()=>1],['가격 표시',b=>/[0-9]/.test(b[4])],['문의',b=>!/[0-9]/.test(b[4])]];`)

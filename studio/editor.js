@@ -120,6 +120,7 @@ function kitToolbar(){
 function kitKey(f){return 'gp:kit1:'+db.email+':'+(ownerOfForm(f)?.receipt||'new')}
 function kitSpec(f){return kitAvailable(ownerOfForm(f)?.profile||{}).find(r=>r.key===f.elements.template.value)?.spec}
 function kitControls(f,design){
+ lineEditor(f)
  f.querySelector('[data-media]').hidden=!['supercar','detailing'].includes(f.elements.template.value)
  f.querySelector('[data-shop-note]').hidden=!Object.hasOwn(wearKeys,f.elements.template.value)
  const k=kitSpec(f),box=f.querySelector('[data-options]')
@@ -254,3 +255,37 @@ function kitDemo(){
  $('#labFile').onchange=async e=>{try{const file=e.target.files[0];if(file.size>16384)throw Error('16KB 이하 파일을 선택하세요.');show(kitParse(JSON.parse(await file.text())));msg.textContent=''}catch(err){msg.textContent=err.message}}
  $('#refresh').onclick=()=>location.reload()
 }
+
+// Keep older, line-based profiles editable without migrating existing orders.
+function lineEditor(f){
+ const area=f.elements.items,t=f.elements.template.value
+ let panel=f.querySelector('[data-lines]')
+ if(!panel){
+  panel=document.createElement('details');panel.dataset.lines=''
+  area.closest('label').after(panel)
+ }
+ const stay=/^pension-/.test(t)
+ const fields=stay?['객실명','평일 1박','설명','금·토 1박','기준 인원','최대 인원','초과 1인 1박']:
+ Object.hasOwn(wearKeys,t)?['상품명','정가','설명','분류','사이즈 (쉼표 구분)','색상 (쉼표 구분)','할인율 %']:
+ t==='dealer-3d'?['상품명','가격','설명','도장 색상','전시장 벽 색상 (#RRGGBB)','3D 모델 ID']:
+ t==='car'?['차량명','가격 (원)','설명','차종','연식','주행거리','연료','엔진·미션·하체·외관·실내 점수 (쉼표 구분)']:null
+ panel.hidden=!fields
+ if(!fields)return
+ const lines=area.value.split('\n')
+ const row=(s,i)=>'<fieldset style="min-width:0"><legend>'+(stay&&i>=3?'추가 옵션 '+(i-2):'항목 '+(i+1))+'</legend>'+fields.map((key,j)=>'<label>'+key+'<input data-col="'+j+'" value="'+h(s.split('|')[j]?.trim()||'')+'"></label>').join('')+'<button type="button" data-minus>항목 삭제</button></fieldset>'
+ panel.innerHTML='<summary>항목별로 편집하기</summary><small>'+(stay?'금요일과 토요일에 주말 요금을 적용합니다. 4번째 줄부터 추가 옵션 금액을 입력하세요.':t==='dealer-3d'?'블랙, 화이트, 티타늄, 실버, 레드, 오렌지, 그린, 블루를 지원합니다.':'선택 정보는 비워도 됩니다.')+'</small><div>'+lines.map(row).join('')+'</div><button type="button" data-more>항목 추가</button>'
+ const box=panel.querySelector('div')
+ const sync=()=>{
+  const value=[...box.children].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.replaceAll('|',' ').trim()).join(' | ').replace(/( \| )+$/,'')).join('\n')
+  area.value=value
+  area.setCustomValidity(value.length>area.maxLength?'전체 항목 길이를 줄여 주세요.':'')
+ }
+ panel.oninput=sync
+ panel.onclick=e=>{
+  if(e.target.matches('[data-more]'))box.insertAdjacentHTML('beforeend',row('',box.children.length))
+  if(e.target.matches('[data-minus]')){e.target.closest('fieldset').remove();sync();lineEditor(f);kitRecord(f);paint(f)}
+ }
+}
+root.addEventListener('input',e=>{
+ if(e.target.matches('.builder textarea[name=items]')){e.target.setCustomValidity('');lineEditor(e.target.form)}
+})

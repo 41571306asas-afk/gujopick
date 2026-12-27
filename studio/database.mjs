@@ -45,10 +45,12 @@ export async function read(id='state'){
  return row?{rev:row.rev,value:JSON.parse(row.data)}:{rev:0,value:id==='state'?initial():null}
 }
 export async function change(fn,id='state'){
- for(let i=0;i<6;i++){
+ for(let i=0;i<10;i++){
   const {value,rev}=await read(id)
   const result=fn(value)
   if(await storage('write',{id,rev,data:JSON.stringify(result.value??value)}))return result
+  // Only retry a rejected compare-and-swap. Never replay an ambiguous network failure.
+  if(i<9)await new Promise(done=>setTimeout(done,Math.floor(Math.random()*Math.min(600,40*2**i))))
  }
  throw Error('Busy')
 }
