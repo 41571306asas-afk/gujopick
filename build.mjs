@@ -524,6 +524,13 @@ if(process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='prev
  try{
   const env={PATH:process.env.PATH,HOME:deps,TMPDIR:deps,QA_DEPS:deps+'/package.json',VERCEL_ENV:'preview'}
   execFileSync('npm',['install','--prefix',deps,'--ignore-scripts','--no-audit','--no-fund','playwright-core@1.49.1','@sparticuz/chromium@131.0.1'],{env,stdio:'inherit',timeout:120000})
+  // The Amazon Linux build host lacks Chromium runtime libraries.
+  const {brotliDecompressSync}=await import('node:zlib')
+  const lib=deps+'/node_modules/@sparticuz/chromium/bin/al2023.tar.br'
+  if(fs.existsSync(lib)){
+   execFileSync('tar',['xf','-','-C',deps],{input:brotliDecompressSync(fs.readFileSync(lib))})
+   env.LD_LIBRARY_PATH=deps+'/al2023/lib:'+deps+'/lib:'+deps
+  }
   execFileSync(process.execPath,['qa/parity.mjs'],{env,stdio:'inherit',timeout:420000})
  }finally{fs.rmSync(deps,{recursive:true,force:true})}
 }

@@ -49,7 +49,7 @@ function gpCalendar(state){
  for(const [i,id] of ['ciText','coText'].entries())document.getElementById(id).value=Number.isFinite(gpDates[i])?new Date(gpDates[i]).toISOString().slice(0,10):'날짜 선택'
  gpSync(state.room)
 }
-if(+gpFrame.id<=10||gpFrame.id==='12'){
+if(+gpFrame.id<=10){
  const el=id=>document.getElementById(id)
  const fmt=n=>n.toLocaleString('ko-KR')+'원'
  const show=(ids,t)=>ids.split(' ').forEach(id=>{if(el(id))el(id).textContent=t})
@@ -98,6 +98,7 @@ document.addEventListener('submit',gpConsult,true)
 document.addEventListener('click',ev=>{
  const button=ev.target.closest('button,[data-room],[data-select-room],[data-pick]')
  if(!button)return
+ if(gpFrame.id==='12'&&button.id==='send')return
  if(button.matches('#reserveBtn,#mBtn,#bbBtn,#bookSubmit,#sheetSubmit,#bookBtn,button[type=submit]')||button.textContent.trim()===gpData.Q)return gpConsult(ev)
  for(const k of ['room','select-room','pick']){
   const el=button.closest('[data-'+k+']')

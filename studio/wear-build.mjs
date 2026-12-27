@@ -34,6 +34,7 @@ export function makeWear(dir){
    .replace('ci=(i+3)%3','ci=(i+C.length)%C.length').replace('k===ci','k===ci%I.length')
   if(slug==='mono')code=code.replace('const IT=',`if(gpCustom)for(const [j,rows] of [T,B].entries())rows.forEach((_,i)=>{const item=STORE.items[(i*2+j)%STORE.items.length];rows[i]=[item.n,gpSale(item),item.v[0][0]]})
 const IT=`).replaceAll('src="p/t${i}.webp"','src="${gpPhoto("t"+i)}"').replaceAll('src="p/b${i}.webp"','src="${gpPhoto("b"+i)}"')
+  if(slug==='mono')code=code.replace("let size='L'", "let size=gpCustom&&STORE.items[0].zs?.[0]||'L'").replace("['M','L','XL','2XL'].map(s=>", "(gpCustom&&STORE.items[0].zs||['M','L','XL','2XL']).map(s=>")
   if(slug==='denim')code=code.replace("n:'카펜터 데님',p:[69000,75000,82000][ct]","n:STORE.hero.n,p:gpCustom?STORE.hero.p:[69000,75000,82000][ct]").replace("const TX=","if(gpCustom)CT.forEach(v=>v[2]=SHOP.won(STORE.hero.p));const TX=")
   if(slug==='tailor')code=code.replaceAll('src="p/hc${i}.webp"','src="${gpPhoto("hc"+i)}"')
   const bundle='(()=>{\n'+binding.replace('/*CSS*/',()=>JSON.stringify(css)).replace('/*HTML*/',()=>JSON.stringify(markup))+'\n'+code+'\n})();'

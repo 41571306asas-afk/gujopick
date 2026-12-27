@@ -10,7 +10,7 @@ import {compose,matchIndustry} from '../studio/site/model.mjs'
 import {renderPage} from '../studio/site/render.mjs'
 import {fixtures} from '../studio/site/fixtures.mjs'
 import {example,shown} from '../studio/site/demo.mjs'
-import {parseHTML} from 'linkedom'
+
 const root=path.resolve('public')
 const links=Object.values(JSON.parse(fs.readFileSync('public/qa-paths.json')))
 const cases=styles.map(([id,title,industry],i)=>{
@@ -21,13 +21,14 @@ const cases=styles.map(([id,title,industry],i)=>{
 for(const id of Object.keys(latest)){
  const pkg=packages[id+'@'+latest[id]]
  if(!pkg.manifest.public)continue
- const f=fixtures.find(v=>v.id===pkg.manifest.industries[0])
+ const f=fixtures.find(v=>v.id===({class:'pet',wave:'pet',mall:'phone',fork:'phone',gauge:'phone'}[id]||'hair'))
  const doc=example(compose(pkg,matchIndustry(industries,f.industry),{label:f.industry,info:f.info,data:shown(f.data)}))
  cases.push([id,links.find(l=>l.endsWith('-'+id+'/')),renderPage(doc,{css:sheets[doc.tpl.style],media})])
 }
 if(cases.length!==41||new Set(cases.map(c=>c[1])).size!==41||cases.some(x=>!x[1]))throw Error('Check gallery mapping '+cases.map(c=>c.slice(0,2)))
 const packaged=process.env.QA_DEPS?get('@sparticuz/chromium'):null
-const browser=await chromium.launch({executablePath:packaged?await packaged.executablePath():process.env.TEST_CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-webgl']})
+const executablePath=packaged?await packaged.executablePath():process.env.TEST_CHROME
+const browser=await chromium.launch({executablePath,args:[...(packaged?packaged.args.filter(x=>x!=='--single-process'):[]),'--no-sandbox','--disable-dev-shm-usage','--disable-webgl']})
 const result=[]
 for(const width of [390,1440])for(const [id,src,html] of cases){
  const row=[id,width]
@@ -52,7 +53,7 @@ for(const width of [390,1440])for(const [id,src,html] of cases){
    await page.waitForSelector('#chips [data-k="1"]',{state:'attached'})
    await page.evaluate(()=>{document.querySelector('#chips [data-k="1"]').click();if(document.querySelectorAll('#list article').length!==1)throw Error('cc filter');document.querySelector('#chips [data-k="0"]').click()})
   }
-  if(!original&&id==='stay')await page.waitForFunction(()=>document.querySelector('#cal')?.innerText.includes('25만'))
+  if(!original&&id==='stay')await page.waitForFunction(()=>document.querySelector('#cal')?.textContent.includes('25만'))
   const metric=await page.evaluate(()=>{
    const count=s=>document.querySelectorAll(s).length
    const buttons=[...document.querySelectorAll('button')].filter(x=>x.offsetWidth&&x.offsetHeight&&!x.closest('form,nav,header'))
