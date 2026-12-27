@@ -47,3 +47,16 @@ await assert.rejects(connectDomain(o,env,async()=>[['wrong']],async()=>assert.fa
 const answer=await connectDomain(o,env,async()=>[[o.custom.token]],async url=>({ok:true,json:async()=>url.includes('/config?')?{misconfigured:false}:{name:'example.org',verified:true}}))
 assert.equal(answer.host,'example.org')
 console.log('PASS trial, ownership, consent, payment, mock DNS')
+// The review link and customer editor share the same photo renderer.
+const {business}=await import('./self.mjs')
+for(const template of enabled){
+ const submitted={...data.profile,template,treatment:{cover:{color:'d36d00',cut:true},second:{color:'red;display:none',cut:true},extra:{color:'123456'}}}
+ const profile=business(submitted)
+ assert.deepEqual(profile.treatment,{cover:{color:'d36d00',cut:true}})
+ const html=businessPage(profile,{cover:'/image/cover'})
+ assert.ok(html.includes('src="/photo-motion.js"'),template)
+ assert.equal(html.includes('src="/industry-motion.js"'),template==='dealer-3d')
+ assert.ok(!businessPage(profile).includes('src="/photo-motion.js"'))
+ assert.ok(!html.includes('red;display:none'))
+}
+console.log('PASS photo metadata and motion routing across catalogue')
