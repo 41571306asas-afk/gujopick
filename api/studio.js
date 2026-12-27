@@ -49,11 +49,12 @@ export default async function handler(req,res){
   let cmd=b
   if(op==='file'){
    check(typeof b.src==='string'&&b.src.length<3650000&&/^data:image\/(jpeg|png|webp);base64,/.test(b.src),'사진 형식 또는 용량을 확인해 주세요.')
+   const invalid=()=>check(false,'사진을 읽지 못했습니다. 다른 JPG, PNG, WebP 파일을 선택해 주세요.')
    const pic=sharp(Buffer.from(b.src.split(',')[1],'base64'),{limitInputPixels:24000000}).rotate()
-   const meta=await pic.metadata()
+   const meta=await pic.metadata().catch(invalid)
    check(['jpeg','png','webp'].includes(meta.format),'이미지를 확인하세요.')
    const png=!!meta.hasAlpha
-   const data=await (png?pic.png():pic.jpeg({quality:94})).toBuffer()
+   const data=await (png?pic.png():pic.jpeg({quality:94})).toBuffer().catch(invalid)
    check(data.length<2500000,'파일이 큽니다. 2.5MB 미만으로 저장해 주세요.')
    const src='data:image/'+(png?'png':'jpeg')+';base64,'+data.toString('base64')
    const key='img-'+digest(user.id+'|'+randomUUID())

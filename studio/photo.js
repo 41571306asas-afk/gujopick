@@ -55,8 +55,11 @@ window.submitOrder=()=>run(async()=>{
  if(use>credits()){location.hash='#/pricing';return}
  const files=[]
  for(const p of photos){
-  const {key}=await api({op:'file',src:p.dataUrl})
-  files.push({id:key,menu:p.menu})
+  if(!p.upload||p.upload.user!==user.id||Date.now()-p.upload.at>=86400000){
+   const {key}=await api({op:'file',src:p.dataUrl})
+   p.upload={user:user.id,key,at:Date.now()}
+  }
+  files.push({id:p.upload.key,menu:p.menu})
  }
  const payload={op:'order',photos:files,options:[...opts],theme,bright,props,txt,font,ratio,request,use}
  const signature=JSON.stringify(payload)

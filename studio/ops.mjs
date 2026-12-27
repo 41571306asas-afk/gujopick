@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 export const days=30
 const day=86400000
 const terminal=o=>o.status==='완료'||o.status==='취소됨'
-const qa=o=>o.test===true||/^qa-nosale-[a-z0-9]+@example\.invalid$/i.test(o.email||'')
+export const qa=o=>o.test===true||o.email==='qa-nosale-e31c591eba@example.invalid'
 const safe=(x,n=120)=>String(x??'').trim().slice(0,n)
 const need=(ok,msg)=>{if(!ok)throw Object.assign(Error(msg),{status:409})}
 export function expired(o,at=Date.now()){return !!o.expired||!!(terminal(o)&&o.keepUntil&&Date.parse(o.keepUntil)<=at)}
@@ -39,7 +39,7 @@ export function details(s,u){
  const admin=u.role==='owner'
  const events=s.audit.filter(x=>x.op==='activity'&&(admin||x.uid===u.id)).map(({actor,key,...e})=>e)
  const seen=new Set(s.audit.filter(x=>x.op==='seen'&&x.uid===u.id).map(x=>x.event))
- const alerts=events.filter(e=>!seen.has(e.event)).slice(-40).reverse()
+ const alerts=events.filter(e=>!seen.has(e.event)&&(admin?['사진 신청','충전 신청','수정 요청','사진 취소 · 복구','환불 요청 · 사용 보류','충전 신청 취소'].includes(e.label):true)).slice(-40).reverse()
  const extras={alerts,history:events.filter(e=>e.delta||e.label.includes('환불')).reverse()}
  if(admin){
   const sums={live:{gross:0,refund:0,net:0},test:{gross:0,refund:0,net:0}}

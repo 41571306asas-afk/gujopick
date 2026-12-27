@@ -1,4 +1,4 @@
-import {action,record,details,expired,spend,restore,days} from './ops.mjs'
+import {qa,action,record,details,expired,spend,restore,days} from './ops.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 export const digest=s=>createHash('sha256').update(s).digest('hex')
 export function check(ok,message='요청을 처리할 수 없습니다.',code=400){
@@ -15,8 +15,8 @@ export function view(s,u){
  if(!u)return {user:null}
  const admin=owner(u)
  const list=rows=>rows.filter(t=>admin||mine(u,t))
- const orders=list(s.orders).map(o=>({...o,test:o.test||/^qa-nosale-[a-z0-9]+@example\.invalid$/i.test(o.email||''),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
- return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:o.test||/^qa-nosale-[a-z0-9]+@example\.invalid$/i.test(o.email||'')}))}
+ const orders=list(s.orders).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
+ return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:qa(o)}))}
 }
 export function fileAccess(s,u,id){
  const linked=s.orders.filter(o=>o.photos.some(p=>p.dataUrl===id||p.result===id))
