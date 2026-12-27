@@ -179,9 +179,9 @@ function fillInfo(){
   const w=size==='pc'?1366:390,scale=Math.min(1,area.clientWidth/w)
   if(!scale)return
   Object.assign(view.style,{width:w+'px',height:Math.max(size==='pc'?800:720,Math.ceil(area.clientHeight/scale))+'px',transform:'scale('+scale+')',left:Math.max(0,(area.clientWidth-w*scale)/2)+'px'})
-  $('[data-size]',wrap).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
+  $$('[data-size]',wrap).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
  }
- for(const btn of $('[data-size]',wrap))btn.onclick=()=>{size=btn.dataset.size;resize()}
+ for(const btn of $$('[data-size]',wrap))btn.onclick=()=>{size=btn.dataset.size;resize()}
  const toggle=()=>{const big=wrap.classList.toggle('expanded');full.textContent=big?'닫기':'크게 보기';document.body.classList.toggle('viewOpen',big);resize()}
  full.onclick=toggle
  const esc=e=>{if(e.key==='Escape'&&wrap.classList.contains('expanded'))toggle()}

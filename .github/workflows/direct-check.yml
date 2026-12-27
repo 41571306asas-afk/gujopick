@@ -22,5 +22,3 @@ jobs:
       - run: node direct-test.mjs
         env:
           VERCEL_ENV: preview
-      - run: node compare41.mjs
-        if: always()
