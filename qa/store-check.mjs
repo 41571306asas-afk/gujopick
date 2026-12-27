@@ -35,6 +35,13 @@ try{
  await step('손님이 게시본을 봄',async()=>{const r=await call('projects',{method:'GET',query:{trial:live.order.key}});if(r.code!==200||!r.body.includes('점검 문구 '+reg))throw Error('게시 화면 '+r.code);return r.headers['x-robots-tag']})
  await step('손님 문의 접수',async()=>{const r=await call('projects',{query:{lead:live.order.key},body:{name:'김손님',phone:'010-0000-0000',message:'점검',consent:true}});return must(r).no})
  await step('문의함',async()=>{const v=await site({action:'site.leads',id});if(v.rows?.[0]?.name!=='김손님')throw Error('문의 없음')})
+ // 원본 화면 견본도 같은 저장소로 끝까지 확인한다.
+ const oid=await step('원본 화면 견본으로 만들기',async()=>(await site({action:'site.create',template:'dealer-3d',industry:'중고차',info:{shop:'점검모터스',owner:'시험',registration:String(+reg+1).padStart(10,'0'),phone:'0200000000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00'}})).id);out.at(-1).note=''
+ const od=await step('원본 견본 열기',async()=>{const v=await site({action:'site.open',id:oid});if(v.tpl?.id!=='dealer-3d')throw Error('편집 묶음 없음');return v});out.at(-1).note='묶음 '+Math.round(JSON.stringify(od.tpl).length/1024)+'KB'
+ od.draft.l.CARS=structuredClone(od.tpl.l.CARS.rows);Object.assign(od.draft.l.CARS[0],{model:'점검차 '+reg,price:1230});od.draft.l.CARS[0].photos[0].pic={src:key,fx:50,fy:50,z:1}
+ const os=await step('원본 견본 저장',()=>site({action:'site.save',id:oid,rev:od.rev,doc:od.draft}));out.at(-1).note='rev '+os.rev
+ const ol=await step('원본 견본 게시',()=>site({action:'site.publish',id:oid,rev:os.rev,consent:true,facts:true}));out.at(-1).note=ol.order.status
+ await step('손님이 원본 견본 화면을 봄',async()=>{const r=await call('projects',{method:'GET',query:{trial:ol.order.key}});if(r.code!==200||!r.body.includes('점검차 '+reg)||!r.body.includes('점검모터스'))throw Error('게시 화면 '+r.code);return r.headers['content-security-policy'].slice(0,40)})
 }catch(e){console.warn('store-check',e.message)}
-fs.writeFileSync('public/store-check.json',JSON.stringify({at:new Date().toISOString(),ok:out.length===10&&out.every(x=>x.ok),out},null,1))
+fs.writeFileSync('public/store-check.json',JSON.stringify({at:new Date().toISOString(),ok:out.length===15&&out.every(x=>x.ok),out},null,1))
 console.log(JSON.stringify(out))

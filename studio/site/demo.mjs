@@ -4,6 +4,9 @@ import {packages,latest,industries,media,styles} from '../../templates/registry.
 import {compose,matchIndustry} from './model.mjs'
 import {renderPage} from './render.mjs'
 import {fixtures} from './fixtures.mjs'
+import {originals,original} from './originals.mjs'
+import {composeOrig} from './orig-model.mjs'
+import {render,csp} from './orig-render.mjs'
 // 견본 모양을 보여주려고 프리뷰에만 넣는 예시. 고객 홈페이지에는 들어가지 않으며 화면 위에 예시라고 적는다.
 const PRICE={phone:['1,150,000원','1,050,000원','620,000원','540,000원','980,000원','410,000원','210,000원','110,000원','790,000원','190,000원','430,000원'],pet:['15,000원부터','25,000원부터','45,000원부터','50,000원부터','70,000원부터'],hair:['18,000원','8,000원','90,000원부터','110,000원부터','80,000원부터','50,000원부터'],cafe:['4,000원','5,000원','6,500원','7,000원']}
 export const NOTE='견본 화면입니다. 금액, 지점, 후기 자리는 예시입니다.'
@@ -19,8 +22,17 @@ export function example(doc){
  return doc
 }
 const MAP=[['01','phone-up.co.kr','gauge','phone'],['02','snphone.co.kr','fork','phone'],['03','repercent.com','mall','phone'],['04','kpetacademy.com','class','pet'],['05','theartpet.co.kr','wave','pet'],['06','avahair.co.kr','towns','hair'],['07','gohair.co.kr','look','hair'],['08','pschair.co.kr','margin','hair'],['09','lloydbomb.com','panels','hair']]
+// 원본 화면 견본을 고객 업체 정보로 바꾼 모습. 실제 게시 화면과 같은 격리(sandbox)와 보안 규칙으로 띄운다.
+export function originalDemo(out){
+ const D=out+'/original-demo',info={shop:'바람결상회',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00',owner:'홍길동',registration:'000-00-00000'},box=(src,t)=>`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${t}</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style><iframe sandbox="allow-scripts allow-forms allow-popups" src="${src}" title="${t}"></iframe>`
+ fs.mkdirSync(D,{recursive:true});const all=originals()
+ for(const {id,title} of all){const t=original(id),policy=csp(t,'demo').replace(/sandbox [^;]*; /,'').replace(/ frame-ancestors [^;]*;/,'')
+  fs.writeFileSync(`${D}/${id}-page.html`,render(t,composeOrig(t,{info}),{nonce:'demo',head:`<meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="robots" content="noindex,nofollow">`}));fs.writeFileSync(`${D}/${id}.html`,box(id+'-page.html',title))}
+ fs.writeFileSync(D+'/index.html',`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>편집할 수 있는 견본 ${all.length}종 | 구조픽 프리뷰</title><link rel="stylesheet" href="/maker/app/app.css"><style>.o{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 20px;margin-top:26px}.o img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--l);display:block}.o b{display:block;margin-top:9px;font-size:17px}</style></head><body><main class="page"><h1>고객 이름으로 바꾼 견본 ${all.length}종</h1><p>프리뷰에서만 보이는 확인용 화면입니다. 상호 "바람결상회"가 들어간 모습입니다. <a href="/maker.html#/new">직접 만들기</a></p><div class="o">${all.map(o=>`<div><a href="${o.id}.html"><img src="${o.thumbs.pc}" alt="" loading="lazy"></a><b>${o.title}</b><small>${o.category}</small></div>`).join('')}</div></main></body></html>`)
+}
 export function demo(out){
  if(process.env.VERCEL_ENV!=='preview')return
+ originalDemo(out)
  fs.mkdirSync(out+'/template-demo',{recursive:true})
  for(const id of Object.keys(latest).filter(id=>packages[id+'@'+latest[id]].manifest.public!==false))for(const f of fixtures){
   const pkg=packages[id+'@'+latest[id]],doc=example(compose(pkg,matchIndustry(industries,f.industry),{label:f.industry,info:f.info,data:shown(f.data)}))
