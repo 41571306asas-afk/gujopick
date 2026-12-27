@@ -1,4 +1,4 @@
-import {identity,qaAuth} from '../studio/identity.mjs'
+import {identity,qaAuth,guestOrder} from '../studio/identity.mjs'
 import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import {paymentKeys,confirm} from '../studio/payments.mjs'
@@ -13,10 +13,12 @@ export default async function handler(req,res){
   const b=get?{op:'image'}:req.body
   const {op}=b
   if(['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,b))
-  const user=await identity(req)
+  let user=await identity(req)
+  if(preview&&!user&&op==="website")user=await guestOrder(res)
   const info={test:!!preview,clientKey:paymentKeys()?.clientKey}
   if(op==='state'&&!user)return res.json({...info,user:null})
   check(user,'로그인이 필요합니다.',401)
+  if(user.role==='guest')check(['state','website'].includes(op),'시험 계정으로 로그인해 주세요.',401)
   if(op==='state')return res.json({...info,...view((await read()).value,user)})
   if(get){
    const id=req.query.id

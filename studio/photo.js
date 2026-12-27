@@ -22,7 +22,7 @@ async function run(fn){
 }
 const mutate=b=>run(async()=>{await api(b);await refresh();render()})
 window.buyPlan=id=>run(async()=>{
- if(!user){returnTo='#/pricing';location.hash='#/auth';return}
+ if(!user||user.role==='guest'){returnTo='#/pricing';location.hash='#/auth';return}
  if(planKey?.plan!==id)planKey={plan:id,key:crypto.randomUUID()}
  await api({op:'buy',...planKey});planKey=null
  await refresh();location.hash='#/my';render()
@@ -46,7 +46,7 @@ window.logout=()=>run(async()=>{
 })
 window.submitOrder=()=>run(async()=>{
  if(!photos.length||!opts.size)throw Error('사진과 옵션을 선택해 주세요.')
- if(!user){location.hash='#/auth';return}
+ if(!user||user.role==='guest'){location.hash='#/auth';return}
  const use=Math.min(credits(),photos.length)
  const files=[]
  for(const p of photos){
@@ -132,7 +132,7 @@ async function shrink(file){
 }
 let returnTo='#/studio'
 function meCheckout(){
- if(!user){returnTo='#/me-checkout';location.hash='#/auth';return}
+ if(!user||user.role==='guest'){returnTo='#/me-checkout';location.hash='#/auth';return}
  app.innerHTML='<section><div class="card"><h2>구조픽 ME · 데모 상품</h2><p>1개 2,900원 · 결제 연동 시험용</p><form class="field"><label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label><p>무통장 입금은 관리자가 확인합니다. 실제 입금은 하지 마세요.</p><button class="btn">시험 주문하기</button></form></div></section>'
  const key=crypto.randomUUID()
  app.querySelector('form').onsubmit=e=>{

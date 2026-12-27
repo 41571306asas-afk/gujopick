@@ -43,3 +43,12 @@ export async function qaAuth(req,res,b){
  res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600')
  return {user}
 }
+
+export async function guestOrder(res){
+ check(preview)
+ const token=random()
+ const user={role:'guest',id:random(),email:'guest@example.invalid'}
+ await change(()=>({value:{user,until:Date.now()+3600000}}),'session-'+digest(token))
+ res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600')
+ return user
+}

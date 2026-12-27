@@ -413,3 +413,18 @@ if(process.env.VERCEL_ENV==='preview'||process.env.GP_TEST_DB){
  }
  fs.copyFileSync('studio/preview.js','public/studio-preview.js')
 }
+// Preview must never fall through to the legacy client-side email sender.
+if(process.env.VERCEL_ENV==='preview'||process.env.GP_TEST_DB){
+ const tag='if(T.notifyStatus==="failed"){jr("failed");return}'
+ const code=read(order)
+ if(code.split(tag).length!==2)throw Error('Preview email guard missing')
+ write(order,code.replace(tag,'if(T.notifyStatus==="preview"){jr("preview");return}'+tag))
+ const version=createVersion(read(order))
+ write('public/order.html',read('public/order.html').replace(/index-e56e1dsf\.js(\?v=\w+)?/g,'index-e56e1dsf.js?v='+version))
+}
+function createVersion(data){return createHash('sha256').update(data).digest('hex').slice(0,12)}
+import {createHash} from 'node:crypto'
+for(const name of ['photo','session']){
+ const key='studio-'+name+'.js'
+ write('public/menu-photo.html',read('public/menu-photo.html').replace('/'+key+'"','/'+key+'?v='+createVersion(read('public/'+key))+'"'))
+}
