@@ -1,5 +1,6 @@
 (()=>{
  if(window!==window.top||document.querySelector('gp-quick'))return
+ /*BAR*/
  const host=document.createElement('gp-quick')
  document.body.append(host)
  const root=host.attachShadow({mode:'open'})
@@ -30,12 +31,6 @@
  menu.onclick=()=>toggle(false)
  function visibility(){host.hidden=/^#\/(admin|my|login|signup|auth)/.test(location.hash)||location.hostname.startsWith('me.')}
  visibility();addEventListener('hashchange',visibility)
- document.addEventListener('click',e=>{
-  if(e.target!==host)toggle(false)
-  for(const d of document.querySelectorAll('.gp-drop[open]'))if(!d.contains(e.target)||e.target.closest('a'))d.open=false
- })
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);for(const d of document.querySelectorAll('.gp-drop[open]'))d.open=false}})
- document.addEventListener('toggle',e=>{
-  if(e.target.matches?.('.gp-drop[open]'))for(const other of document.querySelectorAll('.gp-drop[open]'))if(other!==e.target)other.open=false
- },true)
+ document.addEventListener('click',e=>{if(e.target!==host)toggle(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
 })()
