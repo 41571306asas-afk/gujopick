@@ -1,8 +1,8 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>사진 후보 확인</title>
 <style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style><canvas id="g"></canvas>
 <script>
-// 프리뷰 전용. #칸수,세로px,시작번호,개수 로 후보 사진(photos-list.txt)을 한 화면에 늘어놓는다. ;뒤에 번호를 적으면 그 번호만 본다. 마지막 값 1은 번호 숨김.
-let L=[];const draw=()=>{const [o,l='']=decodeURIComponent(location.hash.slice(1)).split(';'),[c=10,h=165,n=0,m=60,bare=0]=o.split(',').filter(Boolean).map(Number),w=innerWidth/c,at=l?l.split(/[ ,]+/).map(Number):L.map((_,i)=>i).slice(n,n+m),x=g.getContext('2d');g.width=innerWidth;g.height=Math.max(innerHeight,Math.ceil(at.length/c)*h)
- at.forEach((i,k)=>{const X=k%c*w,Y=Math.floor(k/c)*h,im=new Image();x.fillStyle='#c33';x.fillRect(X,Y,w,h);im.onload=()=>{x.drawImage(im,X,Y,w-(bare?0:2),h-(bare?0:2));if(!bare){x.fillStyle='#000';x.fillRect(X,Y,34,20);x.fillStyle='#ff0';x.font='bold 15px sans-serif';x.fillText(i,X+3,Y+15)}};im.src='https://images.unsplash.com/photo-'+L[i]+`?auto=format&fit=crop&w=${Math.ceil(w)}&h=${h}&q=80`})}
+// 프리뷰 전용. #칸수,세로px,시작번호,개수 로 후보 사진(photos-list.txt)을 한 화면에 늘어놓는다. ;뒤에 번호를 적으면 그 번호(또는 사진 이름)만 본다. 마지막 값 1은 번호 숨김.
+let L=[];const draw=()=>{const [o,l='']=decodeURIComponent(location.hash.slice(1)).split(';'),[c=10,h=165,n=0,m=60,bare=0]=o.split(',').filter(Boolean).map(Number),w=innerWidth/c,at=l?l.split(/[ ,]+/).map(v=>v.includes('-')?v:+v):L.map((_,i)=>i).slice(n,n+m),x=g.getContext('2d');g.width=innerWidth;g.height=Math.max(innerHeight,Math.ceil(at.length/c)*h)
+ at.forEach((i,k)=>{const X=k%c*w,Y=Math.floor(k/c)*h,im=new Image();x.fillStyle='#c33';x.fillRect(X,Y,w,h);im.onload=()=>{x.drawImage(im,X,Y,w-(bare?0:2),h-(bare?0:2));if(!bare){x.fillStyle='#000';x.fillRect(X,Y,34,20);x.fillStyle='#ff0';x.font='bold 15px sans-serif';x.fillText(L[i]?i:k+n,X+3,Y+15)}};im.src='https://images.unsplash.com/photo-'+(L[i]||i)+`?auto=format&fit=crop&w=${Math.ceil(w)}&h=${h}&q=80`})}
 addEventListener('hashchange',draw);fetch('/qa-photos-list.txt').then(r=>r.text()).then(t=>{L=t.trim().split(/\s+/);draw()})
 </script></html>
