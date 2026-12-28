@@ -16,8 +16,8 @@ const hero=read('experience/hero.html')
 const a=js.indexOf('n("div",{className:`${tr} grid items-center gap-8 pb-8 pt-8')
 const b=js.indexOf('s("div",{className:tr,children:s("dl"',a)
 if(a<0||b<a)throw Error('Missing home')
-// Same 621 frames, capped peak bitrate. Keep original sources as fallbacks.
-const [normal,lite]=['brand','brand-lite'].map(name=>{
+// Same 621 frames at four sizes. The first 546 are the original packets; the last 75 show the official logo.
+const [normal,lite,hd,full]=['brand','brand-lite','brand-hd','brand-full'].map(name=>{
  const bytes=fs.readFileSync('experience/'+name+'.mp4')
  const url='/assets/video-brand-'+hash(bytes)+'.mp4'
  write('public'+url,bytes)
@@ -25,7 +25,7 @@ const [normal,lite]=['brand','brand-lite'].map(name=>{
 })
 swap(js.slice(a,b),`s("div",{className:"gp-stage",children:n("div",{className:"gp-intro",children:[
  s("div",{className:"gp-words",dangerouslySetInnerHTML:{__html:${JSON.stringify(hero)}},onClick:q=>{if(q.target.closest("[data-start]"))e()}}),
- s("div",{className:"gp-visual",children:s(gpBrandFilm,{hd:$R,original:dR,standard:"${normal}",compact:"${lite}",poster:oR})})
+ s("div",{className:"gp-visual",children:s(gpBrandFilm,{hd:"${hd}",original:"${full}",standard:"${normal}",compact:"${lite}",poster:oR})})
 ]})}),`)
 // Keep its live values and accessible labels. Start only once the row is visible.
 const metricsStart=js.indexOf('function qA({to:e,suffix:r=""})')
