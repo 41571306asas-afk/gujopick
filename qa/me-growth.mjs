@@ -76,3 +76,26 @@ for(const [job,kind] of [['네일샵','reservation'],['쇼핑몰','goods'],['작
  assert.ok(fields.bio.value.includes(job)&&arr[1].url==='https://example.org')
 }
 console.log('ME editor draft, directory, referral and import checks passed')
+
+{
+ const {document}=parseHTML('<html><body><div id="screen"></div></body></html>')
+ const scene=between(h,'function artDefaults','function artRoom')
+ const render=new Function('document','Image','$','colors','pub',scene+';return artPaint')(document,function(){return document.createElement('img')},id=>document.getElementById(id),{mag:['#ffffff']},true)
+ const clean=new Function(file('supabase/functions/gujopick-me/artwork.ts').split('export {')[0].replace(/:(any|number)\b/g,'')+';return cleanArtwork')()
+ const layout={phone:true,cover:{x:58,y:10,z:163},back:{x:25,y:32,z:200},stickers:[{anchor:'hero',x:50,y:25,z:12,r:30,glyph:'💜'},{anchor:'b000000000001',x:20,y:36,z:15,r:-35,src:'data:image/png;base64,iVBORw0KGgoAAA'}]}
+ const saved=clean(JSON.parse(JSON.stringify(layout)))
+ assert.deepEqual(saved,layout)
+ for(const bad of [{phone:'true'},{stickers:Array(9).fill(layout.stickers[0])},{stickers:[{...layout.stickers[1],src:'data:image/svg+xml;base64,AAAA'}]},{back:{...layout.back,y:-1}},{cover:{...layout.cover,z:301}}])assert.throws(()=>clean({...layout,...bad}))
+ for(const phone of [true,false]){
+  const root=document.createElement('article')
+  root.innerHTML='<div class="hero"><img><div class="names"><div class="big"></div><div class="subname"></div></div></div><div data-block="b000000000001"></div><button id="profileShare"></button>'
+  render(root,{theme:'mag',name:'윤',job:'일러스트레이터',en:'Yun'},{artwork:{...saved,phone},extra:{bg:'picture',picture:'data:image/jpeg;base64,/9j/AAA'}})
+  assert.equal(root.querySelectorAll('.artDecal').length,2)
+  assert.equal(root.querySelector('.hero .artDecal').textContent,'💜')
+  assert.equal(root.querySelector('[data-block] img.artDecal').style.left,'20%')
+  assert.equal(root.querySelector('.artBack').style.width,'200%')
+  assert.equal(!!root.querySelector('.artShare'),phone)
+  if(phone)assert.equal(root.querySelector('.portraitCrop img').style.transform,'scale(1.63)')
+ }
+ assert.ok(!h.includes('class="star">✳')&&h.includes('meTabIcon'))
+}

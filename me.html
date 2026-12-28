@@ -345,6 +345,64 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 #providerForm .gpHelp li::marker{font-weight:700;color:#174cd6}
 #providerForm .gpHint{font-size:12px;font-weight:450;color:#536175;line-height:1.55}
 #modal:has(#providerForm){max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+/* Mobile profile and artwork */
+#brandImg{width:32px;height:32px;object-fit:contain;border-radius:6px}
+#artEntry{background:#f4f6fb;padding:16px;border-radius:16px}
+#artEntry label{margin:0 0 12px;display:flex;gap:9px;align-items:center;font-size:16px}
+#artEntry input{width:18px;height:18px;accent-color:#214ffa}
+#artEntry button{width:100%;font-size:14px}
+.site{position:relative;isolation:isolate}
+.site .artBack{position:absolute;pointer-events:none;max-width:none;height:auto;transform:translate(-50%,-50%);z-index:-1}
+.site .artAnchor{position:relative}
+.site .artDecal{position:absolute;display:block;pointer-events:none;z-index:3;line-height:1;user-select:none;text-align:center;font-family:system-ui,sans-serif;letter-spacing:0}
+.site img.artDecal{height:auto;max-width:none}
+.site.phonePage{max-width:480px;min-height:100dvh}
+.site.phonePage .hero{position:relative;height:auto;min-height:0;display:block;padding:0;background:none;color:var(--ink);border-radius:0}
+.site.phonePage .hero:before{display:none}
+.site.phonePage .hero>.row.micro{position:absolute;top:17px;right:18px;z-index:4}
+.site.phonePage .hero>.row.micro>span:first-child{display:none}
+.site.phonePage .portraitCrop{width:100%;aspect-ratio:1/1;overflow:hidden;position:relative;mask-image:linear-gradient(black 74%,transparent 100%);-webkit-mask-image:linear-gradient(black 74%,transparent 100%)}
+.site.phonePage .portraitCrop img{width:100%;height:100%;object-fit:cover}
+.site.phonePage .names{text-align:center;padding:5px 20px 22px;width:100%}
+.site.phonePage .names .big{font:750 clamp(20px,5.6cqw,27px)/1.35 system-ui,sans-serif!important;letter-spacing:-.04em;text-transform:none;color:inherit;margin:0}
+.site.phonePage .names .subname{display:block;margin-top:7px;font:500 14px/1.55 system-ui,sans-serif;opacity:.87}
+.site.phonePage .artShare{background:white;color:#15171c;width:38px;height:38px;position:absolute;left:16px;top:16px;z-index:5;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 8px #0001}
+.public #screen:has(.phonePage),.full #screen:has(.phonePage){background:var(--surround,#eef0f5)}
+@media(min-width:540px){
+.public #screen:has(.phonePage),.full #screen:has(.phonePage){padding:32px 0}
+#screen .site.phonePage{border-radius:48px;box-shadow:0 0 0 12px var(--rim,#fff5),0 20px 65px #14142924}
+}
+#artRoom{padding:0;color:#171c28;background:#f2f4f9;width:min(100%,530px);max-width:100%;height:min(95dvh,920px);max-height:100dvh;overflow:hidden}
+#artRoom[open]{display:flex;flex-direction:column}
+body:has(#artRoom[open]){overflow:hidden}
+#artRoom .artTools,#artRoom .artHeader{flex:none;background:white;padding:10px 16px;font-size:14px}
+#artRoom .artTools{padding-bottom:max(12px,env(safe-area-inset-bottom));max-height:45dvh;overflow:auto}
+#artRoom button,#artRoom .artFile{font:600 14px/1.4 system-ui,sans-serif;padding:9px 12px;border-radius:10px;background:#f1f3f8;white-space:nowrap;margin:0;cursor:pointer}
+#artRoom .artApply,#artRoom [aria-pressed=true]{background:#244dea;color:white}
+#artRoom .artTrack{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:3px 0}
+#artRoom label.artRange{display:grid;grid-template-columns:36px 1fr 50px;align-items:center;font-size:13px;gap:8px;margin:0}
+#artRoom input[type=range]{accent-color:#214ffa;height:32px;padding:0;margin:0;background:none}
+#artRoom output{text-align:right}
+#artRoom .artHint{font-size:12px;color:#47546a;margin:4px 0 6px}
+#artViewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#artViewport .site{max-width:414px;min-height:100%;margin:auto;user-select:none}
+#artViewport .site *{pointer-events:none}
+#artViewport .site .artDecal{pointer-events:auto;cursor:grab;touch-action:none}
+#artViewport .artHot{outline:2px dashed #3262ff;outline-offset:3px}
+#artViewport .artMoving{touch-action:none;cursor:move}
+#artRoom select{max-width:100%;padding:8px;font-size:14px;min-width:100px;flex:1}
+@media(max-width:540px){#artRoom{height:100dvh;border-radius:0}}
+
+#artViewport .artCoverMode .portraitCrop{touch-action:none;cursor:move;pointer-events:auto}
+.site .artEnglish{display:block;letter-spacing:0;font-size:13px;font-weight:500;margin-top:4px;opacity:.8}
+#artViewport .artDecal{touch-action:none}
+#artRoom .artTrack button{min-height:40px}
+#artRoom .artTrack button:not([id]){font-size:21px;padding:5px 9px}
+.site.phonePage .hero .dx-mark{flex:none;width:76px}
+.site.phonePage .hero .dx-mark.small{width:48px}
+.site.phonePage .hero .dx-mark.large{width:105px}
+#artViewport .site .artBack{pointer-events:none}
+.site.phonePage .hero>.row.micro:has(.star[hidden]){display:none}
 </style></head><body>
 <header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
@@ -360,7 +418,7 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 <section><div class="row"><h2>갤러리</h2><label class="accent" tabindex="0" for="gallery">＋ 사진 추가</label></div><input id="gallery" type="file" multiple hidden accept="image/jpeg,image/png,image/webp"><small>최대 6장 · 추가한 사진을 누르면 제거돼요.</small><div id="photos"></div></section>
 <section><h2>소셜 & 링크</h2><label>인스타그램<div class="box">@<input id="ig" placeholder="아이디" maxlength="30" pattern="[A-Za-z0-9._]{1,30}"></div></label>
 <small>포트폴리오, 예약 등 외부 링크는 블록 편집에서 추가하세요.</small></section><button class="btn wide ghost" id="nextBlock" type="button">블록 편집하기 →</button></div><section id="layout" hidden><div class="row"><h2>콘텐츠 블록</h2><button type="button" class="accent" id="insert">＋ 블록 추가</button></div><small>왼쪽 ⠿를 끌어 순서를 바꾸세요. 제목을 누르면 편집할 수 있어요.</small><div id="deck"></div><button type="button" class="btn wide ghost" id="addMore">＋ 블록 추가</button></section>
-<section id="design" hidden><details class="meConfig"><summary>브랜드 · 파비콘과 하단 문구</summary><label>브라우저 탭 아이콘<input id="brandIcon" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="brandImg" width="40" height="40" hidden alt="파비콘"><button id="clearIcon" type="button" class="accent">아이콘 지우기</button><label><input id="hideBadge" type="checkbox" style="width:auto"> 구조픽 하단 배지 숨기기</label><label>구조픽 배지 앞 문구<input id="brandNote" maxlength="24" placeholder="© 내 브랜드"></label></details><h2>테마 선택</h2><div id="themes"></div><div class="row"><h2>세부 디자인</h2><button class="accent" type="button" id="resetStyle">기본값 복원</button></div><div class="palette"><label>배경<input type="color" id="paper"></label><label>글자<input type="color" id="ink"></label><label>포인트<input type="color" id="pop"></label></div><div class="cols" id="choices"></div><small>테마를 바꿔도 직접 고른 색과 설정은 유지돼요.</small></section><section id="publish" hidden><h2>내 주소 정하기</h2><label class="box">gujopick.com/@<input id="handle" required minlength="2" maxlength="20" autocomplete="off" placeholder="harin"></label><small id="status" aria-live="polite">한글, 영문 소문자, 숫자, - 또는 _로 2~20자</small>
+<section id="design" hidden><div id="artEntry"><label><input type="checkbox" id="artPhone" checked>휴대폰형 프로필</label><button type="button" class="btn" id="artOpen">스티커 · 배경 위치 편집</button><small>사진을 확대하고 스티커를 끌어 놓으세요. 휴대폰형을 끄면 원래 테마로 돌아가요.</small></div><details class="meConfig"><summary>파비콘 · 하단 문구 설정</summary><label>브라우저 탭에 표시할 이미지<input id="brandIcon" type="file" accept="image/jpeg,image/png,image/webp"></label><small>정사각형 PNG, JPG, WebP를 권장해요. 저장 후 공개 페이지의 브라우저 탭에서 확인하세요.</small><img id="brandImg" width="40" height="40" hidden alt="파비콘"><button id="clearIcon" type="button" class="accent">아이콘 지우기</button><label><input id="hideBadge" type="checkbox" style="width:auto"> 구조픽 하단 배지 숨기기</label><label>구조픽 배지 앞 문구<input id="brandNote" maxlength="24" placeholder="© 내 브랜드"></label></details><h2>테마 선택</h2><div id="themes"></div><div class="row"><h2>세부 디자인</h2><button class="accent" type="button" id="resetStyle">기본값 복원</button></div><div class="palette"><label>배경<input type="color" id="paper"></label><label>글자<input type="color" id="ink"></label><label>포인트<input type="color" id="pop"></label></div><div class="cols" id="choices"></div><small>테마를 바꿔도 직접 고른 색과 설정은 유지돼요.</small></section><section id="publish" hidden><h2>내 주소 정하기</h2><label class="box">gujopick.com/@<input id="handle" required minlength="2" maxlength="20" autocomplete="off" placeholder="harin"></label><small id="status" aria-live="polite">한글, 영문 소문자, 숫자, - 또는 _로 2~20자</small>
 <details class="meConfig" id="siteConfig"><summary>검색·공유 설정</summary>
 <label>공유 제목<input id="cfg-title" maxlength="65" placeholder="기본값은 프로필 이름이에요"></label>
 <label>소개 문구<textarea id="cfg-summary" maxlength="160" rows="3" placeholder="검색 결과와 링크 미리보기에 표시할 짧은 소개"></textarea></label>
@@ -1257,7 +1315,7 @@ const dxChoices={
  frame:['사진 프레임',{plain:'기본',round:'라운드',print:'인화지',arch:'아치'}],
  grain:['배경 패턴',{none:'없음',dots:'도트',grid:'모눈'}],
  bg:['배경 방식',{paper:'단색',wash:'그라데이션',aura:'빛 번짐',picture:'사진'}],
- mark:['상단 장식',{star:'별표',none:'없음',logo:'내 로고'}],
+ mark:['상단 장식',{none:'없음',logo:'내 로고'}],
  markSize:['로고 크기',{small:'작게',medium:'보통',large:'크게'}]
 }
 const dxCss=document.createElement('style')
@@ -1281,7 +1339,7 @@ function designPaint(root,s){
  if(mark&&x.mark==='logo'&&/^data:image\/(webp|png);base64,/.test(x.logo)){
   const img=new Image()
   img.alt='브랜드 로고';img.src=x.logo
-  mark.className='dx-mark '+(['small','large'].includes(x.markSize)?x.markSize:'medium')
+  mark.hidden=false;mark.className='dx-mark '+(['small','large'].includes(x.markSize)?x.markSize:'medium')
   mark.replaceChildren(img)
  }
  const layers=[],sizes=[]
@@ -1293,7 +1351,7 @@ function designPaint(root,s){
  const tint=/^#[a-f\d]{6}$/i.test(x.tint)?x.tint:'var(--pop)'
  if(x.bg==='wash'){layers.push('linear-gradient(145deg,var(--paper) 6%,'+tint+' 100%)');sizes.push('100% 100%')}
  if(x.bg==='aura'){layers.push('radial-gradient(ellipse at 88% 15%,'+tint+',transparent 52%),radial-gradient(ellipse at 0% 95%,'+tint+',transparent 45%)');sizes.push('100% 100%','100% 100%')}
- if(x.bg==='picture'&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(x.picture)){
+ if(!s.artwork&&x.bg==='picture'&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(x.picture)){
   const blend='color-mix(in srgb,var(--paper) '+(100-Math.max(10,Math.min(85,Number(x.opacity)||30)))+'%,transparent)'
   layers.push('linear-gradient('+blend+','+blend+'),url("'+x.picture+'")');sizes.push('100% 100%','100% auto')
  }
@@ -1309,7 +1367,7 @@ function dxSetPreset(index){
  const prev=style.extra||{}
  const extra={body,motion,bg,frame,grain,tint:'#'+tint,opacity:30}
  if(prev.mark){extra.mark=prev.mark;extra.markSize=prev.markSize;if(prev.logo)extra.logo=prev.logo}
- style={...defaults,icon:style.icon,badge:style.badge,hideBadge:style.hideBadge,paper:'#'+paper,ink:'#'+ink,pop:'#'+pop,font,shape,align:mode==='minimal'?'center':'left',grid:mode==='night'?'3':'2',extra}
+ style={...defaults,artwork:style.artwork,icon:style.icon,badge:style.badge,hideBadge:style.hideBadge,paper:'#'+paper,ink:'#'+ink,pop:'#'+pop,font,shape,align:mode==='minimal'?'center':'left',grid:mode==='night'?'3':'2',extra}
  switchTo(mode)
  $('screen').scrollTop=0
 }
@@ -1359,6 +1417,8 @@ function designSync(){
  if(!$('dx-design'))return
  const x=style.extra||{}
  for(const [k,[,list]] of Object.entries(dxChoices))$('dx-'+k).value=x[k]||Object.keys(list)[0]
+ if(x.mark==='star')$('dx-mark').value='none'
+ $('artPhone').checked=style.artwork?.phone!==false
  $('dx-tint').value=x.tint||style.pop||colors[theme][2]
  $('dx-opacity').value=x.opacity||30
  $('dx-tintrow').hidden=!['wash','aura'].includes(x.bg)
@@ -1374,7 +1434,190 @@ function designSync(){
   btn.setAttribute('aria-pressed',theme===mode&&style.paper==='#'+paper&&style.ink==='#'+ink&&style.pop==='#'+pop)
  })
 }
+function artDefaults(s){
+ return {phone:true,cover:{x:50,y:({top:4,center:36,bottom:90})[s.position]||36,z:100},back:{x:50,y:30,z:100},stickers:[]}
+}
+function artPlace(root,art,extra){
+ const crop=root.querySelector('.portraitCrop img')
+ if(crop){
+  const {x,y,z}=art.cover
+  crop.style.objectPosition=crop.style.transformOrigin=x+'% '+y+'%'
+  crop.style.transform='scale('+z/100+')'
+ }
+ let bg=root.querySelector('.artBack')
+ if(extra?.bg==='picture'&&/^data:image\/jpeg;base64,/.test(extra.picture)&&art.back){
+  if(!bg){bg=new Image();bg.className='artBack';bg.alt='';root.prepend(bg)}
+  if(bg.getAttribute('src')!==extra.picture)bg.src=extra.picture
+  bg.style.opacity=(extra.opacity||30)/100
+  bg.style.width=art.back.z+'%';bg.style.left=art.back.x+'%';bg.style.top=art.back.y+'%'
+ }
+ const zones=[...root.querySelectorAll('[data-block]')]
+ root.querySelectorAll('.artDecal').forEach(n=>n.remove())
+ art.stickers.forEach((p,i)=>{
+  const host=p.anchor==='hero'?root.querySelector('.hero'):p.anchor?zones.find(n=>n.dataset.block===p.anchor):root
+  if(!host)return
+  host.classList.add('artAnchor')
+  const n=document.createElement(p.src?'img':'span')
+  if(p.src){n.alt='';n.src=p.src}else n.textContent=p.glyph
+  n.setAttribute('aria-hidden','true');n.className='artDecal';n.dataset.art=i
+  Object.assign(n.style,{left:p.x+'%',top:p.y+'%',width:p.z+'%',fontSize:p.z+'cqw',transform:'translate(-50%,-50%) rotate('+p.r+'deg)'})
+  host.append(n)
+ })
+}
+function artPaint(root,d,s){
+ const art=s.artwork||artDefaults(s)
+ if(art.phone){
+  root.classList.add('phonePage')
+  const hero=root.querySelector('.hero'),photoEl=hero.querySelector('img')
+  const crop=document.createElement('div');crop.className='portraitCrop';hero.prepend(crop);crop.append(photoEl)
+  const name=hero.querySelector('.big'),bio=hero.querySelector('.subname')
+  name.textContent=d.name||d.en
+  if(d.en&&d.en!==d.name&&d.en!=='Your Name'){const en=document.createElement('span');en.className='artEnglish';en.textContent=d.en;name.append(en)}
+  bio.textContent=[d.job,d.city].filter(Boolean).join(' · ')
+  bio.hidden=!bio.textContent
+  const paper=s.paper||colors[d.theme]?.[0]||'#ffffff'
+  $('screen').style.setProperty('--surround','color-mix(in srgb,'+paper+' 74%,#222337)')
+  root.style.setProperty('--rim','color-mix(in srgb,'+paper+' 82%,white)')
+  if(pub){
+   const shareButton=document.createElement('button')
+   shareButton.type='button';shareButton.className='artShare';shareButton.setAttribute('aria-label','페이지 공유')
+   shareButton.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>'
+   shareButton.onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
+   hero.append(shareButton)
+   const bottomShare=root.querySelector('#profileShare');if(bottomShare)bottomShare.hidden=true
+  }
+ }
+ artPlace(root,art,s.artwork?s.extra:null)
+}
+function artRoom(){
+ const room=document.createElement('dialog');room.id='artRoom';room.setAttribute('aria-label','스티커와 배경 위치 편집')
+ room.innerHTML='<div class="row artHeader"><button type="button" id="artCancel">취소</button><strong>위치 편집</strong><button type="button" id="artDone" class="artApply">적용</button></div><div id="artViewport"></div><div class="artTools"><div class="artTrack"><select id="artSelect" aria-label="편집 대상"></select><button type="button" id="artReset">초기화</button><button type="button" id="artRemove">삭제</button></div><div id="artHint" class="artHint" role="status"></div><div id="artSliders"></div><div class="artTrack" id="artLibrary"><button type="button" id="artFile">＋ 내 스티커</button><button type="button" id="artBgFile">배경 사진</button></div><input type="file" accept="image/png,image/jpeg,image/webp" id="artUpload" hidden></div>'
+ document.body.append(room)
+ const viewport=$('artViewport'),list=$('artSelect'),hint=$('artHint')
+ const root=$('screen').querySelector('.site').cloneNode(true)
+ if(style.extra?.bg==='picture')root.style.backgroundImage='none'
+ root.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+ root.querySelectorAll('iframe,video,audio,script').forEach(el=>{const box=document.createElement('div');box.style.aspectRatio='16/9';el.replaceWith(box)})
+ root.querySelectorAll('a,button,input,textarea,summary,select').forEach(el=>{el.tabIndex=-1;el.removeAttribute('href')})
+ root.setAttribute('aria-hidden','true');viewport.append(root)
+ const a=structuredClone(style.artwork||artDefaults(style)),extra=structuredClone(style.extra||{})
+ let current=a.stickers.length?String(a.stickers.length-1):a.phone?'cover':'back',drag=null,busy=false,changedBg=false
+ const isSticker=()=>!['cover','back'].includes(current)
+ const selected=()=>isSticker()?a.stickers[Number(current)]:a[current]
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,Math.round(v*100)/100))
+ const point=(px,py,p)=>{
+  const zones=[root.querySelector('.hero'),...root.querySelectorAll('[data-block]')]
+  const host=zones.find(el=>{const r=el.getBoundingClientRect();return r.height&&py>=r.top&&py<=r.bottom})||root
+  const box=host.getBoundingClientRect(),outer=root.getBoundingClientRect()
+  p.anchor=host===root?'':host.dataset.block||'hero'
+  p.x=clamp(100*(px-outer.left)/outer.width,0,100);p.y=clamp(100*(py-box.top)/box.height,0,100)
+ }
+ function paintRoom(){
+  artPlace(root,a,extra)
+  const hot=isSticker()?root.querySelector('[data-art="'+current+'"]'):root.querySelector(current==='back'?'.artBack':'.portraitCrop')
+  root.querySelectorAll('.artHot').forEach(x=>x.classList.remove('artHot'))
+  hot?.classList.add('artHot')
+  root.classList.toggle('artMoving',!!hot&&current==='back');root.classList.toggle('artCoverMode',current==='cover')
+  for(const input of $('artSliders').querySelectorAll('input')){
+   input.value=selected()[input.dataset.key]
+   input.nextElementSibling.textContent=Math.round(input.value)+(input.dataset.key==='r'?'°':'%')
+  }
+ }
+ function choose(key){
+  current=String(key)
+  list.replaceChildren()
+  if(a.phone)list.add(new Option('대표 사진','cover'))
+  list.add(new Option('페이지 배경','back'))
+  a.stickers.forEach((p,i)=>list.add(new Option('스티커 '+(i+1)+' '+(p.glyph||'사진'),String(i))))
+  list.value=current
+  const sticker=isSticker(),back=current==='back',missing=back&&!extra.picture
+  $('artRemove').hidden=!sticker&&!back||missing
+  $('artReset').disabled=missing
+  hint.textContent=sticker?'스티커를 끌어 옮기세요. 빈 곳은 스크롤할 수 있어요.':back?(missing?'아래 배경 사진을 눌러 이미지를 선택하세요.':'배경을 끌어 옮기세요. 세로 위치는 페이지 전체 기준이에요.'):'확대한 뒤 사진을 끌어 구도를 맞추세요.'
+  $('artSliders').innerHTML=missing?'':[['x','가로',0,100],['y','세로',0,100],['z','크기',sticker?4:back?25:100,sticker?90:300],...(sticker?[['r','회전',-180,180]]:[])].map(([k,t,min,max])=>'<label class="artRange">'+t+'<input type="range" data-key="'+k+'" min="'+min+'" max="'+max+'"><output></output></label>').join('')
+  paintRoom()
+  if(current==='cover')viewport.scrollTop=0
+  if(sticker)root.querySelector('.artHot')?.scrollIntoView({block:'nearest'})
+ }
+ function add(data){
+  if(a.stickers.length>=8){hint.textContent='스티커는 최대 8개까지 넣을 수 있어요.';return}
+  const p={...data,z:data.src?26:14,r:0},box=viewport.getBoundingClientRect()
+  point(box.left+box.width*.5,box.top+box.height*.42,p)
+  a.stickers.push(p);choose(a.stickers.length-1)
+ }
+ for(const glyph of ['💛','💜','⚡','🌼','🍒','🎧','🦋','✨','🎀','🌈','🫧','🪩']){
+  const btn=document.createElement('button');btn.textContent=glyph;btn.type='button';btn.onclick=()=>add({glyph});$('artLibrary').append(btn)
+ }
+ list.onchange=()=>choose(list.value)
+ $('artSliders').oninput=e=>{selected()[e.target.dataset.key]=+e.target.value;paintRoom()}
+ $('artRemove').onclick=()=>{
+  if(isSticker())a.stickers.splice(Number(current),1)
+  else{delete extra.picture;extra.bg='paper';changedBg=true;root.querySelector('.artBack')?.remove()}
+  choose(a.stickers.length?a.stickers.length-1:a.phone?'cover':'back')
+ }
+ $('artReset').onclick=()=>{
+  if(isSticker())Object.assign(selected(),{x:50,y:50,r:0,z:selected().src?26:14})
+  else a[current]=artDefaults(style)[current]
+  paintRoom()
+ }
+ const file=$('artUpload')
+ for(const id of ['artFile','artBgFile'])$(id).onclick=()=>{file.dataset.bg=id==='artBgFile'?'yes':'no';file.click()}
+ file.onchange=async()=>{
+  const f=file.files[0],bg=file.dataset.bg==='yes';file.value=''
+  if(!f||busy)return
+  busy=true;$('artDone').disabled=true
+  try{
+   if(bg){
+    const src=await shrink(f,false);if(!room.open)return
+    extra.picture=src;extra.bg='picture';extra.opacity=extra.opacity||60;changedBg=true
+    const box=root.getBoundingClientRect()
+    a.back={x:50,y:clamp((viewport.scrollTop+viewport.clientHeight*.45)*100/box.height,0,100),z:100}
+    root.style.backgroundImage='none';choose('back')
+   }else{const src=await dxLogo(f);if(room.open)add({src})}
+  }catch{hint.textContent='15MB 이하 JPG, PNG, WebP 이미지를 선택하세요.'}
+  finally{busy=false;room.querySelector('#artDone').disabled=false}
+ }
+ root.onpointerdown=e=>{
+  if(drag||e.button!==0)return
+  const n=e.target.closest('[data-art]')
+  if(!n&&(isSticker()||current==='back'&&!extra.picture))return
+  if(!n&&current==='cover'&&e.clientY>root.querySelector('.portraitCrop').getBoundingClientRect().bottom)return
+  const box=(n||root.querySelector(current==='cover'?'.portraitCrop':'.artBack')).getBoundingClientRect()
+  if(n&&current!==n.dataset.art)choose(n.dataset.art)
+  e.preventDefault();root.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,px:e.clientX,py:e.clientY,cx:box.left+box.width/2,cy:box.top+box.height/2,x:selected().x,y:selected().y}
+ }
+ root.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.px,dy=e.clientY-drag.py,p=selected(),box=root.getBoundingClientRect()
+  if(isSticker())point(drag.cx+dx,drag.cy+dy,p)
+  else if(current==='back'){p.x=clamp(drag.x+dx*100/box.width,0,100);p.y=clamp(drag.y+dy*100/box.height,0,100)}
+  else{
+   const img=root.querySelector('.portraitCrop img'),ratio=(img.naturalWidth||1)/(img.naturalHeight||1)
+   p.x=clamp(drag.x-dx*100/Math.max(1,box.width*(p.z/100*Math.max(1,ratio)-1)),0,100)
+   p.y=clamp(drag.y-dy*100/Math.max(1,box.width*(p.z/100*Math.max(1,1/ratio)-1)),0,100)
+  }
+  paintRoom()
+ }
+ root.onlostpointercapture=root.onpointercancel=root.onpointerup=()=>{drag=null}
+ room.onclose=()=>room.remove()
+ $('artCancel').onclick=()=>room.close()
+ $('artDone').onclick=()=>{
+  if(busy)return
+  const next={...style,artwork:a}
+  if(changedBg)next.extra=extra
+  if(JSON.stringify({...read(),style:next}).length>1490000){hint.textContent='사진이나 스티커를 줄인 뒤 다시 적용하세요.';return}
+  pushUndo();style=next;customized=true;room.close();syncStyle();refresh();pushUndo();toast('위치를 적용했어요. 페이지를 저장하면 반영돼요.')
+ }
+ room.showModal();choose(current)
+}
 function designInit(){
+ $('artOpen').onclick=artRoom
+ $('artPhone').onchange=()=>{
+  pushUndo()
+  style.artwork={...(style.artwork||artDefaults(style)),phone:$('artPhone').checked}
+  customized=true;refresh();pushUndo()
+ }
  const wrap=document.createElement('div');wrap.id='dx-design'
  wrap.innerHTML='<div class="row"><h2>스타일 모음</h2><button type="button" id="dx-local" class="dx-suggest">✦ 사진에서 색 추천</button></div><div id="dx-presets"></div><small>스타일을 고르면 디자인 설정이 바뀌어요. 사진과 블록은 그대로예요.</small>'
  $('themes').after(wrap)
@@ -2390,7 +2633,7 @@ function track(slug){
 function portal(root,d,s){
  const tabs=[...new Set((d.blocks||[]).filter(b=>!b.hidden&&b.page).map(b=>b.page))]
  if(pub&&s.icon){
-  const icon=document.createElement('link');icon.rel='icon';icon.href=s.icon;document.head.append(icon)
+  const icon=document.getElementById('meTabIcon')||document.createElement('link');icon.id='meTabIcon';icon.rel='icon';icon.href=s.icon;document.head.append(icon)
  }
  if(s.badge)root.querySelector('.badge')?.prepend(s.badge+' · ')
  if(!tabs.length)return
@@ -2516,7 +2759,7 @@ function sellerSummary(wrap,rows){
 function draw(d,slug){
  const s=d.style||defaults
  const size=Math.min(22,170/Math.max(1,d.en.length))
- $('screen').innerHTML='<article class="site '+esc(d.theme)+'"><div class="hero"><img alt="'+esc(d.name)+'" src="'+esc(d.photo)+'"><div class="row micro"><span>@'+esc(slug)+'</span><span class="star">✳</span></div><div class="names"><div class="big" style="font-size:'+Math.max(7,size)+'cqw">'+esc(d.en)+'</div><div class="row subname"><span>'+esc([d.name,d.job].filter(Boolean).join(' · '))+'</span><span class="micro">'+esc(d.city)+'</span></div></div></div>'+
+ $('screen').innerHTML='<article class="site '+esc(d.theme)+'"><div class="hero"><img alt="'+esc(d.name)+'" src="'+esc(d.photo)+'"><div class="row micro"><span>@'+esc(slug)+'</span><span class="star" hidden></span></div><div class="names"><div class="big" style="font-size:'+Math.max(7,size)+'cqw">'+esc(d.en)+'</div><div class="row subname"><span>'+esc([d.name,d.job].filter(Boolean).join(' · '))+'</span><span class="micro">'+esc(d.city)+'</span></div></div></div>'+
  sorted(d.blocks||legacy(d)).map(b=>renderBlock(b,d,s)).join('')+
  (pub?'<div class="info row"><a href="/photo?mode=invite">친구랑 AI 네컷 찍기 ↗</a><button id="profileShare" class="share">공유하기</button></div><div class="row" style="justify-content:center;gap:20px;font-size:14px"><button id="qr">QR 저장 ↓</button><button id="story">스토리 저장 ↓</button></div><small style="text-align:center;color:inherit;opacity:.75;padding:12px 18px 0;font-size:11px">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용해요.</small>':'')+
  '<a class="badge" rel="nofollow" href="'+(pub&&!demo?esc(meVia(slug,'profile')):'/me/editor')+'"><b>✳</b> 나도 무료 페이지 만들기 · 구조픽 ME ↗</a></article>'
@@ -2528,7 +2771,7 @@ function draw(d,slug){
   verified.style.cssText='display:block;text-align:center;padding:10px;overflow-wrap:anywhere'
   root.querySelector('.hero').after(verified)
  }
- contentAfter(root,d,slug);businessAfter(root,d,slug);guestAfter(root,slug);portal(root,d,s)
+ contentAfter(root,d,slug);businessAfter(root,d,slug);guestAfter(root,slug);portal(root,d,s);artPaint(root,d,s)
  $('screen').querySelectorAll('.album button').forEach((b,i)=>b.onclick=()=>{$('light').querySelector('img').src=d.gallery[i];$('light').showModal()})
  if(pub){$('qr').onclick=()=>card(true);$('story').onclick=()=>card(false)}
  if(pub)$('profileShare').onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
@@ -2633,8 +2876,8 @@ function syncStyle(){
  ;['paper','ink','pop'].forEach((k,i)=>$(k).value=style[k]||colors[theme][i])
  designSync()
 }
-$('design').oninput=e=>{if(!Object.hasOwn(defaults,e.target.id)&&!['paper','ink','pop'].includes(e.target.id))return;style[e.target.id]=e.target.value;refresh()}
-$('resetStyle').onclick=()=>{style={...defaults};syncStyle();refresh()}
+$('design').oninput=e=>{if(!Object.hasOwn(defaults,e.target.id)&&!['paper','ink','pop'].includes(e.target.id))return;style[e.target.id]=e.target.value;if(e.target.id==='position'&&style.artwork)style.artwork.cover.y=artDefaults(style).cover.y;refresh()}
+$('resetStyle').onclick=()=>{style={...defaults,artwork:style.artwork,icon:style.icon,hideBadge:style.hideBadge,badge:style.badge};syncStyle();refresh()}
 function details(b){if(b.kind==='link')return linkForm(b);
  if(contentKinds.includes(b.kind))return contentDetails(b)
  if(isBiz(b.kind))return businessDetails(b)
@@ -2961,7 +3204,13 @@ $('bioDraft').onclick=()=>{
 $('brandIcon').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  loading++
- try{style.icon=await dxLogo(file);syncStyle();refresh();pushUndo()}
+ try{
+  const pic=await dxLogo(file),img=new Image();img.src=pic;await img.decode()
+  const c=document.createElement('canvas');c.width=c.height=64
+  const ratio=64/Math.max(img.naturalWidth,img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio
+  c.getContext('2d').drawImage(img,(64-w)/2,(64-h)/2,w,h)
+  style.icon=c.toDataURL('image/png');syncStyle();refresh();pushUndo()
+ }
  catch{toast('아이콘 사진 형식을 확인해 주세요.')}finally{loading--;e.target.value=''}
 }
 $('clearIcon').onclick=()=>{delete style.icon;syncStyle();refresh();pushUndo()}
