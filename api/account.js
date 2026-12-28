@@ -49,9 +49,10 @@ export default async function handler(req,res){
   }
   const r=await account({op,p,sid})
   const {d}=r
-  if(op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
+  const sale=!!req.headers.cookie?.includes('__Host-gpsale=') // 영업 링크로 온 고객만
+  if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
   if(d.session){
-   const linked=op==='register'||op==='login'?await follow(req,d.session):''
+   const linked=sale&&(op==='register'||op==='login')?await follow(req,d.session):''
    session(d.session);delete d.session
    if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-mevia='))res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),'__Host-mevia=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'])
    if(linked)res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie')].flat().concat(linked))
