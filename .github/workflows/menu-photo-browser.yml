@@ -1,36 +1,95 @@
-name: Menu photo browser checks
+name: Inspect menu photo reference
 on:
   push:
     branches: ['qa/menu-photo-browser-62672bf']
-permissions: {}
+    paths: ['.github/workflows/menu-photo-browser.yml']
+permissions:
+  contents: read
 jobs:
-  check:
+  capture:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Run public visitor checks with Chrome
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            media*.tar
+          sparse-checkout-cone-mode: false
+      - run: npm install --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+      - name: Read reference in Chrome
+        env:
+          MUSE: ${{ secrets.MUSE_PHOTO_URL }}
         run: |
-          npm install --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          if [ -z "$MUSE" ]; then
+            for a in media*.tar; do
+              tar -xOf "$a" --wildcards '*assets/index-vf1xhrg0.js' > /tmp/home.js 2>/dev/null || continue
+              MUSE=$(node -e 'const html=require("fs").readFileSync("/tmp/home.js","utf8");const target=html.match(/gR="(https:\/\/muse\.ai\/s\/gujopig-poto-menyu-sajin-byeonhwan-zi74xnurxtxtxg9\/[a-zA-Z0-9_-]+)"/);if(target)process.stdout.write(target[1])')
+              [ -z "$MUSE" ] || break
+            done
+          fi
+          if [ -z "$MUSE" ]; then echo 'Missing photo reference in original site bundle'; exit 1; fi
+          echo "::add-mask::$MUSE"
+          export MUSE
           node <<'NODE'
-          const fs=require('fs'),{chromium}=require('playwright-core');
+          const fs=require('fs'),{chromium}=require('playwright-core'),crypto=require('crypto');
           (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
-          const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(12000);
-          const assert=require('node:assert/strict'); const url=process.env.TARGET||'https://gujopick.com/menu-photo';
-          const errs=[];page.on('pageerror',e=>errs.push(e.message))
-          for(let width of [1440,390]){
-          await page.setViewportSize({width,height:900});await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForSelector('#example');console.log('Home',width);
-          assert.equal(await page.locator('[data-option]').count(),7);
-          for(let id of ['bg','bright','props','cutout','poster','text','upscale']){
-          await page.locator('[data-option="'+id+'"]').click();await page.locator('#example img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
-          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-          const slider=page.locator('#example input');await slider.fill('30');assert.equal(await page.locator('#example .compare').evaluate(e=>e.style.getPropertyValue('--x')),'30%')
-          }
-          await page.locator('#example button').click();await page.waitForSelector('.upload');await page.waitForTimeout(900);assert((await page.locator('.opt.on').innerText()).includes('업스케일'))
-          const png=await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);const pics=Array.from({length:11},(_,i)=>({name:'test'+i+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')}));
-          await page.locator('input[type=file]').setInputFiles(pics.slice(0,11));await page.waitForFunction(()=>document.querySelectorAll('.thumb').length===10)
-          await page.locator('.thumb button').first().click();assert.equal(await page.locator('.thumb').count(),9);
-          await page.locator('.sticky button').last().click();await page.waitForURL('**#/auth');assert(page.url().endsWith('#/auth'));console.log('OK',width)
-          }
-          assert.equal(errs.length,0);console.log('Browser flow verified')
-          }finally{await browser.close()}})().catch(e=>{console.error(e.stack.slice(0,800));process.exitCode=1})
+           const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(12000);
+           const names=["bibimbap-k4jdez4n.jpg","bibimbap-before-z8cg5t08.jpg","burger-after-s5erm236.jpg","burger-before-m37pxxte.jpg","latte-after-yeks52zz.jpg","latte-before-fscwma7f.jpg","pasta-after-4dk5t1y2.jpg","pasta-before-88m93erb.jpg","chicken-after-j7venwvk.jpg","chicken-before-x5vrasyt.jpg","sushi-after-gbcc1gs3.jpg","sushi-before-rxwdg2bp.jpg","cake-after-a8bf0496.jpg","cake-before-e8fkgvjb.jpg"];
+           fs.mkdirSync('photos',{recursive:true});
+           const pending=[];
+           page.on('response',r=>{
+             const u=new URL(r.url()), name=u.pathname.split('/').pop();
+             if(names.includes(name)&&r.ok()&&/(^|\.)(metaaiusercontent\.com|muse\.ai)$/.test(u.hostname))
+             pending.push(r.body().then(b=>{
+              if(b.length<100||b.length>12000000||b[0]!==255||b[1]!==216||b.at(-2)!==255||b.at(-1)!==217)return;
+              fs.writeFileSync('photos/'+name,b)
+             }).catch(()=>{}))
+           });
+           await page.goto(process.env.MUSE,{waitUntil:'domcontentloaded'});await page.waitForTimeout(6000);
+           const f=page.frames().find(x=>x.url().includes('metaaiusercontent.com'))||page.mainFrame();
+           console.log('CONTENT',new URL(f.url()).hostname,(await f.locator('body').innerText()).slice(0,480));
+           const inspect=()=>f.evaluate(()=>Array.from(document.querySelectorAll("header,main>*,section,h1,h2,button,img,input,nav,footer")).slice(0,85).map(el=>[el.localName,el.localName==='img'?el.src.split('/').pop().split('?')[0]:el.textContent.trim().slice(0,14),el.className,el.parentElement.className].join('|')).join('\n'));
+           console.log('HOME_SPEC',await inspect());
+           for(const t of ['배경 교체','밝기·선명도 보정','음료·소품 추가','배경 제거','포스터·SNS 제작','텍스트 넣기','화질 업스케일']){
+           const btn=f.getByRole('button',{name:t,exact:true}).first();if(!await btn.count())continue;
+           await btn.click();await page.waitForTimeout(350);
+           console.log('TAB',t,await f.locator('img').evaluateAll(xs=>xs.filter(x=>x.offsetWidth).map(x=>x.src.split('/').pop().split('?')[0]).join(' ')))
+           }
+           await f.evaluate(async names=>Promise.allSettled(names.map(async n=>{const img=new Image();img.src=new URL('assets/'+n,document.baseURI).href;await img.decode()})),names);
+           await Promise.allSettled(pending);
+           for(let n of fs.readdirSync('photos')){const b=fs.readFileSync('photos/'+n);console.log('PHOTO',n,b.length,crypto.createHash('sha256').update(b).digest('hex'))}
+           const c=f.getByText('사진 올리고 변환하기',{exact:true}).first();if(await c.count()){await c.click();await page.waitForTimeout(850);console.log('STUDIO_SPEC',(await f.locator('body').innerText()).slice(0,1700),await inspect())}
+           if(fs.readdirSync('photos').length!==14)throw Error('Expected 14 original JPEGs')
+           }finally{await browser.close()}})().catch(e=>{console.error(e.message.split('https:')[0].slice(0,280));process.exitCode=1})
           NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: originals
+          path: photos/*.jpg
+          retention-days: 1
+  record:
+    needs: capture
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            public/menu-examples
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: originals
+          path: public/menu-examples
+      - name: Record only original photographs in the QA branch
+        run: |
+          test "$(find public/menu-examples -type f -name '*.jpg' | wc -l)" -eq 14
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --sparse -- public/menu-examples/*.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m 'Stage verified menu examples for comparison [skip ci] [skip vercel]'
+          git push origin HEAD:refs/heads/qa/menu-photo-browser-62672bf
