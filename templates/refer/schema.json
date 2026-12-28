@@ -1,0 +1,4 @@
+{
+ "$schema": "../package.schema.json",
+ "sections": {"hero": {"move": false, "hide": false, "remove": false}, "inquiry": {"remove": false}}
+}

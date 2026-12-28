@@ -3,6 +3,8 @@
 import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
+import {REFER} from './price.mjs'
+import {cleanRef,cleanX} from './refer.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
@@ -93,7 +95,7 @@ const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null
 export function normalize(raw,{strict=false}={}){
  if(isOrig(raw))return normalizeOrig(raw,{strict}) // 원본 그대로 쓰는 견본
  need(raw&&raw.v===DOC&&raw.tpl?.id,'홈페이지 문서를 확인하세요.')
- const sections=[],ids=new Set()
+ const sections=[],ids=new Set(),ref=raw.tpl.id===REFER?cleanRef(raw.ref):null
  for(const s of (raw.sections||[]).slice(0,LIMITS.sections)){
   const b=blocks[s.type],shape=b?looks(raw.tpl.style,s.type):[];if(!shape.length)continue
   let id=/^[a-z][a-z0-9-]{1,20}$/.test(s.id)&&!ids.has(s.id)?s.id:uid();ids.add(id)
@@ -108,7 +110,7 @@ export function normalize(raw,{strict=false}={}){
    }else if(f.type==='url'){const u=link(v,f.hosts);if(u)d[k]=u}
    else if(v!==undefined&&v!==null)d[k]=clean(v,f.max+40*(/\{/.test(v)))
   }
-  sections.push({id,type:s.type,variant:shape.includes(s.variant)?s.variant:shape[0],...(s.hide===true?{hide:true}:{}),d})
+  sections.push({id,type:s.type,variant:shape.includes(s.variant)?s.variant:shape[0],...(s.hide===true?{hide:true}:{}),...(ref&&cleanX(s.x)?{x:cleanX(s.x)}:{}),d})
  }
  need(sections.some(s=>s.type==='hero'),'첫 화면 섹션이 필요합니다.')
  const data={};for(const k of Object.keys(LISTS))data[k]=cleanList(k,raw.data?.[k])
@@ -121,7 +123,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false},menu,sections,data}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false},menu,sections,data,...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.
@@ -179,7 +181,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
   for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){d[k]=A&&s.when&&!(pack.modules||[]).includes(s.when)?null:shot(place(d[k]));if(!d[k])delete d[k]}
   if(pack.go)for(const v of Object.values(d))if(v?.label==='{action}')v.to=pack.go
   const skip=s.when&&!(pack.modules||[]).includes(s.when)
-  return {id:s.id,type:s.type,variant:s.variant,...(s.hide||skip?{hide:true}:{}),d}
+  return {id:s.id,type:s.type,variant:s.variant,...(s.x?{x:s.x}:{}),...(s.hide||skip?{hide:true}:{}),d}
  })
  const copy=Object.fromEntries(Object.entries(pack.copy||{}).map(([k,v])=>['c'+k[0].toUpperCase()+k.slice(1),v])),name=clean(label,30)||pack.label
  if(pack.en)copy.en=pack.en;if(pack.see)copy.see=pack.see
@@ -190,7 +192,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(A?m.items[i]:m.items?.[i%(m.items.length||1)])})
  return normalize({v:DOC,tpl:{id:pkg.manifest.id,version:pkg.manifest.version,title:pkg.manifest.title,style:pkg.manifest.style},
   ind:{id:pack.id,label:name},vocab:{...pack.vocab,...copy},
-  form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent&&!pkg.defaults.theme?.keep?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
+  ref:pkg.ref,form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent&&!pkg.defaults.theme?.keep?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
   data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map((n,i)=>({...pack.gallery?.[i],image:shot(n)})),
   banners}})
 }

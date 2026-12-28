@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 const from=(dir,to,ok=()=>true)=>fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?from(dir+f.name+'/',to+f.name+'/',ok):ok(f.name)?[[to+f.name,dir+f.name]]:[]):[]
 export function assets(){
- const shared=['blocks','model','render','runtime','package','orig-model','orig-render','orig-runtime','orig-bridge','photos','trade','orig-auto','orig-names'].map(f=>['maker/'+f+'.mjs','studio/site/'+f+'.mjs'])
+ const shared=['blocks','model','render','runtime','package','orig-model','orig-render','orig-runtime','orig-bridge','photos','trade','orig-auto','orig-names','words','price','refer','pick'].map(f=>['maker/'+f+'.mjs','studio/site/'+f+'.mjs'])
  return Object.fromEntries([...shared,...from('studio/site/app/','maker/app/',f=>!f.endsWith('.html')),...from('studio/site/app/','',f=>f.endsWith('.html')).map(([to,src])=>[to==='admin.html'?'maker-admin.html':to,src]),['templates/registry.mjs','templates/registry.mjs'],['templates/stock.mjs','templates/stock.mjs'],...from('templates/kinds/','templates/kinds/',f=>f.endsWith('.mjs')),...from('originals/static/','originals/'),...from('originals/thumbs/','originals/thumbs/'),...from('templates/media/','tpl/media/',f=>f.endsWith('.webp')),
   ...fs.readdirSync('templates',{withFileTypes:true}).filter(d=>d.isDirectory()&&fs.existsSync('templates/'+d.name+'/preview')).flatMap(d=>from('templates/'+d.name+'/preview/','tpl/'+d.name+'/',f=>/\.(webp|png|jpg)$/.test(f)))])
 }

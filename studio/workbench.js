@@ -40,11 +40,11 @@ function work(o,a){
   }
  }
  if(o.trial&&o.status!=='취소됨'&&(o.design||!o.paid)){
-  const active=o.paid||Date.parse(o.trial.end)>Date.now()
-  ui+='<section><strong>'+(o.paid?'입금 확인 · 정식 게시':active?'무료 체험 중':'무료 체험 종료')+'</strong>'+
-   (o.paid?'':'<p>체험 종료 · '+date(o.trial.end)+' (한국 시간)<br>자동 결제 없이 종료되며 입금 확인 후 다시 열립니다.</p>')+
+  const opened=o.trial.start!==null,active=o.paid||opened&&Date.parse(o.trial.end)>Date.now()
+  ui+='<section><strong>'+(o.paid?'입금 확인 · 정식 게시':active?'1시간 무료 공개 중':opened?'무료 공개 종료':'공개 전 · 결제 신청')+'</strong>'+
+   (o.paid?'':opened?'<p>공개 마감 · '+date(o.trial.end)+' (한국 시간)<br>자동 결제 없이 닫히고, 입금을 확인하면 같은 주소로 다시 열립니다.</p>':'<p>입금을 확인하면 바로 공개됩니다.</p>')+
    '<a href="/api/projects?trial='+encodeURIComponent(o.trial.key)+'" target="_blank" rel="noreferrer">홈페이지 열기 ↗</a>'+
-   (a&&!o.paid?form('extendTrial','체험 시간 연장','<label>추가 시간<input type="number" name="hours" min="1" max="8760" value="1" required></label><small>만료된 경우 지금부터 연장합니다.</small>'):'')+'</section>'
+   (a&&!o.paid?form('extendTrial','공개 시간 연장','<label>추가 시간<input type="number" name="hours" min="1" max="8760" value="1" required></label><small>만료된 경우 지금부터 연장합니다.</small>'):'')+'</section>'
  }else if(!a&&!o.trial&&o.design&&!o.paid&&Number.isInteger(o.choice)&&['견적 제안','입금 대기'].includes(o.status)){
   ui+=form('publishTrial','1시간 무료 게시','<label><input type="checkbox" name="consent" required> 선택한 시안의 사진과 내용을 링크가 있는 누구나 볼 수 있도록 공개합니다.</label><small>게시 즉시 1시간 시작 · 자동 결제 없음</small>')
  }

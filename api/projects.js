@@ -14,6 +14,8 @@ export default async function handler(req,res){
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
   check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   const u=await identity(req)
+  // 견본 목록과 견본은 로그인 전에도 볼 수 있다. 만들기, 저장, 분석은 로그인이 필요하다.
+  if(!u&&['site.catalog','site.template'].includes(req.body?.action))return res.json(await siteAction({id:'',role:'guest',email:''},req.body))
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body
   if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))

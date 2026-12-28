@@ -7,6 +7,8 @@ import {can} from '../package.mjs'
 import {industries} from '../../../templates/registry.mjs'
 import {tradeOf} from '../trade.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
+import {WAYS as PLANS,wayOf,won} from '../price.mjs'
+import {referTags} from '../refer.mjs'
 const CANVAS=`html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}[data-s],[data-s] *{cursor:pointer}[data-e]{cursor:text!important;min-width:1em;min-height:1em}[data-e].blank-t::before{content:attr(data-ph);opacity:.45}[data-e][contenteditable]{outline:3px solid #2563eb;outline-offset:4px;background:#2563eb14;border-radius:3px;-webkit-user-select:text;user-select:text}
 [data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}
 @media(hover:hover){[data-e]:hover{outline:2px dashed #2563eb;outline-offset:4px}.pic[data-i]::after{opacity:0}.pic[data-i]:hover::after{opacity:1}[data-l]:hover,[data-i="logo"]:hover,[data-menu]:hover{outline:2px dashed #2563eb;outline-offset:3px}}`
@@ -21,7 +23,7 @@ export async function openEditor(app,id,{templates,thumb}){
  const E={id,rev:got.rev,doc:normalize(got.draft),schema:got.schema,site:got.site,live:got.live,history:got.history,leads:got.leads,same:got.same,past:[],next:[],tab:got.tpl?'text':'sections',sel:null,mode:innerWidth<901?'m':'pc',list:'items',dirty:false,saving:null,last:'',timer:0,gone:false}
  const KEY='gp-maker-'+id,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({rev:E.rev,doc:E.doc}))}catch{}},drop=()=>{try{localStorage.removeItem(KEY)}catch{}}
  const pack=()=>tradeOf(E.doc.ind)||industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
- app.innerHTML=`<div class="ed"><header class="bar"><a class="ic" href="#/" aria-label="내 홈페이지 목록">${svg('back')}</a><b data-name></b><span class="st" role="status">저장됨</span><span class="sp"></span>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">게시</button></header>
+ app.innerHTML=`<div class="ed"><header class="bar"><a class="ic" href="#/" aria-label="내 홈페이지 목록">${svg('back')}</a><b data-name></b><span class="st" role="status">저장됨</span><span class="sp"></span><button type="button" class="left" data-a="publish" hidden></button>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">게시</button></header>
  <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${(got.tpl?ORIG_TABS:TABS).map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
  <div class="stage">${got.tpl?'<div class="seg modes" role="group" aria-label="화면 쓰임"><button type="button" data-xmode="edit" aria-pressed="true">고치기</button><button type="button" data-xmode="browse" aria-pressed="false">둘러보기</button></div>':''}<div class="holder">${got.tpl?'':'<iframe class="frame" title="편집 화면"></iframe>'}</div><div class="selbar" hidden></div></div></div></div>`
  const frame=got.tpl?null:$('.frame'),stage=$('.stage'),holder=$('.holder'),panel=$('.panel'),st=$('.st')
@@ -43,8 +45,8 @@ export async function openEditor(app,id,{templates,thumb}){
   if(X){heads();return X.paint()}
   if(edit){stale=true;return}
   const d=fd(),y=frame.contentWindow.scrollY;clearTimeout(stale);stale=0
-  $('#vars',d).textContent=`:root{${themeVars(E.doc.theme)}}`;const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
-  d.body.dataset.tpl=E.doc.tpl.id;d.body.innerHTML=renderBody(E.doc,{edit:true,media,image:url})
+  $('#vars',d).textContent=`:root{${themeVars(E.doc.theme,E.doc.ref)}}`;const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
+  d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,image:url})
   $$('[data-slip]',d).forEach(x=>x.classList.add('out'));$$('[data-stamp],[data-r]',d).forEach(x=>x.classList.add('in'));$$('.steps li',d).forEach(x=>x.classList.add('on'))
   $$('[data-e]',d).forEach(x=>{if(!x.textContent)x.classList.add('blank-t')})
   for(const s of E.doc.sections)if(s.hide)$(`[data-s="${s.id}"]`,d)?.classList.add('hid')
@@ -270,22 +272,56 @@ export async function openEditor(app,id,{templates,thumb}){
   endText();const d=dialog(`<header class="bar"><b>게시 전 미리보기</b><span class="sp"></span><div class="seg wide"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div>${ic('full','전체화면','data-full')}<button type="button" class="go" data-p>게시</button>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="미리보기"></iframe></div>`,'full'),m=v=>{$('.pv',d).classList.toggle('m',v==='m');$$('.seg button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v))}
   withFrame($('iframe',d),E.doc);m(E.mode);$('.seg',d).onclick=e=>e.target.dataset.m&&m(e.target.dataset.m);$('[data-full]',d).onclick=()=>fullscreen($('.pv',d));$('[data-p]',d).onclick=()=>{d.close();publish()}
  }
- // ---- 게시
- const orderLink=o=>location.origin+(o.publicKey?'/site/'+o.publicKey:'/api/projects?trial='+o.key)
- async function publish(){
-  endText();X?.closePop();const r=X?X.review():review(E.doc,pack()),o=E.site.order
-  if(o&&!o.open)return dialog(`<div class="dlg"><h2>체험 시간이 끝났습니다</h2><p>작성한 내용은 그대로 저장되어 있습니다. 내 프로젝트에서 정식 운영을 신청하면 입금 확인 뒤 바로 다시 열립니다.</p><div class="acts"><button type="button" data-close>닫기</button><a class="btnlike" href="/projects.html">내 프로젝트로 이동</a></div></div>`)
-  if(r.block.length){const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>게시하려면 필요한 정보가 있습니다</h2><p>사업자 정보는 홈페이지 하단에 표시됩니다.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`);$('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));publish()};return}
-  const d=dialog(`<form class="dlg"><h2>${o?'바뀐 내용을 게시할까요?':'홈페이지를 게시할까요?'}</h2><p>${o?.paid?'정식 운영 중인 홈페이지에 바로 반영됩니다.':o?'체험 중인 주소에 바로 반영됩니다. 체험 시간은 늘어나지 않습니다.':'지금부터 1시간 동안 무료 임시 주소로 열립니다. 상호와 사업자등록번호는 게시한 뒤에는 관리자만 바꿀 수 있습니다.'}</p>${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용과 금액으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">게시</button></div></form>`)
-  $$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
+ // ---- 게시와 결제. 금액과 남은 시간은 서버가 돌려준 값만 보여준다.
+ const orderLink=o=>location.origin+'/site/'+(o.publicKey||o.key),plan=()=>PLANS[wayOf(E.doc,E.site.way)]
+ let skew=0;const seen=o=>{if(o?.now)skew=Date.parse(o.now)-Date.now();E.site.order=o;clock()}
+ const leftMs=o=>o?.until?Date.parse(o.until)-(Date.now()+skew):0
+ function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;const m=Math.ceil(ms/60000);el.classList.toggle('end',ms<=0);el.textContent=ms>0?`무료 공개 ${m>60?Math.floor(m/60)+'시간 '+m%60:m}분 남음`:'공개 끝남 · 결제하기';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
+ E.tick=setInterval(clock,5000);if(E.site.order)seen(E.site.order)
+ function needInfo(r,next){
+  const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>공개하려면 필요한 정보가 있습니다</h2><p>사업자 정보는 홈페이지 하단에 표시됩니다.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`)
+  $('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));next()}
+ }
+ function publish(){
+  endText();X?.closePop();clock();const r=X?X.review():review(E.doc,pack()),o=E.site.order
+  if(o&&!o.paid&&o.tried&&!o.open)return pay()
+  if(r.block.length)return needInfo(r,publish)
+  const first=!o||!o.paid&&!o.tried,P=plan()
+  const d=dialog(`<form class="dlg"><h2>${o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
+  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>1시간 무료로 공개</b><small>지금 누른 때부터 딱 1시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · 입금을 확인하면 바로 열립니다.</small></span></label></div><p class="hint">1시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. 상호와 사업자등록번호는 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${Math.max(1,Math.ceil(leftMs(o)/60000))}분이고 늘어나지 않습니다.</p>`}
+  ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
+  fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();const b=$('.go',d);b.disabled=true;b.textContent='게시하는 중'
+   e.preventDefault();if(e.target.how?.value==='pay'){d.close();return pay(true)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
-    await settle();const x=await api('site.publish',{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{})});E.rev=x.rev;E.site.order=x.order;if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;d.close();show()
-    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>게시했습니다</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}까지 무료로 열려 있습니다.`}</p><label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':'<a class="btnlike" href="/projects.html">정식 운영 신청</a>'}</div>${x.order.paid?'':'<p class="hint" style="margin-top:14px">정식 운영은 99,000원 무통장입금입니다. 관리자가 입금을 확인하면 정식 주소로 바뀝니다.</p>'}</div>`)
-    $('[data-copy]',q).onclick=()=>navigator.clipboard.writeText(u).then(()=>toast('주소를 복사했습니다.'),()=>{$('input',q).select();toast('주소를 길게 눌러 복사해 주세요.')})
-   }catch(x){toast(x.message);b.disabled=false;b.textContent='게시'}
+    const x=await send('site.publish',r);d.close();show()
+    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p><label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
+    copy(q,u);$('[data-pay]',q)?.addEventListener('click',()=>{q.close();pay()})
+   }catch(x){toast(x.message);b.disabled=false;b.textContent=was}
   }
+ }
+ const copy=(q,u)=>{$('[data-copy]',q).onclick=()=>navigator.clipboard.writeText(u).then(()=>toast('주소를 복사했습니다.'),()=>{$('input',q).select();toast('주소를 길게 눌러 복사해 주세요.')})}
+ const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용과 금액으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
+ const fixes=(d,r)=>$$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
+ async function send(act,r){
+  await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
+ }
+ // 결제: 지금 시안을 저장해 두고, 서버가 그 시안으로 다시 구한 금액에 동의를 받는다. 입금 확인은 관리자가 한다.
+ async function pay(agreed){
+  endText();X?.closePop()
+  const r=X?X.review():review(E.doc,pack()),o=E.site.order;if(o?.status==='입금 대기')return bank(o)
+  if(r.block.length)return needInfo(r,()=>pay(agreed))
+  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개 1시간이 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} 입금 신청</button></div></form>`)
+  fixes(d,r)
+  $('form',d).onsubmit=async e=>{
+   e.preventDefault();const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
+   try{const x=await send('site.order',r);if(x.order.price!==P.price)throw Error('금액이 바뀌었습니다. 다시 확인해 주세요.');await api('accept',{token:crypto.randomUUID(),id:x.order.receipt,version:x.order.version,price:x.order.price,signer:e.target.signer.value,consent:true});seen({...x.order,status:'입금 대기'});d.close();bank(x.order)}
+   catch(x){toast(x.message);b.disabled=false;b.textContent=was}
+  }
+ }
+ async function bank(o){
+  const L=await api('list').catch(()=>({})),to=L.test?'시험용 화면입니다. 실제로 송금하지 마세요.':L.depositInfo||'입금 계좌는 담당자가 안내해 드립니다.'
+  dialog(`<div class="dlg"><h2>입금을 기다리고 있어요</h2><dl class="bill"><div><dt>입금할 금액</dt><dd>${won(o.price)}</dd></div><div><dt>입금할 곳</dt><dd>${h(to)}</dd></div></dl><p>입금을 확인하면 <b>${h(orderLink(o).replace(/^https?:\/\//,''))}</b> 주소가 바로 열립니다. 그동안에도 내용은 계속 고칠 수 있습니다.</p><div class="acts"><a class="btnlike sub" href="/projects.html">신청 내역 보기</a><button type="button" class="go" data-close>확인</button></div></div>`)
  }
  // ---- 섹션 추가와 견본 교체
  function newSection(){
@@ -356,6 +392,6 @@ export async function openEditor(app,id,{templates,thumb}){
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){
   endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'','#/edit/'+id);return false}}
-  E.gone=true;X?.close();clearTimeout(E.timer);app.onclick=null;document.removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden);removeEventListener('online',online);removeEventListener('beforeunload',leave);ro.disconnect();$$('dialog').forEach(d=>d.close());return true
+  E.gone=true;clearInterval(E.tick);X?.close();clearTimeout(E.timer);app.onclick=null;document.removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden);removeEventListener('online',online);removeEventListener('beforeunload',leave);ro.disconnect();$$('dialog').forEach(d=>d.close());return true
  }}
 }

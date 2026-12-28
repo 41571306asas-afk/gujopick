@@ -1,0 +1,16 @@
+// 제작 방식과 금액. 화면, 서버, 견적서, 입금 확인이 모두 이 표만 쓴다. 금액은 고객 화면에서 받지 않고 저장된 시안에서 다시 구한다.
+export const FREE_MS=3600000
+export const WAYS={
+ trade:{label:'업종만 적고 만들기',price:99000,terms:'업종 맞춤 홈페이지 제작 1회 99,000원'},
+ sample:{label:'디자인 견본으로 만들기',price:99000,terms:'디자인 견본 홈페이지 제작 1회 99,000원'},
+ url:{label:'참고 사이트로 만들기',price:199000,terms:'참고 사이트 디자인 홈페이지 제작 1회 총 199,000원 (기본 제작비 포함)'}
+}
+export const REFER='refer'
+// 참고 사이트를 분석해 만든 시안인지는 시안 자체로 안다. 시안을 그대로 두고 금액만 낮출 수 없다.
+export const isRefer=doc=>doc?.tpl?.id===REFER
+export const wayOf=(doc,way)=>isRefer(doc)?doc.ref?.shot?'shot':'url':way==='trade'?'trade':'sample'
+// 화면 사진(캡처)을 참고한 시안은 주소 분석이 되지 않은 고객을 위한 길이라 기본 제작비만 받는다.
+WAYS.shot={label:'화면 사진을 참고해 만들기',price:99000,terms:'화면 사진 참고 홈페이지 제작 1회 99,000원'}
+export const priceOf=way=>(WAYS[way]||WAYS.sample).price
+export const termsOf=way=>(WAYS[way]||WAYS.sample).terms+' · 직접 편집 포함 · 도메인 구매 별도 · 자동 결제 없음'
+export const won=n=>Number(n||0).toLocaleString('ko-KR')+'원'

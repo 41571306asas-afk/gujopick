@@ -1,6 +1,7 @@
 // 승인된 공통 섹션. 견본은 이 블록을 데이터로 조합한다. 여기에 없는 코드는 관리자 화면에서 등록할 수 없다.
 // 이미 배포된 variant의 HTML 구조는 바꾸지 않고, 새 구조가 필요하면 variant를 추가한다.
 import {fill,INFO,LISTS,ACTIONS} from './model.mjs'
+import {xAttr} from './refer.mjs'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const br=(v,edit)=>esc(v).replace(/\n/g,edit?'<br>':' <br>')
 const T=(label,max,opt={})=>({type:'text',label,max,...opt})
@@ -50,6 +51,7 @@ const STYLES={
  towns:{frame:{tools:['ask'],foot:'cols'},only:{...COMMON,gallery:['look','strip']}},
  look:{frame:{bar:'notice',tools:['links'],foot:'cols',dock:'pair'},only:{...COMMON,gallery:['look','wall','cards']}},
  margin:{frame:{rail:true,tools:['call'],foot:'cols'},only:{...COMMON,gallery:['stage','look','strip']}},
+ refer:{frame:{tools:['call','ask'],foot:'help'},only:{hero:['wide','duo','plain'],quick:['tiles','zone'],items:['grid','course','round','shelf','list'],steps:['row','cards'],gallery:['cards','look','strip','mosaic','stage'],reviews:['cards'],banner:['band','card'],story:['split','half']}},
  panels:{frame:{bar:'hours',dots:true,foot:'thin',dock:'pair'},only:{...COMMON,items:['list','course'],gallery:['look','strip']}}
 }
 const styleOf=style=>STYLES[String(style||'').split('@')[0]]
@@ -66,7 +68,7 @@ export function gradesOf(c,x){
  return String(x.grades||c.w.cGrades||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const m=/^(.+?)\s*[::]\s*(.+)$/.exec(l)||/^(.+?)\s+([\d,.]+\s*(?:만\s*)?원.*)$/.exec(l);return m?[m[1],m[2]]:[l,fill(price(x),c.w)]})
 }
 const groups=rows=>[...new Set(rows.map(x=>x.group).filter(Boolean))]
-const open=(s,cls,x='')=>`<section id="${s.id}" class="sec ${cls}" data-s="${s.id}"${x}>`
+const open=(s,cls,x='')=>`<section id="${s.id}" class="sec ${cls}" data-s="${s.id}"${x}${s.x?xAttr(s.x):''}>`
 // 장식용 줄무늬. 실제 바코드가 아니므로 화면 낭독기에서는 읽지 않는다.
 const bars=t=>{let x=0,o='',h=2166136261;for(const ch of t+'gujopick')h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;for(let i=0;i<46;i++){h=Math.imul(h^(h>>>13),1540483477)>>>0;const a=1+h%3,b=1+(h>>>7)%3;o+=`<rect x="${x}" width="${a}" height="30"/>`;x+=a+b}return `<svg class="bars" viewBox="0 0 ${x} 30" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`}
 
@@ -90,6 +92,10 @@ export const blocks={
     <article class="scene">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:9',big:true,eager:true,alt:'{shop} 대표 사진',name:' '})}<div class="wrap"><div class="sl">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-main')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-sub')}</div></div></div></article>
     ${more.map((x,i)=>`<article class="scene">${pic(c,`d.banners.${i}.image`,x.image,{ratio:'16:9',big:true,alt:x.title,name:' '})}<div class="wrap"><div class="sl">${row(c,'banners',i,'small',{cls:'kicker'})}${row(c,'banners',i,'title',{tag:'h2'})}${to&&!c.edit?`<div class="cta"><a class="btn btn-main" href="${esc(to)}"${out(to)}>${esc(fill(s.d.cta?.label||'{action}',c.w))}</a></div>`:''}</div></div></article>`).join('')}</div>
     ${slideNav(c,more.length+1)}<svg class="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C180 10 380 8 640 44s520 44 800-6v72H0z" opacity=".35"/><path d="M0 84C240 40 470 34 760 66s460 30 680-8v52H0z" opacity=".55"/><path d="M0 96C60 74 200 62 420 74s360 34 600 22 330-34 420 6v8H0z"/></svg></section>`},
+   // 글과 사진을 나란히 놓는 첫 화면
+   duo:(c,s)=>`${open(s,'hero hero-duo')}<div class="wrap duo"><div class="sl">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-main')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-sub')}</div></div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',big:true,eager:true,alt:'{shop} 대표 사진'})}</div></section>`,
+   // 큰 글로 시작하는 첫 화면
+   plain:(c,s)=>`${open(s,'hero hero-plain')}<div class="wrap"><div class="sl">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-main')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-sub')}</div></div></div></section>`,
    // 가운데 큰 제목 아래로 상품이 흐르고, 큰 버튼 두 개로 나뉘는 첫 화면
    trade:(c,s)=>{const all=c.doc.data.deals.length?c.doc.data.deals:c.doc.data.items,key=c.doc.data.deals.length?'deals':'items'
     return `${open(s,'hero hero-trade')}<div class="wrap">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<ul class="tags">${c.doc.data.steps.slice(0,4).map(x=>`<li>${icon('check')}${esc(fill(x.title,c.w))}</li>`).join('')}</ul></div>

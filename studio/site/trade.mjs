@@ -222,7 +222,7 @@ const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.map(n=>n.rep
 function finish(p){
  return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},copy:{...p.copy,grades:p.kind==='buy'?'예상 금액':'금액'}, // 등급별 금액을 적기 전에는 같은 금액을 여러 칸에 되풀이하지 않는다
  shots:fix(p.shots),reserve:pools(REST[p.kind]),
-  items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의'})),
+  items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.free||(p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의')})),
   steps:p.steps.map(([title,body])=>({title,body})),faq:p.faq.map(([title,body])=>({title,body})),form:p.form,media:{},gallery:[],focus:{}}
 }
 // 저장한 문서의 업종 번호로 같은 구성을 다시 만든다.

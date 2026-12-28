@@ -159,6 +159,8 @@
          "variant": {
           "enum": [
            "wide",
+           "duo",
+           "plain",
            "trade",
            "lookup",
            "shop",

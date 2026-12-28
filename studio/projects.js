@@ -71,8 +71,9 @@ function card(o,i){
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
   if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
-  else if(s==='견적 제안')x+=form('accept',o.profile?'99,000원 무통장입금 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
-  if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · 99,000원<br>관리자 입금 확인 후 자동으로 정식 전환됩니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
+  else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 무통장입금 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
+  if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · '+won(q.price)+'<br>입금을 확인하면 같은 주소로 바로 운영을 시작합니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
+  if(s==='입금 대기'&&o.profile)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))
   if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
   if(s==='완료'&&!o.review)x+=fold('구매 후기 작성',form('review','후기 저장','<select name="rating">'+[5,4,3,2,1].map(x=>'<option value="'+x+'">'+x+'점</option>').join('')+'</select>'+memo('이용 후기')+'<label><input type="checkbox" name="consent"> 후기 공개 허용 (선택)</label>'))
@@ -116,7 +117,7 @@ function render(){
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
  ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
  <p>연락 예정일 도래 ${db.rows.filter(o=>o.staff.follow&&o.staff.follow<=today()).length}건</p><button id="export">내역 CSV</button></section>`:
- (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 1시간 무료로 게시해 볼 수 있습니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
+ (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 1시간 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
  if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){
   const button=document.createElement('button')

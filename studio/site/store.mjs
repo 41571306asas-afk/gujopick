@@ -4,13 +4,17 @@ import {read,change,saveImage,preview} from '../database.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
-import {businessOrder} from '../self-orders.mjs'
+import {businessOrder,openTrial,quoteOf,triedBefore} from '../self-orders.mjs'
+import {isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
 import {isOrig,fit,composeOrig,reviewOrig} from './orig-model.mjs'
 import {pinned,pin} from './originals.mjs'
+import {refer,referShot,referSpec} from './refer/index.mjs'
+import {referPackage} from './refer.mjs'
+import {ranked,fits} from './pick.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
@@ -31,6 +35,8 @@ export async function purgeLeads(at=Date.now()){
 // 원본 견본 문서는 만들 때의 편집 묶음과 맞춰 걸러 낸다.
 const tplOf=async doc=>{const t=await pinned(doc.tpl.id,doc.tpl.version);must(t,'견본 정보를 찾을 수 없습니다. 고객센터에 알려 주세요.');return t}
 const tidy=async raw=>{const doc=normalize(raw);return isOrig(doc)?fit(doc,await tplOf(doc)):doc}
+// 참고 디자인의 출처와 분석 방법은 서버가 정한 값만 남긴다(금액이 여기에 달려 있다).
+const guard=(doc,was)=>{if(isRefer(was)){doc.ref=doc.ref||was.ref;doc.ref.host=was.ref.host;if(was.ref.shot)doc.ref.shot=1;else delete doc.ref.shot}return doc}
 const start=(pkg,pack,{label,info})=>pkg.kind==='orig'?composeOrig(pkg,{label:label||pkg.category,info,pack}):compose(pkg,pack,{label:label||pack.label,info})
 const packOf=doc=>tradeOf(doc.ind)||industries.find(p=>p.id===doc.ind.id)||industries.find(p=>p.id==='general')
 export const short=k=>k.slice(4,24)
@@ -54,26 +60,37 @@ async function linkPhotos(u,id,row){
  if(want.join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:''}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.end,key:o.trial?.key,publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
-const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,order:summary(service(s,o))})
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
 
-function publishState(s,u,id,doc,now){
- const site=own(s,u,id),info=doc.info
+// 게시(open)는 처음이면 1시간 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
+// 견적 금액은 언제나 지금 공개하려는 시안에서 다시 구하므로, 결제 뒤 열리는 화면과 금액이 어긋나지 않는다.
+function publishState(s,u,id,doc,now,{open=true}={}){
+ const site=own(s,u,id),info=doc.info,way=wayOf(doc,site.way)
  const photos=checkPhotos(s,u,doc)
  const profile={v2:true,template:doc.tpl.id,shop:info.shop,representative:info.owner,registration:info.registration,phone:info.phone,industry:doc.ind.label}
+ const note=(label,note='')=>o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label,note,by:'고객',date:now})
  let o=service(s,site),first=!o
  if(first){
-  o=businessOrder(s,u,profile,!!preview,now);o.site=id;o.status='견적 제안'
-  o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label:'견적 제안',note:'셀프 홈페이지 1시간 무료 게시',by:'고객',date:now})
-  s.orders.unshift(o);site.order=o.receipt
+  o=businessOrder(s,u,profile,!!preview,now,{way,open});o.site=id;o.status='견적 제안'
+  note('견적 제안',open?'홈페이지 1시간 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
  }else{
-  must(live(o),'체험 시간이 끝났습니다. 입금 확인이나 관리자 연장 뒤에 다시 게시할 수 있습니다. 작성한 내용은 저장되어 있습니다.')
+  must(o.status!=='취소됨'&&!expired(o),'취소한 신청입니다. 새 홈페이지로 시작하거나 문의해 주세요.')
   must(o.shop===info.shop&&o.profile.registration===info.registration,'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
-  o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label:'홈페이지 수정 게시',note:'',by:'고객',date:now});if(o.log.length>400)o.log.splice(1,o.log.length-400)
+  if(o.paid)must(priceOf(way)<=o.quote.price,`참고 사이트 디자인은 총 ${PLANS.url.price.toLocaleString('ko-KR')}원 상품입니다. 이미 결제한 홈페이지에 적용하려면 문의해 주세요.`)
+  else{
+   if(o.quote.price!==priceOf(way))must(o.status!=='입금 대기','입금 확인을 기다리는 동안에는 제작 방식을 바꿀 수 없습니다. 내 프로젝트에서 입금 신청을 되돌린 뒤 다시 시도해 주세요.')
+   if(open){
+    if(o.trial.start===null){must(!triedBefore(s,info.registration,o),'이미 무료로 공개해 본 사업자번호입니다. 결제하고 바로 공개해 주세요.');Object.assign(o.trial,openTrial(now));note('홈페이지 1시간 무료 공개')}
+    else must(live(o),'무료 공개 1시간이 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
+   }
+   if(o.quote.price!==priceOf(way)||o.way!==way){o.quote=quoteOf(way,now);o.way=way;note('제작 방식 변경',PLANS[way].label+' · '+o.quote.price.toLocaleString('ko-KR')+'원')}
+  }
+  note(open?'홈페이지 수정 게시':'결제할 시안 저장');if(o.log.length>400)o.log.splice(1,o.log.length-400)
  }
  Object.assign(o,{shop:info.shop,profile,edited:now,design:{one:info.shop},request:doc.tpl.title+' · '+doc.ind.label,images:Object.fromEntries(images(doc).map(k=>[short(k),k])),photos:photos.map(dataUrl=>({dataUrl,result:''}))})
- Object.assign(site,{shop:info.shop,industry:doc.ind.label,status:'게시됨',touched:now,v:(site.v||0)+1})
- record(s,u,o,first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
+ Object.assign(site,{shop:info.shop,industry:doc.ind.label,status:open||o.paid||live(o)?'게시됨':'결제 신청',touched:now,v:(site.v||0)+1})
+ record(s,u,o,!open?'서비스 · 홈페이지 결제 신청 준비':first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
  return o
 }
 export async function siteAction(u,b){
@@ -83,49 +100,61 @@ export async function siteAction(u,b){
  if(act==='template'){const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');return {pkg}}
  must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
  if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
+ // 참고 사이트 분석. 실패하면 이유를 그대로 돌려주고 아무것도 만들지 않는다.
+ if(act==='refer')return b.image?await referShot(u,(k=>{must(/^img-[a-f0-9]{64}$/.test(k),'화면 사진을 다시 올려 주세요.');return k})(b.image)):await refer(u,text(b.url,500))
  if(act==='create'){
-  const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.')
   // 업종 한 줄로 문구, 상품, 사진, 양식을 정한다. 알 수 없는 업종은 추측하지 않고 화면에서 되묻는다.
-  const got=understand(text(b.industry,30),text(b.choice,40));must(got.pack,got.ask?.q?'업종을 조금 더 알려 주세요. '+got.ask.q:'업종을 입력해 주세요.')
-  const pack=got.pack,info=cleanInfo(b.info||{},false),doc=start(pkg,pack,{label:got.label,info})
-  const id='ST-'+randomUUID(),row={id,uid:u.id,rev:1,draft:doc,base:doc,schema:pkg.schema||null,live:null,history:[],at:now}
+  const got=understand(text(b.industry,40),text(b.choice,60));must(got.pack,got.ask?.stop?got.ask.q:got.ask?.q?'업종을 조금 더 알려 주세요. '+got.ask.q:'업종을 입력해 주세요.')
+  const way=['trade','url','shot'].includes(b.way)?b.way:'sample',spec=way==='url'||way==='shot'?await referSpec(text(b.ref,64)):null
+  must(way!=='url'&&way!=='shot'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
+  const pack=got.pack,pkg=spec?referPackage(spec):await getPackage(text(b.template,40)||way==='trade'&&ranked(pack)[0]);must(pkg,'견본을 다시 선택해 주세요.');must(spec||fits(pack,pkg.id||pkg.manifest.id),'이 업종은 안내 중심 견본만 쓸 수 있습니다. 다른 견본을 골라 주세요.')
+  const info=cleanInfo({...(got.area?{address:got.area}:{}),...Object.fromEntries(Object.entries(b.info||{}).filter(([,v])=>v))},false),doc=start(pkg,pack,{label:got.label,info})
+  const id='ST-'+randomUUID(),how=wayOf(doc,way),row={id,uid:u.id,rev:1,draft:doc,base:doc,schema:pkg.schema||null,live:null,history:[],at:now,...(spec?{ref:b.ref}:{})}
   const s0=(await read()).value;must(s0.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&Date.now()-Date.parse(o.date)<86400000).length<10,'오늘 만들 수 있는 홈페이지 수를 넘었습니다. 기존 홈페이지를 이어서 수정해 주세요.')
   if(pkg.kind==='orig')await pin(pkg)
   await change(()=>({value:row}),rowId(id))
-  await change(s=>{s.orders.unshift({kind:'site',test:!!preview,receipt:id,date:now,touched:now,uid:u.id,email:u.email,shop:info.shop||'',industry:doc.ind.label,tpl:{id:doc.tpl.id,version:doc.tpl.version,title:doc.tpl.title},status:'작성 중',photos:[]});return {}})
+  await change(s=>{s.orders.unshift({kind:'site',test:!!preview,receipt:id,date:now,touched:now,uid:u.id,email:u.email,shop:info.shop||'',industry:doc.ind.label,tpl:{id:doc.tpl.id,version:doc.tpl.version,title:doc.tpl.title},way:how,status:'작성 중',photos:[]});return {}})
   return {id}
  }
  const id=text(b.id,60),state=(await read()).value,site=own(state,u,id)
  const load=async()=>{const {value}=await read(rowId(id));must(value?.draft&&value.uid===u.id,'홈페이지 내용을 찾을 수 없습니다.',404);return value}
  const update=fn=>change(row=>{must(row?.uid===u.id&&row.draft,'홈페이지 내용을 찾을 수 없습니다.',404);if(b.rev!==undefined)must(row.rev===b.rev,'다른 기기나 창에서 먼저 저장했습니다. 새로고침한 뒤 이어서 수정해 주세요.');fn(row);row.rev++;row.at=now;return {value:row,rev:row.rev,draft:row.draft}},rowId(id))
+ // 지난 버전으로 되돌리면 그 시안의 제작 방식을 다시 적는다.
+ const sameWay=async d=>{const way=wayOf(d,isRefer(d)?'':site.way==='trade'?'trade':'sample');if(way!==(site.way||'sample')||d.tpl.id!==site.tpl.id)await change(s=>{const o=own(s,u,id);o.way=way;o.tpl={id:d.tpl.id,version:d.tpl.version,title:d.tpl.title};return {}})}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&JSON.stringify(row.live.doc)===JSON.stringify(row.draft)}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&JSON.stringify(row.live.doc)===JSON.stringify(row.draft)}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
-  const r=await update(row=>{must(doc.tpl.id===row.draft.tpl.id&&doc.tpl.version===row.draft.tpl.version&&doc.kind===row.draft.kind,'견본 정보가 다릅니다. 새로고침해 주세요.');doc.tpl=row.draft.tpl;row.draft=doc})
+  const r=await update(row=>{must(doc.tpl.id===row.draft.tpl.id&&doc.tpl.version===row.draft.tpl.version&&doc.kind===row.draft.kind,'견본 정보가 다릅니다. 새로고침해 주세요.');doc.tpl=row.draft.tpl;guard(doc,row.draft);row.draft=doc})
   await linkPhotos(u,id,r.value);return {rev:r.rev}
  }
- if(act==='publish'){
+ if(act==='publish'||act==='order'){
+  const how={open:act==='publish'}
   must(b.consent===true,'업체 정보와 사진 공개에 동의해 주세요.')
   const row=await load();must(row.rev===b.rev,'저장이 끝나지 않았습니다. 잠시 뒤 다시 게시해 주세요.')
   const orig=isOrig(row.draft),doc=normalize(row.draft,{strict:true}),r=orig?reviewOrig(doc,await tplOf(doc),{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
-  publishState(structuredClone(state),u,id,doc,now) // 저장 전에 같은 규칙으로 먼저 확인한다.
+  publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc}})
-  let o;await change(s=>{o=publishState(s,u,id,doc,now);return {}})
+  let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
- if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});return {rev:r.rev,draft:r.draft}}
+ if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});await sameWay(r.draft);return {rev:r.rev,draft:r.draft}}
  if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections}});return {rev:r.rev,draft:r.draft}}
- if(act==='switch'){
-  const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');if(pkg.kind==='orig')await pin(pkg)
-  const r=await update(row=>{const d=row.draft;row.draft=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=row.draft;row.schema=pkg.schema||null})
-  await change(s=>{own(s,u,id).tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};return {}})
-  return {rev:r.rev,draft:r.draft,schema:pkg.schema||null}
+ // 견본 바꾸기, 참고 사이트 디자인 입히기, 일반 시안으로 돌아가기. 금액은 바뀐 시안에서 다시 정해진다.
+ if(act==='switch'||act==='design'||act==='plain'){
+  const spec=act==='design'?await referSpec(text(b.ref,64)):null;must(act!=='design'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
+  const cur=(await load()).draft,pack0=packOf(cur),pkg=spec?referPackage(spec):act==='switch'?await getPackage(text(b.template,40)):await getPackage(ranked(pack0)[0]);must(pkg,'견본을 다시 선택해 주세요.');must(spec||fits(pack0,pkg.id||pkg.manifest.id),'이 업종은 안내 중심 견본만 쓸 수 있습니다.');if(pkg.kind==='orig')await pin(pkg)
+  let way;const r=await update(row=>{const d=row.draft,was=isRefer(d)
+   if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
+   if(spec&&!was)row.plain={draft:d,base:row.base,schema:row.schema,way:site.way||'sample'};if(!spec){delete row.plain;delete row.ref}else row.ref=b.ref
+   row.draft=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=row.draft;row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
+  await change(s=>{const o=own(s,u,id);o.tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};o.way=wayOf(r.draft,way);return {}})
+  return {rev:r.rev,draft:r.draft,schema:r.value.schema||null,way:wayOf(r.draft,way)}
  }
  if(act==='remove'){
   must(!service(state,site)||['취소됨','완료'].includes(service(state,site).status),'게시한 홈페이지는 취소 처리한 뒤 삭제할 수 있습니다.')

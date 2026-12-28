@@ -1,5 +1,6 @@
 import {editBusiness,startBusiness,domainRequest} from './self-orders.mjs'
 import {live} from './trial.mjs'
+import {priceOf} from './site/price.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
@@ -62,7 +63,7 @@ export function project(s,u,b,test=false){
  const at=(...statuses)=>must(statuses.includes(o.status))
  const next=v=>{o.status=v;label=v}
  if(action==='selfPublish'){
-  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='셀프 홈페이지 1시간 무료 게시'
+  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 1시간 무료 공개'
  }else if(action==='create'){
   customer()
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
@@ -78,7 +79,7 @@ export function project(s,u,b,test=false){
   if(o.profile)must(!['quote','saveDraft','sendDraft','sendFinal','samples','deliver','select','finish','publishTrial','revise'].includes(action))
   switch(action){
    case 'selfEdit':
-    customer();must(!o.site,'홈페이지 편집기에서 수정하세요.');must(o.profile&&live(o),'체험 종료 후에는 연장 또는 입금 확인이 필요합니다.')
+    customer();must(!o.site,'홈페이지 편집기에서 수정하세요.');must(o.profile&&live(o),'무료 공개가 끝난 뒤에는 입금 확인이 필요합니다.')
     editBusiness(s,u,o,b,now);label='홈페이지 수정 게시';note='';break
    case 'requestDomain':
     customer();domainRequest(o,b);label='도메인 연결 신청';note=o.custom.host;break
@@ -116,11 +117,16 @@ export function project(s,u,b,test=false){
    case 'accept':
     customer();at('견적 제안')
     must(o.profile||o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
+    // 새 편집기로 만든 홈페이지는 저장된 시안의 제작 방식으로 금액을 다시 확인한다.
+    if(o.site)must(towon(o)===priceOf(o.way),'금액이 바뀌었습니다. 편집기에서 결제 신청을 다시 해 주세요.')
     must(b.consent===true&&b.price===towon(o))
     validateReward(s,o);o.contract=snapshot(o,b.signer,now);o.accepted=now;next('입금 대기');break
    case 'paid':
     owner();at('입금 대기');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
-    o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=randomUUID();next(o.profile?'정식 운영':'제작 중');break
+    if(o.site)must(towon(o)===priceOf(o.way),'시안과 견적 금액이 다릅니다. 고객에게 결제 신청을 다시 요청하세요.')
+    o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=o.site?o.trial.key:randomUUID() /* 새 편집기 홈페이지는 무료로 공개했던 주소를 그대로 쓴다 */;next(o.profile?'정식 운영':'제작 중');break
+   case 'reopen': // 입금 전에 마음이 바뀌면 신청을 되돌려 제작 방식이나 내용을 다시 고른다
+    customer();at('입금 대기');must(o.profile&&!o.paid);delete o.contract;delete o.accepted;next('견적 제안');label='입금 신청 되돌리기';note='';break
    case 'samples':
     owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
     delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
@@ -134,7 +140,7 @@ export function project(s,u,b,test=false){
     must(o.trial&&o.design&&!o.paid&&Number.isInteger(b.hours)&&b.hours>0&&b.hours<=8760,'연장할 시간을 1~8760 사이의 정수로 입력하세요.')
     const previous=o.trial.end
     o.trial.end=new Date(Math.max(Date.parse(now),Date.parse(previous))+3600000*b.hours).toISOString()
-    label='체험 '+b.hours+'시간 연장';note=[previous,o.trial.end].map(t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})).join(' → ');break
+    if(!o.trial.start)o.trial.start=now;label='무료 공개 '+b.hours+'시간 연장';note=[previous,o.trial.end].map(t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})).join(' → ');break
    }
    case 'select':
     customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next(o.paid?'시안 확정':'견적 제안');break

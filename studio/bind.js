@@ -10,7 +10,7 @@ function gpCall(){location.href=gpTel}
 function gpSecond(){location.href=gpCompany.kakao||gpMap||gpCompany.instagram||gpTel}
 function gpTop(){return s('div',{className:'fixed inset-x-0 top-0 z-50 bg-white text-neutral-900 flex items-center justify-between gap-3 px-5',style:{height:56},children:[
  gpPics.logo?s('img',{src:gpPics.logo,alt:gpCompany.shop,style:{maxWidth:125,height:44,objectFit:'contain'}}):s('b',{children:gpCompany.shop}),
- s('a',{href:gpTel,children:gpTrial?'구조픽 · 무료 체험':gpCompany.phone})]})}
+ s('a',{href:gpTel,children:gpTrial?'구조픽 · 무료 공개':gpCompany.phone})]})}
 function gpSocial(){
  const links=[[gpTel,gpCompany.phone],[gpMap,'오시는 길'],[gpCompany.kakao,'카카오톡'],[gpCompany.instagram,'인스타그램']]
  return s('section',{className:'bg-[#10151d] text-white',children:c('div',{className:'mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-5 px-4 py-10 sm:px-6',children:[s('h2',{className:'text-2xl font-extrabold',children:gpCompany.shop}),...links.filter(([url])=>url).map(([href,label])=>s('a',{href,rel:'noreferrer',className:'rounded-full bg-white px-6 py-3.5 font-extrabold text-[#10151d]',children:label},href))]})})

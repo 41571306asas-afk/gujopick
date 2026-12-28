@@ -247,7 +247,7 @@
     }
   ],
   "functions": {
-    "api/projects.js": {"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"},
+    "api/projects.js": {"maxDuration":30,"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"

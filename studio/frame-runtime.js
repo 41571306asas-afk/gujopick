@@ -21,7 +21,7 @@ document.body.innerHTML=gpText
 document.querySelectorAll('[data-pic]').forEach(x=>{x.src=gpPic(+x.dataset.pic);x.alt=gpItem(+x.dataset.pic).name})
 const gpContacts=document.createElement('details');gpContacts.id='gpContact'
 const gpLinks=[[phoneLink,pBiz.phone],[pBiz.place||(pBiz.address?'https://map.naver.com/p/search/'+encodeURIComponent(pBiz.address):''),'오시는 길'],[pBiz.instagram,'인스타그램'],[pBiz.kakao,'카카오톡']]
-gpContacts.innerHTML='<summary>'+(picBiz.logo?'<img src="'+gpEscape(picBiz.logo)+'" alt=""> ':'')+(isTrial?'무료 체험 · ':'')+gpData.Q+'</summary><p>'+gpEscape(gpData.F)+'</p>'+gpLinks.filter(x=>x[0]).map(([href,l])=>'<a rel="noreferrer" href="'+gpEscape(href)+'">'+gpEscape(l)+'</a>').join('')
+gpContacts.innerHTML='<summary>'+(picBiz.logo?'<img src="'+gpEscape(picBiz.logo)+'" alt=""> ':'')+(isTrial?'무료 공개 · ':'')+gpData.Q+'</summary><p>'+gpEscape(gpData.F)+'</p>'+gpLinks.filter(x=>x[0]).map(([href,l])=>'<a rel="noreferrer" href="'+gpEscape(href)+'">'+gpEscape(l)+'</a>').join('')
 document.body.append(gpContacts)
 document.querySelectorAll('a[href^="tel:"]').forEach(el=>el.href=phoneLink)
 document.querySelectorAll('svg text').forEach(el=>el.textContent='')

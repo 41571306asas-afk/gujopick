@@ -6,6 +6,13 @@ import {pathToFileURL} from 'node:url'
 if(process.env.VERCEL)process.exit(1)
 process.env.GP_TEST_DB=':memory:'
 global.fetch=()=>{throw Error('offline')}
+// 참고 사이트 분석 시험: GP_REF 폴더의 <호스트 이름>.html 을 그 사이트의 첫 화면으로 돌려준다. 실제 인터넷에는 나가지 않는다.
+if(process.env.GP_REF){
+ const [dns,https,hp]=await Promise.all([import('node:dns/promises'),import('node:https'),import('node:http')]),{EventEmitter}=await import('node:events'),{Readable}=await import('node:stream')
+ dns.default.lookup=async h=>{if(/^nowhere/.test(h))throw Error('ENOTFOUND');return [{address:/^inside/.test(h)?'10.0.0.5':'93.184.216.34',family:4}]}
+ const fake=(o,cb)=>{const q=new EventEmitter();q.destroy=()=>{};q.end=()=>setImmediate(()=>{const f=process.env.GP_REF+'/'+String(o.hostname).replace(/[^\w.-]/g,'')+'.html',ok=o.path==='/'&&fs.existsSync(f),r=Readable.from([Buffer.from(ok?fs.readFileSync(f):'')]);Object.assign(r,{statusCode:ok?200:/^blocked/.test(o.hostname)?403:404,headers:{'content-type':'text/html; charset=utf-8'}});cb(r);r.on('close',()=>q.emit('close'))});return q}
+ https.default.request=fake
+}
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
 const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')

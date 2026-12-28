@@ -3,6 +3,7 @@ import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
 import {stockUrl,stockAlt} from './photos.mjs'
+import {referVars,referTags,referFrame} from './refer.mjs'
 const FONT_CSS={
  plex:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
  pretendard:'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
@@ -32,9 +33,9 @@ function visible(doc,c){
  const ok=v=>v&&c.img(v.src)
  return {...doc,data:{...doc.data,gallery:doc.data.gallery.filter(x=>ok(x.image)),compare:doc.data.compare.filter(x=>ok(x.before)&&ok(x.after))}}
 }
-export function themeVars(theme){
+export function themeVars(theme,ref){
  const p=palette(theme.accent)
- return `--accent:${p.accent};--on:${p.on};--deep:${p.deep};--glow:${p.glow};--wash:${p.wash};--font:${FONTS[theme.font].css};--head:${FONTS[theme.font].head||FONTS[theme.font].css}`
+ return `--accent:${p.accent};--on:${p.on};--deep:${p.deep};--glow:${p.glow};--wash:${p.wash};--font:${FONTS[theme.font].css};--head:${FONTS[theme.font].head||FONTS[theme.font].css}`+(ref?';'+referVars(ref,theme.accent):'')
 }
 export function renderBody(raw,o={}){
  const c=context(raw,o);const doc=c.doc=visible(raw,c)
@@ -48,7 +49,7 @@ export function renderBody(raw,o={}){
  const law=[i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone,i.email].filter(Boolean)
  const sections=doc.sections.map(s=>renderSection(c,s)).join('\n'),mark=`<a class="brand" href="#hero"${c.edit?' data-i="logo"':''}>${logo?`<img src="${esc(logo)}" alt="${name}">`:`<b>${name}</b>`}</a>`
  const nav=menu.length?`<nav class="menu" aria-label="주요 메뉴"${c.edit?' data-menu':''}>${menu.map(m=>`<a href="#${m.to}">${t(m.label)}</a>`).join('')}</nav><button class="burger" type="button" aria-expanded="false" aria-label="메뉴 열기"><i></i></button>`:''
- const F=frameOf(doc.tpl.style)
+ const F=doc.ref?referFrame(doc.ref):frameOf(doc.tpl.style)
  if(F){
   // 견본마다 켜는 부분만 다르다: 윗줄, 왼쪽 세로 메뉴, 빠른 메뉴, 하단 종류. 모양은 스타일이 정한다.
   const box=doc.sections.find(s=>s.type==='items'&&shown.has(s.id)&&doc.data.items.length>5),list=doc.sections.find(s=>['items','board','price'].includes(s.type)&&shown.has(s.id)),label=t(main?.label||'{action}'),talk=i.kakao||ask
@@ -113,8 +114,8 @@ export function renderPage(raw,o={}){
 ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${esc(doc.info.shop||'')}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}"><meta name="twitter:card" content="summary_large_image">`:''}
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
-<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>:root{${themeVars(doc.theme)}}${BASE_CSS}${o.css||''}</style></head>
-<body data-tpl="${esc(doc.tpl.id)}"${doc.theme.motion?' data-motion':''}>${o.trial?'<p class="trial">무료 체험 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
+<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>:root{${themeVars(doc.theme,doc.ref)}}${BASE_CSS}${o.css||''}</style></head>
+<body data-tpl="${esc(doc.tpl.id)}"${doc.ref?` data-ref="${referTags(doc.ref)}"`:''}${doc.theme.motion?' data-motion':''}>${o.free?o.free:o.trial?'<p class="trial">무료 공개 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
 ${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}</body></html>`
 }
 export {FONT_CSS,blocks}

@@ -16,7 +16,7 @@ function editor(o){
 function projectSite(o,a){
  let x=work({...o,draft:null,design:null,delivered:null},a)
  if(o.status==='취소됨')return ''
- const url=o.publicKey?'/site/'+o.publicKey:'/api/projects?trial='+o.trial.key
+ const url=o.publicKey||o.site?'/site/'+(o.publicKey||o.trial.key):'/api/projects?trial='+o.trial.key
  if(o.paid)x+='<p>정식 운영 · '+go(url,'홈페이지 열기')+'</p>'
  x+='<input aria-label="공유 주소" readonly value="'+h(location.origin+url)+'">'
  if(o.site)x+=a?'':'<p><a href="/maker.html#/edit/'+h(o.site)+'">홈페이지 수정하기 →</a></p>'
