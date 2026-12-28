@@ -1,7 +1,7 @@
 // 원본 견본으로 만든 고객 문서. gap 은 아직 없는 업체 정보 자리를 채우거나 지우라는 표시로, 새로 만드는 문서에만 붙는다(이미 만든 홈페이지는 그대로 둔다).
 // 원본과 달라진 값만 저장하고, 저장 전에 편집 자리 목록과 맞춰 걸러 낸다.
 import {cleanInfo,image,fail,fill} from './model.mjs'
-import {allot,FACE} from './photos.mjs'
+import {allot,FACE,stockAlt} from './photos.mjs'
 import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),KEY=/^[\w$가-힣:.-]{1,120}$/,PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
@@ -70,9 +70,12 @@ export function composeOrig(tpl,{label,info={},pack}={}){
 // 견본에 원래 있던 인물 사진은 출처를 확인할 수 없어 고객 홈페이지에 넣지 않는다. 같은 업종의 인물 없는 사진으로 바꾼다.
 function faceless(tpl,doc,pack){
  const A=allot(pack);for(const x of JSON.stringify([doc.i,doc.l]).match(/media:[\w-]+/g)||[])A.used.add(x.slice(6))
- const next=()=>{const n=A.get('scene');return n?{src:'media:'+n,fx:50,fy:50,z:1}:null},swap=v=>{if(typeof v==='string'&&FACE.test(v)||PIC(v)&&FACE.test(v.src))return next()||v;return Array.isArray(v)?v.map(swap):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,swap(x)])):v}
+ // 같은 줄에 적힌 이름과 맞는 사진이 있으면 그것부터 쓴다. (카페라테라고 적힌 자리에 말차라테를 넣지 않는다)
+ const all=[...new Set(Object.values(pack.shots).flat().filter(Boolean))],names=s=>String(s).split(/[^가-힣A-Za-z0-9]+/).filter(w=>w.length>2)
+ const next=(near=[])=>{const W=near.flatMap(names),hit=W.length&&all.find(n=>!A.used.has(n)&&W.some(w=>stockAlt(n).includes(w))),n=hit||A.get('scene');if(hit)A.used.add(hit);return n?{src:'media:'+n,fx:50,fy:50,z:1}:null}
+ const swap=(v,near)=>{if(typeof v==='string'&&FACE.test(v)||PIC(v)&&FACE.test(v.src))return next(near)||v;if(Array.isArray(v))return v.map(x=>swap(x,near));if(!v||typeof v!=='object')return v;const own=Object.values(v).filter(x=>typeof x==='string'&&/[가-힣]/.test(x)&&x.length<=20);return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,swap(x,own.length?own:near)]))}
  for(const [k,s] of Object.entries(tpl.i))if(!doc.i[k]&&!s.g&&FACE.test(s.v||'')){const v=next();if(v)doc.i[k]=v}
- for(const [k,L] of Object.entries(tpl.l)){const rows=doc.l[k]||L.rows;if(!FACE.test(JSON.stringify(rows)))continue;doc.l[k]=doc.l[k]?swap(rows):rows.map((r,j)=>({$:j,...Object.fromEntries(L.f.filter(([c])=>r[c]!==undefined).map(([c])=>[c,swap(r[c])]))}))}
+ for(const [k,L] of Object.entries(tpl.l)){const rows=doc.l[k]||L.rows;if(!FACE.test(JSON.stringify(rows)))continue;doc.l[k]=doc.l[k]?swap(rows):rows.map((r,j)=>{const near=r.filter?.(x=>typeof x==='string'&&/[가-힣]/.test(x)&&x.length<=20)||[];return {$:j,...Object.fromEntries(L.f.filter(([c])=>r[c]!==undefined).map(([c])=>[c,swap(r[c],near)]))}})}
  Object.assign(doc,fit(doc,tpl))
 }
 export function imagesOrig(doc){const out=new Set();(function go(v){if(PIC(v)){for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return [...out]}
