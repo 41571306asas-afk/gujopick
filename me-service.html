@@ -203,7 +203,7 @@ const can=[
  ['SNS','유튜브, 인스타 게시물을 붙이고 QR과 스토리 이미지로 알려요.','방문 경로 통계'],
  ['자동 DM','인스타 댓글에 단어가 달리면 준비한 메시지를 보내요.','인스타 프로 계정과 본인 Meta 앱 연결 필요']];
 function home(){
- const pick=id=>T.find(t=>t.id===id),kinds=[['프로필 링크','profile-1'],['상품 판매','groupbuy-1'],['예약','space-1'],['디지털 상품','digital-3'],['명함','card-1']].filter(x=>pick(x[1]));
+ const pick=id=>T.find(t=>t.id===id),kinds=[['가게 링크','landing-1'],['상품 판매','landing-3'],['예약','space-1'],['포트폴리오','portfolio-1'],['명함','card-2']].filter(x=>pick(x[1]));
  $('#app').innerHTML=`
  <div class="hero wrap start"><div>
  <h1>링크 하나로<br><em>소개하고 팔고<br class="pc"> 예약받으세요.</em></h1>
