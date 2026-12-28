@@ -2,7 +2,7 @@
 function menuView(view,msg=''){
  const root=document.createElement('div')
  root.id='menu-view'
- root.innerHTML=menuLayouts[view]
+ root.innerHTML=menuLayouts[view].replace('<main ','<div data-content ').replace('</main>','</div>')
  const one=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s))
  const go=hash=>{if(location.hash===hash)render();else location.hash=hash;window.scrollTo(0,0)}
  const member=user&&user.role!=='guest'
@@ -33,7 +33,7 @@ function menuView(view,msg=''){
  if(view==='plans'&&member){const hint=all('p').find(p=>p.textContent.includes('충전하려면'));if(hint)hint.textContent='보유 크레딧 '+credits()+'장'}
  if(view==='studio')bindStudio(root,one,all,member)
  if(view==='login'||view==='join')bindPhotoAuth(root,one,all,view)
- if(msg){const notice=document.createElement('div');notice.innerHTML=msg;one('main').prepend(notice)}
+ if(msg){const notice=document.createElement('div');notice.innerHTML=msg;one('[data-content]').prepend(notice)}
  const theme=document.createElement('style');theme.textContent=menuStyle
  root.prepend(theme)
  app.replaceChildren(root)
@@ -42,10 +42,10 @@ function menuView(view,msg=''){
 function bindPhotoAuth(root,one,all,view){
  const tabs=all('[role=tab]')
  tabs.forEach((b,i)=>b.onclick=()=>render('',i?'join':'login'))
- const fields=all('main input')
+ const fields=all('[data-content] input')
  fields.forEach((f,i)=>f.name=['email','password','shopName','phone'][i])
  fields[0].type='email';fields[0].required=true;fields[0].autocomplete='email'
- const submit=all('main button').at(-1)
+ const submit=all('[data-content] button').at(-1)
  const form=document.createElement('form')
  const block=fields[0].closest('label').parentElement
  block.before(form);form.append(block,submit)
@@ -108,6 +108,6 @@ function bindStudio(root,one,all,member){
  const submit=one('aside button')
  submit.disabled=!n||!opts.size
  submit.onclick=()=>submitOrder()
- if(member){one('main h1 + p').textContent='사진 올리고, 원하는 변환을 고르면 끝.';submit.textContent=short?'크레딧 충전하기':'변환 신청하기'}
+ if(member){one('[data-content] h1 + p').textContent='사진 올리고, 원하는 변환을 고르면 끝.';submit.textContent=short?'크레딧 충전하기':'변환 신청하기'}
  submit.nextElementSibling.textContent+=' 원본과 결과물은 완료·취소 후 30일간 보관합니다. 미접수 사진은 24시간 후 삭제 대상입니다.'
 }

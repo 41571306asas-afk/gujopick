@@ -11,7 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1c731e6de0b9ed89fda95a2038d12a0158a31f1e
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -20,3 +19,104 @@ jobs:
       - run: npm run build
         env:
           VERCEL_ENV: production
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            menu-photo.html
+            public/menu-examples
+            public/menu-*.js
+          sparse-checkout-cone-mode: false
+      - name: Check photos, sliders, upload and login navigation
+        env:
+          STAGE: local
+        run: |
+          npm install --prefix /tmp/qa --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          NODE_PATH=/tmp/qa/node_modules node <<'NODE'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs'),crypto=require('crypto');
+          const originals={"bibimbap-before-z8cg5t08.jpg":"b43aa5c6b2afbe0296403e770fc5547f0fb4ce49310fb5019d9c8590b9514eb1","bibimbap-k4jdez4n.jpg":"59c364437cd80a68515124cc1dc67f57eba475785fe8d77d250f8c63fb9c3c8a","burger-after-s5erm236.jpg":"60a34d225a6bd867adb315982d390cc25b748abbbfc78a8212307c074464e432","burger-before-m37pxxte.jpg":"4fe4268bca9c0bfcb76e415165120ed5cee1b5fa681d5ad68f9a9f28c965ef75","cake-after-a8bf0496.jpg":"8e80d876b9f1c8b1b5c947f823744d98285747de7711b50167e76696d3a333c1","cake-before-e8fkgvjb.jpg":"48ea32a4b29c6bf650a78101e0621cec6c6dcdfec13ebd824a3bd1db1430d212","chicken-after-j7venwvk.jpg":"73fabdbe07f8209821f0e86e99a5b8d7fc1e1f41edcc4aadab7585532fa4892b","chicken-before-x5vrasyt.jpg":"7e2b303c3834314cda43ae1ec28b81c7c124f31f98549c8310cae583195c9d3b","latte-after-yeks52zz.jpg":"b1e3bd598fe6adae3db20bebab3106ea927e6cb1999b3a45f931e45b2bbb1bb1","latte-before-fscwma7f.jpg":"89e7cf2e48c7c3a764eceb113edb6fc218f07fa3ca9cd724fa2035c82c895303","pasta-after-4dk5t1y2.jpg":"7ddf46a328377de4765708064f0c2ffbb7e68faf9b23155c615dbb152c0e547c","pasta-before-88m93erb.jpg":"ce42f180ca847c9db6d92125a5b48b699fffa6c0ad73c28fcd062d4c3a4bf48e","sushi-after-gbcc1gs3.jpg":"e1760fb0dbcfa269d5a46bba0d0e655d5714239823abec254bcdd069aadc8eee","sushi-before-rxwdg2bp.jpg":"e7715b1ad3be33ae6d6e1f4e86449cd007e7889d8a0f53102abe6b1e1de6b883"}
+          ;(async()=>{
+           const browser=await chromium.launch({channel:'chrome'})
+           try{
+           const page=await browser.newPage()
+           page.setDefaultTimeout(10000)
+           let errors=[]
+           page.on('pageerror',e=>errors.push(e.message))
+           const url='https://gujopick.com/menu-photo'
+           const ref=await browser.newPage({viewport:{width:1440,height:900}})
+           await ref.goto('https://muse.ai/s/gujopig-poto-menyu-sajin-byeonhwan-zi74xnurxtxtxg9/RA9XWEk8kkFktCp2URYnLB8tYkLlRbuXMvXG3yDOOHs',{waitUntil:'domcontentloaded'})
+           await ref.waitForTimeout(5500)
+           const original=ref.frames().find(x=>x.url().includes('metaaiusercontent.com'))
+           const dimensions=async frame=>frame.evaluate(()=>[...document.querySelectorAll('h1,section h2,img.ba-unused,input.ba-slider')].map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}))
+           for(const width of [1440,390]){
+           await page.setViewportSize({width,height:900})
+           await page.goto(url,{waitUntil:'domcontentloaded'})
+           await page.waitForSelector('#menu-view .ba-slider')
+           if(original){
+           await ref.setViewportSize({width,height:900});await ref.waitForTimeout(500)
+           const refSize=await original.evaluate(()=>[innerWidth,innerHeight])
+           const a=await dimensions(original),b=await dimensions(page)
+           console.log('GEOMETRY',width,JSON.stringify(refSize),JSON.stringify(a),JSON.stringify(b))
+           }
+           const sliders=page.locator('.ba-slider');assert.equal(await sliders.count(),8)
+           const check=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'viewport overflow')
+           await check()
+           for(let i=0;i<8;i++){
+           const el=sliders.nth(i)
+           await el.scrollIntoViewIfNeeded()
+           await el.fill('31')
+           assert(await el.evaluate(e=>e.parentElement.querySelector('img[style]').style.clipPath.includes('69%')))
+           await el.evaluate(e=>Promise.all([...e.parentElement.querySelectorAll('img')].map(x=>x.decode())))
+           }
+           console.log('sliders',width)
+           const files=await page.locator('#menu-view img').evaluateAll(els=>[...new Set(els.map(x=>x.src))])
+           assert.equal(files.length,14)
+           if(width===1440)for(const path of files){
+           const hash=await page.evaluate(async url=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await(await fetch(url)).arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join(''),path)
+           assert.equal(hash,originals[path.split('/').pop()],path)
+           }
+           await page.locator('details summary').first().click()
+           assert(await page.locator('details').first().evaluate(el=>el.open))
+           for(let id of ['bg','props','cutout','poster','text','upscale']){
+           await page.locator('[data-preset="'+id+'"]').click()
+           await page.waitForSelector('[data-opt="'+id+'"][aria-pressed=true]')
+           await page.waitForTimeout(300)
+           await page.goto(url+'#/')
+           await page.waitForSelector('#menu-view .ba-slider')
+           }
+           console.log('all presets',width)
+           await page.locator('[data-preset="bright"]').click()
+           await page.waitForSelector('#menu-view input[type=file]',{state:'attached'})
+           await page.waitForTimeout(600)
+           await check()
+           assert(await page.locator('[data-opt="bright"]').getAttribute('aria-pressed')==='true')
+           const png=await page.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1])
+           await page.locator('input[type=file]').setInputFiles(Array.from({length:11},(_,i)=>({name:i+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})))
+           await page.waitForFunction(()=>document.querySelectorAll('[data-remove]').length===10)
+           await page.locator('[data-remove]').first().click()
+           assert.equal(await page.locator('[data-remove]').count(),9)
+           for(const option of ['props','poster','text','upscale','cutout','bg'])await page.locator('[data-opt="'+option+'"]').click()
+           await check()
+           await page.locator('input[aria-label="밝기 보정 강도"]').fill('37')
+           await page.locator('input[aria-label="이벤트 문구"]').fill('메뉴 사진 시험')
+           assert((await page.locator('.menu-caption').innerText()).includes('메뉴 사진 시험'))
+           await page.locator('aside button').last().click()
+           await page.waitForURL('**#/auth')
+           await page.locator('[role=tab]').nth(1).click()
+           await page.waitForSelector('[name=shopName]')
+           await page.goto(url+'#/pricing')
+           await page.waitForSelector('#menu-view h1')
+           await page.getByRole('button',{name:'10장 팩 충전 신청'}).click()
+           await page.waitForURL('**#/auth')
+           console.log('passed',width)
+           }
+           assert.deepEqual(errors,[])
+           console.log('verified',Object.keys(originals).length,'originals')
+           }finally{await browser.close()}
+          })().catch(e=>{console.error(e.stack);process.exitCode=1})
+          NODE
