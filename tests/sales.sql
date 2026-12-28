@@ -94,13 +94,24 @@ begin
  -- 12. 영업 링크: 유입표, 하루 한 번 집계, 먼저 누른 직원 우선
  code:=public.gp_sales('link','{"staff":"9001","reason":"발급"}',boss,'')->>'code';code2:=public.gp_sales('link','{"staff":"9002","reason":"발급"}',boss,'')->>'code';
  assert code ~ '^[a-hj-kmnp-z2-9]{8}$' and code<>code2;
- tk:=public.gp_sales('click',jsonb_build_object('code',code),'','')->>'ticket';assert tk ~ '^[a-f0-9]{64}$';
+ tk:=public.gp_sales('click',jsonb_build_object('code',code,'source','kakao','host','','mobile',true),'','')->>'ticket';assert tk ~ '^[a-f0-9]{64}$';
  assert public.gp_sales('click',jsonb_build_object('code',code,'ticket',tk),'','')='{}' and public.gp_sales('click',jsonb_build_object('code',code2,'ticket',tk),'','')='{}','유입표 유지';
  assert (select clicks from gp.sales_visit where staff='9001')=1 and (select clicks from gp.sales_visit where staff='9002')=1;
  assert public.gp_sales('click','{"code":"aaaaaaaa"}','','')='{}','없는 코드';
  u:=t.member('joiner','010-1234-0001');sid:=t.session(u);
  assert public.gp_sales('bind',jsonb_build_object('ticket',tk),sid,'')->>'result'='done';
  assert (select staff||state||via from gp.sales_owner where member=u)='9001activelink';
+ -- 유입 경로: 클릭부터 결제까지 이어지고, 이상한 값은 기록하지 않는다
+ assert (select source from gp.sales_owner where member=u)='kakao','고객의 유입 경로';
+ perform public.gp_sales('click',jsonb_build_object('code',code,'source','<script>','host','blog.naver.com/x?q=1'),'','');
+ assert (select source||host from gp.sales_click order by made desc limit 1)='direct','이상한 경로 값';
+ perform public.gp_sales('click',jsonb_build_object('code',code,'source','blog','host','blog.naver.com'),'','');perform t.put(t.ord('K1',u,99000));
+ j:=public.gp_sales('sources','{"staff":"9002"}','',me);
+ assert (select (r->>'clicks')||(r->>'joined')||(r->>'paid')||(r->>'spent') from jsonb_array_elements(j->'rows') r where r->>'source'='kakao')='11199000','카카오톡 클릭 1, 가입 1, 결제 1';
+ assert (select sum((r->>'clicks')::int) from jsonb_array_elements(j->'rows') r)=3 and (select sum((r->>'clicks')::int) from jsonb_array_elements(j->'days') r)=3,'경로 합계와 날짜 합계';
+ assert j->'recent'->2->>'state'='결제' and j->'recent'->2->>'shop'='joiner' and j->'recent'->0->>'host'='blog.naver.com' and j->'recent'->0->'shop'='null','최근 유입';
+ assert (select sum((r->>'clicks')::int) from jsonb_array_elements(public.gp_sales('sources','{"staff":"9001"}','',other)->'rows') r)=1,'다른 직원 유입은 볼 수 없다';
+ assert (select sum((r->>'clicks')::int) from jsonb_array_elements(public.gp_sales('sources','{}',boss,'')->'rows') r)=4 and (select r->>'source' from jsonb_array_elements(public.gp_sales('customers','{}','',me)->'rows') r where r->>'shop'='joiner')='kakao','대표는 전체';
  assert public.gp_sales('bind',jsonb_build_object('ticket',tk),sid,'')='{"clear":true}','유입표 재사용 불가';
  -- 이미 가입한 회원, 직원 본인, 같은 번호 재가입, 기간이 지난 클릭
  v:=t.member('old','01099990000');tk:=public.gp_sales('click',jsonb_build_object('code',code),'','')->>'ticket';

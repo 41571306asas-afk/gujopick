@@ -22,13 +22,15 @@ create unique index sales_link_basic on gp.sales_link(staff) where lead is null 
 create unique index sales_link_lead on gp.sales_link(staff,lead) where lead is not null;
 create table gp.sales_click(
  digest bytea primary key, code text not null references gp.sales_link, staff text not null references gp.tm_staff,
- lead uuid, made timestamptz not null default clock_timestamp(), seen date not null, request text unique, used uuid);
+ lead uuid, made timestamptz not null default clock_timestamp(), seen date not null, request text unique, used uuid,
+ source text not null default 'direct', host text not null default '', mobile boolean not null default false); -- 처음 누른 경로. 전체 주소와 IP는 받지 않는다
 create index sales_click_made on gp.sales_click(made);
-create table gp.sales_visit(staff text not null references gp.tm_staff, day date not null, clicks int not null default 0, primary key(staff,day));
+create index sales_click_staff on gp.sales_click(staff,made);
+create table gp.sales_visit(staff text not null references gp.tm_staff, day date not null, source text not null, clicks int not null default 0, primary key(staff,day,source));
 create table gp.sales_owner(
  member uuid primary key references gp.members(id) on delete cascade, staff text not null references gp.tm_staff,
  state text not null check(state in ('active','review','rejected')), via text not null check(via in ('link','request','phone','manual')),
- why text not null default '', lead uuid, at timestamptz not null default now());
+ why text not null default '', lead uuid, at timestamptz not null default now(), source text not null default '', host text not null default '');
 create index sales_owner_staff on gp.sales_owner(staff,at);
 create table gp.sales_policy(
  id int generated always as identity primary key, staff text references gp.tm_staff, starts timestamptz not null,
@@ -204,7 +206,7 @@ begin
  tel:=gp.sales_digits(m.phone);
  if lower(m.email)=lower(nullif(trim(s.contact_email),'')) or (length(tel)>=9 and tel=gp.sales_digits(s.contact_phone)) then why:='직원 본인 정보와 같음';
  elsif length(tel)>=9 and exists(select 1 from gp.members x where x.id<>u and x.created<m.created and gp.sales_digits(x.phone)=tel) then why:='같은 전화번호로 먼저 가입한 회원이 있음';end if;
- insert into gp.sales_owner(member,staff,state,via,why,lead) values(u,s.id,case when why='' then 'active' else 'review' end,via,why,c.lead) on conflict do nothing;
+ insert into gp.sales_owner(member,staff,state,via,why,lead,source,host) values(u,s.id,case when why='' then 'active' else 'review' end,via,why,c.lead,c.source,c.host) on conflict do nothing;
  update gp.sales_click set used=u where digest=c.digest;
  for k in select t.key from gp.sales_payment t where t.member=u and t.state='none' and t.why='담당자 없음' and t.paid_at>=c.made order by t.seq loop perform gp.sales_record(k);end loop;
  return 'done';
@@ -289,13 +291,27 @@ begin
 end $$;
 create function gp.sales_customers(s text) returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce(jsonb_agg(q order by joined desc),'[]') from (
-  select w.member id,m.shop,m.name,m.phone,w.at joined,w.state,w.via,l.data->>'call' "call",l.data->>'next' "next",l.data->>'deal' deal,coalesce(l.data->>'memo','') memo,
+  select w.member id,m.shop,m.name,m.phone,w.at joined,w.state,w.via,coalesce(nullif(w.source,''),w.via) source,w.host,l.data->>'call' "call",l.data->>'next' "next",l.data->>'deal' deal,coalesce(l.data->>'memo','') memo,
    (select coalesce(sum(p.amount-p.refunded),0) from gp.sales_payment p where p.member=w.member) spent,
    case when exists(select 1 from gp.sales_payment p where p.member=w.member and p.refunded<p.amount) then '결제 완료'
     when exists(select 1 from public.gp_studio_live_rows r where r.category='orders' and r.body->>'uid'=w.member::text and r.body->>'kind'='service' and r.body->>'status' in ('입금 대기','견적 제안','시안 선택','신청 접수')) then '미결제'
     when exists(select 1 from public.gp_studio_live_rows r where r.category='orders' and r.body->>'uid'=w.member::text and r.body->>'kind'='site') then '제작 중' else '가입' end stage
   from gp.sales_owner w join gp.members m on m.id=w.member left join gp.tm_lead l on l.staff=w.staff and (l.id=w.lead or (w.lead is null and l.phone=gp.sales_digits(m.phone)))
   where w.staff=s and w.state<>'rejected') q $$;
+-- 유입 경로별 클릭, 가입, 결제. 가입과 결제는 그 기간에 연결된 고객을 기준으로 센다. s가 비면 전체 직원.
+create function gp.sales_sources(s text,a date,b date) returns jsonb language sql stable security definer set search_path='' as $$
+ with v as (select source,sum(clicks) n from gp.sales_visit where (s is null or staff=s) and day between a and b group by 1),
+ w as (select o.member,o.staff,case when o.via in ('link','request') then coalesce(nullif(o.source,''),'direct') else o.via end source,
+   (select coalesce(sum(p.amount-p.refunded),0) from gp.sales_payment p where p.member=o.member and p.staff=o.staff) spent
+  from gp.sales_owner o where (s is null or o.staff=s) and o.state<>'rejected' and (o.at at time zone 'Asia/Seoul')::date between a and b),
+ g as (select source,count(*) n,count(*) filter(where spent>0) paid,sum(spent) spent from w group by 1)
+ select jsonb_build_object(
+  'rows',coalesce((select jsonb_agg(jsonb_build_object('source',coalesce(v.source,g.source),'clicks',coalesce(v.n,0),'joined',coalesce(g.n,0),'paid',coalesce(g.paid,0),'spent',coalesce(g.spent,0)) order by coalesce(v.n,0) desc,coalesce(g.n,0) desc,coalesce(v.source,g.source)) from v full join g on g.source=v.source),'[]'),
+  'days',coalesce((select jsonb_agg(jsonb_build_object('day',day,'clicks',n) order by day) from (select day,sum(clicks) n from gp.sales_visit where (s is null or staff=s) and day between a and b group by 1) q),'[]'),
+  'recent',coalesce((select jsonb_agg(jsonb_build_object('at',q.made,'source',q.source,'host',q.host,'mobile',q.mobile,'staff',q.staff,'lead',l.data->>'name','shop',case when o.member is not null then m.shop end,
+    'state',case when o.member is null and q.request is not null then '신청' when o.member is null then '방문' when exists(select 1 from gp.sales_payment p where p.member=o.member and p.staff=o.staff and p.refunded<p.amount) then '결제' else '가입' end) order by q.made desc)
+   from (select * from gp.sales_click c where (s is null or c.staff=s) and (c.made at time zone 'Asia/Seoul')::date between a and b order by c.made desc limit 60) q
+   left join gp.tm_lead l on l.id=q.lead left join gp.sales_owner o on o.member=q.used and o.staff=q.staff and o.state<>'rejected' left join gp.members m on m.id=o.member),'[]')) $$;
 create function gp.sales_note(who uuid,act text,target text,why text,a jsonb,b jsonb) returns void language sql security definer set search_path='' as $$
  insert into gp.sales_audit(act,target,reason,before,after,actor) values(act,target,why,a,b,who) $$;
 
@@ -303,7 +319,7 @@ create function public.gp_sales(op text,p jsonb,sid text,staff text) returns jso
 #variable_conflict use_variable
 declare
  me gp.tm_staff; boss uuid; u gp.members; c gp.sales_click; l gp.sales_link; x gp.sales_statement; w gp.sales_owner; f gp.sales_payment; q gp.sales_policy; z gp.sales_product;
- token text; code text; k text; why text:=left(trim(coalesce(p->>'reason','')),300); n bigint; d date; days int; today date:=gp.sales_kst(); alphabet text:='abcdefghjkmnpqrstuvwxyz23456789';
+ token text; code text; k text; why text:=left(trim(coalesce(p->>'reason','')),300); n bigint; d date; days int; src text; today date:=gp.sales_kst(); alphabet text:='abcdefghjkmnpqrstuvwxyz23456789';
 begin
  if length(p::text)>12000 then raise exception '입력값이 너무 깁니다.';end if;
  if op='click' then
@@ -313,14 +329,16 @@ begin
   if p->>'ticket' ~ '^[a-f0-9]{64}$' then select * into c from gp.sales_click where digest=extensions.digest(p->>'ticket','sha256') and used is null and made>now()-make_interval(days=>days);end if;
   -- 먼저 누른 직원의 유입표가 살아 있으면 바꾸지 않는다. 같은 사람은 하루 한 번만 센다.
   if c.digest is not null and c.staff=l.staff and c.seen=today then return '{}';end if;
-  insert into gp.sales_visit values(l.staff,today,1) on conflict on constraint sales_visit_pkey do update set clicks=gp.sales_visit.clicks+1;
+  src:=case when p->>'source' ~ '^[a-z]{2,12}$' then p->>'source' else 'direct' end;
+  insert into gp.sales_visit values(l.staff,today,src,1) on conflict on constraint sales_visit_pkey do update set clicks=gp.sales_visit.clicks+1;
   update gp.sales_link t set hits=t.hits+1,last=now() where t.code=l.code;
   if c.digest is not null then
    if c.staff=l.staff then update gp.sales_click t set seen=today,lead=coalesce(t.lead,l.lead) where t.digest=c.digest;end if;
    return '{}';
   end if;
   token:=encode(extensions.gen_random_bytes(32),'hex');
-  insert into gp.sales_click(digest,code,staff,lead,seen) values(extensions.digest(token,'sha256'),l.code,l.staff,l.lead,today);
+  insert into gp.sales_click(digest,code,staff,lead,seen,source,host,mobile) values(extensions.digest(token,'sha256'),l.code,l.staff,l.lead,today,src,
+   case when p->>'host' ~ '^[a-z0-9.-]{1,80}$' then p->>'host' else '' end,coalesce((p->>'mobile')::boolean,false));
   return jsonb_build_object('ticket',token,'days',days);
  end if;
  select m.* into u from gp.sessions s join gp.members m on m.id=s.member where s.digest=extensions.digest(sid,'sha256') and s.expires>now() and m.active;
@@ -344,6 +362,7 @@ begin
   if op='me' then return jsonb_build_object('who',me.label,'summary',gp.sales_summary(me.id),'holds',gp.sales_holds(me.id),
    'statements',coalesce((select jsonb_agg(to_jsonb(t)-'note'||jsonb_build_object('paid',(select coalesce(sum(amount),0) from gp.sales_payout where statement=t.id)) order by t.period desc) from gp.sales_statement t where t.staff=me.id),'[]'));
   elsif op='ledger' then return jsonb_build_object('rows',gp.sales_rows(me.id,coalesce((p->>'from')::date,'2000-01-01'),coalesce((p->>'to')::date,'2999-01-01')));
+  elsif op='sources' then return gp.sales_sources(me.id,coalesce((p->>'from')::date,'2000-01-01'),coalesce((p->>'to')::date,'2999-01-01'));
   elsif op='customers' then return jsonb_build_object('rows',gp.sales_customers(me.id),
    'visits',coalesce((select jsonb_agg(jsonb_build_object('shop',t.data->>'name','phone',t.phone,'last',g.last,'hits',g.hits,'call',t.data->>'call','next',t.data->>'next') order by g.last desc) from gp.sales_link g join gp.tm_lead t on t.id=g.lead where g.staff=me.id and g.last is not null and t.data->>'sms'<>'수신거부' and not exists(select 1 from gp.sales_owner o where o.staff=me.id and o.lead=t.id)),'[]'));
   elsif op='leads' then return jsonb_build_object('rows',coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.data->>'name','phone',t.phone,'code',g.code) order by t.updated desc) from (select * from gp.tm_lead where gp.tm_lead.staff=me.id and data->>'sms'<>'수신거부' and (data->>'name' ilike '%'||replace(coalesce(p->>'q',''),'%','')||'%' or phone like '%'||nullif(gp.sales_digits(p->>'q'),'')||'%') order by updated desc limit 20) t left join gp.sales_link g on g.staff=me.id and g.lead=t.id),'[]'));
@@ -374,6 +393,7 @@ begin
    'errors',coalesce((select jsonb_agg(to_jsonb(t) order by t.id desc) from (select * from gp.sales_error where at>now()-interval '14 days' order by id desc limit 20) t),'[]'));
  elsif op='ledger' then return jsonb_build_object('rows',gp.sales_rows(p->>'staff',coalesce((p->>'from')::date,'2000-01-01'),coalesce((p->>'to')::date,'2999-01-01')));
  elsif op='customers' then return jsonb_build_object('rows',gp.sales_customers(p->>'staff'));
+ elsif op='sources' then return gp.sales_sources(nullif(p->>'staff',''),coalesce((p->>'from')::date,'2000-01-01'),coalesce((p->>'to')::date,'2999-01-01'));
  elsif op='sheet' then return coalesce(gp.sales_sheet((p->>'id')::bigint,null),'{"error":"정산서를 찾을 수 없습니다."}');
  elsif op='members' then return jsonb_build_object('rows',coalesce((select jsonb_agg(t) from (select m.id,m.shop,m.name,m.phone,m.created joined,o.staff,o.state from gp.members m left join gp.sales_owner o on o.member=m.id where not m.owner and length(trim(coalesce(p->>'q','')))>=2 and (m.shop ilike '%'||(p->>'q')||'%' or m.name ilike '%'||(p->>'q')||'%' or m.email ilike '%'||(p->>'q')||'%' or gp.sales_digits(m.phone) like '%'||nullif(gp.sales_digits(p->>'q'),'')||'%') order by m.created desc limit 20) t),'[]'));
  elsif op='close' then return jsonb_build_object('made',gp.sales_close());

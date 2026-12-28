@@ -10,7 +10,14 @@ const rows=()=>shops.map(([shop,product,amount],i)=>{const first=!['월 관리',
 const holds=()=>[{key:'x',at:iso(.4),shop:'새봄꽃집',receipt:'PJ-EXAMPLE-91',product:'영상',amount:330000,kind:'repeat',rate:rule.again,why:'외주비 확인',cost:null,staff:'0000'}]
 function summary(){const r=rows(),sum=r.reduce((n,x)=>n+x.points,0);return {payday:payday(),from:month(payday(),-1),to:date(Date.parse(payday())-86400000),expected:sum,carry:0,balance:sum,paidOut:712400,firstNow:r.filter(x=>x.kind==='first').length,repeatNow:r.filter(x=>x.kind==='repeat').reduce((n,x)=>n+x.points,0),count:31,rule,rate:rule.low,holds:1,link:{code:'examp2ek',hits:128},funnel:{clicks:128,joined:52,started:44,paid:31}}}
 const sheet=(id,i,state)=>{const payable=728400-i*91000,tax=Math.floor(payable*(payday(-i)>='2027-01-01'?2:3)/1000)*10,local=Math.floor(tax/100)*10;return {id,staff:'0000',label:'예시 직원',period:payday(-i),from:payday(-i-1),to:date(Date.parse(payday(-i))-86400000),plus:payable+13500,minus:-13500,carry_in:0,payable,carry_out:0,tax,local_tax:local,net:payable-tax-local,state,note:'',paid:state==='paid'?payable-tax-local:0,payouts:state==='paid'?[{id:1,amount:payable-tax-local,date:payday(-i),memo:'계좌 이체'}]:[],items:rows()}}
-const people=()=>shops.slice(0,4).concat([['맑은치과상담','',0],['동네책방','',0]]).map(([shop,,n],i)=>({id:'e'+i,shop,name:'예시 고객',phone:'010-0000-000'+i,joined:iso(i+1),state:'active',via:'link',call:'관심',next:i===4?'2026-12-28T15:00':'',deal:n?'입금 완료':'상담',memo:'',spent:n,stage:n?'결제 완료':i===4?'미결제':'가입'}))
+// 유입 경로 예시: 클릭 128, 가입 52, 결제 31에 맞춘 값
+const from=[['kakao',52,24,15],['sms',31,14,9],['instagram',18,6,3],['blog',11,4,2],['qr',7,3,2],['naver',4,1,0],['direct',5,0,0]]
+function sources(p){
+ const all=[3,5,2,6,4,7,9,3,5,8,4,6,11,7,5,3,6,8,4,5,7,10],b=p.to<date(now())?p.to:date(kst()),list=all.map((clicks,i)=>({day:date(Date.parse(date(kst()))-(all.length-1-i)*86400000),clicks})).filter(d=>d.day>=p.from&&d.day<=b),share=list.reduce((n,d)=>n+d.clicks,0)/128
+ return {days:list,rows:from.map(([source,c,j,k])=>({source,clicks:Math.round(c*share),joined:Math.round(j*share),paid:Math.round(k*share),spent:Math.round(k*share)*99000})).filter(r=>r.clicks),
+  recent:[['kakao','','온빵집','결제',1],['sms','한밭공방','','방문',1],['instagram','','','방문',1],['blog','','달빛미용실','결제',0],['kakao','','숲펜션','가입',1],['qr','','','신청',1],['web','','','방문',0]].map(([source,lead,shop,state,m],i)=>({at:iso(i*.45+.05),source,host:source==='blog'?'blog.naver.com':source==='web'?'example.com':'',mobile:!!m,staff:'0000',lead,shop,state})).filter(r=>r.at.slice(0,10)>=p.from)}
+}
+const people=()=>shops.slice(0,4).concat([['맑은치과상담','',0],['동네책방','',0]]).map(([shop,,n],i)=>({id:'e'+i,shop,name:'예시 고객',phone:'010-0000-000'+i,joined:iso(i+1),state:'active',via:'link',source:['kakao','blog','sms','kakao','instagram','qr'][i],host:i===1?'blog.naver.com':'',call:'관심',next:i===4?'2026-12-28T15:00':'',deal:n?'입금 완료':'상담',memo:'',spent:n,stage:n?'결제 완료':i===4?'미결제':'가입'}))
 export function answer(op,p,from){
  const owner=/[?&]as=owner/.test(from),sheets=[sheet(3,1,owner?'draft':'confirmed'),sheet(2,2,'paid')]
  if(op==='me'&&!owner)return {sample:true,who:'예시 직원',summary:summary(),holds:holds(),statements:sheets}
@@ -20,6 +27,7 @@ export function answer(op,p,from){
   audit:[{id:1,act:'인센티브율 변경',target:'전체',reason:'첫 등록',before:null,after:rule,at:iso(20)}],errors:[]}
  if(op==='ledger')return {rows:rows()}
  if(op==='customers')return {rows:people(),visits:[{shop:'한밭공방',phone:'010-0000-0010',last:iso(.2),hits:2,call:'자료 요청',next:''}]}
+ if(op==='sources')return sources(p)
  if(op==='sheet')return sheets.find(x=>x.id===p.id)||{error:'정산서를 찾을 수 없습니다.'}
  if(op==='leads')return {rows:[{id:'00000000-0000-0000-0000-000000000000',name:'한밭공방',phone:'01000000010',code:'examp2ek'}]}
  if(op==='leadLink')return {code:'examp2ek'}
