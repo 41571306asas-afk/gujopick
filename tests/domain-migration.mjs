@@ -30,3 +30,16 @@ try{
  assert.equal((await request('evil.example','GET',{status:'1'})).data.enabled,false)
 }finally{globalThis.fetch=original}
 console.log('Domain migration: host routing, legacy Kakao relay, state and origin checks passed')
+
+// Origin hint must be set by the server, not accepted from an untrusted payload.
+const {default:me}=await import('../api/me.js')
+let forwarded
+try{
+ globalThis.fetch=async(_url,opts)=>{forwarded=JSON.parse(opts.body);return {ok:true,json:async()=>({ok:true})}}
+ for(const host of ['gujo.me','gujopick.com','preview.vercel.app'])for(const op of ['igStart','billingStart','billingManage']){
+  const res={setHeader(){},status(n){this.code=n;return this},json(){}}
+  await me({method:'POST',headers:{host,origin:'https://'+host,'content-type':'application/json'},body:{op,d:{platformHost:'evil.example'}}},res)
+  assert.equal(forwarded.d.platformHost,host==='gujo.me'?'gujo.me':'gujopick.com')
+ }
+}finally{globalThis.fetch=original}
+console.log('ME external return routing: trusted host validation passed')
