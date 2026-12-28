@@ -11,6 +11,13 @@ if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw 
 write(file,code.replaceAll(/userId:Or\(([OdK])\)/g,"userId:($1||null)").replace('if(r)await X.logout','await X.logout').replace('T.role==="customer"?n("button",{type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"', 'T.role==="customer"?n("button",{hidden:true,type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"').replace('placeholder:"예: ABCDE-23456"','placeholder:"GP- 접수번호 입력"').replace('z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})','z.receipt&&s("p",{className:"mt-3 text-xs font-bold",children:"접수번호 "+z.receipt}),z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})'));
 
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public']);
+// 휴대폰으로 음식을 찍는 인물 사진은 쓰지 않는다. 쓰이던 네 자리는 메뉴 사진으로 바꾸고 원본 파일도 내보내지 않는다
+{
+ const old='content-cafe-9vga85v9.jpg',code=read(file),alt='alt:"카페 메뉴를 휴대폰으로 촬영하는 모습"'
+ if(code.split(old).length!==2||code.split(alt).length!==4)throw Error('Removed photo target missing')
+ write(file,code.replace(old,'cafe-vanilla-9qa5cbdj.jpg').replaceAll(alt,'alt:"나무 받침에 놓인 바닐라 라떼"').replace('caption:"만드는 과정",alt:"나무','caption:"신메뉴 소개",alt:"나무'))
+ fs.rmSync('public/assets/'+old)
+}
 const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
