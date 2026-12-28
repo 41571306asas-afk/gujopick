@@ -5,6 +5,21 @@ import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
+ if(req.method==='GET'&&req.query?.mevia){
+  res.setHeader('X-Robots-Tag','noindex, nofollow')
+  res.setHeader('Referrer-Policy','no-referrer')
+  const handle=String(req.query.mevia).normalize('NFC').toLowerCase(),channel=req.query.src
+  const human=!/bot|crawler|spider|preview|facebookexternalhit|headless|slurp/i.test(req.headers['user-agent']||'')&&!/prefetch/i.test([req.headers.purpose,req.headers['sec-purpose']].join(' '))
+  if(!preview&&human&&req.headers.dnt!=='1'&&req.headers['sec-gpc']!=='1'&&['dm','profile'].includes(channel)&&/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(handle)){
+   try{
+    const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
+    const {d}=await account({op:'meRefer',sid,p:{handle,channel}},(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(3000)}))
+    if(/^[a-f0-9]{64}$/.test(d?.ticket||''))res.setHeader('Set-Cookie','__Host-mevia='+d.ticket+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax')
+   }catch{}
+  }
+  res.setHeader('Location','/me/editor?start=1')
+  return res.status(302).end()
+ }
  const source=req.headers.origin;
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(source&&source!=='https://'+req.headers.host))return res.status(403).json({error:'잘못된 접근입니다.'});
  const {op,p={}}=req.body||{};
@@ -26,9 +41,16 @@ export default async function handler(req,res){
    if(['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,{...p,op}))
    return res.status(403).json({error:'운영 계정과 분리된 시험 환경입니다.'})
   }
+  if(op==='register'){
+   delete p.meTicket
+   const ticket=(req.headers.cookie||'').match(/(?:^|; *)__Host-mevia=([a-f0-9]{64})(?:;|$)/)?.[1]
+   if(ticket&&req.headers.dnt!=='1'&&req.headers['sec-gpc']!=='1')p.meTicket=ticket
+  }
   const r=await account({op,p,sid})
   const {d}=r
-  if(d.session){session(d.session);delete d.session}
+  if(d.session){session(d.session);delete d.session
+   if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-mevia='))res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),'__Host-mevia=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'])
+  }
   if(op==='getViewerAccess'&&r.ok&&!d.user&&sid)session();
   return res.status(r.status).json(d);
  }catch(e){if(preview&&[400,403,409].includes(e.status))return res.status(e.status).json({error:e.message});return res.status(503).json({error:'서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'})}

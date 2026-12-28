@@ -30,7 +30,7 @@ for(const p of ['members.js','delivery.js','connect.js','assets/index-vf1xhrg0.j
 // Expose only the connected owner workflows. Member IDs are UUIDs.
 const adminCode=read(file)
 .replace('hR.map((Q)=>n("button"','hR.filter(Q=>["dashboard","applications","members","revisions"].includes(Q.id)).map((Q)=>n("button"')
-.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),s("a",{href:"/tm.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"TM 영업관리  →"}),s("a",{href:"/menu-photo#/admin",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"포토 입금 확인 · 결과물 관리 →"}),s("gp-booth-report",{}),JR()]})')
+.replace('I==="dashboard"&&QR()', 'I==="dashboard"&&n("div",{children:[s("div",{className:"mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{className:"rounded-2xl border border-[var(--border)] bg-white p-5 text-left",onClick:()=>et(key),children:[s("div",{className:"text-sm text-[var(--dim)]",children:label}),s("strong",{className:"text-2xl",children:value})]},label))}),s("a",{href:"/tm.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"TM 영업관리  →"}),s("a",{href:"/menu-photo#/admin",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"포토 입금 확인 · 결과물 관리 →"}),s("gp-me-referrals",{}),s("gp-booth-report",{}),JR()]})')
 .replace('${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}', '${z.receipt} ${z.shopName} ${z.name} ${z.phone} ${z.industry} ${z.message}')
 .replace('!["contracted","in_progress","completed"].includes(z.status)&&s("button"', 'false&&s("button"')
 .replace('n("select",{"aria-label":`${z.shopName} 담당자 배정`','n("select",{hidden:true,"aria-label":`${z.shopName} 담당자 배정`')
@@ -327,7 +327,7 @@ execFileSync('node',['--check',order]);
 await import('./mini-export.mjs');
 if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth dashboard')
 fs.copyFileSync('booth-admin.js','public/booth-admin.js')
-write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=3"></script></head>'))
+write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=4"></script></head>'))
 
 fs.mkdirSync('public/pension',{recursive:true});
 for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html','06-laonhaje-poolvilla.html','07-moonlit-garden.html','08-soyo-stay.html','09-sea-forest-resort.html','10-cheongunjae-private-villa.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
@@ -516,3 +516,8 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 await import('./experience/install.mjs')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
+
+if(!read('public/assets/index-vf1xhrg0.js').includes('gp-me-referrals'))throw Error('ME administrator panel missing')
+const botFile='public/robots.txt'
+if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujopick.com/me-sitemap.xml\n')
+execFileSync(process.execPath,['qa/me-growth.mjs'],{stdio:'inherit',timeout:25000})
