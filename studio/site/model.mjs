@@ -177,17 +177,21 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  if(A&&!own('gallery')&&pkg.defaults.sections.some(s=>s.type==='gallery'&&!s.hide&&!(s.when&&!(pack.modules||[]).includes(s.when))))A.save(5)
  const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,...(/^cut-/.test(name)?{cut:true}:{}),z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
  const place=n=>A?A.get(n):m[n]??m[NEAR[n]]
+ // 사진은 첫 화면, 배너, 나머지 순서로 나눠 준다. 큰 화면에 업종과 어울리는 사진이 먼저 들어간다.
+ const shots=new Map(),fillPics=s=>{const o={};for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof s.d?.[k]==='string')o[k]=A&&s.when&&!(pack.modules||[]).includes(s.when)?null:shot(place(s.d[k]));shots.set(s,o)}
+ for(const s of pkg.defaults.sections)if(s.type==='hero')fillPics(s)
+ const banners=own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))
+ for(const s of pkg.defaults.sections)if(s.type!=='hero')fillPics(s)
  const sections=pkg.defaults.sections.map(s=>{
   const d=structuredClone(s.d||{})
-  for(const [k,f] of Object.entries(blocks[s.type].fields))if(f.type==='image'&&typeof d[k]==='string'){d[k]=A&&s.when&&!(pack.modules||[]).includes(s.when)?null:shot(place(d[k]));if(!d[k])delete d[k]}
+  for(const [k,v] of Object.entries(shots.get(s))){d[k]=v;if(!v)delete d[k]}
   if(pack.go)for(const v of Object.values(d))if(v?.label==='{action}')v.to=pack.go
   const skip=s.when&&!(pack.modules||[]).includes(s.when)
   return {id:s.id,type:s.type,variant:s.variant,...(s.x?{x:s.x}:{}),...(s.hide||skip?{hide:true}:{}),d}
  })
  const copy=Object.fromEntries(Object.entries(pack.copy||{}).map(([k,v])=>['c'+k[0].toUpperCase()+k.slice(1),v])),name=clean(label,30)||pack.label
  if(pack.en)copy.en=pack.en;if(pack.see)copy.see=pack.see
- const banners=own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))
- if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:[...new Set([...A.saved,...A.left()])].slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<4){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}}
+ if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:[...new Set([...A.saved,...A.left()])].slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<4){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}const G=pkg.defaults.sections.find(s=>s.type==='gallery')?.x;if(G?.c>1&&!G.s&&m.gallery.length>G.c&&m.gallery.length%G.c===1)m.gallery.pop()}
  // 직접 입력한 업종에 이미 들어 있는 낱말은 소개 줄에서 되풀이하지 않는다. (중고폰 매입 + 매입 · 판매)
  if(/^\{label\} /.test(copy.cKicker||'')&&copy.cKicker.slice(8).split(/[\s·]+/).some(x=>x&&name.includes(x)))copy.cKicker='{label}'
  const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(A?m.items[i]:m.items?.[i%(m.items.length||1)])})

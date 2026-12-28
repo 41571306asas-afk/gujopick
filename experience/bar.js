@@ -2,8 +2,13 @@
  const localHeader=()=>document.querySelector(layout==='order'?'header:has(nav[aria-label="페이지 목차"])':'body>header,#__next>header')
  const bar=document.createElement('gp-header')
  const topRoot=bar.attachShadow({mode:'open'})
- const navItems=[
-  ['제작 서비스','/services'],['홈페이지 견본','/examples'],['포트폴리오','/portfolio'],['AI 무료진단','/diagnosis'],
+ const isME=/^\/me(\/|\.html|-service|$)/.test(location.pathname)
+ const navItems=isME?[
+  ['활용사례','/me/cases'],['템플릿','/me/templates'],['기능','/me/features'],['요금제','/me/pricing'],['사용 가이드','/me/guide'],['내 페이지 관리','/me/editor#dashboard'],
+  ['미니 프로필','/profile'],['실사네컷','/photo'],['홈페이지 제작','/'],['제작 상담','/contact']
+ ]:[
+  ['업종 적고 만들기','/maker.html#/new/trade'],['견본 고르고 만들기','/maker.html#/new/sample'],['참고 사이트로 만들기','/maker.html#/new/url'],['내 홈페이지','/maker.html'],
+  ['제작 상담','/contact'],['제작 서비스','/services'],['홈페이지 견본','/examples'],['포트폴리오','/portfolio'],['AI 무료진단','/diagnosis'],
   ['네이버 플레이스','/services/place-setup'],['상세페이지','/services/detail-page'],['로고 디자인','/services/logo'],['릴스·쇼츠','/services/reels'],
   ['구조픽 포토','/menu-photo'],['구조픽 ME','/me'],['실사네컷','/photo'],['미니 프로필','/profile'],['가격표','/pricing'],['월 구독','/#subscription'],
   ['비용 계산','/#calculator'],['진행 과정','/#process'],['자주 묻는 질문','/faq'],['마케팅 가이드','/insights']
@@ -14,7 +19,8 @@
  *{box-sizing:border-box}nav{display:flex;align-items:center;gap:30px;padding:9px 10px 9px 28px;height:60px;border-radius:44px;box-shadow:0 7px 26px #1a386910,0 1px 2px #293b5908;background:#fff}
  a,button{font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;height:42px;border:none;background:none;padding:0}
  a:hover,button:hover,[aria-current]{color:#205ef4}
- .logo{font-weight:850;font-size:22px;gap:6px;letter-spacing:-.075em;color:#111827}.logo img{width:24px}
+ .logo,.logo[aria-current]{font-weight:850;font-size:22px;gap:6px;letter-spacing:-.075em;color:#111827}.logo img{width:24px}
+ .brand{display:flex;align-items:center;gap:9px}.brand i{width:1px;height:16px;background:#c4cde0}.brand .logo[data-off]{color:#5f6f8c;font-weight:700}.brand .logo[data-off]:hover{color:#205ef4}
  .home{margin-left:auto}.apply{background:#205ef4;color:white;border-radius:32px;padding:0 22px;font-weight:750}.apply:hover{background:#154bcf;color:white}
  button{gap:7px}.arrow{width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
  [aria-expanded=true] .arrow{transform:translateY(1px) rotate(225deg)}
@@ -23,20 +29,20 @@
  section a:hover,section button:hover{background:#edf4ff}
  footer{grid-column:1/-1;display:flex;flex-wrap:wrap;border-top:1px solid #e3eaf5;margin-top:6px;padding-top:7px;color:#1754da}
  @media(max-width:850px){nav{gap:16px;padding-left:17px}.home{display:none}.apply{margin-left:auto;padding:0 15px}}
- @media(max-width:650px){:host{width:calc(100% - 22px);top:10px;font-size:13px}nav{gap:14px;height:54px;padding:7px 7px 7px 15px}.logo{font-size:18px;gap:3px}.logo img{width:20px}.apply{padding:0 13px;height:39px}nav>a.samples{display:none}nav button{order:2;font-size:0;gap:0;width:32px;margin-right:4px}nav button .arrow{height:2px;width:17px;background:currentColor;box-shadow:0 5px currentColor,0 -5px currentColor;transform:none;border:0}section{left:auto;right:0;top:61px;padding:9px}}
- @media(max-width:365px){nav{gap:9px}.apply{padding:0 9px}nav button{width:24px}nav>a.port{font-size:12px}}
+ @media(max-width:1040px){nav{gap:18px}}
+ @media(max-width:650px){:host{width:calc(100% - 22px);top:10px;font-size:13px}.brand{gap:7px}.brand i{height:13px}nav>a.port{display:none}nav{gap:14px;height:54px;padding:7px 7px 7px 15px}.logo{font-size:18px;gap:3px}.logo img{width:20px}.apply{padding:0 13px;height:39px}nav>a.samples{display:none}nav button{order:2;font-size:0;gap:0;width:32px;margin-right:4px}nav button .arrow{height:2px;width:17px;background:currentColor;box-shadow:0 5px currentColor,0 -5px currentColor;transform:none;border:0}section{left:auto;right:0;top:61px;padding:9px}}
+ @media(max-width:365px){nav{gap:8px}.logo{font-size:16px}.logo img{display:none}.apply{padding:0 9px}nav button{width:24px}}
  #local{display:contents}#local button,#local a{justify-content:flex-start;color:#205ef4;overflow:hidden;text-overflow:ellipsis}#local hr{grid-column:1/-1;border:0;border-bottom:1px solid #dae2ef;width:100%}
  </style><nav aria-label="구조픽 주 메뉴">
- <a class="logo" href="/"><img src="/favicon.svg" alt="">구조픽</a>
- <a class="port" href="/portfolio">포트폴리오</a><a class="samples" href="/examples">홈페이지 견본</a>
+ <div class="brand"><a class="logo" href="/" ${isME?'data-off':'aria-current="true"'}><img src="/favicon.svg" alt="">구조픽</a><i aria-hidden="true"></i><a class="logo" href="/me" ${isME?'aria-current="true"':'data-off'}>구조픽 ME</a></div>
+ ${isME?'<a class="port" href="/me/cases">활용사례</a><a class="samples" href="/me/features">기능</a>':'<a class="port" href="/examples">홈페이지 견본</a><a class="samples" href="/portfolio">포트폴리오</a>'}
  <button aria-expanded="false" aria-controls="services" aria-label="전체 메뉴">전체 메뉴<i class="arrow"></i></button>
- <a class="home" href="/">구조픽 홈</a><a class="apply" href="/contact">제작 상담 ↗</a></nav>
+ <a class="home" href="${isME?'/me/editor#dashboard':'/#/mypage'}">${isME?'내 페이지':'마이페이지'}</a><a class="apply" href="${isME?'/me/editor?start=1':'/maker.html#/new'}">${isME?'0원으로 시작하기':'홈페이지 만들기'}</a></nav>
  <section id="services" hidden><div id="local"></div>${navItems.map(([label,url])=>`<a href="${url}">${label}</a>`).join('')}<footer></footer></section>`
  const more=topRoot.querySelector('button'),panel=topRoot.querySelector('section'),accounts=topRoot.querySelector('footer')
  const local=topRoot.querySelector('#local')
  const apply=topRoot.querySelector('.apply')
  if(layout==='order'){apply.href='#apply';apply.textContent='2안 무료 신청 ↗'}
- if(layout==='tools'&&document.querySelector('header a[href="/me/editor"]')){apply.href='/me/editor';apply.textContent='무료로 시작하기 ↗'}
  function pageMenu(){
   local.replaceChildren()
   if(!['order','tools'].includes(layout))return
@@ -73,7 +79,7 @@
  topRoot.addEventListener('click',e=>{if(e.target.closest('a'))show(false)})
  document.addEventListener('click',e=>{if(e.target!==bar)show(false)})
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){show(false);more.focus()}})
- for(const a of topRoot.querySelectorAll('nav a:not(.logo)'))if(a.pathname===location.pathname||a.pathname!=='/'&&location.pathname.startsWith(a.pathname+'/'))a.setAttribute('aria-current','page')
+ for(const a of topRoot.querySelectorAll('nav a:not(.logo,.home,.apply)'))if(a.pathname===location.pathname||a.pathname!=='/'&&location.pathname.startsWith(a.pathname+'/'))a.setAttribute('aria-current','page')
  if(!['sample','editor'].includes(layout)&&!location.hostname.startsWith('me.')){
   document.body.append(bar)
   document.body.classList.add('gp-unified')

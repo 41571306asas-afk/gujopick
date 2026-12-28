@@ -31,6 +31,7 @@ h1,h2,h3{letter-spacing:var(--ls)}h2,.head h2{font-size:var(--h2);font-weight:va
 [data-x~=bg-dark] .btn-line,[data-x~=bg-dark] .btn-pill{color:#fff}[data-x~=bg-dark] .paper{color:var(--navy);--ink:#1b1f24;--dim:#5b6675;background:#fff}[data-x~=bg-dark] .story p{color:var(--dim)}[data-x~=bg-dark] :is(.tabs button,.ways a){background:none;border-color:var(--line);color:#fff}[data-x~=bg-dark] .tabs [aria-pressed=true]{background:#fff;color:#1b1f24}
 .head{text-align:left}[data-x~=al-c]>.wrap>.head,[data-x~=al-c] .s-top .head{text-align:center;margin-inline:auto}.head.mid{text-align:left}[data-x~=al-c] .head.mid{text-align:center}[data-x~=al-c] :is(.two,.inq,.visit-in) .head{text-align:left}
 /* 카드 */
+[data-rail] ul,.items-shelf .goods,.gallery ul{scrollbar-width:none}[data-rail] ul::-webkit-scrollbar,.items-shelf .goods::-webkit-scrollbar,.gallery ul::-webkit-scrollbar{display:none}
 .items-grid .goods,.items-course .goods,.items-round .goods,.gallery-cards .goods{grid-template-columns:repeat(var(--c,4),minmax(0,1fr))!important;gap:calc(var(--g)*1.4) var(--g)}.gallery-look .looks{grid-template-columns:repeat(var(--c,4),minmax(0,1fr))!important;gap:var(--g)}
 .goods .pic,.looks .pic{aspect-ratio:var(--xr,var(--r,1))!important}.items-shelf:not(.all):not(.flat) .goods li{flex-basis:calc((100% - var(--g)*(var(--c,4) - 1))/var(--c,4))}.items-shelf .goods{gap:var(--g)!important}
 .steps-row ol{grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:var(--g)}
