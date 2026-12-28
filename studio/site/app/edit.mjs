@@ -78,7 +78,7 @@ export async function openEditor(app,id,{templates,thumb}){
   if(!quiet)show();return true
  }
  const set=(path,v,o)=>commit(()=>{const [t,k]=spot(path,true);if(v===undefined||v===null||v==='')delete t[k];else t[k]=v},o)
- const step=(from,to)=>{if(!from.length)return;endText();to.push(E.doc);E.doc=from.pop();E.last='';E.dirty=true;keep();later();if(E.sel&&!sec(E.sel))E.sel=null;X?.closePop();paint();show()}
+ const step=(from,to)=>{if(!from.length)return;endText();to.push(E.doc);E.doc=from.pop();E.last='';E.dirty=true;keep();status('저장 안 됨');later();if(E.sel&&!sec(E.sel))E.sel=null;X?.closePop();paint();show()}
  // ---- 저장
  const later=(ms=1100)=>{clearTimeout(E.timer);E.timer=setTimeout(flush,ms)}
  function flush(){
@@ -115,7 +115,7 @@ export async function openEditor(app,id,{templates,thumb}){
  function endText(){
   const el=edit;if(!el)return;edit=null
   const max=+el.dataset.max,path=el.dataset.e,p=path.split('.');let v=el.innerText.replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim();const was=el.dataset.was.trim()
-  el.onblur=el.oninput=el.onkeydown=null;el.removeAttribute('contenteditable');status(E.dirty?'저장 안 됨':'저장됨')
+  el.onblur=el.oninput=el.onkeydown=null;el.removeAttribute('contenteditable');status(E.dirty?'저장 안 됨':E.saving?'저장 중':'저장됨')
   if(v===was){if(!v)el.classList.add('blank-t');if(stale){clearTimeout(stale);stale=setTimeout(paint,350)}return}
   if(v.length>max){v=v.slice(0,max).trim();toast(`디자인이 깨지지 않도록 ${max}자까지만 넣었습니다.`)}
   if(p[0]==='d'&&p[3]===primary(p[1])&&!v){toast('이름은 비워 둘 수 없습니다. 지우려면 내용 메뉴에서 삭제하세요.');el.innerText=was;return}
