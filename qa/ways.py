@@ -39,6 +39,13 @@ async def run(br,W,H,tag):
  for host,why in [('react.example-e.co.kr','프로그램으로'),('nowhere.example-x.co.kr','찾지 못했어요'),('blocked.example-x.co.kr','막고'),('inside.example-x.co.kr','공개된'),('http://127.0.0.1:8080/','공개된'),('localhost','공개된')]:
   await pg.goto(B+'/maker.html#/new/url/'+host.replace('/','%2F'));await pg.reload();await pg.wait_for_selector('#ref');await pg.click('[data-next]');await pg.wait_for_selector('.no1',timeout=20000);t=await pg.inner_text('.no1');ok(tag+' 분석 실패 이유 '+host,why in t and '99,000원' in t and '199,000' not in t)
  await shot(pg,tag+'-fail');await pg.click('[data-plain]');await pg.wait_for_selector('#ind');await pg.fill('#ind','전자담배매장');await pg.click('[data-next]');await name(pg);await pg.click('[data-next]');await pg.wait_for_selector('.page.see');await pg.wait_for_timeout(2000);await shot(pg,tag+'-vape');ok(tag+' 일반 제작으로 돌아오면 99,000원','99,000원' in await pg.inner_text('.cost') and '199,000' not in await pg.inner_text('main'));ok(tag+' 전자담배 제약 안내','온라인 판매가 금지' in await pg.inner_text('main'))
+ # 4. 주소를 읽지 못하면 화면 사진으로 이어간다
+ from PIL import Image,ImageDraw
+ im=Image.new('RGB',(1280,2400),'#ffffff');d=ImageDraw.Draw(im);d.rectangle((0,0,1280,80),fill='#0f5132');d.rectangle((0,80,1280,680),fill='#22352c');d.rectangle((90,300,560,360),fill='#f4f4f4');d.rectangle((90,420,260,470),fill='#f59e0b')
+ for i in range(8):d.rectangle((90+i%4*285,800+i//4*380,345+i%4*285,1100+i//4*380),fill='#d9c7a8');d.rectangle((90+i%4*285,1115+i//4*380,260+i%4*285,1135+i//4*380),fill='#333333')
+ d.rectangle((0,1700,1280,2000),fill='#0f5132');d.rectangle((0,2200,1280,2400),fill='#1b1b1b');im.save(OUT+'/shot.png')
+ await pg.goto(B+'/maker.html#/new/url/blocked.example-x.co.kr');await pg.reload();await pg.wait_for_selector('#ref');await pg.click('[data-next]');await pg.wait_for_selector('.no1',timeout=20000);await pg.set_input_files('[data-shot]',OUT+'/shot.png');await pg.wait_for_selector('.ok1',timeout=20000);t=await pg.inner_text('.ok1');await shot(pg,tag+'-shot');ok(tag+' 화면 사진에서 특징 읽기','화면 사진에서' in t,t.replace('\n',' ')[:160])
+ await pg.click('[data-next]');await pg.wait_for_selector('#ind');await pg.fill('#ind','애견카페');await pg.click('[data-next]');await name(pg);await pg.click('[data-next]');await pg.wait_for_selector('.page.see',timeout=20000);await pg.wait_for_timeout(1800);await shot(pg,tag+'-shotsee');t=await pg.inner_text('.page.see');ok(tag+' 화면 사진으로 만든 시안','99,000원' in t and '199,000' not in t)
  ok(tag+' 화면 오류 없음',not pg.errs,pg.errs[:4] or '')
 async def main():
  async with async_playwright() as p:
