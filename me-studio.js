@@ -771,11 +771,13 @@ function guard(){
  $('passOn').onclick=()=>{passed=key;$('modal').close();X.publish()}
  return true
 }
-function ready(){
+function ready(fresh){
+ if(!fresh&&pick)close()
  tool(small.matches?'':'add');status(true)
- if(empty()&&dash.hidden&&!X.entered&&!$('modal').open)start()
+ if(fresh&&empty()&&dash.hidden&&!X.entered&&!$('modal').open)start()
 }
 
+setTimeout(()=>{if(body.dataset.tool===undefined)tool(small.matches?'':'add')},3500)
 window.GP_ME_READY=true
 return {sync,panel,deck,title,palette,preview,guest,inbox,open,start,ready,guard,empty}
 }

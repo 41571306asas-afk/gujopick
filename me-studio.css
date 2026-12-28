@@ -157,6 +157,9 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 .pl i.q{height:22px;background:#c9d6fb}.pl i.q.x{background:#8fa8f6}.pl i.t{height:3px;background:#b7c6f7}.pl i.t.s{width:62%}.pl i.h{height:7px;width:72%;background:#5f82f0}.pl i.l{height:1.5px}.pl i.z{height:12px;background:none;border:1px dashed #b7c6f7}
 .pl i.r{height:7px;background:linear-gradient(90deg,#9db4f5 34%,transparent 34% 84%,#c9d6fb 84%)}.pl i.o{width:22px;height:22px;border-radius:50%;background:#aebff7}
 
+/* 불러오는 동안에는 바탕만 보여 준다 */
+.meS2:not([data-tool]) :is(#dock,#fly,#stage,#side,#pill){visibility:hidden}
+
 /* ---- 도구 설정창 ---- */
 .meS2.meStudio #design{background:none;border:0;padding:0!important;margin:0;box-shadow:none;border-radius:0}
 .meS2 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 10px}
