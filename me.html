@@ -582,8 +582,8 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=1"></script><script src="/me-templates.js?v=me4"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=1"><script src="/me-stickers.js?v=1"><\/script><script src="/me-studio.js?v=1"><\/script>')</script>
+<script src="/me-look.js?v=2"></script><script src="/me-templates.js?v=me4"></script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=2"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=1"><\/script><script src="/me-studio.js?v=2"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -2350,7 +2350,7 @@ function snapshot(){return JSON.stringify(read())+'|'+$('handle').value}
 async function changeSite(next,clone,dash){
  if(pageBusy||saving||loading)return
  if(!next&&sites.filter(x=>x.role==='owner').length>=20)return toast('계정당 페이지는 20개까지 만들 수 있어요.')
- if(!clone&&snapshot()!==saved&&!confirm('저장 전 변경사항이 사라져요. 이동할까요?'))return
+ if(!clone&&snapshot()!==saved&&!UI?.empty?.()&&!confirm('저장 전 변경사항이 사라져요. 이동할까요?'))return
  pageBusy=true
  try{
  if(next){await mine(next);if(known!==next)throw Error('페이지 권한을 확인해 주세요.')}
@@ -2364,7 +2364,7 @@ async function changeSite(next,clone,dash){
  $('manage').hidden=true;$('save').textContent=$('start').textContent='공개하기 ↗'
  $('siteConfig').hidden=false
  loadCfg(data?{title:data.config.title,summary:data.config.summary}:{})
- opened='';customized=!!clone;deck();switchTo(data?.theme||'mag');galleryView();siteMenu()
+ opened='';customized=!!clone;deck();switchTo(data?.theme||'mag');galleryView();siteMenu();if(!clone)UI?.start()
  }
  saved=snapshot();resetHistory()
  if(siteRole==='analyst'||dash){dashView='stats';if(location.hash!=='#dashboard')location.hash='dashboard';else navigate()}
@@ -2935,6 +2935,12 @@ function draw(d,slug){
  if(pub){$('qr').onclick=()=>card(true);$('story').onclick=()=>card(false)}
  if(pub)$('profileShare').onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
 }
+// 시안 비교처럼 다른 자리에 같은 모습으로 그릴 때 쓴다
+function renderTo(host,d){
+ draw(d,'preview')
+ const root=$('screen').querySelector('.site');host.replaceChildren(root)
+ return root
+}
 async function card(qr){
  try{
  const url=location.origin+location.pathname+(demo?location.hash:'')
@@ -3133,6 +3139,7 @@ function ranks(rows,src){
 async function dashboard(){
  if(initial)return
  if(!logged){if(UI){enteredDash=false;$('edit').hidden=true;$('dashboard').hidden=false;syncStudio();return UI.guest()}enteredDash=true;login();return}
+ if(UI&&!known){enteredDash=false;$('edit').hidden=true;$('dashboard').hidden=false;syncStudio();return UI.guest()}
  UI?.guest(false)
  enteredDash=false
  const seq=++request
@@ -3289,6 +3296,7 @@ async function publish(){
  if(!$('name').value.trim()||!$('en').value.trim()){panel('base');toast('이름과 영문 이름을 입력해 주세요.');return}
  if(!$('builder').checkValidity()){const bad=$('builder').querySelector(':invalid');panel(bad.closest('#publish')?'publish':bad.closest('#layout')?'layout':'base');if(bad.closest('details'))bad.closest('details').open=true;if(bad.closest('#parking'))UI?.open('social');bad.reportValidity();return}
  if(JSON.stringify(read()).length>1495000)return toast('사진 용량이 커요. 사진을 줄여 주세요.')
+ if(UI?.guard())return
  if(!logged){enteredDash=false;return login()}
  try{
  const h=$('handle').value
@@ -3641,7 +3649,7 @@ function studioStart(){
   const key=e.target.closest('button')?.dataset.target
   if(!key)return
   if(['layout','design','publish'].includes(key))return edit(key)
-  if(key==='inbox'&&logged&&!known)return toast('페이지를 먼저 공개해 주세요.')
+  if(key==='inbox'&&logged&&!known&&!UI)return toast('페이지를 먼저 공개해 주세요.')
   dashView=key;scrollTo(0,0)
   if(location.hash==='#dashboard')dashboard();else location.hash='dashboard'
  }
@@ -3713,10 +3721,10 @@ function rowControls(el,b,i,on){
 
 designInit();deck();studioStart()
 UI=window.GP_ME_STUDIO?.({
- $,esc,ico,toast,modal,api,names,sets,single,unit,sorted,defaults,freshStyle,artDefaults,bizStatus,businessNames,deck,refresh,panel,palette,insertPaletteBlock,pushUndo,switchTo,syncStyle,designSync,dxExtract,dxLogo,shrink,artRoom,sellerImport,changeSite,publish,copy,share,expand,login,dashboard,snapshot,
- get blocks(){return blocks},get style(){return style},set style(v){style=v},get theme(){return theme},get photo(){return photo},
+ $,esc,ico,toast,modal,api,swap,classifyJob,applyDoc,hydrateImage,renderTo,names,sets,single,unit,sorted,defaults,freshStyle,artDefaults,bizStatus,businessNames,deck,refresh,panel,palette,insertPaletteBlock,pushUndo,switchTo,syncStyle,designSync,dxExtract,dxLogo,shrink,artRoom,sellerImport,changeSite,publish,copy,share,expand,login,dashboard,snapshot,
+ get blocks(){return blocks},get style(){return style},set style(v){style=v},get theme(){return theme},get photo(){return photo},get gallery(){return gallery},
  get opened(){return opened},set opened(v){opened=v},get activeTab(){return activeTab},get known(){return known},get rev(){return rev},get published(){return published},get logged(){return logged},
- get sites(){return sites},get siteRole(){return siteRole},get dashView(){return dashView},set dashView(v){dashView=v},get saved(){return saved},get initial(){return initial},set entered(v){enteredDash=v}
+ get sites(){return sites},get siteRole(){return siteRole},get dashView(){return dashView},set dashView(v){dashView=v},get saved(){return saved},get initial(){return initial},get entered(){return enteredDash},set entered(v){enteredDash=v}
 })||null
 if(UI){deck();panel('layout')}
 switchTo(theme)
@@ -3753,7 +3761,8 @@ startME().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).fin
   }catch{}
  }
  lastSnap=snapNow()
- if(!rev&&!known&&!tplId&&!enteredDash&&!$('modal').open&&!$('name').value&&new URLSearchParams(location.search).get('start')==='1')$('quickME').click()
+ if(UI&&!tplId&&new URLSearchParams(location.search).get('start')!=='import')UI.ready()
+ else if(!rev&&!known&&!tplId&&!enteredDash&&!$('modal').open&&!$('name').value&&new URLSearchParams(location.search).get('start')==='1')$('quickME').click()
  if(!tplId&&!enteredDash&&!$('modal').open&&new URLSearchParams(location.search).get('start')==='import')$('moveME').click()
 })
 })()

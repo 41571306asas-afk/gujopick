@@ -52,8 +52,8 @@ const css=document.createElement('style')
 css.textContent=`
 .site.lkOn{overflow:clip}
 .site .guest small{color:inherit;opacity:.72}
-.lkScene{position:sticky;top:0;height:0;z-index:-1;pointer-events:none}
-.lkScene canvas{display:block;width:100%}
+.lkScene{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lkScene canvas{position:sticky;top:0;display:block;width:100%}
 .site.lkMove{--rule:color-mix(in srgb,var(--ink) 20%,transparent)}
 .site.lkMove .hero{background:none!important}
 .site.lkDark{text-shadow:0 1px 9px color-mix(in srgb,var(--paper) 78%,transparent)}.site.lkDark :is(.go.custom,a.meEm,.share){text-shadow:none}
@@ -289,34 +289,31 @@ function painter(canvas,id,w,h,dpr){
 }
 function thumb(canvas,id){const k=2.1;painter(canvas,id,(canvas.clientWidth||78)*k,(canvas.clientHeight||110)*k,2/k)(2.4)}
 
-let stop=()=>{}
 function scene(root,id,scroller){
- stop()
+ root.querySelector(':scope>.lkScene')?.remove()
  const box=document.createElement('div');box.className='lkScene';box.setAttribute('aria-hidden','true')
  const canvas=document.createElement('canvas');box.append(canvas);root.prepend(box)
  if(!scroller&&root.parentElement)root.parentElement.style.overflow='visible'
- let paint=null,w=0,h=0,frame=0,last=0,alive=true
+ let paint=null,w=0,h=0,last=0
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
  const size=()=>{
-  const nw=root.clientWidth,nh=Math.round(scroller?scroller.clientHeight:innerHeight)
+  const nw=root.clientWidth,nh=Math.round(scroller?(root.parentElement?.clientHeight||scroller.clientHeight):innerHeight)
   if(!nw||!nh||nw===w&&Math.abs(nh-h)<90&&nh<=h)return
   w=nw;h=nh;canvas.style.height=h+'px'
   paint=painter(canvas,id,w,h,Math.min(2,devicePixelRatio||1));paint(performance.now()/1000)
  }
+ // 다시 그려져서 화면에서 빠진 배경은 스스로 멈춘다
  const loop=now=>{
-  if(!alive)return
-  if(!root.isConnected)return stop()
-  if(now-last>32&&!document.hidden){last=now;size();if(paint)paint(now/1000)}
-  frame=requestAnimationFrame(loop)
+  if(!box.isConnected)return
+  if(now-last>32&&!document.hidden){last=now;size();if(paint&&canvas.offsetParent!==null)paint(now/1000)}
+  requestAnimationFrame(loop)
  }
- stop=()=>{alive=false;cancelAnimationFrame(frame);stop=()=>{}}
  size()
- if(calm)addEventListener('resize',size);else frame=requestAnimationFrame(loop)
+ if(calm)addEventListener('resize',size);else requestAnimationFrame(loop)
 }
 
 /* ---------- 페이지에 적용 ---------- */
 function apply(root,style,scroller){
- stop()
  const x=style.look
  if(!x||typeof x!=='object')return
  root.classList.add('lkOn')
