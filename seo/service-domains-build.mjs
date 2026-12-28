@@ -25,7 +25,7 @@ write('llms-full.txt',mapURLs(sourceFull))
 const titles={me:'구조픽 ME · 인스타 프로필 링크 및 개인 홈페이지',ad:'구조픽 AD · 소상공인 광고 및 마케팅',photo:'구조픽 PHOTO · AI 프로필·네컷·메뉴 사진',shop:'구조픽 SHOP · 쇼핑몰 홈페이지 및 입점 지원',dm:'구조픽 DM · 인스타 자동 디엠과 TikTok 댓글 DM 안내'}
 for(const n of names){
  const host=n+'.'+apex,dir='_service/'+n+'/'
- if(n==='admin'){write(dir+'robots.txt','User-agent: *\nDisallow: /\n');continue}
+ if(n==='admin'){write(dir+'robots.txt','User-agent: *\nDisallow: /\n');write(dir+'sitemap.xml',emit([]));write(dir+'llms.txt','');write(dir+'llms-full.txt','');continue}
  if(!sets[n].length)throw Error('No public URLs for '+n)
  write(dir+'sitemap.xml',emit(sets[n]))
  write(dir+'robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\n'+(n==='me'?'Disallow: /me/editor\nDisallow: /me/dashboard\n':'')+'Sitemap: https://'+host+'/sitemap.xml\n')
@@ -73,4 +73,6 @@ let admin=read('index.html')
 admin=admin.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,'').replace(/<meta\b[^>]*(?:name|property)=["'](?:robots|description|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi,'').replace(/<title>[\s\S]*?<\/title>/i,'<title>구조픽 관리자</title>')
 admin=admin.replace(/<head\b[^>]*>/i,m=>m+'<meta name="robots" content="noindex,nofollow"><script>if(!location.hash)history.replaceState(null,"","/#/admin")</script>')
 write('service-admin.html',admin)
+// Vercel static filesystem routing has precedence over configured rewrites. Do not emit these files at the output root.
+for(const f of ['index.html','sitemap.xml','robots.txt','llms.txt','llms-full.txt']){write('_service/root/'+f,read(f));fs.unlinkSync('public/'+f)}
 console.log('Service sitemap coverage:',Object.entries(sets).map(([k,v])=>k+':'+v.length).join(', '))

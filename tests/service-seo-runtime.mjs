@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import {canonicalURL,entries} from '../studio/service-domains.mjs'
+for(const f of ['index.html','robots.txt','sitemap.xml','llms.txt','llms-full.txt']){assert(!fs.existsSync('public/'+f),'static root bypasses rewrites: '+f);assert(fs.existsSync('public/_service/root/'+f))}
 const src=fs.readFileSync('public/search/routes.js','utf8')
 for(const n of ['me','ad','photo','shop','dm']){
  const path=entries[n].path,canonical=canonicalURL(path),base={href:canonical},meta={name:'og:url',content:'',getAttribute(){return this.name}},robot={content:''},doc={title:'',querySelector(s){return s.includes('canonical')?base:s.includes('robots')?robot:null},head:{querySelectorAll(){return [meta]}}}

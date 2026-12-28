@@ -4,11 +4,17 @@ const cfg=JSON.parse(fs.readFileSync('vercel.json','utf8'))
 const has=host=>[{type:'host',value:host}]
 const serviceHosts=names.map(n=>n+'.'+apex)
 const rewrite=[],redirect=[]
+const previewHost='gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app'
+const rootAssets=['sitemap.xml','robots.txt','llms.txt','llms-full.txt']
 for(const n of names){
  const host=n+'.'+apex
  rewrite.push({source:'/',has:has(host),destination:entries[n].file})
- for(const f of n==='admin'?['robots.txt']:['sitemap.xml','robots.txt','llms.txt','llms-full.txt'])rewrite.push({source:'/'+f,has:has(host),destination:'/_service/'+n+'/'+f})
+ for(const f of rootAssets)rewrite.push({source:'/'+f,has:has(host),destination:'/_service/'+n+'/'+f})
+ // An exact preview-branch hostname with a query can exercise the same rewrite pipeline without reassigning production DNS.
+ for(const [source,destination] of [['/',entries[n].file],...rootAssets.map(f=>['/'+f,'/_service/'+n+'/'+f])])rewrite.push({source,has:[...has(previewHost),{type:'query',key:'qa_service',value:n}],destination})
 }
+// Keep '/' and crawler files free of static filesystem matches; fallback preserves apex and custom host behavior.
+rewrite.push({source:'/',destination:'/_service/root/index.html'},...rootAssets.map(f=>({source:'/'+f,destination:'/_service/root/'+f})))
 rewrite.push({source:'/profiles-sitemap.xml',has:has(apex),destination:'/api/me?directory=1&profiles=1'})
 // Exact paths first, then known service groups. Retain all other old routes.
 const groups=[

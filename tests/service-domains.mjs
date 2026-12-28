@@ -4,9 +4,9 @@ import {createRequire} from 'node:module'
 import {canonicalURL,serviceCors,sameOrOfficial,hosts,entries,corsApis} from '../studio/service-domains.mjs'
 const {pathToRegexp,match}=createRequire(import.meta.url)('next/dist/compiled/path-to-regexp')
 const cfg=JSON.parse(fs.readFileSync('vercel.json','utf8'))
-function route(host,path,rules){
+function route(host,path,rules,query={}){
  for(const r of rules){
-  if(r.has?.some(h=>h.type==='host'&&h.value!==host))continue
+  if(r.has?.some(h=>(h.type==='host'&&h.value!==host)||(h.type==='query'&&h.value!==query[h.key])))continue
   const m=match(r.source)(path);if(!m)continue
   return r.destination.replace(/:([a-zA-Z]+)\*?/g,(_,k)=>Array.isArray(m.params[k])?m.params[k].join('/'):m.params[k]??'')
  }
@@ -16,6 +16,13 @@ for(const host of hosts){
  assert.equal(route(host,'/',cfg.rewrites),entries[n].file)
  assert.equal(route(host,'/robots.txt',cfg.rewrites),'/_service/'+n+'/robots.txt')
 }
+const previewHost='gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app'
+for(const n of Object.keys(entries)){
+ assert.equal(route(previewHost,'/',cfg.rewrites,{qa_service:n}),entries[n].file)
+ assert.equal(route(previewHost,'/robots.txt',cfg.rewrites,{qa_service:n}),'/_service/'+n+'/robots.txt')
+}
+assert.equal(route('gujo.me','/',cfg.rewrites,{qa_service:'me'}),'/_service/root/index.html')
+assert.equal(route(previewHost,'/',cfg.rewrites),'/_service/root/index.html')
 const redirects=[
  ['gujo.me','/me','https://me.gujo.me/'],
  ['gujo.me','/me/editor','https://me.gujo.me/me/editor'],

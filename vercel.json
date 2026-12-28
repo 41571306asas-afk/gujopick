@@ -68,6 +68,81 @@
       "has": [
         {
           "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "me"
+        }
+      ],
+      "destination": "/me-home.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "me"
+        }
+      ],
+      "destination": "/_service/me/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "me"
+        }
+      ],
+      "destination": "/_service/me/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "me"
+        }
+      ],
+      "destination": "/_service/me/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "me"
+        }
+      ],
+      "destination": "/_service/me/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "ad.gujo.me"
         }
       ],
@@ -109,6 +184,81 @@
         {
           "type": "host",
           "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/_service/ad/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "ad"
+        }
+      ],
+      "destination": "/services.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "ad"
+        }
+      ],
+      "destination": "/_service/ad/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "ad"
+        }
+      ],
+      "destination": "/_service/ad/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "ad"
+        }
+      ],
+      "destination": "/_service/ad/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "ad"
         }
       ],
       "destination": "/_service/ad/llms-full.txt"
@@ -168,6 +318,81 @@
       "has": [
         {
           "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "photo"
+        }
+      ],
+      "destination": "/booth.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "photo"
+        }
+      ],
+      "destination": "/_service/photo/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "photo"
+        }
+      ],
+      "destination": "/_service/photo/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "photo"
+        }
+      ],
+      "destination": "/_service/photo/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "photo"
+        }
+      ],
+      "destination": "/_service/photo/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "shop.gujo.me"
         }
       ],
@@ -209,6 +434,81 @@
         {
           "type": "host",
           "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/_service/shop/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "shop"
+        }
+      ],
+      "destination": "/fashion-mall-homepage.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "shop"
+        }
+      ],
+      "destination": "/_service/shop/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "shop"
+        }
+      ],
+      "destination": "/_service/shop/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "shop"
+        }
+      ],
+      "destination": "/_service/shop/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "shop"
         }
       ],
       "destination": "/_service/shop/llms-full.txt"
@@ -268,10 +568,95 @@
       "has": [
         {
           "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "dm"
+        }
+      ],
+      "destination": "/me/instagram-dm-automation.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "dm"
+        }
+      ],
+      "destination": "/_service/dm/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "dm"
+        }
+      ],
+      "destination": "/_service/dm/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "dm"
+        }
+      ],
+      "destination": "/_service/dm/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "dm"
+        }
+      ],
+      "destination": "/_service/dm/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "admin.gujo.me"
         }
       ],
       "destination": "/service-admin.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "/_service/admin/sitemap.xml"
     },
     {
       "source": "/robots.txt",
@@ -282,6 +667,121 @@
         }
       ],
       "destination": "/_service/admin/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "/_service/admin/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "/_service/admin/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "admin"
+        }
+      ],
+      "destination": "/service-admin.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "admin"
+        }
+      ],
+      "destination": "/_service/admin/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "admin"
+        }
+      ],
+      "destination": "/_service/admin/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "admin"
+        }
+      ],
+      "destination": "/_service/admin/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujopick-git-qa-service-domain-split-20261228-itpick.vercel.app"
+        },
+        {
+          "type": "query",
+          "key": "qa_service",
+          "value": "admin"
+        }
+      ],
+      "destination": "/_service/admin/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "destination": "/_service/root/index.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/_service/root/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/_service/root/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/_service/root/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "destination": "/_service/root/llms-full.txt"
     },
     {
       "source": "/profiles-sitemap.xml",
