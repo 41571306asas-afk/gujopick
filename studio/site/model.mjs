@@ -174,6 +174,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  let m=pack.media||{},focus=pack.focus||{}
  // 새 업종 팩은 화면에 필요한 자리만큼 서로 다른 사진을 나눠 받는다.
  if(A)A.keep(own('items')&&!data.items.auto?0:pack.items.length)
+ if(A&&!own('gallery')&&pkg.defaults.sections.some(s=>s.type==='gallery'&&!s.hide&&!(s.when&&!(pack.modules||[]).includes(s.when))))A.save(5)
  const shot=n=>{if(!n)return;const [name,fx,fy,z,mx,my]=Array.isArray(n)?n:[n];return {src:'media:'+name,...(/^cut-/.test(name)?{cut:true}:{}),z:z??1,...(mx!==undefined?{mx,my}:{}),fx:fx??focus[name]?.[0]??50,fy:fy??focus[name]?.[1]??50}}
  const place=n=>A?A.get(n):m[n]??m[NEAR[n]]
  const sections=pkg.defaults.sections.map(s=>{
@@ -186,7 +187,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
  const copy=Object.fromEntries(Object.entries(pack.copy||{}).map(([k,v])=>['c'+k[0].toUpperCase()+k.slice(1),v])),name=clean(label,30)||pack.label
  if(pack.en)copy.en=pack.en;if(pack.see)copy.see=pack.see
  const banners=own('banners')?data.banners:(pkg.defaults.data?.banners||[]).map(x=>({...x,image:typeof x.image==='string'?shot(place(x.image)):x.image}))
- if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:A.left().slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<6){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}}
+ if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:[...new Set([...A.saved,...A.left()])].slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<4){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}}
  // 직접 입력한 업종에 이미 들어 있는 낱말은 소개 줄에서 되풀이하지 않는다. (중고폰 매입 + 매입 · 판매)
  if(/^\{label\} /.test(copy.cKicker||'')&&copy.cKicker.slice(8).split(/[\s·]+/).some(x=>x&&name.includes(x)))copy.cKicker='{label}'
  const items=(own('items')?data.items:pack.items||[]).map((x,i)=>x.image||own('items')&&!data.items.auto?x:{...x,image:shot(A?m.items[i]:m.items?.[i%(m.items.length||1)])})
@@ -219,7 +220,7 @@ export function review(doc,pack){
  try{cleanInfo(doc.info,true)}catch(e){block.push(e.message)}
  const same=(a,b)=>JSON.stringify((a||[]).map(x=>[x.name||x.title,x.body||x.desc]))===JSON.stringify((b||[]).map(x=>[x.name||x.title,x.body||x.desc]))
  if(pack){
-  if(same(doc.data.items,pack.items)){warn.push('상품·서비스가 업종 기본 문구 그대로입니다. 실제 품목과 가격으로 바꿔 주세요.');if(pack.auto&&doc.data.items.some(x=>/\d/.test(x.price||'')))facts.push({kind:'items',text:'상품·서비스 '+doc.data.items.length+'개의 이름과 금액이 예시 그대로입니다'})}
+  if(same(doc.data.items,pack.items)){warn.push('상품·서비스가 업종 기본 문구 그대로입니다. 실제 품목과 가격으로 바꿔 주세요.');if(pack.auto)facts.push({kind:'items',text:'상품·서비스 '+doc.data.items.length+'개의 이름과 설명이 예시 그대로입니다'})}
   if(same(doc.data.steps,pack.steps)&&doc.sections.some(s=>s.type==='steps'&&!s.hide))warn.push('진행 과정이 기본 문구입니다. 실제 운영 방식과 맞는지 확인하세요.')
  }
  const n=samples(doc);if(n)warn.push('업종 기본 사진이 '+n+'장 남아 있습니다. 실제 사진으로 바꾸면 더 정확합니다. 다른 매장의 내부 사진은 정식 운영 화면에서 자동으로 빠집니다.')

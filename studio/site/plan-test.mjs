@@ -86,6 +86,13 @@ console.log('PASS 금액: 업종·견본 99,000원, 참고 사이트 총 199,000
  await act('b',id,'reopen');p=await push('b',id);assert.equal(p.order.price,99000);await act('b',id,'accept',{price:199000,signer:'시험 고객',consent:true},409);await act('b',id,'accept',{price:99000,signer:'시험 고객',consent:true})
  await act('owner',id,'paid',{price:199000,note:'n1'},409);await act('owner',id,'paid',{price:99000,note:'n1'})
  await api('b',{action:'site.design',id,ref:one.key});const e=await push('b',id,'publish',409);assert.match(e.error,/199,000원/)}
+// 4-2. 예시 금액: 고객이 정하지 않은 금액은 공개 화면에 나오지 않는다. 고친 금액과 맞다고 확인한 금액은 나온다.
+const fakeWon=/1,650,000원|850,000원|2,100,000원/
+for(const way of [{way:'trade'},{way:'sample',template:'pension-05'},{way:'sample',template:'bike'},{way:'sample',template:'supercar'}]){const id=await make('c',way);let o=await open('c',id);if(way.template==='pension-05'||way.template==='bike')assert.equal(o.draft.kind,'orig')
+ p=await push('c',id);let html=String((await visit({trial:p.order.key})).body);assert.equal(p.order.price,99000);assert.doesNotMatch(html,fakeWon,(way.template||'업종만')+' 공개 화면에 예시 금액');assert.equal((await open('c',id)).same,true)
+ o=await open('c',id);if(o.draft.kind!=='orig'){const d=structuredClone(o.draft);d.data.items[0].price='123,000원까지';await api('c',{action:'site.save',id,rev:o.rev,doc:d});p=await push('c',id);html=String((await visit({trial:p.order.key})).body);assert.match(html,/123,000원/);assert.doesNotMatch(html,fakeWon)}
+ o=await open('c',id);p=await api('c',{action:'site.publish',id,rev:o.rev,consent:true,facts:true,prices:true});if(way.template!=='supercar')assert.match(String((await visit({trial:p.order.key})).body),/1,650,000|1650000|850,000/,(way.template||'업종만')+' 확인한 금액')}
+console.log('PASS 예시 금액: 고객이 정하지 않은 금액은 공개 화면에서 문의로 표시, 고친 금액과 확인한 금액은 유지')
 console.log('PASS 방식 전환: 시안과 금액 복원, 입금 대기 중 변경 차단, 99,000원 결제 뒤 참고 디자인 게시 차단')
 
 // 5. 1시간 무료 공개: 서버 시각, 경계, 초기화 불가, 만료 뒤 결제와 같은 주소로 복구

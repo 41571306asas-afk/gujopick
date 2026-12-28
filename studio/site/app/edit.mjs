@@ -6,6 +6,7 @@ import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
 import {can} from '../package.mjs'
 import {industries} from '../../../templates/registry.mjs'
 import {tradeOf} from '../trade.mjs'
+import {samplePrices} from '../honest.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
 import {WAYS as PLANS,wayOf,won} from '../price.mjs'
 import {referTags} from '../refer.mjs'
@@ -292,7 +293,7 @@ export async function openEditor(app,id,{templates,thumb}){
   ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();if(e.target.how?.value==='pay'){d.close();return pay(true)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
+   e.preventDefault();r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(true)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
     const x=await send('site.publish',r);d.close();show()
     const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p><label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
@@ -301,10 +302,10 @@ export async function openEditor(app,id,{templates,thumb}){
   }
  }
  const copy=(q,u)=>{$('[data-copy]',q).onclick=()=>navigator.clipboard.writeText(u).then(()=>toast('주소를 복사했습니다.'),()=>{$('input',q).select();toast('주소를 길게 눌러 복사해 주세요.')})}
- const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용과 금액으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
+ const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}${(n=>n?`<fieldset class="won"><legend>예시 금액이 ${n}개 남아 있습니다</legend><label class="tog"><input type="radio" name="won" value="ask" checked> 금액 대신 ‘문의’로 표시하고 공개</label><label class="tog"><input type="radio" name="won" value="keep"> 우리 가격이 맞아 그대로 공개</label></fieldset>`:'')(samplePrices(E.doc,pack(),E.tpl))}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
  const fixes=(d,r)=>$$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
  async function send(act,r){
-  await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
+  await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{}),...(r.keep?{prices:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
  }
  // 결제: 지금 시안을 저장해 두고, 서버가 그 시안으로 다시 구한 금액에 동의를 받는다. 입금 확인은 관리자가 한다.
  async function pay(agreed){
@@ -314,7 +315,7 @@ export async function openEditor(app,id,{templates,thumb}){
   const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개 1시간이 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} 입금 신청</button></div></form>`)
   fixes(d,r)
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
+   e.preventDefault();r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
    try{const x=await send('site.order',r);if(x.order.price!==P.price)throw Error('금액이 바뀌었습니다. 다시 확인해 주세요.');await api('accept',{token:crypto.randomUUID(),id:x.order.receipt,version:x.order.version,price:x.order.price,signer:e.target.signer.value,consent:true});seen({...x.order,status:'입금 대기'});d.close();bank(x.order)}
    catch(x){toast(x.message);b.disabled=false;b.textContent=was}
   }
@@ -387,7 +388,7 @@ export async function openEditor(app,id,{templates,thumb}){
  const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving){keep();e.preventDefault();e.returnValue=''}}
  addEventListener('online',online);addEventListener('beforeunload',leave);const ro=new ResizeObserver(fit);ro.observe(stage)
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
- if(got.tpl){X=originalEditor(E,got.tpl,{commit,photoForm,tab,show,toast,holder,panel,stage,size:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
+ if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{commit,photoForm,tab,show,toast,holder,panel,stage,size:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  fit();paint();show()
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){

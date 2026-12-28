@@ -14,5 +14,7 @@ export function allot(pack){
  const used=new Set(),S=pack.shots||{},R=pack.reserve||{},free=n=>n&&!used.has(n),mark=n=>(used.add(n),n)
  const item=i=>{const n=S.i?.[i];return free(n)?mark(n):get('item')}
  const get=place=>{const two=/^(before|after)$/.test(place)&&S.b?.[place==='after'?1:0];if(free(two))return mark(two);const o=ORDER[place.replace(/\d+$/,'')]||ORDER.gallery;for(const pool of [S,R])for(const k of o){const n=(pool[k]||[]).find(x=>free(x)&&!hold.has(x));if(n)return mark(n)}for(const k of 'ghxwi'){const n=(S[k]||[]).find(free);if(n)return mark(n)}return S.g?.[used.size%S.g.length]||''} // 끝까지 모자라면 견본 사진이 남지 않게 업종 사진을 다시 쓴다
- const hold=new Set(S.b||[]);return {get,item,left:()=>[...new Set([...(S.g||[]),...(S.x||[]),...(S.h||[]),...(S.w||[])])].filter(free),keep(n){for(let i=0;i<n;i++)if(S.i?.[i])hold.add(S.i[i]);if(S.h?.length&&S.h.every(x=>hold.has(x)))hold.delete(S.h[0])},used}
+ // 사진 모음 자리에는 그 업종 사진만 먼저 남겨 둔다. 모자란 곳은 분위기 자리에 중립 사진을 쓰는 편이 자연스럽다.
+ const save=n=>{const lead=(S.h||[]).find(x=>!hold.has(x));let k=0;for(const x of S.g||[])if(k<n&&free(x)&&!hold.has(x)&&x!==lead){hold.add(x);saved.push(x);k++}}
+ const saved=[],hold=new Set(S.b||[]);return {get,item,save,saved,own:n=>Object.values(S).some(L=>Array.isArray(L)&&L.includes(n)),left:()=>[...new Set([...(S.g||[]),...(S.x||[]),...(S.h||[]),...(S.w||[])])].filter(free),keep(n){for(let i=0;i<n;i++)if(S.i?.[i])hold.add(S.i[i]);if(S.h?.length&&S.h.every(x=>hold.has(x)))hold.delete(S.h[0])},used}
 }

@@ -1,7 +1,7 @@
 // 계산된 모양에서 디자인 특징만 뽑는다. 상대 사이트의 문구, 사진, 로고, 코드는 결과에 담지 않는다(숫자, 색, 배치, 순서만 남긴다).
 import {parseHtml,parseCss,cascade,walk,says,find,color,len} from './parse.mjs'
 import {stop} from './net.mjs'
-const PC=1280,MO=390
+const PC=1440,MO=390
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 const hsl=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;return {s:d?d/(1-Math.abs(2*l-1)):0,l,h:!d?0:M===r?((g-b)/d+6)%6*60:M===g?((b-r)/d+2)*60:((r-g)/d+4)*60}}
 const mid=(a,d)=>{a=a.filter(x=>Number.isFinite(x)).sort((x,y)=>x-y);return a.length?a[a.length>>1]:d},mode=(a,d)=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return [...m].sort((x,y)=>y[1]-x[1]||y[0]-x[0])[0]?.[0]??d}
@@ -85,7 +85,13 @@ function kind(d,i,last){
  if(is('visit'))return 'visit'
  if((d.photo||d.wide)&&d.t.length<240)return 'panel';if(d.t.length<170)return 'banner';return 'story'
 }
-export function measure(doc,css,url){
+// 읽은 자리를 글로 남긴다. 프리뷰에서 실제 사이트를 맞춰 볼 때만 쓴다.
+export function trace(doc,D,header){
+ const line=(e,d)=>' '.repeat(d)+e.tag+(e.id?'#'+e.id:'')+[...e.cls].slice(0,3).map(c=>'.'+c).join('')+(e.pc?` ${e.pc.hide?'숨김 ':''}${e.pc.d}/${e.pc.pos}${e.pc.s.float?'/'+e.pc.s.float:''} w${Math.round(e.pc.box)} h${Math.round(e.pc.h||0)} ${bgOf(e)||''} ${e.pc.s.color||''}`:''),out=[]
+ ;(function go(e,d){if(out.length>60||d>8)return;out.push(line(e,d));for(const k of kids(e))go(k,d+1)})(header||doc.body,0)
+ return {head:out,parts:D.map(d=>`${line(d.e,0)} | ${kind(d)} 글${d.mass} 사진${d.im.length}${d.photo?' 배경사진':''}${d.wide?' 넓은사진':''}${d.G?` 칸${d.G.c}x${d.G.n}${d.G.slide?' 넘김':''}`:''} "${says(d.e).trim().replace(/\s+/g,' ').slice(0,46)}"`)}
+}
+export function measure(doc,css,url,note){
  cascade(doc,css,PC);cascade(doc,css,MO);const B=doc.body;mass(B)
  const html=doc.scripts.map(s=>s.src+' '+s.code.slice(0,4000)).join('\n'),all=[];walk(B,e=>{all.push(e)})
  const text=says(B).trim().length,shown=all.filter(e=>seen(e))
@@ -125,8 +131,9 @@ export function measure(doc,css,url){
   const f=(e,w)=>{let x=0,k=e;while(k&&k!==header){const p=k.up;if(!p?.pc)break;const s=kids(p).filter(c=>seen(c)&&mass(c)>0&&c.pc.pos!=='absolute');if(s.length>1&&cols(p,'pc')>1)return s.indexOf(k)/(s.length-1);if(p.pc.s['text-align']==='center')x=.5;k=p}return x}
   const row=nav&&logo&&(function same(a,b){let k=a;while(k&&k!==header.up){if((function inn(e){return e===b||kids(e).some(inn)})(k))return k;k=k.up}return null})(logo,nav),one=row&&cols(row,'pc')>1
   HD.k=logo&&!one&&nav?(logo.pc.s['text-align']==='center'||logo.up?.pc?.s['text-align']==='center'||/auto/.test(logo.pc.s.margin||'')?'mid':'two'):'row'
-  if(nav&&one){const s=kids(row).filter(k=>seen(k)&&mass(k)>0),at=s.findIndex(k=>(function inn(e){return e===nav||kids(e).some(inn)})(k));HD.menu=/flex-end|right/.test((row.pc.s['justify-content']||'')+(nav.pc.s['text-align']||''))||at===s.length-1?'r':at===1&&s.length===2?'r':at===1?'c':'l'}else HD.menu=nav&&(nav.pc.s['text-align']==='center'||/center|space/.test(nav.pc.s['justify-content']||'')||HD.k==='mid')?'c':'l'
-  if(HD.k!=='row'&&nav){let k=nav,c=null;while(k&&k!==header&&!c){c=bgOf(k);k=k.up}if(!c)c=L.filter(e=>(function inn(x){return x===e||kids(x).some(inn)})(nav)).map(e=>bgOf(e)).find(Boolean)||null;if(c&&c!==(bgOf(header)||bgOf(B)||'#ffffff'))HD.nav=c}
+  const tall=header.pc.h||mid(L.filter(e=>e.pc.h>=44&&e.pc.h<=160&&e.pc.box>700).map(e=>e.pc.h),0);if(HD.k!=='row'&&tall&&tall<=112&&!(logo.pc.h>tall*.8&&nav.pc.h>=36&&logo.pc.h+nav.pc.h<=tall+4)){HD.k='row';HD.flat=1}
+  if(nav&&one){const s=kids(row).filter(k=>seen(k)&&mass(k)>0),at=s.findIndex(k=>(function inn(e){return e===nav||kids(e).some(inn)})(k));HD.menu=/flex-end|right/.test((row.pc.s['justify-content']||'')+(nav.pc.s['text-align']||''))||at===s.length-1?'r':at===1&&s.length===2?'r':at===1?'c':'l'}else HD.menu=HD.flat?(/right/.test((nav.pc.s.float||'')+(nav.up?.pc?.s.float||''))||nav.pc.s.right!==undefined&&nav.pc.s.left===undefined?'r':'c'):nav&&(nav.pc.s['text-align']==='center'||/center|space/.test(nav.pc.s['justify-content']||'')||HD.k==='mid')?'c':'l'
+  delete HD.flat;if(HD.k!=='row'&&nav){let k=nav,c=null;while(k&&k!==header&&!c){c=bgOf(k);k=k.up}if(!c)c=L.filter(e=>e.pc.box>700&&(function inn(x){return x===e||kids(x).some(inn)})(nav)).map(e=>bgOf(e)).find(Boolean)||null;if(c&&c!==(bgOf(header)||bgOf(B)||'#ffffff'))HD.nav=c}
   HD.h=Math.round(Math.min(150,Math.max(52,header.pc.h||mid(L.filter(e=>e.pc.h>=44&&e.pc.h<=160).map(e=>e.pc.h),0)||(HD.k==='row'?80:124))));HD.n=nav?Math.min(9,count(nav,e=>e.tag==='a'&&e.up.tag!=='a'&&says(e).trim())):0;HD.call=/tel:|0\d{1,2}-\d{3,4}-\d{4}|1\d{3}-\d{4}/.test(L.map(e=>e.attrs.href||'').join(' ')+says(header))?1:0
  }
  // ---- 크기, 색, 글자
@@ -152,6 +159,7 @@ export function measure(doc,css,url){
   if(t==='story'&&d.split)x.f=d.split.side==='r'?1:0
   order.push({t,x})
  }
+ note?.(trace(doc,D,header))
  return {v:1,host:url.hostname.replace(/^www\./,''),
   c:{bg:page,ink,accent:A,accent2:A2,nav:HD.nav||null,soft:bgs.find(b=>lum(b)>.62)||null,dark:bgs.find(b=>lum(b)<.25)||null,head:header&&(bgOf(header)||null),foot:footer&&(bgOf(footer)||kids(footer).map(k=>k.pc&&bgOf(k)).find(Boolean)||null)},
   w:clampN(width,900,1600),pad:mid(D.map(d=>d.pad).filter(p=>p>8),0),

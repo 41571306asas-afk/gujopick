@@ -12,7 +12,8 @@ import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
 import {isOrig,fit,composeOrig,reviewOrig} from './orig-model.mjs'
 import {pinned,pin} from './originals.mjs'
-import {refer,referShot,referSpec} from './refer/index.mjs'
+import {samplePrices,clearPrices} from './honest.mjs'
+import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
@@ -101,6 +102,7 @@ export async function siteAction(u,b){
  must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
  if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
  // 참고 사이트 분석. 실패하면 이유를 그대로 돌려주고 아무것도 만들지 않는다.
+ if(act==='refer'&&b.trace&&process.env.VERCEL_ENV==='preview'){const n=[];try{const r=await analyze(text(b.url,500),{note:x=>n.push(x)});return {...n[0],spec:r.spec,stats:r.stats}}catch(e){return {fail:e.code||'오류',...n[0]}}}
  if(act==='refer')return b.image?await referShot(u,(k=>{must(/^img-[a-f0-9]{64}$/.test(k),'화면 사진을 다시 올려 주세요.');return k})(b.image)):await refer(u,text(b.url,500))
  if(act==='create'){
   // 업종 한 줄로 문구, 상품, 사진, 양식을 정한다. 알 수 없는 업종은 추측하지 않고 화면에서 되묻는다.
@@ -123,7 +125,7 @@ export async function siteAction(u,b){
  const sameWay=async d=>{const way=wayOf(d,isRefer(d)?'':site.way==='trade'?'trade':'sample');if(way!==(site.way||'sample')||d.tpl.id!==site.tpl.id)await change(s=>{const o=own(s,u,id);o.way=way;o.tpl={id:d.tpl.id,version:d.tpl.version,title:d.tpl.title};return {}})}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&JSON.stringify(row.live.doc)===JSON.stringify(row.draft)}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
@@ -134,10 +136,11 @@ export async function siteAction(u,b){
   const how={open:act==='publish'}
   must(b.consent===true,'업체 정보와 사진 공개에 동의해 주세요.')
   const row=await load();must(row.rev===b.rev,'저장이 끝나지 않았습니다. 잠시 뒤 다시 게시해 주세요.')
-  const orig=isOrig(row.draft),doc=normalize(row.draft,{strict:true}),r=orig?reviewOrig(doc,await tplOf(doc),{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
+  const orig=isOrig(row.draft),tpl=orig?await tplOf(row.draft):null;let doc=normalize(row.draft,{strict:true});const r=orig?reviewOrig(doc,tpl,{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
+  if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
-  const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc}})
+  const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
