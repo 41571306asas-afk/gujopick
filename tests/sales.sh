@@ -8,7 +8,7 @@ P="psql -q -v ON_ERROR_STOP=1"
 $P -d postgres -c 'drop database if exists gp_sales_test' -c 'drop role if exists anon' -c 'drop role if exists authenticated' -c 'drop role if exists service_role' -c 'create database gp_sales_test'
 T="$P -d gp_sales_test"
 $T -f tests/sales-base.sql -f studio/live.sql -f db/tm.sql -f db/sales.sql
-$T -At -f tests/sales.sql -f tests/sales-close.sql
+$T -At -f tests/sales.sql -f tests/sales-rate.sql -f tests/sales-close.sql
 # 서로 다른 고객 20명이 기준 건수 경계에서 동시에 결제하고, 같은 요청이 3번씩 온다.
 $T >/dev/null <<'S'
 insert into gp.tm_staff(id,label) values('9009','동시');
