@@ -1083,7 +1083,12 @@ function ready(fresh){
  const first=()=>{if(!dash.hidden)return;removeEventListener('hashchange',first);tool(small.matches?'':'add')}
  addEventListener('hashchange',first);first()
  status(true)
- if(fresh&&empty()&&dash.hidden&&!X.entered&&!$('modal').open)start()
+ if(fresh&&empty()&&dash.hidden&&!X.entered&&!$('modal').open){
+  // 메인의 gujo.me/아이디 칸에서 적어 온 주소를 공개 단계의 주소 칸에 미리 넣는다(?at=)
+  const at=(new URLSearchParams(location.search).get('at')||'').normalize('NFC').toLowerCase()
+  if(!$('handle').value&&/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(at)){$('handle').value=at;$('handle').oninput()}
+  start()
+ }
 }
 
 setTimeout(()=>{if(body.dataset.tool===undefined&&dash.hidden)tool(small.matches?'':'add')},3500)
