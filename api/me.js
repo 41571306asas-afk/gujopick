@@ -58,7 +58,8 @@ async function directory(res){
 // 구조픽이 직접 만들어 둔 예시 페이지. 회원 페이지와 같은 주소로 열린다
 let samples
 function show(h){
- if(!samples){const box={};new Function('window',readFileSync(path.join(process.cwd(),'me-show.js'),'utf8'))(box);samples=box.GP_ME_SHOW}
+ // 예시를 못 읽어도 회원 페이지는 열려야 한다
+ if(!samples)try{const box={};new Function('window',readFileSync(path.join(process.cwd(),'me-show.js'),'utf8'))(box);samples=box.GP_ME_SHOW||{}}catch(e){console.error('me-show',e.message);samples={}}
  return Object.hasOwn(samples,h)?samples[h]:null
 }
 async function publicSite(req,res){

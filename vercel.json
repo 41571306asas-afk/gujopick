@@ -565,6 +565,11 @@
       "permanent": true
     },
     {
+      "source": "/me-home.html",
+      "destination": "/me",
+      "permanent": true
+    },
+    {
       "source": "/pension/index.html",
       "destination": "/pension/",
       "permanent": true
