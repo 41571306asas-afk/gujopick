@@ -359,6 +359,7 @@ if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[me-commerce]'))execFileSync
 fs.copyFileSync('me-service.html','public/me-service.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')
 for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-studio.css'])fs.copyFileSync(f,'public/'+f)
+fs.cpSync('me-assets','public/assets',{recursive:true})
 for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js'])execFileSync('node',['--check','public/'+f])
 execFileSync('node',['--check','public/me-templates.js'])
 const identity=await import('./portfolio/identity.mjs')

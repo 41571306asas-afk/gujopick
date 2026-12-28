@@ -15,6 +15,7 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 | `me-look.js` | 움직이는 배경 12종, 글꼴 26종, 버튼 그림자·움직임, 프로필 배치 | 편집기 + 공개 페이지 |
 | `me-studio.js`, `me-studio.css` | 편집기 화면 (시안 고르기, 네모 칸 도구, 가운데 휴대폰, 편집창, 구조도, 손님·성과) | 편집기만 |
 | `me-drafts.js` | 업종 11종의 시안 재료와 구조 6가지. 가격·영업시간은 지어내지 않고 '문의'로 둔다 | 편집기만 |
+| `me-assets/` | 예시 인물(서하린) 사진. 빌드 때 `/assets/`로 복사 | 시안, 템플릿, 예시 |
 | `me-stickers.js` | 스티커 29종. 원본은 `design/me-stickers.py` | 편집기만 |
 
 - `me.html`은 `UI?.sync / deck / panel / preview / palette / guest / inbox / start / ready / guard / empty`로만 새 화면과 연결된다. 새 파일을 못 불러오면 예전 화면으로 동작한다.
@@ -23,7 +24,10 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 - '크게 보기'는 `고치기`(누르면 편집)와 `손님처럼 보기`(실제로 눌러 봄) 두 가지다.
 - 시안에 든 예시 사진·메뉴가 남아 있으면 공개 전에 한 번 묻는다(`guard`). 예시 사진 표시는 이 브라우저의 `gp-me-example`에만 남는다.
 - 공개 페이지의 움직이는 배경은 `.lkScene`(absolute) 안의 canvas(sticky)다. 바깥 상자를 sticky로 되돌리면 첫 사진 위에 빈 띠가 생긴다.
-- 새 저장 값은 `style.look` 하나다: `scene, font, hero, tone, shade, depth, radius, fx, btnText`.
+- 새 저장 값은 `style.look` 하나다: `scene, font, hero, tone, shade, depth, radius, fx, btnText`와 아래 둘.
+  - `look.only[블록 id 또는 me]`: 그 블록에만 주는 값(`btn, btnText, shape, radius, shade, depth, fx, font, ink`). 버튼·글꼴 도구는 고른 블록이 있으면 기본으로 여기에 쓴다('이 블록만 / 페이지 전체').
+  - `look.offer = {id, who}`: 협업 제안. 라벨이 '협업 제안'인 문의 블록 하나를 이름 아래 단추로 옮겨 보여 준다. 접수는 기존 문의와 같다. `who:'biz'`면 회사 이름과 사업자등록번호를 필수로 묻고 번호 형식만 확인한다.
+  - `tone`의 `keep`은 색을 건드리지 않는다는 뜻, `flat`은 버튼에만 색을 넣고 카드 바탕은 그대로 둔다는 뜻이다. 예전 페이지에서 버튼 하나를 바꿀 때 전체가 달라지지 않게 한다.
 - **서버 함수 `gujopick-me`에 `supabase/functions/gujopick-me/look.ts`를 붙여야 `style.look`이 저장된다.** `if(s.artwork!=null)...` 다음 줄에 `if(s.look)st.look=cleanLook(s.look)`. 붙이기 전에는 저장은 되지만 이 값만 빠진다. 서버를 먼저 올리고 화면을 나중에 올린다.
 - 함께 고친 오류: 블록을 끌 때 한 칸씩만 움직이던 문제, 방명록 '글 남기기' 글자가 안 보이던 문제, 영문 이름을 안 쓰면 공개가 막히던 문제.
 

@@ -1,7 +1,7 @@
 /* 구조픽 ME 예시 템플릿 36종. 실제 고객 사례가 아닌 예시 템플릿이다. */
 (function(){
 const P={
- hair:'/assets/hair-main-f5w61w1r.jpg',cafe:'/assets/cafe-space-7hs6xd2a.jpg',latte:'/assets/insta-latte-h0jc65fv.jpg',night:'/assets/cine-night-7c49ff8m.jpg',
+ harin:'/assets/harin-main-2ddb8d63.jpg',hair:'/assets/hair-main-f5w61w1r.jpg',cafe:'/assets/cafe-space-7hs6xd2a.jpg',latte:'/assets/insta-latte-h0jc65fv.jpg',night:'/assets/cine-night-7c49ff8m.jpg',
  booth:'/booth-sample.webp',solo:'/booth-solo.webp',car:'/forge13-1.webp',car2:'/forge-colors.webp',studio:'/forge-stories.webp',tall:'/forge-tall.webp',
  fashion:'/meimg-0.jpg',fashion2:'/meimg-1.jpg',fashion3:'/meimg-2.jpg',fashion4:'/meimg-3.jpg',
  minjun:'/mini-minjun.webp',yuna:'/mini-yuna.webp',g63:'/g63-open.webp'
@@ -23,7 +23,7 @@ const CATS=[
 // [이름, 영문, 직업, 소개, 태그, 사진키, 테마, 배경, 글자, 포인트, 대표문구, 항목1, 항목2, 가격/조건]
 const T={
 profile:[
- ['서하린','Harin Seo','포토그래퍼','낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.','여행, 필름, 커피','hair','mag','#f7f2e9','#362b27','#9e422a','서울의 하루를 기록합니다','공간 스냅','브랜드 스토리','180,000원부터'],
+ ['서하린','Harin Seo','포토그래퍼','낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.','여행, 필름, 커피','harin','mag','#f7f2e9','#362b27','#9e422a','서울의 하루를 기록합니다','공간 스냅','브랜드 스토리','180,000원부터'],
  ['민준','Minjun','브랜드 디자이너','작은 가게의 첫인상을 설계합니다.\n로고부터 SNS 화면까지 한 번에 정리해요.','로고, 브랜딩, SNS','minjun','minimal','#ffffff','#132542','#2356e7','브랜드의 첫 화면을 만듭니다','로고 상담','SNS 템플릿','49,000원부터'],
  ['유나','Yuna','요가 강사','몸과 마음이 가벼워지는 시간을 안내해요.\n초보자도 편하게 시작할 수 있어요.','요가, 명상, 홈트','yuna','minimal','#f4f5ee','#20332c','#096147','오늘, 내 몸에 집중해요','온라인 클래스','1:1 코칭','월 29,000원부터']],
 card:[

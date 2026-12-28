@@ -58,11 +58,11 @@ css.textContent=`
 .site.lkMove .hero{background:none!important}
 .site.lkDark{text-shadow:0 1px 9px color-mix(in srgb,var(--paper) 78%,transparent)}.site.lkDark :is(.go.custom,a.meEm,.share){text-shadow:none}
 .site.lkMove.lk-solid{--edge2:var(--btn)}
-.site.lkOn .info .go.custom:not(.outline),.site.lkOn a.meEm{background:var(--btn);color:var(--btnText)}
-.site.lkOn .info .go.custom.outline{border-color:var(--btn)}
-.site.lkOn.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkOn a.meCard:not(.meEm),.site.lkOn .bizCard{background:color-mix(in srgb,var(--paper) 72%,white);color:var(--ink);border:1px solid var(--rule)}
+.site.lkTint .info .go.custom:not(.outline),.site.lkTint a.meEm{background:var(--btn);color:var(--btnText)}
+.site.lkTint .info .go.custom.outline{border-color:var(--btn)}
+.site.lkTint.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkCard a.meCard:not(.meEm),.site.lkCard .bizCard{background:color-mix(in srgb,var(--paper) 72%,white);color:var(--ink);border:1px solid var(--rule)}
 .site.lkMove.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkMove a.meCard:not(.meEm),.site.lkMove .bizCard{background:color-mix(in srgb,var(--paper) 42%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.site.lkOn .info .bizCard button.go.custom:not(.outline){background:var(--btn)!important;color:var(--btnText)!important}
+.site.lkTint .info .bizCard button.go.custom:not(.outline){background:var(--btn)!important;color:var(--btnText)!important}
 .site.lkRad .info .go.custom,.site.lkRad a.meCard,.site.lkRad .bizCard,.site.lkRad .info .bizCard button.go.custom{border-radius:var(--rad)!important}
 .site.lkRad a.meCard>img{border-radius:max(0px,calc(var(--rad) - 6px))}
 .site.lkRad a.meCard.large{border-radius:min(var(--rad),26px)!important}.site.lkRad a.meCard.large>img{border-radius:0}.site.lkRad .bizCard{border-radius:min(var(--rad),24px)!important}
@@ -70,7 +70,7 @@ css.textContent=`
 .site.lk-solid :is(.go.custom:not(.bizCard *),a.meCard,.bizCard){box-shadow:calc(var(--dep)*1px) calc(var(--dep)*1px) 0 var(--edge2,color-mix(in srgb,var(--ink) 88%,transparent));border:1.5px solid var(--edge2,var(--ink))}
 .site.lk-press :is(.go.custom:not(.bizCard *),a.meCard,.bizCard){box-shadow:0 calc(var(--dep)*1px) 0 color-mix(in srgb,var(--btn) 62%,#111827)}
 .site.lk-press :is(.go.custom,a.meCard):active{transform:translateY(calc(var(--dep)*.7px));box-shadow:none}
-.site.lkOn .info.linkBox{padding-block:calc(var(--space,5cqw)*.36 + var(--dep,0)*.4px)}
+.site.lkTint .info.linkBox{padding-block:calc(var(--space,5cqw)*.36 + var(--dep,0)*.4px)}
 .site.phonePage.lkH .names .big{font-size:calc(clamp(19px,6.1cqw,29px)*var(--nameK,1))!important;letter-spacing:-.03em}
 .site.phonePage.lkH-round .portraitCrop,.site.phonePage.lkH-square .portraitCrop{width:33cqw;max-width:158px;margin:18cqw auto 4cqw;mask-image:none;-webkit-mask-image:none;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--paper) 40%,white),0 8px 26px #0b12282e}
 .site.phonePage.lkH-square .portraitCrop{border-radius:30%}
@@ -79,13 +79,25 @@ css.textContent=`
 .site.phonePage.lkH-cover .lkCover{height:42cqw;overflow:hidden;position:relative}
 .site.phonePage.lkH-cover .lkCover img{position:absolute;inset:-12%;width:124%;height:124%;max-width:none;object-fit:cover;filter:blur(16px) saturate(1.25)}
 .site.phonePage.lkH-cover .portraitCrop{width:29cqw;max-width:140px;margin:-15cqw auto 3cqw;mask-image:none;-webkit-mask-image:none;border-radius:50%;box-shadow:0 0 0 4px var(--paper)}
+/* 블록 하나에만 준 버튼 모양 (style.look.only) */
+.site .x1c:not(.outline){background:var(--btn)!important;color:var(--btnText)!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.site .x1c.outline{background:none!important;border:1.5px solid var(--btn)!important;color:inherit!important}
+.site .x1t{color:var(--btnText)!important}
+.site .x1r{border-radius:var(--rad)!important}
+.site .x1s-none{box-shadow:none!important}.site.lk-solid .x1s-none:not(.outline){border-color:transparent!important}
+.site .x1s-soft{box-shadow:0 calc(var(--dep)*.8px) calc(var(--dep)*2.6px) #0a10242e!important}
+.site .x1s-solid{box-shadow:calc(var(--dep)*1px) calc(var(--dep)*1px) 0 color-mix(in srgb,var(--ink) 88%,transparent)!important;border:1.5px solid var(--ink)!important}
+.site .x1s-press{box-shadow:0 calc(var(--dep)*1px) 0 color-mix(in srgb,var(--btn) 62%,#111827)!important}
+/* 이름 아래 협업 제안 단추 */
+.site .lkOffer{display:inline-flex;align-items:center;gap:7px;min-height:42px;margin:13px 0 2px;padding:0 17px 0 14px;border:1.5px solid currentColor;border-radius:99px;background:color-mix(in srgb,var(--paper) 46%,transparent);color:var(--ink);font:inherit;font-size:14px;font-weight:650;letter-spacing:-.02em;line-height:1.2;cursor:pointer;text-shadow:none}
+.site .lkOffer svg{width:18px;height:18px;flex:none}
 @media(prefers-reduced-motion:no-preference){
-.lkFx-beat .lkHot{animation:lkBeat 1.9s ease-in-out infinite}
-.lkFx-ring .lkHot{animation:lkRing 1.8s ease-out infinite}
-.lkFx-sway .lkHot{animation:lkSway 2.6s ease-in-out infinite}
-.lkFx-hop .lkHot{animation:lkHop 2.2s ease infinite}
-.lkFx-shine .lkHot{position:relative;overflow:hidden}
-.lkFx-shine .lkHot::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#ffffffa8 50%,transparent 62%);transform:translateX(-110%);animation:lkShine 2.8s ease-in-out infinite;pointer-events:none}
+.lkFx-beat .lkHot,.x1f-beat{animation:lkBeat 1.9s ease-in-out infinite}
+.lkFx-ring .lkHot,.x1f-ring{animation:lkRing 1.8s ease-out infinite}
+.lkFx-sway .lkHot,.x1f-sway{animation:lkSway 2.6s ease-in-out infinite}
+.lkFx-hop .lkHot,.x1f-hop{animation:lkHop 2.2s ease infinite}
+.lkFx-shine .lkHot,.x1f-shine{position:relative;overflow:hidden}
+.lkFx-shine .lkHot::after,.x1f-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#ffffffa8 50%,transparent 62%);transform:translateX(-110%);animation:lkShine 2.8s ease-in-out infinite;pointer-events:none}
 }
 @keyframes lkBeat{0%,36%,100%{transform:scale(1)}12%{transform:scale(1.035)}22%{transform:scale(1)}29%{transform:scale(1.022)}}
 @keyframes lkRing{0%{outline:0 solid var(--btn);outline-offset:0;outline-color:color-mix(in srgb,var(--btn) 65%,transparent)}70%,100%{outline:9px solid transparent;outline-offset:2px}}
@@ -313,10 +325,50 @@ function scene(root,id,scroller){
 }
 
 /* ---------- 페이지에 적용 ---------- */
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')
+const shapes=['pill','soft','square','outline','line']
+const buttonsIn=n=>[...n.querySelectorAll('a.go,button.go,a.meCard,.share')]
+const blockIn=(root,id)=>id==='me'?root.querySelector('.hero'):/^b[a-f0-9]{12}$/.test(id)?root.querySelector('[data-block="'+id+'"]'):null
+function one(root,id,o,style){
+ const n=blockIn(root,id);if(!n||!o)return
+ if(hex(o.ink)){n.style.setProperty('--ink',o.ink);n.style.color=o.ink}
+ const fam=o.font==='base'?'"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif':o.font?fontCSS(o.font):''
+ if(fam){n.style.fontFamily=fam;for(const t of n.querySelectorAll('.big,.subname'))t.style.setProperty('font-family',fam,'important')}
+ if(id==='me')return
+ for(const b of buttonsIn(n)){
+  if(shapes.includes(o.shape)&&!b.matches('.meCard,.share')){b.classList.remove('custom',...shapes);if(o.shape!=='line'||b.closest('.bizCard'))b.classList.add('custom');if(o.shape!=='line')b.classList.add(o.shape)}
+  if(o.shape==='outline')b.classList.add('outline')
+  const line=o.shape==='line'&&!b.closest('.bizCard')
+  if(hex(o.btn)||o.shape==='outline'){
+   const c=hex(o.btn)?o.btn:hex(style.look?.btn)?style.look.btn:hex(style.pop)?style.pop:'#274fff'
+   b.style.setProperty('--btn',c);if(!hex(o.btnText))b.style.setProperty('--btnText',light(c)?'#151a26':'#ffffff')
+   if(line)b.style.color=c;else b.classList.add('x1c')
+  }
+  if(hex(o.btnText)){b.style.setProperty('--btnText',o.btnText);b.classList.add('x1t')}
+  if(Number.isFinite(o.radius)&&!line){b.style.setProperty('--rad',Math.max(0,Math.min(40,o.radius))+'px');b.classList.add('x1r')}
+  if(Object.hasOwn(shades,o.shade)&&!line){b.style.setProperty('--dep',String(Math.max(1,Math.min(12,o.depth||4))));b.classList.add('x1s-'+o.shade)}
+  if(Object.hasOwn(fx,o.fx)){b.classList.remove('lkHot');if(o.fx!=='none')b.classList.add('x1f-'+o.fx)}
+ }
+}
+// 협업 제안은 문의 블록 하나를 이름 아래 단추로 옮겨 보여 주는 것이다
+function putOffer(root,id){
+ const n=id==='me'?null:blockIn(root,id),send=n?.querySelector('[data-send]'),names=root.querySelector('.hero .names');if(!send||!names)return
+ const b=document.createElement('button');b.type='button';b.className='lkOffer'
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 5.500h17v13h-17zM4 6.500l8 6.500 8-6.500"/></svg>협업 제안'
+ b.onclick=()=>send.click()
+ const row=document.createElement('div');row.append(b);names.append(row);n.remove()
+}
 function apply(root,style,scroller){
  const x=style.look
  if(!x||typeof x!=='object')return
- root.classList.add('lkOn')
+ const {only,offer,...whole}=x
+ if(offer)putOffer(root,offer.id)
+ // tone 'keep': 색은 그대로 두고 고른 것만 바꾼다. 'flat': 모든 버튼에 색을 넣되 카드 바탕은 그대로 둔다. 값이 이것뿐이면 페이지 전체에는 손대지 않는다
+ if(Object.keys(whole).some(k=>k!=='tone'||whole[k]!=='keep'))applyAll(root,style,x,scroller)
+ if(only)for(const [id,o] of Object.entries(only))one(root,id,o,style)
+}
+function applyAll(root,style,x,scroller){
+ root.classList.add('lkOn');if(x.tone!=='keep')root.classList.add('lkTint');if(!['keep','flat'].includes(x.tone))root.classList.add('lkCard')
  const cs=getComputedStyle(root)
  const pop=/^#[0-9a-f]{6}$/i.test(x.btn||'')?x.btn:/^#[0-9a-f]{6}$/i.test(style.pop||'')?style.pop:(cs.getPropertyValue('--pop').trim()||'#274fff')
  root.style.setProperty('--btn',pop)
@@ -341,5 +393,5 @@ function apply(root,style,scroller){
  if(Object.hasOwn(fx,x.fx)&&x.fx!=='none'){root.classList.add('lkFx-'+x.fx);first.forEach(b=>b.classList.add('lkHot'))}
  if(Object.hasOwn(scenes,x.scene)){root.classList.add('lkMove');if(!light(scenes[x.scene][1]))root.classList.add('lkDark');root.style.backgroundImage='none';scene(root,x.scene,scroller)}
 }
-window.GP_ME_LOOK={fonts,scenes,fx,shades,heroes,apply,thumb,fontCSS,light}
+window.GP_ME_LOOK={buttonsIn,blockIn,fonts,scenes,fx,shades,heroes,apply,thumb,fontCSS,light}
 })()

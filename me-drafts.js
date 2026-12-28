@@ -5,8 +5,8 @@
 const A=n=>'/assets/'+n+'.jpg'
 const packs={
  creator:{chip:'크리에이터',name:'서하린',job:'크리에이터',tags:'일상, 여행, 기록',bio:'좋아하는 장면을 기록하고 나눠요.\n협업 제안은 편하게 남겨 주세요.',
-  photos:[A('hair-main-f5w61w1r'),A('insta-latte-h0jc65fv'),A('cine-alley-n01a0my2'),A('insta-dessert-xnmrh7vv'),A('cine-night-7c49ff8m')],hero2:A('content-cafe-9vga85v9'),
-  main:['inquiry','협업 제안하기','어떤 작업을 함께하고 싶으신지 알려 주세요.','브랜드와 일정을 적어 주세요.'],head:'함께 만들고 싶은 이야기가 있다면',
+  photos:['/assets/harin-main-2ddb8d63.jpg',A('insta-latte-h0jc65fv'),A('cine-alley-n01a0my2'),A('insta-dessert-xnmrh7vv'),A('cine-night-7c49ff8m')],hero2:'/assets/harin-main-2ddb8d63.jpg',
+  main:['inquiry','궁금한 점 남기기','질문도 응원도 편하게 남겨 주세요.','하고 싶은 말을 적어 주세요.'],head:'함께 만들고 싶은 이야기가 있다면',
   menu:['함께할 수 있는 일',[['사진과 짧은 영상','제품과 공간을 제 시선으로 담아요'],['방문 리뷰','직접 가 보고 느낀 점을 전해요'],['행사 참여','현장 분위기를 실시간으로 나눠요']]],
   steps:['이렇게 진행해요',[['제안 남기기','원하는 작업과 일정을 적어 주세요.'],['내용 맞추기','방향과 조건을 함께 정해요.'],['작업하고 올리기','확인을 거쳐 올려요.']]],
   faq:[['제안하면 언제 답이 오나요?','확인하는 대로 남겨 주신 연락처로 답을 드려요.'],['어떤 채널에 올리나요?','제안 내용에 맞춰 함께 정해요.']],a:[0,2,7],b:[12,1,15]},
@@ -73,6 +73,8 @@ const packs={
 }
 const words=[['nail','네일 손톱 패디'],['stay','펜션 숙소 스테이 민박 호텔 게스트하우스 파티룸 공간대여'],['food','식당 음식 맛집 한식 고기 분식 중식 일식 횟집 치킨 피자 술집 주점 포차 배달'],['car','자동차 정비 세차 카센터 랩핑 디테일링 중고차 렌트'],['photo','사진 포토 촬영 스튜디오 스냅 웨딩 영상'],['class','요가 필라테스 운동 헬스 트레이너 PT 강사 클래스 레슨 학원 교육 과외 공방'],['beauty','미용 헤어 살롱 메이크업 왁싱 속눈썹 피부 뷰티'],['cafe','카페 커피 베이커리 빵 디저트 케이크 바리스타'],['shop','쇼핑 판매 스토어 마켓 옷 의류 패션 공구 공동구매 소품 상점 전자제품'],['office','상담 세무 변호사 법무 노무 보험 부동산 컨설 회계 마케팅 대행 설계사 중개'],['creator','크리에이터 유튜버 인플루언서 블로거 작가 디자이너 일러스트 개발자 모델 배우 가수 프리랜서']]
 function find(job){const j=String(job||'').toLowerCase().replace(/\s/g,'');if(!j)return '';let best='',n=0;for(const [k,w] of words)for(const x of w.split(' '))if(j.includes(x.toLowerCase())&&x.length>n){best=k;n=x.length}return best}
+// 이름 아래 '협업 제안' 단추에 쓰는 문의 블록의 내용. 사업자만 받으면 회사 이름과 번호를 꼭 묻는다
+const offerData=who=>({description:'함께하고 싶은 작업을 알려 주세요.',question:'제안 내용과 일정을 적어 주세요.',thanks:'제안해 주셔서 고마워요. 확인하고 연락드릴게요.',options:[],extra:who==='biz'?['회사(브랜드) 이름','사업자등록번호']:[]})
 const names={inquiry:'문의',reservation:'예약',application:'신청'}
 /* v: 0 사진이 먼저, 1 정보가 먼저 / turn: 몇 번째 다시 보기인지 */
 function make(key,v,turn,me,unit){
@@ -97,13 +99,13 @@ function make(key,v,turn,me,unit){
   ['사진 아래 바로 '+ask+'받는 구조','cover','center','lead gallery about steps']
  ][n]
  const part={title:[()=>u('title',{label:p.head}),'인사말'],about:[()=>u('about'),'소개'],gallery:[()=>u('gallery'),'갤러리'],lead:[()=>lead,ask],menu:[()=>menu,p.menu[0]],steps:[()=>steps,'순서'],faq:[()=>faq,'질문']}
- const order=plan[3].split(' ')
+ const order=plan[3].split(' '),deal=me.offer?u('inquiry',{label:'협업 제안',data:offerData('all')}):null
  return {
   key,title:plan[0],flow:[...(v?[]:[plan[1]==='full'?'큰 사진':'표지 사진']),...order.map(k=>part[k][1])].slice(0,5),
   look:(v?p.b:p.a)[n],hero:plan[1],grid:v?'strip':['mosaic','2','stack'][n],align:plan[2],
-  doc:{theme:'mag',name:me.name||p.name,en:'',job,city:me.city||'',bio:p.bio,tags:p.tags,ig:me.ig||'',photo,gallery,links:[],blocks:[...order.map(k=>part[k][0]()),...map,...ig],config:{}}
+  doc:{theme:'mag',name:me.name||p.name,en:'',job,city:me.city||'',bio:p.bio,tags:p.tags,ig:me.ig||'',photo,gallery,links:[],blocks:[...order.map(k=>part[k][0]()),...map,...ig,...(deal?[deal]:[])],config:{}},deal:deal?.id
  }
 }
 const all=Object.values(packs),sampleMenu=new Set(all.flatMap(p=>p.menu[1].map(m=>m[0]))),samplePhoto=new Set(all.flatMap(p=>[...p.photos,p.hero2]))
-window.GP_ME_DRAFTS={packs,find,make,sampleMenu,samplePhoto}
+window.GP_ME_DRAFTS={offerData,packs,find,make,sampleMenu,samplePhoto}
 })()

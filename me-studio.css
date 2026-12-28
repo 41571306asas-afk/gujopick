@@ -227,6 +227,17 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 .stBox{position:absolute;z-index:6;border:1.6px solid var(--blue);pointer-events:none;box-shadow:0 0 0 1px #fff}
 .stBox button{position:absolute;width:26px;height:26px;border-radius:6px;background:#fff;color:var(--blue);border:1px solid var(--ink);display:grid;place-items:center;pointer-events:auto;touch-action:none}.stBox button svg{width:15px;height:15px;stroke-width:2.4}.stBox .del{right:-13px;top:-13px;color:#d0213f}.stBox .turn{right:-13px;bottom:-13px;cursor:nwse-resize}
 
+/* 어디에 적용할지 */
+.meS2 .card>h3 i{font-style:normal;font-size:12px;font-weight:600;color:var(--sub);background:var(--soft);border-radius:5px;padding:4px 7px;margin-left:8px;vertical-align:2px;letter-spacing:-.02em}
+.scope{border:1px solid var(--line);border-radius:var(--r);padding:8px;margin:0 0 18px;background:var(--soft)}.scope .hint{margin:8px 3px 2px;color:#394256}.scope .hint b{color:var(--ink)}.scope>.hint:first-child{margin:2px 3px}
+.scope [data-same]{color:var(--blue);font-weight:650;text-decoration:underline;text-underline-offset:3px;margin-left:4px}
+.meS2.meStudio #builder .scope .opts>[aria-pressed=true]{background:var(--blue);color:#fff!important;border-color:var(--blue);box-shadow:none}.scope .opts>[aria-pressed=true]:after{display:none}
+[data-all]>.lab:first-child{margin-top:20px!important}
+/* 켜고 끄는 줄 */
+.swRow{display:flex;align-items:center;justify-content:space-between;gap:14px}.swRow b{display:block;font-size:14.5px;font-weight:650;color:var(--ink)}.swRow small{display:block;margin:1px 0 0}.swRow .meToggle{flex:none;min-width:44px;min-height:44px;margin:0!important;display:grid;place-items:center}
+#offerBox{border-top:1px solid var(--line);margin:18px -18px 0;padding:14px 18px 0}#offerWho{margin-top:10px}#pkDeal{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px 7px 14px}
+.pkHelp{margin-top:10px}.pkHelp summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;font-size:13.5px;font-weight:650;color:var(--blue);cursor:pointer;list-style:none}.pkHelp summary::-webkit-details-marker{display:none}.pkHelp summary svg{width:17px;height:17px;transition:transform .15s}.pkHelp[open] summary svg{transform:rotate(180deg)}.pkHelp p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+
 /* ---- 주소와 설정 ---- */
 #sheet{position:fixed;left:138px;top:calc(var(--top) + 8px);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - var(--top) - 24px);overflow:auto;background:#fff;border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;z-index:25}
 #sheet[hidden]{display:none}#sheet h2{font-size:15px;font-weight:700;margin:0 0 10px}

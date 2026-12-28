@@ -559,7 +559,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <div class="eyebrow">GUJOPICK &nbsp; / &nbsp; ME</div>
 <h1>나를 소개하는 한 페이지</h1><p class="muted">소개부터 상품 판매, 예약까지 한곳에 담아보세요.</p><p><a class="accent" href="/@demo#shop" target="_blank" rel="noopener">포토그래퍼 숍 예시 보기 ↗</a></p>
 <div id="pages" hidden></div><button class="accent" type="button" id="versions" hidden>↶ 수정 이력 · 복원</button><div class="tabs"><button data-panel="base" class="on">프로필</button><button data-panel="layout">블록 편집</button><button data-panel="design">디자인</button><button data-panel="publish">주소·공개</button></div><form id="builder" novalidate><div id="base"><section><h2>프로필</h2><div class="meLab" style="display:grid;gap:10px"><button type="button" id="quickME">상호와 업종으로 무료 초안 만들기 →</button><button type="button" id="moveME">리틀리 소개·링크 가져오기 →</button><small>페이지를 공개하기 전에 미리 보고 수정할 수 있어요.</small></div>
-<div class="row upload"><img id="portrait" alt="대표 사진 예시" src="/assets/hair-main-f5w61w1r.jpg"><div><label class="btn ghost" tabindex="0" for="cover">＋ 대표 사진 선택</label><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp"><small>본인 사진 · JPG, PNG, WebP · 15MB 이하</small></div></div>
+<div class="row upload"><img id="portrait" alt="대표 사진 예시" src="/assets/harin-main-2ddb8d63.jpg"><div><label class="btn ghost" tabindex="0" for="cover">＋ 대표 사진 선택</label><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp"><small>본인 사진 · JPG, PNG, WebP · 15MB 이하</small></div></div>
 <div class="cols"><label>이름<input id="name" required maxlength="25" placeholder="서하린"></label><label>영문 이름<input id="en" required maxlength="36" placeholder="Harin Seo"></label></div>
 <label>하는 일 · 업종<input id="job" maxlength="45" placeholder="포토그래퍼"></label>
 <div class="meLab"><button type="button" id="composeMe">✦ 사진과 업종으로 자동 구성 →</button><small>이 기기에서 어울리는 색과 블록을 추천해요.</small><button type="button" id="aiPage">AI로 페이지 초안 만들기 ↗</button></div><div class="row"><label style="margin-bottom:0">한 줄 소개</label><button type="button" class="accent" id="bioDraft" style="font-size:13px">✦ 소개 초안 자동 작성</button></div><textarea id="bio" rows="3" maxlength="240" placeholder="낯선 도시에서 익숙한 장면을 찾아요."></textarea></label>
@@ -582,12 +582,12 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=2"></script><script src="/me-templates.js?v=me4"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=6"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=1"><\/script><script src="/me-studio.js?v=4"><\/script>')</script>
+<script src="/me-look.js?v=3"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=7"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=5"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/hair-main-f5w61w1r.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
+const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/harin-main-2ddb8d63.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
 const fields=['name','en','job','city','bio','tags','ig'],themes={mag:'매거진',minimal:'미니멀',night:'포스터'}
 let theme='mag',gallery=[],photo='',rev=0,known='',logged=false,timer,debounce,loading=0,saving=false,initial=true
 const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'
@@ -870,6 +870,8 @@ function businessAfter(root,d,slug){
   if(b)button.onclick=()=>bizDialog(b,slug)
  }
 }
+// 사업자등록번호 자릿수와 검증 숫자만 확인한다. 실제 등록 여부를 조회하지는 않는다
+function bizNumber(v){const d=String(v||'').replace(/\D/g,'');if(d.length!==10)return false;const w=[1,3,7,1,3,7,1,3,5],n=w.reduce((a,k,i)=>a+k*d[i],0)+Math.floor(5*d[8]/10);return (10-n%10)%10===+d[9]}
 function bizVisitor(slug){
  const key='gp-form:'+slug
  try{
@@ -907,7 +909,8 @@ function bizDialog(b,slug){
  const purpose=poll?'투표 집계':sub?'새 소식 안내 메일 수신':k==='goods'?'주문 접수와 배송':businessNames[k]+' 접수 및 회신'
  const fields=poll?'선택한 항목':sub?'이메일'+(x.askName?' 및 선택한 이름':'')+(x.askPhone?' 및 선택한 전화번호':''):'이름, 연락처와 입력 내용'
  html+='<small>'+esc(fields)+'을 @'+esc(slug)+' 운영자가 '+esc(purpose)+' 목적으로 확인해요. 운영자가 선택한 경우 소식 메일은 Google, 예약·주문 알림은 SOLAPI와 카카오를 통해 전달돼요. 구조픽 서버에 최대 30일 보관하며 중복 방지를 위해 임의의 브라우저 식별자를 사용해요. 동의를 거부하면 접수가 어려워요.</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:18px;height:18px;flex:none" required>위 내용'+(sub?'과 새 소식 메일 수신':'')+'에 동의해요.</label><button class="btn wide" type="submit" '+(live?'':'disabled')+'>'+bizActions[k]+'</button></form>'
- modal(businessNames[k],html)
+ modal(b.label==='협업 제안'?'협업 제안':businessNames[k],html)
+ if(b.label==='협업 제안'){$('bizForm').querySelector('button').textContent='제안 보내기';const p=$('bizForm').querySelector('p');p.textContent=x.description||'함께하고 싶은 작업을 알려 주세요.';$('bizForm').querySelector('[name=contact]').parentElement.after(...[...$('bizForm').querySelectorAll('[name^=extra]')].map(t=>t.parentElement))}
  const form=$('bizForm'),send=form.querySelector('button')
  if(['goods','digital'].includes(k)&&x.photo)form.insertAdjacentHTML('afterbegin','<img style="max-height:240px;object-fit:contain;width:100%" alt="상품 사진" src="'+esc(x.photo)+'">')
  if(['goods','digital'].includes(k)&&x.description)form.querySelector('p').insertAdjacentHTML('afterend','<p>'+esc(x.description)+'</p>')
@@ -934,6 +937,7 @@ function bizDialog(b,slug){
   if(!sub&&!poll&&!v.name?.trim())return invalid('name','이름 또는 별명을 넣어 주세요.')
   if(sub&&v.phone?.trim()&&(!/^\+?[0-9 -]{8,22}$/.test(v.phone.trim())||!/^\d{8,15}$/.test(v.phone.replace(/\D/g,''))))return invalid('phone','전화번호를 확인하세요.')
   if(needsText&&!v.message?.trim())return invalid('message','전할 내용을 적어 주세요.')
+  const reg=(x.extra||[]).indexOf('사업자등록번호');if(reg>=0&&!bizNumber(v['extra'+reg]))return invalid('extra'+reg,'사업자등록번호 10자리를 확인해 주세요.')
   send.disabled=true;send.textContent='접수 중…';$('error').textContent=''
   try{
    const res=await api('submit',{h:slug.toLowerCase(),d:{block:b.id,visitor:bizVisitor(slug),name:(v.name||'').trim(),contact,address:(v.address||'').trim(),phone:(v.phone||'').trim(),answers:(x.extra||[]).map((q,i)=>v['extra'+i]),message:(v.message||'').trim(),choice:v.choice||'',date:v.date||'',qty:Number(v.qty||1),coupon:v.coupon||'',consent:true}})
@@ -954,7 +958,7 @@ function bizDialog(b,slug){
     $('error').textContent=err.name==='TimeoutError'?'응답이 늦어지고 있어요. 중복 접수 전에 운영자에게 접수 여부를 확인해 주세요.':err.message
     $('error').scrollIntoView({block:'nearest'})
    }
-   send.disabled=false;send.textContent=bizActions[k]
+   send.disabled=false;send.textContent=b.label==='협업 제안'?'제안 보내기':bizActions[k]
   }
  }
 }
@@ -3294,7 +3298,7 @@ async function publish(){
  if(!photo&&style.look?.hero==='text'&&$('name').value.trim()){photo=letterCover($('name').value.trim(),5);refresh()}
  if(!photo){panel('base');$('portrait').scrollIntoView({block:'center'});return toast('내 대표 사진을 먼저 선택해 주세요.')}
  if(!validate())return
- if(!$('name').value.trim()||!$('en').value.trim()){panel('base');toast('이름과 영문 이름을 입력해 주세요.');return}
+ if(!$('name').value.trim()||!$('en').value.trim()){panel('base');toast(UI?'대표문구를 입력해 주세요.':'이름과 영문 이름을 입력해 주세요.');return}
  if(!$('builder').checkValidity()){const bad=$('builder').querySelector(':invalid');panel(bad.closest('#publish')?'publish':bad.closest('#layout')?'layout':'base');if(bad.closest('details'))bad.closest('details').open=true;if(bad.closest('#parking'))UI?.open('social');bad.reportValidity();return}
  if(JSON.stringify(read()).length>1495000)return toast('사진 용량이 커요. 사진을 줄여 주세요.')
  if(UI?.guard())return
