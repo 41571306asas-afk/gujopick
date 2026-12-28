@@ -237,7 +237,7 @@ function finish(p){
 }
 // 저장한 문서의 업종 번호로 같은 구성을 다시 만든다.
 export function tradeOf(ind){
- const id=String(ind?.id||'');if(byId.has(id))return trade(id);const label=String(ind?.label||''),x=/^mix-([a-z]+)(?:-([a-z]+))?$/.exec(id),T=()=>short(thingOf(label))||''
+ const id=String(ind?.id||'');if(byId.has(id))return trade(id);const label=String(ind?.label||''),x=/^mix-([a-z]+)(?:-([a-z]+))?$/.exec(id),T=()=>GOODS.has(norm(label))?short(label):short(thingOf(label))||''
  if(x&&WAYS[x[1]])return mix(x[1],x[1]==='learn'?bare(T()):T(),byId.get(x[2]));if(x&&PLACES[x[1]]&&byId.has(x[2])){const q=norm(label),k=[...LISTED].filter(([w,h])=>h===x[1]&&q.endsWith(w)).sort((a,b)=>b[0].length-a[0].length)[0];return place(x[1],byId.get(x[2]),short(k?head(label,q.slice(0,-k[0].length)):'')||byId.get(x[2]).label)}
  const m=/^kind-([a-z0-9]+)(?:-([a-z]+))?$/.exec(id);return m&&kinds[m[1]]?make(m[1],thingOf(label),byId.get(m[2])):null}
 export const neutral=()=>[...new Set([...[...Object.values(NEUTRAL),...Object.values(REST),...Object.values(PLAIN)].flatMap(s=>s.split(/[| ]/)),...wayPhotos()])]
