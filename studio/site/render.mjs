@@ -37,8 +37,8 @@ export function themeVars(theme,ref){
  const p=palette(theme.accent)
  return `--accent:${p.accent};--on:${p.on};--deep:${p.deep};--glow:${p.glow};--wash:${p.wash};--font:${FONTS[theme.font].css};--head:${FONTS[theme.font].head||FONTS[theme.font].css}`+(ref?';'+referVars(ref,theme.accent):'')
 }
-// 출처 표시 의무가 있는 사진을 쓴 화면에만 맨 아래에 출처를 적는다.
-export function renderBody(raw,o={}){const html=body(raw,o),c=creditHtml(html,raw),at=html.lastIndexOf('</footer>');return c&&at>=0?html.slice(0,at)+`<div class="wrap">${c}</div>`+html.slice(at):html}
+// 예시 사진이 남아 있으면 맨 아래에 예시라고 적고, 출처 표시 의무가 있는 사진은 출처도 적는다. 고객 사진으로 바꾸면 함께 사라진다.
+export function renderBody(raw,o={}){const html=body(raw,o),c=(/images\.unsplash\.com\/photo-|\/tpl\/media\/|\/originals\/velora\/device\/|\/assets\/[a-z]+-[\w-]+\.jpg/.test(html)?'<p class="law">일부 사진은 예시 이미지입니다</p>':'')+creditHtml(html,raw),at=html.lastIndexOf('</footer>');return c&&at>=0?html.slice(0,at)+`<div class="wrap">${c}</div>`+html.slice(at):html}
 function body(raw,o={}){
  const c=context(raw,o);const doc=c.doc=visible(raw,c)
  const i=doc.info,w=c.w,t=v=>esc(fill(v,w))
