@@ -1,6 +1,7 @@
 // 원본 견본으로 만든 고객 문서. gap 은 아직 없는 업체 정보 자리를 채우거나 지우라는 표시로, 새로 만드는 문서에만 붙는다(이미 만든 홈페이지는 그대로 둔다).
 // 원본과 달라진 값만 저장하고, 저장 전에 편집 자리 목록과 맞춰 걸러 낸다.
 import {cleanInfo,image,fail,fill} from './model.mjs'
+import {allot,FACE} from './photos.mjs'
 import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),KEY=/^[\w$가-힣:.-]{1,120}$/,PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
@@ -62,8 +63,17 @@ export function fit(raw,tpl){
 export function composeOrig(tpl,{label,info={},pack}={}){
  const auto=pack?autoOrig(tpl,pack,{label}):null
  const own=pack&&!auto?brand(tpl,pack,label):{},doc=fit({v:2,kind:'orig',tpl:{id:tpl.id,version:tpl.version,title:tpl.title},ind:{id:pack?.id,label:label||tpl.category},info,hide:tpl.off||[],gap:1,...own,...auto},tpl)
+ if(pack)faceless(tpl,doc,pack)
  if(auto)doc.auto.l=Object.fromEntries(Object.keys(auto.auto.l).filter(k=>doc.l[k]).map(k=>[k,mark(doc.l[k])]))
  return doc
+}
+// 견본에 원래 있던 인물 사진은 출처를 확인할 수 없어 고객 홈페이지에 넣지 않는다. 같은 업종의 인물 없는 사진으로 바꾼다.
+function faceless(tpl,doc,pack){
+ const A=allot(pack);for(const x of JSON.stringify([doc.i,doc.l]).match(/media:[\w-]+/g)||[])A.used.add(x.slice(6))
+ const next=()=>{const n=A.get('scene');return n?{src:'media:'+n,fx:50,fy:50,z:1}:null},swap=v=>{if(typeof v==='string'&&FACE.test(v)||PIC(v)&&FACE.test(v.src))return next()||v;return Array.isArray(v)?v.map(swap):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,swap(x)])):v}
+ for(const [k,s] of Object.entries(tpl.i))if(!doc.i[k]&&!s.g&&FACE.test(s.v||'')){const v=next();if(v)doc.i[k]=v}
+ for(const [k,L] of Object.entries(tpl.l)){const rows=doc.l[k]||L.rows;if(!FACE.test(JSON.stringify(rows)))continue;doc.l[k]=doc.l[k]?swap(rows):rows.map((r,j)=>({$:j,...Object.fromEntries(L.f.filter(([c])=>r[c]!==undefined).map(([c])=>[c,swap(r[c])]))}))}
+ Object.assign(doc,fit(doc,tpl))
 }
 export function imagesOrig(doc){const out=new Set();(function go(v){if(PIC(v)){for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return [...out]}
 const FACT=/후기|평점|별점|만족도|재방문|누적|\d[\d,]*\s*(명|곳|건|대|회|팀)\s*(이상|이|을|의|\+)|\d+\s*년\s*(동안|째|경력|연속|전통)|경력|수상|1위|최고|최대 할인|\d+\s*%|할인|쿠폰|1\+1|무료|보증|환불|당일|이벤트|한정|since\s*\d/i

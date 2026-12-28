@@ -1,4 +1,5 @@
 // 업종 이해: 고객이 적은 한 줄에서 업종, 다루는 물건, 손님의 목적을 찾는다. 모르면 추측하지 않고 되묻는다. 서버와 브라우저가 함께 쓴다.
+import {PEOPLE,allowed} from './photos.mjs'
 import {kinds,CHOICES} from '../../templates/kinds/base.mjs'
 import {packs} from '../../templates/kinds/packs.mjs'
 import {packs2} from '../../templates/kinds/packs2.mjs'
@@ -204,7 +205,9 @@ const REST={...NEUTRAL,
  quote:'s682 s978|s59 s980|s672 s962|s964 s969 s58|s679 s386 s684 s985 s981 s982 s64 s42'}
 // 물건은 알지만 사진이 없을 때 쓰는 사진. 다른 제품이 보이지 않는 상자, 서류, 공간만 넣는다.
 const PLAIN={shop:'s981 s987 s59|s985 s982|s658|s657 s659 s855 s658 s848|s425 s856 s978 s61 s160 s58 s969 s980 s962 s983',buy:'s985 s981 s59|s982 s987|s962 s595|s657 s855 s659 s964 s961|s658 s848 s978 s61 s160 s969 s980 s959 s983 s955',stay:'s987 s981 s59|s982 s985|s658|s657 s658 s659 s855 s848|s425 s856 s978 s61 s160 s58 s969 s980 s983 s962',quote:'s672 s682 s59|s672 s978|s414 s962|s433 s413 s671 s665 s378 s432|s964 s969 s58 s61 s985 s981 s982 s64 s42 s595'}
-const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
+const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>allowed(v.split(' ')));return {h,x,w,i,g}}
+// 그래도 모자라면 같은 사진을 되풀이하는 대신 사람이 없는 공간과 책상 사진을 쓴다.
+const LAST='s59 s980 s978 s982 s985 s983 s987 s981 s58 s160 s43 s44 s41 s964 s969 s962 s961 s955 s78 s82 s83 s40 s42'.split(' '),last=R=>({...R,g:[...new Set([...R.g,...LAST])]})
 function make(kind,thing,near){
  const as='kind-'+kind+(near?'-'+near.id:''),base=kinds[kind],goods=near&&near.kind!==kind&&/^(shop|buy)$/.test(kind)&&/^(shop|buy)$/.test(near.kind)?resolve(near.id):null // 사고파는 물건이 같으면 사진과 이름이 어긋나지 않게 그 업종의 품목을 쓴다
  const t=norm(thing).replace(/^(중고|폐|고장난|고장)(?=..)/,''),plain=!t||/^(자동차|차|차량|수입차|외제차|핸드폰|스마트폰|폰|공기계|pc|전자제품)$/.test(t)||near&&words.get(near.id)?.slice(0,3).some(w=>w.includes(t)),named=goods?.items.some(x=>norm(x[0]).includes(t))
@@ -218,11 +221,12 @@ export function trade(id){if(!byId.has(id))return null;if(!done.has(id)){const p
 export const trades=()=>RAW.map(p=>({id:p.id,label:p.label,kind:p.kind}))
 export const tradeWords=()=>words
 const won=n=>n?n.toLocaleString('en-US')+'원':''
-const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.map(n=>n.replace(/^m-/,''))]))
+// 품목 사진은 자리 번호가 이름과 짝이므로 뺄 때 빈칸으로 남긴다(빈칸은 나누어 줄 때 다른 사진으로 채운다).
+const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>{const L=v.map(n=>n.replace(/^m-/,''));return [k,k==='i'||k==='b'?L.map(n=>PEOPLE.has(n)?'':n):allowed(L)]}))
 // 기존 편집 엔진(compose)이 쓰는 업종 팩 모양으로 맞춘다. 사진은 자리마다 겹치지 않게 나눠 줄 수 있도록 묶음 그대로 둔다.
 function finish(p){
  return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},copy:{...p.copy,grades:p.kind==='buy'?'예상 금액':'금액'}, // 등급별 금액을 적기 전에는 같은 금액을 여러 칸에 되풀이하지 않는다
- shots:fix(p.shots),reserve:pools(REST[p.kind]),
+ shots:fix(p.shots),reserve:last(pools(REST[p.kind])),
   items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.free||(p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의')})),
   steps:p.steps.map(([title,body])=>({title,body})),faq:p.faq.map(([title,body])=>({title,body})),form:p.form,media:{},gallery:[],focus:{}}
 }

@@ -8,10 +8,14 @@ export function stockUrl(name,big=true,base=''){
  return p[0]==='/'?base+p:`https://images.unsplash.com/photo-${p}?auto=format&fit=crop&w=${big===true?1800:big||720}&q=${big?78:72}`
 }
 // 얼굴이나 몸이 보이는데 한국인임과 이용 권한을 출처로 확인할 수 없는 사진. 자동 구성과 사진 찾기에서 모두 뺀다.
-export const PEOPLE=new Set([])
-const usable=n=>!!n&&!PEOPLE.has(n)&&(Object.hasOwn(stock,n)||!/^s\d/.test(n))
-export const finder={ok:n=>Object.hasOwn(stock,n)&&!PEOPLE.has(n),search(q){const T=q.replace(/\s+/g,' ').split(' ').filter(Boolean);return Object.keys(stock).filter(k=>T.every(t=>(stock[k][1]||'').includes(t)))}}
-export const allowed=L=>(L||[]).filter(usable)
+export const PEOPLE=new Set(('a-bar-main a-cafe-detail a-cafe-main a-car-detail a-car-main a-company-detail a-company-dev a-company-main a-company-space a-company-warehouse a-gym-cardio a-gym-detail a-gym-main a-gym-pt a-gym-stretch a-gym-weights a-hair-cut a-hair-detail a-hair-main a-hair-scalp a-pilates-detail a-pilates-duet a-pilates-group a-pilates-main a-pilates-prenatal a-pilates-private a-pilates-rehab a-pilates-trial a-rest-main '
+ +'s25 s45 s61 s63 s73 s309 s318 s326 s339 s458 s468 s469 s470 s494 s574 s636 s638 s738 s950 s953 s1189 s1427 s1428 s1452 s1453 s1474 s1532 s1533 s1534 s1535 s1536 s1592 s1594 s1595 s1636 s1637 s1638 s1639 s1695 s1754 s1798 s1802 s1875 s1930').split(' '))
+// 견본에 원래 들어 있던 인물 사진의 파일 이름. 고객 홈페이지로 만들 때 인물 없는 사진으로 바꾼다.
+export const FACE=/\/assets\/(bar-main|cafe-(?:detail|main)|car-(?:detail|main)|company-(?:detail|dev|main|space|warehouse)|gym-(?:cardio|detail|main|pt|stretch|weights)|hair-(?:cut|detail|main|scalp)|pilates-(?:detail|duet|group|main|prenatal|private|rehab|trial)|rest-main)-\w+\.jpg/
+// 기종을 알 수 없는 휴대폰처럼 무엇인지 확인되지 않은 사진. 이미 만든 화면에서만 보인다.
+const RETIRED=new Set(['s842'])
+export const finder={ok:n=>Object.hasOwn(stock,n)&&!PEOPLE.has(n)&&!RETIRED.has(n),search(q){const T=q.replace(/\s+/g,' ').split(' ').filter(Boolean);return Object.keys(stock).filter(k=>T.every(t=>(stock[k][1]||'').includes(t)))}}
+export const allowed=L=>(L||[]).filter(n=>n&&!PEOPLE.has(n))
 export const HOST='https://images.unsplash.com'
 const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',before:'wghxi',after:'xghwi',item:'ghxwi',gallery:'gxhwi'}
 // 필요한 자리를 차례로 부르면 아직 쓰지 않은 사진을 준다. 업종 사진이 모자라면 같은 성격의 중립 사진으로 채운다.

@@ -7,7 +7,7 @@ import {composeOrig,fit} from './orig-model.mjs'
 import {understand} from './trade.mjs'
 import {renew,carry,itemsOf} from './renew.mjs'
 import {stock} from '../../templates/stock.mjs'
-import {PEOPLE} from './photos.mjs'
+import {PEOPLE,FACE} from './photos.mjs'
 const J=JSON.stringify,info={shop:'시험상회',phone:'02-000-0000'},P=id=>packages[id+'@'+latest[id]]||original(id),orig=id=>P(id).kind==='orig'
 const make=(id,q)=>{const pkg=P(id),pack=understand(q).pack;return orig(id)?composeOrig(pkg,{label:q,info,pack}):compose(pkg,pack,{label:q,info})},pics=d=>[...new Set(J(d).match(/media:[\w-]+/g)||[])]
 let n=0
@@ -34,3 +34,6 @@ console.log('PASS 직접 고친 문구, 사진, 금액 유지')
   assert(J(out).includes('레노버 요가 9i'),a+' → '+b+' 품목이 옮겨지지 않았습니다');if(!orig(a)&&!orig(b))assert(J(out).includes('우리 제목'),a+' → '+b)}}
 console.log('PASS 전체 디자인을 바꿔도 고친 품목과 제목 유지')
 assert([...PEOPLE].every(k=>Object.hasOwn(stock,k)))
+// 출처를 확인할 수 없는 인물 사진은 새로 만드는 홈페이지 어디에도 들어가지 않는다
+for(const id of [...Object.keys(latest).filter(x=>!['refer','slip'].includes(x)),...originals().map(o=>o.id)])for(const q of ['카페','한식당','미용실','필라테스','헬스장','중고차','회사','네일샵','술집','빵집','한복대여','펜션','옷가게','공장','수영장','사진관']){const d=make(id,q),t=P(id);for(const x of pics(d))assert(!PEOPLE.has(x.slice(6)),id+' '+q+' '+x);if(orig(id)){assert(!FACE.test(JSON.stringify([d.i,d.l])),id+' '+q);for(const [k,s] of Object.entries(t.i))if(!s.g&&FACE.test(s.v||''))assert(d.i[k],id+' '+q+' '+k);for(const [k,L] of Object.entries(t.l))if(FACE.test(JSON.stringify(L.rows)))assert(d.l[k],id+' '+q+' '+k)}}
+console.log('PASS 확인되지 않은 인물 사진 없음')
