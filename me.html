@@ -867,7 +867,19 @@ function businessRender(b,d,s){
 function businessAfter(root,d,slug){
  for(const button of root.querySelectorAll('button[data-send]')){
   const b=d.blocks.find(block=>block.id===button.dataset.send&&!block.hidden)
-  if(b)button.onclick=()=>bizDialog(b,slug)
+  if(!b)continue
+  const x=b.data||{}
+  if(pub&&!demo&&d.cartEnabled&&b.kind==='goods'&&x.price>0&&!x.url&&!x.promo&&!x.extra?.length){
+   const dest='https://gujopick.com/checkout.html?me='+encodeURIComponent(slug.toLowerCase())
+   button.textContent='상품 상세 보기'
+   button.setAttribute('aria-label',b.label+' 상품 상세 보기')
+   button.onclick=()=>location.assign(dest+'&item='+encodeURIComponent(b.id))
+   if(!root.querySelector('[data-me-basket]')){
+    const a=document.createElement('a')
+    a.href=dest+'&basket=1';a.dataset.meBasket='';a.className='btn ghost wide';a.textContent='장바구니 보기'
+    root.querySelector('.hero').after(a)
+   }
+  }else button.onclick=()=>bizDialog(b,slug)
  }
 }
 // 사업자등록번호 자릿수와 검증 숫자만 확인한다. 실제 등록 여부를 조회하지는 않는다
