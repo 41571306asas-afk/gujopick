@@ -65,7 +65,7 @@ const end=h.indexOf('\n}\n\nconst',start)
 assert.ok(end>start)
 const compose=h.slice(start,end+2)
 const init=new Function('read','fields','photo','classifyJob','localIntro',`
- const blocks=[{kind:'about'},{kind:'link',url:'https://example.org'}],unit=(kind,v)=>({kind,...v}),$=id=>fields[id]||{},deck=()=>{},refresh=()=>{},pushUndo=()=>{},panel=()=>{},toast=()=>{},dxSetPreset=()=>{}
+ const pickBlocks=()=>30,blocks=[{kind:'about'},{kind:'link',url:'https://example.org'}],unit=(kind,v)=>({kind,...v}),$=id=>fields[id]||{},deck=()=>{},refresh=()=>{},pushUndo=()=>{},panel=()=>{},toast=()=>{},dxSetPreset=()=>{}
  let loading=0,customized=false
  ${compose}
  return async()=>{await composeME(true);await composeME(true);return blocks}`)
@@ -106,7 +106,7 @@ console.log('ME editor draft, directory, referral and import checks passed')
  const source=between(h,'const art={','function linkForm(')+between(h,'function rowControls(','designInit();deck();')+between(h,'const sets=[','const pic=')+between(h,'function palette()','function manageBlock(')
  const script=`
  const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('<','&lt;'),blocks=[{id:'test',kind:'goods',label:'<demo>'}],names={goods:'실물 상품'},single=()=>false
- const known='',published=false,photo='',dashboard=()=>{},expand=()=>{},dashView='stats'
+ const pickBlocks=()=>30,known='',published=false,photo='',dashboard=()=>{},expand=()=>{},dashView='stats'
  let activeTab='layout',siteRole='owner'
  function panel(t){activeTab=t;syncStudio()}
  function modal(t,x){$('dialogContent').innerHTML=x}
