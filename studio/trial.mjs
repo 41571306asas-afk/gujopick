@@ -24,7 +24,7 @@ export async function serveTrial(req,res,read){
  const closed=()=>res.status(410).send('무료 체험이 종료되었습니다. 입금 확인 또는 관리자 연장 후 다시 열립니다.')
  if(!live(o))return closed()
  const active=o.profile&&o.paid&&!o.test
- const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujopick.com/site/'+o.publicKey):''
+ const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujo.me/site/'+o.publicKey):''
  if(req.query.asset){
   res.setHeader('Access-Control-Allow-Origin','*')
   const slot=req.query.asset
@@ -67,7 +67,7 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const timer=paid?'':`<script nonce="${nonce}">setTimeout(()=>location.reload(),${Math.min(2147483000,Math.max(1000,left))});onpageshow=e=>{if(e.persisted)location.reload()}</script>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
-  res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujopick.com':''))
+  res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujo.me':''))
   return res.send(renderOriginal(tpl,doc,{nonce,canonical,trial:!paid,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+timer}))
  }
  res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)

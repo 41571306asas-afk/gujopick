@@ -38,7 +38,7 @@ async function sendDesign({key},receipt){
  let text=JSON.stringify({gujopick:1,key,draft});
  if(text.length>8e6)text=JSON.stringify({gujopick:1,key,draft},(k,v)=>typeof v==='string'&&v.startsWith('data:')?undefined:v);
  const f=new FormData();
- f.append('_subject','[구조픽] '+receipt+' 꾸민 시안 파일');f.append('_template','table');f.append('접수번호',receipt);f.append('여는 방법','gujopick.com/wear/edit.html 의 글자 메뉴에서 파일 불러오기');
+ f.append('_subject','[구조픽] '+receipt+' 꾸민 시안 파일');f.append('_template','table');f.append('접수번호',receipt);f.append('여는 방법','gujo.me/wear/edit.html 의 글자 메뉴에서 파일 불러오기');
  f.append('attachment',new Blob([text],{type:'application/json'}),receipt+'-design.json');
  await fetch('https://formsubmit.co/ajax/isk7136@nate.com',{method:'POST',headers:{Accept:'application/json'},body:f,signal:AbortSignal.timeout(60000)});
 }

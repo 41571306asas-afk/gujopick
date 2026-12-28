@@ -1,6 +1,9 @@
 import {randomBytes,createHash} from 'node:crypto'
 import {follow} from '../sales/server.mjs'
-const host='gujopick.com'
+const legacyHost='gujopick.com',primaryHost='gujo.me'
+const primaryStatePrefix='a17e6e'
+const hosts=new Set([legacyHost,primaryHost])
+const newState=host=>(host===primaryHost?primaryStatePrefix:'b17e6e')+randomBytes(29).toString('hex')
 const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-kakao'
 const cookie=(key,value,seconds=0)=>'__Host-'+key+'='+value+'; Path=/; Max-Age='+seconds+'; Secure; HttpOnly; SameSite=Lax'
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
@@ -16,7 +19,8 @@ export default async function kakao(req,res){
  res.setHeader('X-Robots-Tag','noindex')
  const get=req.method==='GET'
  const status=get&&req.query.status==='1'
- if(req.headers.host!==host||process.env.VERCEL_ENV!=='production')return status?res.json({enabled:false}):res.status(403).json({error:'disabled'})
+ const host=req.headers.host
+ if(!hosts.has(host)||process.env.VERCEL_ENV!=='production')return status?res.json({enabled:false}):res.status(403).json({error:'disabled'})
  const read=key=>(req.headers.cookie||'').split(/;\s*/).find(v=>v.startsWith('__Host-'+key+'='))?.split('=')[1]||''
  const sid=read('gp'),pending=read('gp-k-signup')
  const cookies=[]
@@ -31,6 +35,16 @@ export default async function kakao(req,res){
   if(get){
    const [nonce,intent,binding]=read('gp-k-state').split('.')
    const {state,code,error}=req.query
+   // Kakao's registered callback remains on the old domain. Only forward a new-host
+   // state to the fixed primary callback; the new host must still validate its own
+   // HttpOnly state cookie and session binding before the existing token exchange.
+   if(host===legacyHost&&valid(state)&&state.startsWith(primaryStatePrefix)&&read('gp-k-state').split('.')[0]!==state){
+    const q=new URLSearchParams({state})
+    if(typeof code==='string'&&code.length<=2048)q.set('code',code)
+    if(typeof error==='string'&&error.length<=256)q.set('error',error)
+    res.setHeader('Location','https://'+primaryHost+'/api/kakao?'+q)
+    return res.status(303).end()
+   }
    cookies.push(cookie('gp-k-state',''))
    if(!valid(nonce)||nonce!==state||!['login','link'].includes(intent)||binding!==hash(sid))return back('state')
    if(error||!code||typeof code!=='string'||code.length>2048)return back('cancel',intent==='link'?'mypage':'login')
@@ -56,7 +70,7 @@ export default async function kakao(req,res){
    return reply({success:true})
   }
   if(!['login','link'].includes(b.intent)||b.intent==='link'&&!valid(sid))return reply({error:'invalid'},400)
-  const state=randomBytes(32).toString('hex')
+  const state=newState(host)
   const {url}=await exchange({intent:'start',state})
   if(!url||new URL(url).origin!=='https://kauth.kakao.com')return reply({error:'disabled'},503)
   cookies.push(cookie('gp-k-state',[state,b.intent,hash(sid)].join('.'),600),cookie('gp-k-signup',''))

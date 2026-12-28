@@ -30,7 +30,7 @@ for(const url of urls){
  for(const tag of all('script,style'))tag.remove()
  for(const a of all('a[href]')){
   const u=new URL(a.href,url)
-  if(u.origin==='https://gujopick.com'&&u.pathname!==p){
+  if(u.origin==='https://gujo.me'&&u.pathname!==p){
    incoming.add(u.origin+u.pathname)
    if(!urls.includes(u.origin+u.pathname))miss.push(u.pathname)
   }

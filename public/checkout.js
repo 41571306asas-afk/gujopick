@@ -6,7 +6,7 @@ const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 const box=(h,b)=>'<article><h2>'+esc(h)+'</h2>'+b+'</article>'
 const view=(h,b)=>{app.innerHTML='<h1>'+esc(h)+'</h1>'+b;scrollTo(0,0)}
 const note='<p class="muted">카드·해외 결제와 자동 청구는 아직 이용할 수 없습니다.</p>'
-const shopURL=id=>'https://gujopick.com/checkout.html?shop='+encodeURIComponent(id)
+const shopURL=id=>(['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/checkout.html?shop='+encodeURIComponent(id)
 const params=new URLSearchParams(location.search),receipt=new URLSearchParams(location.hash.slice(1)).get('receipt')
 const button=(label,fn,main=false)=>{
  const b=document.createElement('button');b.type='button';b.textContent=label;if(main)b.className='primary'

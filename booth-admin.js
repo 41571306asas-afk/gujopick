@@ -48,7 +48,7 @@
   q('#makeUrl').onclick=async()=>{
    const name=q('input').value.trim(),msg=q('#urlMsg')
    if(!/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(name)||/[0-9]{8}/.test(name)){msg.textContent='개인정보 없이 한글·영문·숫자·하이픈·밑줄로 입력해 주세요.';return}
-   const url=new URL(q('#dest').value,'https://gujopick.com')
+   const url=new URL(q('#dest').value,'https://gujo.me')
    url.search=new URLSearchParams({utm_source:q('#src').value,utm_medium:'paid',utm_campaign:name})
    try{await navigator.clipboard.writeText(url.href);msg.textContent='복사했어요 · '+url.href}catch{msg.textContent=url.href}
   }

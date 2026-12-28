@@ -49,7 +49,7 @@ function publicDetails(doc,url,image){
 async function directory(res){
  const {ok,d}=await account({op:'meDirectory',p:{},sid:''})
  if(!ok||!Array.isArray(d?.pages))throw Error()
- const xml=d.pages.map(p=>'<url><loc>https://gujopick.com/@'+encodeURIComponent(p.handle)+'</loc><lastmod>'+new Date(p.updated).toISOString()+'</lastmod></url>').join('')
+ const xml=d.pages.map(p=>'<url><loc>https://gujo.me/@'+encodeURIComponent(p.handle)+'</loc><lastmod>'+new Date(p.updated).toISOString()+'</lastmod></url>').join('')
  res.setHeader('Content-Type','application/xml; charset=utf-8')
  res.setHeader('Cache-Control','public, max-age=0, s-maxage=300')
  return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
@@ -87,8 +87,8 @@ async function publicSite(req,res){
  const index=doc&&cfg.index===true
  const robot=index?'index,follow,max-image-preview:large':'noindex,follow'
  const title=esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
- const url='https://gujopick.com/@'+encodeURIComponent(h)
- const image=own?'https://gujopick.com'+own.photo:doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
+ const url='https://gujo.me/@'+encodeURIComponent(h)
+ const image=own?'https://gujo.me'+own.photo:doc?'https://gujo.me/api/me?portrait='+encodeURIComponent(h):'https://gujo.me/search/me.jpg'
  const details=index?publicDetails(doc,url,image):null
  const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
  const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
@@ -106,10 +106,11 @@ export default async function handler(req,res){
  }
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,h,d,v}=req.body||{}
+ if(op==='domainSet'&&/(^|\.)(gujo\.me|gujopick\.com)$/i.test(String(d?.host||'').trim().replace(/\.$/,'')))return res.status(400).json({error:'구조픽 공식 도메인은 개인 페이지에 연결할 수 없어요.'})
  if(op==='importLittly')return importLittly(req,res)
  if(op==='qr'&&typeof h==='string'&&/^[a-z0-9가-힣_-]{2,20}$/i.test(h)){
   const {default:qr}=await import('qrcode')
-  return res.json({src:await qr.toDataURL('https://gujopick.com/@'+encodeURIComponent(h),{width:1080,margin:4})})
+  return res.json({src:await qr.toDataURL('https://gujo.me/@'+encodeURIComponent(h),{width:1080,margin:4})})
  }
  if(op==='view'&&d&&typeof d==='object'){
   d.country=req.headers['x-vercel-ip-country']||''

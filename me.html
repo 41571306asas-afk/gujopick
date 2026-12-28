@@ -569,7 +569,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <section><div class="row"><h2>갤러리</h2><label class="accent" tabindex="0" for="gallery">＋ 사진 추가</label></div><input id="gallery" type="file" multiple hidden accept="image/jpeg,image/png,image/webp"><small>최대 6장 · 추가한 사진을 누르면 제거돼요.</small><div id="photos"></div></section>
 <section><h2>소셜 & 링크</h2><label>인스타그램<div class="box">@<input id="ig" placeholder="아이디" maxlength="30" pattern="[A-Za-z0-9._]{1,30}"></div></label>
 <small>포트폴리오, 예약 등 외부 링크는 블록 편집에서 추가하세요.</small></section><button class="btn wide ghost" id="nextBlock" type="button">블록 편집하기 →</button></div><section id="layout" hidden><div class="row"><h2>콘텐츠 블록</h2><button type="button" class="accent" id="insert">＋ 블록 추가</button></div><small>왼쪽 ⠿를 끌어 순서를 바꾸세요. 제목을 누르면 편집할 수 있어요.</small><div id="deck"></div><button type="button" class="btn wide ghost" id="addMore">＋ 블록 추가</button></section>
-<section id="design" hidden><div id="artEntry"><label><input type="checkbox" id="artPhone" checked>휴대폰형 프로필</label><button type="button" class="btn" id="artOpen">스티커 · 배경 위치 편집</button><small>사진을 확대하고 스티커를 끌어 놓으세요. 휴대폰형을 끄면 원래 테마로 돌아가요.</small></div><details class="meConfig"><summary>파비콘 · 하단 문구 설정</summary><label>브라우저 탭에 표시할 이미지<input id="brandIcon" type="file" accept="image/jpeg,image/png,image/webp"></label><small>정사각형 PNG, JPG, WebP를 권장해요. 저장 후 공개 페이지의 브라우저 탭에서 확인하세요.</small><img id="brandImg" width="40" height="40" hidden alt="파비콘"><button id="clearIcon" type="button" class="accent">아이콘 지우기</button><label><input id="hideBadge" type="checkbox" style="width:auto"> 구조픽 하단 배지 숨기기</label><label>구조픽 배지 앞 문구<input id="brandNote" maxlength="24" placeholder="© 내 브랜드"></label></details><h2>테마 선택</h2><div id="themes"></div><div class="row"><h2>세부 디자인</h2><button class="accent" type="button" id="resetStyle">기본값 복원</button></div><div class="palette"><label>배경<input type="color" id="paper"></label><label>글자<input type="color" id="ink"></label><label>포인트<input type="color" id="pop"></label></div><div class="cols" id="choices"></div><small>테마를 바꿔도 직접 고른 색과 설정은 유지돼요.</small></section><section id="publish" hidden><h2>내 주소 정하기</h2><label class="box">gujopick.com/@<input id="handle" required minlength="2" maxlength="20" autocomplete="off" placeholder="harin"></label><small id="status" aria-live="polite">한글, 영문 소문자, 숫자, - 또는 _로 2~20자</small>
+<section id="design" hidden><div id="artEntry"><label><input type="checkbox" id="artPhone" checked>휴대폰형 프로필</label><button type="button" class="btn" id="artOpen">스티커 · 배경 위치 편집</button><small>사진을 확대하고 스티커를 끌어 놓으세요. 휴대폰형을 끄면 원래 테마로 돌아가요.</small></div><details class="meConfig"><summary>파비콘 · 하단 문구 설정</summary><label>브라우저 탭에 표시할 이미지<input id="brandIcon" type="file" accept="image/jpeg,image/png,image/webp"></label><small>정사각형 PNG, JPG, WebP를 권장해요. 저장 후 공개 페이지의 브라우저 탭에서 확인하세요.</small><img id="brandImg" width="40" height="40" hidden alt="파비콘"><button id="clearIcon" type="button" class="accent">아이콘 지우기</button><label><input id="hideBadge" type="checkbox" style="width:auto"> 구조픽 하단 배지 숨기기</label><label>구조픽 배지 앞 문구<input id="brandNote" maxlength="24" placeholder="© 내 브랜드"></label></details><h2>테마 선택</h2><div id="themes"></div><div class="row"><h2>세부 디자인</h2><button class="accent" type="button" id="resetStyle">기본값 복원</button></div><div class="palette"><label>배경<input type="color" id="paper"></label><label>글자<input type="color" id="ink"></label><label>포인트<input type="color" id="pop"></label></div><div class="cols" id="choices"></div><small>테마를 바꿔도 직접 고른 색과 설정은 유지돼요.</small></section><section id="publish" hidden><h2>내 주소 정하기</h2><label class="box">gujo.me/@<input id="handle" required minlength="2" maxlength="20" autocomplete="off" placeholder="harin"></label><small id="status" aria-live="polite">한글, 영문 소문자, 숫자, - 또는 _로 2~20자</small>
 <details class="meConfig" id="siteConfig"><summary>검색·공유 설정</summary>
 <label>공유 제목<input id="cfg-title" maxlength="65" placeholder="기본값은 프로필 이름이에요"></label>
 <label>소개 문구<textarea id="cfg-summary" maxlength="160" rows="3" placeholder="검색 결과와 링크 미리보기에 표시할 짧은 소개"></textarea></label>
@@ -588,7 +588,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/harin-main-2ddb8d63.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
+const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/harin-main-2ddb8d63.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujo.me/examples',label:'Portfolio'}],ig:''}
 const fields=['name','en','job','city','bio','tags','ig'],themes={mag:'매거진',minimal:'미니멀',night:'포스터'}
 let theme='mag',gallery=[],photo='',rev=0,known='',logged=false,timer,debounce,loading=0,saving=false,initial=true
 const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'||!!document.querySelector('#gpDocument[data-show]')
@@ -688,7 +688,7 @@ const bizMail=mail=>/^[A-Za-z0-9._+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+$/.te
 
 
 function meVia(handle,channel){
- return 'https://gujopick.com/api/account?mevia='+encodeURIComponent(handle)+'&src='+channel
+ return (['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/api/account?mevia='+encodeURIComponent(handle)+'&src='+channel
 }
 function meSignature(h){return '\n\n나도 무료 페이지 만들기 · 구조픽 ME\n'+meVia(h,'dm')}
 async function localIntro(name,job){
@@ -871,7 +871,7 @@ function businessAfter(root,d,slug){
   if(!b)continue
   const x=b.data||{}
   if(pub&&!demo&&d.cartEnabled&&b.kind==='goods'&&x.price>0&&!x.url&&!x.promo&&!x.extra?.length){
-   const dest='https://gujopick.com/checkout.html?me='+encodeURIComponent(slug.toLowerCase())
+   const dest=(['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/checkout.html?me='+encodeURIComponent(slug.toLowerCase())
    button.textContent='상품 상세 보기'
    button.setAttribute('aria-label',b.label+' 상품 상세 보기')
    button.onclick=()=>location.assign(dest+'&item='+encodeURIComponent(b.id))
@@ -963,7 +963,7 @@ function bizDialog(b,slug){
      if(['goods','digital','vod','reservation'].includes(b.kind)&&!x.url&&!res.ref&&res.amount>0&&/^[a-f0-9]{64}$/.test(res.receipt)){
       const a=document.createElement('a')
       a.className='btn ghost wide'
-      a.href='https://gujopick.com/checkout.html#receipt='+res.receipt
+      a.href=(['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/checkout.html#receipt='+res.receipt
       a.textContent='주문서 확인 · 내 주문 연결'
       a.rel='noreferrer'
       $('dialogContent').append(a)
@@ -1971,7 +1971,7 @@ function marketing(doc,handle){
  const meta=sanitize(cfg.meta,/^[0-9]{5,24}$/)
  const tt=sanitize(cfg.tt,/^[A-Z0-9]{10,32}$/)
  const route=location.pathname
- const canonical='https://gujopick.com'+route
+ const canonical='https://gujo.me'+route
  if(ga)tags.push(['Google Analytics',ga])
  if(meta)tags.push(['Meta',meta])
  if(tt)tags.push(['TikTok',tt])
@@ -2087,7 +2087,7 @@ function shopDemo(){
    block('goods','서울의 밤 · 엽서 3장',{photo:gallery[2],description:'불이 꺼지기 전, 서울에서 만난 세 장면을 담았어요. 100 × 150 mm, 무광지.',price:9000,options:['엽서 세트','선물용 봉투 포함']}),
    block('poll','다음엔 어디를 담을까요?',{description:'다음 엽서에 담고 싶은 서울의 한 장면을 골라 주세요.',options:['서촌의 아침','연남동의 오후','을지로의 밤']}),
    block('guest','방명록'),
-   {...block('link','내 포트폴리오 만들기'),url:'https://gujopick.com/me'}
+   {...block('link','내 포트폴리오 만들기'),url:'https://gujo.me/me'}
   ]
  }
 }
@@ -2421,10 +2421,10 @@ async function teamPanel(root,handle,mode={}){
 function domainPanel(s,h){
  const state=s.domainCheck?.status||'pending'
  const status={pending:'첫 확인 대기',txt:'소유권 확인 중',dns:'DNS 연결 확인 중',verify:'추가 인증 필요',operator:'운영자 설정 대기',conflict:'다른 연결 확인 필요',tls:'SSL 발급 확인 중',retry:'잠시 후 자동 재시도',live:'HTTPS 연결 완료'}[state]||'확인 중'
- const host=esc(s.domain||''),url='https://gujopick.com/@'+encodeURIComponent(h)
+ const host=esc(s.domain||''),url='https://gujo.me/@'+encodeURIComponent(h)
  const code=x=>'<code style="overflow-wrap:anywhere;white-space:normal">'+esc(x)+'</code>'
  const label=state==='live'&&s.linked
- return '<section class="panel"><b class="mePill">무료 · 기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujopick.com/@'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
+ return '<section class="panel"><b class="mePill">무료 · 기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujo.me/@'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
  '<section class="panel"><details '+(host?'open':'')+'><summary style="cursor:pointer;font-weight:750;font-size:19px">개인 도메인 연결 <small>선택</small></summary><p>이미 가지고 있는 주소를 쓰고 싶을 때만 설정하세요. 기존 홈페이지가 있다면 me.example.com 같은 새 서브도메인을 추천해요.</p><label>연결 주소<input id="myDomain" autocapitalize="none" value="'+host+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">'+(host?'주소 변경':'DNS 설정 보기')+'</button>'+
  (host?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b role="status">'+status+'</b>'+(s.domainCheck?.checked?'<small>최근 확인 '+bizDate(s.domainCheck.checked)+'</small>':'')+(label?'<p><a href="https://'+host+'/" target="_blank" rel="noopener">'+host+' ↗</a></p>':'<p>창을 닫아도 자동 확인해요. 연결 전에는 위 기본 주소를 사용하세요.</p>')+
  (state==='operator'||!s.domainReady?'<p>자동 등록을 위한 운영자 설정이 필요해요. 고객용 토큰은 필요 없어요.</p>':'')+(state==='conflict'?'<p>기존 연결을 확인한 뒤 구조픽에 문의하세요.</p>':'')+(s.domainCheck?.note?'<p>Vercel 추가 소유권 인증</p>'+code(s.domainCheck.note):'')+
@@ -2540,7 +2540,7 @@ async function studioTools(root,call,h){
 }
 
 async function growth(root,h,channel=''){
- if(!h){root.innerHTML='<div class="panel"><h3>내 페이지 연동 관리</h3><p>페이지를 공개하면 gujopick.com/@아이디 주소가 생겨요. 기본 주소는 별도 DNS 설정 없이 바로 공유할 수 있어요.</p><h4>Google 스프레드시트</h4><p>개인정보 없이 최근 30일 접수 건수와 신청 금액을 가져올 수 있어요.</p><h4>개인 도메인</h4><p>보유한 도메인이 있을 때만 선택하세요. DNS를 설정하면 등록과 SSL 인증을 자동으로 확인해요.</p><h4>인스타그램</h4><p>댓글 키워드와 답장 초안을 준비하세요. 자동 발송은 준비 중이에요.</p><a href="/me/editor">내 페이지 만들기 →</a></div>';return}
+ if(!h){root.innerHTML='<div class="panel"><h3>내 페이지 연동 관리</h3><p>페이지를 공개하면 gujo.me/@아이디 주소가 생겨요. 기본 주소는 별도 DNS 설정 없이 바로 공유할 수 있어요.</p><h4>Google 스프레드시트</h4><p>개인정보 없이 최근 30일 접수 건수와 신청 금액을 가져올 수 있어요.</p><h4>개인 도메인</h4><p>보유한 도메인이 있을 때만 선택하세요. DNS를 설정하면 등록과 SSL 인증을 자동으로 확인해요.</p><h4>인스타그램</h4><p>댓글 키워드와 답장 초안을 준비하세요. 자동 발송은 준비 중이에요.</p><a href="/me/editor">내 페이지 만들기 →</a></div>';return}
  root.innerHTML='<div class="panel">연결 상태 확인 중…</div>'
  const call=(op,d={})=>api(op,{h,d})
  try{
@@ -2548,7 +2548,7 @@ async function growth(root,h,channel=''){
  if(!root.isConnected)return
  if(!s.proof)throw Error('페이지 소유자로 로그인해 주세요.')
  const rule=s.rule||{},rules=rule.rules||(rule.post?[rule]:[]),active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
- root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><a class="btn ghost" href="https://gujopick.com/checkout.html">주문·결제 내역</a><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
+ root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><a class="btn ghost" href="https://gujo.me/checkout.html">주문·결제 내역</a><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
  domainPanel(s,h)+
  '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>기본 계정과 추가 계정 4개를 연결할 수 있어요. 규칙은 모든 계정을 합쳐 20개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
  '<label>관리할 계정<select id="igChannel"><option value="">기본 계정 '+esc(s.primaryName||'미연결')+'</option>'+(s.accounts||[]).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===channel?'selected':'')+'>@'+esc(a.name)+'</option>').join('')+'</select></label>'+
@@ -2558,7 +2558,7 @@ async function growth(root,h,channel=''){
  '<details><summary>고급 설정 · 개인 Meta 앱 사용</summary><button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button></details>'+
  (active?'<button class="btn ghost wide" id="igPosts">최근 게시물·릴스에서 선택</button>':'')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujo.me/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
@@ -2590,7 +2590,7 @@ async function growth(root,h,channel=''){
   if(s.linked&&!confirm('기존 연결을 해제하고 새로 신청할까요?'))return false
   return call('domainSet',{host})
  })
- if($('copyBase'))$('copyBase').onclick=()=>copy('https://gujopick.com/@'+encodeURIComponent(h))
+ if($('copyBase'))$('copyBase').onclick=()=>copy('https://gujo.me/@'+encodeURIComponent(h))
  if($('domainRefresh'))$('domainRefresh').onclick=()=>growth(root,h)
  bind('domainCheck',async()=>{await call('domainVerify');toast('확인을 요청했어요. 잠시 후 상태를 새로고침하세요.');return false})
  bind('domainOff',()=>confirm('이 페이지 연결을 해제할까요? 등록처 DNS는 직접 정리하세요.')?call('domainSet',{host:''}):false)
@@ -2612,7 +2612,7 @@ async function growth(root,h,channel=''){
   $('igAll').onchange();$('igPublic').value=r?.publicReply||''
   const sign=meSignature(h),hasSign=r?.message?.endsWith(sign)
   $('igBrand').checked=!!hasSign||(!r&&!style.hideBadge)
-  $('igReply').value=hasSign?r.message.slice(0,-sign.length):r?.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h
+  $('igReply').value=hasSign?r.message.slice(0,-sign.length):r?.message||'요청하신 페이지를 보내드려요. https://gujo.me/@'+h
   $('igBrand').onchange=()=>{$('igPreview').textContent=$('igBrand').checked?sign.trim()+' · 추천 출처 30일 집계':''}
   $('igBrand').onchange()
   $('igSave').textContent=r?.enabled?'중지하고 저장':'초안 저장'
@@ -2643,7 +2643,7 @@ async function growth(root,h,channel=''){
  })
  }catch(e){root.textContent=e.message}
 }
-function receiptURL(type,token){return 'https://gujopick.com/me/editor#'+type+'='+token}
+function receiptURL(type,token){return (['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/me/editor#'+type+'='+token}
 async function receiptView(type,token){
  const holder=document.createElement('main')
  document.body.replaceChildren(holder)
@@ -3324,7 +3324,7 @@ async function mutate(op,d){
  if(!published&&op==='save')return toast('비공개 상태로 저장했어요.')
  if(op==='hide')return toast('비공개로 변경했어요.')
  const url=location.origin+'/@'+encodeURIComponent(known)
- modal('내 사이트가 공개됐어요','<p>기본 주소는 DNS 설정 없이 바로 공유할 수 있어요.</p><a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujopick.com/@'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
+ modal('내 사이트가 공개됐어요','<p>기본 주소는 DNS 설정 없이 바로 공유할 수 있어요.</p><a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujo.me/@'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
  $('copy').onclick=()=>copy(url);$('share').onclick=()=>share(url)
 }
 async function publish(){
@@ -3343,7 +3343,7 @@ async function publish(){
  if(!rev&&!(await api('check',{h})).available)throw Error('이미 선점된 주소예요.')
  if($('handle').value!==h)return
  if(!published&&siteRole==='editor')return confirmAction('수정사항 저장','이 페이지는 비공개 상태로 유지돼요.',()=>mutate('save',read()))
- confirmAction(rev?'수정하고 공개하기':'사이트 공개하기','gujopick.com/@'+h+'에서 누구나 입력한 정보와 사진을 볼 수 있어요. 공개할 권한이 있는 사진만 올려 주세요. 주소는 첫 등록 후 고정돼요.',()=>mutate('save',read()))
+ confirmAction(rev?'수정하고 공개하기':'사이트 공개하기','gujo.me/@'+h+'에서 누구나 입력한 정보와 사진을 볼 수 있어요. 공개할 권한이 있는 사진만 올려 주세요. 주소는 첫 등록 후 고정돼요.',()=>mutate('save',read()))
  }catch(e){toast(e.message)}
 }
 $('hide').onclick=()=>confirmAction('비공개로 전환','공유 주소로 들어와도 볼 수 없어요. 나중에 다시 공개할 수 있어요.',()=>mutate('hide'))
@@ -3665,7 +3665,7 @@ function syncStudio(){
  }
  studioLabels()
  $('meNav').style.gridTemplateColumns='repeat('+$('meNav').querySelectorAll('button:not([hidden]):not([data-target=publish])').length+',1fr)'
- $('meAddr').innerHTML='<b>'+esc(known?'gujopick.com/@'+known:'내 페이지 주소 설정')+'</b><small>'+(known?(published?'공개 중':'비공개'):'새 페이지')+' · '+blocks.length+'개 블록</small>'
+ $('meAddr').innerHTML='<b>'+esc(known?'gujo.me/@'+known:'내 페이지 주소 설정')+'</b><small>'+(known?(published?'공개 중':'비공개'):'새 페이지')+' · '+blocks.length+'개 블록</small>'
  $('meProfile').innerHTML='<span>'+(photo?'<img alt="" src="'+esc(photo)+'">':ico('profile'))+'</span><b>'+esc($('name').value||'프로필')+'</b><small>프로필 편집</small>'+ico('right')
  $('meProfile').hidden=activeTab!=='layout'
  $('meAddress').querySelectorAll('[data-act=copy],[data-act=share]').forEach(t=>t.disabled=!published)

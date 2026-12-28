@@ -8,13 +8,13 @@ const noop=()=>{}
 async function visit(pathname,referrer,search='',hash=''){
  const window={}
  window.top=window
- const ctx={window,crypto,URL,URLSearchParams,TextEncoder,location:{pathname,hostname:'gujopick.com',search,hash},navigator:{userAgent:'Mozilla/5.0'},document:{referrer,addEventListener:noop,querySelector:noop},localStorage:storage,sessionStorage:storage,addEventListener:noop,setInterval:noop,MutationObserver:class{observe(){}},fetch:async(url,r)=>events.push(JSON.parse(r.body))}
+ const ctx={window,crypto,URL,URLSearchParams,TextEncoder,location:{pathname,hostname:'gujo.me',search,hash},navigator:{userAgent:'Mozilla/5.0'},document:{referrer,addEventListener:noop,querySelector:noop},localStorage:storage,sessionStorage:storage,addEventListener:noop,setInterval:noop,MutationObserver:class{observe(){}},fetch:async(url,r)=>events.push(JSON.parse(r.body))}
  vm.runInNewContext(fs.readFileSync('public/site-visits.js','utf8'),ctx)
  return window
 }
 await visit('/','https://search.naver.com/search.naver')
-await visit('/pricing','https://gujopick.com/')
-const order=await visit('/order.html','https://gujopick.com/pricing')
+await visit('/pricing','https://gujo.me/')
+const order=await visit('/order.html','https://gujo.me/pricing')
 await order.gpApplied('SYNTHETIC-ONLY')
 assert(events.length===4&&events.every(e=>e.source==='naver'))
 assert.equal(events.at(-1).event,'applied')
@@ -25,7 +25,7 @@ await visit('/','','','#/admin')
 assert.equal(events.length,5)
 memory.clear()
 await visit('/insights/first-year-cost','https://search.naver.com/')
-await visit('/order.html','https://gujopick.com/insights/first-year-cost')
+await visit('/order.html','https://gujo.me/insights/first-year-cost')
 assert(events.slice(-2).every(e=>e.campaign==='guide-first-year-cost'&&e.source==='naver'))
 await visit('/insights/free-site','https://www.google.com/','?utm_source=google&utm_campaign=keep')
 assert.equal(events.at(-1).campaign,'keep')

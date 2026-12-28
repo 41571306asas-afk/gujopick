@@ -71,7 +71,7 @@ export async function examplesPage({samples,fee,esc}){
   .replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/s,(_,open,raw,close)=>{
    const data=JSON.parse(raw)
    const list=data['@graph'].find(x=>x['@type']==='ItemList')
-   list.itemListElement=works.map((w,i)=>({'@type':'ListItem',position:i+1,name:w.name+' · '+w.kind,url:new URL(w.url,'https://gujopick.com').href}))
+   list.itemListElement=works.map((w,i)=>({'@type':'ListItem',position:i+1,name:w.name+' · '+w.kind,url:new URL(w.url,'https://gujo.me').href}))
    return open+JSON.stringify(data).replaceAll('<','\\u003c')+close
   })
   .replace(/<main>[\s\S]*?<\/main>/,()=>'<main>'+body+'</main>')

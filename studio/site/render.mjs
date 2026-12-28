@@ -94,7 +94,7 @@ export function seo(doc,o={}){
  const names=doc.data.items.slice(0,5).map(x=>t(x.name)).filter(Boolean)
  const desc=[i.intro||t(hero?.d.body||''),names.length?words(doc).items+': '+names.join(', '):'',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
  const pic=hero?.d.image&&c.img(hero.d.image.src,true)
- const origin=o.canonical?new URL(o.canonical).origin:'https://gujopick.com'
+ const origin=o.canonical?new URL(o.canonical).origin:'https://gujo.me'
  const same=[i.place,i.kakao,i.instagram,i.youtube,i.blog].filter(Boolean)
  const prune=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v!==undefined&&v!==''&&!(Array.isArray(v)&&!v.length)))
  // 고객이 입력한 값만 넣는다. 평점·수상·판매량은 만들지 않는다.

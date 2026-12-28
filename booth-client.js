@@ -368,7 +368,7 @@ function renderPrint(){
  drawFrame(g,photos)
  $('download').href=$('result').src=g.canvas.toDataURL('image/jpeg',.95)
  const s=canvas(1080,1920);s.fillStyle='#edf2ff';s.fillRect(0,0,1080,1920);s.drawImage(g.canvas,36,253,1008,1414)
- s.fillStyle='#205afa';s.textAlign='center';s.font='bold 35px Arial';s.fillText('gujopick.com/photo',540,1788)
+ s.fillStyle='#205afa';s.textAlign='center';s.font='bold 35px Arial';s.fillText('gujo.me/photo',540,1788)
  $('story').href=s.canvas.toDataURL('image/jpeg',.95)
  $('fallback').hidden=true
  $('instagram').disabled=$('threads').disabled=$('share').disabled=true

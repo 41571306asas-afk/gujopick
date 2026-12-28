@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {createRequire} from 'node:module'
 import {createCanvas,GlobalFonts,loadImage} from '@napi-rs/canvas'
 const {parseExpressionAt}=createRequire(import.meta.url)('next/dist/compiled/acorn')
-const origin='https://gujopick.com',read=p=>fs.readFileSync('public/'+p,'utf8')
+const origin='https://gujo.me',read=p=>fs.readFileSync('public/'+p,'utf8')
 function write(p,x){fs.mkdirSync('public/'+p.split('/').slice(0,-1).join('/'),{recursive:true});fs.writeFileSync('public/'+p,x)}
 const main='assets/index-vf1xhrg0.js',order='assets/index-e56e1dsf.js'
 const bundle=read(order)
@@ -41,7 +41,7 @@ for(const item of services){
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',email:'hello@gujopick.com',description:'구조픽은 소상공인을 위한 간편 웹제작·홈페이지 제작, 영상제작, 광고물 제작·마케팅 서비스입니다. 두 가지 시안을 먼저 비교하고 마음에 들 때 결제합니다.',knowsAbout:['웹제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','영상제작','광고 영상 제작','릴스·쇼츠 영상제작','광고물 제작','광고물제작','인쇄 광고물 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:{'@type':'ImageObject',url:origin+'/icon-512.png',width:512,height:512},image:origin+'/icon-512.png'}
-const website={'@type':'WebSite','@id':origin+'/#website',name:'구조픽',alternateName:['GUJOPICK','gujopick.com'],url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
+const website={'@type':'WebSite','@id':origin+'/#website',name:'구조픽',alternateName:['GUJOPICK','gujo.me'],url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
 const h=t=>'<h2>'+esc(t)+'</h2>'
@@ -98,7 +98,7 @@ function publish(path,title,desc,body,options={}){
  if(questions)tags.push({'@type':'FAQPage',mainEntity:questions.map(([q,r])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:r}}))})
  if(options.post)tags.push({'@type':'Article',headline:title,description:desc,image:origin+photo,author:{'@id':org['@id']},publisher:{'@id':org['@id']},datePublished:options.post.date,dateModified:options.post.updated||options.post.date,mainEntityOfPage:url,inLanguage:'ko-KR'})
  const full=title+' | 구조픽'
- const head='<meta name="keywords" content="'+esc(keywords||'웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 제작,홈페이지 만들기,소상공인 홈페이지,영상제작,광고물 제작,광고물제작,펜션 홈페이지 제작,구조픽')+'"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujopick.com/feed.xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
+ const head='<meta name="keywords" content="'+esc(keywords||'웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 제작,홈페이지 만들기,소상공인 홈페이지,영상제작,광고물 제작,광고물제작,펜션 홈페이지 제작,구조픽')+'"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujo.me/feed.xml"><title>'+esc(full)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+esc(desc)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+Object.entries({'og:type':'website','og:site_name':'구조픽','og:locale':'ko_KR','og:url':url,'og:title':full,'og:description':desc,'og:image':origin+card,'og:image:width':'1200','og:image:height':'630','og:image:alt':title,'twitter:card':'summary_large_image','twitter:title':full,'twitter:description':desc,'twitter:image':origin+card}).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">').join('')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':tags}).replaceAll('<','\\u003c')+'</script>'+simple
  const intro='<small>'+a('/','구조픽')+'　/　'+(group?a(...group):'서비스 안내')+'</small><h1>'+esc(path==='/'?'소상공인 홈페이지 제작 · 시안 먼저 보고 마음에 들면 그때 결제하세요':title)+'</h1><p class="lead">'+esc(desc)+'</p>'
  const content=isME?mePage(path):'<div class="gp-prerender">'+(options.hero?'<div class="hero"><div>'+intro+options.hero+'</div><img src="'+esc(photo)+'" alt="'+esc(title)+'"></div>':intro)+body+'</div>'
  let html
@@ -160,7 +160,7 @@ if(fashionFrames.length<4)throw Error('Missing fashion template photos')
 fashionFrames.slice(0,4).forEach((src,i)=>write('meimg-'+i+'.jpg',Buffer.from(src,'base64')))
 const editor=fs.readFileSync('me.html','utf8')
 write('me.html',editor.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>'))
-write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujopick.com/search/me.jpg">').replace('<body>','<body class="public">'))
+write('me-view.html',editor.replace('<title>구조픽 ME</title>','<title>구조픽 ME · 개인 홈페이지</title><meta name="robots" content="noindex,follow"><meta property="og:title" content="구조픽 ME · 개인 홈페이지"><meta property="og:image" content="https://gujo.me/search/me.jpg">').replace('<body>','<body class="public">'))
 const meSlot=/<main id="app">/
 publish('/me','무료 개인 홈페이지 만들기 · 구조픽 ME','사진, 영상, 상품, 예약 등 62종 블록을 조합해 무료 프로필 링크를 만들고, 판매자 결제 링크와 고객 접수함, 방문 통계를 한곳에서 관리하세요. 예시 템플릿 36종으로 바로 시작할 수 있어요.',h('구조픽 ME로 만들 수 있는 것')+list(['프로필 링크와 디지털 명함','포트폴리오와 랜딩페이지','상품 판매와 판매자 직접 결제 링크','문의·신청·예약 접수와 고객 접수함','방문 통계와 QR·스토리 카드 공유'])+p('현재 제공 중인 기능은 무료로 시작할 수 있고, 판매 수수료는 없습니다. 결제는 판매자가 본인 결제 링크로 직접 받습니다.')+cta('/me/editor','무료로 시작하기')+a('/me/cases','예시 템플릿 36종 보기','alt'),{file:'me-home.html',app:true,slot:meSlot,photo:'/assets/hair-main-f5w61w1r.jpg'})
 const meGroup=['/me','구조픽 ME']
@@ -285,7 +285,7 @@ function refresh(){
  (initial==='/order.html'&&q.has('sample')?'/examples/'+q.get('sample'):initial)
  const path=Object.hasOwn(info,slug)?slug:initial
  const [name,summary,img]=info[path]
- base.href='https://gujopick.com'+path
+ base.href='https://gujo.me'+path
  if(ld)ld.textContent=initial===path?markup:'{}'
  const title=name+' | 구조픽'
  if(initial!=='/profile')document.title=title
@@ -293,7 +293,7 @@ function refresh(){
  const key=m.getAttribute('property')||m.name
  if(['description','og:description','twitter:description'].includes(key))m.content=summary
  if(['og:title','twitter:title'].includes(key))m.content=title
- if(['og:image','twitter:image'].includes(key))m.content='https://gujopick.com'+img
+ if(['og:image','twitter:image'].includes(key))m.content='https://gujo.me'+img
  if(key==='og:url')m.content=base.href
  }
 }
@@ -333,7 +333,7 @@ for(const page of pages){
   line+=(line?' ':'')+word
  }
  g.fillText(line,62,y,max)
- g.fillStyle='#cfebff';g.font='31px GpHangul, sans-serif';g.fillText('구조픽   /   gujopick.com',66,559)
+ g.fillStyle='#cfebff';g.font='31px GpHangul, sans-serif';g.fillText('구조픽   /   gujo.me',66,559)
  write(page.card.slice(1),c.toBuffer('image/jpeg',90))
 }
 console.log('Published',pages.length,'search pages')

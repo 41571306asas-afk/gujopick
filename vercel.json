@@ -333,6 +333,7 @@
     }
   ],
   "redirects": [
+    {"source":"/:path*","has":[{"type":"host","value":"www.gujo.me"}],"destination":"https://gujo.me/:path*","permanent":true},
     {"source":"/portfolio/yeou","destination":"/portfolio/onepercent","permanent":true},
     {
       "source": "/services/",

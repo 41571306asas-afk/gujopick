@@ -18,7 +18,7 @@ async function read(u,signal,robots=false,hops=0){
  if(hops>3||signal.aborted)throw Error('timeout')
  const ips=await Promise.race([resolve4(u.hostname),new Promise((_,fail)=>signal.addEventListener('abort',()=>fail(Error('timeout')),{once:true}))])
  if(!ips.length||!ips.every(publicIP))throw Error('domain')
- const r=await new Promise((resolve,reject)=>get(u,{signal,agent:false,family:4,lookup:(_,opts,cb)=>cb(null,ips[0],4),headers:{'User-Agent':'Gujopick-HomepageCheck/1.0 (+https://gujopick.com/diagnosis)','Accept-Encoding':'identity'}},resolve).on('error',reject))
+ const r=await new Promise((resolve,reject)=>get(u,{signal,agent:false,family:4,lookup:(_,opts,cb)=>cb(null,ips[0],4),headers:{'User-Agent':'Gujopick-HomepageCheck/1.0 (+https://gujo.me/diagnosis)','Accept-Encoding':'identity'}},resolve).on('error',reject))
  if([301,302,303,307,308].includes(r.statusCode)&&r.headers.location){
   r.destroy()
   const next=target(new URL(r.headers.location,u))
