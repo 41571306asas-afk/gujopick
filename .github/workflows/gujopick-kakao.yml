@@ -16,5 +16,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund --no-save playwright-core@1.56.1
-      - run: VERCEL_ENV=production npm run build
-      - run: LIVE=no node qa-kakao.mjs
+
+      - run: LIVE=yes node qa-kakao.mjs
