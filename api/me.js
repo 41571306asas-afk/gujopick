@@ -2,6 +2,59 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+
+import {account} from '../studio/auth-recovery.mjs'
+function littlySource(raw){
+ const m=/^(?:https:\/\/)?(?:www\.)?litt\.ly\/([a-z0-9_.-]{1,64})\/?(?:[?#][^\s]*)?$/i.exec(String(raw||'').trim())
+ if(!m||!/[a-z0-9_]/i.test(m[1])||/^(?:admin|login|logout|signup|terms|privacy|api|auth|register)$/i.test(m[1]))throw Error()
+ return 'https://litt.ly/'+m[1]
+}
+function extractProfile(doc){
+ const clean=(v,n)=>String(v||'').replace(/\s+/g,' ').trim().slice(0,n)
+ const name=clean(doc.querySelector('h1')?.textContent||doc.querySelector('meta[property="og:title"]')?.getAttribute('content')||doc.title,25)
+ const bio=clean(doc.querySelector('meta[property="og:description"]')?.getAttribute('content')||doc.querySelector('meta[name="description"]')?.getAttribute('content')||doc.querySelector('p')?.textContent,240)
+ const rows=[],used=new Set()
+ for(const a of doc.querySelectorAll('a[href]')){
+  if(a.closest('footer,script,style,nav,template,noscript'))continue
+  let u
+  try{u=new URL(a.getAttribute('href'))}catch{continue}
+  if(u.protocol!=='https:'||u.username||u.password||u.href.length>500||/(^|\.)litt\.ly$/i.test(u.hostname)||used.has(u.href))continue
+  used.add(u.href)
+  rows.push({url:u.href,label:clean(a.textContent||a.getAttribute('aria-label')||a.querySelector('img')?.getAttribute('alt'),40)||u.hostname.slice(0,40)})
+  if(rows.length>=60)break
+ }
+ return {name,bio,rows}
+}
+async function importLittly(req,res){
+ if(req.body.d?.own!==true)return res.status(400).json({error:'사용 권한을 확인하세요.'})
+ try{
+  const source=littlySource(req.body.d.url)
+  const r=await fetch(source,{redirect:'error',signal:AbortSignal.timeout(7500),headers:{Accept:'text/html'}})
+  if(!r.ok||!r.headers.get('content-type')?.includes('text/html')||Number(r.headers.get('content-length'))>2500000)throw Error()
+  const data=[];let n=0
+  for await(const part of r.body){n+=part.length;if(n>2500000)throw Error();data.push(part)}
+  const {parseHTML}=await import('linkedom')
+  const out=extractProfile(parseHTML(Buffer.concat(data).toString('utf8')).document)
+  if(!out.name&&!out.bio&&!out.rows.length)throw Error()
+  return res.json(out)
+ }catch{return res.status(422).json({error:'공개 페이지를 읽지 못했어요. 주소를 확인하거나 원본의 링크를 복사해 붙여넣으세요.'})}
+}
+function publicDetails(doc,url,image){
+ const titles=[...new Set((doc.blocks||[]).filter(b=>!b.hidden&&(!b.from||b.from<=Date.now())&&(!b.until||b.until>Date.now())&&['goods','digital','reservation','inquiry','vod','title','link','text','application'].includes(b.kind)&&b.label).map(b=>b.label.trim()).filter(Boolean))].slice(0,35)
+ const desc=doc.config?.summary||[doc.bio,doc.job,doc.city,...titles].filter(Boolean).join(' · ').slice(0,160)||doc.name
+ const data={'@context':'https://schema.org','@type':'WebPage',name:doc.config?.title||doc.name,url,description:desc,image,mainEntity:{'@type':'Thing',name:doc.name,url,image,description:desc}}
+ if(titles.length)data.hasPart=titles.map(name=>({'@type':'WebPageElement',name}))
+ return {desc,ld:'<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>',body:'<article><h1>'+esc(doc.name)+'</h1><p>'+esc([doc.job,doc.city].filter(Boolean).join(' · '))+'</p><p>'+esc(doc.bio||desc)+'</p><ul>'+titles.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></article>'}
+}
+async function directory(res){
+ const {ok,d}=await account({op:'meDirectory',p:{},sid:''})
+ if(!ok||!Array.isArray(d?.pages))throw Error()
+ const xml=d.pages.map(p=>'<url><loc>https://gujopick.com/@'+encodeURIComponent(p.handle)+'</loc><lastmod>'+new Date(p.updated).toISOString()+'</lastmod></url>').join('')
+ res.setHeader('Content-Type','application/xml; charset=utf-8')
+ res.setHeader('Cache-Control','public, max-age=0, s-maxage=300')
+ return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
+}
+
 async function publicSite(req,res){
  const photo=typeof req.query.portrait==='string'
  const h=String(photo?req.query.portrait:req.query.mehandle||'').normalize('NFC').toLowerCase()
@@ -24,13 +77,14 @@ async function publicSite(req,res){
  const cfg=doc?.config||{}
  const index=doc&&cfg.index===true
  const robot=index?'index,follow,max-image-preview:large':'noindex,follow'
- const title=esc(cfg.title||((doc?.name||'개인 홈페이지')+' · 구조픽 ME'))
- const desc=esc(cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
+ const title=esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
  const url='https://gujopick.com/@'+encodeURIComponent(h)
  const image=doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
- const markup='<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
+ const details=index?publicDetails(doc,url,image):null
+ const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
+ const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
- if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen"><article><h1>'+title+'</h1><p>'+desc+'</p></article></div><script type="application/json" id="gpDocument">'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
+ if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument">'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status((doc||sample)?200:404).send(html)
 }
@@ -38,10 +92,11 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex')
  if(req.method==='GET'||req.method==='HEAD'){
- try{return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
+ try{if(req.query.directory==="1"&&!req.query.mehandle)return await directory(res);return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
  }
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,h,d,v}=req.body||{}
+ if(op==='importLittly')return importLittly(req,res)
  if(op==='qr'&&typeof h==='string'&&/^[a-z0-9가-힣_-]{2,20}$/i.test(h)){
   const {default:qr}=await import('qrcode')
   return res.json({src:await qr.toDataURL('https://gujopick.com/@'+encodeURIComponent(h),{width:1080,margin:4})})
