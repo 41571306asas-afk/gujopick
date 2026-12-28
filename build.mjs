@@ -125,7 +125,7 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujopick.com/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
@@ -435,7 +435,7 @@ function resolveMeHost(){
 }
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
-execFileSync('node',['--check','public/tm.js'])
+for(const f of ['tm','sales'])execFileSync('node',['--check','public/'+f+'.js'])
 await import('./seo/finalize.mjs')
 
 import {createHash} from 'node:crypto'
@@ -480,7 +480,7 @@ if(process.env.VERCEL_ENV==='preview'){
  for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
  for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
 }
-write('public/tm.html',read('public/tm.html').replace(/tm\.js(?:\?v=\w+)?"/,'tm.js?v='+createHash('sha256').update(read('public/tm.js')).digest('hex').slice(0,12)+'"'))
+for(const f of ['tm','sales'])write('public/'+f+'.html',read('public/'+f+'.html').replace(new RegExp(f+'\\.js(?:\\?v=\\w+)?"'),f+'.js?v='+createHash('sha256').update(read('public/'+f+'.js')).digest('hex').slice(0,12)+'"'))
 if(process.env.VERCEL_ENV==='preview'){
  write('public/order.html',read('public/order.html').replace(/<body[^>]*>/,'$&<aside style="padding:10px;background:#edf4ff;text-align:center">프리뷰 전용 · 실제 연락처와 사진을 입력하지 마세요. <a href="/menu-photo#/auth">시험 로그인</a> · <a href="/projects.html">내 프로젝트</a></aside>'))
 }
@@ -491,7 +491,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
- for(const f of ['index.html','order.html','projects.html','tm.html','menu-photo.html']){
+ for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
  }

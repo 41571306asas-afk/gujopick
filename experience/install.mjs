@@ -52,7 +52,7 @@ const previewCss=previewAsset('css',read('experience/sample-tools.css'))
 const palette='/paint.js?v='+hash(read('public/paint.js'))
 let count=0
 for(const path of fs.readdirSync('public',{recursive:true})){
- if(!path.endsWith('.html')||/^(tm\.html|me-view\.html|mini-|_next\/|maker|projects\.html|template-demo|original-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo|qa-)/.test(path))continue
+ if(!path.endsWith('.html')||/^(tm\.html|sales\.html|me-view\.html|mini-|_next\/|maker|projects\.html|template-demo|original-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo|qa-)/.test(path))continue
  const p='public/'+path
  let html=read(p)
  if(path==='forge13.html')html=html.replace('<html lang="ko">','<html lang="ko"><head>').replace('<header>','</head><body><header>')
