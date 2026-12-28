@@ -6,6 +6,21 @@
 DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 주의: 리셀즈(resellze)·itpick 저장소와 DB는 건드리지 않았다.
 
+## 2026-12-28 편집기 새 화면 (`feature/me-studio-ui-1228`)
+
+편집기 화면을 새로 짰다. 저장 형식과 기존 함수는 `me.html`에 그대로 있고, 화면만 별도 파일로 뺐다.
+
+| 파일 | 역할 | 어디서 불러오나 |
+|---|---|---|
+| `me-look.js` | 움직이는 배경 12종, 글꼴 26종, 버튼 그림자·움직임, 프로필 배치 | 편집기 + 공개 페이지 |
+| `me-studio.js`, `me-studio.css` | 편집기 화면 (탭, 블록 목록, 추가 창, 디자인, 관리·마케팅 정리) | 편집기만 |
+| `me-stickers.js` | 스티커 29종. 원본은 `design/me-stickers.py` | 편집기만 |
+
+- `me.html`은 `UI?.sync / deck / panel / preview / palette / guest / inbox`로만 새 화면과 연결된다. 새 파일을 못 불러오면 예전 화면으로 동작한다.
+- 새 저장 값은 `style.look` 하나다: `scene, font, hero, tone, shade, depth, radius, fx, btnText`.
+- **서버 함수 `gujopick-me`에 `supabase/functions/gujopick-me/look.ts`를 붙여야 `style.look`이 저장된다.** `if(s.artwork!=null)...` 다음 줄에 `if(s.look)st.look=cleanLook(s.look)`. 붙이기 전에는 저장은 되지만 이 값만 빠진다. 서버를 먼저 올리고 화면을 나중에 올린다.
+- 함께 고친 오류: 블록을 끌 때 한 칸씩만 움직이던 문제, 방명록 '글 남기기' 글자가 안 보이던 문제, 영문 이름을 안 쓰면 공개가 막히던 문제.
+
 ## 이번 작업 요약
 
 기존 편집기(`/me`에서 바로 편집기)를 독립 서비스 구조로 바꿨다.
