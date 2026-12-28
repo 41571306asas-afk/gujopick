@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{localStorage.removeItem('gp-photo-users')}catch{}</script><title>구조픽 포토 — 메뉴 사진 변환</title><meta name="description" content="폰으로 찍은 메뉴 사진, 배달앱에 올릴 사진으로. 배경 교체부터 보정, 포스터 제작까지.">
-<style>
+<style id="legacy">
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#191f28;background:#fff;letter-spacing:-.025em;word-break:keep-all}
 a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0}input,textarea,select{font:inherit}
 .wrap{max-width:1152px;margin:0 auto;padding:0 20px}header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #eef1f5}
@@ -50,77 +50,30 @@ nav{gap:4px}nav a{padding:9px 15px;border-radius:99px}nav a:hover,.hero .badge{b
 </style></head><body>
 <header><div class="wrap nav"><a class="logo" href="#/"><span class="blocks"><i></i><i></i><i></i><i></i></span>구조픽 포토</a>
 <nav><a href="#/studio">사진 변환</a><a href="#/pricing">요금제</a><a href="#/how">사용법</a></nav><div class="sp"></div><span id="headAuth"></span></div></header>
-<main id="app" class="wrap"></main>
+<div id="app" class="wrap"></div>
 <footer><div class="wrap"><b>구조픽 포토</b><p>메뉴 사진 변환 · 배경 교체 · 포스터 제작</p><p>이메일 문의 <a href="mailto:hello@gujopick.com" style="text-decoration:underline">hello@gujopick.com</a></p><p>© 구조픽</p></div></footer>
 <div class="tabs" id="tabs"></div>
 <script src="/studio-session.js"></script><script src="/members.js"></script><script src="/delivery.js"></script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const FEATURES=[
-{id:'bg',name:'배경 교체',desc:'소스통과 포장지가 보이는 주방 배경 대신, 촬영 스튜디오 같은 배경으로 바꿔드립니다.',img:'/assets/rest-bibimbap-c2w2msma.jpg',label:'배경 교체 후',pos:48},
-{id:'bright',name:'밝기·선명도 보정',desc:'칙칙하게 찍힌 음료도 창가 조명 아래 찍은 것처럼 밝고 선명하게 살려드립니다.',img:'/assets/menu-hq-latte-sjdqj660.jpg',label:'보정 후',pos:55},
-{id:'props',name:'음료·소품 추가',desc:'콜라 한 잔, 사이드 메뉴를 곁들여 세트 구성처럼 풍성하게 보여줍니다.',img:'/assets/menu-hq-brunch-dkw55rw8.jpg',label:'변환 후',pos:45},
-{id:'cutout',name:'배경 제거',desc:'예시는 흰 배경으로 보여드리지만, 실제 작업물은 음식만 남긴 투명 PNG 누끼 파일로 드립니다.',img:'/assets/rest-bulgogi-gp70gbkx.jpg',label:'흰 배경 예시',pos:52},
-{id:'poster',name:'포스터·SNS 제작',desc:'정사각, 스토리, 배달앱 썸네일 비율에 문구까지 넣어 한 번에 제작합니다.',img:'/assets/menu-hq-cake-y2ngyc0g.jpg',label:'포스터 예시',pos:50,overlay:'오늘의 디저트<br><b>조각 케이크</b>'},
-{id:'text',name:'텍스트 넣기',desc:'메뉴명, 가격, 이벤트 문구를 사진에 어울리는 글꼴로 넣어드립니다.',img:'/assets/rest-bibimbap-c2w2msma.jpg',label:'텍스트 삽입 후',pos:46,overlay:'오픈 기념<br><b>돌솥비빔밥 9,900원</b>'},
-{id:'upscale',name:'화질 업스케일',desc:'작고 흐린 사진도 인쇄와 게시가 가능한 고화질로 키워드립니다.',img:'/assets/menu-hq-strawberry-5mv1yyjh.jpg',label:'업스케일 후',pos:54}];
+{id:'bg',name:'배경 교체',desc:'소스통과 포장지가 보이는 주방 배경 대신, 촬영 스튜디오 같은 배경으로 바꿔드립니다.'},
+{id:'bright',name:'밝기·선명도 보정',desc:'칙칙하게 찍힌 음료도 창가 조명 아래 찍은 것처럼 밝고 선명하게 살려드립니다.'},
+{id:'props',name:'음료·소품 추가',desc:'콜라 한 잔, 사이드 메뉴를 곁들여 세트 구성처럼 풍성하게 보여줍니다.'},
+{id:'cutout',name:'배경 제거',desc:'예시는 흰 배경으로 보여드리지만, 실제 작업물은 음식만 남긴 투명 PNG 누끼 파일로 드립니다.'},
+{id:'poster',name:'포스터·SNS 제작',desc:'정사각, 스토리, 배달앱 썸네일 비율에 문구까지 넣어 한 번에 제작합니다.'},
+{id:'text',name:'텍스트 넣기',desc:'메뉴명, 가격, 이벤트 문구를 사진에 어울리는 글꼴로 넣어드립니다.'},
+{id:'upscale',name:'화질 업스케일',desc:'작고 흐린 사진도 인쇄와 게시가 가능한 고화질로 키워드립니다.'}];
 const THEMES=['밝은 스튜디오','나무 테이블','대리석','검정 배경','카페 창가','한식 상차림'];
 const FONTS=['굵은 고딕','명조','둥근 고딕','손글씨 느낌'],RATIOS=['정사각 1:1','스토리 9:16','배달앱 썸네일 4:3','가로 16:9'];
 const PLANS=[{id:'single',name:'1장',price:2900,credits:1,desc:'급하게 한 장만 바꿀 때'},{id:'pack10',name:'10장 팩',price:19900,credits:10,desc:'메뉴판 전체를 새로 찍은 것처럼',pop:1},{id:'monthly50',name:'50장 팩',price:29900,credits:50,desc:'신메뉴·이벤트가 잦은 매장용'}];
 let photos=[],opts=new Set(['bg']),theme=THEMES[0],bright=15,props='',txt={menu:'',price:'',event:''},font=FONTS[0],ratio=RATIOS[2],request='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const won=n=>n.toLocaleString()+'원';
-function compare(img,label='',pos=52,overlay='',kind='bright'){return `<div data-kind="${kind}" class="compare" style="--x:${pos}%"><img class="after" src="${img}" alt="변환 후 메뉴 사진"><img class="before" src="${img}" alt="변환 전 메뉴 사진"><span class="tag l">원본</span><span class="tag r">${label||'보정 예시'}</span>${overlay?`<div class="overlayText">${overlay}</div>`:''}<span class="handle"></span><span class="hint">좌우로 밀어보세요 · 연출 예시</span><input type="range" min="0" max="100" value="${pos}" aria-label="좌우로 밀어보세요" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></div>`}
 function head(){const h=$('#headAuth');h.innerHTML=user?`<a class="pill" href="#/pricing">크레딧 ${credits()}장</a> <a class="btn ghost" href="#/my">마이페이지</a>${user.role==='owner'?' <a class="btn dark" href="#/admin">관리자</a>':''}`:`<a class="btn" href="#/auth">로그인</a>`;
  const r=location.hash||'#/';$('#tabs').innerHTML=[['#/','홈'],['#/studio','사진 변환'],['#/pricing','요금제'],['#/my','마이']].map(([h,t])=>`<a class="${r===h?'on':''}" href="${h}">${t}</a>`).join('')}
-function planCards(){return `<div class="grid">${PLANS.map(p=>`<div class="card plan ${p.pop?'pop':''}">${p.pop?'<span class="badge">가장 많이 선택</span>':''}<h3>${p.name}</h3><div class="price">${won(p.price)}</div><p class="muted">${p.desc}<br>장당 ${won(Math.round(p.price/p.credits))}</p><button class="btn" onclick="buyPlan('${p.id}')">${p.name} 충전 신청</button></div>`).join('')}</div><p class="muted">사진 1장 변환에 크레딧 1장이 사용됩니다. 충전 신청 후 입금이 확인되면 바로 지급돼요.</p>`}
-let selectedExample='bg'
-function showExample(id){
- const f=FEATURES.find(item=>item.id===id)
- if(!f||!$('#example'))return
- selectedExample=id
- document.querySelectorAll('[data-option]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.option===id)))
- $('#example').innerHTML=compare(f.img,f.label,f.pos,f.overlay,f.id)+`<div><h3>${f.name}</h3><p class="muted">${f.desc}</p><p class="muted" style="font-size:13px">같은 사진에 화면 효과를 적용한 예시입니다. 실제 작업은 신청 후 진행됩니다.</p><button class="btn" onclick="preset('${f.id}')">이 변환으로 신청하기</button></div>`
-}
-function home(){app.innerHTML=`
-<div class="hero"><div><span class="badge">✦ 사장님 메뉴 사진 전용</span><h1>폰으로 찍은 메뉴 사진,<br><span style="color:#2563eb">배달앱에 올릴 사진으로</span></h1>
-<p class="lead">사진만 올리세요. 배경 교체부터 보정, 포스터 제작까지 전문가가 변환해서 마이페이지로 보내드립니다.</p>
-<p><a class="btn" href="#/studio">사진 올리고 변환하기</a> <a class="btn ghost" href="#/pricing">요금 보기</a></p>
-<div class="checks"><span><b>✓</b> 장당 2,900원부터</span><span><b>✓</b> 최대 10장 일괄 신청</span><span><b>✓</b> 결과는 마이페이지에서 다운로드</span></div></div>
-<div>${compare('/assets/rest-bibimbap-c2w2msma.jpg','보정 예시',52)}</div></div>
-<section id="examples"><h2>이런 변환이 됩니다</h2><p class="muted">사진을 좌우로 밀어 원본과 변환 후를 비교해보세요. 여러 개를 함께 신청할 수도 있어요.</p>
-<div class="choices" role="group" aria-label="변환 예시">${FEATURES.map(f=>`<button aria-controls="example" data-option="${f.id}" onclick="showExample('${f.id}')">${f.name}</button>`).join('')}</div>
-<div id="example" aria-live="polite"></div></section>
-<section><h2>배경 테마</h2><div class="chips">${THEMES.map(t=>`<button class="chip" onclick="presetTheme('${t}')">${t}</button>`).join('')}</div></section>
-<section id="how"><h2>사용법, 딱 3단계</h2><div class="grid">${[['1 사진 올리기','메뉴 사진을 최대 10장까지 한 번에 올리세요. 폰 사진 그대로 괜찮아요.'],['2 변환 옵션 고르기','배경 테마, 보정, 텍스트, 비율을 고르면 신청이 접수됩니다.'],['3 결과 받기','제작이 끝나면 마이페이지에서 완성본을 다운로드하세요. 수정 요청도 가능합니다.']].map(x=>`<div class="card"><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}</div></section>
-<section><h2>요금 안내</h2>${planCards()}</section>
-<section class="faq"><h2>자주 묻는 질문</h2>${[['사진은 어떻게 보내나요?','회원가입 후 사진 변환에서 사진을 올리고 옵션을 골라 신청하면 됩니다. 한 번에 최대 10장까지 올릴 수 있어요.'],['결과는 어디서 받나요?','제작이 완료되면 마이페이지 신청 내역에서 완성본을 바로 다운로드할 수 있습니다.'],['결제는 어떻게 하나요?','요금제를 선택해 충전 신청을 하면 입금 안내를 드리고, 입금이 확인되면 크레딧(장수)이 지급됩니다. 신청할 때 보유 크레딧부터 차감돼요.'],['마음에 안 들면 수정할 수 있나요?','완료된 신청에서 수정 요청을 남길 수 있습니다. 원하는 방향을 적어주시면 다시 제작해드립니다.'],['배경 제거하면 어떤 파일로 받나요?','투명 배경 PNG로 드립니다. 메뉴판, 전단지, SNS 어디에나 얹어 쓰실 수 있어요.'],['음식 사진이 아닌 것도 되나요?','카페 음료, 디저트, 상품 사진도 가능합니다. 제품 사진은 배경 교체와 보정이 특히 잘 먹어요.']].map(x=>`<details><summary>${x[0]}</summary><p class="muted">${x[1]}</p></details>`).join('')}</section>
-<section><div class="cta"><h2>오늘 찍은 사진, 오늘 바꿔보세요</h2><p>사진 한 장이면 시작할 수 있습니다.</p><a class="btn" href="#/studio">사진 변환 신청하기</a></div></section>`;showExample(selectedExample)}
 window.preset=id=>{opts=new Set([id]);location.hash='#/studio';render();window.scrollTo(0,0)};
 window.presetTheme=t=>{theme=t;opts=new Set(['bg']);location.hash='#/studio';render();window.scrollTo(0,0)};
-function studio(msg=''){const use=photos.length,short=Math.max(0,use-credits());
- app.innerHTML=`<section><h1 style="font-size:36px">사진 변환 신청</h1><p class="muted">${user?`보유 크레딧 ${credits()}장`:'신청하려면 로그인이 필요해요.'}</p>${msg}
- <div class="layout"><div>
- <h3>1 사진 올리기 ${photos.length}/10장</h3><div class="upload"><b>메뉴 사진을 올려주세요</b><p class="muted">한 번에 최대 10장 · 폰으로 찍은 사진 그대로 괜찮아요</p><input type="file" accept="image/*" multiple onchange="addPhotos(this)"></div>
- <div class="thumbs">${photos.map((p,i)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기"><button onclick="delPhoto(${i})">×</button><input placeholder="메뉴명 (선택)" value="${esc(p.menu)}" oninput="photos[${i}].menu=this.value"></div>`).join('')}</div>
- <p class="muted">${photos.length}/10장</p>
- <h3>2 변환 옵션 고르기</h3><div class="opts">${FEATURES.map(f=>`<button class="opt ${opts.has(f.id)?'on':''}" onclick="toggleOpt('${f.id}')"><b>${opts.has(f.id)?'✓ ':''}${f.name}</b><p class="muted">${f.desc}</p></button>`).join('')}</div>
- ${opts.has('bg')?`<div class="field"><label>배경 테마</label><div class="chips">${THEMES.map(t=>`<button class="chip ${theme===t?'on':''}" onclick="theme='${t}';render()">${t}</button>`).join('')}</div></div>`:''}
- ${opts.has('cutout')?'<p class="ok">배경 제거 결과는 투명 배경 PNG로 드립니다.</p>':''}
- ${opts.has('bright')?`<div class="field"><label>밝기 강도 ${bright}</label><input type="range" min="-30" max="50" value="${bright}" oninput="bright=+this.value;this.previousElementSibling.textContent='밝기 강도 '+bright;renderPreview()"></div>`:''}
- ${opts.has('props')?`<div class="field"><label>추가할 음료·소품</label><input value="${esc(props)}" placeholder="예: 콜라 캔과 감자튀김, 나무 쟁반" oninput="props=this.value"></div>`:''}
- ${opts.has('text')?`<div class="field"><label>메뉴명</label><input value="${esc(txt.menu)}" oninput="txt.menu=this.value;renderPreview()"></div><div class="field"><label>가격</label><input value="${esc(txt.price)}" oninput="txt.price=this.value;renderPreview()"></div><div class="field"><label>이벤트 문구</label><input value="${esc(txt.event)}" oninput="txt.event=this.value;renderPreview()"></div><div class="field"><label>폰트</label><div class="chips">${FONTS.map(f=>`<button class="chip ${font===f?'on':''}" onclick="font='${f}';render()">${f}</button>`).join('')}</div></div>`:''}
- ${opts.has('poster')?`<div class="field"><label>포스터 비율</label><div class="chips">${RATIOS.map(r=>`<button class="chip ${ratio===r?'on':''}" onclick="ratio='${r}';render()">${r}</button>`).join('')}</div></div>`:''}
- ${opts.has('upscale')?'<p class="ok">화질을 키워 선명하게 만들어 드립니다.</p>':''}
- <h3>3 추가 요청사항 <span class="muted">선택</span></h3><div class="field"><textarea rows="4" placeholder="예: 배달앱 썸네일용이라 음식이 크게 보였으면 좋겠어요." maxlength="500" oninput="request=this.value">${esc(request)}</textarea></div>
- </div><aside class="sticky"><div class="card"><div class="preview" id="preview"></div><p class="muted" style="font-size:13px">${photos.length?'첫 번째 사진 기준 미리보기입니다.':'샘플 사진 미리보기입니다. 사진을 올리면 내 사진으로 보여요.'} 실제 결과는 제작 후 마이페이지에서 확인하세요.</p>
- <div class="summary"><div><span>사진</span><b>${photos.length}장</b></div><div><span>변환 옵션</span><b>${[...opts].map(id=>FEATURES.find(f=>f.id===id).name).join(', ')||'없음'}</b></div>
- <div><span>보유 크레딧</span><b>${credits()}장</b></div><div><span>크레딧 사용</span><b>${use}장</b></div><div><span>${short?'부족한 크레딧':'신청 후 잔액'}</span><b>${Math.abs(credits()-use)}장</b></div></div>
- <p class="muted">원본과 결과물은 완료·취소 후 30일간 보관합니다. 미접수 사진은 24시간 후 삭제 대상입니다.</p><button class="btn" style="width:100%;margin-top:18px" onclick="submitOrder()">${user&&user.role!=='guest'?(short?'크레딧 충전하기':'변환 신청하기'):'로그인하고 신청하기'}</button></div></aside></div></section>`;renderPreview()}
-window.renderPreview=()=>{const el=$('#preview');if(!el)return;const src=photos[0]?.dataUrl||'/assets/rest-bibimbap-c2w2msma.jpg';
- const family=['sans-serif','serif','ui-rounded,sans-serif','cursive'][FONTS.indexOf(font)]
- el.style.aspectRatio=opts.has('poster')?['1/1','9/16','4/3','16/9'][RATIOS.indexOf(ratio)]:'4/3'
- el.innerHTML=`<img src="${esc(src)}" alt="메뉴 사진 보정 미리보기" style="filter:brightness(${opts.has('bright')?1+bright/100:1})">${opts.has('bg')?'<span class="tag l">'+esc(theme)+'</span>':''}${opts.has('text')?'<div class="overlay" style="font-family:'+family+'"><div>'+esc(txt.event)+'</div><b style="font-size:26px">'+esc(txt.menu)+'</b><div>'+esc(txt.price)+'</div></div>':''}`};
 window.toggleOpt=id=>{opts.has(id)?opts.delete(id):opts.add(id);render()};
 window.delPhoto=i=>{photos.splice(i,1);render()};
 let addingPhotos=false
@@ -135,13 +88,6 @@ window.addPhotos=async input=>{
  }
  }finally{addingPhotos=false;input.value=''}
  render((failed?'<p class="error">읽을 수 없는 사진 '+failed+'장을 제외했습니다.</p>':'')+(files.length>added+failed?'<p class="error">사진은 최대 10장까지 추가할 수 있습니다.</p>':''))};
-function pricing(msg=''){app.innerHTML=`<section><h2>요금제</h2><p class="muted">${user?`현재 보유 크레딧은 ${credits()}장입니다.`:'충전하려면 먼저 로그인해주세요.'}</p><h3>요금 안내</h3>${msg}${planCards()}</section>`}
-function auth(msg='',mode='login'){app.innerHTML=`<section style="max-width:520px;margin:auto"><h1 style="font-size:32px">${mode==='login'?'다시 오셨네요':'사장님, 시작해볼까요'}</h1><p class="muted">신청 내역과 완성본은 마이페이지에서 확인할 수 있어요.</p>${msg}
- <p><button class="chip ${mode==='login'?'on':''}" onclick="render('', 'login')">로그인</button> <button class="chip ${mode==='join'?'on':''}" onclick="render('', 'join')">회원가입</button></p>
- ${db.test?'<p class="muted">프리뷰 전용 · 실제 개인정보를 입력하지 마세요. @example.invalid 주소와 시험용 비밀번호 8자 이상을 사용하세요.</p>':""}<form onsubmit="doAuth(event,'${mode}')"><div class="field"><label>이메일</label><input name="email" type="email" required></div>
- <div class="field"><label>비밀번호</label><input name="password" type="password" minlength="6" required placeholder="6자 이상"></div>
- ${mode==='join'?'<div class="field"><label>가게 이름</label><input name="shopName"></div><div class="field"><label>연락처</label><input name="phone"></div>':''}
- <button class="btn" style="width:100%">${mode==='login'?'로그인':'회원가입하고 시작하기'}</button></form></section>`}
 function my(){if(!user){location.hash='#/auth';return}const orders=db.orders.filter(o=>o.uid===user.id),cos=db.creditOrders.filter(o=>o.uid===user.id);
  app.innerHTML=`<section><h2 style="overflow-wrap:anywhere">${esc(user.shopName||user.email)}</h2><p><button class="btn ghost" onclick="logout()">로그아웃</button></p>
  <div class="card" style="background:#191f28;color:#fff"><p>남은 크레딧</p><div class="price">${credits()}장</div><p><a class="btn" href="#/pricing">충전하기</a> <a class="btn ghost" href="#/studio">사진 변환</a></p></div>
@@ -157,8 +103,18 @@ function admin(){if(user?.role!=='owner'){app.innerHTML='<section><p class="erro
  <h3>신청 목록</h3>${orders.map((o,oi)=>`<div class="card"><b>${o.receipt}</b> ${esc(o.email)} ${esc(o.shop)} <span class="status">${o.status}</span><p class="muted">${esc(o.options.join(', '))} · ${esc(o.request)} ${esc(o.revision)}</p><p>${esc([o.phone,o.theme,o.ratio,o.font,o.props,o.bright,...(o.txt||[])].filter(Boolean).join(' · '))}</p>${o.paid&&o.pay?'<p>결제 금액 '+won(o.pay)+' · '+esc(o.method)+'</p>':''}${o.test?'시험 신청':''}${extras(o,true)}
  <div class="thumbs">${o.photos.map((p,pi)=>`<div class="thumb"><img src="${p.dataUrl}" alt="업로드한 메뉴 사진 미리보기"><p>${esc(p.menu)}</p>${p.result?`<img src="${p.result}" alt="메뉴 사진 변환 결과">`:''}${['완료','취소됨'].includes(o.status)?'':`${!p.result?`<button class="chip" onclick="enhance(${oi},${pi})">자동 보정</button>`:''}<input type="file" accept="image/*" onchange="uploadResult(${oi},${pi},this)">`}</div>`).join('')}</div>
  ${o.linked||o.expired||['완료','취소됨'].includes(o.status)?'': ['접수됨','제작 중','완료','취소됨'].map(s=>`<button class="chip" onclick="setStatus(${oi},'${s}')">${s}</button>`).join(' ')}</div>`).join('')}</section>`}
-function render(msg='',mode){head();const r=location.hash||'#/';
- if(r.startsWith('#/studio'))studio(msg);else if(r.startsWith('#/pricing'))pricing(msg);else if(r.startsWith('#/auth'))auth(msg,mode||'login');
- else if(r.startsWith('#/my')||r.startsWith('#/jobs'))my();else if(r.startsWith('#/admin'))admin();else {home();if(r==='#/how')requestAnimationFrame(()=>document.getElementById('how')?.scrollIntoView())}head()}
-
-</script><script src="/studio-photo.js"></script><script>load()</script></body></html>
+function render(msg='',mode){
+ const r=location.hash||'#/'
+ if(r.startsWith('#/admin')||r.startsWith('#/my')||r.startsWith('#/jobs')){
+  document.getElementById('legacy').media='all'
+  head();if(r.startsWith('#/admin'))admin();else my()
+  return
+ }
+ const view=r.startsWith('#/studio')?'studio':r.startsWith('#/pricing')?'plans':r.startsWith('#/auth')?(mode==='join'?'join':'login'):'home'
+ menuView(view,msg)
+ document.getElementById('legacy').media='not all'
+}
+new MutationObserver(()=>{
+ if(!document.getElementById('menu-view')){document.getElementById('legacy').media='all';head()}
+}).observe(app,{childList:true})
+</script><script src="/menu-layouts.js"></script><script src="/menu-photo-ui.js"></script><script src="/studio-photo.js"></script><script>load()</script></body></html>
