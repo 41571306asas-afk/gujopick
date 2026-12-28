@@ -21,6 +21,7 @@ import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
 import {HITS,today} from './extra.mjs'
 import {tell,alertAction} from './alerts.mjs'
+import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
@@ -66,7 +67,7 @@ async function linkPhotos(u,id,row){
  if(want.join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:''}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
 const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
 
 // 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
@@ -132,7 +133,7 @@ export async function siteAction(u,b){
  const sameWay=async d=>{const way=wayOf(d,isRefer(d)?'':site.way==='trade'?'trade':'sample');if(way!==(site.way||'sample')||d.tpl.id!==site.tpl.id)await change(s=>{const o=own(s,u,id);o.way=way;o.tpl={id:d.tpl.id,version:d.tpl.version,title:d.tpl.title};return {}})}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)

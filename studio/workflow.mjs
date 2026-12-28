@@ -16,7 +16,7 @@ function scope(u,t){check(t&&(owner(u)||mine(u,t)),'접근 권한이 없습니�
 export function view(s,u){
  if(!u)return {user:null}
  const admin=owner(u)
- const list=rows=>rows.filter(t=>admin||mine(u,t))
+ const list=rows=>rows.filter(t=>admin||mine(u,t)).map(({tries,paying,...t})=>({...t,...(paying?{paying:true}:{}),...(t.card?{card:{name:t.card.name,num:t.card.num,at:t.card.at,receipt:t.card.receipt}}:{})}))
  const orders=list(s.orders.filter(o=>!hidden.includes(o.kind))).map(o=>({...o,test:qa(o),expired:expired(o),photos:expired(o)?[]:o.photos.map(p=>({...p,result:admin||o.status==='완료'?p.result:''}))}))
  return {...details(s,u),user:u,credits:s.wallet[u.id]||0,orders,creditOrders:list(s.creditOrders).map(o=>({...o,test:qa(o)}))}
 }
@@ -78,6 +78,7 @@ export function apply(s,u,b){
  if(op==='paid'){
   isAdmin();check(o.price&&o.bankCode&&!o.paymentId,'충전 신청을 확인하세요.')
   check(o.status!=='취소됨'&&(o.price||o.pay)>0)
+  check(!o.paying,'고객이 카드로 결제하는 중입니다. 잠시 후 확인하세요.',409)
   if(o.paid){check(o.method===b.method,'결제 수단을 다시 확인해 주세요.');return {}}
   o.paid=true;o.method=b.method;o.paidAt=date
   o.available=o.credits;o.status='지급 완료';s.wallet[o.uid]=(s.wallet[o.uid]||0)+o.credits;record(s,u,o,'입금 확인 · 충전',o.credits)

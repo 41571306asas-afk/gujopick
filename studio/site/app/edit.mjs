@@ -341,7 +341,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(r.block.length)return needInfo(r,publish)
   const first=!o||!o.paid&&!o.tried,P=plan()
   const d=dialog(`<form class="dlg"><h2>${o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
-  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · 입금을 확인하면 바로 열립니다.</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. 상호와 사업자등록번호는 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
+  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. 상호와 사업자등록번호는 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
   ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
@@ -364,7 +364,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   endText();X?.closePop()
   const r=X?X.review():review(E.doc,pack()),o=E.site.order;if(o?.status==='입금 대기')return bank(o)
   if(r.block.length)return needInfo(r,()=>pay(agreed))
-  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} 입금 신청</button></div></form>`)
+  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
   fixes(d,r)
   $('form',d).onsubmit=async e=>{
    e.preventDefault();r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
@@ -373,6 +373,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   }
  }
  async function bank(o){
+  if(got.card){await settle().catch(()=>{});return location.assign('/checkout.html?main='+encodeURIComponent(o.receipt))}
   const L=await api('list').catch(()=>({})),to=L.test?'시험용 화면입니다. 실제로 송금하지 마세요.':L.depositInfo||'입금 계좌는 담당자가 안내해 드립니다.'
   dialog(`<div class="dlg"><h2>입금을 기다리고 있어요</h2><dl class="bill"><div><dt>입금할 금액</dt><dd>${won(o.price)}</dd></div><div><dt>입금할 곳</dt><dd>${h(to)}</dd></div></dl><p>입금을 확인하면 <b>${h(orderLink(o).replace(/^https?:\/\//,''))}</b> 주소가 바로 열립니다. 그동안에도 내용은 계속 고칠 수 있습니다.</p><div class="acts"><a class="btnlike sub" href="/projects.html">신청 내역 보기</a><button type="button" class="go" data-close>확인</button></div></div>`)
  }

@@ -137,6 +137,11 @@ addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI �
   '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 운영자가 결제를 연결한 페이지에서 주문하면 상품명, 금액, 연락처를 결제사 페이앱에 전달합니다. 정기 구독은 이름과 휴대폰 번호를 구독을 관리하는 동안 보관하고 해지 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 솔라피를 통해 문자로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
+// 카드 결제 안내는 결제가 켜진 배포에만 넣는다. 켜지지 않은 운영 화면에 없는 기능을 약속하지 않는다.
+if ((await import('./pay/payple.mjs')).mode() !== 'off') {
+  addContact(file, '["자료 제공과 검수",', '["카드 결제와 자동결제","카드 결제는 전자결제대행사 페이플을 통해 처리합니다. 결제 화면에 표시한 금액이 한 번 결제됩니다. 월 관리 자동결제는 동의하신 금액이 이용 종료일마다 등록한 카드로 결제되고, 결제하지 못하면 1일 뒤와 3일 뒤에 다시 시도합니다. 자동결제는 주문 화면에서 언제든 해지할 수 있으며, 해지하면 다음 결제일부터 청구하지 않습니다. 환불이 확정되면 결제한 카드로 취소합니다."],["자료 제공과 검수",');
+  addContact(file, '["보관과 삭제",', '["카드 결제","카드로 결제하면 주문번호, 상품명, 금액, 이메일을 전자결제대행사 페이플에 전달합니다. 카드번호와 비밀번호는 페이플 결제창에만 입력하며 구조픽은 저장하지 않습니다. 구조픽은 카드사 이름, 가린 카드번호, 승인번호를 보관하고, 자동결제를 등록하면 결제에 쓰는 카드 식별값을 해지할 때까지 보관합니다. 대금 결제 기록은 전자상거래법에 따라 5년간 보관합니다."],["보관과 삭제",');
+}
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
 
 // Use the existing account mutation and return routes for the six-step signup.
@@ -519,8 +524,8 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 if(process.env.VERCEL_ENV==='preview'){
  // No credentials or remote database in synthetic API tests.
- for(const suite of ['studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
-  execFileSync(process.execPath,[suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ for(const suite of ['pay/test.mjs','studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
+  execFileSync(process.execPath,['--no-warnings',suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
  }
 }
 fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')
