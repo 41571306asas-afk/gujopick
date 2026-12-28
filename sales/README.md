@@ -4,7 +4,7 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `db/sales.sql` | 표, 결제 감지, 적립, 환불, 정산, 직원·관리자 권한. **운영 DB에 아직 적용하지 않았다** |
+| `db/sales.sql` | 표, 결제 감지, 적립, 환불, 정산, 직원·관리자 권한. 2026-12-28 운영 DB에 적용했다(마이그레이션 `gp_sales_links_incentive`). 고칠 때는 새 SQL 파일을 추가한다 |
 | `db/sales_rollback.sql` | 되돌리기 |
 | `supabase/functions/gp-sales` | 서버 함수. 배포할 때 다른 함수처럼 verify_jwt 를 끈다 |
 | `sales/source.mjs` | 링크를 어디에서 눌렀는지 판별. 링크 끝 글자(`/r/코드-k` 카카오톡, `-m` 문자, `-i` 인스타그램 등) → 유입 사이트 → 앱 이름 순서 |
@@ -23,5 +23,5 @@
 - `sh tests/sales.sh` 유입 경로 판별, 장부 규칙, 권한, 정산, 동시 결제, 되돌리기 (로컬 PostgreSQL)
 - `qa/sales-server.mjs` 를 띄우고 `python3 qa/sales-flow.py` 링크 클릭부터 지급까지 화면으로 확인
 
-## 적용 순서 (대표 승인 후)
-1. `db/sales.sql` 적용 2. `gp-sales` 함수 배포 3. main 배포 4. 대표 화면에서 인센티브율 등록과 링크 발급
+## 운영 적용
+2026-12-28 대표 승인으로 DB, `gp-sales` 함수, main 순서로 적용했다. 되돌릴 때는 main 을 먼저 되돌리고 장부를 내려받은 뒤 `db/sales_rollback.sql` 을 실행한다.
