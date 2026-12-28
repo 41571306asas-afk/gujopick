@@ -439,7 +439,7 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
 
 function resolveMeHost(){
  const host=location.hostname.toLowerCase()
- if(location.pathname!=='/'||['gujo.me','www.gujo.me','gujopick.com','www.gujopick.com','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
+ if(location.pathname!=='/'||['gujo.me','www.gujo.me','gujopick.com','www.gujopick.com','me.gujo.me','ad.gujo.me','photo.gujo.me','shop.gujo.me','dm.gujo.me','admin.gujo.me','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
  document.documentElement.style.visibility='hidden'
  fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'host',d:{host}}),signal:AbortSignal.timeout(8000)})
  .then(r=>r.json()).then(r=>{
@@ -539,3 +539,9 @@ if(!read('public/assets/index-vf1xhrg0.js').includes('gp-me-referrals'))throw Er
 const botFile='public/robots.txt'
 if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujo.me/me-sitemap.xml\n')
 execFileSync(process.execPath,['qa/me-growth.mjs'],{stdio:'inherit',timeout:25000})
+
+await import('./seo/service-client.mjs')
+await import('./seo/service-domains-build.mjs')
+
+execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",timeout:20000})
+execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})

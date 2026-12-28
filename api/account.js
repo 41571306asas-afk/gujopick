@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {project} from '../studio/projects.mjs'
 import {randomUUID} from 'node:crypto'
 import {account} from '../studio/auth-recovery.mjs'
@@ -5,6 +6,7 @@ import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
 import {follow,followRequest} from '../sales/server.mjs'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'account'))return
  res.setHeader('Cache-Control','private, no-store');
  if(req.method==='GET'&&req.query?.mevia){
   res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -22,7 +24,7 @@ export default async function handler(req,res){
   return res.status(302).end()
  }
  const source=req.headers.origin;
- if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(source&&source!=='https://'+req.headers.host))return res.status(403).json({error:'잘못된 접근입니다.'});
+ if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(source&&!sameOrOfficial(req,'account')))return res.status(403).json({error:'잘못된 접근입니다.'});
  const {op,p={}}=req.body||{};
  const cookie='__Host-gp';
  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||'';

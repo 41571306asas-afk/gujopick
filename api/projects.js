@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {serveTrial} from '../studio/trial.mjs'
 import {previous,attach,blockers} from '../studio/membership.mjs'
 import {broadcast,settings,subscribe} from '../studio/notices.mjs'
@@ -8,11 +9,12 @@ import {dashboard,project} from '../studio/projects.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'projects'))return
  res.setHeader('Cache-Control','private,no-store')
  try{
   if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
-  check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
+  check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   const u=await identity(req)
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body

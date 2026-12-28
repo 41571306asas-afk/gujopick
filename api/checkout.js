@@ -1,9 +1,11 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'checkout'))return
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex')
  const fail=(code,error)=>res.status(code).json({error})
- if(req.method!=='POST'||req.headers.origin!=='https://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'접근할 수 없습니다.')
+ if(req.method!=='POST'||!sameOrOfficial(req,'checkout')||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'접근할 수 없습니다.')
  const p=req.body
  if(!p||!['store','quote','request','list','save','cancel'].includes(p.op)||JSON.stringify(p).length>15000)return fail(400,'지원하지 않는 요청입니다.')
  if(process.env.VERCEL_ENV!=='production')return res.json({preview:true})

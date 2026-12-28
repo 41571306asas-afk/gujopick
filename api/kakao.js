@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomBytes,createHash} from 'node:crypto'
 import {follow} from '../sales/server.mjs'
 const legacyHost='gujopick.com',primaryHost='gujo.me'
@@ -14,6 +15,7 @@ async function exchange(body){
  return r.ok?d:{error:d.error||'unavailable'}
 }
 export default async function kakao(req,res){
+ if(serviceCors(req,res,'kakao'))return
  res.setHeader('Cache-Control','no-store, private')
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('X-Robots-Tag','noindex')
@@ -58,7 +60,7 @@ export default async function kakao(req,res){
    if(valid(d.ticket)){cookies.push(cookie('gp-k-signup',d.ticket,600));return back('signup','signup')}
    return back(['existing','email','blocked','conflict'].includes(d.error)?d.error:'unavailable')
   }
-  if(req.method!=='POST'||req.headers.origin!=='https://'+host||!req.headers['content-type']?.startsWith('application/json'))return reply({error:'origin'},403)
+  if(req.method!=='POST'||!sameOrOfficial(req,'kakao')||!req.headers['content-type']?.startsWith('application/json'))return reply({error:'origin'},403)
   const b=req.body||{}
   if(b.intent==='signup'){
    if(!valid(pending))return reply({error:'expired'},400)

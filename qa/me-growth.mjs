@@ -1,3 +1,5 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
+import {isRouteName,isReservedHandle,profileURL} from '../studio/profile-address.mjs'
 import {meMarketingPaths} from '../seo/me-topics.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
@@ -22,14 +24,14 @@ for(const host of ['gujo.me','gujopick.com','customer.example']){
  assert.equal(new URL(via('test','profile')).hostname,host==='customer.example'?'gujo.me':host)
 }
 for(const [name,type] of [['헤어숍','예약'],['미용실','예약'],['카페','매장'],['쇼핑몰','상품'],['디자이너','작업']])assert.equal(classifyJob(name)[0],type)
-const detail=publicDetails({name:'가게',job:'공방',blocks:[{kind:'text',label:'</script><script>danger'},{kind:'link',label:'secret',hidden:true},{kind:'text',label:'pending',from:Date.now()+86400000}]},'https://gujo.me/@test','img')
+const detail=publicDetails({name:'가게',job:'공방',blocks:[{kind:'text',label:'</script><script>danger'},{kind:'link',label:'secret',hidden:true},{kind:'text',label:'pending',from:Date.now()+86400000}]},'https://gujo.me/test','img')
 assert.ok(!detail.body.includes('secret')&&!detail.ld.includes('pending')&&!detail.body.includes('<script>'))
 assert.equal(JSON.parse(detail.ld.split('json">')[1].split('</script>')[0]).name,'가게')
 const account=file('api/account.js')
-const buildHandler=new Function('account','preview',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
+const buildHandler=new Function('account','preview','serviceCors','sameOrOfficial',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
 let payload
 const mock=async data=>{payload=data;return {ok:true,status:200,d:data.op==='meRefer'?{ticket:'f'.repeat(64)}:{session:'a'.repeat(64)}}}
-const handler=buildHandler(mock,false)
+const handler=buildHandler(mock,false,serviceCors,sameOrOfficial)
 const res={headers:{},getHeader(k){return this.headers[k]},setHeader(k,v){this.headers[k]=v},status(i){this.code=i;return this},end(){},json(){}}
 await handler({method:'GET',headers:{},query:{mevia:'test',src:'dm'}},res)
 assert.equal(res.code,302);assert.equal(payload.p.channel,'dm')
@@ -50,12 +52,12 @@ assert.equal(await introAPI({LanguageModel:mockLM})('봄','카페'),'봄 카페�
 const dom=parseHTML(h).document
 for(const id of ['moveME','quickME','composeMe'])assert.equal(dom.querySelectorAll('#'+id).length,1)
 const apiSource=server.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler')
-const createME=new Function('readFileSync','path','fetch','account','meMarketingPaths',apiSource)
+const createME=new Function('readFileSync','path','fetch','account','meMarketingPaths','isRouteName','isReservedHandle','profileURL','serviceCors','sameOrOfficial',apiSource)
 for(const index of [true,false]){
  const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
- const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}),meMarketingPaths)
+ const api=createME(p=>p==='me-show.js'?file('me-show.js'):h,{join(_root,name){return name}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}),meMarketingPaths,isRouteName,isReservedHandle,profileURL,serviceCors,sameOrOfficial)
  const response={...res,headers:{},send(body){this.body=body}}
- await api({method:'GET',query:{mehandle:'라온'}},response)
+ await api({method:'GET',headers:{host:'gujo.me'},query:{mehandle:'라온'}},response)
  assert.equal(response.code,200)
  assert.equal(response.body.includes('type="application/ld+json"'),index)
  assert.equal(response.headers['X-Robots-Tag'].startsWith('index,'),index)
@@ -64,7 +66,7 @@ for(const index of [true,false]){
 }
 
 
-const sitemapAPI=createME(()=>h,{join(){return ''}},async()=>{throw Error('No external fetch expected')},async()=>({ok:true,d:{pages:[]}}),meMarketingPaths)
+const sitemapAPI=createME(p=>p==='me-show.js'?file('me-show.js'):h,{join(_root,name){return name}},async()=>{throw Error('No external fetch expected')},async()=>({ok:true,d:{pages:[]}}),meMarketingPaths,isRouteName,isReservedHandle,profileURL,serviceCors,sameOrOfficial)
 const sitemapRes={...res,headers:{},send(body){this.body=body},removeHeader(k){delete this.headers[k]}}
 await sitemapAPI({method:'GET',query:{directory:'1'}},sitemapRes)
 assert.equal(sitemapRes.code,200)

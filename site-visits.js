@@ -35,10 +35,10 @@
  let last='',fallback='',screen=''
  function send(event='view',proof){
   const path=location.pathname,route=location.hash.split(/[?&]/)[0]
-  if(/^#\/admin/.test(route)||path.startsWith('/admin')||screen==='admin'){last='';return}
+  if(location.hostname==='admin.gujo.me'||/^#\/admin/.test(route)||path.startsWith('/admin')||screen==='admin'){last='';return}
   if(document.hidden&&event!=='applied'&&!event.startsWith('share'))return
   const day=new Date(Date.now()+32400000).toISOString().slice(0,10)
-  const page=/^\/(photo\/?|booth\.html)$/.test(path)?'booth':path.startsWith('/p/')?'card':path.startsWith('/profile')?'profile':path==='/order.html'?(screen&&screen!=='form'?'sample':'order'):
+  const page=(location.hostname==='photo.gujo.me'&&path==='/')||/^\/(photo\/?|booth\.html)$/.test(path)?'booth':path.startsWith('/p/')?'card':path.startsWith('/profile')?'profile':path==='/order.html'?(screen&&screen!=='form'?'sample':'order'):
    path==='/'||path==='/index.html'?(/^#\/(login|signup|mypage)/.test(route)?'account':route.startsWith('#/photo')?'photo':!route||route==='#/'?'home':'other'):'sample'
   const key=day+path+(route.startsWith('#/')?route:'')+screen
   if(event==='view'&&key===last)return

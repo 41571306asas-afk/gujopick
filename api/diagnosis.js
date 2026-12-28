@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {resolve4} from 'node:dns/promises'
 import {get} from 'node:https'
 import {isIP} from 'node:net'
@@ -56,8 +57,9 @@ function inspect({u,html,header},robots){
  return {domain:u.hostname,items}
 }
 export default async function handler(req,res){
+ if(serviceCors(req,res,'diagnosis'))return
  res.setHeader('Cache-Control','no-store')
- if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host))return res.status(403).end()
+ if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(req.headers.origin&&!sameOrOfficial(req,'diagnosis')))return res.status(403).end()
  let u
  try{
   const input=String(req.body?.url||'').trim()
