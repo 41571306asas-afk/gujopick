@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>화면 모아 보기</title><style>body{margin:0;background:#222;overflow:hidden}</style><div id="g"></div>
+<script>
+// 프리뷰 전용. #화면폭,화면높이,칸폭,내린거리;/주소|/주소 로 우리 화면 여러 개를 줄여서 늘어놓는다.
+const [a,b='/']=decodeURIComponent(location.hash.slice(1)).split(';'),[w=1440,h=900,c=700,y=0]=a.split(',').filter(Boolean).map(Number),r=document.getElementById('g').attachShadow({mode:'closed'}),k=c/w
+r.innerHTML='<style>div{display:flex;flex-wrap:wrap;gap:6px}p{margin:0;overflow:hidden;background:#fff}iframe{border:0;transform-origin:0 0}</style><div></div>'
+for(const u of b.split('|')){if(!/^\/(?!\/)/.test(u))continue;const [path,at=y]=u.split('@'),p=document.createElement('p'),f=document.createElement('iframe');p.style.cssText=`width:${c}px;height:${h*k}px`;f.style.cssText=`width:${w}px;height:${h}px;transform:scale(${k})`;f.src=path;f.onload=()=>{let n=0;const go=()=>{const v=f.contentWindow,t=+at;if(!t)return;v.scrollTo({top:Math.min(t,n+=700),behavior:'instant'});if(n<t)setTimeout(go,120)};setTimeout(go,700)};p.append(f);r.lastChild.append(p)}
+</script></html>

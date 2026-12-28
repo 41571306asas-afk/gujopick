@@ -45,11 +45,24 @@ async def run(br,W,H,tag,q,ref,price):
  o=[x for x in await state(p) if x.get('trial')][0];end=o['trial']['end']
  v=await ctx(br,390,844,None);r=await v.goto(link);await v.wait_for_timeout(1500);body=await v.inner_text('body');await v.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-visit.png')
  ok(n+'방문자에게 고친 내용과 남은 시간이 보임',r.status==200 and '제가 고친 제목' in body and '남은 시간' in body);ok(n+'무료 공개는 검색 노출 차단','noindex' in await v.content() or 'noindex' in (r.headers.get('x-robots-tag') or ''))
+ # 방문자 문의 → 주인 문의함
+ if ref:
+  await v.wait_for_selector('form[data-lead]');await v.fill('form[data-lead] [name=name]','김손님');await v.fill('form[data-lead] [name=phone]','010-2222-3333')
+  for s in await v.locator('form[data-lead] select[required]').all():await s.select_option(index=1)
+  for s in await v.locator('form[data-lead] input[required][name^=q]').all():await s.fill('256GB' if await s.get_attribute('type')=='text' else '2027-01-05')
+  await v.check('form[data-lead] [name=consent]');await v.click('form[data-lead] button[type=submit]');await v.wait_for_timeout(2000);m=await v.inner_text('.q-msg');ok(n+'방문자 문의 접수','접수번호' in m,m)
+  await p.click('[data-tab=leads]');await p.wait_for_selector('.lead');ok(n+'문의함에 도착','김손님' in await p.inner_text('.lead'))
+  if await p.locator('[data-shut]:visible').count():await p.click('[data-shut]')
+  await v.goto(link)
  # 다시 게시해도 시간이 늘지 않는다
  await h.click();await p.keyboard.press('Control+A');await p.keyboard.type('두 번째 제목');await p.keyboard.press('Tab');await p.wait_for_timeout(500);await saved(p);await p.click('[data-a=publish]:not(.left)');await p.wait_for_selector('dialog[open] .go')
  for c in await p.locator('dialog[open] input[type=checkbox][required]').all():await c.check()
  await p.click('dialog[open] .go');await opened(p);await p.evaluate("document.querySelector('dialog[open]').close()")
  o=[x for x in await state(p) if x.get('trial')][0];ok(n+'다시 게시해도 끝나는 시각 그대로',o['trial']['end']==end);await v.reload();ok(n+'다시 게시한 내용 반영','두 번째 제목' in await v.inner_text('body'))
+ # 처음 공개한 때로 되돌리고, 다시 최신으로
+ if not ref:
+  await p.click('[data-tab=history]');await p.wait_for_selector('[data-ver]');await p.click('[data-ver="1"]');await p.wait_for_selector('[data-back]');await p.wait_for_timeout(500);await p.click('[data-back]');await p.wait_for_timeout(1200);ok(n+'이전에 공개한 내용으로 되돌리기','제가 고친 제목' in await f.locator('h1').first.inner_text())
+  await p.click('[data-a=undo]');await p.wait_for_timeout(500);ok(n+'되돌리기 취소','두 번째 제목' in await f.locator('h1').first.inner_text());await saved(p)
  # 만료
  await p.evaluate("fetch('/qa/expire')");await p.wait_for_timeout(300);r=await v.reload();t=await v.inner_text('body');await v.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-end.png');ok(n+'1시간 뒤 본문 차단',r.status==410 and '두 번째 제목' not in await v.content(),r.status)
  await p.reload();await p.wait_for_selector('.ed');await p.wait_for_timeout(1200);ok(n+'만료 뒤에도 주인은 편집 가능','두 번째 제목' in await p.frame_locator('.frame').locator('h1').first.inner_text())
