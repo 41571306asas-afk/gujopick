@@ -2,7 +2,7 @@
 import {boot} from './orig-runtime.mjs'
 import {bridge} from './orig-bridge.mjs'
 import {fill} from './model.mjs'
-import {stockUrl,stockAlt,HOST} from './photos.mjs'
+import {stockUrl,stockAlt,creditHtml,CREDIT_CSS,HOST} from './photos.mjs'
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 // 스크립트가 그리는 자리에는 HTML로 읽힐 수 있는 글자를 모양이 같은 다른 글자로 바꿔 넣는다.
 export const flat=v=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'’').replace(/&(?=#|[a-z]+;)/gi,'＆')
@@ -77,7 +77,7 @@ const FOOT='#gp-law{all:revert;position:relative;z-index:1;box-sizing:border-box
 function foot(tpl,doc,o){
  const i=doc.info,links=[i.phone&&['tel:'+words(i).tel,'전화하기'],i.kakao&&[i.kakao,'카카오톡'],i.place&&[i.place,'네이버 플레이스'],i.booking&&[i.booking,'예약 페이지'],i.instagram&&[i.instagram,'인스타그램'],i.youtube&&[i.youtube,'유튜브'],i.blog&&[i.blog,'블로그'],i.store&&[i.store,'구매 페이지']].filter(Boolean)
  const shop=o.sample?' · 일부 사진은 예시 이미지입니다':''
- return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p></div>`
+ return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p><!--gp-credit--></div>`
 }
 // 업종 사진(media:)은 어디에서 열든 같은 주소로 바꾼다.
 const withMedia=o=>o.media?o:{...o,media:1,image:src=>/^media:/.test(src||'')?stockUrl(src.slice(6),1600,o.base||'')||(o.base||'')+'/tpl/media/'+src.slice(6)+'.webp':o.image?.(src)||''}
@@ -88,7 +88,8 @@ function swap(html,doc,o){
  // 한 번에 훑어 바꾼 주소가 다시 바뀌지 않게 한다. 크기를 정하는 뒷부분은 같은 사진 서버일 때만 남긴다.
  return html.replace(re,(_,k,q='')=>{const u=at.get(k);return k.startsWith(HOST)&&u.startsWith(HOST)&&q?u.split('?')[0]+q:u})
 }
-export function render(tpl,doc,o={}){
+export function render(tpl,doc,o={}){const html=page(tpl,doc,o),c=creditHtml(html,doc);return html.replace('<!--gp-credit-->',()=>c&&`<style>${CREDIT_CSS}</style>`+c)}
+function page(tpl,doc,o={}){
  o=withMedia(o)
  const gap=gaps(doc),view=doc.gap?{...doc,l:{...doc.l,...Object.fromEntries(Object.keys(tpl.l).flatMap(k=>{const own=rowsOf(tpl,doc,k),v=filled(tpl,doc,k,own);return v===own?[]:[[k,v]]}))}}:doc
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u

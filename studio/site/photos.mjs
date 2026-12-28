@@ -17,6 +17,21 @@ const RETIRED=new Set(['s842'])
 export const finder={ok:n=>Object.hasOwn(stock,n)&&!PEOPLE.has(n)&&!RETIRED.has(n),search(q){const T=q.replace(/\s+/g,' ').split(' ').filter(Boolean);return Object.keys(stock).filter(k=>T.every(t=>(stock[k][1]||'').includes(t)))}}
 export const allowed=L=>(L||[]).filter(n=>n&&!PEOPLE.has(n))
 export const HOST='https://images.unsplash.com'
+// 표시 의무가 있는 사진(CC BY, CC BY-SA)의 저자, 제목, 원본, 라이선스, 바꾼 점. AI 예시 그림이면 {ai:1}.
+export const creditOf=n=>stock[n]?.[2]||null
+// 화면에 실제로 나온 사진만 찾는다. 고객이 사진을 바꾸면 표시도 함께 사라지고, 예시 사진을 잘라 쓴 사본은 원본의 표시를 이어받는다.
+export function creditsIn(html,doc){
+ const out=new Set([...html.matchAll(/\/media\/v3\/((?:c\d+|x-shop\d))\.webp/g)].map(m=>m[1]))
+ ;(function go(v){if(!v||typeof v!=='object')return;if(/^img-/.test(v.src||'')&&/^media:/.test(v.orig||'')&&html.includes(v.src))out.add(v.orig.slice(6));Object.values(v).forEach(go)})(doc)
+ return [...out].filter(creditOf)
+}
+const X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+export function creditHtml(html,doc){
+ const L=creditsIn(html,doc),by=L.filter(n=>!creditOf(n).ai);if(!L.length)return ''
+ const a=(u,t)=>/^https:\/\//.test(u)?`<a href="${X(u)}" target="_blank" rel="noopener noreferrer">${X(t)}</a>`:X(t)
+ return `<div id="gp-credit">${by.length<L.length?'<p>AI로 생성한 매장 예시 이미지입니다. 실제 매장 모습이 아닙니다.</p>':''}${by.length?`<details><summary>사진 출처 ${by.length}장</summary><ul>${by.map(n=>{const c=creditOf(n);return `<li>${a(c.s,c.t)} · ${X(c.a)} · ${a(c.u,c.l)}</li>`}).join('')}</ul><p>크기를 줄이고 WebP로 바꾸었으며 화면에 맞춰 일부를 잘라 보여줍니다. CC BY-SA 사진의 변형본은 같은 라이선스를 따릅니다.</p></details>`:''}</div>`
+}
+export const CREDIT_CSS='#gp-credit{all:revert;box-sizing:border-box;max-width:980px;margin:14px auto 0;padding:0;color:inherit;font-size:13px;line-height:1.7;text-align:inherit;word-break:break-word;opacity:.85}#gp-credit p,#gp-credit ul{all:revert;margin:4px 0;padding:0;color:inherit;font:inherit;list-style:none}#gp-credit li{all:revert;display:block;margin:2px 0;color:inherit;font:inherit}#gp-credit summary{all:revert;display:inline-block;padding:10px 0;cursor:pointer;color:inherit;font:inherit;text-decoration:underline}#gp-credit a{all:revert;color:inherit;font:inherit;text-decoration:underline}.foot #gp-credit{margin:14px 0 0}'
 const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',before:'wghxi',after:'xghwi',item:'ghxwi',gallery:'gxhwi'}
 // 필요한 자리를 차례로 부르면 아직 쓰지 않은 사진을 준다. 업종 사진이 모자라면 같은 성격의 중립 사진으로 채운다.
 export function allot(pack){

@@ -31,7 +31,7 @@ export function siteSample(id){
 }
 export function writeSites(out){
  fs.mkdirSync(out+'/tpl/media',{recursive:true})
- for(const f of fs.readdirSync('templates/media'))if(f.endsWith('.webp'))fs.copyFileSync('templates/media/'+f,out+'/tpl/media/'+f)
+ fs.cpSync('templates/media',out+'/tpl/media',{recursive:true,filter:f=>!/\.json$/.test(f)})
  for(const [id] of LIST){
   fs.mkdirSync(out+'/sites/'+id,{recursive:true})
   fs.writeFileSync(out+'/sites/'+id+'/index.html',siteSample(id))

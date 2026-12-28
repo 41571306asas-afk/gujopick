@@ -2,7 +2,7 @@
 import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
-import {stockUrl,stockAlt} from './photos.mjs'
+import {stockUrl,stockAlt,creditHtml,CREDIT_CSS} from './photos.mjs'
 import {referVars,referTags,referFrame} from './refer.mjs'
 const FONT_CSS={
  plex:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
@@ -12,7 +12,7 @@ const FONT_CSS={
  round:'https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500;600&display=swap'
 }
 // 사진 초점은 모든 스타일이 같은 규칙을 쓴다. 모바일 초점(--mx,--my)이 있으면 좁은 화면에서 바꿔 적용한다.
-export const BASE_CSS='.pic img{object-position:var(--fx,50%) var(--fy,50%);transform:scale(var(--z,1));transform-origin:var(--fx,50%) var(--fy,50%)}@media(max-width:900px){.pic img{object-position:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%));transform:scale(var(--mz,var(--z,1)));transform-origin:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%))}}'
+export const BASE_CSS=CREDIT_CSS+'.pic img{object-position:var(--fx,50%) var(--fy,50%);transform:scale(var(--z,1));transform-origin:var(--fx,50%) var(--fy,50%)}@media(max-width:900px){.pic img{object-position:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%));transform:scale(var(--mz,var(--z,1)));transform-origin:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%))}}'
 // media: templates/media/media.json 의 items. paid 화면에서는 sample 사진을 쓰지 않는다.
 export function mediaUrl(src,big,{media={},paid=false,base=''}={}){
  const name=/^media:([a-z0-9-]+)$/.exec(src||'')?.[1]
@@ -37,7 +37,9 @@ export function themeVars(theme,ref){
  const p=palette(theme.accent)
  return `--accent:${p.accent};--on:${p.on};--deep:${p.deep};--glow:${p.glow};--wash:${p.wash};--font:${FONTS[theme.font].css};--head:${FONTS[theme.font].head||FONTS[theme.font].css}`+(ref?';'+referVars(ref,theme.accent):'')
 }
-export function renderBody(raw,o={}){
+// 출처 표시 의무가 있는 사진을 쓴 화면에만 맨 아래에 출처를 적는다.
+export function renderBody(raw,o={}){const html=body(raw,o),c=creditHtml(html,raw),at=html.lastIndexOf('</footer>');return c&&at>=0?html.slice(0,at)+`<div class="wrap">${c}</div>`+html.slice(at):html}
+function body(raw,o={}){
  const c=context(raw,o);const doc=c.doc=visible(raw,c)
  const i=doc.info,w=c.w,t=v=>esc(fill(v,w))
  const logo=doc.logo&&c.img(doc.logo.src,true)

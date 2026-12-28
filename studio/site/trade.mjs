@@ -12,6 +12,7 @@ import {packs8,CLOSED,BEASTS} from '../../templates/kinds/packs8.mjs'
 import {locate,tidy,glued} from './words.mjs'
 import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos} from '../../templates/kinds/ways.mjs'
 import {stock} from '../../templates/stock.mjs'
+import {ADD,grow} from '../../templates/kinds/shots3.mjs'
 const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7,...packs8],byId=new Map(RAW.map(p=>[p.id,p]))
 const SAME=[[/숍|샾|삽$/g,'샵'],[/까페|카폐|커페/g,'카페'],[/팬션|펜숀/g,'펜션'],[/랩탑|놋북|노트불/g,'노트북'],[/핸드폰|핸펀|휴데폰/g,'휴대폰'],[/악세사리|악세서리/g,'액세서리'],[/케잌|케익/g,'케이크'],[/쥬얼리/g,'주얼리'],[/렌트카/g,'렌터카'],[/오토바이크/g,'오토바이'],[/인테리아|인터리어/g,'인테리어'],[/헬쓰/g,'헬스'],[/필라태스/g,'필라테스'],[/부동산중계/g,'부동산중개'],[/수퍼/g,'슈퍼'],[/미용원|미용소/g,'미용실'],[/바베큐/g,'바비큐'],[/맛사지|마싸지/g,'마사지'],[/세탁방/g,'빨래방'],[/꽃가게|꽃매장/g,'꽃집'],[/빵가게/g,'빵집'],[/술가게/g,'술집'],[/밥가게/g,'밥집']]
 export const norm=s=>SAME.reduce((v,[a,b])=>v.replace(a,b),String(s??'').toLowerCase().replace(/[^0-9a-z가-힣]/g,''))
@@ -167,7 +168,9 @@ const J=(w,p)=>{const c=String(w).trim().slice(-1),n=c.charCodeAt(0),f=n>=0xac00
 const uniq=a=>[...new Set(a.filter(Boolean))],zip=(a,b)=>uniq(Array.from({length:Math.max(a.length,b.length)},(_,i)=>[a[i],b[i]]).flat())
 // 물건 이름이 사진 설명에 그대로 들어 있는 사진
 const BEAST=/강아지|고양이|코기|시바|푸들|햄스터|앵무/
-const found=T=>{const t=norm(T),end=n=>norm(stock[n][1]).endsWith(t)?0:1;return t.length<2?[]:Object.keys(stock).filter(n=>norm(stock[n][1]).includes(t)&&(BEAST.test(T)||!BEAST.test(stock[n][1]))).sort((a,b)=>end(a)-end(b)).slice(0,5)}
+// 설명에 쓰인 낱말은 다르지만 그 물건이 맞는 사진
+const SEEN={꿀벌:'s1766 s1768 s1771',박스:'s657 s659 s855 s848',종이박스:'s657 s659 s855 s848',의료기기:'s481 s482',자동차부품:'s1547 s1551 s1548 s251',철강:'s669 s568',섬유:'s1479 s1478',면:'s1862 s1859',양계:'s212'}
+const found=T=>{const t=norm(T);if(SEEN[t])return SEEN[t].split(' ').filter(n=>stock[n]);const end=n=>norm(stock[n][1]).endsWith(t)?0:1;return t.length<2?[]:Object.keys(stock).filter(n=>norm(stock[n][1]).includes(t)&&!stock[n][2]?.ai&&(BEAST.test(T)||!BEAST.test(stock[n][1]))).sort((a,b)=>end(a)-end(b)||!!stock[a][2]-!!stock[b][2]).slice(0,5)}
 // 사진이 없는 물건. 갈래만 같은 다른 제품 사진(복사기에 노트북, 우표에 카메라)은 쓰지 않고 그 방식의 중립 사진으로 채운다.
 const apart=(way,T,near)=>{const t=norm(T);return !!t&&/^(sell|rent|buyin|make|fix|supply|mend|install|build)$/.test(way)&&LISTED.get(t)!==near.id&&!found(T).length&&!words.get(near.id).some(w=>w.length>1&&t.includes(w)&&!/^(매매|부품|용품)$/.test(w))&&!resolve(near.id).items.some(x=>norm(x[0]).includes(t))}
 const LIKE={food:/(김|면|국수|식품|음식|과자|빵|떡|두부|만두|소스|음료|커피|간식|김치)$/,wood:/목재|원목|나무|합판/,print:/박스|상자|쇼핑백|종이|봉투|포장/}
@@ -175,7 +178,7 @@ const KWAY={book:'care',shop:'sell',food:'eat',quote:'job',class:'learn',b2b:'fi
 // 방식 바탕에 물건 이름과 사진을 넣어 업종을 만든다.
 function mix(way,T,near,as){
  const W=WAYS[way],B=W.from?resolve(W.from):null,kind=B?B.kind:W.kind,base=B?merge(kinds[kind],B):kinds[kind];T=short(T)
- const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),fam=near&&familyOf(near.id)!=='any'?familyOf(near.id):Object.keys(LIKE).find(k=>LIKE[k].test(T))||'any',S=near&&!apart(way,T,near)?resolve(near.id):null,bare_=T&&!S&&!found(T).length&&/^(sell|rent|buyin|supply|fix)$/.test(way)&&PLAIN[way==='rent'?'stay':kind],own=bare_?pools(bare_):B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
+ const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),fam=near&&familyOf(near.id)!=='any'?familyOf(near.id):Object.keys(LIKE).find(k=>LIKE[k].test(T))||'any',S=near&&!apart(way,T,near)?resolve(near.id):null,bare_=T&&!S&&found(T).length<3&&/^(sell|rent|buyin|supply|fix)$/.test(way)&&PLAIN[way==='rent'?'stay':kind],own=bare_?pools(bare_):B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
  const mine=S&&T?S.items.findIndex(x=>norm(x[0]).includes(norm(T))):-1,known=near&&(LISTED.get(norm(T))===near.id||mine>=0);
  const pics=S?uniq(known?[S.shots.i[mine],...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
  const set=W.sets&&(W.sets[near?.id]||/^(bagshop|shoes|luxury|craft)$/.test(near?.id)&&W.sets.leather||W.sets[fam]||W.sets.any)
@@ -215,7 +218,7 @@ function make(kind,thing,near){
  const rate=kind==='shop'?1.2:/^(usedcar|moto)$/.test(near?.id)?.8:.4,step=w=>w>3e4?1e4:1e3
  return (p=>named&&!plain?focus(p,t):p)(finish({...base,id:as,kind,label:thing,thing:thing||'물건',...(goods?{items:goods.items.map(([a,b,c,w])=>[a,b,c,Math.round(w*rate/step(w*rate))*step(w*rate)])}:{}),shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})}))
 }
-function resolve(id){const p=byId.get(id);return p.from?merge(resolve(p.from),p):p}
+function resolve(id){const p=byId.get(id),r=p.from?merge(resolve(p.from),p):p;return ADD[id]?{...r,shots:grow(r.shots,ADD[id])}:r}
 const done=new Map()
 export function trade(id){if(!byId.has(id))return null;if(!done.has(id)){const p=resolve(id);done.set(id,finish({...merge(kinds[p.kind],p),id,label:byId.get(id).label}))}return done.get(id)}
 export const trades=()=>RAW.map(p=>({id:p.id,label:p.label,kind:p.kind}))
