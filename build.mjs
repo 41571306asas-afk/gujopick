@@ -519,6 +519,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
 }
+await import('./admin/install.mjs')
 await import('./experience/install.mjs')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
 

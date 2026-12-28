@@ -1,5 +1,6 @@
 // 영업 링크부터 정산까지 로컬에서 확인하는 서버. 로컬 시험 DB(tests/sales.sh와 같은 구성)만 쓰고 외부 주소는 모두 막는다.
-// PGHOST=/tmp PGPORT=5499 PGDATABASE=gp_sales_flow node --import ./qa/sales-stubs.mjs qa/sales-server.mjs
+// 관리자 메뉴(admin-nav.js)는 빌드할 때 만들어지므로 PUBLIC에 빌드한 public 폴더를 넣는다.
+// PUBLIC=빌드폴더/public PGHOST=/tmp PGPORT=5499 PGDATABASE=gp_sales_flow node --import ./qa/sales-stubs.mjs qa/sales-server.mjs
 import https from 'node:https'
 import fs from 'node:fs'
 import {execFile} from 'node:child_process'
@@ -44,7 +45,7 @@ https.createServer({key:fs.readFileSync(process.env.TLS_KEY),cert:fs.readFileSyn
   return api[fn](req,res)
  }
  if(path==='/'){res.setHeader('Content-Type',types.html);return res.end('<!doctype html><title>메인</title><h1>구조픽 메인</h1>')}
- const file='public'+path
+ const file=(process.env.PUBLIC||'public')+path
  if(/^\/[\w.-]+$/.test(path)&&fs.existsSync(file)){res.setHeader('Content-Type',types[path.split('.').at(-1)]||'application/octet-stream');return res.end(fs.readFileSync(file))}
  res.statusCode=404;res.end()
 }).listen(Number(process.env.PORT||8443),'127.0.0.1',()=>console.log('ready'))

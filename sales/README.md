@@ -5,11 +5,15 @@
 | 파일 | 하는 일 |
 |---|---|
 | `db/sales.sql` | 표, 결제 감지, 적립, 환불, 정산, 직원·관리자 권한. 2026-12-28 운영 DB에 적용했다(마이그레이션 `gp_sales_links_incentive`). 고칠 때는 새 SQL 파일을 추가한다 |
-| `db/sales_rollback.sql` | 되돌리기 |
+| `db/sales_requests.sql` | ‘제작 신청’ 단계. 회원이 낸 신청서, 접수번호로 연결한 신청, 가입 전 신청을 직원별로 센다. 조회 함수만 바꾼다 |
+| `db/staff.sql` | 여러 직원. TM 업체, 활동 이력, 문자 기록을 담당 직원별로 나누고 직원 추가, 담당 변경, 로그인 코드를 대표만 쓰게 한다 |
+| `db/staff_rollback.sql` → `db/sales_requests_rollback.sql` → `db/sales_rollback.sql` | 되돌리기. 이 순서로 실행한다 |
 | `supabase/functions/gp-sales` | 서버 함수. 배포할 때 다른 함수처럼 verify_jwt 를 끈다 |
 | `sales/source.mjs` | 링크를 어디에서 눌렀는지 판별. 링크 끝 글자(`/r/코드-k` 카카오톡, `-m` 문자, `-i` 인스타그램 등) → 유입 사이트 → 앱 이름 순서 |
 | `sales/server.mjs` | `/r/코드` 접속, 가입 후 담당자 연결, 화면 요청 |
 | `public/sales.html`, `sales.js` | 직원 화면과 대표 화면(로그인한 사람에 따라 달라진다) |
+| `admin/nav.js` | 대표 전용 화면이 함께 쓰는 메뉴와, 고객과 함께 쓰는 화면을 대표가 볼 때의 모양 |
+| `admin/panel.css`, `admin/install.mjs` | 관리자(`#/admin`) 모양과 설치. 빌드할 때 `public/admin-nav.js`, `public/admin-panel.css` 를 만든다 |
 | `sales/sample.mjs` | 프리뷰 배포용 예시. 프리뷰는 운영 DB에 연결하지 않는다. 대표 화면은 `/sales.html?as=owner` |
 
 ## 지킬 것
@@ -17,11 +21,12 @@
 - 적립은 `gp.sales_take` 가 읽는 결제만 한다. 새 결제 수단(PG 등)을 붙이면 여기에 추가한다. ME와 고객 쇼핑몰 거래는 넣지 않는다.
 - 장부(`gp.sales_ledger`), 지급 기록, 변경 기록은 고치거나 지울 수 없다. 바로잡을 때는 새 줄을 추가한다.
 - 유입 경로는 이름, 사이트 주소(host), 휴대폰·PC 구분만 남긴다. 전체 주소, 검색어, IP는 저장하지 않는다. 남기는 항목을 늘리면 `build.mjs` 의 개인정보처리방침 문구도 고친다.
+- 직원이 볼 수 있는 범위는 로그인한 사번으로 DB가 정한다. 화면이나 요청에 다른 사번을 넣어도 쓰지 않는다. 메뉴를 숨기는 것으로 대신하지 않는다.
 - 원천징수율은 `gp.sales_tax` 에 시행일과 함께 넣는다.
 
 ## 시험
-- `sh tests/sales.sh` 유입 경로 판별, 장부 규칙, 권한, 정산, 동시 결제, 되돌리기 (로컬 PostgreSQL)
-- `qa/sales-server.mjs` 를 띄우고 `python3 qa/sales-flow.py` 링크 클릭부터 지급까지 화면으로 확인
+- `sh tests/sales.sh` 유입 경로 판별, 장부 규칙, 권한, 정산, 동시 결제, 제작 신청, 여러 직원, 되돌리기 (로컬 PostgreSQL)
+- `qa/sales-server.mjs` 를 띄우고 `python3 qa/sales-flow.py` 링크 클릭부터 지급까지, 두 직원이 서로의 자료를 못 보는지까지 화면으로 확인. DB는 `tests/sales-base.sql`, `studio/live.sql`, `db/tm.sql`, `tests/tm-vault.sql`, `db/tm_solapi.sql`, `db/tm_gateway_target.sql`, `db/sales.sql`, `db/sales_requests.sql`, `db/staff.sql` 순서로 만든다
 
 ## 운영 적용
 2026-12-28 대표 승인으로 DB, `gp-sales` 함수, main 순서로 적용했다. 되돌릴 때는 main 을 먼저 되돌리고 장부를 내려받은 뒤 `db/sales_rollback.sql` 을 실행한다.

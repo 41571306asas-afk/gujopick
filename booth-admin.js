@@ -26,10 +26,10 @@
  function tracking(root,days){
   const host=document.createElement('section')
   host.innerHTML=`<style>
-   #liveTitle{color:#00785c} .paths details{border-bottom:1px solid #ecf0f8;padding:2px;overflow-wrap:anywhere}
-   .paths details div{margin:6px 0;color:#3c5576;font-size:13px}
-   .paths{max-height:350px;overflow:auto;margin-bottom:14px}
-   #channels td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:170px}
+   #liveTitle{color:#0a7a53} .paths details{border-bottom:1px solid #eceef2;padding:4px 0;overflow-wrap:anywhere}
+   .paths details div{margin:6px 0;color:#4a5463;font-size:14px}
+   .paths{max-height:350px;overflow:auto;margin-bottom:18px}.paths summary{font-weight:600}
+   #channels td:first-child{white-space:normal;overflow-wrap:anywhere;max-width:220px}
   </style>
   <header><h2 id="liveTitle">실시간 접속 확인 중</h2><button>새로고침</button></header>
   <small>15초마다 갱신 · 최근 40초 내 열린 화면 기준 · 최대 100명 표시</small>
@@ -39,8 +39,8 @@
   <details><summary>최근 방문 경로 30명</summary><div class="paths" id="past"></div></details>
   <details><summary>광고 링크 만들기</summary><p>공유할 공개 페이지와 유입 채널을 골라 주세요.</p>
    <div class="tools"><select aria-label="광고 페이지" id="dest"><option value="/">메인</option><option value="/photo">실사네컷</option><option value="/profile">미니프로필</option><option value="/order.html#/homepage">홈페이지 제작</option></select>
-   <select aria-label="광고 채널" id="src"></select><input placeholder="캠페인 코드 예: winter" maxlength="40" style="max-width:100%;padding:8px">
-   <button id="makeUrl">광고 링크 복사</button></div><p style="overflow-wrap:anywhere" id="urlMsg"></p></details><hr style="border:0;border-top:1px solid #e0e6ef;margin:22px 0">`
+   <select aria-label="광고 채널" id="src"></select><input placeholder="캠페인 코드 예: winter" maxlength="40" style="max-width:100%">
+   <button id="makeUrl">광고 링크 복사</button></div><p style="overflow-wrap:anywhere" id="urlMsg"></p></details><hr style="border:0;border-top:1px solid #eceef2;margin:24px 0">`
   root.prepend(host)
   const q=s=>host.querySelector(s),dates=q('select'),box=q('#channelReport')
   for(const d of days)dates.add(new Option(d.day,d.day))
@@ -103,21 +103,22 @@
    this.clear()
    const root=this.shadowRoot,v=this.version
    root.innerHTML=`<style>
-    :host{display:block;background:white;border:1px solid #e0e6ef;border-radius:20px;color:#14213a;padding:clamp(14px,3vw,24px);margin-bottom:24px;font:14px/1.5 system-ui}
-    header,.tools{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-    h2{font-size:19px;margin:0}p,small{color:#576680}button,select{border:0;padding:9px 12px;border-radius:10px;font:inherit;cursor:pointer;background:#edf3ff;color:#1851cd}
-    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}
-    .metrics div{background:#f5f8fe;border-radius:14px;padding:12px}strong{display:block;font-size:24px}
+    :host{display:block;color:#161a20;font-size:15px;line-height:1.5}
+    header,.tools{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tools{margin:4px 0}
+    button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#f1f3f6;color:#161a20;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
+    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#5c6573;font-weight:450}p{color:#5c6573}
+    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+    .metrics div{background:#f7f8fa;border-radius:16px;padding:14px 16px;font-size:14px;color:#5c6573}strong{display:block;font-size:24px;font-weight:740;letter-spacing:-.045em;color:#161a20}
     #gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:14px;margin:14px 0}
-    img{display:block;width:100%;border-radius:10px;margin:8px 0}#gallery button{width:100%;font-size:13px}
-    .table{max-height:230px;overflow:auto;margin-bottom:14px}table{width:100%;text-align:center;font-size:13px;white-space:nowrap}
-    th{position:sticky;top:0;background:white}td,th{padding:6px;border-bottom:1px solid #edf1fa}
-    summary{cursor:pointer;margin:12px 0;font-weight:bold}
-    #visits{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #e1e7f0}
-    #bars{display:flex;gap:6px;margin:18px 0;align-items:end;background:linear-gradient(#fff,#f7faff);border-radius:12px}
-    #bars div{flex:1;min-width:0;text-align:center;font-size:12px;color:#446080}
-    #bars i{display:block;margin:4px auto;width:60%;max-width:44px;border-radius:6px 6px 0 0;background:#aac4ff}
-    #bars div:last-child i{background:#225bf5}
+    img{display:block;width:100%;border-radius:14px;margin:8px 0}#gallery button{width:100%;font-size:14px}
+    .table{max-height:260px;overflow:auto;margin:10px 0 14px}table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:white;font-size:14px;font-weight:600;color:#5c6573}td,th{padding:10px 8px;border-bottom:1px solid #eceef2}:is(td,th):first-child{text-align:left;padding-left:0}:is(td,th):last-child{padding-right:0}
+    summary{cursor:pointer;margin:12px 0;font-weight:650}
+    #visits{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid #eceef2}
+    #bars{display:flex;gap:6px;margin:22px 0 14px;align-items:end}
+    #bars div{flex:1;min-width:0;text-align:center;font-size:13px;color:#5c6573}
+    #bars i{display:block;margin:4px auto;width:60%;max-width:44px;border-radius:5px 5px 0 0;background:#c3d5fc}
+    #bars div:last-child i{background:#1f62f2}
    </style><header><h2>실사네컷 · 오늘</h2><button>새로고침</button></header>
    <section id="visits" hidden>
     <div class="tools"><h2>사이트 방문 통계</h2><button id="reloadStats">새로고침</button></div>
@@ -214,17 +215,15 @@
    if(this.shadowRoot)return
    const root=this.attachShadow({mode:'open'})
    root.innerHTML=`<style>
-   :host{display:block;margin-bottom:24px;font:14px/1.6 system-ui;color:#162338}
-   section{background:white;padding:20px;border:1px solid #e3e8ef;border-radius:18px}
-   h2{font-size:19px;margin:0}p{color:#52617b;margin:6px 0 14px}
-   header,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
-   input,button{font:inherit;border-radius:10px;padding:9px;border:1px solid #dce2ec;background:white}
-   button{color:#194ec6;cursor:pointer}button:disabled{color:#adb6c5;cursor:auto}
-   strong{font-size:16px;display:block;margin:14px 0;color:#1447be}
-   table{min-width:780px;width:100%;border-collapse:collapse;text-align:right}
-   th,td{padding:10px;border-bottom:1px solid #e4e9f1}th{background:#f4f7ff;white-space:nowrap}
-   th:first-child,td:first-child{text-align:left;max-width:260px;overflow-wrap:anywhere}
-   small{display:block;color:#667085}nav{margin-top:12px}
+   :host{display:block;font-size:15px;line-height:1.5;color:#161a20}
+   button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#f1f3f6;color:#161a20;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
+    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#5c6573;font-weight:450}p{color:#5c6573;margin:6px 0 14px}
+   header,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}input{width:min(320px,100%);margin-bottom:10px}
+   strong{font-size:17px;font-weight:700;letter-spacing:-.025em;display:block;margin:14px 0}
+   table{min-width:780px;width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+   th,td{padding:12px 8px;border-bottom:1px solid #eceef2}th{font-size:14px;font-weight:600;color:#5c6573;white-space:nowrap}
+   :is(th,td):first-child{text-align:left;max-width:260px;overflow-wrap:anywhere;padding-left:0}:is(th,td):last-child{padding-right:0}
+   td small{display:block;font-size:13px}nav{margin-top:14px}
    </style><section><header><h2>구조픽 ME · 회원별 추천 가입</h2><button id="refresh">새로고침</button></header>
    <p>가입 전 30일 이내 마지막 추천 클릭 기준 · 중복 사용 및 기존 계정 로그인 제외. 공개 전환은 추천 가입자 중 현재 공개 페이지가 있는 회원 수예요.</p>
    <strong role="status"></strong><input type="search" aria-label="추천 회원 검색" placeholder="이름 · 상호 · @주소 · 회원 ID">

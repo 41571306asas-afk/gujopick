@@ -108,10 +108,10 @@ function metrics(field){
 }
 function render(){
  const a=db.admin
- root.innerHTML=`<h1>${a?'프로젝트 관리':'내 프로젝트'}</h1>${db.test?'<span>프리뷰 · 실제 개인정보 입력 및 송금 금지</span>':''}
+ root.innerHTML=`<h1>${a?'홈페이지 신청·납품':'내 프로젝트'}</h1>${db.test?'<span>프리뷰 · 실제 개인정보 입력 및 송금 금지</span>':''}
  ${a?score(db.metrics):''}
  ${db.offers?fold('시험 쿠폰 · 추천 코드','<p>5,000원 시험 할인 · 운영 미적용</p><p>'+(db.offers.first?'첫 구매 코드 FIRST · ':'')+(db.rows.length?'내 추천 코드 '+h(db.offers.ref):'첫 신청 후 추천 코드가 표시됩니다.')+'</p><p>사용 가능 쿠폰 '+h(db.offers.coupons.join(', ')||'없음')+'</p>'):''}
- ${a?`<section>${db.maker?'<a href="/maker-admin.html">홈페이지 견본 관리 →</a>　':''}<a href="/tm.html">TM 영업관리 →</a>　<a href="/menu-photo#/admin">포토 관리 →</a>${!db.test?fold('기존 신청 가져오기',form('attach','프로젝트로 연결',text('receipt','회원 연결된 접수번호')+'<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select>')):''}${db.health?'<p>사이트 점검 · '+date(db.health.time)+' · 공개 '+db.health.pages+'개 · 가이드 '+db.health.guides+'개 · '+h(db.health.errors.join(', ')||'정상')+'</p>':''}<h3>서비스별 누계</h3>
+ ${a?`<section>${db.maker?'<a href="/maker-admin.html">홈페이지 견본 관리 →</a>　':''}${!db.test?fold('기존 신청 가져오기',form('attach','프로젝트로 연결',text('receipt','회원 연결된 접수번호')+'<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select>')):''}${db.health?'<p>사이트 점검 · '+date(db.health.time)+' · 공개 '+db.health.pages+'개 · 가이드 '+db.health.guides+'개 · '+h(db.health.errors.join(', ')||'정상')+'</p>':''}<h3>서비스별 누계</h3>
  ${Object.entries(db.totals).map(([k,t])=>'<p><b>'+h(k)+'</b> · 신청 '+t.count+'건 · 동의 '+t.won+'건<br>입금 '+won(t.paid)+' · 환불 '+won(t.refund)+' · 원가 '+won(t.cost)+' · 차액 '+won(t.paid-t.refund-t.cost)+'</p>').join('')}
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
  ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
