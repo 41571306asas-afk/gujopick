@@ -6,7 +6,7 @@
 DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 주의: 리셀즈(resellze)·itpick 저장소와 DB는 건드리지 않았다.
 
-## 2026-12-28 편집기 새 화면 (`feature/me-studio-ui-1228`)
+## 2026-12-28 편집기 새 화면
 
 편집기 화면을 새로 짰다. 저장 형식과 기존 함수는 `me.html`에 그대로 있고, 화면만 별도 파일로 뺐다.
 
@@ -28,7 +28,7 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
   - `look.only[블록 id 또는 me]`: 그 블록에만 주는 값(`btn, btnText, shape, radius, shade, depth, fx, font, ink`). 버튼·글꼴 도구는 고른 블록이 있으면 기본으로 여기에 쓴다('이 블록만 / 페이지 전체').
   - `look.offer = {id, who}`: 협업 제안. 라벨이 '협업 제안'인 문의 블록 하나를 이름 아래 단추로 옮겨 보여 준다. 접수는 기존 문의와 같다. `who:'biz'`면 회사 이름과 사업자등록번호를 필수로 묻고 번호 형식만 확인한다.
   - `tone`의 `keep`은 색을 건드리지 않는다는 뜻, `flat`은 버튼에만 색을 넣고 카드 바탕은 그대로 둔다는 뜻이다. 예전 페이지에서 버튼 하나를 바꿀 때 전체가 달라지지 않게 한다.
-- **서버 함수 `gujopick-me`에 `supabase/functions/gujopick-me/look.ts`를 붙여야 `style.look`이 저장된다.** `if(s.artwork!=null)...` 다음 줄에 `if(s.look)st.look=cleanLook(s.look)`. 붙이기 전에는 저장은 되지만 이 값만 빠진다. 서버를 먼저 올리고 화면을 나중에 올린다.
+- 서버 함수 `gujopick-me`는 2026-12-28에 v23으로 배포했다. v22에 `look.ts`의 `cleanLook`과 `if(s.look)st.look=cleanLook(s.look)` 한 줄만 더했다. **이 함수를 다시 배포할 때는 반드시 운영 최신본을 받아 고친다.** 예전 사본으로 덮으면 새 디자인 값과 협업 제안 단추가 저장되지 않는다.
 - 함께 고친 오류: 블록을 끌 때 한 칸씩만 움직이던 문제, 방명록 '글 남기기' 글자가 안 보이던 문제, 영문 이름을 안 쓰면 공개가 막히던 문제.
 
 ## 이번 작업 요약
