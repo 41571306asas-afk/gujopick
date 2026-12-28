@@ -47,12 +47,13 @@ for(const id of ['moveME','quickME','composeMe'])assert.equal(dom.querySelectorA
 const apiSource=server.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler')
 const createME=new Function('readFileSync','path','fetch','account',apiSource)
 for(const index of [true,false]){
- const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
+ const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',style:{icon:index?'data:image/png;base64,iVBORw0KGgoAAA':'data:image/svg+xml;base64,AAAA'},config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
  const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}))
  const response={...res,headers:{},send(body){this.body=body}}
  await api({method:'GET',query:{mehandle:'라온'}},response)
  assert.equal(response.code,200)
  assert.equal(response.body.includes('type="application/ld+json"'),index)
+ assert.equal(response.body.split('</head>')[0].includes('id="meTabIcon" rel="icon"'),index)
  assert.equal(response.headers['X-Robots-Tag'].startsWith('index,'),index)
  await api({method:'GET',query:{directory:'1'}},response)
  assert.ok(response.body.includes(encodeURIComponent('라온')))
@@ -98,4 +99,34 @@ console.log('ME editor draft, directory, referral and import checks passed')
   if(phone)assert.equal(root.querySelector('.portraitCrop img').style.transform,'scale(1.63)')
  }
  assert.ok(!h.includes('class="star">✳')&&h.includes('meTabIcon'))
+}
+
+{
+ const logic=h.slice(h.indexOf('function artRoom()'),h.indexOf('function designInit()'))
+ const code=between(logic,' const isSticker=', ' function paintRoom()')+between(logic,' root.onpointerdown=', ' room.onclose=')
+ const bind=new Function('root','a','current','viewport','extra','paintRoom','choose','let drag=null;'+code)
+ for(const w of [320,360,390,414,430]){
+  const box=(left,top,width,height,dataset={})=>({dataset,getBoundingClientRect:()=>({left,top,width,height,bottom:top+height})})
+  const block=box(0,w,w,w/2,{block:'b000000000001'})
+  const hero=box(0,0,w,w),item=box(w*.45,w*.45,w*.1,w*.1,{art:'0'})
+  const root={...box(0,0,w,3*w),querySelectorAll:()=>[block],querySelector:()=>hero,setPointerCapture(){}}
+  const a={stickers:[{x:50,y:50,anchor:'hero'}],back:{x:50,y:20,z:100},cover:{x:50,y:50,z:200}}
+  let scroll=false
+  function drag(key,dx,dy){
+   bind(root,a,key,{classList:{contains:()=>scroll}},{picture:'fixture'},()=>{},()=>{})
+   root.onpointerdown({button:0,pointerId:1,clientX:w/2,clientY:w/2,preventDefault(){},target:{closest:()=>key==='0'?item:null}})
+   root.onpointermove({pointerId:1,clientX:w/2+dx*w,clientY:w/2+dy*w})
+   root.onpointerup()
+  }
+  drag('0',.2,.1)
+  assert.deepEqual(a.stickers[0],{x:70,y:60,anchor:'hero'})
+  drag('0',-.1,.75)
+  assert.deepEqual(a.stickers[0],{x:40,y:50,anchor:block.dataset.block})
+  drag('back',.1,.3)
+  assert.deepEqual(a.back,{x:60,y:30,z:100})
+  drag('cover',.1,-.3)
+  assert.deepEqual(a.cover,{x:40,y:80,z:200})
+  scroll=true;drag('back',.3,.5)
+  assert.equal(a.back.x,60)
+ }
 }
