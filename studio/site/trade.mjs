@@ -177,15 +177,16 @@ const KWAY={book:'care',shop:'sell',food:'eat',quote:'job',class:'learn',b2b:'fi
 // 방식 바탕에 물건 이름과 사진을 넣어 업종을 만든다.
 function mix(way,T,near,as){
  const W=WAYS[way],B=W.from?resolve(W.from):null,kind=B?B.kind:W.kind,base=B?merge(kinds[kind],B):kinds[kind];T=short(T)
- const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),fam=near&&familyOf(near.id)!=='any'?familyOf(near.id):Object.keys(LIKE).find(k=>LIKE[k].test(T))||'any',S=near&&!apart(way,T,near)?resolve(near.id):null,bare_=T&&!S&&/^(sell|rent|buyin|supply|fix)$/.test(way)&&PLAIN[way==='rent'?'stay':kind],own=bare_?pools(bare_):B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
+ const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),fam=near&&familyOf(near.id)!=='any'?familyOf(near.id):Object.keys(LIKE).find(k=>LIKE[k].test(T))||'any',S=near&&!apart(way,T,near)?resolve(near.id):null,bare_=T&&!S&&/^(sell|rent|buyin|supply|fix)$/.test(way)&&PLAIN[way==='rent'?'stay':kind],own=bare_?(P=>({...P,g:P.g.slice(0,3)}))(pools(bare_)):B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
  const mine=S&&T?S.items.findIndex(x=>norm(x[0]).includes(norm(T))):-1,known=near&&(LISTED.get(norm(T))===near.id||mine>=0);
- const pics=S?uniq(known?[S.shots.i[mine],...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
+ const F=found(T),rich=F.length>3 // 그 물건 사진이 넉넉하면 같은 업종의 다른 물건(굴삭기에 지게차)보다 먼저 쓴다
+ const pics=S?uniq(known?[S.shots.i[mine],...(rich?F:[]),...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
  const set=W.sets&&(W.sets[near?.id]||/^(bagshop|shoes|luxury|craft)$/.test(near?.id)&&W.sets.leather||W.sets[fam]||W.sets.any)
  const craft=way==='learn'&&near&&T?kitOf(T)||(/^(craft|factory|luxury)$/.test(near.id)&&!/^(명품|제조|공장)/.test(T)||near.id==='cosmetics'&&/향수|디퓨저|방향제/.test(T)?DESK:''):way==='build'&&/목공/.test(T)?kitOf(T):''
  if(craft)shots=pools(craft)
  else if(set){const p=pools(set);const seen=SEEN[norm(T)]?pics:[];shots=W.lead?{...p,h:uniq([...seen.slice(0,1),...zip(p.h,S?S.shots.h.slice(0,1):[])]),i:uniq([pics[0],...seen.slice(1,3),...p.i]),g:uniq([...p.g,...pics.slice(1,4)])}:{...p,h:zip(p.h,S?S.shots.h:[]),i:uniq([...p.i,...pics]).slice(0,7),g:uniq([...p.g,...pics.slice(0,4)])}}
- else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):uniq([...pics.slice(0,2),...own.h]),x:S?W.own?uniq([...S.shots.x,...S.shots.h]):zip(S.shots.x,own.x):own.x,w:S&&W.own?uniq([...(known?[]:found(T).slice(2,4)),...S.shots.w,...own.w]):zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:S&&W.own?uniq([...S.shots.g,...S.shots.i,...own.g]):zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
- return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',...(craft===DESK?{lack:T}:{}),...(bare_&&!set?{copy:{...base.copy,...extra.copy,gallery:'이렇게 준비합니다'}}:{}),items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
+ else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):uniq([...pics.slice(0,2),...own.h]),x:S?W.own?uniq([...(known&&!rich?[]:F.slice(1,3)),...S.shots.x,...S.shots.h]):zip(S.shots.x,own.x):own.x,w:S&&W.own?uniq([...(known&&!rich?[]:F.slice(2,4)),...S.shots.w,...own.w]):zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:S&&W.own?uniq([...(known&&!rich?[]:F.slice(2)),...S.shots.g,...S.shots.i,...own.g]):zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
+ return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',...(craft===DESK?{lack:T}:{}),...(bare_&&!set?{rest:bare_,copy:{...base.copy,...extra.copy,gallery:'이렇게 준비합니다'}}:{}),items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
 }
 // 장소 업종 + 다른 업종. 장소의 글에 앞말을 넣고, 두 업종의 사진을 번갈아 쓴다.
 function place(H,S,T){
