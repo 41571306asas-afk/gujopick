@@ -336,7 +336,7 @@ execFileSync('node',['--check',order]);
 await import('./mini-export.mjs');
 if(!read(file).includes('s("gp-booth-report",{})'))throw Error('Missing booth dashboard')
 fs.copyFileSync('booth-admin.js','public/booth-admin.js')
-write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=4"></script></head>'))
+write('public/index.html',read('public/index.html').replace('</head>','<script defer src="/booth-admin.js?v=5"></script></head>'))
 
 fs.mkdirSync('public/pension',{recursive:true});
 for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html','06-laonhaje-poolvilla.html','07-moonlit-garden.html','08-soyo-stay.html','09-sea-forest-resort.html','10-cheongunjae-private-villa.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
@@ -363,6 +363,7 @@ for(const script of [order,'public/delivery.js','public/paint.js','public/booth-
 
 fs.copyFileSync('me.html','public/me.html')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[me-commerce]'))execFileSync(process.execPath,['qa/me-commerce.mjs'],{stdio:'inherit'})
+execFileSync(process.execPath,['qa/me-acts.mjs'],{stdio:'inherit'})
 fs.copyFileSync('me-service.html','public/me-service.html')
 fs.copyFileSync('me-home.html','public/me-home.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')

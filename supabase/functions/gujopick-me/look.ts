@@ -15,6 +15,20 @@ function cleanLook(x:any){
  if(typeof x.btnText==='string'&&/^#[0-9a-f]{6}$/i.test(x.btnText))out.btnText=x.btnText
  for(const [k,min,max] of [['radius',0,40],['depth',1,12]] as const)if(Number.isInteger(x[k])&&x[k]>=min&&x[k]<=max)out[k]=x[k]
  if(x.offer&&/^b[a-f0-9]{12}$/.test(x.offer.id)&&['all','biz'].includes(x.offer.who))out.offer={id:x.offer.id,who:x.offer.who}
+ // 연출에서 고객이 바꾼 문구, 모양, 숫자, 그림. 무엇이 있는지는 me-acts.js가 정하고 여기서는 안전한 값인지만 본다
+ if(out.act&&x.set&&typeof x.set==='object'&&!Array.isArray(x.set)){
+  const set:Record<string,unknown>={}
+  for(const [k,v] of Object.entries(x.set).slice(0,24)){
+   if(!/^[a-z]{1,6}\d?$/.test(k))continue
+   if(typeof v==='boolean')set[k]=v
+   else if(typeof v==='number'){if(Number.isInteger(v)&&v>=0&&v<=999)set[k]=v}
+   else if(typeof v!=='string'||!v)continue
+   else if(k==='cut'){if(v.length<=65000&&/^data:image\/(?:webp;base64,UklGR|png;base64,iVBORw0KGgo)[A-Za-z0-9+/]+=*$/.test(v))set[k]=v}
+   else if(k==='path'){if(/^\d{1,3},\d{1,3}(?: \d{1,3},\d{1,3}){5,79}$/.test(v))set[k]=v}
+   else if(v.length<=60&&!/[\u0000-\u001F\u007F]/.test(v)&&v.trim())set[k]=v.trim()
+  }
+  if(Object.keys(set).length)out.set=set
+ }
  // 블록 하나에만 준 값. me는 프로필
  if(x.only&&typeof x.only==='object'&&!Array.isArray(x.only)){
   const only:Record<string,unknown>={}

@@ -144,7 +144,7 @@ dz.innerHTML=
  '<div class="lab">버튼 글자색</div><div class="opts seg" style="--n:2"><button type="button" id="txtAuto">자동으로 맞추기</button><label class="pickFile" id="txtOwn">직접 고르기<input type="color" id="txtIn" aria-label="버튼 글자색"></label></div></div>'+
 '<div class="card" data-tool="sticker"><h3>스티커</h3><div class="chips" id="stCats"></div><div class="stickers" id="stList"></div><p class="hint" id="stHint"></p></div>'+
 '<div class="card" data-tool="font"><h3>글꼴</h3><div class="scope"></div><div class="chips" id="fCats"></div><div class="faces" id="fList"></div><div data-all="name"><div class="lab">이름 크기</div>'+seg('style.size',{sm:'작게',md:'보통',lg:'크게'})+'</div><div class="lab">글자색</div>'+swatch('ink',['#14181f','#3b2a1c','#10204a','#12382d','#4a2333','#5b6475','#ffffff'],'글자색')+'</div>'+
-'<div class="card" data-tool="act"><h3>연출<i>페이지 전체</i></h3><p class="hint">글과 사진은 그대로 두고 보여 주는 방식만 바꿔요.</p><div class="acts" id="actList"></div></div>'+
+'<div class="card" data-tool="act"><h3>연출<i>페이지 전체</i></h3><p class="plan" id="actPlan"></p><div class="actNow" id="actNow" hidden></div><div class="acts" id="actList"></div><div id="actNeed"></div><div id="actSet"></div></div>'+
 '<div class="card" data-tool="shape"><h3>배치<i>페이지 전체</i></h3>'+heroPick+'<div class="lab">글 정렬</div>'+seg('style.align',{left:'왼쪽',center:'가운데',right:'오른쪽'})+'<div class="lab">블록 간격</div>'+seg('style.gap',{tight:'좁게',normal:'보통',wide:'넓게'})+'<div class="lab">갤러리 배치</div>'+opts(6,Object.entries({'1':'한 줄','2':'두 줄','3':'세 줄',strip:'옆으로',mosaic:'크게 하나',stack:'원본 비율'}).map(([k,t])=>btn('style.grid',k,t)).join(''),'seg six')+'<div class="lab">사진 모서리</div>'+seg('extra.frame',{plain:'기본',round:'둥글게',print:'인화지',arch:'아치'})+'</div>'
 {
  const old=[...$('design').children],brand=old.find(n=>n.matches('.meConfig'))
@@ -574,26 +574,100 @@ const viewMode=make('<div id="viewMode" role="group" aria-label="크게 보기 �
 stage.querySelector('.bar').prepend(viewMode)
 const setMode=v=>{asGuest=v;body.classList.toggle('asGuest',v);for(const b of viewMode.children)b.setAttribute('aria-pressed',!!b.dataset.g===v)}
 viewMode.onclick=e=>{const b=e.target.closest('[data-g]');if(b){setMode(!!b.dataset.g);showAct(!!b.dataset.g)}}
-/* ---------- 연출: 내 글과 사진 그대로 움직이는 무대로 보여준다 ---------- */
+/* ---------- 연출: 내 글과 사진 그대로 움직이는 무대로 보여준다 (프리미엄) ---------- */
 const acts=[['lock','잠금화면'],['plan','도면이 집으로'],['type','글자 속으로'],['slot','슬롯머신'],['run','달리는 코스'],['globe','스노볼'],['scoop','떠먹기'],['water','수면'],['smash','격파'],['develop','폴라로이드'],['fridge','냉장고'],['candle','촛불'],['pet','쓰다듬기'],['rest','10초 쉼']]
-let lastDoc=null,actOn=false,actWait=0,actFile=null
-const actView=make('<div id="actView" hidden><div class="acScreen"></div><button type="button" class="acBack">내용 고치기</button></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
+let lastDoc=null,actOn=false,actWait=0,actFile=null,actAll=false,actTyping=false
+const actKept={} // 다른 연출을 구경하고 돌아와도 적어 둔 문구가 남는다
+const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">연출 설정</button><button type="button" class="acBack">내용 고치기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
 stage.append(actView,actPill)
-const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=1';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
-const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,260)}
+const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=2';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
+const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,actTyping?650:260)}
 function drawAct(){
  const k=st().look?.act,box=actView.firstElementChild;if(!actOn||!k||!lastDoc)return
- actLoad().then(()=>{if(!actOn)return;box.innerHTML='';const n=document.createElement('div');box.append(n);box.scrollTop=0;window.GP_ME_ACTS.mount(n,k,lastDoc,{touch:false,go:()=>X.toast('공개하면 손님이 여기를 눌러요.')})}).catch(()=>X.toast('연출을 불러오지 못했어요. 다시 눌러 주세요.'))
+ actLoad().then(()=>{if(!actOn)return;box.innerHTML='';const n=document.createElement('div');box.append(n);box.scrollTop=0;window.GP_ME_ACTS.mount(n,k,lastDoc,{touch:false,go:()=>X.toast('공개하면 손님이 여기를 눌러요.')})}).catch(e=>{console.error(e);X.toast('연출을 불러오지 못했어요. 다시 눌러 주세요.')})
 }
 const fitAct=()=>{if(actView.hidden)return;const s=getComputedStyle(screen);Object.assign(actView.style,{inset:'auto',left:screen.offsetLeft+'px',top:screen.offsetTop+'px',width:screen.offsetWidth+'px',height:screen.offsetHeight+'px',borderRadius:s.borderRadius,border:s.border})}
 addEventListener('resize',fitAct);if(window.ResizeObserver)new ResizeObserver(fitAct).observe(screen)
 function showAct(v){actOn=!!v&&!!st().look?.act;actView.hidden=!actOn;fitAct();actPill.hidden=actOn||!st().look?.act;if(actOn)drawAct();else actView.firstElementChild.innerHTML=''}
+const premium=()=>X.premium?.on===true
 function paintActs(){
- const now=st().look?.act||'';actPill.hidden=actOn||!now
- $('actList').innerHTML='<button type="button" data-act="" aria-pressed="'+!now+'"><i class="no"></i>연출 없이</button>'+acts.map(([k,t])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(now===k)+'"><i><img alt="" loading="lazy" src="/assets/acts/pick-'+k+'.webp"></i>'+t+'</button>').join('')
+ const now=st().look?.act||'',name=acts.find(a=>a[0]===now)?.[1];actPill.hidden=actOn||!now
+ $('actPlan').innerHTML=premium()?'<b>프리미엄 이용 중</b>'+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 공개한 페이지에 보이려면 프리미엄이 필요해요.'
+ $('actNow').hidden=!now
+ $('actNow').innerHTML=now?'<img alt="" src="/assets/acts/pick-'+now+'.webp"><b>'+name+'</b><button type="button" data-k="all" aria-expanded="'+actAll+'">'+(actAll?'접기':'다른 연출')+'</button><button type="button" data-k="off">빼기</button>':''
+ $('actList').hidden=!!now&&!actAll
+ $('actList').innerHTML=acts.map(([k,t])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(now===k)+'"><i><img alt="" loading="lazy" src="/assets/acts/pick-'+k+'.webp"></i>'+t+'</button>').join('')
+ $('actNeed').innerHTML=$('actSet').innerHTML='';if(now)actLoad().then(()=>{if(st().look?.act===now){paintNeed();paintSet()}}).catch(()=>{})
 }
-$('actList').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=b.dataset.act;commit(()=>{if(k)look().act=k;else delete look().act});paintActs();if(k&&small.matches)tool('');showAct(!!k)}
-actView.querySelector('.acBack').onclick=()=>showAct(false);actPill.onclick=()=>showAct(true)
+function pickAct(k){
+ const l=look();if(l.act&&l.set)actKept[l.act]=l.set
+ commit(()=>{const n=look();if(k){n.act=k;if(actKept[k])n.set=structuredClone(actKept[k]);else delete n.set}else{delete n.act;delete n.set}})
+ actAll=false;paintActs();if(k&&small.matches)tool('');showAct(!!k);if(!small.matches)fly.scrollTop=0
+}
+// 로고: 연출과 기본 페이지가 같이 쓴다
+const logoFile=make('<input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" hidden>');stage.append(logoFile)
+logoFile.onchange=async()=>{const f=logoFile.files[0];logoFile.value='';if(!f)return;try{const src=await X.dxLogo(f);commit(()=>Object.assign(extra(),{mark:'logo',logo:src,markSize:extra().markSize||'medium'}));paintLogo();X.toast('로고를 넣었어요.')}catch{X.toast('15MB 이하 PNG, WebP, JPG 로고를 골라 주세요.')}}
+const logoBox=make('<div class="logoIn"></div>');logoBox.onclick=e=>{const k=e.target.closest('[data-logo]')?.dataset.logo;if(k==='pick')logoFile.click();else if(k==='drop'){commit(()=>{extra().mark='none';delete extra().logo});paintLogo()}}
+function paintLogo(){const v=st().extra?.logo;logoBox.innerHTML='<div class="lab">내 로고</div><div class="cutIn">'+(v?'<img alt="" src="'+esc(v)+'">':'')+'<button type="button" class="btn ghost" data-logo="pick">'+(v?'바꾸기':'로고 넣기')+'</button>'+(v?'<button type="button" class="btn ghost" data-logo="drop">빼기</button>':'')+'</div><p class="hint">배경이 없는 PNG가 가장 예뻐요. 연출에서도 이 로고를 써요.</p>'}
+// 이 연출에 필요한 재료. 없으면 그 자리에서 넣는다
+const matName={photo:'대표 사진',gallery:'갤러리',logo:'로고'}
+function paintNeed(){
+ const now=st().look?.act,box=$('actNeed');if(!now||!window.GP_ME_ACTS||!lastDoc)return box.innerHTML=''
+ const a=window.GP_ME_ACTS.needs(now,lastDoc),left=a.filter(n=>!n.ok)
+ box.innerHTML='<div class="lab">재료 '+(a.length-left.length)+'/'+a.length+'</div>'+(left.length?left.map(n=>'<button type="button" data-add="'+n.add+'"><span>'+(n.must?'<em>꼭 필요</em>':'')+n.text+'</span><i>'+(matName[n.add]&&n.add!=='gallery'?'넣기':X.blocks.some(b=>b.kind===n.add)?'채우기':'넣기')+'</i></button>').join(''):'<p class="ok">재료가 다 있어요.</p>')
+}
+$('actNeed').onclick=e=>{
+ const k=e.target.closest('[data-add]')?.dataset.add;if(!k)return;showAct(false)
+ if(k==='logo')return logoFile.click()
+ if(k==='photo')return $('cover').click()
+ if(k==='gallery'&&X.blocks.some(b=>b.kind==='gallery'))return $('gallery').click()
+ const b=X.blocks.find(b=>b.kind===k);if(b){select(b.id);return X.toast('이 블록에 내용을 채워 주세요.')}
+ if(X.blocks.length>=60)return X.toast('한 페이지에 60개까지 넣을 수 있어요.')
+ const u=X.unit(k,{data:{}});X.insertPaletteBlock(u);select(u.id);X.toast('블록을 넣었어요. 내용을 채워 주세요.')
+}
+// 연출마다 바꿀 수 있는 것: me-acts.js의 표를 그대로 읽어 칸을 만든다
+const actVal=(f)=>look().set?.[f.k]??(f.type==='t'?'':f.base)
+function paintSet(){
+ const now=st().look?.act,box=$('actSet');if(!now||!window.GP_ME_ACTS)return box.innerHTML=''
+ const F=window.GP_ME_ACTS.fields(now),me=esc($('name').value.trim()||'이름'),val=k=>actVal(F.find(f=>f.k===k))
+ const one=f=>{
+  const v=actVal(f)
+  if(f.type==='p')return '<div class="lab">'+f.label+'</div><div class="opts seg">'+Object.entries(f.rule).map(([k,t])=>'<button type="button" data-aset="'+f.k+'" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>').join('')+'</div>'
+  if(f.type==='n')return '<label class="rng">'+f.label+'<output>'+v+'</output><input type="range" data-num="'+f.k+'" min="'+f.rule[0]+'" max="'+f.rule[1]+'" value="'+v+'"></label>'
+  if(f.type==='f')return '<label class="flag"><input type="checkbox" data-flag="'+f.k+'"'+(v?' checked':'')+'>'+f.label+'</label>'
+  if(f.type==='i')return '<div class="lab">'+f.label+'</div><div class="cutIn">'+(v?'<img alt="" src="'+esc(v)+'">':'')+'<label class="btn ghost">'+(v?'바꾸기':'그림 넣기')+'<input type="file" data-file="'+f.k+'" accept="image/png,image/webp,image/jpeg" hidden></label>'+(v?'<button type="button" class="btn ghost" data-drop="'+f.k+'">빼기</button>':'')+'</div>'
+  if(f.type==='d')return val('shape')!=='draw'?'':'<div class="lab">'+f.label+'</div><div class="pad"><canvas data-pad="'+f.k+'" width="520" height="520"></canvas><p>'+(v?'다시 그리면 바뀌어요':'한 번에 이어서 그려 주세요. 끝은 처음과 이어져요')+'</p></div>'
+  return '<label class="txt">'+f.label+'<input type="text" data-txt="'+f.k+'" maxlength="'+f.rule+'" value="'+esc(v)+'" placeholder="'+esc(String(f.base).replaceAll('{이름}',$('name').value.trim()||'이름').replaceAll('{초}',look().set?.sec||10))+'"></label>'
+ }
+ const T=F.filter(f=>f.type==='t');box.innerHTML=F.filter(f=>f.type!=='t').map(one).join('')+(T.length?'<div class="lab">나오는 문구</div><p class="hint">비워 두면 흐린 글씨 그대로 나와요. {이름}을 쓰면 대표문구로 바뀌어요.</p>'+T.map(one).join(''):'')
+ const pad=box.querySelector('[data-pad]');if(pad)drawPad(pad)
+}
+const setAct=(k,v,fn=commit)=>fn(()=>{const s=look().set||(look().set={});if(v===undefined||v==='')delete s[k];else s[k]=v;if(!Object.keys(s).length)delete look().set})
+$('actSet').onclick=e=>{const b=e.target.closest('[data-aset],[data-drop]');if(!b)return;if(b.dataset.drop)setAct(b.dataset.drop,'');else setAct(b.dataset.aset,b.dataset.v);paintSet();if(!actOn)showAct(true)}
+$('actSet').oninput=e=>{const d=e.target.dataset;e.stopPropagation();if(d.txt){actTyping=true;setAct(d.txt,e.target.value,live)}else if(d.num){e.target.previousElementSibling.textContent=e.target.value;setAct(d.num,+e.target.value,live)}if(!actOn&&(d.txt||d.num))showAct(true)}
+$('actSet').onchange=async e=>{
+ const d=e.target.dataset;e.stopPropagation();actTyping=false
+ if(d.txt||d.num)return X.pushUndo()
+ if(d.flag){setAct(d.flag,e.target.checked);if(!actOn)showAct(true);return}
+ if(d.file){const f=e.target.files[0];if(!f)return;try{const src=await X.dxLogo(f);setAct(d.file,src);paintSet();showAct(true)}catch{X.toast('15MB 이하 PNG, WebP, JPG 그림을 골라 주세요.')}}
+}
+// 코스 그리기: 손가락 자국을 고르게 줄여 0~100 칸의 점으로 남긴다
+function drawPad(c){
+ const g=c.getContext('2d'),n=c.width/100;let a=[],down=false
+ const paint=(p,done)=>{g.clearRect(0,0,c.width,c.height);if(!p.length)return;g.lineWidth=14;g.lineCap=g.lineJoin='round';g.strokeStyle='#2350f5';g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0]*n,q[1]*n):g.moveTo(q[0]*n,q[1]*n));if(done)g.closePath();g.stroke()}
+ paint(window.GP_ME_ACTS.drawn(look().set?.path)||[],true)
+ const at=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]}
+ c.onpointerdown=e=>{down=true;a=[at(e)];c.setPointerCapture(e.pointerId);paint(a)}
+ c.onpointermove=e=>{if(!down)return;const p=at(e),q=a.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])>1){a.push(p);paint(a)}}
+ c.onpointerup=c.onpointercancel=()=>{if(!down)return;down=false
+  let L=0;const D=a.map((p,i)=>L+=i?Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]):0);if(L<60){a=[];paint(a);return X.toast('조금 더 크게 그려 주세요.')}
+  const N=Math.min(56,Math.max(14,Math.round(L/6))),x=a.map(p=>p[0]),y=a.map(p=>p[1]),x0=Math.min(...x),y0=Math.min(...y),k=80/Math.max(Math.max(...x)-x0,Math.max(...y)-y0),ox=50-(Math.max(...x)-x0)*k/2,oy=47-(Math.max(...y)-y0)*k/2,P=[]
+  for(let i=0;i<N;i++){const s=L*i/N;let j=1;while(j<D.length-1&&D[j]<s)j++;const t=(s-D[j-1])/(D[j]-D[j-1]||1);P.push([a[j-1][0]+(a[j][0]-a[j-1][0])*t,a[j-1][1]+(a[j][1]-a[j-1][1])*t].map((v,q)=>Math.round(Math.max(0,Math.min(100,q?oy+(v-y0)*k:ox+(v-x0)*k)))).join(','))}
+  setAct('path',P.join(' '));paintSet();showAct(true)}
+}
+$('actList').onclick=e=>{const b=e.target.closest('[data-act]');if(b)pickAct(b.dataset.act)}
+$('actNow').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='all'){actAll=!actAll;paintActs()}else if(k==='off')pickAct('')}
+actView.querySelector('.acBack').onclick=()=>showAct(false);actView.querySelector('.acSet').onclick=()=>tool('act');actPill.onclick=()=>showAct(true)
 
 function full(on){if(on)showAct(false);if(typing)finish();if(on){setMode(false);if(!told){told=true;X.toast('고치고 싶은 곳을 누르면 바로 고칠 수 있어요.')}}}
 
@@ -632,7 +706,7 @@ function open(kind){const b=X.blocks.find(b=>b.id===kind||b.kind===kind);if(b)se
 
 function preview(root,d){
  clearTimeout(late);late=0
- lastDoc=d;if(actOn&&!body.classList.contains('full')&&!drawing)actLater()
+ lastDoc=d;if(actOn&&!body.classList.contains('full')&&!drawing)actLater();if(current==='act')paintNeed()
  if(body.classList.contains('full')||drawing)return
  let last=root.querySelector('.meNav')||root.querySelector('.hero')
  const page=root.dataset.page||'',list=X.sorted(d.blocks||[]).filter(b=>b.id!==dealId())
@@ -723,6 +797,7 @@ function tool(k){
  if(!k)aim='';if(k!==current)wide=false
  current=k;body.dataset.tool=k
  if(k==='act')paintActs();else if(k&&actOn)showAct(false)
+ if(k==='brand'){const c=$('dz').querySelector(':scope>[data-tool=brand] h3');if(c&&!logoBox.isConnected)c.after(logoBox);paintLogo()}
  dock.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===k));$('planBtn').setAttribute('aria-pressed',k==='plan')
  $('dz').querySelectorAll(':scope>[data-tool]').forEach(c=>c.hidden=c.dataset.tool!==k)
  if(k==='add')listBlocks();else if(k&&k!=='plan'){buildDesign();paintDesign()}
@@ -832,7 +907,7 @@ const hub=[
  ['자동 발송',[['인스타그램 댓글 자동 DM','talk','chat','댓글에 맞춰 DM을 보내요. Meta 심사 전이라 초안까지 저장돼요'],['새 접수 알림톡','talk','bell','주문, 문의가 오면 내 카카오톡으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
  ['주소와 연결',[['내 구조픽 주소','link','link','공개한 주소를 복사하고 열어봐요'],['개인 도메인 연결','link','globe','가지고 있는 도메인을 붙여요'],['Google Sheets','file','sheet','접수 현황을 시트로 자동 정리해요'],['상품 연동','file','shop','스마트스토어, 쿠팡 상품을 가져와요'],['광고 측정 ID','file','chart','구글, 메타, 틱톡 측정을 연결해요']]],
  ['판매와 정산',[['결제 확인과 자료 전달','sell','money','결제가 되면 자료를 자동으로 열어줘요'],['멤버십 정기결제','sell','crown','매달 결제와 구독 상태를 봐요'],['해외 결제 확인','sell','globe','달러, 엔화 결제를 따로 집계해요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
- ['구조픽 ME',[['내 서비스 구독','basic','card','이용 상태와 결제를 확인해요']]]
+ ['구조픽 ME',[['프리미엄','basic','card','만지는 연출 이용 상태를 확인해요']]]
 ]
 const order=new Map(hub.flatMap(([g,a],i)=>a.map((r,j)=>[r[0],[i*20+j+1,...r.slice(1)]])))
 function guest(on=true){
@@ -941,7 +1016,9 @@ function start(){
  pick.onkeydown=e=>{if(e.key==='Escape'&&!fresh)close()}
  show();if(!small.matches)q('#pkName').focus()
 }
-function close(){pick?.remove();pick=null;body.classList.remove('picking');X.refresh();arrange(false)}
+// 예시를 보고 온 사람(?act=slot)은 시안을 고르자마자 그 연출이 입혀진 채로 시작한다
+let wish=new URLSearchParams(location.search).get('act')||''
+function close(){pick?.remove();pick=null;body.classList.remove('picking');X.refresh();arrange(false);const k=wish;wish='';if(acts.some(a=>a[0]===k)&&!st().look?.act)setTimeout(()=>{if(!small.matches)tool('act');pickAct(k)},60)}
 function styled(d){
  useLook(looks[d.look])
  Object.assign(X.style,{grid:d.grid,align:d.align});delete X.style.artwork;X.style.look.hero=d.hero;delete X.style.look.offer;if(d.deal)X.style.look.offer={id:d.deal,who:'all'}
@@ -981,7 +1058,15 @@ async function take(i){
 $('quickME').onclick=start
 /* 예시로 넣어 둔 사진과 메뉴가 남아 있으면 공개 전에 한 번 물어본다 */
 let passed=''
+let plain=false // 연출 없이 공개하겠다고 한 번 답했는지
 function guard(){
+ if(X.logged&&st().look?.act&&!premium()&&!plain){
+  const name=acts.find(a=>a[0]===st().look.act)?.[1]||'연출'
+  X.modal('‘'+name+'’ 연출은 프리미엄이에요','<p>지금 공개하면 손님에게는 연출 없는 기본 페이지로 보여요. 고른 연출과 설정은 그대로 저장되고, 프리미엄을 켜는 순간 공개한 페이지에 바로 나타나요.</p><button type="button" class="btn wide" id="goPremium">프리미엄 알아보기</button><button type="button" class="btn ghost wide" id="goPlain">연출 없이 공개하기</button>')
+  $('goPlain').onclick=()=>{plain=true;$('modal').close();X.publish()}
+  $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
+  return true
+ }
  const list=memo.get(),left=[],shots=(X.photo&&list.includes(mark(X.photo))?1:0)+X.gallery.filter(s=>list.includes(mark(s))).length
  if(shots)left.push(['me','예시 사진 '+shots+'장'])
  for(const b of X.blocks)if(!b.hidden&&b.kind==='menuList'){const n=(b.data?.items||[]).filter(x=>D?.sampleMenu.has(x.label)).length;if(n)left.push([b.id,'예시 메뉴 '+n+'개'])}
