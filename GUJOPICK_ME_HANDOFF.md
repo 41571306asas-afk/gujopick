@@ -19,6 +19,8 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 
 - `me.html`은 `UI?.sync / deck / panel / preview / palette / guest / inbox / start / ready / guard / empty`로만 새 화면과 연결된다. 새 파일을 못 불러오면 예전 화면으로 동작한다.
 - 화면 원칙: 다른 서비스 화면을 따라 하지 않는다. 시작은 시안 2개 비교, 편집은 가운데 휴대폰에서 바로 누르기, 메뉴는 `만들기 · 손님 · 성과` 세 개, 모양의 기준은 구조픽 로고(흰 바탕, 가는 격자, 네모 칸, 파란 칸 하나).
+- 화면의 글자를 누르면 그 자리에서 쓴다(`locate` → `pair1` → `begin` → `finish`). 화면 글자와 편집창 입력칸을 **값으로 짝지어** 입력칸에 넣고 `input` 이벤트를 보낸다. 짝이 없거나 단추 안의 글자면 편집창을 연다. 쓰는 동안 `refresh()`는 다시 그리지 않는다(`UI.typing()`). 휴대폰에서는 `body.onPage`일 때 큰 편집창 대신 얇은 줄(`#quickBar`)이 키보드 위에 뜬다.
+- '크게 보기'는 `고치기`(누르면 편집)와 `손님처럼 보기`(실제로 눌러 봄) 두 가지다.
 - 시안에 든 예시 사진·메뉴가 남아 있으면 공개 전에 한 번 묻는다(`guard`). 예시 사진 표시는 이 브라우저의 `gp-me-example`에만 남는다.
 - 공개 페이지의 움직이는 배경은 `.lkScene`(absolute) 안의 canvas(sticky)다. 바깥 상자를 sticky로 되돌리면 첫 사진 위에 빈 띠가 생긴다.
 - 새 저장 값은 `style.look` 하나다: `scene, font, hero, tone, shade, depth, radius, fx, btnText`.

@@ -583,7 +583,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=2"></script><script src="/me-templates.js?v=me4"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=4"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=1"><\/script><script src="/me-studio.js?v=3"><\/script>')</script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=5"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=1"><\/script><script src="/me-studio.js?v=4"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -2999,6 +2999,7 @@ function read(){
  return d
 }
 function refresh(){syncStudio();
+ if(UI?.typing?.())return
  const d=read(),empty=!photo&&!gallery.length&&!customized&&!fields.some(k=>d[k])
  $('sampleNote').hidden=!!photo
  $('portrait').src=photo||sample.photo
@@ -3012,7 +3013,7 @@ function switchTo(k){
  $('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{switchTo(b.dataset.t);$('screen').scrollTop=0})
  refresh()
 }
-function expand(){const open=document.body.classList.toggle('full');$('expand').textContent=open?'편집으로 돌아가기 ✕':'크게 보기 ↗';$('screen').scrollTop=0;if(UI)refresh()}
+function expand(){const open=document.body.classList.toggle('full');$('expand').textContent=open?'편집으로 돌아가기 ✕':'크게 보기 ↗';$('screen').scrollTop=0;if(UI){UI.full?.(open);refresh()}}
 $('preview').onclick=$('expand').onclick=expand
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!$('light').open)expand()})
 $('builder').oninput=()=>{$('ig').value=$('ig').value.replace(/^@/,'');refresh()}

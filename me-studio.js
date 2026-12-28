@@ -343,10 +343,11 @@ const small=matchMedia('(max-width:900px)')
 const node=()=>profile?site()?.querySelector('.hero'):X.opened?site()?.querySelector('[data-block="'+X.opened+'"]'):null
 const has=()=>profile||X.blocks.some(b=>b.id===X.opened)
 // id: 블록 id, 'me'(프로필), ''(선택 풀기)
-function select(id,focus){
+function select(id,focus,keep){
+ body.classList.remove('onPage');if(typing)finish()
  profile=id==='me';X.opened=id&&!profile?id:''
  if(!dash.hidden)location.hash='edit'
- X.deck();X.refresh();arrange(true)
+ X.deck();X.refresh();arrange(!keep)
  if(focus&&!small.matches)setTimeout(()=>$(focus)?.focus?.({preventScroll:true}),30)
 }
 function arrange(moved){
@@ -356,7 +357,7 @@ function arrange(moved){
  if(on&&small.matches)tool('')
  if(moved&&on){
   const n=node()
-  if(n&&screen.clientHeight){const r=n.getBoundingClientRect(),s=screen.getBoundingClientRect(),view=small.matches?s.height*.46:s.height;if(r.top<s.top+16||r.bottom>s.top+view-16)screen.scrollTo({top:screen.scrollTop+(r.top-s.top)-Math.max(16,(view-r.height)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  if(n&&screen.clientHeight){const r=n.getBoundingClientRect(),s=screen.getBoundingClientRect(),view=small.matches&&!body.classList.contains('onPage')?s.height*.46:s.height;if(r.top<s.top+16||r.bottom>s.top+view-16)screen.scrollTo({top:screen.scrollTop+(r.top-s.top)-Math.max(16,(view-r.height)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  }
  place(moved)
 }
@@ -406,17 +407,132 @@ function reorder(id,ids){
  X.pushUndo();X.swap(from,to);X.pushUndo()
 }
 
+/* ---------- 휴대폰 화면의 글자를 그 자리에서 고치기 ----------
+   화면의 글자와 편집창 입력칸을 값으로 짝지어, 화면에서 쓰면 입력칸에 그대로 넣는다.
+   짝을 못 찾거나 단추 안의 글자면 편집창을 연다. */
+let typing=null,late=0,calmer
+const port=document.querySelector('meta[name=viewport]'),portWas=port?.content||''
+// 작은 글자를 누르면 휴대폰이 화면을 확대한다. 쓰는 동안만 막고, 끝나면 손가락 확대를 돌려준다
+function still(on){clearTimeout(calmer);if(!port||!small.matches)return;if(on)port.content=portWas+',maximum-scale=1';else calmer=setTimeout(()=>port.content=portWas,400)}
+const textsIn=zone=>{const w=document.createTreeWalker(zone,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.trim()&&!n.parentElement.closest('.plusHere,style,svg')?1:2}),a=[];while(w.nextNode())a.push(w.currentNode);return a}
+function caretAt(x,y){const p=document.caretPositionFromPoint?.(x,y);if(p)return [p.offsetNode,p.offset];const r=document.caretRangeFromPoint?.(x,y);return r?[r.startContainer,r.startOffset]:[]}
+function locate(e){
+ const zone=e.target.closest('[data-block],.hero');if(!zone)return null
+ const [n,off]=caretAt(e.clientX,e.clientY);if(n?.nodeType!==3||!zone.contains(n))return null
+ const r=document.createRange();r.selectNodeContents(n)
+ if(![...r.getClientRects()].some(q=>e.clientX>q.left-10&&e.clientX<q.right+10&&e.clientY>q.top-7&&e.clientY<q.bottom+7))return null
+ return {data:n.data,nth:textsIn(zone).filter(t=>t.data===n.data).indexOf(n),off,x:e.clientX,y:e.clientY}
+}
+const spare=/^[\s#↗→·✦✓✔•]*$/
+// 누른 글자가 어느 입력칸의 것인지 찾는다
+function pair1(at){
+ const zone=node(),text=zone&&textsIn(zone).filter(t=>t.data===at.data)[at.nth];if(!text||text.parentElement.closest('.bizType'))return null
+ const chip=text.parentElement.closest('.chip'),tags=$('tags')
+ if(chip&&chip.closest('[data-block]')&&tags.closest('.unit.open')){
+  const list=tags.value.split(',').map(x=>x.trim()).filter(Boolean),i=[...chip.parentElement.querySelectorAll('.chip')].indexOf(chip)
+  if(list[i]&&text.data==='#'+list[i].replace(/^#/,''))return {text,from:1,value:text.data.slice(1),input:tags,max:20,put:v=>{list[i]=v.replace(/[,#\n]/g,'').trim();tags.value=list.filter(Boolean).join(', ')}}
+ }
+ const scope=profile?$('base'):$('deck').querySelector('.unit.open .inner');if(!scope)return null
+ if(profile&&text.data==='내 이름'&&!$('name').value)return {text,from:0,value:text.data,input:$('name'),all:true}
+ const own=t=>f=>{const v=f.value.trim(),i=v?t.data.indexOf(v):-1;return i<0||!(profile||spare.test(t.data.slice(0,i)+t.data.slice(i+v.length)))?null:{text:t,from:i,value:v,input:f}}
+ const boxes=[...scope.querySelectorAll('input,textarea')].filter(f=>f.tagName==='TEXTAREA'||/^(text|search|tel|email)$/.test(f.type)).filter(f=>!f.readOnly&&!f.disabled)
+ const hits=boxes.map(own(text)).filter(Boolean).sort((a,b)=>b.value.length-a.value.length)
+ let hit=profile?hits.find(h=>at.off>=h.from&&at.off<=h.from+h.value.length)||hits[0]:hits[0]
+ if(!hit){
+  // 19,900원처럼 꾸며 보여 주는 숫자는 편집창의 숫자 칸으로 보낸다
+  const d=text.data.replace(/[,\s원₩$]/g,''),f=/^\d+$/.test(d)&&[...scope.querySelectorAll('input')].filter(f=>f.value.replace(/,/g,'')===d)
+  return f&&f.length===1?{text,input:f[0],far:true}:null
+ }
+ const same=hits.filter(h=>h.value===hit.value)
+ if(same.length>1){const shownAt=textsIn(zone).filter(t=>own(t)(hit.input)),k=shownAt.indexOf(text);if(shownAt.length!==same.length||k<0)return null;hit=boxes.map(own(text)).filter(h=>h?.value===hit.value)[k]}
+ return hit
+}
+function begin(at){
+ const hit=at&&pair1(at);if(!hit)return false
+ if(hit.far||hit.text.parentElement.closest('button,summary')){setTimeout(()=>hit.input.focus({preventScroll:small.matches}),small.matches?0:30);hit.input.focus();hit.input.scrollIntoView({block:'center'});return true}
+ X.pushUndo()
+ const r=document.createRange(),host=document.createElement('gp-type');r.setStart(hit.text,hit.from);r.setEnd(hit.text,hit.from+hit.value.length);r.surroundContents(host)
+ try{host.contentEditable='plaintext-only'}catch{host.contentEditable='true'}
+ host.setAttribute('role','textbox');host.setAttribute('aria-label',hit.input.getAttribute('aria-label')||hit.input.closest('label')?.firstChild?.textContent?.trim()||'글자 고치기')
+ const link=host.closest('a');if(link)link.draggable=false
+ const many=hit.input.tagName==='TEXTAREA',max=hit.max||(hit.input.maxLength>0?hit.input.maxLength:2000)
+ const me=typing={host,input:hit.input,was:hit.value}
+ const read=()=>{const v=(host.children.length?host.innerText:host.textContent).replace(/\u00a0/g,' ');return (many?v.replace(/\n$/,''):v.replace(/\s*\n\s*/g,' ')).slice(0,max)}
+ host.oninput=e=>{
+  e.stopPropagation();if(typing!==me)return
+  if(!e.isComposing&&host.textContent.length>max+1){host.textContent=read();getSelection().selectAllChildren(host);getSelection().collapseToEnd();X.toast(max+'자까지 쓸 수 있어요.')}
+  if(hit.put)hit.put(read());else hit.input.value=read()
+  hit.input.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ host.oncompositionend=()=>host.oninput(new Event('input'))
+ host.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.isComposing||e.keyCode===229)return
+  if(e.key==='Escape'||e.key==='Enter'&&(!many||e.ctrlKey||e.metaKey)){e.preventDefault();if(small.matches)select('');else finish(true)}
+ }
+ host.onpaste=e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,many?t:t.replace(/\s+/g,' '))}
+ host.onblur=()=>{if(typing===me)finish()}
+ body.classList.toggle('onPage',small.matches);still(true)
+ host.focus({preventScroll:true})
+ const s=getSelection(),[n,o]=hit.all?[]:caretAt(at.x,at.y)
+ s.selectAllChildren(host);if(!hit.all)n&&host.contains(n)?s.collapse(n,o):s.collapseToEnd()
+ return true
+}
+// 쓰기를 끝낸다. 누르던 중이면 화면을 바로 다시 그리지 않아야 다음 누르기가 사라지지 않는다
+function finish(now){
+ const t=typing;if(!t){if(now&&late)redraw();return}
+ typing=null;still(false);t.host.contentEditable='false';t.input.dispatchEvent(new Event('change',{bubbles:true}));X.pushUndo()
+ clearTimeout(late);if(now)redraw();else late=setTimeout(redraw,260)
+}
+function redraw(){clearTimeout(late);late=0;X.refresh()}
+addEventListener('pointerdown',e=>{if(typing&&!typing.host.contains(e.target)&&!quick.contains(e.target))finish()},true)
+/* 휴대폰: 키보드 위에 뜨는 얇은 줄 */
+const quick=make('<div id="quickBar" role="toolbar" aria-label="고른 곳 고치기"><button type="button" data-w="more">세부 설정</button><button type="button" data-w="up">위로</button><button type="button" data-w="down">아래로</button><button type="button" data-w="del">지우기</button><button type="button" data-w="ok">완료</button></div>');body.append(quick)
+quick.onpointerdown=e=>e.preventDefault()
+quick.onclick=e=>{
+ const k=e.target.closest('[data-w]')?.dataset.w;if(!k)return
+ finish(true)
+ if(k==='ok')return select('')
+ if(k==='more'){body.classList.remove('onPage');return arrange(true)}
+ pill.querySelector('[data-p='+k+']').click()
+}
+const vv=window.visualViewport
+function keyboard(){
+ const k=small.matches?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0,on=k>90
+ body.style.setProperty('--kb',(on?k:0)+'px');body.classList.toggle('kb',on)
+ if(typing&&on)requestAnimationFrame(()=>{const h=typing?.host.getBoundingClientRect(),s=screen.getBoundingClientRect();if(h&&(h.top<s.top+20||h.bottom>s.bottom-20))screen.scrollTop+=h.top-s.top-Math.max(20,(s.height-h.height)/2)})
+}
+if(vv){vv.addEventListener('resize',keyboard);vv.addEventListener('scroll',keyboard)}
+/* 크게 보기: 누르면 그 자리에서 고치거나, 손님처럼 눌러 본다 */
+let asGuest=false,told=false
+const viewMode=make('<div id="viewMode" role="group" aria-label="크게 보기 방식"><button type="button" data-g="">고치기</button><button type="button" data-g="1">손님처럼 보기</button></div>')
+stage.querySelector('.bar').prepend(viewMode)
+const setMode=v=>{asGuest=v;body.classList.toggle('asGuest',v);for(const b of viewMode.children)b.setAttribute('aria-pressed',!!b.dataset.g===v)}
+viewMode.onclick=e=>{const b=e.target.closest('[data-g]');if(b)setMode(!!b.dataset.g)}
+function full(on){if(typing)finish();if(on){setMode(false);if(!told){told=true;X.toast('고치고 싶은 곳을 누르면 바로 고칠 수 있어요.')}}}
+
 screen.addEventListener('click',e=>{
- if(body.classList.contains('full'))return
+ const big=body.classList.contains('full');if(big&&asGuest)return
  if(e.target.closest('.meNav'))return
  e.preventDefault();e.stopPropagation()
+ if(typing?.host.contains(e.target))return
+ const at=locate(e)
+ if(typing)finish()
+ if(big){
+  // 같은 자리가 같은 높이에 보이도록 편집 화면으로 옮긴다
+  const z=e.target.closest('[data-block],.hero'),id=z&&(z.dataset.block||'me'),y=z?.getBoundingClientRect().top;if(!id)return
+  $('expand').click();const n=id==='me'?site().querySelector('.hero'):site().querySelector('[data-block="'+id+'"]')
+  if(n&&small.matches)screen.scrollTop+=n.getBoundingClientRect().top-y
+  if(at){at.x=-1;at.y=-1}
+  select(id);begin(at);return
+ }
  if(e.target.closest('.stBox .del')){X.pushUndo();stickers().splice(picked,1);picked=-1;X.refresh();X.pushUndo();return paintDesign()}
  if(e.target.closest('.artDecal,.stBox'))return
  if(picked>=0){picked=-1;box()}
  const plus=e.target.closest('[data-plus]');if(plus)return palette(+plus.dataset.plus)
  const block=e.target.closest('[data-block]')
- if(block){const b=X.blocks.find(b=>b.id===block.dataset.block);if(b)return select(b.id,{about:'bio',social:'ig'}[b.kind])}
- if(e.target.closest('.hero'))return select('me',e.target.closest('.subname')?'job':e.target.closest('.names')?'name':'')
+ if(block){const b=X.blocks.find(b=>b.id===block.dataset.block);if(b){select(b.id,'',at);return begin(at)||at&&!small.matches&&$({about:'bio',social:'ig'}[b.kind])?.focus({preventScroll:true})}}
+ if(e.target.closest('.hero')){const f=e.target.closest('.subname')?'job':e.target.closest('.names')?'name':'';select('me','',at);return begin(at)||f&&!small.matches&&$(f).focus({preventScroll:true})}
  if(e.target.closest('.badge'))return tool('brand')
  select('')
 },true)
@@ -428,6 +544,7 @@ addEventListener('keydown',e=>{
 function open(kind){const b=X.blocks.find(b=>b.id===kind||b.kind===kind);if(b)select(b.id)}
 
 function preview(root,d){
+ clearTimeout(late);late=0
  if(body.classList.contains('full')||drawing)return
  let last=root.querySelector('.meNav')||root.querySelector('.hero')
  const page=root.dataset.page||'',list=X.sorted(d.blocks||[])
@@ -779,5 +896,5 @@ function ready(fresh){
 
 setTimeout(()=>{if(body.dataset.tool===undefined)tool(small.matches?'':'add')},3500)
 window.GP_ME_READY=true
-return {sync,panel,deck,title,palette,preview,guest,inbox,open,start,ready,guard,empty}
+return {typing:()=>!!typing,full,sync,panel,deck,title,palette,preview,guest,inbox,open,start,ready,guard,empty}
 }

@@ -84,6 +84,16 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 .meS2.full #pill{display:none}
 .meS2.full #expand{background:var(--ink);color:#fff;border-radius:var(--r);padding:9px 15px;font-size:13.5px}
 
+/* 화면에서 바로 쓰기 */
+.meS2 gp-type{display:inline-block;max-width:100%;min-width:1ch;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;outline:2px solid var(--blue);outline-offset:4px;border-radius:2px;background:#ffffff40;caret-color:var(--blue);-webkit-user-select:text;user-select:text}
+.meS2 gp-type:empty:before{content:"내용을 써 주세요";opacity:.45}
+@media(hover:hover){.meS2:not(.full):not(.dropping) #screen :is(.names,.bodytext,.blockTitle,p,h3,.cxCard){cursor:text}}
+#quickBar{display:none}
+#viewMode{display:none}.full #viewMode{display:flex;border:1px solid #cbd2de;border-radius:var(--r);overflow:hidden}.full #viewMode~span{display:none}
+#viewMode button{padding:9px 14px;font-size:13.5px;font-weight:650;color:var(--sub);background:#fff}#viewMode button+button{border-left:1px solid #cbd2de}#viewMode [aria-pressed=true]{background:var(--blue);color:#fff}
+.meS2.full:not(.asGuest) #screen :is([data-block],.hero){cursor:pointer}
+@media(hover:hover){.meS2.full:not(.asGuest) #screen :is([data-block],.hero):hover{outline:1.5px dashed var(--blue);outline-offset:-3px}}
+
 /* ---- 편집창 ---- */
 .meS2.meStudio #edit #layout{margin:0;padding:0}
 .meS2.meStudio #deck{padding:0;display:block}
@@ -324,7 +334,13 @@ body.meS2{--top:98px;--bar:74px}
 .meS2 #fly,.meS2 #side{position:fixed;left:0;right:0;width:auto;bottom:calc(var(--bar) + env(safe-area-inset-bottom));max-height:min(50dvh,430px);z-index:21;padding:0;background:#fff;border-top:1.5px solid var(--ink);display:none;overscroll-behavior:contain}
 .meS2[data-tool]:not([data-tool=""],[data-tool=plan]) #fly{display:block}
 .meS2.sel #side,.meS2[data-tool=plan] #side{display:block}
-.meS2.sel #dock{display:none}.meS2.sel #side{bottom:0;padding-bottom:env(safe-area-inset-bottom);max-height:54dvh}.meS2.sel.meStudio #stage{bottom:0}
+.meS2.sel #dock{display:none}.meS2.sel #side{bottom:var(--kb,0px);padding-bottom:env(safe-area-inset-bottom);max-height:54dvh}
+.meS2.kb.sel #side{padding-bottom:0;max-height:min(54dvh,calc(100dvh - var(--kb) - var(--top) - 130px))}
+.meS2.sel.onPage #side{display:none}.meS2.sel.onPage #quickBar{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:23;display:flex;background:#fff;border-top:1.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}.meS2.kb #quickBar{padding-bottom:0}
+#quickBar button{flex:1;height:52px;font-size:14px;font-weight:650;color:#394256;border-right:1px solid var(--line);white-space:nowrap}#quickBar [data-w=del]{color:#d0213f}#quickBar [data-w=ok]{background:var(--blue);color:#fff;border:0}
+.meS2.sel.onPage:not(:has(.unit.open)) #quickBar :is([data-w=up],[data-w=down],[data-w=del]){display:none}
+.meS2.full #expand{font-size:0;padding:0 14px;height:38px}.meS2.full #expand:after{content:"닫기 ✕";font-size:13.5px}.meS2.full #stage .bar{padding:0 12px}.meS2.sel.meStudio #stage{bottom:0}
+.meS2.sel.onPage.meStudio:not(.meDash) #stage{bottom:calc(52px + var(--kb,0px))}
 .meS2 .card{border:0;border-radius:0;padding:16px;margin:0}
 .meS2 #plan{padding:16px}.meS2 #plan .paper{border:0;padding:0}.pl{touch-action:pan-y}
 .meS2.meStudio #edit #deck .unit.open,.meS2 #profCard{border:0;border-radius:0;margin-top:0!important}.meS2 #deck .unit.open:before,.meS2 #profCard:before{display:none}
