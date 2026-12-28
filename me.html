@@ -284,6 +284,55 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .meExtras{background:white;padding:15px 17px;border-radius:15px;color:#51617a;font-size:14px;line-height:1.8;margin-top:16px;border:1px solid var(--edge)}.meExtras summary{cursor:pointer;font-weight:650}
 .meStudio #addMore{background:transparent;border:1px dashed #becadb;color:#486080;border-radius:15px}
 .meStudio #deck .meToggle{margin-right:4px}.site .cxSlides>div{flex:0 0 90%;scroll-snap-align:start}
+/* Shared profile components, including the editor preview */
+.meStudio #stage{background:#f4f5f7}
+.meStudio:not(.full) #screen{border:1px solid #15192314;border-radius:26px;box-shadow:0 8px 28px #14213d0c}
+.site{--rule:color-mix(in srgb,var(--ink) 12%,transparent);--accentText:color-mix(in srgb,var(--ink) 70%,var(--pop))}
+.site .info:has(>.bizCard){padding-block:calc(var(--space)*.44)}
+.site .bizCard{background:var(--paper);background:color-mix(in srgb,var(--paper) 94%,white);border:1px solid var(--rule);border-radius:18px;padding:16px;text-align:start;letter-spacing:-.025em}
+.site .bizCard.flat{border-radius:0}
+.site .bizSummary{display:flex;gap:14px;align-items:center}
+.site .bizSummary img{width:clamp(70px,22cqw,110px);aspect-ratio:1;flex:none;object-fit:contain;border-radius:11px;background:white}
+.site .bizCopy{min-width:0;flex:1}
+.site .bizType{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accentText);line-height:1.4}
+.site .bizType svg{width:15px;height:15px;flex:none}
+.site .bizCopy h3{margin:5px 0 0;font-weight:700;font-size:clamp(16px,4.4cqw,20px);line-height:1.4;letter-spacing:-.035em}
+.site .info .bizCard p{font-size:14px;line-height:1.55;margin:5px 0 0;opacity:.8}
+.site .bizCopy strong{display:block;font-size:16px;margin-top:5px;font-variant-numeric:tabular-nums}
+.site .info .bizCard button.go.custom{margin:13px 0 0;min-height:44px;width:100%;font-size:14px;line-height:1.4;letter-spacing:-.025em;padding:10px 14px;gap:7px;font-weight:650;box-shadow:none;border:none}
+.site .info .bizCard button.go.custom:not(.square):not(.pill){border-radius:11px}
+.site .info .bizCard button.go.custom.outline{background:transparent;color:inherit;border:1px solid var(--rule)}
+.site .info:has(>.bizCard.offer)+.info .bizCard.offer button.go.custom,.site .info .bizCard:not(.offer) button.go.custom,.site .info .bizCard:has(>a) button.go.custom{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.site .bizCard button svg{width:16px;height:16px;pointer-events:none}.site .bizCard button.go.custom.pill{border-radius:24px}
+.site .bizCard>a{font-size:14px}
+.site .bizCard small{font-size:12px;line-height:1.6}
+.site .bizCard:focus-within{border-color:var(--pop)}
+.site .info>.cx:is([data-section="menuList"],[data-section="timeline"],[data-section="faq"]){text-align:start;gap:12px;font-size:15px;line-height:1.5;letter-spacing:-.025em}
+.site .cx[data-section] h3{font-size:18px;line-height:1.45;font-weight:750}
+.site .cx:is([data-section="menuList"],[data-section="timeline"],[data-section="faq"])>.cxList{gap:0;grid-template-columns:minmax(0,1fr)}
+.site .cx:is([data-section="menuList"],[data-section="faq"])>.cxList>.cxCard{border-radius:0;background:none;border-bottom:1px solid var(--rule);gap:4px;padding:14px 0;display:block}
+.site .cx:is([data-section="menuList"],[data-section="faq"])>.cxList>:first-child{border-top:1px solid var(--rule)}
+.site .cx[data-section="menuList"] .row{align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.site .cx[data-section="menuList"] .row span{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
+.site .cx[data-section="menuList"] .cxNote,.site .cx .cxTimeline .cxNote{margin-top:4px;font-size:13px;opacity:.75;line-height:1.6}
+.site .cx .cxTimeline{border:0;padding:0 0 18px 19px;position:relative}
+.site .cx .cxTimeline:last-child{padding-bottom:0}
+.site .cx .cxTimeline:not(:last-child)::before{position:absolute;content:"";left:4px;top:10px;bottom:-10px;width:1px;background:var(--rule)}
+.site .cx .cxTimeline::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accentText);position:absolute;top:6px;left:0}
+.site .cx .cxTimeline .cxNote:first-child{margin:0 0 3px;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.site .cx .cxTimeline .cxTitle,.site .cx[data-section="menuList"] .cxTitle{font-weight:650}
+.site .cx[data-section="faq"] .cxCard{padding:0!important}
+.site .cx[data-section="faq"] summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:13px 0;font-weight:600}
+.site .cx[data-section="faq"] summary::-webkit-details-marker{display:none}
+.site .cx[data-section="faq"] summary::after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px;opacity:.6}
+.site .cx[data-section="faq"] details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.site .cx[data-section="faq"] .cxPre{margin:0 0 16px;font-size:14px;opacity:.8;line-height:1.7}
+.site .badge{font-size:12px;font-weight:550;opacity:.8;padding:24px 8px}
+.site.minimal .hero>img{width:clamp(94px,30cqw,158px);height:clamp(94px,30cqw,158px)}
+.site.minimal .hero .names{width:100%}
+.site.minimal .names .subname{justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:500}
+.site.minimal .subname .micro:empty{display:none}
+@container (max-width:340px){.site .bizCard{padding:12px}.site .bizSummary{gap:10px}.site .bizSummary img{width:62px}}
 </style></head><body>
 <header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
@@ -578,14 +627,18 @@ function bindBusiness(b,el){
  if(clear)clear.onclick=()=>{delete x.photo;deck();refresh()}
 }
 function businessRender(b,d,s){
- const k=b.kind,x=b.data||{},url=bizHref(x.url),title=b.label||bizLabels[k],radius=s.shape==='square'?'0':'16px'
- let html='<div class="bizCard" style="border:1px solid #8884;border-radius:'+radius+';padding:5cqw;text-align:inherit"><div class="micro" style="opacity:.7">'+businessNames[k]+'</div>'
- if(x.photo)html+='<img style="border-radius:'+radius+';margin-top:3cqw" alt="'+esc(title)+'" src="'+esc(x.photo)+'">'
- html+='<h3 style="margin:2cqw 0;font-size:clamp(17px,5.7cqw,32px);line-height:1.3">'+esc(title)+'</h3>'
- if(x.description)html+='<p style="margin:2cqw 0;font-size:clamp(13px,4cqw,22px)">'+esc(x.description)+'</p>'
- if(x.price)html+='<strong style="font-size:clamp(16px,5cqw,26px)">'+bizWon(x.price)+'</strong>'
+ const k=b.kind,x=b.data||{},url=bizHref(x.url),title=b.label||bizLabels[k]
+ const offer=bizProducts.includes(k)
+ const icon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+ const paths={digital:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',goods:'M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3',reservation:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',subscribe:'M3 5h18v14H3zM3 6l9 7 9-7'}
+ let html='<div class="bizCard'+(offer?' offer':'')+(s.shape==='square'?' flat':'')+'"><div class="bizSummary">'
+ if(x.photo)html+='<img loading="lazy" alt="'+esc(title)+'" src="'+esc(x.photo)+'">'
+ html+='<div class="bizCopy"><div class="bizType">'+icon(paths[k]||'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5')+businessNames[k]+'</div><h3>'+esc(title)+'</h3>'
+ if(x.description)html+='<p>'+esc(x.description)+'</p>'
+ if(x.price)html+='<strong>'+bizWon(x.price)+'</strong>'
+ html+='</div></div>'
  if(x.options?.length&&k==='poll')html+='<div style="margin-top:3cqw">'+x.options.map(o=>'<span class="chip">'+esc(o)+'</span>').join('')+'</div>'
- html+='<button data-send="'+esc(b.id)+'" type="button" class="go custom '+esc(s.shape)+'" style="width:100%;margin-top:4cqw">'+bizActions[k]+'</button>'
+ html+='<button data-send="'+esc(b.id)+'" type="button" class="go custom '+esc(s.shape)+'" aria-label="'+esc(title+' · '+bizActions[k])+'">'+bizActions[k]+icon('M5 12h14m-6-6 6 6-6 6')+'</button>'
  if(x.promo)html+='<p>할인 코드 <b>'+esc(x.promo)+'</b> · '+esc(x.discount)+'% 할인</p>'
  if(url&&!url.startsWith('https://buy.stripe.com/')&&x.stock==null&&!x.promo)html+='<small style="color:inherit;opacity:.82">요청만 접수하면 결제되지 않아요.</small>'+bizCheckout(b)
  return html+'</div>'
@@ -1083,7 +1136,7 @@ function contentRender(b,doc,s){
  case 'sponsor':value=card('<div class="cxAd">광고 · '+esc(d.disclosure)+'</div>'+img(d.photo,d.label)+action(url,esc(d.label)+' ↗'));break
  case 'affiliate':value=card('<div class="cxAd">광고 · '+esc(d.disclosure)+'</div>'+action(url,esc(d.label)+' ↗')+desc(new URL(url).hostname));break
  }
- return value?'<div class="cx" data-cxblock="'+esc(b.id)+'">'+value+'</div>':''
+ return value?'<div class="cx" data-section="'+esc(b.kind)+'" data-cxblock="'+esc(b.id)+'">'+value+'</div>':''
 }
 function cxLoadMedia(btn,b){
  const {data:d}=cleanContent(b)
@@ -1178,7 +1231,7 @@ const designPresets=[
  ['크리에이터','night','201331','f6eeff','dca9fe','513652','poster','pill','round','sweep','aura','round','dots'],
  ['카페 메뉴','minimal','f4efdc','3c2a1b','215548','ddd0ac','serif','soft','book','press','wash','arch','none'],
  ['브랜드 숍','mag','fffdfe','171321','262337','facbc4','sans','square','system','shadow','aura','plain','none'],
- ['미니멀','minimal','f8fafc','16191c','292c31','e9eaeb','sans','outline','sans','static','paper','round','none'],
+ ['미니멀','minimal','ffffff','191c23','222733','e9eaeb','sans','soft','sans','static','paper','round','none'],
  ['네온 스튜디오','night','0a1118','eeeeee','d4ff66','153537','poster','square','mono','shadow','aura','plain','grid'],
  ['로맨틱','mag','fff2f4','492843','a63360','f3c8e3','serif','pill','book','lift','aura','round','none'],
  ['서핑 클럽','minimal','e7fcfa','07313a','00636f','9bdedf','poster','pill','round','press','wash','arch','dots'],
@@ -2197,7 +2250,7 @@ function paint(s){
  big.style.fontWeight=s.font==='sans'?800:400
  }
  const factor={sm:.72,md:1,lg:1.25}[s.size]
- big.style.setProperty('font-size',factor*(root.classList.contains('minimal')?12:parseFloat(big.style.fontSize))+'cqw','important')
+ big.style.setProperty('font-size',factor*(root.classList.contains('minimal')?8:parseFloat(big.style.fontSize))+'cqw','important')
  root.querySelector('.hero>img').style.objectPosition='50% '+({top:'4%',center:'36%',bottom:'90%'})[s.position]
  if(s.paper&&root.classList.contains('minimal'))root.querySelector('.hero').style.background='transparent'
  if(s.ink&&root.classList.contains("minimal"))root.querySelector(".hero").style.background="transparent"
@@ -2924,7 +2977,7 @@ async function composeME(immediate){
    if(!$('en').value&&d.ig)$('en').value=d.ig.toUpperCase()
    if(!$('cfg-title').value)$('cfg-title').value=[d.name,d.job].filter(Boolean).join(' · ').slice(0,65)
    if(!$('cfg-summary').value)$('cfg-summary').value=(d.bio||aiText||intro).slice(0,160)
-   blocks.push(...add);customized=true;deck();dxSetPreset(index);if(!immediate)await dxExtract()
+   blocks.push(...add);customized=true;deck();dxSetPreset(immediate&&['상품','작업'].includes(mode)?5:index);if(!immediate)await dxExtract()
   }catch{toast('사진 색상 대신 테마 기본색을 적용했어요.')}
   finally{loading--;$('builder').inert=false;refresh();pushUndo()}
  }
