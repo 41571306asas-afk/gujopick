@@ -99,3 +99,43 @@ console.log('ME editor draft, directory, referral and import checks passed')
  }
  assert.ok(!h.includes('class="star">✳')&&h.includes('meTabIcon'))
 }
+
+{
+ const {document}=parseHTML(h)
+ const $=id=>document.getElementById(id)
+ const source=between(h,'const art={','function linkForm(')+between(h,'function rowControls(','designInit();deck();')+between(h,'const sets=[','const pic=')+between(h,'function palette()','function manageBlock(')
+ const script=`
+ const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('<','&lt;'),blocks=[{id:'test',kind:'goods',label:'<demo>'}],names={goods:'실물 상품'},single=()=>false
+ const known='',published=false,photo='',dashboard=()=>{},expand=()=>{},dashView='stats'
+ let activeTab='layout',siteRole='owner'
+ function panel(t){activeTab=t;syncStudio()}
+ function modal(t,x){$('dialogContent').innerHTML=x}
+ `+source+`
+ studioStart()
+ return {rowControls,sets,palette,blocks,panel,role(r){siteRole=r;syncStudio()}}`
+ const run=new Function('document',script)(document)
+ assert.equal($('meHeading').textContent,'내 페이지')
+ assert.equal($('meCount').textContent,'1')
+ run.panel('design')
+ assert.equal($('meHeading').textContent,'디자인')
+ run.role('analyst')
+ assert.equal($('meNav').querySelectorAll('button:not([hidden])').length,1)
+ run.role('owner');run.panel('layout')
+ run.palette()
+ const keys=run.sets.flatMap(([,s])=>s.split(' '))
+ const listed=()=>[...$('options').querySelectorAll('[data-kind]')].map(n=>n.dataset.kind)
+ assert.deepEqual(listed().sort(),keys.slice().sort())
+ assert.equal(new Set(listed()).size,keys.length)
+ $('findBlock').value='주문'
+ $('findBlock').oninput()
+ assert.ok(listed().includes('goods'))
+ const el=document.createElement('div')
+ el.innerHTML='<div class="row">'+('<button></button>'.repeat(6))+'</div>'
+ run.rowControls(el,run.blocks[0],0,false)
+ assert.equal(el.querySelector('[role=switch]').getAttribute('aria-checked'),'true')
+ assert.ok(el.querySelector('.meMore [data-act=star]')&&el.querySelector('.meMore [data-act=time]'))
+ assert.equal(el.querySelector('demo'),null)
+ el.querySelector('[data-act=more]').click()
+ assert.equal(el.querySelector('.meMore').hidden,false)
+ console.log('ME workspace navigation, role visibility, row actions and all '+keys.length+' block choices passed')
+}
