@@ -194,7 +194,7 @@ function setDeal(who){
  X.pushUndo()
  let b=X.blocks.find(b=>b.id===dealId())
  if(who){
-  if(!b){if(X.blocks.length>=60)return X.toast('한 페이지에 60개까지 넣을 수 있어요.');b=X.unit('inquiry',{label:'협업 제안',data:window.GP_ME_DRAFTS.offerData(who)});X.blocks.push(b)}
+  if(!b){if(X.blocks.length>=(X.premium?.level?60:30))return X.toast('블록 한도에 도달했어요. 무료 30개 · 유료 60개');b=X.unit('inquiry',{label:'협업 제안',data:window.GP_ME_DRAFTS.offerData(who)});X.blocks.push(b)}
   b.data={...b.data,extra:window.GP_ME_DRAFTS.offerData(who).extra};look().offer={id:b.id,who}
  }else{if(b)X.blocks.splice(X.blocks.indexOf(b),1);delete look().offer}
  X.deck();X.refresh();X.pushUndo();paintDeal()
@@ -589,10 +589,10 @@ function drawAct(){
 const fitAct=()=>{if(actView.hidden)return;const s=getComputedStyle(screen);Object.assign(actView.style,{inset:'auto',left:screen.offsetLeft+'px',top:screen.offsetTop+'px',width:screen.offsetWidth+'px',height:screen.offsetHeight+'px',borderRadius:s.borderRadius,border:s.border})}
 addEventListener('resize',fitAct);if(window.ResizeObserver)new ResizeObserver(fitAct).observe(screen)
 function showAct(v){actOn=!!v&&!!st().look?.act;actView.hidden=!actOn;fitAct();actPill.hidden=actOn||!st().look?.act;if(actOn)drawAct();else actView.firstElementChild.innerHTML=''}
-const premium=()=>X.premium?.on===true
+const premium=()=>X.premium?.on===true||X.premium?.level===1&&['lock','type','develop','globe'].includes(st().look?.act)
 function paintActs(){
  const now=st().look?.act||'',name=acts.find(a=>a[0]===now)?.[1];actPill.hidden=actOn||!now
- $('actPlan').innerHTML=premium()?'<b>프리미엄 이용 중</b>'+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 공개한 페이지에 보이려면 프리미엄이 필요해요.'
+ $('actPlan').innerHTML=premium()?(X.premium.level===1?'<b>플러스 이용 중</b>':'<b>프리미엄 이용 중</b>')+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 플러스는 4종, 프리미엄은 14종을 공개할 수 있어요.'
  $('actNow').hidden=!now
  $('actNow').innerHTML=now?'<img alt="" src="/assets/acts/pick-'+now+'.webp"><b>'+name+'</b><button type="button" data-k="all" aria-expanded="'+actAll+'">'+(actAll?'접기':'다른 연출')+'</button><button type="button" data-k="off">빼기</button>':''
  $('actList').hidden=!!now&&!actAll
@@ -622,7 +622,7 @@ $('actNeed').onclick=e=>{
  if(k==='photo')return $('cover').click()
  if(k==='gallery'&&X.blocks.some(b=>b.kind==='gallery'))return $('gallery').click()
  const b=X.blocks.find(b=>b.kind===k);if(b){select(b.id);return X.toast('이 블록에 내용을 채워 주세요.')}
- if(X.blocks.length>=60)return X.toast('한 페이지에 60개까지 넣을 수 있어요.')
+ if(X.blocks.length>=(X.premium?.level?60:30))return X.toast('블록 한도에 도달했어요. 무료 30개 · 유료 60개')
  const u=X.unit(k,{data:{}});X.insertPaletteBlock(u);select(u.id);X.toast('블록을 넣었어요. 내용을 채워 주세요.')
 }
 // 연출마다 바꿀 수 있는 것: me-acts.js의 표를 그대로 읽어 칸을 만든다
@@ -806,7 +806,7 @@ function tool(k){
  fly.scrollTop=0
 }
 function palette(at){
- if(X.blocks.length>=60)return X.toast('한 페이지에 60개까지 넣을 수 있어요.')
+ if(X.blocks.length>=(X.premium?.level?60:30))return X.toast('블록 한도에 도달했어요. 무료 30개 · 유료 60개')
  insertAt=Number.isInteger(at)?at:null;tool('add')
  if(!small.matches)$('findBlock').focus({preventScroll:true})
 }
@@ -878,7 +878,7 @@ function status(force){
  chip.innerHTML='<span class="dotst '+(X.published?'on':'')+'"></span><b>'+esc(X.known||h?'@'+(X.known||h):'주소 정하기')+'</b>'+(dirty?'<em>저장 전</em>':X.known?'<em>'+(X.published?'공개 중':'비공개')+'</em>':'')+svg(P.chev)
  const url=location.origin+'/@'+encodeURIComponent(X.known)
  $('pagesBox').innerHTML=(X.published?'<div class="quick"><button type="button" data-q="copy">'+svg(P.copy)+'주소 복사</button><button type="button" data-q="share">'+svg(P.share)+'공유</button><button type="button" data-q="open">'+svg(P.open)+'열어보기</button></div>':'')+
-  (X.logged?'<h2>내 페이지</h2><div class="pages">'+(X.known?'':'<button type="button" aria-current="true"><i>새</i><span>새 페이지</span></button>')+X.sites.map(s=>'<button type="button" data-go="'+esc(s.handle)+'" aria-current="'+(s.handle===X.known)+'"><i>'+(s.handle===X.known&&X.photo?'<img alt="" src="'+esc(X.photo)+'">':esc(s.handle.slice(0,1).toUpperCase()))+'</i><span>@'+esc(s.handle)+'</span></button>').join('')+'<button type="button" data-q="new"><i>'+svg(P.plus)+'</i><span>새 페이지</span></button></div>'+
+  (X.logged?'<h2>내 페이지</h2><a href="/me/pricing" target="_blank" rel="noopener" style="display:block;padding:8px 0;color:#385dcc">픽미 '+['무료','플러스','프리미엄'][X.premium?.level||0]+' · 내 페이지 '+X.sites.filter(s=>s.role==='owner').length+' / '+[2,3,8][X.premium?.ownLevel||0]+' · 요금제 보기 ↗</a><div class="pages">'+(X.known?'':'<button type="button" aria-current="true"><i>새</i><span>새 페이지</span></button>')+X.sites.map(s=>'<button type="button" data-go="'+esc(s.handle)+'" aria-current="'+(s.handle===X.known)+'"><i>'+(s.handle===X.known&&X.photo?'<img alt="" src="'+esc(X.photo)+'">':esc(s.handle.slice(0,1).toUpperCase()))+'</i><span>@'+esc(s.handle)+'</span></button>').join('')+'<button type="button" data-q="new"><i>'+svg(P.plus)+'</i><span>새 페이지</span></button></div>'+
   (X.known&&X.siteRole==='owner'?'<div class="quick"><button type="button" data-q="dup">'+svg(P.copy)+'이 페이지 복제</button><button type="button" data-q="hist">'+svg(P.hist)+'이전 버전</button></div>':''):'')
  $('pagesBox').onclick=e=>{
   const b=e.target.closest('button');if(!b)return
@@ -907,7 +907,7 @@ const hub=[
  ['자동 발송',[['인스타그램 댓글 자동 DM','talk','chat','댓글에 맞춰 DM을 보내요. Meta 심사 전이라 초안까지 저장돼요'],['새 접수 알림톡','talk','bell','주문, 문의가 오면 내 카카오톡으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
  ['주소와 연결',[['내 구조픽 주소','link','link','공개한 주소를 복사하고 열어봐요'],['개인 도메인 연결','link','globe','가지고 있는 도메인을 붙여요'],['Google Sheets','file','sheet','접수 현황을 시트로 자동 정리해요'],['상품 연동','file','shop','스마트스토어, 쿠팡 상품을 가져와요'],['광고 측정 ID','file','chart','구글, 메타, 틱톡 측정을 연결해요']]],
  ['판매와 정산',[['결제 확인과 자료 전달','sell','money','결제가 되면 자료를 자동으로 열어줘요'],['멤버십 정기결제','sell','crown','매달 결제와 구독 상태를 봐요'],['해외 결제 확인','sell','globe','달러, 엔화 결제를 따로 집계해요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
- ['구조픽 ME',[['프리미엄','basic','card','만지는 연출 이용 상태를 확인해요']]]
+ ['구조픽 ME',[['내 요금제','basic','card','만지는 연출 이용 상태를 확인해요']]]
 ]
 const order=new Map(hub.flatMap(([g,a],i)=>a.map((r,j)=>[r[0],[i*20+j+1,...r.slice(1)]])))
 function guest(on=true){
@@ -1062,7 +1062,7 @@ let plain=false // 연출 없이 공개하겠다고 한 번 답했는지
 function guard(){
  if(X.logged&&st().look?.act&&!premium()&&!plain){
   const name=acts.find(a=>a[0]===st().look.act)?.[1]||'연출'
-  X.modal('‘'+name+'’ 연출은 프리미엄이에요','<p>지금 공개하면 손님에게는 연출 없는 기본 페이지로 보여요. 고른 연출과 설정은 그대로 저장되고, 프리미엄을 켜는 순간 공개한 페이지에 바로 나타나요.</p><button type="button" class="btn wide" id="goPremium">프리미엄 알아보기</button><button type="button" class="btn ghost wide" id="goPlain">연출 없이 공개하기</button>')
+  X.modal('‘'+name+'’ 연출은 상위 이용권이 필요해요','<p>지금 공개하면 손님에게는 연출 없는 기본 페이지로 보여요. 고른 연출과 설정은 그대로 저장되고, 프리미엄을 켜는 순간 공개한 페이지에 바로 나타나요.</p><button type="button" class="btn wide" id="goPremium">프리미엄 알아보기</button><button type="button" class="btn ghost wide" id="goPlain">연출 없이 공개하기</button>')
   $('goPlain').onclick=()=>{plain=true;$('modal').close();X.publish()}
   $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
   return true

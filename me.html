@@ -577,14 +577,14 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <div id="markSettings"><h3>방문 분석 연결</h3><small>방문자가 동의하면 해당 서비스에 방문 이벤트를 보내요. 광고 차단이나 브라우저 설정에 따라 누락될 수 있어요. 공개 측정 ID만 입력하세요.</small>
 <label>Google 애널리틱스<input id="cfg-ga" maxlength="22" placeholder="G-XXXXXXXXXX" pattern="G-[0-9A-Z]{6,20}"></label>
 <label>Meta 픽셀<input id="cfg-meta" maxlength="24" inputmode="numeric" placeholder="숫자 ID" pattern="[0-9]{5,24}"></label>
-<label>TikTok 픽셀<input id="cfg-tt" maxlength="32" placeholder="영문 대문자와 숫자 ID" pattern="[A-Z0-9]{10,32}"></label></div></details><button class="btn wide" id="save">내 사이트 공개하기 ↗</button><small>무료 · 구조픽 계정당 20개 · 첫 공개 후 주소는 고정돼요.</small>
+<label>TikTok 픽셀<input id="cfg-tt" maxlength="32" placeholder="영문 대문자와 숫자 ID" pattern="[A-Z0-9]{10,32}"></label></div></details><button class="btn wide" id="save">내 사이트 공개하기 ↗</button><small>무료 2개 · 플러스 3개 · 프리미엄 8개 · 첫 공개 후 주소는 고정돼요.</small>
 <div id="manage" hidden><a id="visit" class="btn ghost wide" target="_blank" rel="noopener">내 사이트 열기 ↗</a><div class="row" style="margin-top:18px"><button type="button" id="hide">비공개로 전환</button><button type="button" id="remove" class="warn">사이트 삭제</button></div></div></section></form>
 <details class="meExtras"><summary>템플릿과 제작 도구</summary><p><a href="/me/cases" class="accent">예시 템플릿 36종에서 골라 시작하기 →</a></p><p><a href="/photo" class="accent">AI 네컷 사진 만들기 →</a> · <a href="/profile" class="accent">3D 캐릭터 미니 프로필 만들기 →</a></p><small>블록 추가에서 AI 네컷과 회전 캐릭터를 선택하세요. 비공개 사진은 동의 없이 공개되지 않아요.</small></details></div>
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=9"><\/script>')</script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=11"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -739,7 +739,7 @@ function openImport(){
     check()
     if(key!==known)throw Error('페이지를 다시 확인하세요.')
     const selected=mergeLinks(blocks,[...host.querySelectorAll('[data-old]:checked')].map(el=>rows[+el.dataset.old]))
-    if(blocks.length+selected.length>60)throw Error('기존 블록을 포함해 60개까지만 추가할 수 있어요.')
+    if(blocks.length+selected.length>pickBlocks())throw Error('기존 블록을 포함해 '+pickBlocks()+'개까지만 추가할 수 있어요.')
     if(!selected.length&&!$('oldProfile')?.checked)throw Error('항목을 선택하세요.')
     pushUndo()
     if($('oldProfile')?.checked){
@@ -984,6 +984,7 @@ function bizDialog(b,slug){
  }
 }
 function bizExport(list){
+ if(!pickLevel())return toast('CSV는 플러스부터 사용할 수 있어요.')
  const safe=v=>{
   let value=String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()
   if(/^[=+@\-＝＋－＠]/u.test(value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff]/gu,'')))value="'"+value
@@ -1887,7 +1888,7 @@ function reportsAfter(r,handle,days){
  '<div class="panel"><div class="row"><h2>조회당 클릭률</h2><b class="repPercent">'+ctr({n:r.views,clicks:r.clicks})+'</b></div><small>클릭수 ÷ 조회수 × 100. 반복 클릭으로 100%를 넘을 수 있어요. 도시와 기기는 한국 시간 기준 하루 첫 접속의 추정값이에요.</small></div><div class="cols rankGrid">'+breakdown('도시 상위 50',r.cities)+breakdown('기기',r.devices)+'</div>'+
  '<div class="panel"><h2>다른 날 다시 방문한 사람 · '+fmt(r.returning||0)+'명</h2><small>조회 기간 중 한국 시간으로 서로 다른 날에 방문한 브라우저 수예요. 채널별로는 같은 채널로 이틀 이상 방문한 경우만 집계해요.</small>'+table('일별 첫 유입 경로 기준',['채널','조회','클릭','재방문'],(r.channels||[]).map(x=>[new Map(channels).get(x.name)||(x.name==='direct'?'직접·알 수 없음':'기타'),fmt(x.n),fmt(x.taps||0),fmt(x.repeats||0)]))+'</div>'+
  '<div class="panel"><div class="row"><h2>기간별 보고서</h2><small>'+esc(since)+' – '+esc(until)+'</small></div>'+
- '<div class="repControls"><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="30" value="'+selected+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
+ '<div class="repControls"><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="'+(pickLevel()?366:30)+'" value="'+selected+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
  '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · 최근 '+selected+'일 · 한국 시간',['날짜','방문자','조회수','클릭'],daily)+'</details>'+
  '<div class="repControls"><button type="button" class="btn ghost" data-export>CSV 저장 ↓</button><button type="button" class="btn ghost" data-sheet>시트용 복사</button></div><small data-info>현재 페이지의 기간 합계, 일별 방문, 유입 경로, 링크, 캠페인, 국가별 집계를 내보내요.</small>'+
  (others.length?'<div class="repControls"><button type="button" class="accent" data-compare>전체 '+(others.length+1)+'개 페이지 비교하기 →</button></div><div data-compare-body aria-live="polite"></div>':'')+'</div>'+
@@ -1916,16 +1917,19 @@ function reportsAfter(r,handle,days){
   return rows.map(row=>row.map(cell).map(v=>delim===','?'"'+v.replaceAll('"','""')+'"':v.replaceAll('"','”')).join(delim)).join('\r\n')
  }
  get('[data-export]').onclick=()=>{
+  if(pickLevel()<1)return toast('내보내기는 플러스부터 사용할 수 있어요.')
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob(['\ufeff',report(',')],{type:'text/csv;charset=utf-8'}))
   a.download='gujopick-'+(all.length>1?'all':handle||'me')+'-'+until+'.csv';a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  get('[data-sheet]').onclick=async()=>{
+  if(pickLevel()<1)return toast('내보내기는 플러스부터 사용할 수 있어요.')
   const text=report('\t')
   try{await navigator.clipboard.writeText(text);toast('복사했어요. 시트의 첫 칸에 붙여넣으세요.')}catch{prompt('시트에 붙여넣을 내용을 복사하세요.',text)}
  }
  if(others.length)get('[data-compare]').onclick=async e=>{
+  if(pickLevel()<2)return toast('통합 비교는 프리미엄 전용이에요.')
   const btn=e.currentTarget;btn.disabled=true;btn.textContent='통계를 불러오고 있어요…'
   const out=get('[data-compare-body]')
   try{
@@ -2156,7 +2160,7 @@ function checkSellerInput(smart,d){
  d.key=d.key.trim();d.secret=d.secret.trim()
 }
 function openProductBlock(smart){
- if(blocks.length>=60)return $('error').textContent='한 페이지에 최대 60개까지 넣을 수 있어요.'
+ if(blocks.length>=pickBlocks())return $('error').textContent='한 페이지에 최대 '+pickBlocks()+'개까지 넣을 수 있어요.'
  const b=unit(smart?'storefront':'affiliate',{data:smart?{}:{disclosure:'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'}})
  insertPaletteBlock(b)
  const el=$('deck').querySelector('.unit.open [data-cxinput="url"]')
@@ -2233,7 +2237,7 @@ function sellerImport(smart){
     if(!contentValid(b))return $('error').textContent='주소 또는 상품명 형식을 확인하세요.'
     used.add(data.url);add.push(b)
    }
-   if(!add.length||blocks.length+add.length>60)return $('error').textContent='중복을 제외하고 총 60개 이내로 선택하세요.'
+   if(!add.length||blocks.length+add.length>pickBlocks())return $('error').textContent='중복을 제외하고 총 '+pickBlocks()+'개 이내로 선택하세요.'
    blocks.push(...add);opened=add[0].id;customized=true
    $('modal').close();deck();refresh();toast('상품을 추가했어요. 확인한 뒤 저장하세요.')
   }
@@ -2281,7 +2285,7 @@ function insertPaletteBlock(b,at){
 }
 function palette(){
  if(UI)return UI.palette(arguments[0])
- if(blocks.length>=60)return toast('한 페이지에 최대 60개까지 넣을 수 있어요.')
+ if(blocks.length>=pickBlocks())return toast('한 페이지에 최대 '+pickBlocks()+'개까지 넣을 수 있어요.')
  modal('블록 추가','<div class="libTop"><input aria-label="블록 검색" placeholder="블록 검색 · 예) 예약, 지도, 음악" id="findBlock"><div class="filters">'+['전체',...sets.map(x=>x[0])].map((s,i)=>'<button type="button" class="'+(!i?'selected':'')+'" data-section="'+i+'">'+s+'</button>').join('')+'</div></div><div class="meImports"><button class="accent" id="smartPick">스마트스토어 불러오기</button><button class="accent" id="coupPick">쿠팡 링크 변환</button></div><div id="options"></div>')
  $('smartPick').onclick=()=>sellerImport(true);$('coupPick').onclick=()=>sellerImport(false)
  $('modal').classList.add('library')
@@ -2314,7 +2318,7 @@ function manageBlock(b,i,el){
  const [pin,duplicate,timing]=tools.querySelectorAll('button')
  pin.onclick=()=>{b.pin=!b.pin;blocks=sorted(blocks);deck();customized=true;refresh()}
  duplicate.onclick=()=>{
- if(blocks.length>=60)return toast('블록을 60개까지 추가할 수 있어요.')
+ if(blocks.length>=pickBlocks())return toast('블록을 '+pickBlocks()+'개까지 추가할 수 있어요.')
  const clone=unit(b.kind,structuredClone(b));clone.id='b'+rand().slice(0,12)
  if(siteRole!=='owner'&&bizProducts.includes(b.kind))delete clone.data.url
  blocks.splice(i+1,0,clone);customized=true;opened=clone.id;deck();refresh()
@@ -2350,6 +2354,10 @@ function guestAfter(root,slug){
 }
 const roles={owner:'소유자',editor:'편집자',analyst:'분석가'}
 let premium=null,sites=[],siteRole='owner',dashView=new URLSearchParams(location.search).get('tab')==='growth'?'growth':'stats',saved='',pageBusy=false
+const pickLevel=()=>premium?.level??(premium?.on?2:0)
+const pickName=()=>['무료','플러스','프리미엄'][pickLevel()]
+const pickPages=()=>[2,3,8][premium?.ownLevel??pickLevel()]
+const pickBlocks=()=>pickLevel()?60:30
 const configKeys=['title','summary','ga','meta','tt']
 function settings(){
  const cfg={index:$('allowIndex').checked}
@@ -2367,6 +2375,7 @@ function siteMenu(){syncStudio();
  if(!logged)continue
  const onDash=host===$('dashSites')
  host.innerHTML='<div class="row"><select aria-label="관리할 페이지">'+(!known?'<option value="">새 사이트</option>':'')+sites.map(x=>'<option value="'+esc(x.handle)+'" '+(known===x.handle?'selected':'')+'>@'+esc(x.handle)+' · '+roles[x.role||'owner']+'</option>').join('')+'</select><button type="button" class="accent">＋ 새 페이지</button>'+(known&&siteRole==='owner'?'<button type="button" class="accent">복제</button>':'')+'</div>'
+ host.insertAdjacentHTML('afterbegin','<a href="/me/pricing" target="_blank" rel="noopener" style="display:block;font-size:14px;padding:10px 0;color:#3356c0">픽미 '+pickName()+' · 내 페이지 '+sites.filter(x=>x.role==='owner').length+' / '+pickPages()+' · 요금제 보기 ↗</a>')
  const sel=host.querySelector('select')
  sel.onchange=async()=>{const next=sel.value;sel.value=known;await changeSite(next,false,onDash)}
  const [newBtn,clone]=host.querySelectorAll('button')
@@ -2377,13 +2386,14 @@ function siteMenu(){syncStudio();
 function snapshot(){return JSON.stringify(read())+'|'+$('handle').value}
 async function changeSite(next,clone,dash){
  if(pageBusy||saving||loading)return
- if(!next&&sites.filter(x=>x.role==='owner').length>=20)return toast('계정당 페이지는 20개까지 만들 수 있어요.')
+ if(!next&&sites.filter(x=>x.role==='owner').length>=pickPages())return toast('페이지 한도에 도달했어요. 무료 2개 · 플러스 3개 · 프리미엄 8개')
  if(!clone&&snapshot()!==saved&&!UI?.empty?.()&&!confirm('저장 전 변경사항이 사라져요. 이동할까요?'))return
  pageBusy=true
  try{
  if(next){await mine(next);if(known!==next)throw Error('페이지 권한을 확인해 주세요.')}
  else{
  const data=clone?read():null
+ if(siteRole!=='owner')premium=await api('premium',{h:'',d:{mode:'mine'}})
  blocks=data?data.blocks:legacy({links:[]});style=data?.style||freshStyle()
  for(const k of fields)$(k).value=data?.[k]||''
  photo=data?.photo||'';gallery=data?.gallery||[];known='';rev=0;siteRole='owner';published=false
@@ -2404,7 +2414,7 @@ async function teamPanel(root,handle,mode={}){
  try{
  const r=await api('team',{h:handle,d:mode})
  if(!r.rows)throw Error('소유자만 설정할 수 있어요.')
- root.innerHTML='<div class="panel"><h2>페이지 멤버</h2><p>함께 작업할 회원의 공개 ME 주소를 입력하세요.</p><small>편집자는 숨김 콘텐츠를 포함해 링크와 상품 설명을 수정하거나 블록을 삭제할 수 있어요. 상품의 결제 주소는 소유자만 지정해요. 분석가는 통계만 볼 수 있어요. 고객 접수함은 소유자만 볼 수 있어요.</small><form><label>공개 주소<input placeholder="@이름" maxlength="21" required></label><select aria-label="부여할 권한"><option value="analyst">분석가</option><option value="editor">편집자</option></select><button class="btn wide">권한 추가·변경</button></form></div><div class="panel" data-members></div>'
+ root.innerHTML='<div class="panel"><h2>페이지 멤버</h2><p>프리미엄 · 소유자 제외 계정당 최대 10명. 함께 작업할 회원의 공개 ME 주소를 입력하세요.</p><small>편집자는 숨김 콘텐츠를 포함해 링크와 상품 설명을 수정하거나 블록을 삭제할 수 있어요. 상품의 결제 주소는 소유자만 지정해요. 분석가는 통계만 볼 수 있어요. 고객 접수함은 소유자만 볼 수 있어요.</small><form><label>공개 주소<input placeholder="@이름" maxlength="21" required></label><select aria-label="부여할 권한"><option value="analyst">분석가</option><option value="editor">편집자</option></select><button class="btn wide">권한 추가·변경</button></form></div><div class="panel" data-members></div>'
  const f=root.querySelector('form')
  f.onsubmit=e=>{e.preventDefault();const who=f.querySelector('input').value.trim().replace(/^@/,'').toLowerCase(),level=f.querySelector('select').value
  if(confirm('@'+who+' 페이지 소유자에게 현재 페이지의 '+roles[level]+' 권한을 줄까요?'))teamPanel(root,handle,{mode:'give',level,handle:who})}
@@ -2425,7 +2435,7 @@ function domainPanel(s,h){
  const code=x=>'<code style="overflow-wrap:anywhere;white-space:normal">'+esc(x)+'</code>'
  const label=state==='live'&&s.linked
  return '<section class="panel"><b class="mePill">무료 · 기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujo.me/@'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
- '<section class="panel"><details '+(host?'open':'')+'><summary style="cursor:pointer;font-weight:750;font-size:19px">개인 도메인 연결 <small>선택</small></summary><p>이미 가지고 있는 주소를 쓰고 싶을 때만 설정하세요. 기존 홈페이지가 있다면 me.example.com 같은 새 서브도메인을 추천해요.</p><label>연결 주소<input id="myDomain" autocapitalize="none" value="'+host+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">'+(host?'주소 변경':'DNS 설정 보기')+'</button>'+
+ '<section class="panel"><details '+(host?'open':'')+'><summary style="cursor:pointer;font-weight:750;font-size:19px">개인 도메인 연결 <small>프리미엄</small></summary><p>이미 가지고 있는 주소를 쓰고 싶을 때만 설정하세요. 기존 홈페이지가 있다면 me.example.com 같은 새 서브도메인을 추천해요.</p><label>연결 주소<input id="myDomain" autocapitalize="none" value="'+host+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">'+(host?'주소 변경':'DNS 설정 보기')+'</button>'+
  (host?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b role="status">'+status+'</b>'+(s.domainCheck?.checked?'<small>최근 확인 '+bizDate(s.domainCheck.checked)+'</small>':'')+(label?'<p><a href="https://'+host+'/" target="_blank" rel="noopener">'+host+' ↗</a></p>':'<p>창을 닫아도 자동 확인해요. 연결 전에는 위 기본 주소를 사용하세요.</p>')+
  (state==='operator'||!s.domainReady?'<p>자동 등록을 위한 운영자 설정이 필요해요. 고객용 토큰은 필요 없어요.</p>':'')+(state==='conflict'?'<p>기존 연결을 확인한 뒤 구조픽에 문의하세요.</p>':'')+(s.domainCheck?.note?'<p>Vercel 추가 소유권 인증</p>'+code(s.domainCheck.note):'')+
  '<details '+(label?'':'open')+'><summary>등록처에 추가할 DNS 레코드</summary><p>① TXT · 소유 확인</p>'+code('_gujopick.'+s.domain)+code('gp-me='+s.proof)+'<p>② 주소 연결 · 아래에서 해당하는 한 가지만 추가</p><small>기본 도메인 (example.com) · A</small>'+code('@ → 216.150.1.1')+'<small>서브도메인 (me.example.com) · CNAME</small>'+code(s.domain+' → 9c7496c890c09c0b.vercel-dns-016.com.')+'<p>등록처가 도메인을 자동으로 붙이면 호스트에 앞부분만 적으세요. 메일용 MX는 유지하고 기존 홈페이지 주소를 덮어쓰지 마세요. 연결을 유지하려면 TXT도 남겨 두세요.</p></details></div><button class="btn ghost" id="domainCheck">다시 확인 요청</button><button class="accent" id="domainRefresh">상태 새로고침</button>':'')+'</details></section>'
@@ -2488,7 +2498,7 @@ function sellerControls(s){
 }
 function wireSeller(s,root,h,bind,call){
  const save=async(op,d)=>{await call(op,d);$('modal').close();await growth(root,h)}
- $('alertSetup').onclick=()=>integrationForm('판매자 알림 설정','본인 휴대폰과 #{항목} 변수 하나만 있는 승인 템플릿을 사용하세요. 인증 정보는 암호화해 저장해요. 한 페이지당 1분에 1회, 24시간에 30회까지 발송하며 SOLAPI 요금이 발생해요. 문자 대체 발송은 꺼져 있어요.',[['key','API Key','password'],['secret','API Secret','password'],['pfId','채널 pfId'],['templateId','승인 템플릿 ID'],['from','등록한 발신번호 · 숫자만','tel'],['to','본인 수신번호 · 숫자만','tel']],'요금 확인 후 자동 발송 시작',d=>save('alertSet',d))
+ $('alertSetup').onclick=()=>integrationForm('판매자 알림 설정','본인 휴대폰과 #{항목} 변수 하나만 있는 승인 템플릿을 사용하세요. 인증 정보는 암호화해 저장해요. 월 건수 제한 없이 1분에 최대 1회 발송하며 SOLAPI 요금이 발생해요. 문자 대체 발송은 꺼져 있어요.',[['key','API Key','password'],['secret','API Secret','password'],['pfId','채널 pfId'],['templateId','승인 템플릿 ID'],['from','등록한 발신번호 · 숫자만','tel'],['to','본인 수신번호 · 숫자만','tel']],'요금 확인 후 자동 발송 시작',d=>save('alertSet',d))
  bind('alertStop',()=>confirm('알림을 중지할까요?')?call('alertSet',{off:true}):false)
  bind('stripeInit',()=>call('stripeInit'))
  if($('copyHook'))$('copyHook').onclick=()=>copy('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me?stripe='+s.stripe)
@@ -2513,7 +2523,7 @@ async function studioTools(root,call,h){
  const s=await call('studioInfo'),plan=s.plan||{},campaign=s.campaign
  if(!area.isConnected||!s.queue)return
  const status=plan.ended?'해지됨':plan.failed?'갱신 결제 확인 필요':plan.active?'이용 중':plan.ongoing?'기간 종료':'무료 이용 중'
- area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>프리미엄</h2><p>'+(premium?.on?'이용 중':status)+'</p>'+(premium?.on&&premium.until&&!plan.active?'<small>'+esc(bizDate(premium.until))+'까지</small>':'')+'<p>만지는 연출 14종을 공개한 페이지에 쓸 수 있어요.</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>결제는 준비 중이에요. 먼저 쓰고 싶으면 <a href="mailto:hello@gujopick.com?subject=ME%20프리미엄%20신청">hello@gujopick.com</a>으로 페이지 주소를 보내 주세요.</small>')+'</section>'+
+ area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>내 요금제</h2><p>픽미 '+pickName()+' · 단체 이메일 월 '+['100건','1,000건','무제한'][pickLevel()]+' · <a href="/me/pricing">요금제 비교</a>'+ (pickLevel()?'이용 중':status)+'</p>'+(pickLevel()&&premium.until&&!plan.active?'<small>'+esc(bizDate(premium.until))+'까지</small>':'')+'<p>플러스 월 3,900원 · 프리미엄 월 16,900원</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>결제는 준비 중이에요. 먼저 쓰고 싶으면 <a href="mailto:hello@gujopick.com?subject=ME%20프리미엄%20신청">hello@gujopick.com</a>으로 페이지 주소를 보내 주세요.</small>')+'</section>'+
  '<section class="panel"><b class="mePill">USD · JPY</b><h2>해외 결제 확인</h2><p>외화 상품별로 전용 Stripe 링크를 연결하세요. 통화와 금액이 일치하는 결제만 집계해요.</p><div class="cols">'+['usd','jpy'].map(k=>'<b>'+fxLabel(k,s.fx[k]||0)+'</b>').join('')+'</div><small>환불·수수료 차감 전 누적 금액이에요. 원화 매출과 분리해요.</small>'+
  '<details><summary>최근 결제 30건</summary>'+s.payments.map(r=>'<p>'+esc(r.title)+' · '+fxLabel(r.ccy,r.amount)+'<small>'+bizDate(r.created)+'</small></p>').join('')+'</details><label>예상 정산 계산 · 환율과 수수료 직접 입력<select data-ccy><option value="usd">USD</option><option value="jpy">JPY</option></select></label><label>1달러 또는 1엔당 원화<input type="number" data-fx min="0" step="any"></label><label>수수료율 (%)<input type="number" min="0" max="100" step="any" value="0" data-fee></label><p data-total></p></section>'+
  '<section class="panel"><h2>광고 매칭</h2><small>페이지 소개·직업·태그와 모집 키워드가 겹치는 순서로 추천해요. 계약은 광고주와 직접 협의하세요.</small>'+
@@ -2550,7 +2560,7 @@ async function growth(root,h,channel=''){
  const rule=s.rule||{},rules=rule.rules||(rule.post?[rule]:[]),active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
  root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><a class="btn ghost" href="https://gujo.me/checkout.html">주문·결제 내역</a><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
  domainPanel(s,h)+
- '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>기본 계정과 추가 계정 4개를 연결할 수 있어요. 규칙은 모든 계정을 합쳐 20개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
+ '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>페이지당 최대 '+[1,2,20][pickLevel()]+'계정 · 활성 규칙 '+[3,10,20][pickLevel()]+'개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 발송량은 무제한이며 Meta 정책이 적용돼요.</p>'+
  '<label>관리할 계정<select id="igChannel"><option value="">기본 계정 '+esc(s.primaryName||'미연결')+'</option>'+(s.accounts||[]).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===channel?'selected':'')+'>@'+esc(a.name)+'</option>').join('')+'</select></label>'+
  (s.account?'<p>@'+esc(s.account)+' · 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
  '<div role="status" id="igResult" class="accent" style="scroll-margin-top:140px"></div>'+
@@ -2558,7 +2568,7 @@ async function growth(root,h,channel=''){
  '<details><summary>고급 설정 · 개인 Meta 앱 사용</summary><button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button></details>'+
  (active?'<button class="btn ghost wide" id="igPosts">최근 게시물·릴스에서 선택</button>':'')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujo.me/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · DM 워터마크 제거는 프리미엄 전용</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujo.me/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
@@ -2611,7 +2621,7 @@ async function growth(root,h,channel=''){
   $('igAll').onchange=()=>{$('igKey').disabled=$('igAll').checked}
   $('igAll').onchange();$('igPublic').value=r?.publicReply||''
   const sign=meSignature(h),hasSign=r?.message?.endsWith(sign)
-  $('igBrand').checked=!!hasSign||(!r&&!style.hideBadge)
+  $('igBrand').disabled=pickLevel()<2;$('igBrand').checked=pickLevel()<2||!!hasSign||(!r&&!style.hideBadge)
   $('igReply').value=hasSign?r.message.slice(0,-sign.length):r?.message||'요청하신 페이지를 보내드려요. https://gujo.me/@'+h
   $('igBrand').onchange=()=>{$('igPreview').textContent=$('igBrand').checked?sign.trim()+' · 추천 출처 30일 집계':''}
   $('igBrand').onchange()
@@ -3152,7 +3162,7 @@ function deck(){
 }
 $('addMore').onclick=()=>palette()
 $('insert').textContent='＋ 단일 링크'
-$('insert').onclick=()=>{if(blocks.length>=60)return toast('블록은 최대 60개까지 추가할 수 있어요.');palette();$('options').querySelector('[data-kind=link]').click()}
+$('insert').onclick=()=>{if(blocks.length>=pickBlocks())return toast('블록은 최대 '+pickBlocks()+'개까지 추가할 수 있어요.');palette();$('options').querySelector('[data-kind=link]').click()}
 function validate(){
  if(!designValid())return false
  for(const b of blocks){
@@ -3287,7 +3297,7 @@ function login(){
   if(toDash){dashboard();return}
   if(draft){
    if(rev){
-    if(sites.filter(x=>x.role==='owner').length>=20)return toast('페이지가 20개라 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
+    if(sites.filter(x=>x.role==='owner').length>=pickPages())return toast('페이지 한도에 도달했어요. 기존 페이지는 유지돼요.')
     await changeSite('',false,false)
     if(rev)return
    }
@@ -3310,6 +3320,10 @@ function confirmAction(title,desc,action){
  }
 }
 async function mutate(op,d){
+ if(op==='save'&&logged){
+  if(blocks.length>pickBlocks())throw Error('이용 중인 요금제에서는 블록을 '+pickBlocks()+'개까지 저장할 수 있어요.')
+  if(new Set(blocks.map(b=>b.page?.trim()).filter(Boolean)).size>[2,10,Infinity][pickLevel()])throw Error('서브페이지 한도를 넘었어요. 무료 2개 · 플러스 10개 · 프리미엄 무제한')
+ }
  const r=await api(op,{h:$('handle').value,v:rev,d})
  if(r.login){logged=false;login();return}
  if(op==='save'){
@@ -3432,7 +3446,7 @@ $('versions').onclick=async()=>{
  try{
   const {rows}=await api('history',{h})
   if(!rows||known!==h||rev!==n)return toast('페이지를 다시 확인해 주세요.')
-  modal('수정 이력',rows.length?'<p>최근 10개 버전 중 하나를 편집기로 불러오세요. 저장 전까지 공개 내용은 유지돼요. 주문·예약·재고 차감 기록은 유지돼요.</p>':'수정 전 버전이 아직 없어요. 다음 수정부터 기록돼요.')
+  modal('수정 이력',rows.length?'<p>최근 '+(pickLevel()?10:3)+'개 버전 중 하나를 편집기로 불러오세요. 저장 전까지 공개 내용은 유지돼요. 주문·예약·재고 차감 기록은 유지돼요.</p>':'수정 전 버전이 아직 없어요. 다음 수정부터 기록돼요.')
   for(const r of rows){
    const btn=document.createElement('button')
    btn.className='btn ghost wide';btn.textContent='v'+r.rev+' · '+bizDate(r.saved)+' · '+r.name
@@ -3500,7 +3514,7 @@ $('aiPage').onclick=()=>{
   const allowed=['about','gallery','social','reservation','inquiry','subscribe','goods']
   const order=[...new Set([...out.order.filter(k=>allowed.includes(k)),'about','inquiry',...(d.ig?['social']:[])])]
   const extra=order.filter(k=>!blocks.some(b=>b.kind===k)).map(k=>isBiz(k)?unit(k,{label:k==='inquiry'&&typeof out.call==='string'&&out.call.trim()?out.call.trim().slice(0,36):bizLabels[k],data:{description:'',question:'어떤 도움이 필요하세요?',options:[],price:0}}):unit(k))
-  if(extra.length+blocks.length>60)throw Error('블록 수를 줄여주세요.')
+  if(extra.length+blocks.length>pickBlocks())throw Error('블록 수를 줄여주세요.')
   const bio=out.bio.trim().slice(0,240),index=Number.isInteger(out.theme)&&out.theme>=0&&out.theme<=4?out.theme:0
   modal('공개 전 초안 확인','<p>'+esc(bio)+'</p><small>'+esc(order.map(k=>names[k]).join(' → '))+'</small><p>기존 소개와 디자인을 바꾸고 첫 화면 블록을 정렬해요. 가격과 링크는 직접 확인하세요.</p><button id="aiApply" class="btn wide">편집기에 적용</button>')
   $('aiApply').onclick=async()=>{
@@ -3534,7 +3548,7 @@ async function composeME(immediate){
  if(mode==='상품'&&!blocks.some(b=>b.kind==='goods'))add.push(unit('goods',{label:d.job.slice(0,40)+' 상품 문의',data:{price:0,options:[],description:'가격과 구매 방법은 문의해 주세요.'},page:'상품'}))
  if(mode==='작업'&&!blocks.some(b=>b.kind==='gallery'))add.push(unit('gallery'))
  if(!blocks.some(b=>b.kind==='inquiry'))add.push(unit('inquiry',{label:mode==='작업'?'작업 의뢰':'문의하기',data:{question:'어떤 도움이 필요하세요?'}}))
- if(blocks.length+add.length>60)return toast('블록을 줄인 뒤 다시 시도해 주세요.')
+ if(blocks.length+add.length>pickBlocks())return toast('블록을 줄인 뒤 다시 시도해 주세요.')
  const suggested=['상담하실 내용과 연락처를 남겨 주세요.','촬영 종류와 희망 날짜를 예약 메뉴에 남겨 주세요.','작업 의뢰에 필요한 내용과 일정을 알려 주세요.','방문 일정과 인원을 예약 메뉴에 남겨 주세요.','상품명과 필요한 수량을 알려 주시면 구매 방법을 안내해 드려요.','문의 내용을 남겨 주세요.','이용하실 날짜와 서비스를 예약 메뉴에 남겨 주세요.','원하는 시술과 방문 시간을 예약 메뉴에 남겨 주세요.','관심 있는 수업과 희망 일정을 남겨 주세요.']
  const intro=[d.city?d.city+'에서 만나요.':'',d.name?d.name+' · '+d.job:d.job,d.tags,immediate?suggested[index]:appointment?'방문을 원하시면 예약 메뉴에서 희망 날짜를 남겨 주세요.':mode==='작업'?'작업 의뢰는 일정과 함께 남겨 주세요.':'궁금한 점은 문의로 남겨 주세요.'].filter(Boolean).join('\n').slice(0,240)
  if(!immediate)modal('추천 구성','<p>'+esc(designPresets[index][0])+' 테마 · 사진에서 추출한 색상</p><p>'+esc(add.map(b=>b.label||names[b.kind]).join(' · ')||'기존 블록 유지')+'</p><small>입력한 소개와 기존 블록은 유지해요. 시간·가격은 직접 정해 주세요.</small><button class="btn wide" id="doCompose">편집기에 적용</button>')
