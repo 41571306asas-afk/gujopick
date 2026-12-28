@@ -76,6 +76,29 @@ try{
  await page.waitForSelector('form.gp-join input[type=email]')
  if(!prod){await page.waitForSelector('dialog.gp-k-join[open]');await page.locator('dialog button[type=button]').click();await page.getByRole('button',{name:'카카오 로그인'}).first().waitFor()}
  assert.deepEqual(errors,[])
+ if(prod){
+ await page.locator('gp-kakao button').first().waitFor()
+ await page.goto(origin+'/#/login',{waitUntil:'domcontentloaded'})
+ let valid=false
+ page.on('response',r=>{
+ const u=new URL(r.url())
+ if(u.hostname==='gujopick.com'&&u.pathname==='/api/kakao'&&r.request().method()==='POST') console.log('start status',width,r.status())
+ if(u.hostname==='kauth.kakao.com'&&u.pathname==='/oauth/authorize'){
+ valid=u.searchParams.get('redirect_uri')===origin+'/api/kakao'&&!!u.searchParams.get('state')&&!!u.searchParams.get('client_id')
+ console.log('authorize',width,r.status(),'params valid',valid)
+ }
+ })
+ try{
+ await page.getByRole('button',{name:'카카오 로그인'}).first().click({noWaitAfter:true})
+ await page.waitForURL(u=>u.hostname==='accounts.kakao.com',{waitUntil:'domcontentloaded',timeout:15000}).catch(()=>{})
+ const visible=await page.locator('input[type=password]').first().isVisible().catch(()=>false)||await page.locator('input[type=password]').first().waitFor({timeout:5000}).then(()=>true,()=>false)
+ const host=new URL(page.url()).hostname
+ const koe=(await page.locator('body').innerText().catch(()=>'')).match(/KOE[0-9]+/)?.[0]
+ console.log('Kakao result',width,host,'password field',visible,'error',koe||'none')
+ if(!valid||!visible||host!=='accounts.kakao.com')process.exitCode=1
+ }catch{console.log('login navigation failed',width);process.exitCode=1}
+ }
+ 
  console.log('passed',width,prod?'live':'built site with mock configuration')
  await page.close()
  }
