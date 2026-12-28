@@ -435,7 +435,7 @@ export default function Mini(){
   show({people,preview:true});window.scrollTo(0,0)
  }
  return <><Head><title>{view?view.people.map(p=>p.name).join(' + ')+' · 구조픽 미니 프로필':'무료 미니 프로필 만들기 · AI 캐릭터와 QR 코드 | 구조픽'}</title><meta name="viewport" content="width=device-width, initial-scale=1"/></Head>
- <header className="top"><a href="/" className="logo">구조픽<span>MINI ME</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
+ <header className="top"><a href="/" className="logo"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style={{display:'inline-block',width:28,height:28,verticalAlign:-7,marginRight:6}}/>구조픽<span>MINI ME</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
  <main>{error?<p className="notice">{error}</p>:<>
  <div hidden={!!view||!ready||typeof window!=='undefined'&&location.pathname.startsWith('/p/')}>
  <Form invite={invite} onPreview={preview}/>

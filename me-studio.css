@@ -11,7 +11,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 /* ---- 위쪽 ---- */
 .meS2.meStudio>header{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:18px;height:var(--top);padding:0 20px;background:#fff;border-bottom:1px solid var(--line);backdrop-filter:none;z-index:30}
 .meS2 .logo{display:flex!important;align-items:center;gap:9px!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.04em!important}
-.meS2 .logo svg{width:24px;height:24px;fill:#a3adbd}.meS2 .logo svg .b{fill:var(--blue)}
+.meS2 .logo img{width:30px;height:30px;flex:none}
 .meS2 .logo i{background:none!important;color:var(--blue)!important;padding:0!important;margin-left:4px!important;font:800 18px/1 inherit!important;font-family:inherit!important;letter-spacing:-.02em!important}
 #chip{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 13px;border:1px solid var(--line);border-radius:var(--r);font-size:14px;font-weight:600;max-width:260px;min-width:0}
 #chip:hover,#chip[aria-expanded=true]{border-color:var(--ink)}
@@ -325,7 +325,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 @media(max-width:900px){
 body.meS2{--top:98px;--bar:74px}
 .meS2.meStudio>header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:52px 45px;gap:0 8px;padding:0 12px;height:var(--top)}
-.meS2 .logo span{display:none}.meS2 .logo svg{width:27px;height:27px}
+.meS2 .logo span{display:none}.meS2 .logo img{width:32px;height:32px}
 .meS2 #meNav{grid-column:2;grid-row:1;justify-content:flex-start;gap:0;border:0!important;padding:0!important;box-shadow:none!important;background:none!important}.meS2 #meNav button{padding:0 12px;font-size:15px}.meS2 #meNav button[aria-current=page]:after{right:3px;top:11px;width:6px;height:6px}
 .meS2.meStudio .tools{display:contents}
 .meS2.meStudio .tools #start{grid-column:3;grid-row:1;align-self:center;padding:0 14px;min-height:38px;max-width:none;font-size:14px}

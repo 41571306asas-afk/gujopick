@@ -39,9 +39,7 @@ header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);
   border-bottom:1px solid rgba(229,232,235,.75)}
 .topin{display:flex;align-items:center;gap:32px;height:68px;min-width:0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.03em;flex:none}
-.blocks{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:27px;height:27px;flex:none}
-.blocks i{background:#b6bfcc;border-radius:6px}
-.blocks i.b{background:var(--blue);transform:translateY(-3px);box-shadow:0 4px 10px rgba(27,79,206,.35)}
+.logo img{width:34px;height:34px;flex:none}
 nav.main{display:flex;gap:28px;margin-left:auto;font-weight:600;font-size:15px;color:var(--ink2)}
 nav.main a{padding:6px 2px;transition:color .2s;white-space:nowrap}
 nav.main a:hover{color:var(--blue)}

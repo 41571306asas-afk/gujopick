@@ -47,7 +47,7 @@ studio.prepend(dock);studio.append(stage,dash)
 edit.hidden=false
 form.append(fly,side,sheet)
 stage.append(pill)
-head.querySelector('.logo').innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.8"/><rect class="b" x="11" y="1" width="8" height="8" rx="1.8"/><rect x="1" y="11" width="8" height="8" rx="1.8"/><rect x="11" y="11" width="8" height="8" rx="1.8"/></svg><span>구조픽<i>ME</i></span>'
+head.querySelector('.logo').innerHTML='<img src="/brand/mark.webp?v=1" width="30" height="30" alt=""><span>구조픽<i>ME</i></span>'
 const chip=make('<button type="button" id="chip" aria-expanded="false"></button>')
 head.querySelector('.logo').after(chip,nav)
 nav.querySelector('[data-target=stats]').before(nav.querySelector('[data-target=inbox]'))

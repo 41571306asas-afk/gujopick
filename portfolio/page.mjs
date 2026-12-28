@@ -118,7 +118,7 @@ export async function portfolio({publish,esc,read,write,origin}){
  const swap=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Portfolio anchor '+a);return s.replace(a,()=>b)}
  let html=read('portfolio.html')
  html=swap(html,'<link rel="stylesheet" href="/search/pages.css">','<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
- html=html.replace(/<header>[\s\S]*?<section class="intro">/,'<header><a href="/" class="brand"><img width="24" height="24" src="/favicon.svg" alt=""> 구조픽</a><a href="/portfolio" aria-current="page">포트폴리오</a><a href="/examples">홈페이지 견본</a><a href="/" class="home">구조픽 홈</a><a href="/contact" id="topAsk">제작 상담 ↗</a></header><main><section class="intro">')
+ html=html.replace(/<header>[\s\S]*?<section class="intro">/,'<header><a href="/" class="brand"><img width="30" height="30" src="/brand/mark.webp?v=1" alt=""> 구조픽</a><a href="/portfolio" aria-current="page">포트폴리오</a><a href="/examples">홈페이지 견본</a><a href="/" class="home">구조픽 홈</a><a href="/contact" id="topAsk">제작 상담 ↗</a></header><main><section class="intro">')
  if(!html.includes('id="topAsk"'))throw Error('Portfolio header missing')
  html=swap(html,'</div></main>','</main>')
  html=html.replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/s,(_,a,raw,b)=>{const g=JSON.parse(raw);g['@graph'].push(...videos);return a+JSON.stringify(g).replaceAll('<','\\u003c')+b})

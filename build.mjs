@@ -82,6 +82,8 @@ execFileSync('node',['--check',file]);
   execFileSync('node', ['--check', file]);
 }
 
+const brandLogo=await import('./brand/install.mjs');brandLogo.bundles(file,order);
+
 // Premium white signup (시안 1안): Toss/Apple-style spacing, soft filled
 // inputs, blue point color, plus a required "구조픽을 찾은 이유" field whose
 // value is sent with the register request and shown in the admin member list.
@@ -426,7 +428,7 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
   const ld={'@context':'https://schema.org','@graph':[
    {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'ko-KR',isPartOf:{'@id':'https://gujo.me/#website'},primaryImageOfPage:{'@type':'ImageObject',url:img}},
    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'구조픽',item:'https://gujo.me/'},{'@type':'ListItem',position:2,name:'펜션 견본 10종',item:'https://gujo.me/pension/'},...(url.endsWith('/pension/')?[]:[{'@type':'ListItem',position:3,name:title,item:url}])]}]};
-  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujo.me/feed.xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
+  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'">'+brandLogo.links+'<link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujo.me/feed.xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
    +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'"><meta property="og:image" content="'+escA(img)+'"><meta property="og:image:alt" content="'+escA(title)+'">'
    +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escA(title)+'"><meta name="twitter:description" content="'+escA(desc)+'"><meta name="twitter:image" content="'+escA(img)+'">'
    +'<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>';
@@ -530,6 +532,7 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 await import('./admin/install.mjs')
 await import('./experience/install.mjs')
+brandLogo.verify()
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
 
 if(!read('public/assets/index-vf1xhrg0.js').includes('gp-me-referrals'))throw Error('ME administrator panel missing')

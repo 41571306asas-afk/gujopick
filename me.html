@@ -555,7 +555,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
  .meStudio #meProfile small{font-size:12px}
 }
 </style></head><body>
-<header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
+<header><a class="logo" href="/me"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;vertical-align:-6px;margin-right:6px">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
 <div class="eyebrow">GUJOPICK &nbsp; / &nbsp; ME</div>
 <h1>나를 소개하는 한 페이지</h1><p class="muted">소개부터 상품 판매, 예약까지 한곳에 담아보세요.</p><p><a class="accent" href="/@demo#shop" target="_blank" rel="noopener">포토그래퍼 숍 예시 보기 ↗</a></p>
@@ -2652,7 +2652,7 @@ async function receiptView(type,token){
  try{
   const r=await api(type,{d:{token}})
   const st=r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizStatus
-  holder.innerHTML='<a class="logo" href="/me">구조픽 ME</a><section class="panel"><span class="mePill">개인 전용</span><h1>'+esc(r.label||'자료 받기')+'</h1><p>'+esc(r.kind==='subscribe'?(r.status==='cancelled'?'구독 해지됨':'구독 중'):st[r.status]||'')+'</p><div id="privateOp"></div><small>주소를 아는 분은 누구나 볼 수 있어요. 공유에 유의하세요.</small></section>'
+  holder.innerHTML='<a class="logo" href="/me"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;vertical-align:-6px;margin-right:6px">구조픽 ME</a><section class="panel"><span class="mePill">개인 전용</span><h1>'+esc(r.label||'자료 받기')+'</h1><p>'+esc(r.kind==='subscribe'?(r.status==='cancelled'?'구독 해지됨':'구독 중'):st[r.status]||'')+'</p><div id="privateOp"></div><small>주소를 아는 분은 누구나 볼 수 있어요. 공유에 유의하세요.</small></section>'
   const slot=$('privateOp')
   if(type==='receipt'&&['goods','digital','vod','reservation'].includes(r.kind)){
    const info=document.createElement('p')
