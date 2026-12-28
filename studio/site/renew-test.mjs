@@ -37,18 +37,12 @@ assert([...PEOPLE].every(k=>Object.hasOwn(stock,k)))
 // 출처를 확인할 수 없는 인물 사진은 새로 만드는 홈페이지 어디에도 들어가지 않는다
 for(const id of [...Object.keys(latest).filter(x=>!['refer','slip'].includes(x)),...originals().map(o=>o.id)])for(const q of ['카페','한식당','미용실','필라테스','헬스장','중고차','회사','네일샵','술집','빵집','한복대여','펜션','옷가게','노트북공장','수영장','사진관']){const d=make(id,q),t=P(id);for(const x of pics(d))assert(!PEOPLE.has(x.slice(6)),id+' '+q+' '+x);if(orig(id)){assert(!FACE.test(JSON.stringify([d.i,d.l])),id+' '+q);for(const [k,s] of Object.entries(t.i))if(!s.g&&FACE.test(s.v||''))assert(d.i[k],id+' '+q+' '+k);for(const [k,L] of Object.entries(t.l))if(FACE.test(JSON.stringify(L.rows)))assert(d.l[k],id+' '+q+' '+k)}}
 console.log('PASS 확인되지 않은 인물 사진 없음')
-// 표시 의무가 있는 사진은 쓰인 화면마다 저자, 제목, 원본, 라이선스를 적고, AI 예시 그림은 예시라고 적는다
-{const {renderPage}=await import('./render.mjs'),{render}=await import('./orig-render.mjs'),{creditOf,isStock}=await import('./photos.mjs'),{styles,media}=await import('../../templates/registry.mjs')
- let shown=0,ai=0;const page=(id,d)=>orig(id)?render(P(id),d,{base:''}):renderPage(d,{css:styles[d.tpl.style],media})
- const need=html=>[...new Set([...html.matchAll(/media\/v3\/(c\d+|x-shop\d)\.webp/g)].map(m=>m[1]))].filter(creditOf)
- for(const id of [...Object.keys(latest).filter(x=>!['refer','slip'].includes(x)),...originals().map(o=>o.id)])for(const q of ['휴대폰 매장','중고노트북매입','헬스장','치과']){
-  const d=make(id,q);if(orig(id)&&!d.auto)continue;const html=page(id,d);assert(!html.includes('<!--gp-credit-->'),id)
-  const L=need(html);if(!L.length){assert(!html.includes('id="gp-credit"'),id+q);continue}
-  assert.equal(html.split('id="gp-credit"').length,2,id+q+' 출처 자리가 하나가 아닙니다')
-  for(const n of L){const c=creditOf(n);if(c.ai){ai++;assert(html.includes('AI로 생성한 매장 예시 이미지입니다'),id);continue}shown++
-   const x=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');for(const v of [c.t,c.a,c.l,c.u,c.s])assert(html.includes(x(v)),`${id} ${q} ${n} 표시 누락: ${v}`)}}
- // 고객이 자기 사진으로 바꾸면 표시도 사라지고, 예시 사진을 잘라 만든 사본에는 표시가 남는다
- let d=make('mall','휴대폰 매장');const swap=(d,f)=>JSON.parse(J(d),(k,v)=>v&&typeof v==='object'&&/^media:(c\d|x-)/.test(v.src||'')?f(v):v),id='img-'+'b'.repeat(64),img=u=>u==='img-'+'b'.repeat(64)?'/api/studio?id='+u:''
- const opts={css:'',media,image:img};assert(!renderPage(swap(d,()=>({src:id,fx:50,fy:50,z:1})),opts).includes('id="gp-credit"'),'내 사진으로 바꿨는데 출처가 남았습니다')
- assert(renderPage(swap(d,v=>({src:id,fx:50,fy:50,z:1,orig:v.src})),opts).includes('id="gp-credit"'),'잘라 쓴 사본에 출처가 없습니다')
- assert(shown>40&&ai>10);console.log(`PASS 사진 출처와 AI 예시 표시: 출처 ${shown}곳, 예시 ${ai}곳`)}
+// 표시 의무가 있는 사진이 들어오면 저자, 제목, 원본, 라이선스를 적고, AI 예시 그림은 예시라고 적는다. (지금은 표시 의무가 없는 사진만 쓴다)
+assert(Object.values(stock).every(x=>!x[2]),'출처 표시가 필요한 사진을 넣었다면 아래 검사를 실제 화면으로 넓히세요')
+{const {renderPage}=await import('./render.mjs'),{render}=await import('./orig-render.mjs'),{media}=await import('../../templates/registry.mjs')
+ stock.c1=['/tpl/media/v3/c1.webp','시험 사진',{t:'Test <photo>',a:'A & B',l:'CC BY 4.0',u:'https://creativecommons.org/licenses/by/4.0',s:'https://example.com/p'}];stock['x-shop1']=['/tpl/media/v3/x-shop1.webp','예시 그림',{ai:1}]
+ const swap=(d,f)=>{let n=0;return JSON.parse(J(d),(k,v)=>v&&typeof v==='object'&&/^media:/.test(v.src||'')?f(v,n++):v)},id='img-'+'b'.repeat(64),opts={css:'',media,image:u=>u===id?'/api/studio?id='+u:''},at={fx:50,fy:50,z:1}
+ for(const t of ['mall','cafe']){const page=d=>orig(t)?render(P(t),d,{base:'',image:opts.image}):renderPage(d,opts),d=make(t,'중고노트북매입');assert(!page(d).includes('id="gp-credit"')&&!page(d).includes('<!--gp-credit-->'),t)
+  const h=page(swap(d,(v,n)=>({...at,src:n%2?'media:c1':'media:x-shop1'})));assert.equal(h.split('id="gp-credit"').length,2,t);for(const v of ['Test &#60;photo&#62;','A &#38; B','CC BY 4.0','https://creativecommons.org/licenses/by/4.0','https://example.com/p','AI로 생성한 매장 예시 이미지입니다'])assert(h.includes(v),t+' 표시 누락 '+v)
+  assert(!page(swap(d,()=>({...at,src:id}))).includes('id="gp-credit"'),t+' 내 사진으로 바꿨는데 출처가 남았습니다');assert(page(swap(d,()=>({...at,src:id,orig:'media:c1'}))).includes('id="gp-credit"'),t+' 잘라 쓴 사본에 출처가 없습니다')}
+ delete stock.c1;delete stock['x-shop1'];console.log('PASS 사진 출처와 AI 예시 표시')}
