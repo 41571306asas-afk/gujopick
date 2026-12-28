@@ -387,7 +387,8 @@ body.meS2{--top:98px;--bar:74px}
 .acBar button,#actPill{display:flex;align-items:center;gap:7px;border:0;border-radius:12px;background:#101217;color:#fff;font:700 14.500px/1 inherit;font-family:inherit;padding:14px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(16,18,23,.28);white-space:nowrap}#actPill svg{width:18px;height:18px}
 
 /* 연출 설정 */
-.acBar .acSet{background:var(--blue)}.acBar button{padding:11px 14px;font-size:13.5px}@media(min-width:861px){.acBar .acSet{display:none}}
+.acBar button{padding:11px 14px;font-size:13.5px}
+.acBar .acSet{background:var(--blue)}@media(min-width:861px){.acBar .acSet{display:none}.acBar{left:auto;right:12px;top:12px;bottom:auto}.acBar button{padding:9px 12px;font-size:13px;border-radius:10px;opacity:.86}.acBar button:hover{opacity:1}}
 .meS2 #dz .plan{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#eef3ff;color:#3a4763;font-size:13px;line-height:1.55}.meS2 #dz .plan b{display:block;color:var(--blue);font-size:13.5px}
 .actNow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}.actNow[hidden]{display:none}.actNow img{width:38px;height:54px;object-fit:cover;border-radius:8px}.actNow b{flex:1;letter-spacing:-.03em}
 .meS2.meStudio #builder .actNow button{min-height:36px;padding:0 11px!important;margin:0!important;border:0;border-radius:9px;background:#eef1f6;font-size:13px!important;font-weight:650!important;width:auto}

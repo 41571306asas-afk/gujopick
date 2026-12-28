@@ -724,7 +724,7 @@ function apply(root,d){
  root.classList.add('actOn');root.append(at)
  const it=mount(at,name,d,{win:document.body.classList.contains('public'),go:(id,i)=>{const n=root.querySelector('[data-block="'+id+'"]')||(d.style.look.offer?.id===id&&root.querySelector('.lkOffer'));if(!n)return;const all=n.matches('button,a')?[n]:[...n.querySelectorAll('a[href],button')];(all[i]||all[0])?.click()}})
  // 넓은 화면에서는 양옆을 연출의 바탕색으로 어둡게 채운다
- if(document.body.classList.contains('public')){const m=getComputedStyle(it.host).backgroundColor.match(/[\d.]+/g);if(m)document.body.style.background='rgb('+m.slice(0,3).map(v=>Math.round(v*.82)).join()+')'}
+ if(document.body.classList.contains('public')){const m=getComputedStyle(it.host).backgroundColor.match(/[\d.]+/g);if(m)(root.closest('#screen')||document.body).style.setProperty('--surround','rgb('+m.slice(0,3).map(v=>Math.round(v*.8)).join()+')')}
  const made=root.querySelector('.badge');if(made){const a=made.cloneNode(true);a.className='made';if(document.querySelector('#gpDocument[data-show]')){a.href='/me/editor?start=1&act='+name;a.textContent='내 사진으로 이 연출 입혀 보기 ↗'}it.host.append(a)}
  return true
 }
