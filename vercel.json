@@ -1,4 +1,5 @@
 {
+  "git": {"deploymentEnabled": {"assets/industry-photos-1228": false}},
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
   "framework": null,
