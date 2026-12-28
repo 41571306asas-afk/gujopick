@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{
  let path=decodeURI(req.url.split('?')[0])
  if(path.startsWith('/api/')||path.startsWith('/@')){res.writeHead(200,{'content-type':'application/json'});res.end('{}');return}
  if(path.includes('..')){res.writeHead(400);res.end();return}
- let f=root+({'/':'/index.html','/me':'/me-service.html','/me/editor':'/me.html','/photo':'/booth.html'}[path]||path)
+ let f=root+({'/':'/index.html','/me':'/me-home.html','/me/editor':'/me.html','/photo':'/booth.html'}[path]||path)
  if(!fs.existsSync(f)||fs.statSync(f).isDirectory()) f+=path.endsWith('/')?'index.html':'.html'
  if(!fs.existsSync(f)){res.writeHead(404);res.end();return}
  const mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',jpg:'image/jpeg',webp:'image/webp',png:'image/png'}

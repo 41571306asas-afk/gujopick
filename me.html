@@ -312,6 +312,7 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .site .cx:is([data-section="menuList"],[data-section="timeline"],[data-section="faq"])>.cxList{gap:0;grid-template-columns:minmax(0,1fr)}
 .site .cx:is([data-section="menuList"],[data-section="faq"])>.cxList>.cxCard{border-radius:0;background:none;border-bottom:1px solid var(--rule);gap:4px;padding:14px 0;display:block}
 .site .cx:is([data-section="menuList"],[data-section="faq"])>.cxList>:first-child{border-top:1px solid var(--rule)}
+.site .cx[data-section="menuList"] .cxCard:has(.mnPic){display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:14px;align-content:center}.site .mnPic{grid-row:1/4;width:72px;height:72px;object-fit:cover;border-radius:12px}.site .cx[data-section="menuList"] .cxCard:has(.mnPic) .row{align-self:center}
 .site .cx[data-section="menuList"] .row{align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 .site .cx[data-section="menuList"] .row span{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
 .site .cx[data-section="menuList"] .cxNote,.site .cx .cxTimeline .cxNote{margin-top:4px;font-size:13px;opacity:.75;line-height:1.6}
@@ -582,19 +583,19 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=3"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=7"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=5"><\/script>')</script>
+<script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=9"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/harin-main-2ddb8d63.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
 const fields=['name','en','job','city','bio','tags','ig'],themes={mag:'매거진',minimal:'미니멀',night:'포스터'}
 let theme='mag',gallery=[],photo='',rev=0,known='',logged=false,timer,debounce,loading=0,saving=false,initial=true
-const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'
+const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'||!!document.querySelector('#gpDocument[data-show]')
 function toast(text){clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3400)}
 async function api(op,params={}){
  const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...params}),signal:AbortSignal.timeout(20000)})
- if(!r.ok)throw Error(op==='importLittly'?'리틀리 공개 주소를 확인하거나 링크를 복사해 붙여넣으세요.':'서버에 연결하지 못했어요. 다시 시도해 주세요.')
+ if(!r.ok)throw Error(op==='importLittly'?'공개 주소를 확인하거나 링크를 복사해 붙여넣으세요.':'서버에 연결하지 못했어요. 다시 시도해 주세요.')
  const data=await r.json()
  if(data.error)throw Error(data.error)
  return data
@@ -726,7 +727,7 @@ function mergeLinks(existing,rows){
 }
 function openImport(){
  const key=known
- modal('리틀리에서 가져오기','<label>공개 프로필 주소<input id="meOld" placeholder="https://litt.ly/내아이디"></label><label><input type="checkbox" id="meOwn" style="width:auto"> 제가 소유하거나 이용 허락을 받은 콘텐츠입니다.</label><small>공개 이름·소개와 외부 링크만 불러와요. 이미지, 결제 설정, 회원·주문 데이터는 옮기지 않아요.</small><button class="btn wide" id="fetchOld">링크 미리보기</button><details><summary>링크가 누락됐나요?</summary><label>원본에서 복사한 링크 또는 한 줄에 하나씩 입력<textarea id="oldPaste" rows="4" placeholder="네이버 예약 https://…"></textarea></label><button class="btn ghost wide" id="parseOld">붙여넣은 링크 확인</button></details><div id="importRows"></div>')
+ modal('다른 프로필 가져오기','<label>공개 프로필 주소<input id="meOld" placeholder="https://litt.ly/내아이디"></label><label><input type="checkbox" id="meOwn" style="width:auto"> 제가 소유하거나 이용 허락을 받은 콘텐츠입니다.</label><small>공개 이름·소개와 외부 링크만 불러와요. 이미지, 결제 설정, 회원·주문 데이터는 옮기지 않아요.</small><button class="btn wide" id="fetchOld">링크 미리보기</button><details><summary>링크가 누락됐나요?</summary><label>원본에서 복사한 링크 또는 한 줄에 하나씩 입력<textarea id="oldPaste" rows="4" placeholder="네이버 예약 https://…"></textarea></label><button class="btn ghost wide" id="parseOld">붙여넣은 링크 확인</button></details><div id="importRows"></div>')
  const host=$('importRows'),btn=$('fetchOld')
  const check=()=>{if(!$('meOwn').checked)throw Error('콘텐츠 사용 권한을 확인하세요.')}
  const preview=d=>{
@@ -1146,7 +1147,7 @@ const cxDefs={
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
- sns:['SNS 모음','＠',[cxTitle],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
+ sns:['SNS 모음','＠',[cxTitle,['layout','모양',6,['아이콘','글자'],true]],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
  imageLink:['사진 링크','▧',[cxLabel,cxPhoto,cxUrl,cxAlt]],
  slider:['슬라이드','▥',[cxTitle,['auto','자동 넘김',6,['수동','3초','5초','8초']]],[cxPhoto,cxAlt,[...cxUrl,true]],6],
  beforeAfter:['전후 비교','◧',[cxTitle,['left','비교 전 사진',155000,'photo'],['right','비교 후 사진',155000,'photo'],cxAlt]],
@@ -1177,7 +1178,7 @@ const cxDefs={
  audio:['오디오','♬',[cxLabel,['url','재생 가능한 HTTPS 오디오 URL',500,'url']]],
  vimeo:['Vimeo','▷',[cxTitle,['url','Vimeo 공개 영상 URL',500,'vimeo']]],
  movie:['영상 플레이어','▻',[cxTitle,['url','재생 가능한 HTTPS 영상 URL',500,'url']]],
- menuList:['메뉴판','≔',[cxTitle],[cxLabel,['price','가격·단위',40],cxCaption],12],
+ menuList:['메뉴판','≔',[cxTitle],[cxLabel,['price','가격·단위',40],cxCaption,[...cxPhoto,true]],12],
  statsBox:['숫자 카드','№',[cxTitle],[['metric','항목',40],['value','숫자·단위',30]],6],
  profileCard:['멤버 카드','◉',[['label','이름',48],cxPhoto,cxCaption,[...cxUrl,true]]],
  steps:['진행 과정','①',[cxTitle],[cxLabel,cxBody],10],
@@ -1203,7 +1204,7 @@ function cxRules(rule,v){
  if(!['rich','area'].includes(type)&&/[\r\n\t]/.test(v))return false
  if(Array.isArray(type))return type.includes(v)
  if(['spotify','soundcloud','url','vimeo','kakao','store'].includes(type))return !!cxSafeUrl(v,type)
- if(type==='photo'&&typeof demo!=='undefined'&&demo&&sample.gallery.includes(v))return true
+ if(type==='photo'&&typeof demo!=='undefined'&&demo&&(sample.gallery.includes(v)||/^\/assets\/acts\/[\w-]+\.(?:webp|jpg|png)$/.test(v)))return true
  if(type==='tiktok')return /^https:\/\/(?:www\.)?tiktok\.com\/@[a-zA-Z0-9_.]+\/video\/[0-9]{10,24}\/?(?:\?[^\s]*)?$/.test(v)
  if(type==='money')return /^[1-9]\d{0,8}(?:\.\d{1,2})?$|^0\.\d{1,2}$/.test(v)&&Number(v)>0
  if(type==='pdf')return /^data:application\/pdf;base64,JVBERi0[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.split(',')[1].length%4===0&&atob(v.split(',')[1]).length<=524288&&atob(v.split(',')[1]).trimEnd().endsWith('%%EOF')
@@ -1302,8 +1303,11 @@ function bindContent(b,el){
   a.dispatchEvent(new Event('input',{bubbles:true}))
  })
 }
+// 많이 쓰는 채널은 단순한 그림으로 보여 준다
+const snsIcon=n=>{const v=(d,f)=>'<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="'+(f?'none':'currentColor')+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'
+ return {Instagram:v('<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"></rect><circle cx="12" cy="12" r="4.1"></circle><path d="M17.1 6.900h.01"></path>'),YouTube:v('<path fill-rule="evenodd" d="M6 4.800h12a4 4 0 0 1 4 4v6.400a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8.800a4 4 0 0 1 4-4zM10 8.600v6.800l5.800-3.400z"></path>',1),TikTok:v('<path d="M13.500 3.500v11.700a3.600 3.600 0 1 1-3.600-3.600"></path><path d="M13.500 3.500c.4 2.900 2.300 4.700 5.200 4.900"></path>'),X:v('<path d="M4 4l16 16M20 4L4 20"></path>'),Facebook:v('<path d="M13.500 21v-8h2.800l.5-3.300h-3.300V7.800c0-1 .4-1.700 1.800-1.700h1.600V3.200c-.6-.1-1.400-.2-2.200-.2-2.700 0-4.400 1.600-4.400 4.500v2.200H7.300V13h3v8z"></path>',1),'카카오톡':v('<path d="M12 3.800c-5.200 0-9.300 3.300-9.300 7.300 0 2.600 1.700 4.900 4.300 6.200l-.9 3.500 4-2.600c.6.1 1.200.1 1.900.1 5.200 0 9.300-3.200 9.300-7.200S17.200 3.800 12 3.800z"></path>',1),'홈페이지':v('<circle cx="12" cy="12" r="8.800"></circle><path d="M3.400 12h17.200M12 3.200c2.500 2.500 3.700 5.500 3.700 8.800s-1.200 6.300-3.700 8.800c-2.500-2.500-3.700-5.500-3.700-8.800S9.500 5.700 12 3.200z"></path>')}[n]||v('<circle cx="12" cy="12" r="8.800"></circle><path d="M8.500 15.500l7-7M10 8.500h5.500V14"></path>')}
 const cxCss=document.createElement('style')
-cxCss.textContent='.cxEd{font-size:14px}.cxEd .cxRow{background:#f8fafc;border-radius:14px;padding:12px;margin:12px 0}.cxEd .cxRow input,.cxEd .cxRow textarea,.cxEd .cxRow select{background:#fff}.cxEd input,.cxEd select{min-width:0;max-width:100%}.cxEd [data-cxhint]{color:#ab370b}.cxThumb{margin:6px 0;max-height:135px;border-radius:10px;object-fit:contain}.site .cx{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4cqw;font-size:clamp(13px,4cqw,23px)}.cx h3,.cx ol,.cx ul{margin:0}.cx h3{font-size:1.19em;letter-spacing:-.04em}.cx .cxNote{font-size:.83em;opacity:.83;white-space:pre-line}.cx .cxPre{white-space:pre-wrap}.cx .cxCard{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4cqw;border-radius:4cqw;display:grid;gap:2.5cqw;min-width:0}.cx summary{cursor:pointer;font-weight:700}.cx summary+div{margin-top:3cqw}.cx .cxTitle{font-weight:800}.cx mark{color:var(--contrast);background:var(--pop)}.cx .cxAction{background:var(--pop);color:var(--contrast);display:block;width:100%;font-size:1em;text-align:center;border-radius:3cqw;font-weight:700;padding:3cqw}.cx .cxOutline{border-radius:12px;padding:2.5cqw 3.5cqw;border:1px solid currentColor;display:inline-flex;justify-content:center;font-weight:650;align-items:center;gap:6px}.cx .cxFlex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}.cx .cxList{display:grid;gap:2.6cqw}.cx .cxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}.cx .cxQuote{margin:0;border-left:3px solid var(--pop);padding:2cqw 4cqw;font-family:Georgia,serif;font-size:1.3em;white-space:pre-line}.cx .cxImage,.cx iframe,.cx video{border-radius:3cqw}.cx .cxSlides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2cqw;scrollbar-width:none}.cx .cxSlides>*{flex:0 0 100%;scroll-snap-align:start}.cx .cxSlides img{aspect-ratio:4/3}.cx audio,.cx video{width:100%;min-width:0}.cx .cxCompare{position:relative;border-radius:12px;overflow:hidden}.cx .cxCompare img{aspect-ratio:4/3}.cx .cxCompare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.cx input[type=range]{padding:0;accent-color:var(--pop)}.cx .cxTimeline{border-left:2px solid var(--pop);padding-left:4cqw}.cx .cxDigits{display:block;font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}.site .info:has(>.cxSpace){padding-block:0}.site .cx audio{max-width:100%}.site .cx details,.site .cx .cxTimeline{min-width:0}.site .cx iframe.cxMap{aspect-ratio:4/3}.site .cx iframe.cxMusic{height:165px;aspect-ratio:auto}.site .cx .cxAd{font-size:.87em;font-weight:700}.site .cx .cxFind{color:#1b2638;font-size:16px}.cx .cxTime{letter-spacing:.04em;font-size:.84em;font-weight:700}.site .cx input[type=search]{min-width:0}.site .cx>.cxCard>.row{flex-wrap:wrap}.site .cx .cxAct{font-size:1.15em;padding:0 8px;min-height:38px}.site .cx button.cxCard{text-align:inherit;color:inherit}.site .cx .go{margin:0;min-width:0}.site .cx .cxList .cxCard{overflow-wrap:anywhere}'
+cxCss.textContent='.cxIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}.cxSns{display:grid;place-items:center;width:46px;height:46px;color:inherit}.cxSns svg{width:29px;height:29px}.cxEd{font-size:14px}.cxEd .cxRow{background:#f8fafc;border-radius:14px;padding:12px;margin:12px 0}.cxEd .cxRow input,.cxEd .cxRow textarea,.cxEd .cxRow select{background:#fff}.cxEd input,.cxEd select{min-width:0;max-width:100%}.cxEd [data-cxhint]{color:#ab370b}.cxThumb{margin:6px 0;max-height:135px;border-radius:10px;object-fit:contain}.site .cx{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4cqw;font-size:clamp(13px,4cqw,23px)}.cx h3,.cx ol,.cx ul{margin:0}.cx h3{font-size:1.19em;letter-spacing:-.04em}.cx .cxNote{font-size:.83em;opacity:.83;white-space:pre-line}.cx .cxPre{white-space:pre-wrap}.cx .cxCard{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4cqw;border-radius:4cqw;display:grid;gap:2.5cqw;min-width:0}.cx summary{cursor:pointer;font-weight:700}.cx summary+div{margin-top:3cqw}.cx .cxTitle{font-weight:800}.cx mark{color:var(--contrast);background:var(--pop)}.cx .cxAction{background:var(--pop);color:var(--contrast);display:block;width:100%;font-size:1em;text-align:center;border-radius:3cqw;font-weight:700;padding:3cqw}.cx .cxOutline{border-radius:12px;padding:2.5cqw 3.5cqw;border:1px solid currentColor;display:inline-flex;justify-content:center;font-weight:650;align-items:center;gap:6px}.cx .cxFlex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}.cx .cxList{display:grid;gap:2.6cqw}.cx .cxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}.cx .cxQuote{margin:0;border-left:3px solid var(--pop);padding:2cqw 4cqw;font-family:Georgia,serif;font-size:1.3em;white-space:pre-line}.cx .cxImage,.cx iframe,.cx video{border-radius:3cqw}.cx .cxSlides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2cqw;scrollbar-width:none}.cx .cxSlides>*{flex:0 0 100%;scroll-snap-align:start}.cx .cxSlides img{aspect-ratio:4/3}.cx audio,.cx video{width:100%;min-width:0}.cx .cxCompare{position:relative;border-radius:12px;overflow:hidden}.cx .cxCompare img{aspect-ratio:4/3}.cx .cxCompare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.cx input[type=range]{padding:0;accent-color:var(--pop)}.cx .cxTimeline{border-left:2px solid var(--pop);padding-left:4cqw}.cx .cxDigits{display:block;font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}.site .info:has(>.cxSpace){padding-block:0}.site .cx audio{max-width:100%}.site .cx details,.site .cx .cxTimeline{min-width:0}.site .cx iframe.cxMap{aspect-ratio:4/3}.site .cx iframe.cxMusic{height:165px;aspect-ratio:auto}.site .cx .cxAd{font-size:.87em;font-weight:700}.site .cx .cxFind{color:#1b2638;font-size:16px}.cx .cxTime{letter-spacing:.04em;font-size:.84em;font-weight:700}.site .cx input[type=search]{min-width:0}.site .cx>.cxCard>.row{flex-wrap:wrap}.site .cx .cxAct{font-size:1.15em;padding:0 8px;min-height:38px}.site .cx button.cxCard{text-align:inherit;color:inherit}.site .cx .go{margin:0;min-width:0}.site .cx .cxList .cxCard{overflow-wrap:anywhere}'
 document.head.append(cxCss)
 
 function contentRender(b,doc,s){
@@ -1331,7 +1335,7 @@ function contentRender(b,doc,s){
   value=title+'<iframe title="회전 캐릭터" loading="lazy" style="width:100%;height:510px;aspect-ratio:auto;border:0;border-radius:18px" src="'+path+'"></iframe>'+action(path,'프로필 크게 보기 ↗');break
  }
  case 'group':value=title+list(x=>action(x.url,(x.photo?img(x.photo,''):'')+esc(x.label)+' <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
- case 'sns':value=title+list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex');break
+ case 'sns':value=title+(d.layout==='아이콘'?list(x=>'<a class="cxSns" href="'+esc(x.url)+'" data-id="'+esc(b.id)+'" aria-label="'+esc(x.network)+'"'+rel+'>'+snsIcon(x.network)+'</a>','cxIcons'):list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex'));break
  case 'imageLink':value=action(url,img(d.photo,d.alt||d.label)+'<div class="row">'+itemTitle(d.label)+'<span>↗</span></div>','cxList');break
  case 'slider':value=title+'<div class="cxCarousel" data-auto="'+(parseInt(d.auto)||0)+'">'+list(x=>x.url?action(x.url,img(x.photo,x.alt),'cxSlide'):img(x.photo,x.alt),'cxSlides')+
  (gallery.length>1?'<div class="row"><button type="button" class="cxAct" aria-label="이전 사진">←</button><span class="cxTime">1 / '+gallery.length+'</span><button type="button" class="cxAct" aria-label="다음 사진">→</button></div>':'')+'</div>';break
@@ -1373,7 +1377,7 @@ function contentRender(b,doc,s){
  const txt={spotify:'Spotify',soundcloud:'SoundCloud',vimeo:'Vimeo',movie:'영상',audio:'오디오'}[b.kind]
  value=title+btn('media','▶ '+txt+' 불러오기')+action(url,esc(new URL(url).hostname)+' ↗','cxNote');break
  }
- case 'menuList':value=title+list(x=>card('<div class="row">'+itemTitle(x.label)+'<span>'+esc(x.price)+'</span></div>'+desc(x.body)));break
+ case 'menuList':value=title+list(x=>card((x.photo?'<img class="mnPic" loading="lazy" alt="" src="'+esc(x.photo)+'">':'')+'<div class="row">'+itemTitle(x.label)+'<span>'+esc(x.price)+'</span></div>'+desc(x.body)));break
  case 'statsBox':value=title+list(x=>card(desc(x.metric)+'<span class="cxDigits">'+esc(x.value)+'</span>'),'cxGrid');break
  case 'profileCard':value=card(img(d.photo,d.label)+title+body+(url?action(url,'프로필 열기 ↗','cxOutline'):''));break
  case 'steps':value=title+list((x,i)=>card('<div class="micro">STEP '+(i+1)+'</div>'+itemTitle(x.label)+desc(x.body)));break
@@ -2345,7 +2349,7 @@ function guestAfter(root,slug){
  }
 }
 const roles={owner:'소유자',editor:'편집자',analyst:'분석가'}
-let sites=[],siteRole='owner',dashView=new URLSearchParams(location.search).get('tab')==='growth'?'growth':'stats',saved='',pageBusy=false
+let premium=null,sites=[],siteRole='owner',dashView=new URLSearchParams(location.search).get('tab')==='growth'?'growth':'stats',saved='',pageBusy=false
 const configKeys=['title','summary','ga','meta','tt']
 function settings(){
  const cfg={index:$('allowIndex').checked}
@@ -2509,7 +2513,7 @@ async function studioTools(root,call,h){
  const s=await call('studioInfo'),plan=s.plan||{},campaign=s.campaign
  if(!area.isConnected||!s.queue)return
  const status=plan.ended?'해지됨':plan.failed?'갱신 결제 확인 필요':plan.active?'이용 중':plan.ongoing?'기간 종료':'무료 이용 중'
- area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>내 서비스 구독</h2><p>'+status+'</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>유료 구독은 아직 열리지 않았어요. 현재 기능은 그대로 이용할 수 있어요.</small>')+'</section>'+
+ area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>프리미엄</h2><p>'+(premium?.on?'이용 중':status)+'</p>'+(premium?.on&&premium.until&&!plan.active?'<small>'+esc(bizDate(premium.until))+'까지</small>':'')+'<p>만지는 연출 14종을 공개한 페이지에 쓸 수 있어요.</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>결제는 준비 중이에요. 먼저 쓰고 싶으면 <a href="mailto:hello@gujopick.com?subject=ME%20프리미엄%20신청">hello@gujopick.com</a>으로 페이지 주소를 보내 주세요.</small>')+'</section>'+
  '<section class="panel"><b class="mePill">USD · JPY</b><h2>해외 결제 확인</h2><p>외화 상품별로 전용 Stripe 링크를 연결하세요. 통화와 금액이 일치하는 결제만 집계해요.</p><div class="cols">'+['usd','jpy'].map(k=>'<b>'+fxLabel(k,s.fx[k]||0)+'</b>').join('')+'</div><small>환불·수수료 차감 전 누적 금액이에요. 원화 매출과 분리해요.</small>'+
  '<details><summary>최근 결제 30건</summary>'+s.payments.map(r=>'<p>'+esc(r.title)+' · '+fxLabel(r.ccy,r.amount)+'<small>'+bizDate(r.created)+'</small></p>').join('')+'</details><label>예상 정산 계산 · 환율과 수수료 직접 입력<select data-ccy><option value="usd">USD</option><option value="jpy">JPY</option></select></label><label>1달러 또는 1엔당 원화<input type="number" data-fx min="0" step="any"></label><label>수수료율 (%)<input type="number" min="0" max="100" step="any" value="0" data-fee></label><p data-total></p></section>'+
  '<section class="panel"><h2>광고 매칭</h2><small>페이지 소개·직업·태그와 모집 키워드가 겹치는 순서로 추천해요. 계약은 광고주와 직접 협의하세요.</small>'+
@@ -2954,10 +2958,20 @@ function draw(d,slug){
  }
  contentAfter(root,d,slug);businessAfter(root,d,slug);guestAfter(root,slug);portal(root,d,s);artPaint(root,d,s)
  window.GP_ME_LOOK?.apply(root,s,pub?null:$('screen'))
+ if(pub)staged(root,d,s)
  if(!pub)UI?.preview(root,d)
  $('screen').querySelectorAll('.album button').forEach((b,i)=>b.onclick=()=>{$('light').querySelector('img').src=d.gallery[i];$('light').showModal()})
  if(pub){$('qr').onclick=()=>card(true);$('story').onclick=()=>card(false)}
  if(pub)$('profileShare').onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
+}
+// 연출을 고른 페이지는 연출 파일을 불러와 그 위에 얹는다. 못 불러오면 원래 페이지가 그대로 보인다
+function staged(root,d,s){
+ if(!s.look?.act)return
+ if(window.GP_ME_ACTS)return window.GP_ME_ACTS.apply(root,d)
+ const show=()=>{root.style.visibility=''},file=document.createElement('script')
+ root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=4'
+ file.onload=()=>{if(root.isConnected)window.GP_ME_ACTS?.apply(root,d);show()};file.onerror=show
+ document.head.append(file)
 }
 // 시안 비교처럼 다른 자리에 같은 모습으로 그릴 때 쓴다
 function renderTo(host,d){
@@ -3001,7 +3015,7 @@ if(pub){
  $('screen').textContent='프로필을 불러오고 있어요.'
  const show=d=>{document.title=d.config?.title||d.name+' · 구조픽 ME';draw(d,slug)}
  if(demo){
- const preview=window.GP_ME_TEMPLATES?.find(t=>t.id===new URLSearchParams(location.search).get('preview'))
+ const own=$('gpDocument'),preview=own?{doc:JSON.parse(own.textContent)}:window.GP_ME_TEMPLATES?.find(t=>t.id===new URLSearchParams(location.search).get('preview'))
  if(preview){
   show(preview.doc)
   for(const key of ['profileShare','qr'])$(key).parentElement.remove()
@@ -3254,7 +3268,7 @@ async function mine(h=''){
  if(!igReturn)igChannelBack=''
  const r=await api('mine',{h})
  if(h&&h!==r.handle)throw Error('페이지 권한을 확인해 주세요.')
- logged=!r.login;sites=r.sites||[];siteRole=r.role||'owner';known=r.handle||'';rev=r.rev||0;published=!!r.visible;opened=''
+ logged=!r.login;premium=r.premium||null;sites=r.sites||[];siteRole=r.role||'owner';known=r.handle||'';rev=r.rev||0;published=!!r.visible;opened=''
  if(r.doc){
  $('handle').value=r.handle
  loadCfg(r.doc.config)
@@ -3264,12 +3278,13 @@ async function mine(h=''){
  siteMenu();saved=snapshot()
 }
 function login(){
- modal('구조픽 로그인','<p>공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
+ const toDash=enteredDash // 창이 떠 있는 동안 값이 바뀔 수 있어 연 순간의 목적지를 기억한다
+ modal('구조픽 로그인','<p>'+(toDash?'로그인하면 내 페이지와 들어온 주문, 예약, 방문 통계를 볼 수 있어요.':'공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.')+'</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
  async function after(){
-  const draft=!enteredDash&&!rev?{doc:read(),handle:$('handle').value}:null
+  const draft=!toDash&&!rev?{doc:read(),handle:$('handle').value}:null
   await mine();if(!logged)throw Error('로그인을 확인해 주세요.')
   $('modal').close();resetHistory()
-  if(enteredDash){dashboard();return}
+  if(toDash){dashboard();return}
   if(draft){
    if(rev){
     if(sites.filter(x=>x.role==='owner').length>=20)return toast('페이지가 20개라 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
@@ -3748,7 +3763,7 @@ designInit();deck();studioStart()
 UI=window.GP_ME_STUDIO?.({
  $,esc,ico,toast,modal,api,swap,classifyJob,applyDoc,hydrateImage,renderTo,names,sets,single,unit,sorted,defaults,freshStyle,artDefaults,bizStatus,businessNames,deck,refresh,panel,palette,insertPaletteBlock,pushUndo,switchTo,syncStyle,designSync,dxExtract,dxLogo,shrink,artRoom,sellerImport,changeSite,publish,copy,share,expand,login,dashboard,snapshot,
  get blocks(){return blocks},get style(){return style},set style(v){style=v},get theme(){return theme},get photo(){return photo},get gallery(){return gallery},
- get opened(){return opened},set opened(v){opened=v},get activeTab(){return activeTab},get known(){return known},get rev(){return rev},get published(){return published},get logged(){return logged},
+ get opened(){return opened},set opened(v){opened=v},get activeTab(){return activeTab},get known(){return known},get rev(){return rev},get published(){return published},get logged(){return logged},get premium(){return premium},
  get sites(){return sites},get siteRole(){return siteRole},get dashView(){return dashView},set dashView(v){dashView=v},get saved(){return saved},get initial(){return initial},get entered(){return enteredDash},set entered(v){enteredDash=v}
 })||null
 if(UI){deck();panel('layout')}
@@ -3786,9 +3801,11 @@ startME().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).fin
   }catch{}
  }
  lastSnap=snapNow()
+ const entry=location.pathname==='/me/dashboard'&&!logged
  if(UI)UI.ready(!tplId&&new URLSearchParams(location.search).get('start')!=='import')
  else if(!rev&&!known&&!tplId&&!enteredDash&&!$('modal').open&&!$('name').value&&new URLSearchParams(location.search).get('start')==='1')$('quickME').click()
  if(!tplId&&!enteredDash&&!$('modal').open&&new URLSearchParams(location.search).get('start')==='import')$('moveME').click()
+ if(entry&&!$('modal').open){enteredDash=true;login()}
 })
 })()
 </script><script defer src="/site-visits.js?v=4"></script></body></html>

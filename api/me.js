@@ -55,13 +55,22 @@ async function directory(res){
  return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
 }
 
+// 구조픽이 직접 만들어 둔 예시 페이지. 회원 페이지와 같은 주소로 열린다
+let samples
+function show(h){
+ // 예시를 못 읽어도 회원 페이지는 열려야 한다
+ if(!samples)try{const box={};new Function('window',readFileSync(path.join(process.cwd(),'me-show.js'),'utf8'))(box);samples=box.GP_ME_SHOW||{}}catch(e){console.error('me-show',e.message);samples={}}
+ return Object.hasOwn(samples,h)?samples[h]:null
+}
 async function publicSite(req,res){
  const photo=typeof req.query.portrait==='string'
  const h=String(photo?req.query.portrait:req.query.mehandle||'').normalize('NFC').toLowerCase()
  if(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h))return res.status(404).end()
  const sample=h==='demo'
- let doc
- if(!sample){
+ const own=show(h)
+ let doc=own
+ if(own&&photo){res.setHeader('Location',own.photo);return res.status(302).end()}
+ if(!sample&&!own){
  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'read',sid:'',h}),signal:AbortSignal.timeout(15000)})
  if(!r.ok)throw Error()
  const data=await r.json()
@@ -79,12 +88,13 @@ async function publicSite(req,res){
  const robot=index?'index,follow,max-image-preview:large':'noindex,follow'
  const title=esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
  const url='https://gujopick.com/@'+encodeURIComponent(h)
- const image=doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
+ const image=own?'https://gujopick.com'+own.photo:doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
  const details=index?publicDetails(doc,url,image):null
  const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
  const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
- if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument">'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
+ if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument"'+(own?' data-show':'')+'>'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
+ if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=4"></script><script src="/me-look.js')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status((doc||sample)?200:404).send(html)
 }
