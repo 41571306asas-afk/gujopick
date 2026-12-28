@@ -105,11 +105,16 @@ function baseExtras(o){
   if(o.kind==='photo'&&o.use&&!o.pay)return '<p class="ok">크레딧 '+o.use+'장 사용</p>'
   if(o.bankCode){
    if(o.paid)return '<p class="ok">크레딧 '+o.credits+'장 지급 · '+esc(o.bankCode)+'</p>'
-   const bank=db.creditBank
-   if(!bank)return '<p>계좌 확인이 필요합니다. 송금하지 마세요.</p>'
-   return '<p><b>'+esc(bank.bank)+' '+esc(bank.account)+'</b> · 예금주 '+esc(bank.holder)+'</p><p>입금액 '+won(o.price)+' · 입금자명 <b>'+esc(o.bankCode)+'</b></p><p class="muted">'+(db.test?'시험용입니다. 실제 송금하지 마세요.':'받는 분 통장 표시란에 위 입금자명을 입력해 주세요. 관리자가 입금을 확인하면 충전됩니다.')+'</p>'
+   if(o.status==='입금 대기')return deposit(o)
+   return ''
   }
   return ''
+}
+function deposit(o){
+   const card=!db.pay||user?.role==='owner'?'':'<p><a class="btn" href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">'+(o.paying?'결제 확인하기':'카드로 결제')+'</a></p>'
+   const bank=db.creditBank
+   if(!bank)return card||'<p>계좌 확인이 필요합니다. 송금하지 마세요.</p>'
+   return card+'<p><b>'+esc(bank.bank)+' '+esc(bank.account)+'</b> · 예금주 '+esc(bank.holder)+'</p><p>입금액 '+won(o.price)+' · 입금자명 <b>'+esc(o.bankCode)+'</b></p><p class="muted">'+(db.test?'시험용입니다. 실제 송금하지 마세요.':'받는 분 통장 표시란에 위 입금자명을 입력해 주세요. 관리자가 입금을 확인하면 충전됩니다.')+'</p>'
 }
 async function load(){
  try{
@@ -185,7 +190,12 @@ function controls(o,admin){
  const tag=o.test?' <span class="status">시험</span> ':''
  if(!o.paid)return tag+(o.status==='입금 대기'?btn('voidBuy','입금 전 취소'):'')
  const h=o.hold
- return tag+(o.refunded?' 반환 완료 '+won(o.refunded):'')+(h?`<p>환불 대기 ${h.n}장 · ${won(h.won)} · ${esc(h.reason)}</p>`+(admin?btn('refunded','송금 후 환불 확정')+btn('denyRefund','거절·복구'):''):admin?'':o.available?btn('refund','환불 요청 · 최대 '+o.available+'장'):o.available==null?' 기존 충전은 관리자 문의':'')
+ return tag+(o.refunded?' 반환 완료 '+won(o.refunded):'')+(h?`<p>환불 대기 ${h.n}장 · ${won(h.won)} · ${esc(h.reason)}</p>`+(admin?(o.card?`<button class="btn" onclick="cardBack(${db.creditOrders.indexOf(o)})">카드 ${won(h.won)} 취소</button> `:'')+btn('refunded','송금 후 환불 확정')+btn('denyRefund','거절·복구'):''):admin?'':o.available?btn('refund','환불 요청 · 최대 '+o.available+'장'):o.available==null?' 기존 충전은 관리자 문의':'')
+}
+window.cardBack=i=>{
+ const o=db.creditOrders[i]
+ if(!o.hold||!confirm(o.email+' · 카드 결제 '+won(o.hold.won)+'을 취소할까요? 취소하면 되돌릴 수 없습니다.'))return
+ return run(async()=>{const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'refund',id:o.receipt,amount:o.hold.won})}),d=await r.json();if(!r.ok||d.error)throw Error(d.error||'카드 취소를 확인하지 못했습니다.');await refresh();render()})
 }
 window.settle=(i,op)=>{
  const o=db.creditOrders[i],b={op,id:o.receipt,key:crypto.randomUUID()}

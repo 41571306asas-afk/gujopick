@@ -7,6 +7,7 @@ import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
+import {mode as payMode} from '../pay/payple.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private,no-store')
  try{
@@ -42,7 +43,7 @@ export default async function handler(req,res){
     if(cfg?.account)data.depositInfo=[cfg.bank,cfg.account,cfg.holder].join(' ')
    }
    if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)
-   return res.json({...data,maker:siteOn(),pushKey:preview?null:settings()?.pub})
+   return res.json({...data,pay:payMode()!=='off',maker:siteOn(),pushKey:preview?null:settings()?.pub})
   }
   if(b.action==='verifyDomain'){
    check(!preview,'프리뷰에서는 실제 DNS를 연결하지 않습니다.',409)

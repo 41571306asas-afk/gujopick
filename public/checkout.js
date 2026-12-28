@@ -91,7 +91,10 @@ async function list(){
 }
 async function init(){
  if(receipt)return checkout('me',receipt)
- if(params.has('main'))return checkout('main',params.get('main'))
+ if(params.has('main')||params.has('plan')){
+  const {open}=await import('/pay.js'),plan=params.has('plan')
+  return open(params.get('main')||params.get('plan'),plan,params.get('pay'),()=>plan?list():checkout('main',params.get('main')))
+ }
  if(params.has('shop'))return store(params.get('shop'))
  return list()
 }

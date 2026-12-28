@@ -89,7 +89,7 @@ export function report(s,test,today=day(),month=today.slice(0,7)){
   if(o.kind!=='service')continue
   if(o.paid)paid(o,o.paid,o.quote.price)
   if(o.status==='입금 대기')r.unpaid+=o.quote.price
-  for(const b of o.plan?.bills||[])cash(b.date,b.price)
+  for(const b of o.plan?.bills||[]){cash(b.date,b.price);for(const x of b.refunds||[])cash(x.date,-x.amount)}
   const refunds=o.refundHistory||[]
   for(const x of refunds)cash(x.date,-x.amount)
   if((o.refund||0)>refunds.reduce((a,x)=>a+x.amount,0))r.unknown++

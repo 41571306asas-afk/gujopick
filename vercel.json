@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
+  "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"},{"path":"/api/pay","schedule":"0 1 * * *"}],
   "framework": null,
   "regions": ["icn1"],
   "buildCommand": "node build.mjs",
@@ -248,6 +248,7 @@
   ],
   "functions": {
     "api/projects.js": {"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json}"},
+    "api/pay.js": {"maxDuration": 120},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"
