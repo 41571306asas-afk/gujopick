@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto'
 import {account} from '../studio/auth-recovery.mjs'
 import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
+import {follow,followRequest} from '../sales/server.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  if(req.method==='GET'&&req.query?.mevia){
@@ -48,8 +49,13 @@ export default async function handler(req,res){
   }
   const r=await account({op,p,sid})
   const {d}=r
-  if(d.session){session(d.session);delete d.session
+  const sale=!!req.headers.cookie?.includes('__Host-gpsale=') // 영업 링크로 온 고객만
+  if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
+  if(d.session){
+   const linked=sale&&(op==='register'||op==='login')?await follow(req,d.session):''
+   session(d.session);delete d.session
    if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-mevia='))res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),'__Host-mevia=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'])
+   if(linked)res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie')].flat().concat(linked))
   }
   if(op==='getViewerAccess'&&r.ok&&!d.user&&sid)session();
   return res.status(r.status).json(d);

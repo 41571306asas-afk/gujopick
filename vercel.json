@@ -7,6 +7,7 @@
   "outputDirectory": "public",
   "rewrites": [
     {"source":"/me-sitemap.xml","destination":"/api/me?directory=1"},
+    {"source":"/r/:code","destination":"/api/tm?sale=:code"},
     {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},
     {"source":"/site/:key","destination":"/api/projects?trial=:key"},
     {"source": "/diagnosis", "destination": "/diagnosis.html"},
