@@ -71,7 +71,7 @@ function live(p,label){
  const next=()=>{while(run<2&&wait.length&&turn===LIVE.turn){const f=wait.shift();if(seen.has(f)&&!$('iframe',f)){run++;draw(f).catch(()=>{}).finally(()=>{run--;next()})}}}
  const draw=async f=>{
   const pkg=await pkgOf(f.closest('[data-t]').dataset.t),html=await pageOf(make(pkg,p,label,SAMPLE),{tpl:pkg});if(turn!==LIVE.turn||!seen.has(f))return
-  const v=document.createElement('iframe'),k=f.clientWidth/1280;v.setAttribute('sandbox','allow-scripts');v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.transform=`scale(${k})`
+  const v=document.createElement('iframe'),k=f.clientWidth/1280;v.setAttribute('sandbox','allow-scripts');v.scrolling='no';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.transform=`scale(${k})`
   await new Promise(ok=>{const t=setTimeout(ok,6000);v.onload=()=>{clearTimeout(t);setTimeout(ok,700)};v.srcdoc=html;f.append(v)});if(turn===LIVE.turn&&seen.has(f))f.classList.add('live')
  }
  LIVE.io=new IntersectionObserver(es=>{for(const e of es){const f=e.target;if(e.isIntersecting){seen.add(f);if(!wait.includes(f))wait.push(f)}else{seen.delete(f);$('iframe',f)?.remove();f.classList.remove('live')}}next()},{rootMargin:innerWidth<700?'80px':'240px'})
