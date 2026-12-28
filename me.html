@@ -604,7 +604,7 @@ function bizExport(list){
   if(/^[=+@\-＝＋－＠]/u.test(value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff]/gu,'')))value="'"+value
   return '"'+value.replace(/"/g,'""')+'"'
  }
- const table=[['접수시각(KST)','구분','제목','상태','이름','연락처','응답','선택','날짜','수량','요청 금액(원)','태그','할인 코드','Stripe 결제 확인','배송지','배송 상태','택배사','운송장'],...list.map(r=>[bizDate(r.created),businessNames[r.kind],r.label,(r.kind==='guest'?bizGuestStatus:bizStatus)[r.status],r.name,r.contact,r.message,r.choice,r.date,['reservation','digital','goods'].includes(r.kind)?r.qty:'',r.amount||'',(r.tags||[]).join(', '),r.coupon||'',r.settled?'확인':'',r.address,shipStates[r.shipping?.state],r.shipping?.carrier,r.shipping?.tracking?"'"+r.shipping.tracking:''])]
+ const table=[['접수시각(KST)','구분','제목','상태','이름','연락처','응답','선택','날짜','수량','요청 금액(원)','태그','할인 코드','Stripe 결제 확인','배송지','배송 상태','택배사','운송장','주문번호'],...list.map(r=>[bizDate(r.created),businessNames[r.kind],r.label,(r.kind==='guest'?bizGuestStatus:bizStatus)[r.status],r.name,r.contact,r.message,r.choice,r.date,['reservation','digital','goods'].includes(r.kind)?r.qty:'',r.amount||'',(r.tags||[]).join(', '),r.coupon||'',r.settled?'확인':'',r.address,shipStates[r.shipping?.state],r.shipping?.carrier,r.shipping?.tracking?"'"+r.shipping.tracking:'',bizProducts.includes(r.kind)?r.id.slice(0,13).toUpperCase():''])]
  const url=URL.createObjectURL(new Blob(['\ufeff'+table.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
  const a=document.createElement('a')
  a.href=url;a.download='gujopick-inbox-'+new Date().toISOString().slice(0,10)+'.csv';a.click()
@@ -631,7 +631,7 @@ async function businessDashboard(root,handle){
  if(!rows.length){wrap.insertAdjacentHTML('beforeend','<div class="panel"><h2>아직 접수된 내역이 없어요.</h2><p class="muted">문의, 예약, 투표와 주문 요청을 여기서 확인할 수 있어요.</p></div>');return}
  if(rows.some(r=>r.kind==='guest'))wrap.insertAdjacentHTML('beforeend','<div class="panel"><b>방명록 공개 관리</b><small>처음에는 비공개로 접수돼요. 이름과 내용에 개인정보가 없는지 확인한 뒤 공개 승인하세요. 상태를 바꾸면 다시 숨길 수 있어요.</small></div>')
  const opts=names=>Object.entries(names).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')
- wrap.insertAdjacentHTML('beforeend','<div class="panel"><div class="cols"><select aria-label="접수 구분"><option value="">모든 유형</option>'+opts(businessNames)+'</select><select aria-label="접수 상태"><option value="">모든 상태</option>'+opts(bizStatus)+'</select></div><input type="search" placeholder="제목, 이름, 연락처, 내용 검색" aria-label="접수 검색" style="margin:12px 0"><div class="row"><b data-count></b><button class="accent" data-export>CSV 저장 ↓</button><button class="accent" data-email>구독자 메일 초안</button></div><small>검색한 항목만 내려받아요. 고객 정보는 접수 목적에 맞게 안전하게 관리하세요.</small></div><div data-results></div>')
+ wrap.insertAdjacentHTML('beforeend','<div class="panel"><div class="cols"><select aria-label="접수 구분"><option value="">모든 유형</option>'+opts(businessNames)+'</select><select aria-label="접수 상태"><option value="">모든 상태</option>'+opts(bizStatus)+'</select></div><input type="search" placeholder="주문번호, 운송장, 제목, 이름, 연락처 검색" aria-label="접수 검색" style="margin:12px 0"><div class="row"><b data-count></b><button class="accent" data-export>CSV 저장 ↓</button><button class="accent" data-email>구독자 메일 초안</button></div><small>검색한 항목만 내려받아요. 고객 정보는 접수 목적에 맞게 안전하게 관리하세요.</small></div><div data-results></div>')
  const [type,status]=wrap.querySelectorAll('select'),find=wrap.querySelector('input'),list=wrap.querySelector('[data-results]'),csv=wrap.querySelector('[data-export]'),mail=wrap.querySelector('[data-email]')
  const tags=document.createElement('select');tags.setAttribute('aria-label','고객 태그 필터')
  find.parentElement.after(tags)
@@ -669,7 +669,7 @@ async function businessDashboard(root,handle){
   status.value=oldStatus
   const q=find.value.trim().toLowerCase()
   const from=reports.querySelector('[data-start]').value,to=reports.querySelector('[data-end]').value
-  const items=rows.filter(r=>(!from||Date.parse(r.created)>=Date.parse(from)-32400000)&&(!to||Date.parse(r.created)<Date.parse(to)+54000000)&&(!onDay.value||r.kind==='reservation'&&r.date===onDay.value)&&(!delivery.value||r.kind==='goods'&&['active','done'].includes(r.status)&&(r.shipping?.state||'waiting')===delivery.value)&&matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,r.shipping?.tracking,r.address,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
+  const items=rows.filter(r=>(!from||Date.parse(r.created)>=Date.parse(from)-32400000)&&(!to||Date.parse(r.created)<Date.parse(to)+54000000)&&(!onDay.value||r.kind==='reservation'&&r.date===onDay.value)&&(!delivery.value||r.kind==='goods'&&['active','done'].includes(r.status)&&(r.shipping?.state||'waiting')===delivery.value)&&matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,r.shipping?.tracking,r.address,r.id,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
   wrap.querySelector('[data-count]').textContent=items.length+'건 · 신규 '+items.filter(r=>r.status==='new').length+'건'
   salesBreakdown(items,reports)
   csv.disabled=!items.length
@@ -707,7 +707,7 @@ async function businessDashboard(root,handle){
   for(const r of items.slice(0,limit)){
    const card=document.createElement('article')
    card.className='panel'
-   const extra=[r.address,r.status!=='cancelled'&&shippingText(r.shipping),r.settled?'Stripe 결제 확인됨':'',r.notified==='accepted'?'알림톡 접수':r.notified?'알림톡 내역 확인':'',...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='reservation'?(r.qty||1)+'명':['goods','digital'].includes(r.kind)?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
+   const extra=[bizProducts.includes(r.kind)&&'주문번호 '+r.id.slice(0,13).toUpperCase(),r.address,r.status!=='cancelled'&&shippingText(r.shipping),r.settled?'Stripe 결제 확인됨':'',r.notified==='accepted'?'알림톡 접수':r.notified?'알림톡 내역 확인':'',...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='reservation'?(r.qty||1)+'명':['goods','digital'].includes(r.kind)?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
    card.innerHTML='<div class="row"><span class="eyebrow">'+esc(businessNames[r.kind])+'</span><small>'+esc(bizDate(r.created))+'</small></div><h2>'+esc(r.label)+'</h2><p>'+esc([r.name,r.contact].filter(Boolean).join(' · '))+'</p>'+(extra.length?'<p class="accent">'+esc(extra.join(' / '))+'</p>':'')+(r.message?'<p style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>':'')+'<div class="row" style="margin-top:10px"><select aria-label="처리 상태" style="width:145px;margin:0">'+opts(r.kind==='subscribe'?{new:'수신 동의',cancelled:'수신 철회'}:r.kind==='guest'?bizGuestStatus:r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizProducts.includes(r.kind)?{new:'주문 접수',active:'결제 확인',done:'처리 완료',cancelled:'주문 취소'}:bizStatus)+'</select>'+(bizMail(r.contact)&&r.status!=='cancelled'?'<a class="accent" href="mailto:'+esc(r.contact)+'">개별 메일 ↗</a>':'')+'<button class="warn">삭제</button></div>'
    list.append(card)
    if(['reservation','digital','vod','goods'].includes(r.kind)&&/^01[016789]\d{7,8}$/.test((r.contact||'').replace(/[- ]/g,''))){
@@ -1299,7 +1299,7 @@ function reportsAfter(r,handle,days){
  const countries=(r.countries||[]).map(x=>({name:region(x.name),n:x.n}))
  const campaigns=r.campaigns||[]
  const table=(caption,cols,rows)=>'<div class="repScroll" tabindex="0" role="region" aria-label="'+esc(caption)+'"><table><caption>'+esc(caption)+'</caption><thead><tr>'+cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>i?'<td>'+esc(v)+'</td>':'<th scope="row">'+esc(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'
- const daily=(r.daily||[]).slice().reverse().map(x=>[x.date,fmt(x.visitors),fmt(x.views)])
+ const daily=(r.daily||[]).slice().reverse().map(x=>[x.date,fmt(x.visitors),fmt(x.views),fmt(x.taps||0)])
  const measures=(h,s)=>[h,fmt(s.visitors),fmt(s.views),fmt(s.clicks),percent(s)]
  const others=!handle?[]:Array.from(new Set((sites||[]).map(x=>x.handle).filter(x=>x&&x!==handle)))
  const home=handle?'@'+handle:'현재 페이지'
@@ -1310,13 +1310,16 @@ function reportsAfter(r,handle,days){
  '</style><div class="panel"><div class="row"><h2>링크를 누른 방문자 비율</h2><span class="repPercent">'+percent(r)+'</span></div><div class="repDial"><i style="width:'+Math.min(100,parseFloat(percent(r))||0)+'%"></i></div><small>'+fmt(r.visitors)+'명 중 '+fmt(r.clicked||0)+'명이 링크를 한 번 이상 눌렀어요.</small></div>'+
  '<div class="cols rankGrid"><div class="panel"><h2>캠페인별 유입</h2><small>캠페인 태그 기준 · 상위 30개 조회수</small><br>'+ranks(campaigns,false)+'</div><div class="panel"><h2>접속 국가</h2><small>접속 위치 추정치 · 상위 50개 조회수</small><br>'+ranks(countries,false)+'</div></div>'+
  '<div class="panel"><div class="row"><h2>조회당 클릭률</h2><b class="repPercent">'+ctr({n:r.views,clicks:r.clicks})+'</b></div><small>클릭수 ÷ 조회수 × 100. 반복 클릭으로 100%를 넘을 수 있어요. 도시와 기기는 한국 시간 기준 하루 첫 접속의 추정값이에요.</small></div><div class="cols rankGrid">'+breakdown('도시 상위 50',r.cities)+breakdown('기기',r.devices)+'</div>'+
+ '<div class="panel"><h2>다른 날 다시 방문한 사람 · '+fmt(r.returning||0)+'명</h2><small>조회 기간 중 한국 시간으로 서로 다른 날에 방문한 브라우저 수예요. 채널별로는 같은 채널로 이틀 이상 방문한 경우만 집계해요.</small>'+table('일별 첫 유입 경로 기준',['채널','조회','클릭','재방문'],(r.channels||[]).map(x=>[new Map(channels).get(x.name)||(x.name==='direct'?'직접·알 수 없음':'기타'),fmt(x.n),fmt(x.taps||0),fmt(x.repeats||0)]))+'</div>'+
  '<div class="panel"><div class="row"><h2>기간별 보고서</h2><small>'+esc(since)+' – '+esc(until)+'</small></div>'+
  '<div class="repControls"><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="30" value="'+selected+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
- '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · 최근 '+selected+'일 · 한국 시간',['날짜','방문자','조회수'],daily)+'</details>'+
+ '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · 최근 '+selected+'일 · 한국 시간',['날짜','방문자','조회수','클릭'],daily)+'</details>'+
  '<div class="repControls"><button type="button" class="btn ghost" data-export>CSV 저장 ↓</button><button type="button" class="btn ghost" data-sheet>시트용 복사</button></div><small data-info>현재 페이지의 기간 합계, 일별 방문, 유입 경로, 링크, 캠페인, 국가별 집계를 내보내요.</small>'+
  (others.length?'<div class="repControls"><button type="button" class="accent" data-compare>전체 '+(others.length+1)+'개 페이지 비교하기 →</button></div><div data-compare-body aria-live="polite"></div>':'')+'</div>'+
  (handle?'<details class="panel"><summary>캠페인 링크 만들기</summary><p class="repMuted">게시물마다 다른 캠페인 이름을 쓰면 유입을 구분할 수 있어요.'+(published?'':' 현재 페이지는 비공개예요. 공개 후 공유해 주세요.')+'</p><div class="cols"><label>공유 채널<select data-channel>'+channels.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>캠페인 이름<input data-campaign maxlength="48" placeholder="spring_01" autocomplete="off" autocapitalize="off"></label></div><small>한글·영문 소문자·숫자·밑줄·하이픈만 사용해 주세요. 개인 정보는 입력하지 마세요.</small><output class="repOutput" aria-live="polite" data-url></output><div class="repControls"><button type="button" class="btn" data-copy>링크 복사</button></div></details>':'')
  const get=q=>root.querySelector(q)
+ const search=$('clickFind')
+ if(search)search.oninput=()=>{$('clickRanks').innerHTML=ranks(r.links.filter(x=>x.name.toLowerCase().includes(search.value.trim().toLowerCase())),false)}
  const range=get('input[type=range]')
  range.oninput=()=>get('#repRange').textContent='최근 '+range.value+'일'
  get('[data-apply]').onclick=()=>{period=Number(range.value);dashboard()}
@@ -1330,7 +1333,9 @@ function reportsAfter(r,handle,days){
    const row=(...x)=>rows.push([h,since,until,...x,...Array(Math.max(0,8-x.length)).fill('')])
    row('기간 합계','',s.visitors,s.views,s.clicks,s.clicked,percent(s),ctr({n:s.views,clicks:s.clicks}))
    for(const [key,label] of [['cities','도시'],['devices','기기']])for(const x of s[key]||[])row(label,x.name,'',x.n,x.clicks,'','',ctr(x))
-   for(const x of s.daily||[])row('일별 방문',x.date,x.visitors,x.views)
+   for(const x of s.daily||[])row('일별 방문',x.date,x.visitors,x.views,x.taps||0)
+   row('다른 날 재방문','',s.returning||0)
+   for(const x of s.channels||[])row('채널별 클릭',x.name,'',x.n,x.taps||0)
    for(const [key,name] of [['channels','유입 경로'],['links','링크 클릭'],['campaigns','캠페인'],['countries','국가']])for(const x of s[key]||[])row(name,key==='countries'?region(x.name):x.name,'','','','','',x.n)
   }
   return rows.map(row=>row.map(cell).map(v=>delim===','?'"'+v.replaceAll('"','""')+'"':v.replaceAll('"','”')).join(delim)).join('\r\n')
@@ -1970,7 +1975,7 @@ async function receiptView(type,token){
   const slot=$('privateOp')
   if(type==='receipt'&&['goods','digital','vod','reservation'].includes(r.kind)){
    const info=document.createElement('p')
-   info.textContent=[r.date,r.choice,r.qty&&r.qty+(r.kind==='reservation'?'명':'개'),r.amount?'요청 금액 '+bizWon(r.amount):'',r.settled?'Stripe 결제 확인':'',shippingText(r.shipping)].filter(Boolean).join(' · ')
+   info.textContent=[r.orderNo&&'주문번호 '+r.orderNo,r.date,r.choice,r.qty&&r.qty+(r.kind==='reservation'?'명':'개'),r.amount?'요청 금액 '+bizWon(r.amount):'',r.settled?'Stripe 결제 확인':'',shippingText(r.shipping)].filter(Boolean).join(' · ')
    slot.before(info)
    if(r.kind==='reservation'&&r.status==='active'&&r.date){
     const cal=document.createElement('button');cal.className='btn ghost wide';cal.textContent='확정 일정 저장';cal.onclick=()=>calendarDownload(r);slot.before(cal)
@@ -2487,7 +2492,7 @@ async function dashboard(){
  if(seq!==request)return
  if(r.login){logged=false;location.reload();return}
  const max=Math.max(1,...r.daily.map(x=>x.views))
- $('dashBody').innerHTML='<div class="kpis">'+['방문자','조회수','링크 클릭'].map((t,i)=>'<div class="panel"><small>'+t+'</small><b>'+fmt([r.visitors,r.views,r.clicks][i])+'</b></div>').join('')+'</div><div class="panel"><div class="row"><h2>일별 방문 추이</h2><small><span style="color:#2554ef">● 방문자</span>　<span style="color:#637ba6">● 조회수</span></small></div><div class="statsBar">'+r.daily.map((x,i)=>'<button data-day="'+i+'" aria-label="'+x.date+' 방문자 '+x.visitors+' 조회수 '+x.views+'"><i style="height:'+100*x.views/max+'%"></i><i style="height:'+100*x.visitors/max+'%"></i></button>').join('')+'</div><div class="row"><small>'+r.daily[0].date+'</small><small>'+r.daily.at(-1).date+'</small></div><p id="daily" class="accent"></p></div><div class="cols rankGrid"><div class="panel"><h2>유입 경로</h2><small>일별 첫 유입 경로 기준 조회수</small><br>'+ranks(r.channels,true)+'</div><div class="panel"><h2>링크별 클릭</h2><small>같은 버튼 이름은 합쳐서 표시해요.</small><br>'+ranks(r.links,false)+'</div></div><small>한국 시간 기준 · 본인 로그인 방문 제외 · 방문자는 기간 중 같은 브라우저를 한 번만 세요. 브라우저 저장 제한이나 기기 변경으로 오차가 생길 수 있어요. 최대 30일간 집계해요.</small>'
+ $('dashBody').innerHTML='<div class="kpis">'+['방문자','조회수','링크 클릭'].map((t,i)=>'<div class="panel"><small>'+t+'</small><b>'+fmt([r.visitors,r.views,r.clicks][i])+'</b></div>').join('')+'</div><div class="panel"><div class="row"><h2>일별 방문 추이</h2><small><span style="color:#2554ef">● 방문자</span>　<span style="color:#637ba6">● 조회수</span></small></div><div class="statsBar">'+r.daily.map((x,i)=>'<button data-day="'+i+'" aria-label="'+x.date+' 방문자 '+x.visitors+' 조회수 '+x.views+'"><i style="height:'+100*x.views/max+'%"></i><i style="height:'+100*x.visitors/max+'%"></i></button>').join('')+'</div><div class="row"><small>'+r.daily[0].date+'</small><small>'+r.daily.at(-1).date+'</small></div><p id="daily" class="accent"></p></div><div class="cols rankGrid"><div class="panel"><h2>유입 경로</h2><small>일별 첫 유입 경로 기준 조회수</small><br>'+ranks(r.channels,true)+'</div><div class="panel"><h2>링크별 클릭</h2><small>같은 버튼 이름은 합쳐서 표시해요.</small><input type="search" aria-label="클릭한 링크 검색" placeholder="링크 이름 검색" id="clickFind"><div id="clickRanks">'+ranks(r.links,false)+'</div></div></div><small>한국 시간 기준 · 본인 로그인 방문 제외 · 방문자는 기간 중 같은 브라우저를 한 번만 세요. 브라우저 저장 제한이나 기기 변경으로 오차가 생길 수 있어요. 최대 30일간 집계해요.</small>'
  document.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=btn.onfocus=()=>{$('daily').textContent=btn.getAttribute('aria-label')})
  $('dashBody').querySelector('.statsBar button:last-child').onclick()
  reportsAfter(r,known,period)
