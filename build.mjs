@@ -11,7 +11,7 @@ if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw 
 write(file,code.replaceAll(/userId:Or\(([OdK])\)/g,"userId:($1||null)").replace('if(r)await X.logout','await X.logout').replace('T.role==="customer"?n("button",{type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"', 'T.role==="customer"?n("button",{hidden:true,type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"').replace('placeholder:"예: ABCDE-23456"','placeholder:"GP- 접수번호 입력"').replace('z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})','z.receipt&&s("p",{className:"mt-3 text-xs font-bold",children:"접수번호 "+z.receipt}),z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})'));
 
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public']);
-const scripts='<script src="/delivery.js"></script><script src="/members.js"></script>';
+const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
@@ -184,6 +184,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       step>0&&s('button',{type:'button',disabled:pending,onClick:()=>move(step-1),children:'이전'}),
       s('button',{type:'submit',disabled:pending,children:pending?action+' 중…':login&&step?'로그인':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
     ]}),
+    !step&&s('gp-kakao',{}),
     login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'mailto:hello@gujopick.com',children:'초기화 문의'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
   ]});
 }
@@ -243,7 +244,6 @@ addContact(order,'.cockpit-ui{text-shadow:0 10px',`
 execFileSync('node',['--check',order]);
 
 for(const asset of ['forge-tall.webp','forge-colors.webp','forge-stories.webp','g63-open.webp','g63-mobile.mp4','forge13.html','forge13.mp4',...Array.from({length:7},(_,i)=>'forge13-'+i+'.webp')]) fs.copyFileSync(asset,'public/'+asset);
-{const {forgePublic}=await import('./experience/forge-public.mjs');fs.writeFileSync('public/forge13.html',forgePublic(fs.readFileSync('forge13.html','utf8')))}
 const forge={id:'detailing',name:'포지 오토 스튜디오',category:'자동차 랩핑 · 세차',headline:'지바겐, 새로운 빛을 입다',sub:'세차부터 전체 랩핑까지',desc:'스크롤에 맞춰 지바겐의 폼 세차부터 랩핑까지 영상으로 살펴보고, 랩핑 색상과 예상 견적을 확인해 보세요.',accent:'#087970',photo:'/forge13-1.webp',photoAlt:'스튜디오의 블랙 지바겐',structureLabel:'자동차 시공 영상 스크롤형 구조',layout:'detailing'};
 addContact(order,'structureLabel:"3D 시네마틱 스크롤형 구조"}];function Rp(e){','structureLabel:"3D 시네마틱 스크롤형 구조"},'+JSON.stringify(forge)+'];function Rp(e){');
 // Swap the two catalog positions without changing sample IDs or stored applications.
@@ -448,7 +448,7 @@ const target='public/assets/index-vf1xhrg0.js'
 const anchor='n(Zi,{title:"내 신청과 진행 상태"'
 const main=read(target)
 if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
-const mainNew=main.replace(anchor,'s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
+const mainNew=main.replace(anchor,'s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
 .replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)

@@ -1,0 +1,46 @@
+// The app secret and the service role stay in Edge Function secrets.
+const redirect_uri='https://gujopick.com/api/kakao'
+const valid=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)
+const json=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+const post=(url:string,init:RequestInit)=>fetch(url,{...init,redirect:'error',signal:AbortSignal.timeout(9000)})
+Deno.serve(async(req:Request)=>{
+ if(req.method!=='POST'||req.headers.has('origin')||!req.headers.get('content-type')?.startsWith('application/json'))return json({},403)
+ const key=Deno.env.get('KAKAO_REST_API_KEY')?.trim(),secret=Deno.env.get('KAKAO_CLIENT_SECRET')?.trim()
+ const ready=!!key&&!!secret
+ try{
+  const b=await req.json()
+  if(b.intent==='status')return json({enabled:ready})
+  if(!key||!secret)return json({error:'disabled'},503)
+  if(b.intent==='start'){
+   if(!valid(b.state))return json({error:'invalid'},400)
+   const params=new URLSearchParams({client_id:key,redirect_uri,response_type:'code',state:b.state})
+   return json({url:'https://kauth.kakao.com/oauth/authorize?'+params})
+  }
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))
+  const app_hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+  let sub_id='',verified_mail=''
+  if(b.intent==='login'||b.intent==='link'){
+   if(typeof b.code!=='string'||!b.code||b.code.length>2048||(b.intent==='link'&&!valid(b.sid)))return json({error:'invalid'},400)
+   const token=await post('https://kauth.kakao.com/oauth/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',client_id:key,client_secret:secret,redirect_uri,code:b.code})})
+   if(!token.ok)return json({error:'token'},400)
+   const {access_token}=await token.json()
+   if(!access_token)return json({error:'token'},400)
+   const profile=await post('https://kapi.kakao.com/v2/user/me',{method:'POST',headers:{Authorization:'Bearer '+access_token},body:new URLSearchParams({property_keys:'["kakao_account.email"]'})})
+   if(!profile.ok)return json({error:'profile'},400)
+   const {id,kakao_account:k}=await profile.json()
+   if(!Number.isSafeInteger(id)||id<1)return json({error:'invalid'},400)
+   sub_id=String(id)
+   if(k?.is_email_valid===true&&k?.is_email_verified===true&&typeof k.email==='string')verified_mail=k.email
+  }else if(b.intent!=='signup'||!valid(b.details?.ticket)||JSON.stringify(b.details).length>2500)return json({error:'invalid'},400)
+  const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  const r=await post(Deno.env.get('SUPABASE_URL')+'/rest/v1/rpc/gp_kakao_exchange',{method:'POST',headers:{'Content-Type':'application/json',apikey:service,Authorization:'Bearer '+service},body:JSON.stringify({
+    app_hash,sub_id,verified_mail,intent:b.intent,current_sid:b.intent==='link'?b.sid:'',referral:valid(b.referral)?b.referral:'',request_source:'kakao',details:b.intent==='signup'?b.details:{}
+  })})
+  if(!r.ok)return json({error:'unavailable'},503)
+  const d=await r.json()
+  if(d?.linked===true)return json({linked:true})
+  if(valid(d?.session))return json({session:d.session})
+  if(valid(d?.ticket))return json({ticket:d.ticket})
+  return json({error:d?.error||'invalid'},400)
+ }catch{return json({error:'unavailable'},503)}
+})
