@@ -6,6 +6,18 @@ export const FAMILY={ // 물건의 갈래. 만드는 곳과 고치는 곳의 사
  food:'cafe bakery bar mart fruit butcher farm tteok burger pizza bunsik chinese gukbap hotpot pho salad sandwich donut icecream bento korean bbq western japanese chicken sashimi shellfish fishshop eel curry bubbletea buffet jokbal mandu tofu ranch dogcafe cake banchan honey ricestore nutshop jeon noodle baeksuk foodtruck wineshop',
  wood:'furniture interior craft antique dish',print:'printshop stationery bookshop design',car:'usedcar moto bicycle autocare tireshop campervan carcare caracc carwrap dent'}
 export const familyOf=id=>Object.keys(FAMILY).find(k=>FAMILY[k].split(' ').includes(id))||'any'
+// 만드는 수업은 배우는 물건이 보이는 사진만 쓴다. 맞는 사진이 없는 공예에 물레나 가죽 사진을 넣지 않는다.
+const DESK='s160 s59 s978|s982 s58|s964|s354 s964 s349 s353|s59 s58 s160 s64 s978 s969 s355 s968 s980 s62 s42 s595'
+const plus=s=>{const a=s.split('|'),b=DESK.split('|');return b.map((v,i)=>[a[i],v].filter(Boolean).join(' ')).join('|')}
+export const KIT=[[/도자|도예|물레|세라믹/,'s581 s893 s896|s895 s892|s893 s894|s581 s580 s896 s895 s892|s892 s897 s894 s895 s580 s896'],
+ [/가죽|레더/,'s1909 s989 s990|s1910 s990|s989 s1909|s1909 s988 s992 s989 s990|s990 s991 s988 s992 s1910'],
+ [/목공|원목|우드|나무|가구/,'s1557 s1559 s1555|s1556 s1559|s1560 s1558|s1555 s1557 s1558 s1560 s1556|s1559 s1556 s1558 s1555 s1557'],
+ [/재봉|미싱|양재|봉제|소잉/,'s1480 s1477 s1478|s1479 s1478|s1481 s1477|s1480 s1481 s1477 s1478 s1479|s1478 s1479 s1481 s1523'],
+ [/자수|뜨개|퀼트|위빙|마크라메|터프팅/,plus('s1478 s1479|s1479|s1479|s1478 s1479|s1478 s1479 s1523')],
+ [/종이|한지|페이퍼/,plus('s582|||s582|s582')],[/캔들|향초|양초/,plus('s585|||s585|s585')],
+ [/^(은|금|금은|주얼리|반지|귀금속|쥬얼리)$/,plus('s523 s522|s521||s523 s522 s521|s522 s521')]]
+export const kitOf=T=>KIT.find(([r])=>r.test(T||''))?.[1]||''
+export {DESK}
 const MAKE={ leather:'s1910 s1479 s1480|s1424 s1909|s1909 s989|s1909 s1480 s1910 s1434|s988 s989 s1481 s1477 s1431 s1428',
  // h 첫 화면, x 배너, w 작업, i 품목(첫 칸은 물건 사진), g 갤러리
  tech:'s1430 s1428 s1431|s1424 s1427|s1439 s1443|s1439 s1430 s1441 s1434|s1427 s1437 s1445 s1444 s1429 s1432 s1442',
@@ -90,4 +102,4 @@ export const THINGS={laptop:'모니터 프린터 복사기 키보드 마우스 �
  bicycle:'자전거부품 자전거용품 헬멧',petshop:'애견옷 강아지옷 애견사료 강아지사료 고양이사료 캣타워 배변패드 애견의류',petadopt:'앵무새 햄스터 토끼 파충류 고슴도치 소동물',pet:'애완견 애완동물 댕댕이',golf:'골프채 골프용품 골프공 골프클럽',gym:'헬스기구 운동기구 운동용품 스포츠용품 체육용품 요가매트',campgear:'차박용품 낚시용품 낚시대 낚싯대 침낭',instrument:'앰프 건반 마이크',lighting:'간판조명',clinic:'의료기 의료기기 의료용품 휠체어 보청기 건강용품 건강',
  sashimi:'해물요리',bar:'술 맥주 소주 양주',bakery:'마들렌 휘낭시에 구움과자 타르트 스콘 식빵 크루아상 소금빵 초콜릿 초콜렛 사탕 젤리 캔디 제과제빵 베이킹 제과 빵과자 호두과자 케이크토퍼',tteok:'떡공예 한과세트',korean:'한국요리 가정식 집밥 도시락반찬',hair:'미용 헤어미용 가발 두피 헤어제품 탈모',skin:'피부 문신제거',nail:'손발톱',studio:'돌스냅 웨딩촬영 제품촬영 유튜브영상 동영상',music:'작곡 노래 음악교육 성악 첼로 색소폰',academy:'한국어 일본어 중국어 토익 공부 수능 한자 독서 글쓰기 스피치 주산 코딩교육 로봇코딩',kids:'어린이 아이 유아체육 키즈놀이 아이들',factory:'종이박스 박스 비닐 고무 철강 알루미늄 스테인리스 유리 목재 콘크리트 레미콘 페인트제조 화학제품 반도체 로봇 배터리 선박 전선 필터',move:'화물차운송 냉동탑차 컨테이너',interior:'주방 욕조 마감재 석재 대리석 벽지 도어 중문 강화유리',repair:'난방 바닥난방 온수기 엘리베이터 승강기 인터넷 전화기 인터폰 펌프 발전기 모터 수전',realestate:'전원주택 타운하우스 땅 오피스텔분양 상가주택',event:'결혼식장 돌상 파티장식 답례품제작',design:'브랜드 광고물 그래픽 캐릭터디자인',company:'소프트웨어개발 어플 앱 웹사이트 데이터',camerashop:'캠코더 렌즈',watchshop:'명품시계 벽시계',luxury:'금니 예물 커플링 결혼반지 금 은 다이아몬드 순금',kickboard:'전동보드',surfshop:'서핑용품 요트 보트 카누',skiresort:'스키용품',tennis:'라켓 테니스용품',badminton:'배드민턴용품 셔틀콕',pingpong:'탁구용품 탁구채',dojo:'도복 무술용품',dance:'댄스복 무용복',futsal:'축구 축구공 축구화 축구용품',climbing:'등반장비',horseclub:'말 승마용품',aquarium:'어항용품',plantshop:'분재 난초 화초 잔디 나무',babyshop:'이유식 분유 젖병 아기침대',stage:'스피커 빔프로젝터 음향기기 조명장비',partyshop:'이벤트소품',church:'성경 십자가',butcher:'고기 돼지고기 소고기 닭고기',salad:'다이어트식 건강식',icecream:'아이스크림기계',donut:'붕어빵기계'}
 export const WORDS1={차:'usedcar',옷:'fashion',술:'bar',말:'horseclub',금:'luxury',은:'luxury',소:'ranch',물:'mart',약:'pharmacy',개:'pet',집:'realestate'}
-export const wayPhotos=()=>[MAKE,FIX].flatMap(m=>Object.values(m)).flatMap(v=>v.split(/[| ]/))
+export const wayPhotos=()=>[...KIT.map(k=>k[1]),DESK,...[MAKE,FIX].flatMap(m=>Object.values(m))].flatMap(v=>v.split(/[| ]/))

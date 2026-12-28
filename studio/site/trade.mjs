@@ -10,7 +10,7 @@ import {packs6} from '../../templates/kinds/packs6.mjs'
 import {packs7} from '../../templates/kinds/packs7.mjs'
 import {packs8,CLOSED,BEASTS} from '../../templates/kinds/packs8.mjs'
 import {locate,tidy,glued} from './words.mjs'
-import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos} from '../../templates/kinds/ways.mjs'
+import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos,kitOf,DESK} from '../../templates/kinds/ways.mjs'
 import {stock} from '../../templates/stock.mjs'
 import {ADD,grow} from '../../templates/kinds/shots3.mjs'
 const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7,...packs8],byId=new Map(RAW.map(p=>[p.id,p]))
@@ -119,7 +119,8 @@ const short=t=>t&&t.length<=8?t:''
 // 업종 한 줄 → {pack,label} 또는 {ask}. choice 는 되물었을 때 고른 값(pack:<id> | kind:<id>)
 // miss 는 알아듣지 못한 앞말, photo 는 그 물건의 사진이 없어 비슷한 사진을 쓴 경우다. 화면에서 고객에게 그대로 알린다.
 // 지역과 문장 끝을 떼고 업종만 남겨 알아듣는다. 음식 이름 앞의 지명(부산어묵, 전주 비빔밥)은 이름의 일부로 남긴다.
-export function understand(text,choice=''){
+export function understand(text,choice=''){const r=sense(text,choice);return r.pack?.lack&&!r.photo?{...r,photo:r.pack.lack}:r}
+function sense(text,choice){
  const raw=String(text??'').replace(/[\u0000-\u001f<>{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(!raw)return read('',choice)
  const L=locate(raw),name=tidy(L.rest)||L.rest||raw
  if(L.area){const r=read(name,choice);if(L.sure||r.ask||r.pack.kind!=='food'||/(카페|식당|집|점|가게|바|펍|베이커리|레스토랑|뷔페|포차|주점|호프)$/.test(name))return {...r,area:L.area};return read(tidy(raw),choice)}
@@ -147,7 +148,7 @@ function read(text,choice=''){
  if(!t.tail){let k='';for(const w of LISTED.keys())if(w.length>1&&w.length>k.length&&q.endsWith(w))k=w
   if(k&&(!way||k.length>way[0].length)){const H=LISTED.get(k),f=q.slice(0,-k.length),X=MORE.find(m=>m.k===f&&m.near),S=subject(f)||(X&&{p:byId.get(X.near),k:f})
    if(PLACES[H]&&S&&S.p.id!==H&&!(/^(hair|massage)$/.test(H)&&/^pet/.test(S.p.id))){if(H==='korean'&&S.p.kind==='food')return {pack:trade(S.p.id),label,how:'near'};return {pack:place(H,S.p,short(head(label,f))||S.k),label,how:'mix'}}
-   if(H==='craft'&&f&&k==='공방'&&!focus(trade(H),f).front)return {pack:mix('learn',short(head(label,f)),S?.p||byId.get('craft')),label,how:'mix'}
+   if(H==='craft'&&f&&k==='공방'&&(kitOf(f)||!focus(trade(H),f).front))return {pack:mix('learn',short(head(label,f)),S?.p||byId.get('craft')),label,how:'mix'}
    if(/^(hair|massage)$/.test(H)&&/^pet/.test(S?.p.id||''))return {pack:trade('pet'),label,how:'near'}
    const left=f.replace(ADJ,'');return {pack:one(H,k),label,how:'near',...(PLACES[H]&&!S&&left.length>1?{miss:head(label,f)}:{})}}}
  // 3. 물건 + 방식
@@ -182,9 +183,11 @@ function mix(way,T,near,as){
  const mine=S&&T?S.items.findIndex(x=>norm(x[0]).includes(norm(T))):-1,known=near&&(LISTED.get(norm(T))===near.id||mine>=0);
  const pics=S?uniq(known?[S.shots.i[mine],...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
  const set=W.sets&&(W.sets[near?.id]||/^(bagshop|shoes|luxury|craft)$/.test(near?.id)&&W.sets.leather||W.sets[fam]||W.sets.any)
- if(set){const p=pools(set);shots=W.lead?{...p,h:zip(p.h,S?S.shots.h.slice(0,1):[]),i:uniq([pics[0],...p.i]),g:uniq([...p.g,...pics.slice(1,4)])}:{...p,h:zip(p.h,S?S.shots.h:[]),i:uniq([...p.i,...pics]).slice(0,7),g:uniq([...p.g,...pics.slice(0,4)])}}
+ const craft=way==='learn'&&near&&T?kitOf(T)||(/^(craft|factory|luxury)$/.test(near.id)&&!/^(명품|제조|공장)/.test(T)||near.id==='cosmetics'&&/향수|디퓨저|방향제/.test(T)?DESK:''):way==='build'&&/목공/.test(T)?kitOf(T):''
+ if(craft)shots=pools(craft)
+ else if(set){const p=pools(set);shots=W.lead?{...p,h:zip(p.h,S?S.shots.h.slice(0,1):[]),i:uniq([pics[0],...p.i]),g:uniq([...p.g,...pics.slice(1,4)])}:{...p,h:zip(p.h,S?S.shots.h:[]),i:uniq([...p.i,...pics]).slice(0,7),g:uniq([...p.g,...pics.slice(0,4)])}}
  else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):zip(pics.slice(0,1),own.h),x:S?W.own?uniq([...S.shots.x,...S.shots.h]):zip(S.shots.x,own.x):own.x,w:S&&W.own?uniq([...(known?[]:found(T).slice(2,4)),...S.shots.w,...own.w]):zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:S&&W.own?uniq([...S.shots.g,...S.shots.i,...own.g]):zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
- return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
+ return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',...(craft===DESK?{lack:T}:{}),items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
 }
 // 장소 업종 + 다른 업종. 장소의 글에 앞말을 넣고, 두 업종의 사진을 번갈아 쓴다.
 function place(H,S,T){
@@ -218,7 +221,7 @@ function make(kind,thing,near){
  const rate=kind==='shop'?1.2:/^(usedcar|moto)$/.test(near?.id)?.8:.4,step=w=>w>3e4?1e4:1e3
  return (p=>named&&!plain?focus(p,t):p)(finish({...base,id:as,kind,label:thing,thing:thing||'물건',...(goods?{items:goods.items.map(([a,b,c,w])=>[a,b,c,Math.round(w*rate/step(w*rate))*step(w*rate)])}:{}),shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})}))
 }
-function resolve(id){const p=byId.get(id),r=p.from?merge(resolve(p.from),p):p;return ADD[id]?{...r,shots:grow(r.shots,ADD[id])}:r}
+function resolve(id){const p=byId.get(id),r=p.from?merge(resolve(p.from),p):p;return ADD[id]?{...r,shots:grow(r.shots,ADD[id]),...(ADD[id].rest?{rest:ADD[id].rest}:{})}:r}
 const done=new Map()
 export function trade(id){if(!byId.has(id))return null;if(!done.has(id)){const p=resolve(id);done.set(id,finish({...merge(kinds[p.kind],p),id,label:byId.get(id).label}))}return done.get(id)}
 export const trades=()=>RAW.map(p=>({id:p.id,label:p.label,kind:p.kind}))
@@ -229,7 +232,7 @@ const fix=S=>Object.fromEntries(Object.entries(S).map(([k,v])=>{const L=v.map(n=
 // 기존 편집 엔진(compose)이 쓰는 업종 팩 모양으로 맞춘다. 사진은 자리마다 겹치지 않게 나눠 줄 수 있도록 묶음 그대로 둔다.
 function finish(p){
  return {...p,auto:1,vocab:{...p.vocab,thing:p.thing||p.label},copy:{...p.copy,grades:p.kind==='buy'?'예상 금액':'금액'}, // 등급별 금액을 적기 전에는 같은 금액을 여러 칸에 되풀이하지 않는다
- shots:fix(p.shots),reserve:last(pools(REST[p.kind])),
+ shots:fix(p.shots),reserve:last(pools(p.rest||REST[p.kind])),
   items:p.items.map(([name,group,desc,w])=>({name,group,desc,won:w,price:w?won(w)+(p.kind==='buy'?'까지':''):p.free||(p.kind==='b2b'||p.id==='clinic'?'상담 후 안내':'문의')})),
   steps:p.steps.map(([title,body])=>({title,body})),faq:p.faq.map(([title,body])=>({title,body})),form:p.form,media:{},gallery:[],focus:{}}
 }
