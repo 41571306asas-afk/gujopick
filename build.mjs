@@ -523,3 +523,11 @@ if(!read('public/assets/index-vf1xhrg0.js').includes('gp-me-referrals'))throw Er
 const botFile='public/robots.txt'
 if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujopick.com/me-sitemap.xml\n')
 execFileSync(process.execPath,['qa/me-growth.mjs'],{stdio:'inherit',timeout:25000})
+
+/* One preview only. Mobile Chromium is installed outside the app. */
+execFileSync('bash',['-ec',`
+  QA_DIR="$(mktemp -d)"
+  trap 'rm -rf "$QA_DIR"' EXIT
+  npm install --prefix "$QA_DIR" --no-audit --no-fund --ignore-scripts --no-save --fetch-retries=1 playwright-core@1.49.1 @sparticuz/chromium@131.0.1
+  NODE_PATH="$QA_DIR/node_modules" node qa/me-touch.cjs
+`],{stdio:'inherit',timeout:179000})

@@ -82,7 +82,9 @@ async function publicSite(req,res){
  const image=doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
  const details=index?publicDetails(doc,url,image):null
  const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
- const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
+ const tab=doc?.style?.icon
+ const favicon=typeof tab==='string'&&tab.length<=65000&&/^data:image\/(?:png;base64,iVBORw0KGgo|webp;base64,UklGR)[a-zA-Z0-9+/]+=*$/.test(tab)?'<link id="meTabIcon" rel="icon" href="'+tab+'">':''
+ const markup=favicon+(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
  if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument">'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')

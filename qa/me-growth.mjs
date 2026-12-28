@@ -47,12 +47,13 @@ for(const id of ['moveME','quickME','composeMe'])assert.equal(dom.querySelectorA
 const apiSource=server.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler')
 const createME=new Function('readFileSync','path','fetch','account',apiSource)
 for(const index of [true,false]){
- const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
+ const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',style:{icon:index?'data:image/png;base64,iVBORw0KGgoAAA':'data:image/svg+xml;base64,AAAA'},config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
  const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}))
  const response={...res,headers:{},send(body){this.body=body}}
  await api({method:'GET',query:{mehandle:'라온'}},response)
  assert.equal(response.code,200)
  assert.equal(response.body.includes('type="application/ld+json"'),index)
+ assert.equal(response.body.split('</head>')[0].includes('id="meTabIcon" rel="icon"'),index)
  assert.equal(response.headers['X-Robots-Tag'].startsWith('index,'),index)
  await api({method:'GET',query:{directory:'1'}},response)
  assert.ok(response.body.includes(encodeURIComponent('라온')))

@@ -38,7 +38,7 @@ body.full{overflow:hidden}.full #stage{position:fixed;inset:0;height:100dvh;z-in
 @media(max-width:780px){header{padding:0 16px;height:62px}.logo{font-size:20px}header .btn{padding:10px 13px;font-size:14px}#studio{display:flex;flex-direction:column}#edit{padding:26px 21px 60px}#stage{order:-1;position:relative;top:0;height:371px;padding:15px;gap:7px}#screen{height:293px;width:226px;border-width:4px;border-radius:21px}.bar{max-width:320px}.full .bar{max-width:none}#sampleNote{font-size:12px;margin:0}#themes{gap:10px}section{margin:24px 0}.cols{gap:8px}h1{font-size:30px}.tools{gap:6px}}
 .site{container-type:inline-size;max-width:640px;margin:auto;--ink:#171815;--paper:#faf9f6;--pop:#274fff;background:var(--paper);color:var(--ink);overflow:hidden}
 .site *{overflow-wrap:anywhere}.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;height:min(133cqw,94svh);min-height:88cqw;padding:6cqw;color:white}
-.hero>img{position:absolute;inset:0;height:100%;z-index:-2;object-position:50% 36%}
+ .hero>img:not(.artDecal){position:absolute;inset:0;height:100%;z-index:-2;object-position:50% 36%}
 .mag .hero:before{content:'';inset:0;position:absolute;background:linear-gradient(#0004,transparent 35%,#0001 48%,#000a);z-index:-1}
 .site .micro{font:600 clamp(9px,2.8cqw,15px) Arial;letter-spacing:.14em;text-transform:uppercase}.star{font-size:8cqw;line-height:1}.big{line-height:.94;letter-spacing:-.07em;margin:0 0 4cqw;font-weight:800;text-wrap:balance}
 .mag .big{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic}.subname{font-size:clamp(13px,4cqw,24px);font-weight:650}.info{padding:8cqw 6cqw 5cqw}.info p{white-space:pre-line;line-height:1.65;font-size:clamp(13px,4.3cqw,27px);margin:4cqw 0}.chip{display:inline-block;border:1px solid currentColor;font-size:clamp(11px,3.2cqw,17px);border-radius:40px;padding:1.2cqw 3cqw;margin:0 1cqw 1cqw 0}
@@ -46,8 +46,8 @@ body.full{overflow:hidden}.full #stage{position:fixed;inset:0;height:100dvh;z-in
 .album{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;margin-top:4cqw}.album img{aspect-ratio:1 / 1.15}.album button:first-child:nth-last-child(odd){grid-column:span 2}.album button:first-child:nth-last-child(odd) img{aspect-ratio:1.65}
 .site .badge{display:block;text-align:center;padding:7cqw 0;font-size:13px;font-weight:700}.site .badge b{color:var(--pop)}.site .share{padding:10px 17px;border-radius:28px;background:var(--ink);color:var(--paper);font-size:14px}
 .site.minimal{--paper:white}.minimal .hero,.night .hero{height:auto;min-height:0;color:inherit;gap:5cqw}.minimal .hero{text-align:center;background:#f1f5fc;border-radius:0 0 9cqw 9cqw}
-.minimal .hero>img,.night .hero>img{position:static;order:1;z-index:auto;width:53cqw;height:53cqw;margin:auto;border-radius:50%}.minimal .hero .names{order:2}.minimal .big{font-size:12cqw!important;letter-spacing:-.06em}.minimal .star{color:var(--pop)}
-.site.night{--paper:#151619;--ink:white;--pop:#d3ff65}.night .hero>img{width:100%;height:99cqw;border-radius:0;filter:grayscale(1)}.night .big{font-family:Poster,sans-serif;color:var(--pop);text-transform:uppercase;letter-spacing:-.025em}.night .star{color:var(--pop)}
+.minimal .hero>img:not(.artDecal),.night .hero>img:not(.artDecal){position:static;order:1;z-index:auto;width:53cqw;height:53cqw;margin:auto;border-radius:50%}.minimal .hero .names{order:2}.minimal .big{font-size:12cqw!important;letter-spacing:-.06em}.minimal .star{color:var(--pop)}
+.site.night{--paper:#151619;--ink:white;--pop:#d3ff65}.night .hero>img:not(.artDecal){width:100%;height:99cqw;border-radius:0;filter:grayscale(1)}.night .big{font-family:Poster,sans-serif;color:var(--pop);text-transform:uppercase;letter-spacing:-.025em}.night .star{color:var(--pop)}
 #light{padding:0;background:transparent;width:min(95%,800px)}#light img{max-height:85dvh;object-fit:contain}#light button{color:white;font-size:17px;background:#000;padding:9px 18px;border-radius:22px;position:absolute;right:10px;top:10px}
 .tabs{display:flex;gap:4px;padding:5px;background:#f2f4f9;border-radius:15px;margin:24px 0 16px;position:sticky;top:76px;z-index:3}
 .tabs button{flex:1;padding:11px 0;color:#626b7d;font-size:14px;border-radius:11px}
@@ -328,7 +328,7 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .site .cx[data-section="faq"] details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .site .cx[data-section="faq"] .cxPre{margin:0 0 16px;font-size:14px;opacity:.8;line-height:1.7}
 .site .badge{font-size:12px;font-weight:550;opacity:.8;padding:24px 8px}
-.site.minimal .hero>img{width:clamp(94px,30cqw,158px);height:clamp(94px,30cqw,158px)}
+.site.minimal .hero>img:not(.artDecal){width:clamp(94px,30cqw,158px);height:clamp(94px,30cqw,158px)}
 .site.minimal .hero .names{width:100%}
 .site.minimal .names .subname{justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:500}
 .site.minimal .subname .micro:empty{display:none}
@@ -403,6 +403,26 @@ body:has(#artRoom[open]){overflow:hidden}
 .site.phonePage .hero .dx-mark.large{width:105px}
 #artViewport .site .artBack{pointer-events:none}
 .site.phonePage .hero>.row.micro:has(.star[hidden]){display:none}
+#artRoom .artModes{display:flex;gap:4px;padding:8px 14px 0;background:white}
+#artRoom .artModes button{flex:1;font-size:13px;padding:10px 4px}
+#artViewport.artScrollMode .site,#artViewport.artScrollMode .site *{touch-action:pan-y!important;cursor:auto!important}
+#artViewport.artScrollMode .site .artDecal{pointer-events:none}
+#artViewport.artScrollMode .artHot{outline:none}
+#artViewport .artMoving .portraitCrop{opacity:.34}
+#artViewport .artMoving .artBack{opacity:1!important}
+#artViewport.artScrollMode .artMoving .portraitCrop{opacity:1}
+#artRoom .artTools{padding-top:6px}
+#artRoom .artTrack button{min-height:44px}
+#artViewport .site .artDecal{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#artRoom .artTrack{overscroll-behavior-x:contain}
+@media(max-height:670px){#artRoom .artTools{max-height:40dvh}#artRoom .artHeader{padding:5px 12px}}
+.site.phonePage .info:has(>.micro:first-child+p){padding-block:8px 14px;text-align:center}
+.site.phonePage .info>.micro:first-child:has(+p){display:none}
+.site.phonePage .info>.micro:first-child+p{margin:0 0 12px;line-height:1.6;font-size:15px;text-wrap:pretty}
+.site.phonePage .cx[data-section="sns"] .cxFlex{justify-content:center;gap:8px}
+.site.phonePage .cx[data-section="sns"] a.cxOutline{border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:30px;min-height:44px;font-size:14px;padding:10px 14px}
+.site.phonePage button.artShare{width:44px;height:44px}
+.site.phonePage .info .go{min-height:44px}
 </style></head><body>
 <header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
@@ -1323,7 +1343,7 @@ dxCss.textContent=[
  '#dx-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:16px 0}#dx-presets button{font-size:13px;line-height:1.3}#dx-presets button[aria-pressed=true]{color:var(--blue)}#dx-presets button[aria-pressed=true] .dx-mini{outline:2px solid var(--blue);outline-offset:2px}#dx-presets .dx-mini{font-size:22px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:7px;border:1px solid #8191a024;height:78px;border-radius:12px;margin-bottom:7px}#dx-presets .dx-mini i{width:54%;height:9px}',
  '#dx-design{margin:0 0 26px}#dx-enhance{margin-top:16px;padding:16px;border:1px solid #e6eaf4;border-radius:16px}#dx-enhance label{margin:0;min-width:0}#dx-enhance .cols{margin-top:13px}#dx-enhance input{margin-top:6px;min-width:0;padding:8px;font-size:13px}#dx-enhance input[type=color]{height:45px;padding:4px}#dx-enhance .dx-file{display:flex;align-items:center;gap:10px;min-width:0}#dx-enhance .dx-file label{flex:1}#dx-enhance .dx-file img{border-radius:7px;max-height:58px;width:48px;object-fit:contain;background:#f4f6fd}#dx-enhance .dx-extra{margin-top:14px}#dx-design .dx-suggest{font-size:13px;padding:10px 12px;color:#2046cf;background:#eef2ff;border-radius:11px}#dx-design .row{flex-wrap:wrap}',
  '.site .dx-mark{display:block;flex:0 1 33%;min-width:0}.site .dx-mark img{width:100%;height:13cqw;object-fit:contain;object-position:right center}.site .dx-mark.small img{height:8cqw}.site .dx-mark.large{flex-basis:43%}.site .dx-mark.large img{height:19cqw}',
- '.site.dx-round .album img,.site.dx-round .bannerImg{border-radius:4cqw}.site.dx-round.night .hero>img{border-radius:6cqw}.site.dx-print .album img,.site.dx-print .bannerImg,.site.dx-print:not(.mag) .hero>img{padding:1.1cqw 1.1cqw 3.8cqw;border-radius:0;background:#fff;box-shadow:0 .7cqw 2cqw #10152226}.site.dx-print .album{gap:3cqw}.site.dx-arch:not(.mag) .hero>img{border-radius:50cqw 50cqw 2cqw 2cqw}.site.dx-arch .album img,.site.dx-arch .bannerImg{border-radius:14cqw 14cqw 1cqw 1cqw}',
+ '.site.dx-round .album img,.site.dx-round .bannerImg{border-radius:4cqw}.site.dx-round.night .hero>img:not(.artDecal){border-radius:6cqw}.site.dx-print .album img,.site.dx-print .bannerImg,.site.dx-print:not(.mag) .hero>img:not(.artDecal){padding:1.1cqw 1.1cqw 3.8cqw;border-radius:0;background:#fff;box-shadow:0 .7cqw 2cqw #10152226}.site.dx-print .album{gap:3cqw}.site.dx-arch:not(.mag) .hero>img:not(.artDecal){border-radius:50cqw 50cqw 2cqw 2cqw}.site.dx-arch .album img,.site.dx-arch .bannerImg{border-radius:14cqw 14cqw 1cqw 1cqw}',
  '.site.dx-motion-shadow .go{box-shadow:.9cqw .9cqw 0 color-mix(in srgb,var(--ink) 56%,transparent);border:1px solid var(--ink)}@media(prefers-reduced-motion:no-preference){.site[class*=dx-motion-] .go{transition:transform .17s ease,box-shadow .17s ease,opacity .17s ease}.site.dx-motion-press .go:is(:active,:focus-visible),.site.dx-motion-shadow .go:active{transform:scale(.95);box-shadow:none}.site.dx-motion-lift .go:is(:hover,:active,:focus-visible){transform:translateY(-.9cqw);box-shadow:0 1.8cqw 3cqw #18244221}.site.dx-motion-sweep .go{position:relative;overflow:hidden}.site.dx-motion-sweep .go:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff6,transparent 65%);transform:translateX(-120%);pointer-events:none}.site.dx-motion-sweep .go:is(:hover,:active,:focus-visible):after{transform:translateX(120%);transition:transform .52s ease}}'
 ].join('')
 document.head.append(dxCss)
@@ -1452,17 +1472,20 @@ function artPlace(root,art,extra){
   bg.style.width=art.back.z+'%';bg.style.left=art.back.x+'%';bg.style.top=art.back.y+'%'
  }
  const zones=[...root.querySelectorAll('[data-block]')]
- root.querySelectorAll('.artDecal').forEach(n=>n.remove())
+ const old=new Map([...root.querySelectorAll('.artDecal')].map(n=>[n.dataset.art,n]))
  art.stickers.forEach((p,i)=>{
   const host=p.anchor==='hero'?root.querySelector('.hero'):p.anchor?zones.find(n=>n.dataset.block===p.anchor):root
   if(!host)return
   host.classList.add('artAnchor')
-  const n=document.createElement(p.src?'img':'span')
-  if(p.src){n.alt='';n.src=p.src}else n.textContent=p.glyph
+  let n=old.get(String(i))
+  if(!n||(n.tagName==='IMG')!==!!p.src)n=document.createElement(p.src?'img':'span')
+  else old.delete(String(i))
+  if(p.src){n.alt='';if(n.getAttribute('src')!==p.src)n.src=p.src}else if(n.textContent!==p.glyph)n.textContent=p.glyph
   n.setAttribute('aria-hidden','true');n.className='artDecal';n.dataset.art=i
   Object.assign(n.style,{left:p.x+'%',top:p.y+'%',width:p.z+'%',fontSize:p.z+'cqw',transform:'translate(-50%,-50%) rotate('+p.r+'deg)'})
-  host.append(n)
+  if(n.parentElement!==host)host.append(n)
  })
+ for(const node of old.values())node.remove()
 }
 function artPaint(root,d,s){
  const art=s.artwork||artDefaults(s)
@@ -1491,7 +1514,7 @@ function artPaint(root,d,s){
 }
 function artRoom(){
  const room=document.createElement('dialog');room.id='artRoom';room.setAttribute('aria-label','스티커와 배경 위치 편집')
- room.innerHTML='<div class="row artHeader"><button type="button" id="artCancel">취소</button><strong>위치 편집</strong><button type="button" id="artDone" class="artApply">적용</button></div><div id="artViewport"></div><div class="artTools"><div class="artTrack"><select id="artSelect" aria-label="편집 대상"></select><button type="button" id="artReset">초기화</button><button type="button" id="artRemove">삭제</button></div><div id="artHint" class="artHint" role="status"></div><div id="artSliders"></div><div class="artTrack" id="artLibrary"><button type="button" id="artFile">＋ 내 스티커</button><button type="button" id="artBgFile">배경 사진</button></div><input type="file" accept="image/png,image/jpeg,image/webp" id="artUpload" hidden></div>'
+ room.innerHTML='<div class="row artHeader"><button type="button" id="artCancel">취소</button><strong>위치 편집</strong><button type="button" id="artDone" class="artApply">적용</button></div><div id="artViewport"></div><div class="artModes"><button type="button" id="artMove" aria-pressed="true">위치 조정</button><button type="button" id="artScroll" aria-pressed="false">스크롤 · 미리보기</button></div><div class="artTools"><div class="artTrack"><select id="artSelect" aria-label="편집 대상"></select><button type="button" id="artReset">초기화</button><button type="button" id="artRemove">삭제</button></div><div id="artHint" class="artHint" role="status"></div><div id="artSliders"></div><div class="artTrack" id="artLibrary"><button type="button" id="artFile">＋ 내 스티커</button><button type="button" id="artBgFile">배경 사진</button></div><input type="file" accept="image/png,image/jpeg,image/webp" id="artUpload" hidden></div>'
  document.body.append(room)
  const viewport=$('artViewport'),list=$('artSelect'),hint=$('artHint')
  const root=$('screen').querySelector('.site').cloneNode(true)
@@ -1523,8 +1546,20 @@ function artRoom(){
    input.nextElementSibling.textContent=Math.round(input.value)+(input.dataset.key==='r'?'°':'%')
   }
  }
+ function toggleScroll(scroll){
+  viewport.classList.toggle('artScrollMode',scroll)
+  $('artMove').setAttribute('aria-pressed',String(!scroll))
+  $('artScroll').setAttribute('aria-pressed',String(scroll))
+  root.classList.toggle('artMoving',!scroll&&current==='back'&&!!extra.picture)
+  root.classList.toggle('artCoverMode',!scroll&&current==='cover')
+  if(scroll){hint.dataset.previous=hint.textContent;hint.textContent='위아래로 스크롤해 배치를 확인하세요. 이동하려면 위치 조정을 누르세요.'}
+  else if(hint.dataset.previous){hint.textContent=hint.dataset.previous;delete hint.dataset.previous}
+ }
+ $('artScroll').onclick=()=>{if(!viewport.classList.contains('artScrollMode'))toggleScroll(true)}
+ $('artMove').onclick=()=>toggleScroll(false)
  function choose(key){
   current=String(key)
+  toggleScroll(false)
   list.replaceChildren()
   if(a.phone)list.add(new Option('대표 사진','cover'))
   list.add(new Option('페이지 배경','back'))
@@ -1537,6 +1572,7 @@ function artRoom(){
   $('artSliders').innerHTML=missing?'':[['x','가로',0,100],['y','세로',0,100],['z','크기',sticker?4:back?25:100,sticker?90:300],...(sticker?[['r','회전',-180,180]]:[])].map(([k,t,min,max])=>'<label class="artRange">'+t+'<input type="range" data-key="'+k+'" min="'+min+'" max="'+max+'"><output></output></label>').join('')
   paintRoom()
   if(current==='cover')viewport.scrollTop=0
+  if(back&&!missing)root.querySelector('.artBack')?.scrollIntoView({block:'nearest'})
   if(sticker)root.querySelector('.artHot')?.scrollIntoView({block:'nearest'})
  }
  function add(data){
@@ -1549,13 +1585,14 @@ function artRoom(){
   const btn=document.createElement('button');btn.textContent=glyph;btn.type='button';btn.onclick=()=>add({glyph});$('artLibrary').append(btn)
  }
  list.onchange=()=>choose(list.value)
- $('artSliders').oninput=e=>{selected()[e.target.dataset.key]=+e.target.value;paintRoom()}
+ $('artSliders').oninput=e=>{toggleScroll(false);selected()[e.target.dataset.key]=+e.target.value;paintRoom()}
  $('artRemove').onclick=()=>{
   if(isSticker())a.stickers.splice(Number(current),1)
   else{delete extra.picture;extra.bg='paper';changedBg=true;root.querySelector('.artBack')?.remove()}
   choose(a.stickers.length?a.stickers.length-1:a.phone?'cover':'back')
  }
  $('artReset').onclick=()=>{
+  toggleScroll(false)
   if(isSticker())Object.assign(selected(),{x:50,y:50,r:0,z:selected().src?26:14})
   else a[current]=artDefaults(style)[current]
   paintRoom()
@@ -1578,7 +1615,7 @@ function artRoom(){
   finally{busy=false;room.querySelector('#artDone').disabled=false}
  }
  root.onpointerdown=e=>{
-  if(drag||e.button!==0)return
+  if(drag||e.button!==0||viewport.classList.contains('artScrollMode'))return
   const n=e.target.closest('[data-art]')
   if(!n&&(isSticker()||current==='back'&&!extra.picture))return
   if(!n&&current==='cover'&&e.clientY>root.querySelector('.portraitCrop').getBoundingClientRect().bottom)return
@@ -2604,7 +2641,7 @@ function paint(s){
  }
  const factor={sm:.72,md:1,lg:1.25}[s.size]
  big.style.setProperty('font-size',factor*(root.classList.contains('minimal')?8:parseFloat(big.style.fontSize))+'cqw','important')
- root.querySelector('.hero>img').style.objectPosition='50% '+({top:'4%',center:'36%',bottom:'90%'})[s.position]
+ root.querySelector('.hero>img:not(.artDecal)').style.objectPosition='50% '+({top:'4%',center:'36%',bottom:'90%'})[s.position]
  if(s.paper&&root.classList.contains('minimal'))root.querySelector('.hero').style.background='transparent'
  if(s.ink&&root.classList.contains("minimal"))root.querySelector(".hero").style.background="transparent"
  if(s.pop)root.querySelector('.star').style.color=s.pop
@@ -2633,7 +2670,9 @@ function track(slug){
 function portal(root,d,s){
  const tabs=[...new Set((d.blocks||[]).filter(b=>!b.hidden&&b.page).map(b=>b.page))]
  if(pub&&s.icon){
-  const icon=document.getElementById('meTabIcon')||document.createElement('link');icon.id='meTabIcon';icon.rel='icon';icon.href=s.icon;document.head.append(icon)
+  if(!document.getElementById('meTabIcon')){
+   const icon=document.createElement('link');icon.id='meTabIcon';icon.rel='icon';icon.href=s.icon;document.head.append(icon)
+  }
  }
  if(s.badge)root.querySelector('.badge')?.prepend(s.badge+' · ')
  if(!tabs.length)return
