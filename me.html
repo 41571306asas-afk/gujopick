@@ -289,7 +289,7 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 <div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
 <div class="eyebrow">GUJOPICK &nbsp; / &nbsp; ME</div>
 <h1>나를 소개하는 한 페이지</h1><p class="muted">소개부터 상품 판매, 예약까지 한곳에 담아보세요.</p><p><a class="accent" href="/@demo#shop" target="_blank" rel="noopener">포토그래퍼 숍 예시 보기 ↗</a></p>
-<div id="pages" hidden></div><button class="accent" type="button" id="versions" hidden>↶ 수정 이력 · 복원</button><div class="tabs"><button data-panel="base" class="on">프로필</button><button data-panel="layout">블록 편집</button><button data-panel="design">디자인</button><button data-panel="publish">주소·공개</button></div><form id="builder" novalidate><div id="base"><section><h2>프로필</h2>
+<div id="pages" hidden></div><button class="accent" type="button" id="versions" hidden>↶ 수정 이력 · 복원</button><div class="tabs"><button data-panel="base" class="on">프로필</button><button data-panel="layout">블록 편집</button><button data-panel="design">디자인</button><button data-panel="publish">주소·공개</button></div><form id="builder" novalidate><div id="base"><section><h2>프로필</h2><div class="meLab" style="display:grid;gap:10px"><button type="button" id="quickME">상호와 업종으로 무료 초안 만들기 →</button><button type="button" id="moveME">리틀리 소개·링크 가져오기 →</button><small>페이지를 공개하기 전에 미리 보고 수정할 수 있어요.</small></div>
 <div class="row upload"><img id="portrait" alt="대표 사진 예시" src="/assets/hair-main-f5w61w1r.jpg"><div><label class="btn ghost" tabindex="0" for="cover">＋ 대표 사진 선택</label><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp"><small>본인 사진 · JPG, PNG, WebP · 15MB 이하</small></div></div>
 <div class="cols"><label>이름<input id="name" required maxlength="25" placeholder="서하린"></label><label>영문 이름<input id="en" required maxlength="36" placeholder="Harin Seo"></label></div>
 <label>하는 일 · 업종<input id="job" maxlength="45" placeholder="포토그래퍼"></label>
@@ -324,7 +324,7 @@ const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=
 function toast(text){clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3400)}
 async function api(op,params={}){
  const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...params}),signal:AbortSignal.timeout(20000)})
- if(!r.ok)throw Error('서버에 연결하지 못했어요. 다시 시도해 주세요.')
+ if(!r.ok)throw Error(op==='importLittly'?'리틀리 공개 주소를 확인하거나 링크를 복사해 붙여넣으세요.':'서버에 연결하지 못했어요. 다시 시도해 주세요.')
  const data=await r.json()
  if(data.error)throw Error(data.error)
  return data
@@ -414,6 +414,78 @@ if(ticket&&!pub){
 }
 const bizGuestStatus={new:'대기 · 비공개',active:'검토 · 비공개',done:'공개 승인',cancelled:'반려 · 비공개'}
 const bizMail=mail=>/^[A-Za-z0-9._+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+$/.test(mail)
+
+
+function meVia(handle,channel){
+ return 'https://gujopick.com/api/account?mevia='+encodeURIComponent(handle)+'&src='+channel
+}
+function meSignature(h){return '\n\n나도 무료 페이지 만들기 · 구조픽 ME\n'+meVia(h,'dm')}
+function letterCover(name,index){
+ const c=document.createElement('canvas');c.width=c.height=800
+ const x=c.getContext('2d'),color='#'+designPresets[index][4],bg=x.createLinearGradient(40,0,720,800)
+ bg.addColorStop(0,color);bg.addColorStop(1,'#121c38')
+ x.fillStyle=bg;x.fillRect(0,0,800,800);x.fillStyle='#ffffff16'
+ x.beginPath();x.arc(660,100,315,0,Math.PI*2);x.fill()
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='bold 240px system-ui'
+ x.fillText(Array.from(name.trim()).slice(0,2).join(''),400,400,665)
+ return c.toDataURL('image/jpeg',.89)
+}
+function mergeLinks(existing,rows){
+ const used=new Set([...existing.flatMap(b=>[b.url,b.data?.url])].map(bizHref).filter(Boolean)),out=[]
+ for(const row of rows){
+  const url=bizHref(row.url)
+  if(!url||used.has(url)||/(^|\.)litt\.ly$/i.test(new URL(url).hostname))continue
+  const label=(String(row.label||'').trim()||new URL(url).hostname).slice(0,40)
+  out.push({label,url});used.add(url)
+ }
+ return out
+}
+function openImport(){
+ const key=known
+ modal('리틀리에서 가져오기','<label>공개 프로필 주소<input id="meOld" placeholder="https://litt.ly/내아이디"></label><label><input type="checkbox" id="meOwn" style="width:auto"> 제가 소유하거나 이용 허락을 받은 콘텐츠입니다.</label><small>공개 이름·소개와 외부 링크만 불러와요. 이미지, 결제 설정, 회원·주문 데이터는 옮기지 않아요.</small><button class="btn wide" id="fetchOld">링크 미리보기</button><details><summary>링크가 누락됐나요?</summary><label>원본에서 복사한 링크 또는 한 줄에 하나씩 입력<textarea id="oldPaste" rows="4" placeholder="네이버 예약 https://…"></textarea></label><button class="btn ghost wide" id="parseOld">붙여넣은 링크 확인</button></details><div id="importRows"></div>')
+ const host=$('importRows'),btn=$('fetchOld')
+ const check=()=>{if(!$('meOwn').checked)throw Error('콘텐츠 사용 권한을 확인하세요.')}
+ const preview=d=>{
+  const rows=mergeLinks(blocks,d.rows||[]),space=60-blocks.length
+  const name=!$('name').value.trim()&&d.name,bio=!$('bio').value.trim()&&d.bio
+  host.innerHTML='<p>중복 제외 '+rows.length+'개 · 추가 가능 '+space+'개</p>'+(name||bio?'<label><input id="oldProfile" type="checkbox" checked style="width:auto"> 빈 프로필에 추가</label><p>'+esc([name,bio].filter(Boolean).join(' · '))+'</p>':'')+rows.map((r,i)=>'<label style="overflow-wrap:anywhere"><input type="checkbox" data-old="'+i+'" style="width:auto" '+(i<space?'checked':'')+'> '+esc(r.label)+'<small>'+esc(r.url)+'</small></label>').join('')+(!rows.length?'<p>읽을 수 있는 새 외부 링크가 없어요. 원본에서 링크를 복사해 붙여넣으세요.</p>':'')+'<button class="btn wide" id="applyOld">선택한 내용만 초안에 추가</button>'
+  $('applyOld').onclick=()=>{
+   try{
+    check()
+    if(key!==known)throw Error('페이지를 다시 확인하세요.')
+    const selected=mergeLinks(blocks,[...host.querySelectorAll('[data-old]:checked')].map(el=>rows[+el.dataset.old]))
+    if(blocks.length+selected.length>60)throw Error('기존 블록을 포함해 60개까지만 추가할 수 있어요.')
+    if(!selected.length&&!$('oldProfile')?.checked)throw Error('항목을 선택하세요.')
+    pushUndo()
+    if($('oldProfile')?.checked){
+     if(name&&!$('name').value.trim())$('name').value=name
+     if(bio&&!$('bio').value.trim())$('bio').value=bio
+    }
+    blocks.push(...selected.map(r=>unit('link',r)));customized=true
+    $('modal').close();deck();refresh();pushUndo();toast('초안에 추가했어요. 공개 전 내용을 확인하세요.')
+   }catch(e){$('error').textContent=e.message}
+  }
+ }
+ $('oldPaste').onpaste=e=>{
+  const doc=e.clipboardData.getData('text/html')
+  if(!doc)return
+  const t=document.createElement('template');t.innerHTML=doc
+  const links=[...t.content.querySelectorAll('a[href]')].filter(a=>bizHref(a.getAttribute('href'))).map(a=>a.textContent.trim().replace(/\s+/g,' ')+' '+a.getAttribute('href'))
+  if(links.length){e.preventDefault();$('oldPaste').value=links.join('\n')}
+ }
+ $('parseOld').onclick=()=>{
+  try{check();$('error').textContent=''
+   preview({rows:$('oldPaste').value.split('\n').map(x=>x.trim().match(/^(.*?)(https:\/\/\S+)$/i)).filter(Boolean).map(m=>({label:m[1],url:m[2]}))})
+  }catch(e){$('error').textContent=e.message}
+ }
+ btn.onclick=async()=>{
+  try{
+   check();btn.disabled=true;$('error').textContent='';host.textContent='공개 페이지를 읽고 있어요…'
+   const d=await api('importLittly',{d:{url:$('meOld').value.trim(),own:true}})
+   if(host.isConnected)preview(d)
+  }catch(e){if(host.isConnected){host.textContent='';$('error').textContent=e.message}}finally{btn.disabled=false}
+ }
+}
 
 function bizHref(url){
  try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=500)return u.href}catch{}
@@ -1882,7 +1954,7 @@ async function growth(root,h,channel=''){
  '<details><summary>고급 설정 · 개인 Meta 앱 사용</summary><button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button></details>'+
  (active?'<button class="btn ghost wide" id="igPosts">최근 게시물·릴스에서 선택</button>':'')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
@@ -1934,7 +2006,11 @@ async function growth(root,h,channel=''){
   $('igAll').checked=r?.allComments===true
   $('igAll').onchange=()=>{$('igKey').disabled=$('igAll').checked}
   $('igAll').onchange();$('igPublic').value=r?.publicReply||''
-  $('igReply').value=r?.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h
+  const sign=meSignature(h),hasSign=r?.message?.endsWith(sign)
+  $('igBrand').checked=!!hasSign||(!r&&!style.hideBadge)
+  $('igReply').value=hasSign?r.message.slice(0,-sign.length):r?.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h
+  $('igBrand').onchange=()=>{$('igPreview').textContent=$('igBrand').checked?sign.trim()+' · 추천 출처 30일 집계':''}
+  $('igBrand').onchange()
   $('igSave').textContent=r?.enabled?'중지하고 저장':'초안 저장'
   $('ruleRemove').hidden=!r
  }
@@ -1942,7 +2018,8 @@ async function growth(root,h,channel=''){
  bind('ruleRemove',()=>selected()&&confirm('이 규칙만 삭제할까요?')?call('igRule',{channel,rid:selected().rid||'legacy',remove:true}):false)
  const prepare=enabled=>{
   const allComments=$('igAll').checked,publicReply=$('igPublic').value.trim()
-  const post=$('igPost').value.trim(),keyword=allComments?'전체 댓글':$('igKey').value.trim(),message=$('igReply').value.trim()
+  const post=$('igPost').value.trim(),keyword=allComments?'전체 댓글':$('igKey').value.trim(),body=$('igReply').value.trim(),message=body+($('igBrand').checked&&!body.endsWith(meSignature(h))?meSignature(h):'')
+  if(!body||message.length>700)throw Error('추천 문구를 포함해 DM을 1~700자로 입력해 주세요.')
   if(!post||!keyword||!message)throw Error('게시물 주소, 단어와 답장 내용을 채워 주세요.')
   if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+(publicReply?'\n공개 답글 '+publicReply:'')+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
   return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled,allComments,publicReply})
@@ -2264,8 +2341,8 @@ function draw(d,slug){
  const size=Math.min(22,170/Math.max(1,d.en.length))
  $('screen').innerHTML='<article class="site '+esc(d.theme)+'"><div class="hero"><img alt="'+esc(d.name)+'" src="'+esc(d.photo)+'"><div class="row micro"><span>@'+esc(slug)+'</span><span class="star">✳</span></div><div class="names"><div class="big" style="font-size:'+Math.max(7,size)+'cqw">'+esc(d.en)+'</div><div class="row subname"><span>'+esc([d.name,d.job].filter(Boolean).join(' · '))+'</span><span class="micro">'+esc(d.city)+'</span></div></div></div>'+
  sorted(d.blocks||legacy(d)).map(b=>renderBlock(b,d,s)).join('')+
- (pub?'<div class="info row"><a href="/photo?mode=invite">친구랑 AI 네컷 찍기 ↗</a><button id="profileShare" class="share">공유하기</button></div><div class="row" style="justify-content:center;gap:20px;font-size:14px"><button id="qr">QR 저장 ↓</button><button id="story">스토리 저장 ↓</button></div><small style="text-align:center;color:inherit;opacity:.75;padding:12px 18px 0;font-size:11px">방문·클릭 통계에 익명 브라우저 식별자를 최대 30일 사용해요.</small>':'')+
- '<a class="badge" href="/me"><b>✳</b> 구조픽으로 만들었어요 ↗</a></article>'
+ (pub?'<div class="info row"><a href="/photo?mode=invite">친구랑 AI 네컷 찍기 ↗</a><button id="profileShare" class="share">공유하기</button></div><div class="row" style="justify-content:center;gap:20px;font-size:14px"><button id="qr">QR 저장 ↓</button><button id="story">스토리 저장 ↓</button></div><small style="text-align:center;color:inherit;opacity:.75;padding:12px 18px 0;font-size:11px">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용해요.</small>':'')+
+ '<a class="badge" rel="nofollow" href="'+(pub&&!demo?esc(meVia(slug,'profile')):'/me/editor')+'"><b>✳</b> 나도 무료 페이지 만들기 · 구조픽 ME ↗</a></article>'
  paint(s)
  const root=$('screen').querySelector('.site')
  if(s.hideBadge)root.querySelector('.badge')?.remove()
@@ -2735,9 +2812,24 @@ $('versions').onclick=async()=>{
  }catch(e){toast(e.message)}
 }
 // Character n-gram nearest-neighbor classifier for Korean job names, entirely on device.
+$('moveME').onclick=openImport
+$('quickME').onclick=()=>{
+ modal('무료 페이지 초안','<label>상호 또는 이름<input maxlength="25" id="brandQuick" placeholder="예) 오월살롱"></label><label>업종<input maxlength="45" id="jobQuick" placeholder="예) 헤어숍"></label><label><input type="checkbox" id="quickIndex" style="width:auto"> 공개 후 검색과 AI 검색에 노출 허용</label><p>기기에서 업종에 맞는 소개와 메뉴를 구성해요. 기존 소개와 블록은 유지하고 대표 사진이 없으면 상호로 표지를 만들어요. 실제 가격이나 영업시간은 확인 후 입력하세요.</p><button class="btn wide" id="runQuick">초안 만들기</button>')
+ $('brandQuick').value=$('name').value;$('jobQuick').value=$('job').value;$('quickIndex').checked=$('allowIndex').checked
+ $('runQuick').onclick=async()=>{
+  const name=$('brandQuick').value.trim(),job=$('jobQuick').value.trim()
+  if(!name||!job)return $('error').textContent='상호와 업종을 모두 입력하세요.'
+  if(blocks.length>54)return $('error').textContent='블록을 55개 이하로 줄인 후 다시 시도하세요.'
+  pushUndo()
+  $('name').value=name;$('job').value=job;$('allowIndex').checked=$('quickIndex').checked
+  if(!$('en').value.trim())$('en').value=name.toUpperCase().slice(0,36)
+  if(!photo)photo=letterCover(name,classifyJob(job)[1])
+  $('modal').close();await composeME(true)
+ }
+}
 function classifyJob(q){
  const categories=[
- ['예약',7,'미용실 네일샵 헤어샵 헤어디자이너 왁싱 뷰티 속눈썹 피부관리 메이크업 살롱'],
+ ['예약',7,'미용실 네일샵 네일숍 헤어샵 헤어숍 미용 뷰티샵 헤어디자이너 왁싱 뷰티 속눈썹 피부관리 메이크업 살롱'],
  ['예약',6,'세차 랩핑 디테일링 자동차 정비 카센터 렌탈 대여 숙소 펜션 호텔 파티룸'],
  ['예약',1,'스튜디오 사진관 사진작가 촬영 포토그래퍼 웨딩 필름'],
  ['예약',8,'요가 운동 필라테스 트레이너 헬스 강사 레슨 클래스 학원 교육'],
@@ -2757,7 +2849,7 @@ function classifyJob(q){
 }
 $('aiPage').onclick=()=>{
  const d=read()
- if(!d.job||!photo)return toast('대표 사진과 업종을 먼저 입력하세요.')
+ if(!d.job||!photo)return toast('무료 초안에서 상호와 업종을 먼저 입력하세요.')
  const snapshotBefore=snapNow()
  integrationForm('AI 페이지 초안','이름·업종·지역·키워드를 Google Gemini로 보내 소개글과 메뉴 순서를 만들어요. 사진은 기기에서 색만 추출해요. 본인 API 사용료가 발생할 수 있어요. 키는 저장하지 않아요.',[['key','Gemini API 키','password']],'초안 만들기',async({key})=>{
   const profile={name:d.name,job:d.job,city:d.city,tags:d.tags}
@@ -2792,7 +2884,8 @@ $('aiPage').onclick=()=>{
  })
 }
 
-$('composeMe').onclick=async()=>{
+$('composeMe').onclick=()=>composeME(false)
+async function composeME(immediate){
  const d=read()
  if(!photo||!d.job)return toast('대표 사진과 하는 일을 먼저 입력해 주세요.')
  const [mode,index]=classifyJob(d.job)
@@ -2806,19 +2899,22 @@ $('composeMe').onclick=async()=>{
  if(mode==='작업'&&!blocks.some(b=>b.kind==='gallery'))add.push(unit('gallery'))
  if(!blocks.some(b=>b.kind==='inquiry'))add.push(unit('inquiry',{label:mode==='작업'?'작업 의뢰':'문의하기',data:{question:'어떤 도움이 필요하세요?'}}))
  if(blocks.length+add.length>60)return toast('블록을 줄인 뒤 다시 시도해 주세요.')
- const intro=[d.city?d.city+'에서 만나요.':'',d.name?d.name+' · '+d.job:d.job,d.tags,appointment?'방문을 원하시면 예약 메뉴에서 희망 날짜를 남겨 주세요.':mode==='작업'?'작업 의뢰는 일정과 함께 남겨 주세요.':'궁금한 점은 문의로 남겨 주세요.'].filter(Boolean).join('\n').slice(0,240)
- modal('추천 구성','<p>'+esc(designPresets[index][0])+' 테마 · 사진에서 추출한 색상</p><p>'+esc(add.map(b=>b.label||names[b.kind]).join(' · ')||'기존 블록 유지')+'</p><small>입력한 소개와 기존 블록은 유지해요. 시간·가격은 직접 정해 주세요.</small><button class="btn wide" id="doCompose">편집기에 적용</button>')
- $('doCompose').onclick=async()=>{
-  pushUndo();$('modal').close();loading++;$('builder').inert=true
+ const suggested=['상담하실 내용과 연락처를 남겨 주세요.','촬영 종류와 희망 날짜를 예약 메뉴에 남겨 주세요.','작업 의뢰에 필요한 내용과 일정을 알려 주세요.','방문 일정과 인원을 예약 메뉴에 남겨 주세요.','상품명과 필요한 수량을 알려 주시면 구매 방법을 안내해 드려요.','문의 내용을 남겨 주세요.','이용하실 날짜와 서비스를 예약 메뉴에 남겨 주세요.','원하는 시술과 방문 시간을 예약 메뉴에 남겨 주세요.','관심 있는 수업과 희망 일정을 남겨 주세요.']
+ const intro=[d.city?d.city+'에서 만나요.':'',d.name?d.name+' · '+d.job:d.job,d.tags,immediate?suggested[index]:appointment?'방문을 원하시면 예약 메뉴에서 희망 날짜를 남겨 주세요.':mode==='작업'?'작업 의뢰는 일정과 함께 남겨 주세요.':'궁금한 점은 문의로 남겨 주세요.'].filter(Boolean).join('\n').slice(0,240)
+ if(!immediate)modal('추천 구성','<p>'+esc(designPresets[index][0])+' 테마 · 사진에서 추출한 색상</p><p>'+esc(add.map(b=>b.label||names[b.kind]).join(' · ')||'기존 블록 유지')+'</p><small>입력한 소개와 기존 블록은 유지해요. 시간·가격은 직접 정해 주세요.</small><button class="btn wide" id="doCompose">편집기에 적용</button>')
+ const apply=async()=>{
+  if(!immediate)pushUndo();$('modal').close();loading++;$('builder').inert=true
   try{
    if(!d.bio)$('bio').value=intro
    if(!$('en').value&&d.ig)$('en').value=d.ig.toUpperCase()
    if(!$('cfg-title').value)$('cfg-title').value=[d.name,d.job].filter(Boolean).join(' · ').slice(0,65)
    if(!$('cfg-summary').value)$('cfg-summary').value=(d.bio||intro).slice(0,160)
-   blocks.push(...add);customized=true;deck();dxSetPreset(index);await dxExtract()
+   blocks.push(...add);customized=true;deck();dxSetPreset(index);if(!immediate)await dxExtract()
   }catch{toast('사진 색상 대신 테마 기본색을 적용했어요.')}
   finally{loading--;$('builder').inert=false;refresh();pushUndo()}
  }
+ if(immediate){await apply();panel('layout');toast('초안을 만들었어요. 공개 전 내용과 주소를 확인하세요.')}
+ else $('doCompose').onclick=apply
 }
 
 const art={
@@ -2959,6 +3055,8 @@ startME().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).fin
   }catch{}
  }
  lastSnap=snapNow()
+ if(!rev&&!known&&!tplId&&!enteredDash&&!$('modal').open&&!$('name').value&&new URLSearchParams(location.search).get('start')==='1')$('quickME').click()
+ if(!tplId&&!enteredDash&&!$('modal').open&&new URLSearchParams(location.search).get('start')==='import')$('moveME').click()
 })
 })()
 </script><script defer src="/site-visits.js?v=4"></script></body></html>

@@ -207,3 +207,56 @@
  }
  customElements.define('gp-booth-report',BoothReport)
 })()
+
+;(()=>{
+ class MeReferrals extends HTMLElement{
+  connectedCallback(){
+   if(this.shadowRoot)return
+   const root=this.attachShadow({mode:'open'})
+   root.innerHTML=`<style>
+   :host{display:block;margin-bottom:24px;font:14px/1.6 system-ui;color:#162338}
+   section{background:white;padding:20px;border:1px solid #e3e8ef;border-radius:18px}
+   h2{font-size:19px;margin:0}p{color:#52617b;margin:6px 0 14px}
+   header,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+   input,button{font:inherit;border-radius:10px;padding:9px;border:1px solid #dce2ec;background:white}
+   button{color:#194ec6;cursor:pointer}button:disabled{color:#adb6c5;cursor:auto}
+   strong{font-size:16px;display:block;margin:14px 0;color:#1447be}
+   table{min-width:780px;width:100%;border-collapse:collapse;text-align:right}
+   th,td{padding:10px;border-bottom:1px solid #e4e9f1}th{background:#f4f7ff;white-space:nowrap}
+   th:first-child,td:first-child{text-align:left;max-width:260px;overflow-wrap:anywhere}
+   small{display:block;color:#667085}nav{margin-top:12px}
+   </style><section><header><h2>구조픽 ME · 회원별 추천 가입</h2><button id="refresh">새로고침</button></header>
+   <p>가입 전 30일 이내 마지막 추천 클릭 기준 · 중복 사용 및 기존 계정 로그인 제외. 공개 전환은 추천 가입자 중 현재 공개 페이지가 있는 회원 수예요.</p>
+   <strong role="status"></strong><input type="search" aria-label="추천 회원 검색" placeholder="이름 · 상호 · @주소 · 회원 ID">
+   <div style="overflow:auto"><table><thead><tr><th>추천 회원 / 페이지</th><th>하단 클릭</th><th>DM 클릭</th><th>하단 가입</th><th>DM 가입</th><th>신규 가입 합계</th><th>최근 30일 가입</th><th>공개 전환</th></tr></thead><tbody></tbody></table></div>
+   <nav><button id="prev">이전</button><span></span><button id="next">다음</button></nav></section>`
+   const q=x=>root.querySelector(x)
+   let data=[],page=0
+   const draw=()=>{
+    const s=q('input').value.trim().toLowerCase()
+    const list=data.filter(x=>[x.name,x.shop,x.id,x.handles].join(' ').toLowerCase().includes(s))
+    const sum=k=>list.reduce((n,r)=>n+Number(r[k]),0)
+    q('strong').textContent='회원 '+list.length+'명 · 클릭 '+sum('clicks')+'회 · 가입 '+sum('total')+'명 · 공개 '+sum('published')+'명'
+    q('tbody').replaceChildren()
+    for(const r of list.slice(page*25,page*25+25)){
+     const tr=q('tbody').insertRow(),who=tr.insertCell()
+     who.textContent=[r.name,r.shop].filter(Boolean).join(' · ')
+     for(const line of [r.handles,r.id])if(line){const el=document.createElement('small');el.textContent=line;who.append(el)}
+     for(const v of [r.clicks-r.dmClicks,r.dmClicks,r.total-r.dm,r.dm,r.total,r.recent,r.published])tr.insertCell().textContent=v
+    }
+    q('span').textContent=(page+1)+' / '+Math.max(1,Math.ceil(list.length/25))
+    q('#prev').disabled=!page;q('#next').disabled=(page+1)*25>=list.length
+   }
+   q('#prev').onclick=()=>{page--;draw()};q('#next').onclick=()=>{page++;draw()}
+   q('input').oninput=()=>{page=0;draw()}
+   const refresh=async()=>{
+    data=[];page=0;draw();q('strong').textContent='집계 중…';q('#refresh').disabled=true
+    try{const r=await window.gpCall('meReferralReport');if(!Array.isArray(r.rows))throw Error();data=r.rows;draw()}
+    catch{q('strong').textContent='총관리자 로그인과 연결 상태를 확인하세요.'}
+    finally{q('#refresh').disabled=false}
+   }
+   q('#refresh').onclick=refresh;refresh()
+  }
+ }
+ if(!customElements.get('gp-me-referrals'))customElements.define('gp-me-referrals',MeReferrals)
+})()
