@@ -7,11 +7,23 @@ const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 const won=n=>n?n.toLocaleString('en-US')+'원':'상담 후 안내'
 const one=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim()
 // 정해진 길이를 넘으면 문장, 낱말 순서로 자연스러운 곳에서 끊는다.
+// 한 문장도 들어가지 않는 자리: 말을 중간에 끊지 않고 짧은 문장으로 끝맺는다. 조금만 넘치면 그대로 둔다.
+const polite=w=>{const c=w.charCodeAt(w.length-1)-0xac00,b=c%28;return c<0||c>11171?'':b===0||b===8?w.slice(0,-1)+String.fromCharCode(0xac00+c-b+17)+'니다.':w+'습니다.'} // 두고 → 둡니다, 씻고 → 씻습니다
+function finish(one,max){
+ if(max<12||!/[다요][.!]?$/.test(one))return ''
+ const tol=max>=18?8:max>=14?5:3;if(one.length<=max+tol)return one
+ const fit=x=>x&&x.length<=max+tol?x:'';let m
+ if(m=/^(.{4,}?(?:남겨|알려|말씀해|적어|보내|골라|문의해|들려)) ?주시면 /.exec(one))if(fit(m[1]+' 주세요.'))return m[1]+' 주세요.'
+ if(m=/^(.{5,}?) 있어 /.exec(one))if(fit(m[1]+' 있습니다.'))return m[1]+' 있습니다.'
+ if(m=/^(.{5,}?달라)(?:져|질 수) /.exec(one))if(fit(m[1]+'집니다.'))return m[1]+'집니다.'
+ if(m=/^(.{4,}?[가-힣])고, /.exec(one)){const x=polite(m[1]);if(fit(x))return x}
+ return ''
+}
 export function cut(v,max){
  const tok=(v.match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]).join('').length;if(max)max+=tok // {shop} 같은 자리표는 글자 수에 넣지 않고, 중간에서 자르지도 않는다
  if(!max||v.length<=max)return v
  const s=v.match(/[^.!?\n]+[.!?]?\s*/g)||[v];let out='';for(const x of s){if((out+x).trim().length>max)break;out+=x}
- if(out.trim())return out.trim();const w=v.slice(0,max+1),at=Math.max(w.lastIndexOf(' '),w.lastIndexOf('\n'));return w.slice(0,at>max*.5?at:max).replace(/\{[^}]*$/,'').replace(/[\s·,]+$/,'')
+ if(out.trim())return out.trim();const whole=finish(s[0].trim(),max);if(whole)return whole;const w=v.slice(0,max+1),at=Math.max(w.lastIndexOf(' '),w.lastIndexOf('\n'));return w.slice(0,at>max*.5?at:max).replace(/\{[^}]*$/,'').replace(/[\s·,]+$/,'')
 }
 const half=v=>{const a=String(v||'').split(/\s*\n\s*/).filter(Boolean);if(a.length>1)return [a[0],a.slice(1).join(' ')];const w=one(v).split(' ');if(w.length<2)return [one(v),''];let best=1,gap=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<gap){gap=d;best=i}}return [w.slice(0,best).join(' '),w.slice(best).join(' ')]}
 // 업종 팩에서 틀이 쓰는 낱말표를 만든다. 업체 정보({shop} 등)는 그대로 남겨 나중에 채운다.
@@ -26,7 +38,7 @@ export function lexicon(p,label){
  p.points.forEach((x,i)=>W['p'+(i+1)]=x);p.flow.forEach(([k,a,b],i)=>{W['w'+(i+1)]=k;W['wt'+(i+1)]=a;W['wd'+(i+1)]=b});p.opts.forEach(([a,b,w],i)=>{W['o'+(i+1)]=a;W['od'+(i+1)]=b;W['ow'+(i+1)]=won(w)})
  const G=[...new Set(p.items.map(x=>x.group))];p.items.forEach((x,i)=>{W['i'+(i+1)]=x.name;W['id'+(i+1)]=x.desc;W['iw'+(i+1)]=x.price;W['ig'+(i+1)]=x.group});for(let i=0;i<6;i++){W['g'+(i+1)]=G[i]||p.points[i];W['i'+(i+1)]??=p.items[i%p.items.length].name;W['iw'+(i+1)]??=p.items[i%p.items.length].price;W['id'+(i+1)]??=p.items[i%p.items.length].desc}
  const stay=p.kind==='stay',room=['pension','hotel','camp'].includes(p.id),unit=String(p.unit||'').replace(/^1/,'')||'회',many=/shop|buy|quote|b2b/.test(p.kind)
- Object.assign(W,room?{start:'체크인',end:'체크아웃',night:'박',length:'숙박',n1:'1박 2일',n2:'2박 3일',n3:'3박 4일',n4:'4박 5일'}:{start:stay?'시작일':'희망일',end:stay?'종료일':'다음 날',night:unit,length:'기간',n1:'1'+unit,n2:'2'+unit,n3:'3'+unit,n4:'4'+unit},{accent:p.accent,cart:p.kind==='shop'||p.kind==='food'?'장바구니':'담은 목록',count:many?'수량':'인원',cu:many?'개':'명',calc:p.kind==='buy'?'예상 매입가':'예상 금액',first:stay?'첫 번째 클릭이':'누른 날짜가',second:stay?', 두 번째 클릭이':', 이어지는 날이',base:stay?'2':'1',max:stay?'6':'10'})
+ Object.assign(W,room?{start:'체크인',end:'체크아웃',night:'박',length:'숙박',n1:'1박 2일',n2:'2박 3일',n3:'3박 4일',n4:'4박 5일'}:{start:stay?'이용 시작':'희망일',end:stay?'이용 종료':'다음 날',night:unit,length:'기간',n1:'1'+unit,n2:'2'+unit,n3:'3'+unit,n4:'4'+unit},{accent:p.accent,cart:p.kind==='shop'||p.kind==='food'?'장바구니':'담은 목록',count:many?'수량':'인원',cu:many?'개':'명',calc:p.kind==='buy'?'예상 매입가':'예상 금액',first:stay?'첫 번째 클릭이':'누른 날짜가',second:stay?', 두 번째 클릭이':', 이어지는 날이',base:stay?'2':'1',max:stay?'6':'10'})
  const hl=String(c.headline).split('\n');W.hl1=hl[0];W.hl2=hl[1]||'';W.hl3=hl[2]||'';p.opts.forEach((x,i)=>W['on'+(i+1)]=String(x[2]||0));p.items.forEach((x,i)=>W['won'+(i+1)]=String(x.won||0));W.before=p.vocab.before||'전';W.after=p.vocab.after||'후'
  W.ni=String(p.items.length);W.ng=String(G.length);W.groups=G.join(' · ');return W
 }

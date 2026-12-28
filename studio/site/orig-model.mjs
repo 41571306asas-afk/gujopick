@@ -5,7 +5,8 @@ import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),KEY=/^[\w$가-힣:.-]{1,120}$/,PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 // {shop} 같은 자리표는 글자 수에 넣지 않는다. 짧은 자리에서 자리표가 잘려 화면에 그대로 보이는 일을 막는다.
-const room=(v,n)=>n+(String(v??'').match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]).join('').length
+// 문장을 끊지 않으려고 조금 넘친 글(orig-auto.mjs 의 finish)은 저장할 때도 자르지 않는다.
+const room=(v,n)=>n+(n>=12?8:0)+(String(v??'').match(/\{[a-zA-Z]+(?:\|[가-힣]{1,2})?\}/g)||[]).join('').length
 const num=v=>Number.isFinite(+v)&&v!==''&&v!==null?Math.min(1e10,Math.max(-1e6,+v)):undefined
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():undefined
 export const isOrig=d=>d?.kind==='orig'
