@@ -35,7 +35,7 @@ export function naming(tpl,doc){
    return out},
   num(k){if(!auto)return tpl.n[k].label;if(!(k in (R.n||{})))return !doc.auto.one&&k in (R.n0||{})?tpl.n[k].label:null // 숙박 업종은 주말, 인원 추가 금액을 그대로 쓴다
    const r=R.n[k];if(typeof r==='string'&&/^\{(o|on|ow)\d\}$/.test(r))return '추가 항목 '+/\d/.exec(r)[0]+' 금액';if(typeof r==='string'&&/won/.test(r))return Object.keys(R.n).filter(x=>R.n[x]===r).length>1&&/end|주말/.test(k)?'기본 금액 (주말)':'기본 금액';return r===0?null:'화면에 보이는 숫자 '+(Object.keys(R.n).filter(x=>R.n[x]!==0).indexOf(k)+1)},
-  pic(k){const s=tpl.i[k];if(!auto)return s.label;const keys=Object.keys(tpl.i).filter(x=>!tpl.i[x].g&&tpl.i[x].off!==1),top=keys.filter(x=>tpl.i[x].s>=0).sort((a,b)=>tpl.i[a].s-tpl.i[b].s)[0]??keys[0],z=heads[s.s],same=keys.filter(x=>x!==top&&heads[tpl.i[x].s]===z);return k===top?'첫 화면 사진':z?z+' 사진'+(same.length>1?' '+(same.indexOf(k)+1):''):'배경 사진 '+(same.indexOf(k)+1)}
+  pic(k){const s=tpl.i[k];if(!auto)return s.label;const keys=Object.keys(tpl.i).filter(x=>!tpl.i[x].g&&tpl.i[x].off!==1).sort((a,b)=>(tpl.i[a].s??99)-(tpl.i[b].s??99)),top=keys[0],z=heads[s.s],same=keys.filter(x=>x!==top&&heads[tpl.i[x].s]===z);return k===top?'첫 화면 사진':z?z+' 사진'+(same.length>1?' '+(same.indexOf(k)+1):''):'배경 사진 '+(same.indexOf(k)+1)}
  }
  return N
 }
