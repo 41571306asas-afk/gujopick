@@ -9,17 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            menu-photo.html
-            public/menu-examples
-            public/menu-*.js
-          sparse-checkout-cone-mode: false
       - name: Check photos, sliders, upload and login navigation
         env:
-          STAGE: local
+          STAGE: production
         run: |
           npm install --prefix /tmp/qa --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
           NODE_PATH=/tmp/qa/node_modules node <<'NODE'
@@ -31,12 +23,8 @@ jobs:
            const page=await browser.newPage()
            page.setDefaultTimeout(10000)
            let errors=[]
-           page.on('pageerror',e=>{console.log('JS',e.message.slice(0,220));errors.push(e.message)});page.on('requestfailed',r=>console.log('FAILED',new URL(r.url()).pathname));page.on('response',r=>{if(r.status()>=400)console.log(r.status(),new URL(r.url()).pathname)})
+           page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>{if(r.url().includes('/api/studio'))errors.push(r.failure()?.errorText)});page.on('response',r=>{if(r.url().includes('/api/studio')&&!r.ok()) errors.push(r.status())})
            const url='https://gujopick.com/menu-photo'
-           if(process.env.STAGE==='local'){
-            await page.route(url,route=>route.fulfill({path:'menu-photo.html',contentType:'text/html'}))
-            await page.route(/https:\/\/gujopick\.com\/(menu-examples\/[\w.-]+|menu-photo-ui\.js|menu-layouts\.js)(\?.*)?$/,route=>route.fulfill({path:'public'+new URL(route.request().url()).pathname}))
-           }
            const ref=await browser.newPage({viewport:{width:1440,height:900}})
            await ref.goto('https://muse.ai/s/gujopig-poto-menyu-sajin-byeonhwan-zi74xnurxtxtxg9/RA9XWEk8kkFktCp2URYnLB8tYkLlRbuXMvXG3yDOOHs',{waitUntil:'domcontentloaded'})
            await ref.waitForTimeout(5500)
@@ -45,11 +33,11 @@ jobs:
            for(const width of [1440,390]){
            await page.setViewportSize({width,height:900})
            await page.goto(url,{waitUntil:'domcontentloaded'})
-           await page.waitForSelector('#menu-view .ba-slider',{timeout:18000}).catch(async e=>{console.log('DOM',(await page.locator('body').innerText()).slice(0,280));throw e})
+           await page.waitForSelector('#menu-view .ba-slider')
            if(original){
            await ref.setViewportSize({width,height:900});await ref.waitForTimeout(500)
            const refSize=await original.evaluate(()=>[innerWidth,innerHeight])
-           const a=await dimensions(original),b=await dimensions(page)
+           const a=await dimensions(original),b=await dimensions(page);assert.deepEqual(b,a)
            console.log('GEOMETRY',width,JSON.stringify(refSize),JSON.stringify(a),JSON.stringify(b))
            }
            const sliders=page.locator('.ba-slider');assert.equal(await sliders.count(),8)
@@ -102,7 +90,7 @@ jobs:
            await page.waitForSelector('#menu-view h1')
            await page.getByRole('button',{name:'10장 팩 충전 신청'}).click()
            await page.waitForURL('**#/auth')
-           console.log('passed',width)
+           await page.waitForSelector('#menu-view [role=tab]');await page.waitForLoadState('networkidle');console.log('passed',width)
            }
            assert.deepEqual(errors,[])
            console.log('verified',Object.keys(originals).length,'originals')
