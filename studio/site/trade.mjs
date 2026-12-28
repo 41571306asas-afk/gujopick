@@ -7,10 +7,12 @@ import {packs4} from '../../templates/kinds/packs4.mjs'
 import {packs5} from '../../templates/kinds/packs5.mjs'
 import {packs6} from '../../templates/kinds/packs6.mjs'
 import {packs7} from '../../templates/kinds/packs7.mjs'
+import {packs8,CLOSED,BEASTS} from '../../templates/kinds/packs8.mjs'
+import {locate,tidy,glued} from './words.mjs'
 import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos} from '../../templates/kinds/ways.mjs'
 import {stock} from '../../templates/stock.mjs'
-const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7],byId=new Map(RAW.map(p=>[p.id,p]))
-const SAME=[[/숍|샾|삽$/g,'샵'],[/까페|카폐|커페/g,'카페'],[/팬션|펜숀/g,'펜션'],[/랩탑|놋북|노트불/g,'노트북'],[/핸펀|휴데폰/g,'휴대폰'],[/악세사리|악세서리/g,'액세서리'],[/케잌|케익/g,'케이크'],[/쥬얼리/g,'주얼리'],[/렌트카/g,'렌터카'],[/오토바이크/g,'오토바이'],[/인테리아|인터리어/g,'인테리어'],[/헬쓰/g,'헬스'],[/필라태스/g,'필라테스'],[/부동산중계/g,'부동산중개'],[/수퍼/g,'슈퍼'],[/미용원|미용소/g,'미용실'],[/바베큐/g,'바비큐'],[/맛사지|마싸지/g,'마사지'],[/세탁방/g,'빨래방'],[/꽃가게|꽃매장/g,'꽃집'],[/빵가게/g,'빵집'],[/술가게/g,'술집'],[/밥가게/g,'밥집']]
+const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7,...packs8],byId=new Map(RAW.map(p=>[p.id,p]))
+const SAME=[[/숍|샾|삽$/g,'샵'],[/까페|카폐|커페/g,'카페'],[/팬션|펜숀/g,'펜션'],[/랩탑|놋북|노트불/g,'노트북'],[/핸드폰|핸펀|휴데폰/g,'휴대폰'],[/악세사리|악세서리/g,'액세서리'],[/케잌|케익/g,'케이크'],[/쥬얼리/g,'주얼리'],[/렌트카/g,'렌터카'],[/오토바이크/g,'오토바이'],[/인테리아|인터리어/g,'인테리어'],[/헬쓰/g,'헬스'],[/필라태스/g,'필라테스'],[/부동산중계/g,'부동산중개'],[/수퍼/g,'슈퍼'],[/미용원|미용소/g,'미용실'],[/바베큐/g,'바비큐'],[/맛사지|마싸지/g,'마사지'],[/세탁방/g,'빨래방'],[/꽃가게|꽃매장/g,'꽃집'],[/빵가게/g,'빵집'],[/술가게/g,'술집'],[/밥가게/g,'밥집']]
 export const norm=s=>SAME.reduce((v,[a,b])=>v.replace(a,b),String(s??'').toLowerCase().replace(/[^0-9a-z가-힣]/g,''))
 const words=new Map(RAW.map(p=>[p.id,[...new Set([p.label,...String(p.match).split(' ')].map(norm))]]))
 // 이름 끝의 '하는 일' 낱말. 긴 말부터 견준다.
@@ -35,10 +37,12 @@ const UNSURE={
 }
 for(const [a,b] of [['오피스','사무실'],['사무소','사무실'],['대여','렌탈'],['임대','렌탈'],['매입전문','매입'],['중고매입','매입']])if(!words.get('office').includes(norm(a))||a!=='오피스')UNSURE[a]=UNSURE[b]
 // 목록에 이름이 없어도 성격이 분명한 업종. [바탕, 사진을 빌릴 업종, 다루는 것, 낱말]
-const MORE=[['stay','skiresort','이용','스케이트장 아이스링크 빙상장 눈썰매'],['stay','stage','이용','극장 소극장 영화관 공연극장'],['stay','bookshop','이용','도서관 작은도서관 북라운지'],['stay','kids','이용','키즈랜드 방방장 실내놀이터 놀이터 어린이체험관'],['stay','plantshop','이용','식물원 수목원'],['stay','ranch','이용','동물원 체험목장 동물체험'],['stay','swimming','이용','워터파크 물놀이장'],['stay','camp','이용','놀이공원 테마파크 레저 래프팅 패러글라이딩 수상레저 스쿠버 요트투어 짚라인 루지'],['stay','gym','이용','스크린야구 줄넘기 트램폴린 트램폴린장 양궁 양궁장 사격 사격장 야구장 농구장'],['stay','space','이용','복지관 노인복지관 경로당 노인정 마을회관 문화센터 주민센터'],
+const MORE=[['stay','skiresort','이용','스케이트장 아이스링크 빙상장 눈썰매'],['stay','stage','이용','극장 소극장 영화관 공연극장'],['stay','bookshop','이용','도서관 작은도서관 북라운지'],['stay','kids','이용','키즈랜드 방방장 실내놀이터 놀이터 어린이체험관'],['stay','plantshop','이용','식물원 수목원 나비공원 나비생태원 생태공원 곤충공원 허브공원 장미공원 자연공원 생태원 식물공원 공원'],['stay','ranch','이용','동물공원 동물농장체험'],['stay','ranch','이용','동물원 체험목장 동물체험 낙타체험'],['stay','swimming','이용','워터파크 물놀이장'],['stay','camp','이용','놀이공원 테마파크 레저 래프팅 패러글라이딩 수상레저 스쿠버 요트투어 짚라인 루지'],['stay','gym','이용','스크린야구 줄넘기 트램폴린 트램폴린장 양궁 양궁장 사격 사격장 야구장 농구장'],['stay','space','이용','복지관 노인복지관 경로당 노인정 마을회관 문화센터 주민센터'],
 ['book','space','상담','결혼정보 결혼정보회사 흥신소'],['book','hair','메이크업','출장메이크업 메이크업샵 웨딩메이크업 퍼스널컬러'],['b2b','dental','기공물','치과기공소 기공소'],['b2b','clinic','실험기구','실험기구 의료기상사'],['shop','honey','약재','약재상 약초 한약재'],['stay','camp','이용','번지점프 atv 카트 카트장 사륜바이크 놀이동산'],['book','barber','','문신 타투 두피문신 피어싱'],['shop','autocare','','주유소 충전소 전기차충전'],['quote','farm','','비닐하우스 하우스시공 스마트팜시공'],['shop','','구독 상자','정기구독 구독박스 정기구독박스 구독서비스'],['shop','','선물','선물가게 답례품 답례품점 기념품'],['quote','interior','','단열 옥상방수 어닝 비계 측량 지붕'],['b2b','factory','','자동화설비'],['shop','honey','건강즙','건강원 흑염소 건강즙 한방즙'],['quote','driver','','심부름 심부름센터 줄서기 생활심부름'],
 ['quote','clean','','정화조 유품정리 폐기물수거'],['b2b','design','','플랫폼 게임개발 핀테크 에듀테크 ai 인공지능 클라우드 통역 작가 유튜버 인플루언서 크리에이터'],['b2b','farm','','어업 수산업 임업'],['b2b','company','','동호회 바이오 신재생에너지'],['quote','stage','','mc 사회자 가수 마술사 밴드 디제이 댄스팀 연예인섭외'],
-['stay','usedcar','차량','렌터카 장기렌트 카셰어링 차량대여 자동차렌트 캠핑카대여 렌트'],['buy','autocare','','폐차 폐차장'],['class','craft','','원예수업 꽃꽂이'],['class','cafe','','바리스타 바리스타학원 커피학원 커피교실'],['class','bakery','','제과제빵학원 베이킹클래스'],['class','western','','요리학원 요리교실 쿠킹클래스 쿠킹스튜디오'],['class','usedcar','','운전면허 운전면허학원 운전학원 도로연수 운전연수'],['class','gym','','축구교실 농구교실 야구교실 리듬체조'],['class','office','','공무원 공무원학원 고시']].flatMap(([k,n,t,w])=>w.split(' ').map(x=>({k:norm(x),kind:k,near:n,thing:t})))
+['stay','usedcar','차량','렌터카 장기렌트 카셰어링 차량대여 자동차렌트 캠핑카대여 렌트'],['buy','autocare','','폐차 폐차장'],['food','korean','','대구탕 생대구탕 동태탕 알탕 매운탕 해물탕 아귀찜 아구찜 해물찜 찜닭 추어탕 삼계탕'],['food','chinese','','짜장 간짜장 사천짜장'],['class','craft','','원예수업 꽃꽂이'],['class','cafe','','바리스타 바리스타학원 커피학원 커피교실'],['class','bakery','','제과제빵학원 베이킹클래스'],['class','western','','요리학원 요리교실 쿠킹클래스 쿠킹스튜디오'],['class','usedcar','','운전면허 운전면허학원 운전학원 도로연수 운전연수'],['class','gym','','축구교실 농구교실 야구교실 리듬체조'],['class','office','','공무원 공무원학원 고시']].flatMap(([k,n,t,w])=>w.split(' ').map(x=>({k:norm(x),kind:k,near:n,thing:t})))
+// 물건 이름만 적었을 때. 합쳐 쓴 말(휴대폰 수리)에서는 중고폰 업종의 사진과 품목을 빌린다.
+const ALONE={휴대폰:'phonestore',스마트폰:'phonestore',폰:'phonestore'}
 const VAGUE=/^(가게|매장|상점|점포|업체|사업|자영업|서비스|온라인|판매|프리랜서|개인사업자|소상공인|기타|몰라|모름|없음|창업|전문점|중고|상담|예약|관리|배달)$/
 const ask=(label,q,options)=>({label,ask:{q,options}})
 const every=label=>ask(label,`‘${label}’은(는) 어떤 곳에 가까운가요?`,CHOICES.map(([id,l,d])=>({id:'kind:'+id,label:l,desc:d})))
@@ -112,10 +116,22 @@ function join(way,word,S,T){
 const short=t=>t&&t.length<=8?t:''
 // 업종 한 줄 → {pack,label} 또는 {ask}. choice 는 되물었을 때 고른 값(pack:<id> | kind:<id>)
 // miss 는 알아듣지 못한 앞말, photo 는 그 물건의 사진이 없어 비슷한 사진을 쓴 경우다. 화면에서 고객에게 그대로 알린다.
+// 지역과 문장 끝을 떼고 업종만 남겨 알아듣는다. 음식 이름 앞의 지명(부산어묵, 전주 비빔밥)은 이름의 일부로 남긴다.
 export function understand(text,choice=''){
+ const raw=String(text??'').replace(/[\u0000-\u001f<>{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(!raw)return read('',choice)
+ const L=locate(raw),name=tidy(L.rest)||L.rest||raw
+ if(L.area){const r=read(name,choice);if(L.sure||r.ask||r.pack.kind!=='food'||/(카페|식당|집|점|가게|바|펍|베이커리|레스토랑|뷔페|포차|주점|호프)$/.test(name))return {...r,area:L.area};return read(tidy(raw),choice)}
+ const G=glued(raw.replace(/\s/g,'')===raw?tidy(raw):'');if(G){const r=read(G.rest,choice);if(r.how==='exact'&&!/^(food|shop)$/.test(r.pack.kind))return {...r,area:G.area}}
+ return read(name,choice)
+}
+function read(text,choice=''){
  const label=String(text??'').replace(/[\u0000-\u001f<>{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,30),q0=norm(label)
  const [how,id]=String(choice||'').split(':');if(how==='pack'&&byId.has(id))return {pack:trade(id),label:label||byId.get(id).label,how:'choice'};if(how==='kind'&&kinds[id])return {pack:make(id,thingOf(label)),label:label||'매장',how:'choice'}
+ if(how==='word'&&id){const r=read(id);if(r.pack)return {...r,label:r.label,how:'choice'}}
  if(!q0)return ask('','어떤 업종인가요?',[])
+ if(CLOSED.words.test(q0))return {label,ask:{q:CLOSED.text,options:[],stop:true}}
+ if(ALONE[q0])return {pack:trade(ALONE[q0]),label,how:'exact'}
+ if(BEASTS.includes(q0))return ask(label,`${label}${J(label,'과')} 관련해 어떤 일을 하나요?`,[['체험','동물 체험 · 관람'],['농장','키우는 농장'],['용품 판매','용품 판매']].map(([w,l])=>({id:'word:'+label+' '+w,label:l})))
  for(const [k,v] of Object.entries(UNSURE))if(q0===norm(k))return ask(label,v[0],v[1])
  const extra=(m,f)=>make(m.kind,m.thing||short(f),byId.get(m.near)),exact=q=>{const p=LISTED.get(q)||GOODS.get(q);if(p)return {pack:one(p,q),label,how:'exact'};const m=MORE.find(m=>m.k===q);if(m)return {pack:extra(m,head(label,thingOf(label))),label,how:'more'};const w=/^(무역|유통|납품|수출|수입|도매|수출입)$/.test(q)&&'supply';return w?{pack:mix(w,'',null),label,how:'exact'}:null}
  let r=exact(q0);if(r)return r
@@ -151,11 +167,14 @@ const uniq=a=>[...new Set(a.filter(Boolean))],zip=(a,b)=>uniq(Array.from({length
 // 물건 이름이 사진 설명에 그대로 들어 있는 사진
 const BEAST=/강아지|고양이|코기|시바|푸들|햄스터|앵무/
 const found=T=>{const t=norm(T),end=n=>norm(stock[n][1]).endsWith(t)?0:1;return t.length<2?[]:Object.keys(stock).filter(n=>norm(stock[n][1]).includes(t)&&(BEAST.test(T)||!BEAST.test(stock[n][1]))).sort((a,b)=>end(a)-end(b)).slice(0,5)}
+// 사진이 없는 물건. 갈래만 같은 다른 제품 사진(복사기에 노트북, 우표에 카메라)은 쓰지 않고 그 방식의 중립 사진으로 채운다.
+const apart=(way,T,near)=>{const t=norm(T);return !!t&&/^(sell|rent|buyin|make|fix|supply|mend|install|build)$/.test(way)&&LISTED.get(t)!==near.id&&!found(T).length&&!words.get(near.id).some(w=>w.length>1&&t.includes(w)&&!/^(매매|부품|용품)$/.test(w))&&!resolve(near.id).items.some(x=>norm(x[0]).includes(t))}
+const LIKE={food:/(김|면|국수|식품|음식|과자|빵|떡|두부|만두|소스|음료|커피|간식|김치)$/,wood:/목재|원목|나무|합판/,print:/박스|상자|쇼핑백|종이|봉투|포장/}
 const KWAY={book:'care',shop:'sell',food:'eat',quote:'job',class:'learn',b2b:'firm'}
 // 방식 바탕에 물건 이름과 사진을 넣어 업종을 만든다.
 function mix(way,T,near,as){
  const W=WAYS[way],B=W.from?resolve(W.from):null,kind=B?B.kind:W.kind,base=B?merge(kinds[kind],B):kinds[kind];T=short(T)
- const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),S=near?resolve(near.id):null,fam=near?familyOf(near.id):'any',own=B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
+ const n=s=>T&&(T+s).length<=14?T+' '+s:s,j=p=>J(T,p),fam=near&&familyOf(near.id)!=='any'?familyOf(near.id):Object.keys(LIKE).find(k=>LIKE[k].test(T))||'any',S=near&&!apart(way,T,near)?resolve(near.id):null,bare_=T&&!S&&!found(T).length&&/^(sell|rent|buyin|supply|fix)$/.test(way)&&PLAIN[way==='rent'?'stay':kind],own=bare_?pools(bare_):B?B.shots:pools(NEUTRAL[kind]),extra=W.text(T,j,fam)
  const mine=S&&T?S.items.findIndex(x=>norm(x[0]).includes(norm(T))):-1,known=near&&(LISTED.get(norm(T))===near.id||mine>=0);
  const pics=S?uniq(known?[S.shots.i[mine],...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
  const set=W.sets&&(W.sets[near?.id]||/^(bagshop|shoes|luxury|craft)$/.test(near?.id)&&W.sets.leather||W.sets[fam]||W.sets.any)
@@ -182,6 +201,8 @@ const REST={...NEUTRAL,
  shop:'s657 s855|s981 s505|s658|s659 s518 s515|s985 s982 s981 s978 s160 s58 s59 s980 s969 s386',
  class:'s789 s363|s791 s982|s964|s353 s354 s349 s355|s790 s791 s968 s978 s985 s982 s58 s59 s980 s595 s969 s981 s987 s40 s160 s62 s42',
  quote:'s682 s978|s59 s980|s672 s962|s964 s969 s58|s679 s386 s684 s985 s981 s982 s64 s42'}
+// 물건은 알지만 사진이 없을 때 쓰는 사진. 다른 제품이 보이지 않는 상자, 서류, 공간만 넣는다.
+const PLAIN={shop:'s981 s987 s59|s985 s982|s658|s657 s659 s855 s658 s848|s425 s856 s978 s61 s160 s58 s969 s980 s962 s983',buy:'s985 s981 s59|s982 s987|s962 s595|s657 s855 s659 s964 s961|s658 s848 s978 s61 s160 s969 s980 s959 s983 s955',stay:'s987 s981 s59|s982 s985|s658|s657 s658 s659 s855 s848|s425 s856 s978 s61 s160 s58 s969 s980 s983 s962',quote:'s672 s682 s59|s672 s978|s414 s962|s433 s413 s671 s665 s378 s432|s964 s969 s58 s61 s985 s981 s982 s64 s42 s595'}
 const pools=s=>{const [h,x,w,i,g]=s.split('|').map(v=>v.split(' '));return {h,x,w,i,g}}
 function make(kind,thing,near){
  const as='kind-'+kind+(near?'-'+near.id:''),base=kinds[kind],goods=near&&near.kind!==kind&&/^(shop|buy)$/.test(kind)&&/^(shop|buy)$/.test(near.kind)?resolve(near.id):null // 사고파는 물건이 같으면 사진과 이름이 어긋나지 않게 그 업종의 품목을 쓴다
@@ -209,4 +230,4 @@ export function tradeOf(ind){
  const id=String(ind?.id||'');if(byId.has(id))return trade(id);const label=String(ind?.label||''),x=/^mix-([a-z]+)(?:-([a-z]+))?$/.exec(id),T=()=>short(thingOf(label))||''
  if(x&&WAYS[x[1]])return mix(x[1],x[1]==='learn'?bare(T()):T(),byId.get(x[2]));if(x&&PLACES[x[1]]&&byId.has(x[2])){const q=norm(label),k=[...LISTED].filter(([w,h])=>h===x[1]&&q.endsWith(w)).sort((a,b)=>b[0].length-a[0].length)[0];return place(x[1],byId.get(x[2]),short(k?head(label,q.slice(0,-k[0].length)):'')||byId.get(x[2]).label)}
  const m=/^kind-([a-z0-9]+)(?:-([a-z]+))?$/.exec(id);return m&&kinds[m[1]]?make(m[1],thingOf(label),byId.get(m[2])):null}
-export const neutral=()=>[...new Set([...[...Object.values(NEUTRAL),...Object.values(REST)].flatMap(s=>s.split(/[| ]/)),...wayPhotos()])]
+export const neutral=()=>[...new Set([...[...Object.values(NEUTRAL),...Object.values(REST),...Object.values(PLAIN)].flatMap(s=>s.split(/[| ]/)),...wayPhotos()])]

@@ -85,7 +85,7 @@ function saying(g,typed){
  return `${n} 홈페이지로 만들어 드려요. 마음에 드는 모습을 고르세요.`
 }
 // 업종의 성격에 어울리는 견본을 앞에 보여준다. 나머지도 모두 쓸 수 있다.
-const NEAR={food:['restaurant','bakery','cafe','bar','cinematic','pension-04','panels'],stay:['stay','pension-07','pension-06','supercar','towns','class','gym'],shop:['mall','supercar-device','car','wear-knit','fashion','nail'],buy:['fork','gauge','mall','supercar-device'],book:['hair','nail','pilates','look','margin','wave'],class:['gym','class','pilates','pension-05'],quote:['detailing','company','wave','panels'],b2b:['company','margin','look']}
+const NEAR={food:['restaurant','bakery','cafe','bar','cinematic','pension-04','panels'],stay:['stay','pension-07','pension-06','supercar','towns','class','gym'],shop:['mall','car','wear-knit','fashion','nail'],buy:['fork','gauge','mall','car'],book:['hair','nail','pilates','look','margin','wave'],class:['gym','class','pilates','pension-05'],quote:['detailing','company','wave','panels'],b2b:['company','margin','look']}
 function pickTemplate(){
  const label=Object.fromEntries(trades().map(t=>[t.id,t.label])),cats=[...new Set(templates.map(t=>t.category))]
  frame('어떤 모습으로 만들까요','업종을 먼저 적으면 고른 모습 그대로, 사진과 문구가 그 업종으로 바뀝니다.',`<div class="tools"><input type="search" maxlength="30" placeholder="업종 적기  예: 횟집, 햄버거, 게임기 판매" aria-label="업종이나 견본 찾기" value="${h(find||W.industry)}"><select aria-label="카테고리"><option value="">모든 카테고리</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${h(c)}</option>`).join('')}</select></div><p class="found" role="status" hidden></p><div class="tpls"></div>`,{ready:!!W.tpl})
