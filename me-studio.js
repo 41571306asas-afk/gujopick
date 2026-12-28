@@ -994,11 +994,14 @@ function guard(){
 }
 function ready(fresh){
  if(!fresh&&pick)close()
- tool(small.matches?'':'add');status(true)
+ // 대시보드로 바로 들어온 사람은 편집기로 넘기지 않는다
+ const first=()=>{if(!dash.hidden)return;removeEventListener('hashchange',first);tool(small.matches?'':'add')}
+ addEventListener('hashchange',first);first()
+ status(true)
  if(fresh&&empty()&&dash.hidden&&!X.entered&&!$('modal').open)start()
 }
 
-setTimeout(()=>{if(body.dataset.tool===undefined)tool(small.matches?'':'add')},3500)
+setTimeout(()=>{if(body.dataset.tool===undefined&&dash.hidden)tool(small.matches?'':'add')},3500)
 window.GP_ME_READY=true
 return {typing:()=>!!typing,full,sync,panel,deck,title,palette,preview,guest,inbox,open,start,ready,guard,empty}
 }

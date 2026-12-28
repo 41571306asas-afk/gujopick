@@ -583,7 +583,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=8"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=6"><\/script>')</script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=8"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=7"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -3277,12 +3277,13 @@ async function mine(h=''){
  siteMenu();saved=snapshot()
 }
 function login(){
- modal('구조픽 로그인','<p>공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
+ const toDash=enteredDash // 창이 떠 있는 동안 값이 바뀔 수 있어 연 순간의 목적지를 기억한다
+ modal('구조픽 로그인','<p>'+(toDash?'로그인하면 내 페이지와 들어온 주문, 예약, 방문 통계를 볼 수 있어요.':'공개하려면 로그인해 주세요. 계정에 저장된 사이트가 있으면 해당 사이트를 불러와요.')+'</p><form id="signin"><label>이메일<input type="email" required autocomplete="email" id="mail"></label><label>비밀번호<input type="password" required autocomplete="current-password" id="pw"></label><button class="btn wide">로그인</button></form><a class="btn wide ghost" href="/#/signup" target="_blank" rel="noopener">새 탭에서 회원가입 ↗</a><button class="wide" id="recheck">가입 후 로그인했어요</button>')
  async function after(){
-  const draft=!enteredDash&&!rev?{doc:read(),handle:$('handle').value}:null
+  const draft=!toDash&&!rev?{doc:read(),handle:$('handle').value}:null
   await mine();if(!logged)throw Error('로그인을 확인해 주세요.')
   $('modal').close();resetHistory()
-  if(enteredDash){dashboard();return}
+  if(toDash){dashboard();return}
   if(draft){
    if(rev){
     if(sites.filter(x=>x.role==='owner').length>=20)return toast('페이지가 20개라 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
@@ -3799,9 +3800,11 @@ startME().catch(()=>toast('기존 사이트를 불러오지 못했어요.')).fin
   }catch{}
  }
  lastSnap=snapNow()
+ const entry=location.pathname==='/me/dashboard'&&!logged
  if(UI)UI.ready(!tplId&&new URLSearchParams(location.search).get('start')!=='import')
  else if(!rev&&!known&&!tplId&&!enteredDash&&!$('modal').open&&!$('name').value&&new URLSearchParams(location.search).get('start')==='1')$('quickME').click()
  if(!tplId&&!enteredDash&&!$('modal').open&&new URLSearchParams(location.search).get('start')==='import')$('moveME').click()
+ if(entry&&!$('modal').open){enteredDash=true;login()}
 })
 })()
 </script><script defer src="/site-visits.js?v=4"></script></body></html>

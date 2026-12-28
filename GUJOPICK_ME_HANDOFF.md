@@ -224,3 +224,6 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 - `me-show.js`: 예시 페이지 14장. `/@harin`처럼 회원 페이지와 같은 주소로 열리고 `api/me.js`가 회원 페이지보다 먼저 찾는다. 예시라 신청 내용은 전송되지 않는다.
 - 편집기 `연출` 도구: `style.look.act`에 저장한다.
 - 아직 운영 서버(`gujopick-me`)에 없는 것: `look.act`, `look.hero='edge'`, SNS 블록의 `layout`, 예시 주소 14개 예약. 서버를 먼저 반영해야 고른 연출이 공개 뒤에도 남는다. 검사 목록은 `supabase/functions/gujopick-me/look.ts`에 추가해 두었다.
+- 로그인 버튼은 `/me/dashboard`로 간다. 로그인 전이면 그 자리에서 로그인 창이 뜨고, 로그인하면 대시보드로 이어진다.
+- 새 메인은 공용 상단바(`experience/install.mjs`)를 쓰지 않는다. 자기 헤더와 햄버거 메뉴가 있어서 겹친다.
+- 메인을 고칠 때 `me-home.html`을 직접 고친다. 방문 통계(`site-visits.js`)와 `<main id="app">`, `h1` 하나는 빌드 검사 대상이라 지우지 않는다.
