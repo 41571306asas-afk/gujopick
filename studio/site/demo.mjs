@@ -45,7 +45,7 @@ export function autoDemo(out){
 export function thumbDemo(out){
  const D=out+'/thumb',list=[['mall','중고폰 매입'],['gauge','중고폰 매입'],['fork','중고폰 매입']];fs.mkdirSync(D,{recursive:true})
  for(const [id,q] of list){const doc=compose(packages[id+'@'+latest[id]],understand(q).pack,{label:q,info:{shop:'전자마켓',phone:'02-000-0000',hours:'매일 10:00–20:00'}});fs.writeFileSync(`${D}/${id}.html`,renderPage(doc,{css:styles[doc.tpl.style],media,note:NOTE}))}
- fs.writeFileSync(D+'/index.html',`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>견본 그림</title><style>body{margin:0;background:#888;display:flex;gap:10px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}</style><script>const n=location.hash.slice(1)||'mall';document.write('<iframe scrolling="no" style="width:1280px;height:800px" src="'+n+'.html"></iframe><iframe scrolling="no" style="width:390px;height:844px" src="'+n+'.html"></iframe>')</script></html>`)
+ fs.writeFileSync(D+'/index.html',`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>견본 그림</title><style>body{margin:0;background:#888;display:flex;gap:10px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}</style></head><body><script>const n=location.hash.slice(1)||'mall';document.write('<iframe scrolling="no" style="width:1280px;height:800px" src="'+n+'.html"></iframe><iframe scrolling="no" style="width:390px;height:844px" src="'+n+'.html"></iframe>')</script></html>`)
 }
 export function demo(out){
  if(process.env.VERCEL_ENV!=='preview')return
