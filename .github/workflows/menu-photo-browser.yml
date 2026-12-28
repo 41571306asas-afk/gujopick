@@ -39,10 +39,14 @@ jobs:
            fs.writeFileSync('views/'+name+'.html',info.html)
            if(name==='home')fs.writeFileSync('views/photo.css',info.css)
           }
-          await save('home')
-          await f.getByText('사진 올리고 변환하기',{exact:true}).first().click();await save('studio')
-          await f.getByText('요금제',{exact:true}).first().click();await save('plans')
-          await f.getByText('로그인',{exact:true}).first().click();await save('login')
+          await f.getByText('사진 올리고 변환하기',{exact:true}).first().click()
+          for (let name of ['밝기·선명도 보정','음료·소품 추가','텍스트 넣기','포스터·SNS 제작','화질 업스케일','배경 제거']){
+            await f.getByText(name,{exact:true}).first().click()
+          }
+          await save('options')
+          await f.getByText('로그인',{exact:true}).first().click()
+          await f.getByText('회원가입',{exact:true}).first().click()
+          await save('join')
            }finally{await browser.close()}})().catch(e=>{console.error(e.message.split('https:')[0].slice(0,280));process.exitCode=1})
           NODE
       - uses: actions/upload-artifact@v4
@@ -68,7 +72,7 @@ jobs:
           path: public/photo-views
       - name: Record only sanitized templates in the QA branch
         run: |
-          test "$(find public/photo-views -type f | wc -l)" -eq 5
+          test -f public/photo-views/options.html && test -f public/photo-views/join.html
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add --sparse -- public/photo-views/*
