@@ -10,7 +10,7 @@ export async function previewLeads(req,res,op,p){
   const {value}=await read()
   const events=value.audit.filter(e=>e.op==='lead')
   if(op==='history')return res.json({events:events.filter(e=>e.id===p.id).reverse()})
-  return res.json({owner:true,who:'시험 관리자',account:'시험 전용',rows:[...new Map(events.map(e=>[e.id,e])).values()]})
+  const rows=[...new Map(events.map(e=>[e.id,e])).values()];return res.json({owner:true,who:'시험 관리자',account:'시험 전용',staff:[{id:'0000',label:'예시 직원',account:'시험 전용',leads:rows.length}],rows:rows.map(r=>({...r,staff:'0000'}))})
  }
  if(op!=='save')return error('외부 발송 및 계정 변경은 시험 환경에서 차단됩니다.')
  const data={}

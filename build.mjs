@@ -471,7 +471,7 @@ execFileSync('node',['--check','public/customer-layout.js'])
 // Private customer projects. Keep account and marketing pages independent.
 for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/projects.'+ext)
 write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/photo-process.js')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
-const projectLink='s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
+const projectLink='s("a",{href:"/checkout.html",className:"mb-4 block rounded-2xl bg-blue-50 p-5 font-bold text-blue-700",children:"주문·결제 내역 및 쇼핑몰 관리 →"}),s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
 let linked=read(target)
 for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
  if(!linked.includes(key))throw Error('Project link target missing')
@@ -523,6 +523,7 @@ if(process.env.VERCEL_ENV==='preview'){
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html')
 }
+await import('./admin/install.mjs')
 await import('./experience/install.mjs')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
 
