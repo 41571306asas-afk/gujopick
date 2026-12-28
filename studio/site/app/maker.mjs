@@ -27,7 +27,7 @@ async function route(){
  const [,page,id]=location.hash.split('/')
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb});if(!editor)location.hash='#/';return}
  if(page==='new'){
-  if(!W){W=blank();const t=templates.find(t=>t.id===id&&t.engine===2) // 견본 화면에서 바로 온 경우 그 견본을 골라 둔다
+  if(!W){W=blank();find=cat='';const t=templates.find(t=>t.id===id&&t.engine===2) // 견본 화면에서 바로 온 경우 그 견본을 골라 둔다
    if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.step=2}catch{}}
   return wizard()}
  return home()
@@ -55,7 +55,7 @@ const make=(pkg,p,label,info)=>pkg.kind==='orig'?composeOrig(pkg,{label,info,pac
 function wizard(){[pickTemplate,pickIndustry,seeResult,fillInfo,fillPhotos][W.step-1]()}
 async function advance(){
  try{
-  if(W.step===1){if(!W.tpl)throw Error('견본을 골라 주세요.');W.pkg=await pkgOf(W.tpl)}
+  if(W.step===1){if(!W.tpl)throw Error('견본을 골라 주세요.');W.pkg=await pkgOf(W.tpl);if(W.industry.trim()&&pack()){W.step=3;return wizard()}} // 업종을 이미 적었으면 다시 묻지 않고 완성 화면으로 간다
   if(W.step===2){if(!W.industry.trim())throw Error('업종을 입력해 주세요.');if(!pack())return askMore(got())}
   if(W.step===4){readInfo();if(!W.info.shop)throw Error('업체명을 입력해 주세요.');const bad=badInfo();if(bad)throw Error(bad);return create()}
   if(W.step===5)return create()
@@ -63,16 +63,21 @@ async function advance(){
  }catch(e){toast(e.message)}
 }
 let cat='',find=''
+// 업종의 성격에 어울리는 견본을 앞에 보여준다. 나머지도 모두 쓸 수 있다.
+const NEAR={food:['restaurant','bakery','cafe','bar','cinematic','pension-04','panels'],stay:['stay','pension-07','pension-06','supercar','towns','class','gym'],shop:['mall','supercar-device','car','wear-knit','fashion','nail'],buy:['fork','gauge','mall','supercar-device'],book:['hair','nail','pilates','look','margin','wave'],class:['gym','class','pilates','pension-05'],quote:['detailing','company','wave','panels'],b2b:['company','margin','look']}
 function pickTemplate(){
  const label=Object.fromEntries(trades().map(t=>[t.id,t.label])),cats=[...new Set(templates.map(t=>t.category))]
- frame('어떤 모습으로 만들까요','업종과 달라도 괜찮아요. 모양만 고르면 사진과 문구는 업종에 맞게 바꿔 드립니다.',`<div class="tools"><input type="search" placeholder="견본 이름이나 업종으로 찾기" aria-label="견본 찾기" value="${h(find)}"><select aria-label="카테고리"><option value="">모든 카테고리</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${h(c)}</option>`).join('')}</select></div><div class="tpls"></div>`,{ready:!!W.tpl})
+ frame('어떤 모습으로 만들까요','업종을 먼저 적으면 고른 모습 그대로, 사진과 문구가 그 업종으로 바뀝니다.',`<div class="tools"><input type="search" maxlength="30" placeholder="업종 적기  예: 횟집, 햄버거, 게임기 판매" aria-label="업종이나 견본 찾기" value="${h(find||W.industry)}"><select aria-label="카테고리"><option value="">모든 카테고리</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${h(c)}</option>`).join('')}</select></div><p class="found" role="status" hidden></p><div class="tpls"></div>`,{ready:!!W.tpl})
  const draw=()=>{
-  const q=find.trim().toLowerCase(),name=id=>label[id]||''
-  const list=templates.filter(t=>(!cat||t.category===cat)&&(!q||[t.title,t.category,t.summary,...(t.industries||[]).map(name)].join(' ').toLowerCase().includes(q)))
-  $('.tpls').innerHTML=list.map(t=>`<div class="tcell"><button type="button" class="tpl ${t.engine===2?'':'old'}" data-t="${h(t.id)}" aria-pressed="${W.tpl===t.id}"><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${(t.flags||[]).map(f=>`<em>${flags[f]||''}</em>`).join('')}${t.price==='paid'?'<em>유료</em>':''}<p>${h(t.engine===2?t.category:t.category+' · 기존 편집 화면')}</p></button>${t.engine===2?`<button type="button" class="link" data-p="${h(t.id)}">미리보기</button>`:''}</div>`).join('')||'<p>찾는 견본이 없습니다. 다른 낱말로 찾아보세요.</p>'
+  const q=find.trim().toLowerCase(),name=id=>label[id]||'',inCat=templates.filter(t=>!cat||t.category===cat),titled=q?inCat.filter(t=>t.title.toLowerCase().includes(q)):[]
+  // 견본 이름을 찾은 것이 아니면 업종으로 알아듣는다. 어떤 업종을 적어도 견본은 모두 쓸 수 있다.
+  const p=pack(),named=q&&titled.length&&!p,hit=t=>q&&[t.title,t.category,...(p?[]:[t.summary,...(t.industries||[]).map(name)])].join(' ').toLowerCase().includes(q),near=NEAR[p?.kind]||[],rank=t=>hit(t)?0:near.includes(t.id)?1+near.indexOf(t.id):99
+  const half=!p&&(q.length<2||/[ㄱ-ㅣ]/.test(q)),list=named?titled:q||p?[...inCat].sort((a,b)=>rank(a)-rank(b)):inCat,say=$('.found')
+  say.hidden=named||half;say.innerHTML=say.hidden?'':p?`<b>${h(got().label)}</b> 홈페이지로 만들어 드려요. 마음에 드는 모습을 고르세요.`:`<b>${h(find.trim())}</b>도 만들 수 있어요. 모습을 고르면 업종을 한 번만 더 여쭤볼게요.`
+  $('.tpls').innerHTML=list.map(t=>`<div class="tcell"><button type="button" class="tpl ${t.engine===2?'':'old'}" data-t="${h(t.id)}" aria-pressed="${W.tpl===t.id}"><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${(t.flags||[]).map(f=>`<em>${flags[f]||''}</em>`).join('')}${t.price==='paid'?'<em>유료</em>':''}<p>${h(t.engine===2?t.category:t.category+' · 기존 편집 화면')}</p></button>${t.engine===2?`<button type="button" class="link" data-p="${h(t.id)}">${p?h(got().label)+' 미리보기':'미리보기'}</button>`:''}</div>`).join('')||'<p>이 카테고리에는 견본이 없습니다.</p>'
  }
  draw()
- $('.tools input').oninput=e=>{find=e.target.value;draw()};$('.tools select').onchange=e=>{cat=e.target.value;draw()}
+ let wait;$('.tools input').oninput=e=>{find=e.target.value;W.choice='';const v=find.trim();W.industry=v&&(understand(v).how==='exact'||!templates.some(t=>t.title.toLowerCase().includes(v.toLowerCase())))?v:'';clearTimeout(wait);wait=setTimeout(draw,120)};$('.tools select').onchange=e=>{cat=e.target.value;draw()}
  $('.tpls').onclick=async e=>{
   const p=e.target.closest('[data-p]'),b=e.target.closest('[data-t]')
   if(p)return preview(p.dataset.p)
