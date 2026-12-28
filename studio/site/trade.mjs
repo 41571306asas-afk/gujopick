@@ -171,7 +171,7 @@ const uniq=a=>[...new Set(a.filter(Boolean))],zip=(a,b)=>uniq(Array.from({length
 const BEAST=/강아지|고양이|코기|시바|푸들|햄스터|앵무/
 const found=T=>{const t=norm(T);if(SEEN[t])return SEEN[t].split(' ').filter(n=>stock[n]);const end=n=>norm(stock[n][1]).endsWith(t)?0:1;return t.length<2?[]:Object.keys(stock).filter(n=>norm(stock[n][1]).includes(t)&&!stock[n][2]?.ai&&(BEAST.test(T)||!BEAST.test(stock[n][1]))).sort((a,b)=>end(a)-end(b)||!!stock[a][2]-!!stock[b][2]).slice(0,5)}
 // 사진이 없거나 그 물건 사진이 따로 있는 경우. 갈래만 같은 다른 제품 사진(복사기에 노트북, 우표에 카메라)은 쓰지 않고 그 방식의 중립 사진으로 채운다.
-const apart=(way,T,near)=>{const t=norm(T);return !!t&&/^(sell|rent|buyin|make|fix|supply|mend|install|build)$/.test(way)&&(LISTED.get(t)!==near.id||t==='이유식')&&(SEEN[t]||!found(T).length)&&(t==='이유식'||!words.get(near.id).some(w=>w.length>1&&t.includes(w)&&!/^(매매|부품|용품)$/.test(w)))&&!resolve(near.id).items.some(x=>norm(x[0]).includes(t))}
+const apart=(way,T,near)=>{const t=norm(T);return !!t&&/^(sell|rent|buyin|make|fix|supply|mend|install|build)$/.test(way)&&(LISTED.get(t)!==near.id||t==='이유식')&&(SEEN[t]||!found(T).length)&&(t==='이유식'||!words.get(near.id).some(w=>w.length>1&&t.includes(w)&&!/^(매매|부품|용품)$/.test(w)))&&(t==='이유식'||!resolve(near.id).items.some(x=>norm(x[0]).includes(t)))}
 const LIKE={food:/(김|면|국수|식품|음식|과자|빵|떡|두부|만두|소스|음료|커피|간식|김치)$/,wood:/목재|원목|나무|합판/,print:/박스|상자|쇼핑백|종이|봉투|포장/}
 const KWAY={book:'care',shop:'sell',food:'eat',quote:'job',class:'learn',b2b:'firm'}
 // 방식 바탕에 물건 이름과 사진을 넣어 업종을 만든다.
