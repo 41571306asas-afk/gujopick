@@ -60,7 +60,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 .meS2:not(.full) #screen .site.phonePage{border-radius:0;box-shadow:none;min-height:100%}
 .meS2:not(.full) #screen .site{padding-bottom:26px}
 .meS2:not(.full) #screen :is([data-block],.hero){cursor:pointer;position:relative}
-.meS2:not(.full):not(.dropping) #screen :is([data-block],.hero):hover{outline:1.5px dashed var(--blue);outline-offset:-3px}
+@media(hover:hover){.meS2:not(.full):not(.dropping) #screen :is([data-block],.hero):hover{outline:1.5px dashed var(--blue);outline-offset:-3px}}
 .meS2:not(.full) #screen :is([data-block],.hero).now{outline:2.5px solid var(--blue)!important;outline-offset:-3px}
 #screen .lift{opacity:.72;outline:2.5px solid var(--blue)!important;outline-offset:-3px;background:color-mix(in srgb,var(--paper) 86%,var(--blue))}
 .meS2 #screen .plusHere{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);width:26px;height:26px;border-radius:7px;background:var(--blue);color:#fff;display:grid;place-items:center;z-index:5;opacity:0;pointer-events:none;box-shadow:0 0 0 2px #fff}
