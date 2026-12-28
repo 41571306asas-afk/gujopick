@@ -1,3 +1,4 @@
+import {meMarketingPaths} from '../seo/me-topics.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {parseHTML} from 'linkedom'
@@ -49,10 +50,10 @@ assert.equal(await introAPI({LanguageModel:mockLM})('봄','카페'),'봄 카페�
 const dom=parseHTML(h).document
 for(const id of ['moveME','quickME','composeMe'])assert.equal(dom.querySelectorAll('#'+id).length,1)
 const apiSource=server.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler')
-const createME=new Function('readFileSync','path','fetch','account',apiSource)
+const createME=new Function('readFileSync','path','fetch','account','meMarketingPaths',apiSource)
 for(const index of [true,false]){
  const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
- const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}))
+ const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}),meMarketingPaths)
  const response={...res,headers:{},send(body){this.body=body}}
  await api({method:'GET',query:{mehandle:'라온'}},response)
  assert.equal(response.code,200)
@@ -61,6 +62,17 @@ for(const index of [true,false]){
  await api({method:'GET',query:{directory:'1'}},response)
  assert.ok(response.body.includes(encodeURIComponent('라온')))
 }
+
+
+const sitemapAPI=createME(()=>h,{join(){return ''}},async()=>{throw Error('No external fetch expected')},async()=>({ok:true,d:{pages:[]}}),meMarketingPaths)
+const sitemapRes={...res,headers:{},send(body){this.body=body},removeHeader(k){delete this.headers[k]}}
+await sitemapAPI({method:'GET',query:{directory:'1'}},sitemapRes)
+assert.equal(sitemapRes.code,200)
+assert.equal(sitemapRes.headers['Content-Type'],'application/xml; charset=utf-8')
+assert.equal(sitemapRes.headers['X-Robots-Tag'],undefined)
+assert.deepEqual([...sitemapRes.body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),meMarketingPaths.map(p=>'https://gujo.me'+p))
+assert.ok(!sitemapRes.body.includes('/me/editor')&&!sitemapRes.body.includes('/me/dashboard'))
+console.log('ME marketing sitemap coverage:',meMarketingPaths.length)
 
 
 

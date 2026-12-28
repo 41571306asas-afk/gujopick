@@ -1,3 +1,4 @@
+import {meMarketingPaths} from '../seo/me-topics.mjs'
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
 const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me'
@@ -49,7 +50,16 @@ function publicDetails(doc,url,image){
 async function directory(res){
  const {ok,d}=await account({op:'meDirectory',p:{},sid:''})
  if(!ok||!Array.isArray(d?.pages))throw Error()
- const xml=d.pages.map(p=>'<url><loc>https://gujo.me/@'+encodeURIComponent(p.handle)+'</loc><lastmod>'+new Date(p.updated).toISOString()+'</lastmod></url>').join('')
+ const seen=new Set()
+ const profiles=d.pages.flatMap(p=>{
+  const handle=String(p?.handle||'').normalize('NFC').toLowerCase()
+  if(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(handle)||seen.has(handle))return []
+  seen.add(handle)
+  const date=new Date(p.updated)
+  return '<url><loc>https://gujo.me/@'+encodeURIComponent(handle)+'</loc>'+(Number.isFinite(date.getTime())?'<lastmod>'+date.toISOString()+'</lastmod>':'')+'</url>'
+ })
+ const xml=meMarketingPaths.map(p=>'<url><loc>https://gujo.me'+p+'</loc></url>').concat(profiles).join('')
+ res.removeHeader?.('X-Robots-Tag')
  res.setHeader('Content-Type','application/xml; charset=utf-8')
  res.setHeader('Cache-Control','public, max-age=0, s-maxage=300')
  return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
