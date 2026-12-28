@@ -327,7 +327,7 @@ function apply(root,style,scroller){
  if(Number.isFinite(x.radius)){root.classList.add('lkRad');root.style.setProperty('--rad',Math.max(0,Math.min(40,x.radius))+'px')}
  if(Object.hasOwn(shades,x.shade)&&x.shade!=='none'){root.classList.add('lk-'+x.shade);root.style.setProperty('--dep',String(Math.max(1,Math.min(12,x.depth||4))))}
  if(x.tone==='point')root.classList.add('lkPoint')
- if(x.font){const fam=fontCSS(x.font);if(fam){root.style.fontFamily=fam;root.querySelector('.big')?.style.setProperty('font-family',fam,'important')}}
+ if(x.font){const fam=fontCSS(x.font);if(fam){root.style.fontFamily=fam;for(const n of root.querySelectorAll('.big,.subname'))n.style.setProperty('font-family',fam,'important')}}
  if(Object.hasOwn(heroes,x.hero)&&root.classList.contains('phonePage')){
   root.classList.add('lkH','lkH-'+x.hero)
   root.style.setProperty('--nameK',({sm:.84,md:1,lg:1.4})[style.size]||1)

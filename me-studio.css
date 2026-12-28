@@ -349,3 +349,4 @@ body.meS2{--bg:#eceff4;--card:#fff;--ink:#151a26;--sub:#6a7387;--line:#e4e8ef;--
 @media(max-width:780px){.meS2 #publish #versions:not([hidden]){display:block}}
 @media(max-width:780px){.meS2.dz #meAddress,.meS2.dz #pages{display:none!important}.meS2.dz #design{margin-top:14px!important}}
 .meS2 #deck .meMore>.row{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+html:has(body.meS2:not(.full)){scrollbar-gutter:stable}
