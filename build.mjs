@@ -435,7 +435,7 @@ function resolveMeHost(){
 }
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
-execFileSync('node',['--check','public/tm.js'])
+for(const f of ['tm','sales'])execFileSync('node',['--check','public/'+f+'.js'])
 await import('./seo/finalize.mjs')
 
 import {createHash} from 'node:crypto'
@@ -480,7 +480,7 @@ if(process.env.VERCEL_ENV==='preview'){
  for(const f of ['public/projects.js',target])execFileSync('node',['--check',f])
  for(const test of ['studio/projects-test.mjs','studio/self-test.mjs','studio/control-test.mjs','studio/production-test.mjs','studio/bank-test.mjs','guide/test.mjs','seo/check.mjs'])execFileSync('node',[test],{stdio:'inherit'})
 }
-write('public/tm.html',read('public/tm.html').replace(/tm\.js(?:\?v=\w+)?"/,'tm.js?v='+createHash('sha256').update(read('public/tm.js')).digest('hex').slice(0,12)+'"'))
+for(const f of ['tm','sales'])write('public/'+f+'.html',read('public/'+f+'.html').replace(new RegExp(f+'\\.js(?:\\?v=\\w+)?"'),f+'.js?v='+createHash('sha256').update(read('public/'+f+'.js')).digest('hex').slice(0,12)+'"'))
 if(process.env.VERCEL_ENV==='preview'){
  write('public/order.html',read('public/order.html').replace(/<body[^>]*>/,'$&<aside style="padding:10px;background:#edf4ff;text-align:center">프리뷰 전용 · 실제 연락처와 사진을 입력하지 마세요. <a href="/menu-photo#/auth">시험 로그인</a> · <a href="/projects.html">내 프로젝트</a></aside>'))
 }
@@ -491,7 +491,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
- for(const f of ['index.html','order.html','projects.html','tm.html','menu-photo.html']){
+ for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
  }
