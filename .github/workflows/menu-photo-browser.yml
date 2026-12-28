@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             media*.tar
+            public/assets/index-vf1xhrg0.js
           sparse-checkout-cone-mode: false
       - run: npm install --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
       - name: Read reference in Chrome
@@ -22,9 +23,12 @@ jobs:
           MUSE: ${{ secrets.MUSE_PHOTO_URL }}
         run: |
           if [ -z "$MUSE" ]; then
-            for a in media*.tar; do
+            for a in public/assets/index-vf1xhrg0.js media*.tar; do
+              if [[ "$a" == *.js ]]; then cp "$a" /tmp/home.js 2>/dev/null || continue; else
               tar -xOf "$a" --wildcards '*assets/index-vf1xhrg0.js' > /tmp/home.js 2>/dev/null || continue
-              MUSE=$(node -e 'const html=require("fs").readFileSync("/tmp/home.js","utf8");const target=html.match(/gR="(https:\/\/muse\.ai\/s\/gujopig-poto-menyu-sajin-byeonhwan-zi74xnurxtxtxg9\/[a-zA-Z0-9_-]+)"/);if(target)process.stdout.write(target[1])')
+              fi
+              echo "Reading $a"
+              MUSE=$(node -e 'const html=require("fs").readFileSync("/tmp/home.js","utf8");const links=html.match(/https:\/\/muse\.ai\/s\/[\w-]+\/[\w-]+/g)||[]; console.error("Refs:",links.length,"menu:",links.filter(s=>s.includes("menyu")).length); const target=links.find(s=>s.includes("zi74xnurxtxtxg9/"));if(target)process.stdout.write(target)')
               [ -z "$MUSE" ] || break
             done
           fi
