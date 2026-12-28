@@ -336,6 +336,62 @@ function modal(title,content){
 }
 $('close').onclick=()=>$('modal').close()
 $('light').onclick=()=>$('light').close()
+
+const bizWon=n=>Number(n).toLocaleString('ko-KR')+'원'
+const shipStates={ready:'배송 준비',sent:'배송 중',delivered:'배송 완료',pickup:'직접 수령',returned:'반품 접수'}
+function shippingText(s){
+ return s&&Object.hasOwn(shipStates,s.state)?[shipStates[s.state],s.carrier,s.tracking].filter(Boolean).join(' · '):''
+}
+function shipmentPanel(r,h,refresh){
+ const s=r.shipping||{}
+ modal('배송 관리','<p>'+esc(r.label)+'</p><p>'+esc(r.address||'등록한 배송지가 없어요. 수령 방법을 먼저 확인하세요.')+'</p><label>배송 상태<select id="shipState">'+Object.entries(shipStates).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>택배사<input maxlength="32" id="shipCompany" placeholder="택배사명"></label><label>운송장 번호<input id="shipCode" maxlength="40" placeholder="영문, 숫자, 하이픈"></label><small>배송 상태와 운송장 정보는 고객 접수증에 표시돼요. 주문 완료, 반품 처리, 환불은 별도예요.</small><button id="shipSave" class="btn wide">저장</button>')
+ $('shipState').querySelector('option[value="'+(Object.hasOwn(shipStates,s.state)?s.state:'ready')+'"]').selected=true;$('shipCompany').value=s.carrier||'';$('shipCode').value=s.tracking||''
+ const btn=$('shipSave')
+ btn.onclick=async()=>{
+  const state=$('shipState').value,carrier=$('shipCompany').value.trim(),tracking=$('shipCode').value.trim()
+  if(!/^[a-zA-Z0-9-]{0,40}$/.test(tracking)||state==='sent'&&(!carrier||!tracking))return $('error').textContent='배송 중에는 택배사와 운송장 번호를 모두 입력하세요. 번호는 영문, 숫자, 하이픈만 가능해요.'
+  btn.disabled=true
+  try{
+   const out=await api('fulfill',{h,d:{id:r.id,rev:s.rev||0,state,carrier,tracking}})
+   if(!out.shipping)throw Error('로그인 후 다시 시도하세요.')
+   r.shipping=out.shipping
+   if(btn.isConnected)$('modal').close()
+   refresh()
+  }catch(e){if(btn.isConnected)$('error').textContent=e.message}finally{btn.disabled=false}
+ }
+}
+function billDraft(title,amount,url){
+ const link=bizHref(url)
+ if(!title.trim()||/[\r\n]/.test(title)||!/^([1-9]\d{0,8})$/.test(amount)||!link)throw Error('항목, 1~999,999,999원의 정수 금액과 HTTPS 결제 링크를 확인하세요.')
+ return ['[결제 요청] '+title.trim(),'청구 금액 '+bizWon(Number(amount)),'결제 전 결제창의 판매자와 금액을 확인해 주세요.',link].join('\n')
+}
+function sendDraft(body,contact=''){
+ const mail=bizMail(contact)?contact:'',phone=/^\+?[\d -]{8,22}$/.test(contact)?contact.replace(/[ -]/g,''):''
+ modal('전송 전 확인','<textarea id="draftPreview" rows="7" readonly></textarea><small>복사하거나 기기의 앱에서 직접 보내세요. 문자 발송 시 통신사 요금이 발생할 수 있어요.</small><button class="btn wide" id="draftCopy">내용 복사</button><div class="cols"><a class="btn ghost" id="draftMail">메일 작성</a><a class="btn ghost" id="draftSms">문자 작성</a></div>')
+ $('draftPreview').value=body
+ $('draftCopy').onclick=async()=>{try{await navigator.clipboard.writeText(body);toast('내용을 복사했어요.')}catch{$('draftPreview').select()}}
+ $('draftMail').href='mailto:'+encodeURIComponent(mail).replace('%40','@')+'?body='+encodeURIComponent(body)
+ $('draftSms').href='sms:'+phone+'?body='+encodeURIComponent(body)
+}
+function billPanel(r){
+ const products=blocks.filter(b=>bizProducts.includes(b.kind)&&!b.hidden&&bizHref(b.data?.url))
+ modal('결제 요청 작성','<label>상품 선택<select id="billProduct"><option value="">직접 입력 · 추가 비용</option>'+products.map((b,i)=>'<option value="'+i+'">'+esc(b.label)+'</option>').join('')+'</select></label><label>청구 항목<input maxlength="90" id="billItem"></label><label>금액 (원)<input inputmode="numeric" id="billTotal" maxlength="9"></label><label>결제사에서 발급한 링크<input type="url" id="billLink" maxlength="500" placeholder="https://"></label><small>메시지 초안이에요. 외부 결제창의 금액은 바뀌지 않으며 재고 차감과 주문 자동 연결은 적용되지 않아요. 결제사에서 일치하는 금액으로 발급한 링크만 사용하세요.</small><button class="btn wide" id="billNext">미리보기</button>')
+ const set=b=>{$('billItem').value=b?.label||'';$('billTotal').value=b?.data?.price||'';$('billLink').value=b?.data?.url||''}
+ $('billProduct').onchange=e=>set(products[e.target.value])
+ if(r){$('billItem').value=r.label;$('billTotal').value=r.amount||''}
+ $('billNext').onclick=()=>{
+  try{
+   const item=products[$('billProduct').value]
+   if(item&&item.data.url===$('billLink').value&&Number(item.data.price)!==Number($('billTotal').value))throw Error('금액 변경 시 새 결제 링크를 입력하세요.')
+   sendDraft(billDraft($('billItem').value,$('billTotal').value,$('billLink').value),r?.contact)
+  }catch(e){$('error').textContent=e.message}
+ }
+}
+function calendarDownload(r){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return
+ const timed=/^([01]\d|2[0-3]):[0-5]\d$/.test(r.choice)
+ cxDownload('calendar',{label:r.label,date:timed?r.date+'T'+r.choice:r.date,allDay:!timed,body:timed?'':r.choice,booking:true})
+}
 function share(url){
  if(navigator.share)return navigator.share({title:'구조픽 ME',url}).catch(e=>{if(e.name!=='AbortError')copy(url)})
  copy(url)
@@ -358,7 +414,7 @@ if(ticket&&!pub){
 }
 const bizGuestStatus={new:'대기 · 비공개',active:'검토 · 비공개',done:'공개 승인',cancelled:'반려 · 비공개'}
 const bizMail=mail=>/^[A-Za-z0-9._+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+$/.test(mail)
-const bizWon=n=>Number(n).toLocaleString('ko-KR')+'원'
+
 function bizHref(url){
  try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=500)return u.href}catch{}
  return ''
@@ -485,9 +541,10 @@ function bizDialog(b,slug){
  if(['goods','digital'].includes(k))html+='<label>수량<input name="qty" type="number" required min="1" max="'+Math.min(99,Math.floor(999999999/(x.price||1)))+'" value="1"></label>'
  if(x.promo)html+='<label>할인 코드 (선택)<input name="coupon" maxlength="20" placeholder="'+esc(x.promo)+'"></label><small>요청 금액 기준이에요. 결제 전 판매자와 할인 적용을 확인하세요.</small>'
  if(x.price)html+='<p class="accent" id="bizTotal">예상 금액 '+bizWon(x.price)+'</p>'
+ if(k==='goods')html+='<label>배송지 (택배 수령 시 입력)<input name="address" minlength="5" maxlength="180" autocomplete="street-address" placeholder="우편번호, 도로명 주소, 상세 주소"></label><small>직접 수령은 비워 두세요. 공동현관 비밀번호는 입력하지 마세요.</small>'
  if(!poll&&!sub)html+='<label>'+esc(x.question||'전할 내용')+(needsText?'':' (선택)')+'<textarea name="message" maxlength="500" '+(needsText?'required':'')+' rows="3" placeholder="민감한 개인정보나 결제 정보는 넣지 마세요."></textarea></label>'
  for(const [i,q] of (x.extra||[]).entries())html+='<label>'+esc(q)+'<input name="extra'+i+'" maxlength="100" required></label>'
- const purpose=poll?'투표 집계':sub?'새 소식 안내 메일 수신':businessNames[k]+' 접수 및 회신'
+ const purpose=poll?'투표 집계':sub?'새 소식 안내 메일 수신':k==='goods'?'주문 접수와 배송':businessNames[k]+' 접수 및 회신'
  const fields=poll?'선택한 항목':sub?'이메일'+(x.askName?' 및 선택한 이름':'')+(x.askPhone?' 및 선택한 전화번호':''):'이름, 연락처와 입력 내용'
  html+='<small>'+esc(fields)+'을 @'+esc(slug)+' 운영자가 '+esc(purpose)+' 목적으로 확인해요. 운영자가 선택한 경우 소식 메일은 Google, 예약·주문 알림은 SOLAPI와 카카오를 통해 전달돼요. 구조픽 서버에 최대 30일 보관하며 중복 방지를 위해 임의의 브라우저 식별자를 사용해요. 동의를 거부하면 접수가 어려워요.</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:18px;height:18px;flex:none" required>위 내용'+(sub?'과 새 소식 메일 수신':'')+'에 동의해요.</label><button class="btn wide" type="submit" '+(live?'':'disabled')+'>'+bizActions[k]+'</button></form>'
  modal(businessNames[k],html)
@@ -519,7 +576,7 @@ function bizDialog(b,slug){
   if(needsText&&!v.message?.trim())return invalid('message','전할 내용을 적어 주세요.')
   send.disabled=true;send.textContent='접수 중…';$('error').textContent=''
   try{
-   const res=await api('submit',{h:slug.toLowerCase(),d:{block:b.id,visitor:bizVisitor(slug),name:(v.name||'').trim(),contact,phone:(v.phone||'').trim(),answers:(x.extra||[]).map((q,i)=>v['extra'+i]),message:(v.message||'').trim(),choice:v.choice||'',date:v.date||'',qty:Number(v.qty||1),coupon:v.coupon||'',consent:true}})
+   const res=await api('submit',{h:slug.toLowerCase(),d:{block:b.id,visitor:bizVisitor(slug),name:(v.name||'').trim(),contact,address:(v.address||'').trim(),phone:(v.phone||'').trim(),answers:(x.extra||[]).map((q,i)=>v['extra'+i]),message:(v.message||'').trim(),choice:v.choice||'',date:v.date||'',qty:Number(v.qty||1),coupon:v.coupon||'',consent:true}})
    if(!res.ok)throw Error('접수하지 못했어요. 다시 확인해 주세요.')
    if(form.isConnected&&$('modal').open){
     const manual=prod&&(v.coupon?.trim()||Number(v.qty||1)>1||res.amount!==x.price)
@@ -547,7 +604,7 @@ function bizExport(list){
   if(/^[=+@\-＝＋－＠]/u.test(value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff]/gu,'')))value="'"+value
   return '"'+value.replace(/"/g,'""')+'"'
  }
- const table=[['접수시각(KST)','구분','제목','상태','이름','연락처','응답','선택','날짜','수량','요청 금액(원)','태그','할인 코드','Stripe 결제 확인'],...list.map(r=>[bizDate(r.created),businessNames[r.kind],r.label,(r.kind==='guest'?bizGuestStatus:bizStatus)[r.status],r.name,r.contact,r.message,r.choice,r.date,['reservation','digital','goods'].includes(r.kind)?r.qty:'',r.amount||'',(r.tags||[]).join(', '),r.coupon||'',r.settled?'확인':''])]
+ const table=[['접수시각(KST)','구분','제목','상태','이름','연락처','응답','선택','날짜','수량','요청 금액(원)','태그','할인 코드','Stripe 결제 확인','배송지','배송 상태','택배사','운송장'],...list.map(r=>[bizDate(r.created),businessNames[r.kind],r.label,(r.kind==='guest'?bizGuestStatus:bizStatus)[r.status],r.name,r.contact,r.message,r.choice,r.date,['reservation','digital','goods'].includes(r.kind)?r.qty:'',r.amount||'',(r.tags||[]).join(', '),r.coupon||'',r.settled?'확인':'',r.address,shipStates[r.shipping?.state],r.shipping?.carrier,r.shipping?.tracking?"'"+r.shipping.tracking:''])]
  const url=URL.createObjectURL(new Blob(['\ufeff'+table.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
  const a=document.createElement('a')
  a.href=url;a.download='gujopick-inbox-'+new Date().toISOString().slice(0,10)+'.csv';a.click()
@@ -570,6 +627,7 @@ async function businessDashboard(root,handle){
  if(!wrap.isConnected)return
  message.textContent='최근 30일 · 최대 500건 · 접수 금액은 실결제와 다를 수 있어요.'
  message.className='muted'
+ const bill=document.createElement('button');bill.className='btn ghost wide';bill.type='button';bill.textContent='결제 요청 작성 · 상품 없이도 가능';bill.onclick=()=>billPanel();message.after(bill)
  if(!rows.length){wrap.insertAdjacentHTML('beforeend','<div class="panel"><h2>아직 접수된 내역이 없어요.</h2><p class="muted">문의, 예약, 투표와 주문 요청을 여기서 확인할 수 있어요.</p></div>');return}
  if(rows.some(r=>r.kind==='guest'))wrap.insertAdjacentHTML('beforeend','<div class="panel"><b>방명록 공개 관리</b><small>처음에는 비공개로 접수돼요. 이름과 내용에 개인정보가 없는지 확인한 뒤 공개 승인하세요. 상태를 바꾸면 다시 숨길 수 있어요.</small></div>')
  const opts=names=>Object.entries(names).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')
@@ -581,6 +639,17 @@ async function businessDashboard(root,handle){
  const segment=document.createElement('select');segment.setAttribute('aria-label','고객 그룹')
  ;['전체 고객','2회 이상 접수','1회 접수','최근 7일 미접수','결제 확인 고객'].forEach((label,i)=>segment.add(new Option(label,String(i))))
  tags.after(segment)
+ const delivery=document.createElement('select');delivery.setAttribute('aria-label','배송 상태')
+ delivery.add(new Option('전체 배송 상태',''));delivery.add(new Option('배송 미등록 · 결제 확인 후','waiting'))
+ for(const [key,label] of Object.entries(shipStates))delivery.add(new Option(label,key))
+ segment.after(delivery);delivery.onchange=()=>{limit=20;render()}
+ const onDay=document.createElement('input');onDay.type='date';onDay.setAttribute('aria-label','예약일')
+ const byDay=document.createElement('label');byDay.textContent='예약일로 찾기';byDay.append(onDay);delivery.after(byDay)
+ onDay.onchange=()=>{limit=20;render()}
+ const reports=document.createElement('details');reports.className='panel'
+ reports.innerHTML='<summary>판매 실적 · 상품별 / 일별 / 월별</summary><small>접수함 필터에 해당하는 상품, VOD, 후원 내역만 집계해요. 최근 30일 최대 500건, 한국 시간 기준이에요.</small><div class="cols"><label>접수 시작일<input type="date" data-start></label><label>접수 종료일<input type="date" data-end></label></div><select aria-label="판매 실적 기준"><option value="product">상품별</option><option value="day">일별</option><option value="month">월별</option></select><div data-rollup></div>'
+ list.before(reports)
+ reports.onchange=()=>{limit=20;render()}
  const groups=new Map(),cid=r=>(r.contact||'').toLowerCase().replace(/[ -]/g,'')
  for(const r of rows)if(cid(r)&&r.status!=='cancelled'){
   const key=cid(r),g=groups.get(key)||{n:0,last:0,paid:false}
@@ -599,8 +668,10 @@ async function businessDashboard(root,handle){
   status.innerHTML='<option value="">모든 상태</option>'+opts(type.value==='guest'?bizGuestStatus:bizStatus)
   status.value=oldStatus
   const q=find.value.trim().toLowerCase()
-  const items=rows.filter(r=>matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
+  const from=reports.querySelector('[data-start]').value,to=reports.querySelector('[data-end]').value
+  const items=rows.filter(r=>(!from||Date.parse(r.created)>=Date.parse(from)-32400000)&&(!to||Date.parse(r.created)<Date.parse(to)+54000000)&&(!onDay.value||r.kind==='reservation'&&r.date===onDay.value)&&(!delivery.value||r.kind==='goods'&&['active','done'].includes(r.status)&&(r.shipping?.state||'waiting')===delivery.value)&&matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,r.shipping?.tracking,r.address,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
   wrap.querySelector('[data-count]').textContent=items.length+'건 · 신규 '+items.filter(r=>r.status==='new').length+'건'
+  salesBreakdown(items,reports)
   csv.disabled=!items.length
   csv.onclick=()=>bizExport(items)
   const cancelled=new Set(rows.filter(r=>r.kind==='subscribe'&&r.status==='cancelled').map(r=>r.contact.toLowerCase()))
@@ -636,7 +707,7 @@ async function businessDashboard(root,handle){
   for(const r of items.slice(0,limit)){
    const card=document.createElement('article')
    card.className='panel'
-   const extra=[r.settled?'Stripe 결제 확인됨':'',r.notified==='accepted'?'알림톡 접수':r.notified?'알림톡 내역 확인':'',...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='reservation'?(r.qty||1)+'명':['goods','digital'].includes(r.kind)?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
+   const extra=[r.address,r.status!=='cancelled'&&shippingText(r.shipping),r.settled?'Stripe 결제 확인됨':'',r.notified==='accepted'?'알림톡 접수':r.notified?'알림톡 내역 확인':'',...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='reservation'?(r.qty||1)+'명':['goods','digital'].includes(r.kind)?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
    card.innerHTML='<div class="row"><span class="eyebrow">'+esc(businessNames[r.kind])+'</span><small>'+esc(bizDate(r.created))+'</small></div><h2>'+esc(r.label)+'</h2><p>'+esc([r.name,r.contact].filter(Boolean).join(' · '))+'</p>'+(extra.length?'<p class="accent">'+esc(extra.join(' / '))+'</p>':'')+(r.message?'<p style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>':'')+'<div class="row" style="margin-top:10px"><select aria-label="처리 상태" style="width:145px;margin:0">'+opts(r.kind==='subscribe'?{new:'수신 동의',cancelled:'수신 철회'}:r.kind==='guest'?bizGuestStatus:r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizProducts.includes(r.kind)?{new:'주문 접수',active:'결제 확인',done:'처리 완료',cancelled:'주문 취소'}:bizStatus)+'</select>'+(bizMail(r.contact)&&r.status!=='cancelled'?'<a class="accent" href="mailto:'+esc(r.contact)+'">개별 메일 ↗</a>':'')+'<button class="warn">삭제</button></div>'
    list.append(card)
    if(['reservation','digital','vod','goods'].includes(r.kind)&&/^01[016789]\d{7,8}$/.test((r.contact||'').replace(/[- ]/g,''))){
@@ -947,9 +1018,9 @@ function cxLoadMedia(btn,b){
  btn.replaceWith(node)
 }
 function cxDownload(kind,d){
- const v=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r?\n/g,'\\n')
+ const v=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\r\n?|\n/g,'\\n')
  const time=x=>new Date(x).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
- const file=kind==='vcard'?['BEGIN:VCARD','VERSION:3.0','FN:'+v(d.label),'N:'+v(d.label)+';;;;',d.org?'ORG:'+v(d.org):'','TEL:'+v(d.phone),d.email?'EMAIL:'+v(d.email):'',d.url?'URL:'+d.url:'','END:VCARD']:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gujopick//ME//KO','BEGIN:VEVENT','UID:'+rand()+'@gujopick.com','DTSTAMP:'+time(Date.now()),'DTSTART:'+time(d.date+'+09:00'),'DTEND:'+time(d.end+'+09:00'),'SUMMARY:'+v(d.label),'LOCATION:'+v(d.place),'DESCRIPTION:'+v(d.body),...(parseInt(d.alarm)?['BEGIN:VALARM','TRIGGER:-PT'+parseInt(d.alarm)+'M','ACTION:DISPLAY','DESCRIPTION:'+v(d.label),'END:VALARM']:[]),'END:VEVENT','END:VCALENDAR']
+ const file=kind==='vcard'?['BEGIN:VCARD','VERSION:3.0','FN:'+v(d.label),'N:'+v(d.label)+';;;;',d.org?'ORG:'+v(d.org):'','TEL:'+v(d.phone),d.email?'EMAIL:'+v(d.email):'',d.url?'URL:'+d.url:'','END:VCARD']:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gujopick//ME//KO','BEGIN:VEVENT','UID:'+(d.booking?crypto.randomUUID():rand())+'@gujopick.com','DTSTAMP:'+time(Date.now()),d.allDay?'DTSTART;VALUE=DATE:'+d.date.replaceAll('-',''):'DTSTART:'+time(d.date+'+09:00'),d.end?'DTEND:'+time(d.end+'+09:00'):'','SUMMARY:'+v(d.label),'LOCATION:'+v(d.place),'DESCRIPTION:'+v(d.body),...(parseInt(d.alarm)?['BEGIN:VALARM','TRIGGER:-PT'+parseInt(d.alarm)+'M','ACTION:DISPLAY','DESCRIPTION:'+v(d.label),'END:VALARM']:[]),'END:VEVENT','END:VCALENDAR']
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([file.filter(Boolean).join('\r\n')+'\r\n'],{type:kind==='vcard'?'text/vcard;charset=utf-8':'text/calendar;charset=utf-8'}))
  a.download=kind==='vcard'?'contact.vcf':'schedule.ics'
@@ -1806,7 +1877,7 @@ async function growth(root,h,channel=''){
  '<details><summary>고급 설정 · 개인 Meta 앱 사용</summary><button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button></details>'+
  (active?'<button class="btn ghost wide" id="igPosts">최근 게시물·릴스에서 선택</button>':'')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
@@ -1855,6 +1926,9 @@ async function growth(root,h,channel=''){
  $('rules').onchange=()=>{
   const r=selected()
   $('igPost').value=r?.post||'';$('igKey').value=r?.keyword||''
+  $('igAll').checked=r?.allComments===true
+  $('igAll').onchange=()=>{$('igKey').disabled=$('igAll').checked}
+  $('igAll').onchange();$('igPublic').value=r?.publicReply||''
   $('igReply').value=r?.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h
   $('igSave').textContent=r?.enabled?'중지하고 저장':'초안 저장'
   $('ruleRemove').hidden=!r
@@ -1862,10 +1936,11 @@ async function growth(root,h,channel=''){
  $('rules').onchange()
  bind('ruleRemove',()=>selected()&&confirm('이 규칙만 삭제할까요?')?call('igRule',{channel,rid:selected().rid||'legacy',remove:true}):false)
  const prepare=enabled=>{
-  const post=$('igPost').value.trim(),keyword=$('igKey').value.trim(),message=$('igReply').value.trim()
+  const allComments=$('igAll').checked,publicReply=$('igPublic').value.trim()
+  const post=$('igPost').value.trim(),keyword=allComments?'전체 댓글':$('igKey').value.trim(),message=$('igReply').value.trim()
   if(!post||!keyword||!message)throw Error('게시물 주소, 단어와 답장 내용을 채워 주세요.')
-  if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
-  return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled})
+  if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+(publicReply?'\n공개 답글 '+publicReply:'')+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
+  return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled,allComments,publicReply})
  }
  bind('igSave',()=>prepare(false));bind('igEnable',()=>prepare(true))
  bind('sheetOff',()=>confirm('기존 시트의 자동 갱신을 중지할까요?')?call('sheet'):false)
@@ -1893,6 +1968,14 @@ async function receiptView(type,token){
   const st=r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizStatus
   holder.innerHTML='<a class="logo" href="/me">구조픽 ME</a><section class="panel"><span class="mePill">개인 전용</span><h1>'+esc(r.label||'자료 받기')+'</h1><p>'+esc(r.kind==='subscribe'?(r.status==='cancelled'?'구독 해지됨':'구독 중'):st[r.status]||'')+'</p><div id="privateOp"></div><small>주소를 아는 분은 누구나 볼 수 있어요. 공유에 유의하세요.</small></section>'
   const slot=$('privateOp')
+  if(type==='receipt'&&['goods','digital','vod','reservation'].includes(r.kind)){
+   const info=document.createElement('p')
+   info.textContent=[r.date,r.choice,r.qty&&r.qty+(r.kind==='reservation'?'명':'개'),r.amount?'요청 금액 '+bizWon(r.amount):'',r.settled?'Stripe 결제 확인':'',shippingText(r.shipping)].filter(Boolean).join(' · ')
+   slot.before(info)
+   if(r.kind==='reservation'&&r.status==='active'&&r.date){
+    const cal=document.createElement('button');cal.className='btn ghost wide';cal.textContent='확정 일정 저장';cal.onclick=()=>calendarDownload(r);slot.before(cal)
+   }
+  }
   if(r.target&&/^https:\/\//i.test(r.target))slot.innerHTML='<a class="btn wide" target="_blank" rel="noreferrer noopener" href="'+esc(r.target)+'">자료 열기 ↗</a>'
   else if(type==='redeem')slot.textContent='만료됐거나 권한이 해제됐어요.'
   else if(['digital','vod'].includes(r.kind)&&r.status!=='cancelled')slot.textContent='판매자가 결제 확인 후 자료를 등록하면 여기에 표시돼요.'
@@ -1910,6 +1993,12 @@ function attachCRM(card,r,handle,rows,refresh){
  const add=(title,click)=>{
   const b=document.createElement('button');b.type='button';b.className='meMini';b.textContent=title;b.onclick=click;card.append(b)
  }
+ if(r.kind==='goods'&&['active','done'].includes(r.status)){
+  add('배송 관리',()=>shipmentPanel(r,handle,refresh))
+  if(r.shipping)add('배송 안내 작성',()=>sendDraft('['+r.label+'] '+shippingText(r.shipping),r.contact))
+ }
+ if(r.status==='new'&&!r.settled&&[...bizProducts,'reservation','inquiry','application'].includes(r.kind))add('결제 요청 작성',()=>billPanel(r))
+ if(r.kind==='reservation'&&r.status==='active'&&r.date)add('캘린더 저장',()=>calendarDownload(r))
  if(r.contact)add('태그 관리',()=>{
   modal('고객 태그','<p>같은 연락처의 최근 접수 내역에 적용해요. 각 18자, 최대 8개까지 입력할 수 있어요.</p><label>태그<input id="crmTags" placeholder="단골, 서울" maxlength="160"></label><button class="btn wide" id="crmApply">저장</button>')
   $('crmTags').value=(r.tags||[]).join(', ')
@@ -2119,6 +2208,28 @@ function limits(form,b,slug,live){
   }catch{hint.textContent='수량 확인에 실패했어요. 창을 다시 열어 주세요.'}
  }
  load()
+}
+function salesBy(items,mode){
+ const groups=new Map()
+ for(const r of items){
+  if(!bizProducts.includes(r.kind))continue
+  const date=new Date(Date.parse(r.created)+32400000).toISOString()
+  const key=mode==='product'?r.block||r.label:date.slice(0,mode==='month'?7:10)
+  const g=groups.get(key)||{label:mode==='product'?r.label:key,count:0,qty:0,cancel:0,request:0,paid:0,manual:0,returned:0}
+  groups.set(key,g)
+  if(r.status==='cancelled'){g.cancel++;continue}
+  if(r.shipping?.state==='returned')g.returned++
+  const amount=Number(r.amount)||0
+  g.count++;g.qty+=Number(r.qty)||1;g.request+=amount
+  if(r.settled)g.paid+=amount
+  else if(['active','done'].includes(r.status))g.manual+=amount
+ }
+ return [...groups.values()].sort((a,b)=>mode==='product'?b.request-a.request:b.label.localeCompare(a.label))
+}
+function salesBreakdown(items,root){
+ const rows=salesBy(items,root.querySelector('select').value)
+ const sum=key=>rows.reduce((n,r)=>n+r[key],0)
+ root.querySelector('[data-rollup]').innerHTML='<p>유효 주문 '+sum('count')+'건 · 요청 '+bizWon(sum('request'))+'</p><p>Stripe 확인 '+bizWon(sum('paid'))+' · 수동 처리 '+bizWon(sum('manual'))+'</p><small>접수일 기준 · 취소 '+sum('cancel')+'건 제외 · 반품 접수 '+sum('returned')+'건 포함 · 환불, 수수료 미반영. 수동 처리액은 결제 확인 또는 완료로 변경한 주문의 요청액이에요.</small><div style="overflow:auto;max-height:320px"><table style="white-space:nowrap;width:100%;border-spacing:12px;text-align:right;font-size:13px"><thead><tr><th>상품 / 기간</th><th>주문</th><th>수량</th><th>취소</th><th>반품</th><th>요청액</th><th>Stripe 확인</th><th>수동 처리</th></tr></thead><tbody>'+rows.map(r=>'<tr><th style="text-align:left">'+esc(r.label)+'</th>'+[r.count,r.qty,r.cancel,r.returned,bizWon(r.request),bizWon(r.paid),bizWon(r.manual)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function sellerSummary(wrap,rows){
  const area=document.createElement('section');area.className='panel'
