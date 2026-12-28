@@ -305,7 +305,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 body.meS2{--top:98px;--bar:74px}
 .meS2.meStudio>header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:52px 45px;gap:0 8px;padding:0 12px;height:var(--top)}
 .meS2 .logo span{display:none}.meS2 .logo svg{width:27px;height:27px}
-.meS2 #meNav{grid-column:2;grid-row:1;justify-content:flex-start;gap:0}.meS2 #meNav button{padding:0 11px;font-size:15px}.meS2 #meNav button[aria-current=page]:after{right:3px;top:12px}
+.meS2 #meNav{grid-column:2;grid-row:1;justify-content:flex-start;gap:0;border:0!important;padding:0!important;box-shadow:none!important;background:none!important}.meS2 #meNav button{padding:0 12px;font-size:15px}.meS2 #meNav button[aria-current=page]:after{right:3px;top:11px;width:6px;height:6px}
 .meS2.meStudio .tools{display:contents}
 .meS2.meStudio .tools #start{grid-column:3;grid-row:1;align-self:center;padding:0 14px;min-height:38px;max-width:none;font-size:14px}
 #chip{grid-column:1/3;grid-row:2;justify-self:start;height:34px;align-self:start;max-width:52vw;font-size:13px}
@@ -319,7 +319,7 @@ body.meS2{--top:98px;--bar:74px}
 .meS2.sel:not(.full) #screen .site,.meS2[data-tool]:not([data-tool=""]):not(.full) #screen .site{padding-bottom:58dvh}
 .meS2 #dock{position:fixed;left:0;right:0;bottom:0;z-index:22;padding:0 0 env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--ink);display:flex;overflow-x:auto}
 #dock .cells{display:flex;border:0;border-radius:0;gap:0;background:none;overflow:visible;order:1}
-#dock .cells button,#redo2,#planBtn{flex:none;display:grid;justify-items:center;align-content:center;gap:5px;width:62px;height:var(--bar);margin:0;border:0;border-right:1px solid var(--line);border-radius:0;font-size:12px;padding:0}
+#dock .cells button,#redo2,#planBtn{flex:none;display:grid;justify-items:center;align-content:center;gap:5px;width:59px;height:var(--bar);line-height:1.3;margin:0;border:0;border-right:1px solid var(--line);border-radius:0;font-size:12px;padding:0}
 #planBtn{display:grid}#planBtn svg{width:21px;height:21px}#planBtn[aria-pressed=true]{background:var(--blue);color:#fff}#redo2{order:2}#redo2 span{font-size:0}#redo2 span:after{content:"시안";font-size:12px}
 .meS2 #fly,.meS2 #side{position:fixed;left:0;right:0;width:auto;bottom:calc(var(--bar) + env(safe-area-inset-bottom));max-height:min(50dvh,430px);z-index:21;padding:0;background:#fff;border-top:1.5px solid var(--ink);display:none;overscroll-behavior:contain}
 .meS2[data-tool]:not([data-tool=""],[data-tool=plan]) #fly{display:block}
