@@ -1,3 +1,4 @@
+import {business,companyFooter,updateApp,updateLegal,updateCheckout} from './business.mjs'
 import fs from 'node:fs'
 import {parseHTML} from 'linkedom'
 import {runInNewContext} from 'node:vm'
@@ -19,7 +20,8 @@ if(!homeGuides)throw Error('Guide cards missing')
 const homeAnchor='s(vA,{}),s(yA,{})'
 const homeSection='s(vA,{}),s("section",{id:"gp-home-guides","aria-labelledby":"gp-home-guide-title",dangerouslySetInnerHTML:{__html:'+JSON.stringify(homeGuides)+'}}),s(yA,{})'
 const main='assets/index-vf1xhrg0.js'
-let bundle=read(main)
+let bundle=updateApp(read(main))
+write('checkout.html',updateCheckout(read('checkout.html')))
 const title=parseHTML(read('index.html')).document.title
 for(const [a,b] of [
  [homeAnchor,homeSection],
@@ -41,7 +43,7 @@ write('index.html',read('index.html')
  .replace('</head>',()=>'<style>'+fs.readFileSync('guide/home.css','utf8')+'</style></head>')
  .replace('<div class="gp-prerender">',x=>x+'<section id="gp-home-guides" aria-labelledby="gp-home-guide-title">'+homeGuides+'</section>')
  .replace('<head>','<head><link rel="preload" as="image" fetchpriority="high" href="/'+poster+'">'))
-const brand=process.env.GP_PUBLIC_BUSINESS==='yes'&&JSON.parse(process.env.GP_BUSINESS_JSON||'{}')
+const brand={...(process.env.GP_PUBLIC_BUSINESS==='yes'?JSON.parse(process.env.GP_BUSINESS_JSON||'{}'):{}),...business}
 if(brand&&!brand.social)brand.social=[]
 if(brand&&(!brand.name||!brand.owner||!/^\d{3}-\d{2}-\d{5}$/.test(brand.number)||!brand.social?.every(s=>/^https:\/\/[a-z0-9.-]+\//i.test(s))))throw Error('Check approved business fields')
 let map=read('sitemap.xml')
@@ -50,10 +52,10 @@ const next={},esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').re
 const articles=JSON.parse(fs.readFileSync('seo/articles.json'))
 for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujopick.com(\/[^<]*))<\/loc>/g)){
  const f=file(path)
- let html=read(f).replace(/((?:src|href)="[.]?\/)(assets\/index-(?:vf1xhrg0|e56e1dsf)[.]js|search\/guide[.]css|search\/browse[.]js|site-visits[.]js)(?:[?]v=[a-f0-9]+)?"/g,(_,prefix,asset)=>prefix+asset+'?v='+revisions.get(asset)+'"')
+ let html=updateLegal(read(f)).replace(/((?:src|href)="[.]?\/)(assets\/index-(?:vf1xhrg0|e56e1dsf)[.]js|search\/guide[.]css|search\/browse[.]js|site-visits[.]js)(?:[?]v=[a-f0-9]+)?"/g,(_,prefix,asset)=>prefix+asset+'?v='+revisions.get(asset)+'"')
  write(f,html)
  if(brand&&html.includes('class="gp-links"')){
-  const footer='<small>'+[brand.name,'대표 '+brand.owner,'사업자등록번호 '+brand.number,brand.address,brand.phone].filter(Boolean).map(esc).join(' · ')+'</small>'+brand.social.map(u=>'<a href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join('')
+  const footer=(html.includes('index-vf1xhrg0.js')?'':companyFooter)+brand.social.map(u=>'<a href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join('')
   html=html.replace(/(<nav class="gp-links".*?)(<\/nav>)/s,(_,head,end)=>head+footer+end).replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(_,raw)=>{
    const graph=JSON.parse(raw)
    const org=graph['@graph']?.find(x=>x['@type']==='Organization')
