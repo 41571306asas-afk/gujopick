@@ -1,7 +1,33 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>주문과 결제 | 구조픽</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#18263d;background:#f4f6fa;font:16px/1.55 "Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}main,header div{max-width:760px;padding:0 22px;margin:auto}header{background:white;border-bottom:1px solid #e3e9f1}header div,.row,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}header div{height:68px}a{color:#235bd6;text-decoration:none;font-weight:650}header a:first-child{font-size:21px;font-weight:800;letter-spacing:-1px;color:#132e54}h1,h2,p{margin:0 0 14px}h1{font-size:31px;letter-spacing:-1.4px;margin-top:32px}h2{font-size:20px;letter-spacing:-.6px}article{margin:16px 0;padding:24px;background:white;border-radius:18px;box-shadow:0 2px 8px #112f5a06}small,footer{display:block;color:#536780;font-size:14px;overflow-wrap:anywhere}b,span{overflow-wrap:anywhere}footer{padding:20px 0 54px}input,select,button,.btn{font:inherit;padding:12px;border-radius:11px;border:1px solid #dce3ee;background:white;color:inherit;max-width:100%}input:not([type=checkbox]),select{width:100%;margin:5px 0 12px}button,.btn{cursor:pointer;font-weight:650;border:0;background:#eef3fc;color:#2252bb;display:inline-block;text-align:center}button:disabled{opacity:.55;cursor:wait}.primary{color:white;background:#205bf4;width:100%;padding:15px;margin-top:16px}button:hover,.btn:hover{filter:brightness(.96)}.row{padding:14px 0;border-top:1px solid #eaf0f5}.row:first-child{border:0}.price{font-size:28px;color:#1752ca;letter-spacing:-1px}.muted{color:#51647e}nav{justify-content:start}#err:not(:empty){background:#fff0ea;border-radius:12px;color:#a63812;padding:14px;position:sticky;z-index:2;top:8px}label{display:block;margin:12px 0 0}input[type=checkbox]{accent-color:#205bf4;width:17px;height:17px;vertical-align:middle}.row input[type=number]{width:82px;margin:0}summary{font-weight:700;cursor:pointer}details{margin:14px 0}strong{display:block;margin:10px 0} @media(max-width:540px){main,header div{padding:0 16px}article{padding:18px}h1{font-size:27px}.row{gap:8px}nav{gap:6px}button,.btn{font-size:14px}}
+#app>nav{margin-top:24px}#app>nav+ h1{margin-top:16px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#cards button{display:flex;flex-direction:column;background:white;color:inherit;padding:0;border-radius:18px;overflow:hidden;text-align:left;box-shadow:0 3px 12px #132e5409}
+#cards strong,#cards span,#cards small{padding:0 16px;overflow-wrap:anywhere}
+#cards strong{margin:14px 0 4px}#cards small{margin:8px 0 18px;color:#205bf4}
+.cover{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e7edf6}
+.empty{display:grid;place-items:center;color:#5a6a85;font-size:13px;text-align:center}
+.product{display:grid;grid-template-columns:45% 1fr;align-items:start;gap:24px}
+.product .cover{border-radius:14px;aspect-ratio:1}
+.product>div,.line>div{min-width:0;overflow-wrap:anywhere}
+.desc{white-space:pre-wrap;color:#465978}
+.line,.step,.pair{display:flex;align-items:center;gap:14px}
+.line .cover{width:76px;flex:none;aspect-ratio:1;border-radius:12px}
+.step{gap:6px;margin:14px 0;display:inline-flex;margin-right:12px}
+.step input[type=number]{width:54px;appearance:textfield;margin:0;text-align:center;padding:10px 4px}
+.step input::-webkit-inner-spin-button{appearance:none}
+.step button,#goods button{min-width:42px;min-height:44px;padding:8px}
+#goods button+button{margin-left:5px}
+#goods article{padding-bottom:4px}
+#bill .row{padding:7px 0}
+textarea{font:inherit;display:block;width:100%;border:1px solid #dce3ee;border-radius:10px;padding:12px}
+.pair label{flex:1;min-width:0}
+#destination input{margin-bottom:5px}#destination small{margin:10px 0}
+.primary{min-height:52px}
+#app article p{overflow-wrap:anywhere}#agree{vertical-align:middle}
+@media(max-width:620px){.product{grid-template-columns:1fr;gap:16px}.product .cover{aspect-ratio:1.85}.price{font-size:24px}#cards{gap:10px}#cards button{min-width:0}#cards strong,#cards span,#cards small{padding:0 10px}.pair{gap:8px}.pair label:last-child{flex:1.4}#app>nav{margin-top:16px}h1{margin-bottom:10px}article{margin:12px 0}.row{padding:9px 0}.step{margin:10px 8px 10px 0}.product p{margin-bottom:9px}}
 </style></head><body>
 <header><div><a href="/">구조픽</a><a href="/checkout.html">내 주문</a></div></header>
 <main><div id="err" role="alert"></div><div id="app" aria-live="polite"><h1>주문을 확인하고 있어요</h1></div><footer>결제 문의　<a href="mailto:hello@gujopick.com">hello@gujopick.com</a><br><a href="/#/terms">이용약관</a>　<a href="/#/privacy">개인정보처리방침</a></footer></main>
-<script type="module" src="/checkout.js"></script></body></html>
+<script type="module" src="/checkout.js?v=cart3"></script></body></html>
