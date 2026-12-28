@@ -160,7 +160,7 @@ function mix(way,T,near,as){
  const pics=S?uniq(known?[S.shots.i[mine],...S.shots.i,...found(T),...S.shots.h]:[...found(T),...S.shots.i,...S.shots.h]):found(T);let shots
  const set=W.sets&&(W.sets[near?.id]||/^(bagshop|shoes|luxury|craft)$/.test(near?.id)&&W.sets.leather||W.sets[fam]||W.sets.any)
  if(set){const p=pools(set);shots=W.lead?{...p,h:zip(p.h,S?S.shots.h.slice(0,1):[]),i:uniq([pics[0],...p.i]),g:uniq([...p.g,...pics.slice(1,4)])}:{...p,h:zip(p.h,S?S.shots.h:[]),i:uniq([...p.i,...pics]).slice(0,7),g:uniq([...p.g,...pics.slice(0,4)])}}
- else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):zip(pics.slice(0,1),own.h),x:S?W.own?uniq([...S.shots.x,...S.shots.h,...own.x]):zip(S.shots.x,own.x):own.x,w:zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
+ else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):zip(pics.slice(0,1),own.h),x:S?W.own?uniq([...S.shots.x,...S.shots.h]):zip(S.shots.x,own.x):own.x,w:zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
  return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
 }
 // 장소 업종 + 다른 업종. 장소의 글에 앞말을 넣고, 두 업종의 사진을 번갈아 쓴다.
