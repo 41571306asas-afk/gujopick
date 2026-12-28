@@ -87,7 +87,7 @@
     },
     {
       "source": "/me",
-      "destination": "/me-service.html"
+      "destination": "/me-home.html"
     },
     {
       "source": "/me/editor",
@@ -256,7 +256,7 @@
       "maxDuration": 180
     },
     "api/me.js": {
-      "includeFiles": "me.html",
+      "includeFiles": "{me.html,me-show.js}",
       "maxDuration": 30
     }
   },

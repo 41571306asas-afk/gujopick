@@ -30,6 +30,7 @@ const fonts=[
  ['yeonsung','제목용','Yeon Sung','연성',''],
  ['diphylleia','제목용','Diphylleia','산하엽','']
 ]
+const tall={pen:.66,brush:.5,gaegu:.46,melody:.4,gamja:.47,dongle:.47}
 // [이름, 바탕색, 글자색, 버튼색, 위→아래 하늘색]
 const scenes={
  star:['별빛 밤','#0d1330','#f6f4ff','#ffd98a',['#0a0f28','#1a2150','#3a2f66']],
@@ -47,7 +48,7 @@ const scenes={
 }
 const fx={none:'없음',beat:'두근두근',ring:'퍼지는 빛',shine:'반짝',sway:'살랑살랑',hop:'통통'}
 const shades={none:'없음',soft:'은은하게',solid:'또렷하게',press:'도톰하게'}
-const heroes={full:'큰 사진',round:'동그라미',square:'둥근 네모',cover:'표지와 사진',text:'글자만'}
+const heroes={full:'큰 사진',edge:'사진 그대로',round:'동그라미',square:'둥근 네모',cover:'표지와 사진',text:'글자만'}
 const css=document.createElement('style')
 css.textContent=`
 .site.lkOn{overflow:clip}
@@ -74,6 +75,9 @@ css.textContent=`
 .site.phonePage.lkH .names .big{font-size:calc(clamp(19px,6.1cqw,29px)*var(--nameK,1))!important;letter-spacing:-.03em}
 .site.phonePage.lkH-round .portraitCrop,.site.phonePage.lkH-square .portraitCrop{width:33cqw;max-width:158px;margin:18cqw auto 4cqw;mask-image:none;-webkit-mask-image:none;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--paper) 40%,white),0 8px 26px #0b12282e}
 .site.phonePage.lkH-square .portraitCrop{border-radius:30%}
+.site.phonePage.lkH-edge .portraitCrop{mask-image:none;-webkit-mask-image:none}
+.site.phonePage.lkTall .subname{font-size:max(1.32em,18px)!important}
+.site.phonePage.lkH-edge .names{padding-top:22px}
 .site.phonePage.lkH-text .portraitCrop{display:none}
 .site.phonePage.lkH-text .names{padding-top:23cqw}
 .site.phonePage.lkH-cover .lkCover{height:42cqw;overflow:hidden;position:relative}
@@ -376,10 +380,15 @@ function applyAll(root,style,x,scroller){
  if(Number.isFinite(x.radius)){root.classList.add('lkRad');root.style.setProperty('--rad',Math.max(0,Math.min(40,x.radius))+'px')}
  if(Object.hasOwn(shades,x.shade)&&x.shade!=='none'){root.classList.add('lk-'+x.shade);root.style.setProperty('--dep',String(Math.max(1,Math.min(12,x.depth||4))))}
  if(x.tone==='point')root.classList.add('lkPoint')
- if(x.font){const fam=fontCSS(x.font);if(fam){root.style.fontFamily=fam;for(const n of root.querySelectorAll('.big,.subname'))n.style.setProperty('font-family',fam,'important')}}
+ if(x.font){const fam=fontCSS(x.font);if(fam){root.style.fontFamily=fam;
+  // 굵기가 하나뿐인 글꼴을 억지로 굵게 만들면 글자가 뭉개진다
+  if(!fonts.find(f=>f[0]===x.font)[4])root.style.fontSynthesis='none'
+  // 손글씨 글꼴은 같은 크기로 적어도 글자가 작게 나와 읽기 어렵다
+  if(tall[x.font]){root.style.fontSizeAdjust=tall[x.font];root.classList.add('lkTall')}
+  for(const n of root.querySelectorAll('.big,.subname'))n.style.setProperty('font-family',fam,'important')}}
  if(Object.hasOwn(heroes,x.hero)&&root.classList.contains('phonePage')){
   root.classList.add('lkH','lkH-'+x.hero)
-  root.style.setProperty('--nameK',({sm:.84,md:1,lg:1.4})[style.size]||1)
+  root.style.setProperty('--nameK',(({sm:.84,md:1,lg:1.4})[style.size]||1)*(tall[x.font]?1.2:1))
   root.querySelector('.big')?.style.removeProperty('font-size')
   if(x.hero==='cover'){
    const src=root.querySelector('.portraitCrop img')?.getAttribute('src')

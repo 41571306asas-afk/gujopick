@@ -582,19 +582,19 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=3"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=7"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=5"><\/script>')</script>
+<script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=8"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=6"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/harin-main-2ddb8d63.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
 const fields=['name','en','job','city','bio','tags','ig'],themes={mag:'매거진',minimal:'미니멀',night:'포스터'}
 let theme='mag',gallery=[],photo='',rev=0,known='',logged=false,timer,debounce,loading=0,saving=false,initial=true
-const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'
+const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'||!!document.querySelector('#gpDocument[data-show]')
 function toast(text){clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3400)}
 async function api(op,params={}){
  const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...params}),signal:AbortSignal.timeout(20000)})
- if(!r.ok)throw Error(op==='importLittly'?'리틀리 공개 주소를 확인하거나 링크를 복사해 붙여넣으세요.':'서버에 연결하지 못했어요. 다시 시도해 주세요.')
+ if(!r.ok)throw Error(op==='importLittly'?'공개 주소를 확인하거나 링크를 복사해 붙여넣으세요.':'서버에 연결하지 못했어요. 다시 시도해 주세요.')
  const data=await r.json()
  if(data.error)throw Error(data.error)
  return data
@@ -726,7 +726,7 @@ function mergeLinks(existing,rows){
 }
 function openImport(){
  const key=known
- modal('리틀리에서 가져오기','<label>공개 프로필 주소<input id="meOld" placeholder="https://litt.ly/내아이디"></label><label><input type="checkbox" id="meOwn" style="width:auto"> 제가 소유하거나 이용 허락을 받은 콘텐츠입니다.</label><small>공개 이름·소개와 외부 링크만 불러와요. 이미지, 결제 설정, 회원·주문 데이터는 옮기지 않아요.</small><button class="btn wide" id="fetchOld">링크 미리보기</button><details><summary>링크가 누락됐나요?</summary><label>원본에서 복사한 링크 또는 한 줄에 하나씩 입력<textarea id="oldPaste" rows="4" placeholder="네이버 예약 https://…"></textarea></label><button class="btn ghost wide" id="parseOld">붙여넣은 링크 확인</button></details><div id="importRows"></div>')
+ modal('다른 프로필 가져오기','<label>공개 프로필 주소<input id="meOld" placeholder="https://litt.ly/내아이디"></label><label><input type="checkbox" id="meOwn" style="width:auto"> 제가 소유하거나 이용 허락을 받은 콘텐츠입니다.</label><small>공개 이름·소개와 외부 링크만 불러와요. 이미지, 결제 설정, 회원·주문 데이터는 옮기지 않아요.</small><button class="btn wide" id="fetchOld">링크 미리보기</button><details><summary>링크가 누락됐나요?</summary><label>원본에서 복사한 링크 또는 한 줄에 하나씩 입력<textarea id="oldPaste" rows="4" placeholder="네이버 예약 https://…"></textarea></label><button class="btn ghost wide" id="parseOld">붙여넣은 링크 확인</button></details><div id="importRows"></div>')
  const host=$('importRows'),btn=$('fetchOld')
  const check=()=>{if(!$('meOwn').checked)throw Error('콘텐츠 사용 권한을 확인하세요.')}
  const preview=d=>{
@@ -1146,7 +1146,7 @@ const cxDefs={
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
- sns:['SNS 모음','＠',[cxTitle],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
+ sns:['SNS 모음','＠',[cxTitle,['layout','모양',6,['아이콘','글자'],true]],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
  imageLink:['사진 링크','▧',[cxLabel,cxPhoto,cxUrl,cxAlt]],
  slider:['슬라이드','▥',[cxTitle,['auto','자동 넘김',6,['수동','3초','5초','8초']]],[cxPhoto,cxAlt,[...cxUrl,true]],6],
  beforeAfter:['전후 비교','◧',[cxTitle,['left','비교 전 사진',155000,'photo'],['right','비교 후 사진',155000,'photo'],cxAlt]],
@@ -1203,7 +1203,7 @@ function cxRules(rule,v){
  if(!['rich','area'].includes(type)&&/[\r\n\t]/.test(v))return false
  if(Array.isArray(type))return type.includes(v)
  if(['spotify','soundcloud','url','vimeo','kakao','store'].includes(type))return !!cxSafeUrl(v,type)
- if(type==='photo'&&typeof demo!=='undefined'&&demo&&sample.gallery.includes(v))return true
+ if(type==='photo'&&typeof demo!=='undefined'&&demo&&(sample.gallery.includes(v)||/^\/assets\/acts\/[\w-]+\.webp$/.test(v)))return true
  if(type==='tiktok')return /^https:\/\/(?:www\.)?tiktok\.com\/@[a-zA-Z0-9_.]+\/video\/[0-9]{10,24}\/?(?:\?[^\s]*)?$/.test(v)
  if(type==='money')return /^[1-9]\d{0,8}(?:\.\d{1,2})?$|^0\.\d{1,2}$/.test(v)&&Number(v)>0
  if(type==='pdf')return /^data:application\/pdf;base64,JVBERi0[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.split(',')[1].length%4===0&&atob(v.split(',')[1]).length<=524288&&atob(v.split(',')[1]).trimEnd().endsWith('%%EOF')
@@ -1302,8 +1302,11 @@ function bindContent(b,el){
   a.dispatchEvent(new Event('input',{bubbles:true}))
  })
 }
+// 많이 쓰는 채널은 단순한 그림으로 보여 준다
+const snsIcon=n=>{const v=(d,f)=>'<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="'+(f?'none':'currentColor')+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'
+ return {Instagram:v('<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"></rect><circle cx="12" cy="12" r="4.1"></circle><path d="M17.1 6.900h.01"></path>'),YouTube:v('<path fill-rule="evenodd" d="M6 4.800h12a4 4 0 0 1 4 4v6.400a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8.800a4 4 0 0 1 4-4zM10 8.600v6.800l5.800-3.400z"></path>',1),TikTok:v('<path d="M13.500 3.500v11.700a3.600 3.600 0 1 1-3.600-3.600"></path><path d="M13.500 3.500c.4 2.900 2.300 4.700 5.200 4.900"></path>'),X:v('<path d="M4 4l16 16M20 4L4 20"></path>'),Facebook:v('<path d="M13.500 21v-8h2.800l.5-3.300h-3.300V7.800c0-1 .4-1.700 1.800-1.700h1.600V3.200c-.6-.1-1.400-.2-2.200-.2-2.700 0-4.400 1.600-4.400 4.500v2.200H7.300V13h3v8z"></path>',1),'카카오톡':v('<path d="M12 3.800c-5.200 0-9.300 3.300-9.300 7.300 0 2.600 1.700 4.900 4.300 6.200l-.9 3.500 4-2.600c.6.1 1.200.1 1.900.1 5.200 0 9.300-3.200 9.300-7.200S17.200 3.800 12 3.800z"></path>',1),'홈페이지':v('<circle cx="12" cy="12" r="8.800"></circle><path d="M3.400 12h17.200M12 3.200c2.500 2.500 3.700 5.500 3.700 8.800s-1.200 6.300-3.700 8.800c-2.500-2.500-3.700-5.500-3.700-8.800S9.500 5.700 12 3.200z"></path>')}[n]||v('<circle cx="12" cy="12" r="8.800"></circle><path d="M8.500 15.500l7-7M10 8.500h5.500V14"></path>')}
 const cxCss=document.createElement('style')
-cxCss.textContent='.cxEd{font-size:14px}.cxEd .cxRow{background:#f8fafc;border-radius:14px;padding:12px;margin:12px 0}.cxEd .cxRow input,.cxEd .cxRow textarea,.cxEd .cxRow select{background:#fff}.cxEd input,.cxEd select{min-width:0;max-width:100%}.cxEd [data-cxhint]{color:#ab370b}.cxThumb{margin:6px 0;max-height:135px;border-radius:10px;object-fit:contain}.site .cx{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4cqw;font-size:clamp(13px,4cqw,23px)}.cx h3,.cx ol,.cx ul{margin:0}.cx h3{font-size:1.19em;letter-spacing:-.04em}.cx .cxNote{font-size:.83em;opacity:.83;white-space:pre-line}.cx .cxPre{white-space:pre-wrap}.cx .cxCard{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4cqw;border-radius:4cqw;display:grid;gap:2.5cqw;min-width:0}.cx summary{cursor:pointer;font-weight:700}.cx summary+div{margin-top:3cqw}.cx .cxTitle{font-weight:800}.cx mark{color:var(--contrast);background:var(--pop)}.cx .cxAction{background:var(--pop);color:var(--contrast);display:block;width:100%;font-size:1em;text-align:center;border-radius:3cqw;font-weight:700;padding:3cqw}.cx .cxOutline{border-radius:12px;padding:2.5cqw 3.5cqw;border:1px solid currentColor;display:inline-flex;justify-content:center;font-weight:650;align-items:center;gap:6px}.cx .cxFlex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}.cx .cxList{display:grid;gap:2.6cqw}.cx .cxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}.cx .cxQuote{margin:0;border-left:3px solid var(--pop);padding:2cqw 4cqw;font-family:Georgia,serif;font-size:1.3em;white-space:pre-line}.cx .cxImage,.cx iframe,.cx video{border-radius:3cqw}.cx .cxSlides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2cqw;scrollbar-width:none}.cx .cxSlides>*{flex:0 0 100%;scroll-snap-align:start}.cx .cxSlides img{aspect-ratio:4/3}.cx audio,.cx video{width:100%;min-width:0}.cx .cxCompare{position:relative;border-radius:12px;overflow:hidden}.cx .cxCompare img{aspect-ratio:4/3}.cx .cxCompare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.cx input[type=range]{padding:0;accent-color:var(--pop)}.cx .cxTimeline{border-left:2px solid var(--pop);padding-left:4cqw}.cx .cxDigits{display:block;font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}.site .info:has(>.cxSpace){padding-block:0}.site .cx audio{max-width:100%}.site .cx details,.site .cx .cxTimeline{min-width:0}.site .cx iframe.cxMap{aspect-ratio:4/3}.site .cx iframe.cxMusic{height:165px;aspect-ratio:auto}.site .cx .cxAd{font-size:.87em;font-weight:700}.site .cx .cxFind{color:#1b2638;font-size:16px}.cx .cxTime{letter-spacing:.04em;font-size:.84em;font-weight:700}.site .cx input[type=search]{min-width:0}.site .cx>.cxCard>.row{flex-wrap:wrap}.site .cx .cxAct{font-size:1.15em;padding:0 8px;min-height:38px}.site .cx button.cxCard{text-align:inherit;color:inherit}.site .cx .go{margin:0;min-width:0}.site .cx .cxList .cxCard{overflow-wrap:anywhere}'
+cxCss.textContent='.cxIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}.cxSns{display:grid;place-items:center;width:46px;height:46px;color:inherit}.cxSns svg{width:29px;height:29px}.cxEd{font-size:14px}.cxEd .cxRow{background:#f8fafc;border-radius:14px;padding:12px;margin:12px 0}.cxEd .cxRow input,.cxEd .cxRow textarea,.cxEd .cxRow select{background:#fff}.cxEd input,.cxEd select{min-width:0;max-width:100%}.cxEd [data-cxhint]{color:#ab370b}.cxThumb{margin:6px 0;max-height:135px;border-radius:10px;object-fit:contain}.site .cx{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4cqw;font-size:clamp(13px,4cqw,23px)}.cx h3,.cx ol,.cx ul{margin:0}.cx h3{font-size:1.19em;letter-spacing:-.04em}.cx .cxNote{font-size:.83em;opacity:.83;white-space:pre-line}.cx .cxPre{white-space:pre-wrap}.cx .cxCard{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4cqw;border-radius:4cqw;display:grid;gap:2.5cqw;min-width:0}.cx summary{cursor:pointer;font-weight:700}.cx summary+div{margin-top:3cqw}.cx .cxTitle{font-weight:800}.cx mark{color:var(--contrast);background:var(--pop)}.cx .cxAction{background:var(--pop);color:var(--contrast);display:block;width:100%;font-size:1em;text-align:center;border-radius:3cqw;font-weight:700;padding:3cqw}.cx .cxOutline{border-radius:12px;padding:2.5cqw 3.5cqw;border:1px solid currentColor;display:inline-flex;justify-content:center;font-weight:650;align-items:center;gap:6px}.cx .cxFlex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}.cx .cxList{display:grid;gap:2.6cqw}.cx .cxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}.cx .cxQuote{margin:0;border-left:3px solid var(--pop);padding:2cqw 4cqw;font-family:Georgia,serif;font-size:1.3em;white-space:pre-line}.cx .cxImage,.cx iframe,.cx video{border-radius:3cqw}.cx .cxSlides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2cqw;scrollbar-width:none}.cx .cxSlides>*{flex:0 0 100%;scroll-snap-align:start}.cx .cxSlides img{aspect-ratio:4/3}.cx audio,.cx video{width:100%;min-width:0}.cx .cxCompare{position:relative;border-radius:12px;overflow:hidden}.cx .cxCompare img{aspect-ratio:4/3}.cx .cxCompare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.cx input[type=range]{padding:0;accent-color:var(--pop)}.cx .cxTimeline{border-left:2px solid var(--pop);padding-left:4cqw}.cx .cxDigits{display:block;font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}.site .info:has(>.cxSpace){padding-block:0}.site .cx audio{max-width:100%}.site .cx details,.site .cx .cxTimeline{min-width:0}.site .cx iframe.cxMap{aspect-ratio:4/3}.site .cx iframe.cxMusic{height:165px;aspect-ratio:auto}.site .cx .cxAd{font-size:.87em;font-weight:700}.site .cx .cxFind{color:#1b2638;font-size:16px}.cx .cxTime{letter-spacing:.04em;font-size:.84em;font-weight:700}.site .cx input[type=search]{min-width:0}.site .cx>.cxCard>.row{flex-wrap:wrap}.site .cx .cxAct{font-size:1.15em;padding:0 8px;min-height:38px}.site .cx button.cxCard{text-align:inherit;color:inherit}.site .cx .go{margin:0;min-width:0}.site .cx .cxList .cxCard{overflow-wrap:anywhere}'
 document.head.append(cxCss)
 
 function contentRender(b,doc,s){
@@ -1331,7 +1334,7 @@ function contentRender(b,doc,s){
   value=title+'<iframe title="회전 캐릭터" loading="lazy" style="width:100%;height:510px;aspect-ratio:auto;border:0;border-radius:18px" src="'+path+'"></iframe>'+action(path,'프로필 크게 보기 ↗');break
  }
  case 'group':value=title+list(x=>action(x.url,(x.photo?img(x.photo,''):'')+esc(x.label)+' <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
- case 'sns':value=title+list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex');break
+ case 'sns':value=title+(d.layout==='아이콘'?list(x=>'<a class="cxSns" href="'+esc(x.url)+'" data-id="'+esc(b.id)+'" aria-label="'+esc(x.network)+'"'+rel+'>'+snsIcon(x.network)+'</a>','cxIcons'):list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex'));break
  case 'imageLink':value=action(url,img(d.photo,d.alt||d.label)+'<div class="row">'+itemTitle(d.label)+'<span>↗</span></div>','cxList');break
  case 'slider':value=title+'<div class="cxCarousel" data-auto="'+(parseInt(d.auto)||0)+'">'+list(x=>x.url?action(x.url,img(x.photo,x.alt),'cxSlide'):img(x.photo,x.alt),'cxSlides')+
  (gallery.length>1?'<div class="row"><button type="button" class="cxAct" aria-label="이전 사진">←</button><span class="cxTime">1 / '+gallery.length+'</span><button type="button" class="cxAct" aria-label="다음 사진">→</button></div>':'')+'</div>';break
@@ -2954,10 +2957,20 @@ function draw(d,slug){
  }
  contentAfter(root,d,slug);businessAfter(root,d,slug);guestAfter(root,slug);portal(root,d,s);artPaint(root,d,s)
  window.GP_ME_LOOK?.apply(root,s,pub?null:$('screen'))
+ if(pub)staged(root,d,s)
  if(!pub)UI?.preview(root,d)
  $('screen').querySelectorAll('.album button').forEach((b,i)=>b.onclick=()=>{$('light').querySelector('img').src=d.gallery[i];$('light').showModal()})
  if(pub){$('qr').onclick=()=>card(true);$('story').onclick=()=>card(false)}
  if(pub)$('profileShare').onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
+}
+// 연출을 고른 페이지는 연출 파일을 불러와 그 위에 얹는다. 못 불러오면 원래 페이지가 그대로 보인다
+function staged(root,d,s){
+ if(!s.look?.act)return
+ if(window.GP_ME_ACTS)return window.GP_ME_ACTS.apply(root,d)
+ const show=()=>{root.style.visibility=''},file=document.createElement('script')
+ root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=1'
+ file.onload=()=>{if(root.isConnected)window.GP_ME_ACTS?.apply(root,d);show()};file.onerror=show
+ document.head.append(file)
 }
 // 시안 비교처럼 다른 자리에 같은 모습으로 그릴 때 쓴다
 function renderTo(host,d){
@@ -3001,7 +3014,7 @@ if(pub){
  $('screen').textContent='프로필을 불러오고 있어요.'
  const show=d=>{document.title=d.config?.title||d.name+' · 구조픽 ME';draw(d,slug)}
  if(demo){
- const preview=window.GP_ME_TEMPLATES?.find(t=>t.id===new URLSearchParams(location.search).get('preview'))
+ const own=$('gpDocument'),preview=own?{doc:JSON.parse(own.textContent)}:window.GP_ME_TEMPLATES?.find(t=>t.id===new URLSearchParams(location.search).get('preview'))
  if(preview){
   show(preview.doc)
   for(const key of ['profileShare','qr'])$(key).parentElement.remove()

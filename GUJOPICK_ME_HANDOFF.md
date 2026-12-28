@@ -215,3 +215,12 @@ DB: 구조픽 전용 Supabase, Edge Function `gujopick-me`
 4. 수신동의·고객그룹·단체메일
 5. 스마트스토어 연동, 구글시트 연동, 픽셀 실제 수신 검증
 6. 커스텀 도메인, 알림톡, 인스타 자동DM (심사·비용 결정 후)
+
+
+## 연출과 새 메인 (2026-12-28, 브랜치 feature/me-main-1228)
+
+- `me-home.html`: `/me` 첫 화면. `/me/cases`, `/me/templates` 등은 그대로 `me-service.html`이 그린다.
+- `me-acts.js`: 연출 14종 엔진. 같은 문서(이름, 사진, 블록)를 다른 방식으로 보여 준다. 원래 페이지를 만들어 가려 두고, 연출 안의 단추가 가려 둔 원래 단추를 눌러 신청·주문·연락처 저장이 똑같이 동작한다. 바깥 스타일과 섞이지 않게 따로 떼어(shadow root) 그린다.
+- `me-show.js`: 예시 페이지 14장. `/@harin`처럼 회원 페이지와 같은 주소로 열리고 `api/me.js`가 회원 페이지보다 먼저 찾는다. 예시라 신청 내용은 전송되지 않는다.
+- 편집기 `연출` 도구: `style.look.act`에 저장한다.
+- 아직 운영 서버(`gujopick-me`)에 없는 것: `look.act`, `look.hero='edge'`, SNS 블록의 `layout`, 예시 주소 14개 예약. 서버를 먼저 반영해야 고른 연출이 공개 뒤에도 남는다. 검사 목록은 `supabase/functions/gujopick-me/look.ts`에 추가해 두었다.
