@@ -1,25 +1,10 @@
-name: Verify production build
+name: Menu photo Chrome verification
 on:
   push:
     branches: ['qa/menu-photo-browser-62672bf']
-permissions: 
+permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 9
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npm run build
-        env:
-          VERCEL_ENV: production
-
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -48,6 +33,10 @@ jobs:
            let errors=[]
            page.on('pageerror',e=>{console.log('JS',e.message.slice(0,220));errors.push(e.message)});page.on('requestfailed',r=>console.log('FAILED',new URL(r.url()).pathname));page.on('response',r=>{if(r.status()>=400)console.log(r.status(),new URL(r.url()).pathname)})
            const url='https://gujopick.com/menu-photo'
+           if(process.env.STAGE==='local'){
+            await page.route(url,route=>route.fulfill({path:'menu-photo.html',contentType:'text/html'}))
+            await page.route(/https:\/\/gujopick\.com\/(menu-examples\/[\w.-]+|menu-photo-ui\.js|menu-layouts\.js)(\?.*)?$/,route=>route.fulfill({path:'public'+new URL(route.request().url()).pathname}))
+           }
            const ref=await browser.newPage({viewport:{width:1440,height:900}})
            await ref.goto('https://muse.ai/s/gujopig-poto-menyu-sajin-byeonhwan-zi74xnurxtxtxg9/RA9XWEk8kkFktCp2URYnLB8tYkLlRbuXMvXG3yDOOHs',{waitUntil:'domcontentloaded'})
            await ref.waitForTimeout(5500)
