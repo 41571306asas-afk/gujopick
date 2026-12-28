@@ -29,4 +29,4 @@
 - `qa/sales-server.mjs` 를 띄우고 `python3 qa/sales-flow.py` 링크 클릭부터 지급까지, 두 직원이 서로의 자료를 못 보는지까지 화면으로 확인. DB는 `tests/sales-base.sql`, `studio/live.sql`, `db/tm.sql`, `tests/tm-vault.sql`, `db/tm_solapi.sql`, `db/tm_gateway_target.sql`, `db/sales.sql`, `db/sales_requests.sql`, `db/staff.sql` 순서로 만든다
 
 ## 운영 적용
-2026-12-28 대표 승인으로 DB, `gp-sales` 함수, main 순서로 적용했다. 되돌릴 때는 main 을 먼저 되돌리고 장부를 내려받은 뒤 `db/sales_rollback.sql` 을 실행한다.
+2026-12-28 대표 승인으로 DB, `gp-sales` 함수, main 순서로 적용했다. 같은 날 `db/sales_requests.sql`(마이그레이션 `gp_sales_requests_stage`), `db/staff.sql`(`gp_tm_multi_staff`)도 적용했다. 되돌릴 때는 main 을 먼저 되돌리고 장부를 내려받은 뒤 `db/sales_rollback.sql` 을 실행한다.
