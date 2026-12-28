@@ -23,7 +23,7 @@ export const ADD={
  performer:{h:'s2217 s2214',g:'s1110 s2372',i:'s2217 s1110 s1116 s466 s2374'},
  massage:{h:'s2224',x:'s2225',w:'s2222',i:'s2224 s2225 s653 s2222 s310',rest:'s2224 s2225|s2222|s2400|s2222 s59|s2402 s59 s978 s980 s982 s160 s40 s58 s42 s2136'},
  pingpong:{h:'s2267',x:'s2267',w:'s2453',g:'s2267 s2451 s2453',rest:SPORT},
- hatshop:{x:'s2359',g:'s2357 s2359'},
+ hatshop:{x:'s2359',g:'s2357 s2359',cut:'s505'},
  horseclub:{h:'s2365',x:'s2366',g:'s2364 s2368 s2366'},
  guard:{w:'s2379',i:'s2380 s1865 s1867 s2379 s1864',g:'s2380'},
  campgear:{g:'s2205 s2204 s2207'},
@@ -31,18 +31,25 @@ export const ADD={
  appliance:{h:'s2382',x:'s2382',g:'s2119 s2118'},
  luxury:{x:'s2386',g:'s2187 s2190'},
  bookshop:{g:'s2338 s2336'},
- kickboard:{h:'s2434 s1674 s2433',x:'s2436 s1674',w:'s2432',i:'s2435 s2432 s2433 s1671',g:'s2436 s1671 s2434',rest:'s2436|s2436|s658|s657 s658 s855|s657 s855 s856 s58 s59'},
+ kickboard:{h:'s2434 s1674 s2433',x:'s2436 s1674',w:'s2432',i:'s2435 s2432 s2433 s1671',g:'s2436 s1671 s2434',rest:'s2436|s2436|s658|s657 s658 s855|s657 s855 s856 s58 s59',cut:'s413 s414 s432 a-car-space'},
  badminton:{h:'s2419 s1581',x:'s2419',w:'s2438',i:'s1580 s1581 s2437 s1582',g:'s2439 s2438 s2437 s1583',rest:SPORT},
  climbing:{h:'s1952 s1590',w:'s2421',i:'s1590 s2421 s1593 s1591 s2423',g:'s2420 s2423',rest:SPORT},
  boxing:{h:'s2424 s1925',w:'s2425',i:'s1926 s2424 s347 s1921 s1924',g:'s2425 s2424',rest:SPORT},
  golf:{rest:SPORT},
  futsal:{g:'s2456',rest:SPORT},
  donut:{h:'s1407 s1402',w:'s2450',i:'s1404 s1403 s1406 s1401 s2447',g:'s2446 s2448 s2449 s2450 s1405'},
- watchshop:{h:'s2442 s936',x:'s2445 s2443',w:'s2444',g:'s2443 s2445 s2444'},
+ watchshop:{h:'s2442 s936',x:'s2445 s2443',w:'s2444',g:'s2443 s2445 s2444',cut:'s520 s505 s413'},
  sockshop:{g:'s2455'},
  aircon:{x:'s2459',w:'s2458',g:'s2459 s2458'},
  doorlock:{w:'s2461',g:'s2461'},
- church:{rest:'s1624 s1622 s160|s443 s59|s353|s968|s160 s443 s349 s968 s59 s978 s64 s58'}, // 비었을 때 고층 건물 대신 쓰는 조용한 공간
+ church:{h:'s1624 s1625',x:'s2467',w:'s2468',g:'s2466 s2468',rest:'s1624 s1622 s160|s443 s59|s353|s968|s160 s443 s349 s968 s59 s978 s64 s58',cut:'s968 s349 s160'}, // 비었을 때 고층 건물 대신 쓰는 조용한 공간
+ flower:{h:'s2473 s2471',x:'s2469 s2472',w:'s2470',g:'s2470 s2474 s2472 s2469'},
+ stationery:{h:'s1525 s1528',w:'s1527',i:'s1525 s1527 s1529 s1528 s1526',g:'s1528 s1527',cut:'s357 s969 s967'},
+ hardware:{h:'s2477 s1552',x:'s2475',w:'s2480',i:'s2476 s413 s433 s1553 s430',g:'s2478 s2479 s2480 s2475',cut:'s671 s382 s665 s1557'},
+ mending:{h:'s2484 s2485',x:'s1478 s2482',w:'s2481',i:'s2485 s2483 s1481 s1374 s1803',g:'s2482 s1478 s2481 s2483'},
+ pest:{h:'s2486 s682',w:'s419 s2487',i:'s682 s395 s419 s2487 s2486',g:'s2487 s682',cut:'s671 s253 s414 s665 s962 s672'},
+ funeral:{h:'s2490 s2492 s450',x:'s2493 s2489',w:'s2491',i:'s982 - s2492 s2491 s966',g:'s2488 s2489 s2493 s450',cut:'s448 s962 s967 s985'},
+ fixshop:{x:'s2477',w:'s2494',i:'s2494 s2479 s665 s2476 s2478',g:'s2479 s2478 s2480',cut:'s1445 s962 s969 s981'},
  craft:{i:'s581 s585 s582 s580 s989'}
 }
 // 설명에 쓰인 낱말은 다르거나 여러 장 가운데 앞세울 사진을 정해 둔 물건
@@ -53,5 +60,5 @@ export const SEEN={꿀벌:'s1766 s1768 s1771',박스:'s657 s659 s855 s848',종�
  천막:'s2181 s2178 s2180',보트:'s2182 s2185 s2186 s2184',금니:'s2187 s2190 s2188',금:'s2187 s2190 s2188 s2189',은:'s2195 s2193 s2194',자동차유리:'s2200 s2197 s2199',전동휠체어:'s2202 s2201',홍보:'s2290 s2285 s2286',등산복:'s2204 s2205 s2207',골프웨어:'s2319 s2318',수영복:'s2314 s2315',가발:'s2209 s2208',
  헌책:'s2333 s2336 s2338',중고서적:'s2336 s2338 s2333',사무용가구:'s2291 s2285',원목가구:'s377 s1557 s1559',테이블의자:'s2178 s2180',블루베리:'s2327 s2328 s2325 s2330',향수:'s2087 s2088 s2086',비누:'s2090 s2091 s2092 s2093',로봇:'s2304 s2305 s2306'}
 const L=s=>s.split(' ').map(x=>x==='-'?'':x)
-const OFFICE=new Set('s59 s160 s42 s58 s40 s978 s982 s985 s981'.split(' '))
-export const grow=(shots,add)=>Object.fromEntries(Object.entries(shots).map(([k,v])=>[k,add.rest===SPORT&&k!=='i'?v.filter(n=>!OFFICE.has(n)):v]).map(([k,v])=>[k,!add[k]?v:k==='i'?L(add[k]):[...new Set([...L(add[k]),...v])]]))
+export const OFFICE=new Set('s59 s160 s42 s58 s40 s978 s982 s985 s981'.split(' '))
+export const grow=(shots,add)=>Object.fromEntries(Object.entries(shots).map(([k,v])=>[k,add.rest===SPORT&&k!=='i'?v.filter(n=>!OFFICE.has(n)):v]).map(([k,v])=>[k,add.cut&&k!=='i'?v.filter(n=>!add.cut.split(' ').includes(n)):v]).map(([k,v])=>[k,!add[k]?v:k==='i'?L(add[k]):[...new Set([...L(add[k]),...v])]]))

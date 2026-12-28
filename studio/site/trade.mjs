@@ -12,7 +12,7 @@ import {packs8,CLOSED,BEASTS} from '../../templates/kinds/packs8.mjs'
 import {locate,tidy,glued} from './words.mjs'
 import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos,kitOf,DESK} from '../../templates/kinds/ways.mjs'
 import {stock} from '../../templates/stock.mjs'
-import {ADD,SEEN,grow} from '../../templates/kinds/shots3.mjs'
+import {ADD,SEEN,OFFICE,grow} from '../../templates/kinds/shots3.mjs'
 const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7,...packs8],byId=new Map(RAW.map(p=>[p.id,p]))
 const SAME=[[/숍|샾|삽$/g,'샵'],[/까페|카폐|커페/g,'카페'],[/팬션|펜숀/g,'펜션'],[/랩탑|놋북|노트불/g,'노트북'],[/핸드폰|핸펀|휴데폰/g,'휴대폰'],[/악세사리|악세서리/g,'액세서리'],[/케잌|케익/g,'케이크'],[/쥬얼리/g,'주얼리'],[/렌트카/g,'렌터카'],[/오토바이크/g,'오토바이'],[/인테리아|인터리어/g,'인테리어'],[/헬쓰/g,'헬스'],[/필라태스/g,'필라테스'],[/부동산중계/g,'부동산중개'],[/수퍼/g,'슈퍼'],[/미용원|미용소/g,'미용실'],[/바베큐/g,'바비큐'],[/맛사지|마싸지/g,'마사지'],[/세탁방/g,'빨래방'],[/꽃가게|꽃매장/g,'꽃집'],[/빵가게/g,'빵집'],[/술가게/g,'술집'],[/밥가게/g,'밥집']]
 export const norm=s=>SAME.reduce((v,[a,b])=>v.replace(a,b),String(s??'').toLowerCase().replace(/[^0-9a-z가-힣]/g,''))
@@ -186,6 +186,7 @@ function mix(way,T,near,as){
  if(craft)shots=pools(craft)
  else if(set){const p=pools(set);const seen=SEEN[norm(T)]?pics:[];shots=W.lead?{...p,h:uniq([...seen.slice(0,1),...zip(p.h,S?S.shots.h.slice(0,1):[])]),i:uniq([pics[0],...seen.slice(1,3),...p.i]),g:uniq([...p.g,...pics.slice(1,4)])}:{...p,h:zip(p.h,S?S.shots.h:[]),i:uniq([...p.i,...pics]).slice(0,7),g:uniq([...p.g,...pics.slice(0,4)])}}
  else shots=S||pics.length?{h:S?known?zip(S.shots.h,W.own?S.shots.h:own.h):uniq([...found(T).slice(0,2),...zip(S.shots.h,W.own?S.shots.h:own.h)]):uniq([...pics.slice(0,2),...own.h]),x:S?W.own?uniq([...(known&&!rich?[]:F.slice(1,3)),...S.shots.x,...S.shots.h]):zip(S.shots.x,own.x):own.x,w:S&&W.own?uniq([...(known&&!rich?[]:F.slice(2,4)),...S.shots.w,...own.w]):zip(own.w,S?S.shots.w:[]),i:uniq([...pics.slice(0,W.own?5:4),...own.i]),g:S&&W.own?uniq([...(known&&!rich?[]:F.slice(2)),...S.shots.g,...S.shots.i,...own.g]):zip(S?[...S.shots.g,...S.shots.i]:pics.slice(1),own.g)}:own
+ if(S&&/^(sell|rent|buyin|fix|supply)$/.test(way)){const g=shots.g.filter(n=>!OFFICE.has(n)&&!/^s(962|969)$/.test(n));if(g.length>4)shots={...shots,g}} // 물건을 다루는 곳의 갤러리에 빈 사무실이 섞이지 않게 한다
  return finish({...merge(base,extra),id:as||`mix-${way}${near?'-'+near.id:''}`,kind,label:T||W.tail,thing:T||base.thing||'물건',...(craft===DESK?{lack:T}:{}),...(bare_&&!set?{rest:bare_,copy:{...base.copy,...extra.copy,gallery:'이렇게 준비합니다'}}:{}),items:W.items(n,T,fam),...(W.heads?.(T,j)?{heads:W.heads(T,j)}:{}),shots,...(near?.accent&&!W.sets?{accent:near.accent}:{})})
 }
 // 장소 업종 + 다른 업종. 장소의 글에 앞말을 넣고, 두 업종의 사진을 번갈아 쓴다.
