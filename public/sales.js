@@ -123,7 +123,7 @@ const views={
   app.innerHTML='<div class="w"><section><h2>처리할 일 '+list.length+'건</h2>'+(list.length?'<div class="rows">'+list.map((x,i)=>{
    const row=(t,tag,lines,btns)=>'<div class="row"><div><span class="t">'+esc(t)+'</span> <span class="tag h">'+tag+'</span>'+lines.map(l=>'<small>'+l+'</small>').join('')+'</div><div class="act">'+btns.map(([k,b,p])=>'<button class="b s'+(p?' p':'')+'" data-do="'+i+':'+k+'">'+b+'</button>').join('')+'</div></div>'
    if(x.t==='review')return row(x.shop||x.name,'담당자 확인',[esc(x.why),who(x.staff)+' 링크로 '+kst(x.at)+' 가입'],[['yes','이 직원 고객으로 승인',1],['no','담당자 없음으로 처리']])
-   if(x.t==='cand')return row(x.shop||x.name,'담당자 후보',['가입 전화번호가 TM 업체 '+esc(x.leadName)+'와 같습니다.',who(x.staff)+' 담당, '+kst(x.joined)+' 가입'],[['yes','이 직원 고객으로 연결',1],['no','후보에서 빼기']])
+   if(x.t==='cand')return row(x.shop||x.name,'담당자 후보',['TM에 등록된 '+esc(x.leadName)+' 번호로 가입했습니다.',who(x.staff)+' 담당, '+kst(x.joined)+' 가입'],[['yes','이 직원 고객으로 연결',1],['no','후보에서 빼기']])
    if(x.t==='sheet')return row(who(x.staff)+' '+day(x.period)+' 정산','정산 확정 전',['실지급액 '+won(x.net)],[['sheet','명세서 보기'],['confirm','금액 확정',1]])
    if(x.t==='error')return row('자동 적립 오류','확인 필요',[esc(x.src),esc(x.msg),kst(x.at)],[])
    return row(x.shop||'상호 없음','적립 대기',[esc(x.product)+', 결제 '+won(x.amount)+(x.staff?', '+who(x.staff):''),esc(x.why)],x.why==='외주비 확인'?[['cost','외주비 입력하고 적립',1]]:x.why==='상품 확인'?[['product','상품 기준 정하기',1]]:[['rule','인센티브율 등록',1]])
