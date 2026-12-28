@@ -12,7 +12,8 @@ import {getPackage,catalog} from './catalog.mjs'
 import {industries} from '../../templates/registry.mjs'
 import {isOrig,fit,composeOrig,reviewOrig} from './orig-model.mjs'
 import {pinned,pin} from './originals.mjs'
-import {samplePrices,clearPrices} from './honest.mjs'
+import {clearPrices} from './honest.mjs'
+import {carry} from './renew.mjs'
 import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
@@ -152,10 +153,12 @@ export async function siteAction(u,b){
  if(act==='switch'||act==='design'||act==='plain'){
   const spec=act==='design'?await referSpec(text(b.ref,64)):null;must(act!=='design'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
   const cur=(await load()).draft,pack0=packOf(cur),pkg=spec?referPackage(spec):act==='switch'?await getPackage(text(b.template,40)):await getPackage(ranked(pack0)[0]);must(pkg,'견본을 다시 선택해 주세요.');must(spec||fits(pack0,pkg.id||pkg.manifest.id),'이 업종은 안내 중심 견본만 쓸 수 있습니다.');if(pkg.kind==='orig')await pin(pkg)
+  // 고객이 직접 고친 품목, 제목, 색은 새 디자인에도 옮긴다. 옮기지 않기를 고르면 새 디자인 그대로 시작한다.
+  const from=b.keep===false?null:isOrig(cur)?await tplOf(cur):isRefer(cur)?referPackage(cur.ref):await getPackage(cur.tpl.id,cur.tpl.version).catch(()=>null),move=(d,next)=>carry(d,next,{pack:packOf(d),from,to:pkg})
   let way;const r=await update(row=>{const d=row.draft,was=isRefer(d)
    if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
    if(spec&&!was)row.plain={draft:d,base:row.base,schema:row.schema,way:site.way||'sample'};if(!spec){delete row.plain;delete row.ref}else row.ref=b.ref
-   row.draft=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=row.draft;row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
+   const fresh=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.draft=normalize(move(d,fresh));row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
   await change(s=>{const o=own(s,u,id);o.tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};o.way=wayOf(r.draft,way);return {}})
   return {rev:r.rev,draft:r.draft,schema:r.value.schema||null,way:wayOf(r.draft,way)}
  }

@@ -6,10 +6,13 @@ import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
 import {can} from '../package.mjs'
 import {industries} from '../../../templates/registry.mjs'
 import {tradeOf} from '../trade.mjs'
+import {ranked,fits} from '../pick.mjs'
 import {samplePrices} from '../honest.mjs'
+import {renew,PARTS} from '../renew.mjs'
+import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
 import {WAYS as PLANS,wayOf,won} from '../price.mjs'
-import {referTags} from '../refer.mjs'
+import {referTags,referPackage} from '../refer.mjs'
 const CANVAS=`html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}[data-s],[data-s] *{cursor:pointer}[data-e]{cursor:text!important;min-width:1em;min-height:1em}[data-e].blank-t::before{content:attr(data-ph);opacity:.45}[data-e][contenteditable]{outline:3px solid #2563eb;outline-offset:4px;background:#2563eb14;border-radius:3px;-webkit-user-select:text;user-select:text}
 [data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}
 @media(hover:hover){[data-e]:hover{outline:2px dashed #2563eb;outline-offset:4px}.pic[data-i]::after{opacity:0}.pic[data-i]:hover::after{opacity:1}[data-l]:hover,[data-i="logo"]:hover,[data-menu]:hover{outline:2px dashed #2563eb;outline-offset:3px}}`
@@ -138,10 +141,11 @@ export async function openEditor(app,id,{templates,thumb}){
  }
  // ---- 사진: 교체, 자르기, PC·모바일 초점, 확대, 배경 분리, 원본 복구
  function specOf(path){if(X&&path[0]==='[')return X.spec(path);const p=path.split('.');if(path==='logo')return {label:'로고',logo:true};if(p[0]==='s')return blocks[sec(p[1]).type].fields[p[2]];return {label:LISTS[p[1]].fields[p[3]][0],ratio:LISTS[p[1]].fields[p[3]][1].replace(':','/'),min:[800,600],cut:p[1]==='items'&&E.doc.ind.id==='phone'}}
+ let first0=null;const baseDoc=async()=>first0||(first0=(await api('site.version',{id,v:'base'})).doc)
  function photoForm(path,ratio){
   const p=path.split('.');if(p[0]==='s'&&!can(E.schema,p[1],'image'))return toast('이 견본에서는 고정된 사진입니다.')
   endText();const spec=specOf(path),R=(ratio||spec.ratio||'1/1').replace(':','/'),[rw,rh]=R.split('/').map(Number);let v=get(path)&&typeof get(path)==='object'?clone(get(path)):null,dev=E.mode==='m'&&v?.mx!==undefined?'m':'pc',notes=[]
-  const d=dialog(`<div class="dlg"><h2>${h(spec.label)}</h2><p class="hint">${spec.min?`권장 크기 ${spec.min[0]}×${spec.min[1]}px 이상. `:''}사진을 끌어서 보일 위치를 맞추세요.</p><div class="seg" data-dev ${path==='logo'?'hidden':''}><button type="button" data-d="pc">PC 위치</button><button type="button" data-d="m">모바일 위치</button></div><div class="crop" style="aspect-ratio:${rw}/${rh};${rh>rw?'width:62%':''}"></div><label data-z ${path==='logo'?'hidden':''}>확대<input type="range" min="1" max="3" step="0.05"></label><ul class="notes"></ul><div class="acts" style="justify-content:flex-start"><label class="btnlike sm sub">${v?'사진 교체':'사진 고르기'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="button" data-w="auto">배경 지우기</button><button type="button" data-w="tone">밝기 보정</button><button type="button" data-w="original">원본으로</button><button type="button" class="bad" data-none>${X&&path!=='logo'?'견본 사진으로':'사진 빼기'}</button></div><div class="acts"><button type="button" data-close>취소</button><button type="button" class="go" data-ok>적용</button></div></div>`)
+  const d=dialog(`<div class="dlg"><h2>${h(spec.label)}</h2><p class="hint">${spec.min?`권장 크기 ${spec.min[0]}×${spec.min[1]}px 이상. `:''}사진을 끌어서 보일 위치를 맞추세요.</p><div class="seg" data-dev ${path==='logo'?'hidden':''}><button type="button" data-d="pc">PC 위치</button><button type="button" data-d="m">모바일 위치</button></div><div class="crop" style="aspect-ratio:${rw}/${rh};${rh>rw?'width:62%':''}"></div><label data-z ${path==='logo'?'hidden':''}>확대<input type="range" min="1" max="3" step="0.05"></label><ul class="notes"></ul><div class="acts" style="justify-content:flex-start"><label class="btnlike sm sub">${v?'사진 교체':'사진 고르기'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden></label>${path==='logo'?'':'<button type="button" data-lib aria-expanded="false">예시 사진에서 고르기</button>'}<button type="button" data-w="auto">배경 지우기</button><button type="button" data-w="tone">밝기 보정</button><button type="button" data-w="original">원본으로</button>${path==='logo'?'':'<button type="button" data-first>처음 사진으로</button>'}<button type="button" class="bad" data-none>${X&&path!=='logo'?'견본 사진으로':'사진 빼기'}</button></div><div class="lib" hidden></div><div class="acts stick"><button type="button" data-close>취소</button><button type="button" class="go" data-ok>적용</button></div></div>`)
   const box=$('.crop',d),range=$('[data-z] input',d),mine=()=>v&&/^img-/.test(v.src)
   const draw=()=>{
    $$('[data-d]',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev))
@@ -163,6 +167,8 @@ export async function openEditor(app,id,{templates,thumb}){
   $('input[type=file]',d).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)busy(async()=>{const r=await addPhoto(f,spec);v=r.value;notes=r.notes;dev='pc'})}
   $$('[data-w]',d).forEach(b=>b.onclick=()=>busy(async()=>{const o=v.orig||v.src;if(b.dataset.w==='original'){v={...v,src:o,orig:o};delete v.cut;notes=[];return}const r=await rework(o,b.dataset.w);v={...v,src:r.key,orig:o};if(r.cut)v.cut=true;else delete v.cut;notes=b.dataset.w==='auto'&&!r.cut?['배경이 복잡해 깨끗하게 분리하지 못했습니다. 단색 배경에서 찍은 사진이면 잘 됩니다.']:[]}))
   $('[data-none]',d).onclick=()=>{v=null;notes=[];draw()}
+  const lib=$('[data-lib]',d);if(lib)lib.onclick=()=>{const b=$('.lib',d),open=b.hidden;b.hidden=!open;lib.setAttribute('aria-expanded',open);if(open&&!b.firstChild)library(b,{pack:pack(),used:new Set((JSON.stringify(E.doc).match(/media:[\w-]+/g)||[]).map(x=>x.slice(6))),now:/^media:/.test(v?.src)?v.src.slice(6):'',onPick:k=>{v={src:'media:'+k,fx:50,fy:50,z:1};notes=[];dev='pc';draw();box.scrollIntoView({block:'nearest',behavior:'smooth'})}});if(open)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+  const first=$('[data-first]',d);if(first)first.onclick=()=>busy(async()=>{const b=await baseDoc(),keep=E.doc;let x;E.doc=b;try{x=get(path)}catch{}finally{E.doc=keep}if(!x||typeof x!=='object')return toast('처음 만들 때는 사진이 없던 자리입니다.');v=clone(x);notes=[];dev='pc'})
   $('[data-ok]',d).onclick=()=>{d.close();if(!v&&p[1]==='gallery')return commit(()=>E.doc.data.gallery.splice(+p[2],1));set(path,v)}
   draw()
  }
@@ -205,6 +211,7 @@ export async function openEditor(app,id,{templates,thumb}){
  }
  let inner=null
  function detail(sid){inner=sid;E.sel=sid;E.tab='sections';show();mark(true);panel.classList.add('open');panel.scrollTop=0}
+ const renewBox=()=>`<h3 style="margin-top:16px">한 번에 바꾸기</h3><p class="hint">누를 때마다 다른 조합으로 바뀝니다. 마음에 안 들면 실행 취소를 누르세요.</p><div class="renew">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-renew="${k}">${l}</button>`).join('')}<button type="button" data-switch>전체 디자인</button></div><label class="tog"><input type="checkbox" data-keep ${E.free?'':'checked'}> 직접 고친 곳은 그대로 두기</label>`
  const P={
   sections(){
    if(inner&&sec(inner)){
@@ -220,7 +227,7 @@ export async function openEditor(app,id,{templates,thumb}){
    for(const [k,L] of Object.entries(E.doc.data))L.forEach((r,i)=>{for(const [n,[l,x]] of Object.entries(LISTS[k].fields))if(typeof x==='string')out.push([`d.${k}.${i}.${n}`,r[n],fill(r.name||r.title||LISTS[k].label+' '+(i+1),w)+(k==='compare'?' · '+l:''),x])})
    return `<h2>사진</h2><p>원본은 따로 보관하므로 언제든 되돌릴 수 있습니다.</p><div class="pics">${out.map(([p,v,l,r])=>`<button type="button" data-photo="${p}" data-ratio="${r}"><i style="${v?`background-image:url('${h(url(v.src))}');background-position:${v.fx}% ${v.fy}%${v.cut||p==='logo'?';background-size:contain;background-repeat:no-repeat':''}`:''}"></i><span>${h(l)}<small class="${v&&/^media:/.test(v.src)?'warn':''}">${!v?'사진 없음':/^media:/.test(v.src)?'기본 사진':'내 사진'}</small></span></button>`).join('')}</div>`
   },
-  design(){const t=E.doc.theme;return `<h2>디자인</h2><p>글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><h3 style="margin-top:16px">대표색</h3><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>견본 바꾸기</h3><p class="hint">상품, 가격, 사진, 업체 정보는 그대로 옮기고 화면 구성과 문구는 새 견본에 맞춥니다.</p><div class="acts"><button type="button" data-switch>다른 견본 고르기</button></div><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
+  design(){const t=E.doc.theme;return `<h2>디자인</h2>${renewBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
   menu(){const w=words(E.doc);return `<h2>상단 메뉴</h2><p>누르면 이동할 섹션을 고르세요.</p><ul class="rows" data-sort="menu">${E.doc.menu.map((m,i)=>`<li data-i="${i}"><button type="button" class="grip" aria-label="메뉴 순서 바꾸기">⋮⋮</button><input data-ml="${i}" maxlength="14" aria-label="메뉴 이름" value="${h(fill(m.label,w))}" style="margin:0;flex:1;min-width:0"><select data-mt="${i}" aria-label="이동할 섹션" style="margin:0;flex:1;min-width:0">${E.doc.sections.filter(s=>s.type!=='hero').map(s=>`<option value="${s.id}" ${s.id===m.to?'selected':''}>${blocks[s.type].label}</option>`).join('')}</select>${ic('x','메뉴 삭제',`data-mx="${i}"`)}</li>`).join('')}</ul>${E.doc.menu.length<LIMITS.menu?'<button type="button" class="go" data-madd>메뉴 추가</button>':''}`},
   leads(){setTimeout(loadLeads);return '<h2>문의함</h2><p>홈페이지 문의 양식으로 받은 내용입니다. 90일이 지나면 자동으로 지워집니다.</p><div data-leads>불러오는 중입니다.</div>'},
@@ -330,9 +337,27 @@ export async function openEditor(app,id,{templates,thumb}){
   const list=Object.entries(blocks).filter(([k,b])=>k!=='hero'&&looks(E.doc.tpl.style,k).length&&!(b.once&&E.doc.sections.some(s=>s.type===k))),d=dialog(`<div class="dlg"><h2>섹션 추가</h2><p>고른 섹션 아래에 들어갑니다.</p><div class="opt">${list.map(([k,b])=>`<button type="button" data-k="${k}">${b.label}</button>`).join('')}</div></div>`)
   $('.opt',d).onclick=e=>{const k=e.target.dataset.k;if(!k)return;d.close();let n=2,sid=k;while(sec(sid))sid=k+n++;const at=E.doc.sections.findIndex(s=>s.id===E.sel);const title=k==='story'?'{shop|을} 소개합니다':k==='banner'?'궁금한 점은 편하게 물어보세요':blocks[k].label;commit(()=>E.doc.sections.splice(at<0?E.doc.sections.length-1:at+1,0,{id:sid,type:k,variant:looks(E.doc.tpl.style,k)[0],d:{...(blocks[k].fields.title?{title}:{one:{label:'{action}',to:'inquiry'},two:{label:'길찾기',to:'map'}}),...(k==='banner'?{cta:{label:'{action}',to:'inquiry'}}:{})}}));detail(sid)}
  }
+ // 사진만, 문구만, 색만, 섹션 모양만 다시 고른다. 직접 고친 곳은 견주어 보고 그대로 둔다.
+ async function again(part){
+  endText();try{E.pkg??=E.tpl||E.doc.ref?.v&&referPackage(E.doc.ref)||(await api('site.template',{template:E.doc.tpl.id})).pkg}catch(x){return toast(x.message)}
+  const next=renew(E.doc,part,{pack:pack(),pkg:E.pkg,keep:!E.free})
+  if(!next)return toast(part==='shape'&&X?'이 견본은 구역 모양이 고정돼 있습니다. 구역을 숨기거나 전체 디자인을 바꿔 보세요.':part==='photos'?'이 견본에는 업종 사진 가운데 바꿀 수 있는 자리가 없습니다. 사진을 눌러 직접 바꿔 주세요.':'더 바꿀 조합이 없습니다.')
+  if(commit(()=>{E.doc=next}))toast(PARTS[part]+' 바꿨습니다.','되돌리기',acts.undo)
+ }
+ // 전체 디자인만 바꾸기: 다른 견본, 참고 사이트, 일반 시안. 금액은 서버가 바뀐 시안으로 다시 정한다.
  function switchTpl(){
-  const list=templates.filter(t=>t.engine===2),d=dialog(`<div class="dlg"><h2>다른 견본 고르기</h2><p>상품, 사진, 업체 정보는 그대로 유지됩니다. 직접 고친 섹션 문구는 새 견본 문구로 바뀝니다.</p><div class="tpls" style="margin-top:16px;grid-template-columns:1fr 1fr">${list.map(t=>`<button type="button" class="tpl" data-t="${h(t.id)}" ${t.id===E.doc.tpl.id?'disabled':''}><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${t.id===E.doc.tpl.id?'<em>사용 중</em>':''}</button>`).join('')}</div></div>`)
-  $('.tpls',d).onclick=async e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;d.close();try{await settle();const r=await api('site.switch',{id,template:b.dataset.t,rev:E.rev});adopt(r);location.reload()}catch(x){toast(x.message)}}
+  const now=E.doc.tpl.id,refer=!!E.doc.ref,all=templates.filter(t=>fits(pack(),t.id)),order=ranked(pack()),list=[...all].sort((a,b)=>(order.indexOf(a.id)+1||99)-(order.indexOf(b.id)+1||99)),lock=E.site.order&&!E.site.order.paid&&E.site.order.status==='입금 대기'
+  if(lock)return toast('입금을 기다리는 동안에는 금액이 달라질 수 있어 디자인을 바꿀 수 없습니다. 신청 내역에서 입금 요청을 취소한 뒤 바꿔 주세요.')
+  const d=dialog(`<div class="dlg"><h2>전체 디자인 바꾸기</h2><p>업체 정보와 사진, 품목은 새 디자인에도 옮겨 드립니다.</p><label class="tog"><input type="checkbox" data-move checked> 직접 고친 제목과 색도 옮기기</label>
+  <form class="ref-in"><label>참고 사이트로 바꾸기 <small>총 ${won(PLANS.url.price)}, 기본 제작비 포함</small><input name="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="예: it49.kr"></label><button class="go">분석하기</button></form><div data-ref-out role="status"></div>
+  ${refer?`<div class="acts" style="justify-content:flex-start"><button type="button" data-plain>일반 시안으로 돌아가기 · ${won(PLANS.sample.price)}</button></div>`:''}
+  <h3 style="margin-top:20px">디자인 견본 <small style="font-weight:500">${won(PLANS.sample.price)}</small></h3><div class="tpls" style="margin-top:12px;grid-template-columns:1fr 1fr">${list.map(t=>`<button type="button" class="tpl" data-t="${h(t.id)}" ${t.id===now?'disabled':''}><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${t.id===now?'<em>사용 중</em>':''}</button>`).join('')}</div></div>`)
+  const run=async(act,x)=>{try{const keep=$('[data-move]',d).checked;await settle();const r=await api(act,{id,rev:E.rev,keep,...x});d.close();adopt(r);location.reload()}catch(e){toast(e.message)}}
+  $('.tpls',d).onclick=e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled)run('site.switch',{template:b.dataset.t})}
+  const plain=$('[data-plain]',d);if(plain)plain.onclick=()=>run('site.plain',{})
+  $('.ref-in',d).onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('button',f),out=$('[data-ref-out]',d),url=f.elements.url.value.trim();if(!url)return f.elements.url.focus();b.disabled=true;out.innerHTML='<p>사이트의 배치와 색을 읽고 있습니다.</p>'
+   try{const r=await api('site.refer',{url});out.innerHTML=r.ok?`<div class="ok1"><b>${h(r.host)}에서 이런 특징을 참고합니다</b><dl class="feat">${r.features.map(([k,v])=>`<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl><button type="button" class="go" data-use>이 디자인으로 바꾸기 · 총 ${won(PLANS.url.price)}</button></div>`:`<p class="hint">${h(r.why)} 지금 디자인과 금액은 그대로입니다.</p>`;const use=$('[data-use]',out);if(use)use.onclick=()=>run('site.design',{ref:r.key})}catch(x){out.innerHTML='';toast(x.message)}
+   b.disabled=false}
  }
  // ---- 이벤트
  const acts={
@@ -354,6 +379,7 @@ export async function openEditor(app,id,{templates,thumb}){
   if(D.dup){const [k,i]=D.dup.split('.');if(E.doc.data[k].length>=LISTS[k].max)return toast('더 넣을 수 없습니다.');return commit(()=>E.doc.data[k].splice(+i+1,0,clone(E.doc.data[k][+i])))}
   if(D.color)return commit(()=>E.doc.theme.accent=D.color);if(D.font)return commit(()=>E.doc.theme.font=D.font)
   if('fromlogo' in D){try{const r=await rework(E.doc.logo.orig||E.doc.logo.src,'logo');commit(()=>E.doc.theme.accent=r.color)}catch(x){toast(x.message)}return}
+  if(D.renew)return again(D.renew)
   if('switch' in D)return switchTpl()
   if(D.reset){if(!await ask('처음 상태로 되돌릴까요?',D.reset==='all'?'상품, 사진, 문구가 모두 처음 만든 상태로 돌아갑니다. 업체 정보와 이미 게시한 화면은 그대로입니다.':'섹션 순서, 문구, 메뉴, 색이 처음 상태로 돌아갑니다. 상품과 사진 목록은 그대로입니다.','되돌리기'))return;try{await settle();adopt(await api('site.reset',{id,mode:D.reset,rev:E.rev}),'처음 상태로 되돌렸습니다.')}catch(x){toast(x.message)}return}
   if('madd' in D)return commit(()=>{const s=E.doc.sections.find(s=>s.type!=='hero'&&!s.hide&&!E.doc.menu.some(m=>m.to===s.id))||E.doc.sections[1];E.doc.menu.push({label:blocks[s.type].label.slice(0,14),to:s.id})})
@@ -369,6 +395,7 @@ export async function openEditor(app,id,{templates,thumb}){
    if(q[2]==='url'&&t.value.trim()&&!link(t.value,['youtube.com','youtu.be'])){toast('유튜브 주소를 확인해 주세요.');return}
    const now=fill(get(p)||'',words(E.doc));if(now!==t.value.trim())set(p,t.value,{key:p,soft:true,quiet:true})}
  }
+ panel.addEventListener('change',e=>{if('keep' in e.target.dataset)E.free=!e.target.checked})
  panel.addEventListener('input',input)
  panel.addEventListener('change',e=>{
   const t=e.target,D=t.dataset;if(X&&(D.x||'xlist' in D))return input(e);input(e)
@@ -388,7 +415,7 @@ export async function openEditor(app,id,{templates,thumb}){
  const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving){keep();e.preventDefault();e.returnValue=''}}
  addEventListener('online',online);addEventListener('beforeunload',leave);const ro=new ResizeObserver(fit);ro.observe(stage)
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
- if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{commit,photoForm,tab,show,toast,holder,panel,stage,size:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
+ if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,commit,photoForm,tab,show,toast,holder,panel,stage,size:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  fit();paint();show()
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){

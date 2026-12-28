@@ -92,6 +92,8 @@ function cleanList(key,rows){
 }
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null
 // 저장 전 항상 통과시키는 정리 함수. 모르는 키·코드·스타일은 버린다.
+// 한 번에 바꾸기를 몇 번 눌렀는지. 같은 조합이 되풀이되지 않게 한다.
+export const cleanTurn=t=>{const o=Object.fromEntries(['p','w','c'].map(k=>[k,t?.[k]]).filter(([,n])=>Number.isInteger(n)&&n>0&&n<1000));return Object.keys(o).length?{turn:o}:{}}
 export function normalize(raw,{strict=false}={}){
  if(isOrig(raw))return normalizeOrig(raw,{strict}) // 원본 그대로 쓰는 견본
  need(raw&&raw.v===DOC&&raw.tpl?.id,'홈페이지 문서를 확인하세요.')
@@ -116,7 +118,7 @@ export function normalize(raw,{strict=false}={}){
  const data={};for(const k of Object.keys(LISTS))data[k]=cleanList(k,raw.data?.[k])
  const menu=(raw.menu||[]).slice(0,LIMITS.menu).map(m=>({label:clean(m?.label,14),to:clean(m?.to,22)})).filter(m=>m.label&&sections.some(s=>s.id===m.to))
  const t=raw.theme||{}
- return {v:DOC,
+ return {v:DOC,...cleanTurn(raw.turn),
   tpl:{id:clean(raw.tpl.id,40),version:clean(raw.tpl.version,20),title:clean(raw.tpl.title,40),style:clean(raw.tpl.style,40)},
   ind:{id:clean(raw.ind?.id,20)||'general',label:clean(raw.ind?.label,30)||'매장'},
   vocab:Object.fromEntries(Object.entries(raw.vocab||{}).slice(0,60).map(([k,v])=>[clean(k,20),clean(v,120)]).filter(([k])=>/^[a-zA-Z]+$/.test(k))),

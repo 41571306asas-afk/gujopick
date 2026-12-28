@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>승인 사진 확인</title><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style><canvas id="g"></canvas>
+<script type="module">
+// 프리뷰 전용. #칸수,세로px,시작,개수;이름들 로 자동 구성에 쓰는 사진을 한 화면에 늘어놓는다.
+import {stock} from '/templates/stock.mjs'
+import {stockUrl} from '/maker/photos.mjs'
+const [a,b='']=decodeURIComponent(location.hash.slice(1)).split(';'),[c=16,h=100,n=0,m=144]=a.split(',').filter(Boolean).map(Number),L=b?b.split(/[ ,]+/):Object.keys(stock).slice(n,n+m),w=innerWidth/c,g=document.getElementById('g'),x=g.getContext('2d')
+g.width=innerWidth;g.height=Math.max(innerHeight,Math.ceil(L.length/c)*h);let left=L.length
+L.forEach((k,i)=>{const X=i%c*w,Y=Math.floor(i/c)*h,im=new Image(),done=()=>{if(!--left)document.title='끝'};im.onload=()=>{const s=Math.max(w/im.width,h/im.height),W=w/s,H=h/s;x.drawImage(im,(im.width-W)/2,(im.height-H)/2,W,H,X,Y,w-1,h-1);x.font='bold 11px sans-serif';x.fillStyle='#000b';x.fillRect(X,Y,x.measureText(k).width+5,14);x.fillStyle='#ff0';x.fillText(k,X+2,Y+11);done()};im.onerror=()=>{x.fillStyle='#c33';x.fillRect(X,Y,w-1,h-1);x.fillStyle='#fff';x.fillText(k,X+4,Y+20);done()};im.src=stockUrl(k,300)})
+</script></html>

@@ -7,6 +7,11 @@ export function stockUrl(name,big=true,base=''){
  const p=Object.hasOwn(stock,name)?stock[name][0]:'';if(!p)return ''
  return p[0]==='/'?base+p:`https://images.unsplash.com/photo-${p}?auto=format&fit=crop&w=${big===true?1800:big||720}&q=${big?78:72}`
 }
+// 얼굴이나 몸이 보이는데 한국인임과 이용 권한을 출처로 확인할 수 없는 사진. 자동 구성과 사진 찾기에서 모두 뺀다.
+export const PEOPLE=new Set([])
+const usable=n=>!!n&&!PEOPLE.has(n)&&(Object.hasOwn(stock,n)||!/^s\d/.test(n))
+export const finder={ok:n=>Object.hasOwn(stock,n)&&!PEOPLE.has(n),search(q){const T=q.replace(/\s+/g,' ').split(' ').filter(Boolean);return Object.keys(stock).filter(k=>T.every(t=>(stock[k][1]||'').includes(t)))}}
+export const allowed=L=>(L||[]).filter(usable)
 export const HOST='https://images.unsplash.com'
 const ORDER={hero:'hxgwi',process:'wghxi',store:'xghwi',product:'ghxwi',scene:'hxgwi',detail:'wghxi',before:'wghxi',after:'xghwi',item:'ghxwi',gallery:'gxhwi'}
 // 필요한 자리를 차례로 부르면 아직 쓰지 않은 사진을 준다. 업종 사진이 모자라면 같은 성격의 중립 사진으로 채운다.
