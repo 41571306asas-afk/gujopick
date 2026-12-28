@@ -1,3 +1,4 @@
+import {serviceCors,crossOrigin} from '../studio/service-domains.mjs'
 import {createHmac,randomBytes} from 'node:crypto'
 import {clean,valid,norm,reserved,origin} from '../mini-shared.mjs'
 const env=process.env, db='https://glwjgiqoozvvdztflwfp.supabase.co'
@@ -81,6 +82,7 @@ async function readSheet(url){
  return Buffer.from(await r.arrayBuffer())
 }
 export default async function handler(req,res){
+ if(serviceCors(req,res,'mini'))return
  res.setHeader('Cache-Control','no-store')
  const active=env.MINI_LIVE!=='0'&&!!env.GEMINI_API_KEY&&Number(env.MINI_DAILY_LIMIT??200)>0
  if(req.method==='GET'&&req.query.op==='status'){
@@ -98,7 +100,7 @@ export default async function handler(req,res){
    res.setHeader('Content-Type','text/html; charset=utf-8')
    return res.end(meta(await template.text(),people,people[0].cards+'-feed.jpg'))
   }
-  if(req.method!=='POST'||req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return res.status(403).end()
+  if(req.method!=='POST'||(req.headers.origin!==origin&&!crossOrigin(req,'mini'))||!req.headers['content-type']?.startsWith('application/json'))return res.status(403).end()
   const b=req.body,slug=norm(b.slug)
   if(b.op==='get'){
    const people=await profiles(slug)

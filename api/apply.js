@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 // 구조픽 신청 접수 + 알림 메일 (Vercel Serverless Function)
 // 환경변수: NOTIFY_EMAIL (기본 isk7136@nate.com), RESEND_API_KEY(선택), MAIL_FROM(선택)
 const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "isk7136@nate.com";
@@ -36,6 +37,7 @@ async function sendViaFormSubmit(subject, fields, photos) {
 }
 
 export default async function handler(req, res) {
+ if(serviceCors(req,res,'apply'))return
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST만 가능합니다" });
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   if (b.company_website) return res.status(200).json({ ok: true }); // 스팸 트랩

@@ -1,26 +1,358 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{"path":"/api/studio-retention","schedule":"0 18 * * *"}],
+  "crons": [
+    {
+      "path": "/api/studio-retention",
+      "schedule": "0 18 * * *"
+    }
+  ],
   "framework": null,
-  "regions": ["icn1"],
+  "regions": [
+    "icn1"
+  ],
   "buildCommand": "node build.mjs",
   "outputDirectory": "public",
   "rewrites": [
-    {"source":"/me-sitemap.xml","destination":"/api/me?directory=1"},
-    {"source":"/me/instagram-profile","destination":"/me/instagram-profile.html"},
-    {"source":"/me/personal-profile","destination":"/me/personal-profile.html"},
-    {"source":"/me/business-profile","destination":"/me/business-profile.html"},
-    {"source":"/me/instagram-dm-automation","destination":"/me/instagram-dm-automation.html"},
-    {"source":"/me/tiktok-comment-dm","destination":"/me/tiktok-comment-dm.html"},
-    {"source":"/me/link-in-bio","destination":"/me/link-in-bio.html"},
-    {"source":"/me/digital-business-card","destination":"/me/digital-business-card.html"},
-    {"source":"/me/creator-portfolio","destination":"/me/creator-portfolio.html"},
-    {"source":"/r/:code","destination":"/api/tm?sale=:code"},
-    {"source":"/site/:key/sitemap.xml","destination":"/api/projects?trial=:key&map=1"},
-    {"source":"/site/:key","destination":"/api/projects?trial=:key"},
-    {"source": "/diagnosis", "destination": "/diagnosis.html"},
-    {"source": "/contact", "destination": "/contact.html"},
-    {"source": "/portfolio/:slug", "destination": "/portfolio/:slug.html"},
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "/me-home.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "/_service/me/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "/_service/me/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "/_service/me/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "/_service/me/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/services.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/_service/ad/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/_service/ad/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/_service/ad/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "/_service/ad/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "/booth.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "/_service/photo/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "/_service/photo/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "/_service/photo/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "/_service/photo/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/fashion-mall-homepage.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/_service/shop/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/_service/shop/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/_service/shop/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "/_service/shop/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "/me/instagram-dm-automation.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "/_service/dm/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "/_service/dm/robots.txt"
+    },
+    {
+      "source": "/llms.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "/_service/dm/llms.txt"
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "/_service/dm/llms-full.txt"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "/service-admin.html"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "/_service/admin/robots.txt"
+    },
+    {
+      "source": "/profiles-sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "/api/me?directory=1&profiles=1"
+    },
+    {
+      "source": "/me-sitemap.xml",
+      "destination": "/api/me?directory=1"
+    },
+    {
+      "source": "/me/instagram-profile",
+      "destination": "/me/instagram-profile.html"
+    },
+    {
+      "source": "/me/personal-profile",
+      "destination": "/me/personal-profile.html"
+    },
+    {
+      "source": "/me/business-profile",
+      "destination": "/me/business-profile.html"
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "destination": "/me/instagram-dm-automation.html"
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "destination": "/me/tiktok-comment-dm.html"
+    },
+    {
+      "source": "/me/link-in-bio",
+      "destination": "/me/link-in-bio.html"
+    },
+    {
+      "source": "/me/digital-business-card",
+      "destination": "/me/digital-business-card.html"
+    },
+    {
+      "source": "/me/creator-portfolio",
+      "destination": "/me/creator-portfolio.html"
+    },
+    {
+      "source": "/r/:code",
+      "destination": "/api/tm?sale=:code"
+    },
+    {
+      "source": "/site/:key/sitemap.xml",
+      "destination": "/api/projects?trial=:key&map=1"
+    },
+    {
+      "source": "/site/:key",
+      "destination": "/api/projects?trial=:key"
+    },
+    {
+      "source": "/diagnosis",
+      "destination": "/diagnosis.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/portfolio/:slug",
+      "destination": "/portfolio/:slug.html"
+    },
     {
       "source": "/menu-photo",
       "destination": "/menu-photo.html"
@@ -131,7 +463,7 @@
     },
     {
       "source": "/@:handle",
-      "destination": "/api/me?mehandle=:handle"
+      "destination": "/api/me?mehandle=:handle&legacy=1"
     },
     {
       "source": "/web-design",
@@ -252,10 +584,22 @@
     {
       "source": "/insights/:slug",
       "destination": "/insights/:slug.html"
+    },
+    {
+      "source": "/:handle((?!(?:404|500|about|account|ad|admin|api|app|assets|auth|bakery-homepage|bar-homepage|bike|billing|blog|cafe-homepage|callback|checkout|company-homepage|contact|customer-host|dashboard|db|dealer|design|diagnosis|dm|easy-web-design|editor|examples|experience|faq|favicon|gp-kakao|gp-seoul|guide|gym-homepage|hair-salon-homepage|help|homepage-checklist|index|industry-homepage|insights|landing-page-design|legal|llms|login|logos|logout|manifest|me|me-assets|me-home|me-service|me-sitemap|menu-examples|menu-layouts|menu-photo|menu-photo-ui|nail-salon-homepage|oauth|order|originals|pay|payment|pension|pension-homepage|photo|pilates-homepage|portfolio|pricing|privacy|profile|profile-link-design|public|qa|register|restaurant-homepage|robots|sales|samples|search|seo|services|settings|shop|signup|site|site-cards|site-making|sitemap|static|stay|studio|styles|supabase|supercar-homepage|support|templates|terms|test|tests|tm|used-car-homepage|verify|wear|web-design|web-design-cost|web-making|www)(?:/|$))[a-z0-9가-힣][a-z0-9가-힣_-]{1,19})",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "/api/me?mehandle=:handle"
     }
   ],
   "functions": {
-    "api/projects.js": {"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json}"},
+    "api/projects.js": {
+      "includeFiles": "{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json}"
+    },
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"
@@ -269,9 +613,52 @@
     }
   },
   "headers": [
-    {"source": "/(assets|originals|dealer|wear|bike|stay|pension|velora)/(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]},
-    {"source": "/(forge|g63)(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]},
-    {"source": "/originals/(order-|showroom-)(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(assets|originals|dealer|wear|bike|stay|pension|velora)/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/(forge|g63)(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/originals/(order-|showroom-)(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
       "source": "/p/:slug",
       "headers": [
@@ -341,24 +728,1686 @@
     }
   ],
   "redirects": [
-    {"source":"/me/instagram-profile.html","destination":"/me/instagram-profile","permanent":true},
-    {"source":"/me/instagram-profile/","destination":"/me/instagram-profile","permanent":true},
-    {"source":"/me/personal-profile.html","destination":"/me/personal-profile","permanent":true},
-    {"source":"/me/personal-profile/","destination":"/me/personal-profile","permanent":true},
-    {"source":"/me/business-profile.html","destination":"/me/business-profile","permanent":true},
-    {"source":"/me/business-profile/","destination":"/me/business-profile","permanent":true},
-    {"source":"/me/instagram-dm-automation.html","destination":"/me/instagram-dm-automation","permanent":true},
-    {"source":"/me/instagram-dm-automation/","destination":"/me/instagram-dm-automation","permanent":true},
-    {"source":"/me/tiktok-comment-dm.html","destination":"/me/tiktok-comment-dm","permanent":true},
-    {"source":"/me/tiktok-comment-dm/","destination":"/me/tiktok-comment-dm","permanent":true},
-    {"source":"/me/link-in-bio.html","destination":"/me/link-in-bio","permanent":true},
-    {"source":"/me/link-in-bio/","destination":"/me/link-in-bio","permanent":true},
-    {"source":"/me/digital-business-card.html","destination":"/me/digital-business-card","permanent":true},
-    {"source":"/me/digital-business-card/","destination":"/me/digital-business-card","permanent":true},
-    {"source":"/me/creator-portfolio.html","destination":"/me/creator-portfolio","permanent":true},
-    {"source":"/me/creator-portfolio/","destination":"/me/creator-portfolio","permanent":true},
-    {"source":"/:path*","has":[{"type":"host","value":"www.gujo.me"}],"destination":"https://gujo.me/:path*","permanent":true},
-    {"source":"/portfolio/yeou","destination":"/portfolio/onepercent","permanent":true},
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://dm.gujo.me/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest((?!tiktok-comment-dm$|instagram-dm-automation$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/me/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/me/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/menu-photo/:rest*",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/menu-photo/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://photo.gujo.me/profile",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/fashion-mall-homepage",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/store-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://shop.gujo.me/services/store-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "ad.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/place-setup",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/place-setup",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/review-care",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/review-care",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/logo",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/logo",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/reels",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/reels",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/menu-qr",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/menu-qr",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/instagram-start",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/instagram-start",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/season-campaign",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/season-campaign",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/detail-page",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/detail-page",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-basic",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-basic",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-standard",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-standard",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "me.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "photo.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "dm.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/services/subscription-premium",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.gujo.me"
+        }
+      ],
+      "destination": "https://ad.gujo.me/services/subscription-premium",
+      "permanent": true
+    },
+    {
+      "source": "/me-sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "gujo.me"
+        }
+      ],
+      "destination": "https://me.gujo.me/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-profile.html",
+      "destination": "/me/instagram-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-profile/",
+      "destination": "/me/instagram-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/personal-profile.html",
+      "destination": "/me/personal-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/personal-profile/",
+      "destination": "/me/personal-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/business-profile.html",
+      "destination": "/me/business-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/business-profile/",
+      "destination": "/me/business-profile",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation.html",
+      "destination": "/me/instagram-dm-automation",
+      "permanent": true
+    },
+    {
+      "source": "/me/instagram-dm-automation/",
+      "destination": "/me/instagram-dm-automation",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm.html",
+      "destination": "/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/tiktok-comment-dm/",
+      "destination": "/me/tiktok-comment-dm",
+      "permanent": true
+    },
+    {
+      "source": "/me/link-in-bio.html",
+      "destination": "/me/link-in-bio",
+      "permanent": true
+    },
+    {
+      "source": "/me/link-in-bio/",
+      "destination": "/me/link-in-bio",
+      "permanent": true
+    },
+    {
+      "source": "/me/digital-business-card.html",
+      "destination": "/me/digital-business-card",
+      "permanent": true
+    },
+    {
+      "source": "/me/digital-business-card/",
+      "destination": "/me/digital-business-card",
+      "permanent": true
+    },
+    {
+      "source": "/me/creator-portfolio.html",
+      "destination": "/me/creator-portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/me/creator-portfolio/",
+      "destination": "/me/creator-portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.gujo.me"
+        }
+      ],
+      "destination": "https://gujo.me/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/yeou",
+      "destination": "/portfolio/onepercent",
+      "permanent": true
+    },
     {
       "source": "/services/",
       "destination": "/services",

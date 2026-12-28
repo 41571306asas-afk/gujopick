@@ -1,10 +1,12 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {preview} from '../studio/database.mjs'
 import {previewLeads} from '../studio/leads.mjs'
 import {visit,sales} from '../sales/server.mjs'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'tm'))return
  res.setHeader('Cache-Control','private, no-store')
  if(req.method==='GET'&&req.query?.sale)return visit(req,res)
- if(req.method!=='POST'||req.headers.origin!=='https://'+req.headers.host||
+ if(req.method!=='POST'||!sameOrOfficial(req,'tm')||
  !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,p={}}=req.body||{}
  const cookie=name=>(req.headers.cookie||'').split(/; */).find(v=>v.startsWith(name+'='))?.split('=')[1]||''

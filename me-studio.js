@@ -876,7 +876,7 @@ function status(force){
  if(next===foot&&force!==true)return
  foot=next
  chip.innerHTML='<span class="dotst '+(X.published?'on':'')+'"></span><b>'+esc(X.known||h?'@'+(X.known||h):'주소 정하기')+'</b>'+(dirty?'<em>저장 전</em>':X.known?'<em>'+(X.published?'공개 중':'비공개')+'</em>':'')+svg(P.chev)
- const url=location.origin+'/@'+encodeURIComponent(X.known)
+ const url='https://gujo.me/'+encodeURIComponent(X.known)
  $('pagesBox').innerHTML=(X.published?'<div class="quick"><button type="button" data-q="copy">'+svg(P.copy)+'주소 복사</button><button type="button" data-q="share">'+svg(P.share)+'공유</button><button type="button" data-q="open">'+svg(P.open)+'열어보기</button></div>':'')+
   (X.logged?'<h2>내 페이지</h2><div class="pages">'+(X.known?'':'<button type="button" aria-current="true"><i>새</i><span>새 페이지</span></button>')+X.sites.map(s=>'<button type="button" data-go="'+esc(s.handle)+'" aria-current="'+(s.handle===X.known)+'"><i>'+(s.handle===X.known&&X.photo?'<img alt="" src="'+esc(X.photo)+'">':esc(s.handle.slice(0,1).toUpperCase()))+'</i><span>@'+esc(s.handle)+'</span></button>').join('')+'<button type="button" data-q="new"><i>'+svg(P.plus)+'</i><span>새 페이지</span></button></div>'+
   (X.known&&X.siteRole==='owner'?'<div class="quick"><button type="button" data-q="dup">'+svg(P.copy)+'이 페이지 복제</button><button type="button" data-q="hist">'+svg(P.hist)+'이전 버전</button></div>':''):'')
