@@ -213,7 +213,7 @@ function meHome(root, env) {
 (function(){
  if(location.hash==='#dashboard'||location.hash==='#edit')return location.replace('/me/editor'+location.hash);
  var files,load=function(s){return new Promise(function(ok,no){var n=document.createElement('script');n.src=s;n.onload=ok;n.onerror=no;document.head.append(n)})};
- meHome(document.querySelector('.me'),{show:function(host,k){(files=files||Promise.all([load('/me-acts.js?v=3'),load('/me-show.js?v=2')])).then(function(){var d=GP_ME_SHOW[k],n=document.createElement('div');host.append(n);GP_ME_ACTS.mount(n,d.style.look.act,d,{touch:false,go:function(){window.open('/@'+k,'_blank','noopener')}})}).catch(function(){})}});
+ meHome(document.querySelector('.me'),{show:function(host,k){(files=files||Promise.all([load('/me-acts.js?v=4'),load('/me-show.js?v=2')])).then(function(){var d=GP_ME_SHOW[k],n=document.createElement('div');host.append(n);GP_ME_ACTS.mount(n,d.style.look.act,d,{touch:false,go:function(){window.open('/@'+k,'_blank','noopener')}})}).catch(function(){})}});
  var grab=(e) => {
       const el = e.currentTarget;
       if (e.pointerType === 'touch') return;
