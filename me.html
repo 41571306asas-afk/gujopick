@@ -646,6 +646,10 @@ async function businessDashboard(root,handle){
  const onDay=document.createElement('input');onDay.type='date';onDay.setAttribute('aria-label','예약일')
  const byDay=document.createElement('label');byDay.textContent='예약일로 찾기';byDay.append(onDay);delivery.after(byDay)
  onDay.onchange=()=>{limit=20;render()}
+ const reports=document.createElement('details');reports.className='panel'
+ reports.innerHTML='<summary>판매 실적 · 상품별 / 일별 / 월별</summary><small>접수함 필터에 해당하는 상품, VOD, 후원 내역만 집계해요. 최근 30일 최대 500건, 한국 시간 기준이에요.</small><div class="cols"><label>접수 시작일<input type="date" data-start></label><label>접수 종료일<input type="date" data-end></label></div><select aria-label="판매 실적 기준"><option value="product">상품별</option><option value="day">일별</option><option value="month">월별</option></select><div data-rollup></div>'
+ list.before(reports)
+ reports.onchange=()=>{limit=20;render()}
  const groups=new Map(),cid=r=>(r.contact||'').toLowerCase().replace(/[ -]/g,'')
  for(const r of rows)if(cid(r)&&r.status!=='cancelled'){
   const key=cid(r),g=groups.get(key)||{n:0,last:0,paid:false}
@@ -664,8 +668,10 @@ async function businessDashboard(root,handle){
   status.innerHTML='<option value="">모든 상태</option>'+opts(type.value==='guest'?bizGuestStatus:bizStatus)
   status.value=oldStatus
   const q=find.value.trim().toLowerCase()
-  const items=rows.filter(r=>(!onDay.value||r.kind==='reservation'&&r.date===onDay.value)&&(!delivery.value||r.kind==='goods'&&['active','done'].includes(r.status)&&(r.shipping?.state||'waiting')===delivery.value)&&matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,r.shipping?.tracking,r.address,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
+  const from=reports.querySelector('[data-start]').value,to=reports.querySelector('[data-end]').value
+  const items=rows.filter(r=>(!from||Date.parse(r.created)>=Date.parse(from)-32400000)&&(!to||Date.parse(r.created)<Date.parse(to)+54000000)&&(!onDay.value||r.kind==='reservation'&&r.date===onDay.value)&&(!delivery.value||r.kind==='goods'&&['active','done'].includes(r.status)&&(r.shipping?.state||'waiting')===delivery.value)&&matches(r)&&(!tags.value||r.tags?.includes(tags.value))&&(!type.value||type.value===r.kind)&&(!status.value||status.value===r.status)&&(!q||[r.label,r.contact,r.name,r.message,r.choice,r.date,r.shipping?.tracking,r.address,(r.contact||'').replace(/[ -]/g,'')].join(' ').toLowerCase().includes(q)))
   wrap.querySelector('[data-count]').textContent=items.length+'건 · 신규 '+items.filter(r=>r.status==='new').length+'건'
+  salesBreakdown(items,reports)
   csv.disabled=!items.length
   csv.onclick=()=>bizExport(items)
   const cancelled=new Set(rows.filter(r=>r.kind==='subscribe'&&r.status==='cancelled').map(r=>r.contact.toLowerCase()))
@@ -1871,7 +1877,7 @@ async function growth(root,h,channel=''){
  '<details><summary>고급 설정 · 개인 Meta 앱 사용</summary><button class="btn ghost wide" id="igDirect">Meta 앱으로 계정 추가·갱신</button></details>'+
  (active?'<button class="btn ghost wide" id="igPosts">최근 게시물·릴스에서 선택</button>':'')+
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
- '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>보낼 메시지<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
+ '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · 페이지당 하루 최대 100건 시도</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
  '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
@@ -1920,6 +1926,9 @@ async function growth(root,h,channel=''){
  $('rules').onchange=()=>{
   const r=selected()
   $('igPost').value=r?.post||'';$('igKey').value=r?.keyword||''
+  $('igAll').checked=r?.allComments===true
+  $('igAll').onchange=()=>{$('igKey').disabled=$('igAll').checked}
+  $('igAll').onchange();$('igPublic').value=r?.publicReply||''
   $('igReply').value=r?.message||'요청하신 페이지를 보내드려요. https://gujopick.com/@'+h
   $('igSave').textContent=r?.enabled?'중지하고 저장':'초안 저장'
   $('ruleRemove').hidden=!r
@@ -1927,10 +1936,11 @@ async function growth(root,h,channel=''){
  $('rules').onchange()
  bind('ruleRemove',()=>selected()&&confirm('이 규칙만 삭제할까요?')?call('igRule',{channel,rid:selected().rid||'legacy',remove:true}):false)
  const prepare=enabled=>{
-  const post=$('igPost').value.trim(),keyword=$('igKey').value.trim(),message=$('igReply').value.trim()
+  const allComments=$('igAll').checked,publicReply=$('igPublic').value.trim()
+  const post=$('igPost').value.trim(),keyword=allComments?'전체 댓글':$('igKey').value.trim(),message=$('igReply').value.trim()
   if(!post||!keyword||!message)throw Error('게시물 주소, 단어와 답장 내용을 채워 주세요.')
-  if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
-  return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled})
+  if(enabled&&!confirm('게시물 '+post+'\n키워드 '+keyword+'\n답장 '+message+(publicReply?'\n공개 답글 '+publicReply:'')+'\n해당 댓글 작성자에게 자동으로 보낼까요?'))return false
+  return call('igRule',{channel,rid:selected()?selected().rid||'legacy':undefined,post,keyword,message,enabled,allComments,publicReply})
  }
  bind('igSave',()=>prepare(false));bind('igEnable',()=>prepare(true))
  bind('sheetOff',()=>confirm('기존 시트의 자동 갱신을 중지할까요?')?call('sheet'):false)
@@ -2198,6 +2208,28 @@ function limits(form,b,slug,live){
   }catch{hint.textContent='수량 확인에 실패했어요. 창을 다시 열어 주세요.'}
  }
  load()
+}
+function salesBy(items,mode){
+ const groups=new Map()
+ for(const r of items){
+  if(!bizProducts.includes(r.kind))continue
+  const date=new Date(Date.parse(r.created)+32400000).toISOString()
+  const key=mode==='product'?r.block||r.label:date.slice(0,mode==='month'?7:10)
+  const g=groups.get(key)||{label:mode==='product'?r.label:key,count:0,qty:0,cancel:0,request:0,paid:0,manual:0,returned:0}
+  groups.set(key,g)
+  if(r.status==='cancelled'){g.cancel++;continue}
+  if(r.shipping?.state==='returned')g.returned++
+  const amount=Number(r.amount)||0
+  g.count++;g.qty+=Number(r.qty)||1;g.request+=amount
+  if(r.settled)g.paid+=amount
+  else if(['active','done'].includes(r.status))g.manual+=amount
+ }
+ return [...groups.values()].sort((a,b)=>mode==='product'?b.request-a.request:b.label.localeCompare(a.label))
+}
+function salesBreakdown(items,root){
+ const rows=salesBy(items,root.querySelector('select').value)
+ const sum=key=>rows.reduce((n,r)=>n+r[key],0)
+ root.querySelector('[data-rollup]').innerHTML='<p>유효 주문 '+sum('count')+'건 · 요청 '+bizWon(sum('request'))+'</p><p>Stripe 확인 '+bizWon(sum('paid'))+' · 수동 처리 '+bizWon(sum('manual'))+'</p><small>접수일 기준 · 취소 '+sum('cancel')+'건 제외 · 반품 접수 '+sum('returned')+'건 포함 · 환불, 수수료 미반영. 수동 처리액은 결제 확인 또는 완료로 변경한 주문의 요청액이에요.</small><div style="overflow:auto;max-height:320px"><table style="white-space:nowrap;width:100%;border-spacing:12px;text-align:right;font-size:13px"><thead><tr><th>상품 / 기간</th><th>주문</th><th>수량</th><th>취소</th><th>반품</th><th>요청액</th><th>Stripe 확인</th><th>수동 처리</th></tr></thead><tbody>'+rows.map(r=>'<tr><th style="text-align:left">'+esc(r.label)+'</th>'+[r.count,r.qty,r.cancel,r.returned,bizWon(r.request),bizWon(r.paid),bizWon(r.manual)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function sellerSummary(wrap,rows){
  const area=document.createElement('section');area.className='panel'

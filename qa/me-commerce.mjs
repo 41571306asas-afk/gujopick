@@ -35,3 +35,9 @@ assert.match(await ics.text(),/DTSTART:20261231T153000Z/)
 calendarDownload({...r,choice:'오전'})
 assert.match(await ics.text(),/DTSTART;VALUE=DATE:20270101/)
 console.log('ME commerce checks passed')
+const salesBy=new Function('bizProducts',slice('function salesBy','function salesBreakdown')+';return salesBy')(['goods','digital','vod','tip'])
+const order={kind:'goods',block:'test',label:'상품',qty:2,amount:4000,created:'2026-11-30T15:00:00Z'}
+const orders=[{...order,settled:true},{...order,status:'active'},{...order,status:'cancelled',settled:true},{...order,kind:'reservation'}]
+assert.deepEqual(salesBy(orders,'day'),[{label:'2026-12-01',count:2,qty:4,cancel:1,request:8000,paid:4000,manual:4000,returned:0}])
+assert.equal(salesBy(orders,'month')[0].label,'2026-12')
+assert.equal(salesBy(orders,'product')[0].label,'상품')
