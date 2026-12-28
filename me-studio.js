@@ -37,6 +37,7 @@ const icon=(tone,key)=>'<span class="bIcon t-'+tone+'">'+svg(P[key])+'</span>'
 
 /* ---------- 화면 틀 ---------- */
 body.classList.add('meS2')
+$('meClassic')?.remove()
 const studio=$('studio'),edit=$('edit'),stage=$('stage'),dash=$('dashboard'),nav=$('meNav')
 const side=make('<div id="side"></div>'),rail=make('<nav id="rail" aria-label="내 페이지"></nav>')
 studio.prepend(rail,stage);studio.append(side);side.append(nav,edit,dash)
@@ -49,7 +50,7 @@ const card=make('<div id="profCard"></div>')
 $('base').before(card);card.append($('meProfile'),$('base'))
 const helpers=make('<div id="helpers" role="group" aria-label="빠르게 시작하기"></div>')
 card.before(helpers)
-helpers.innerHTML='<button type="button" data-h="quickME">'+svg(P.wand)+'상호·업종으로 초안</button><a href="/me/cases">'+svg(P.stack)+'템플릿 36종</a><button type="button" data-h="moveME">'+svg(P.link)+'리틀리에서 가져오기</button><button type="button" data-h="composeMe">'+svg(P.image)+'사진에 맞춰 자동 구성</button><button type="button" data-h="aiPage">'+svg(P.spark)+'AI 초안</button>'
+helpers.innerHTML='<button type="button" data-h="quickME">'+svg(P.wand)+'상호·업종으로 초안</button><a href="/me/cases">'+svg(P.stack)+'템플릿 36종</a><button type="button" data-h="moveME">'+svg(P.link)+'리틀리에서 가져오기</button><button type="button" data-h="composeMe">'+svg(P.image)+'사진에 맞춰 자동 구성</button><button type="button" data-h="aiPage">'+svg(P.spark)+'AI 초안</button><button type="button" data-h="meFind">'+svg(P.find)+'내 블록 찾기</button>'
 helpers.onclick=e=>{const h=e.target.closest('[data-h]')?.dataset.h;if(h)$(h).click()}
 const [secMe,secGal,secIg]=$('base').querySelectorAll(':scope>section')
 const field=id=>$(id).closest('label')
@@ -364,21 +365,18 @@ function preview(root,d){
 }
 
 /* ---------- 블록 목록 ---------- */
+function title(fold,b){
+ const label=String(b.label||b.data?.label||'').trim(),name=X.names[b.kind]||'블록'
+ fold.innerHTML=tile(b.kind)+'<span class="tx">'+esc(name)+(label&&label!==name?'<em>'+esc(label.slice(0,30))+'</em>':'')+(b.pin?'<i>고정</i>':'')+(b.from||b.until?'<i>기간</i>':'')+'</span>'
+}
 function deck(){
  for(const p of Object.values(pockets))if(p.parentElement!==$('parking'))$('parking').append(p)
  const units=[...$('deck').children]
  units.forEach((el,i)=>{
-  const b=X.blocks[i],row=el.firstChild,fold=row.querySelector('.fold')
-  fold.before(make(tile(b.kind)))
-  const label=b.label&&b.label!==X.names[b.kind]?b.label.slice(0,28):''
-  fold.innerHTML=esc(X.names[b.kind])+(label?'<em>'+esc(label)+'</em>':'')
+  const b=X.blocks[i],row=el.firstChild
+  title(row.querySelector('.fold'),b)
   const more=row.querySelector('[data-act=more]')
   if(b.page)more.before(make('<span class="warnDot" style="color:#5a6478;background:#eef1f5">'+esc(b.page)+'</span>'))
-  const menu=el.querySelector('.meMore .row')
-  if(menu&&!menu.querySelector('.pinIt')){
-   const pin=make('<button type="button" class="pinIt">'+(b.pin?'맨 위 고정 풀기':'맨 위에 고정')+'</button>'),time=make('<button type="button">'+(b.from||b.until?'보이는 기간 바꾸기':'보이는 기간 정하기')+'</button>')
-   pin.onclick=()=>row.querySelector('[data-act=star]').click();time.onclick=()=>row.querySelector('[data-act=time]').click();menu.prepend(pin,time)
-  }
   const add=make('<button type="button" class="gapAdd">+ 여기에 추가</button>');add.onclick=()=>palette(i+1);el.append(add)
   const jump=el.querySelector('.jump')
   if(jump&&pockets[b.kind]){const p=pockets[b.kind];jump.replaceWith(p)}
@@ -481,7 +479,7 @@ function guest(on=true){
  if(!on)return
  const v=X.dashView,go='<button type="button" class="btn" data-in>'+'로그인하고 시작하기</button>'
  if(v==='stats')guestBox.innerHTML='<div class="kpiZero"><div>방문자<b>0</b></div><div>조회수<b>0</b></div><div>링크 클릭<b>0</b></div></div><div class="empty"><h3>누가, 어디서, 무엇을 눌렀는지</h3><p>페이지를 공개하면 방문자, 유입 경로, 많이 누른 링크를 날짜별로 볼 수 있어요.</p>'+go+'</div>'
- else if(v==='growth')guestBox.innerHTML='<div class="empty"><h3>한 번 설정하면 알아서 돌아가요</h3><p>로그인하면 아래 기능을 내 페이지에 연결할 수 있어요.</p>'+go+'</div>'+hub.slice(0,3).map(([g,a])=>'<div class="grp">'+g+'</div>'+a.map(r=>'<div class="panel fold"><div class="foldHead off">'+icon(r[1],r[2])+'<span><b>'+r[0]+'</b><small>'+r[3]+'</small></span></div></div>').join('')).join('')
+ else if(v==='growth')guestBox.innerHTML='<div class="empty"><h3>한 번 설정하면 알아서 돌아가요</h3><p>로그인하면 아래 기능을 내 페이지에 연결할 수 있어요.</p>'+go+'</div>'+hub.slice(0,3).map(([g,a])=>'<div class="grp">'+g+'</div>'+a.map(r=>'<div class="panel pFold"><div class="foldHead off">'+icon(r[1],r[2])+'<span><b>'+r[0]+'</b><small>'+r[3]+'</small></span></div></div>').join('')).join('')
  else guestBox.innerHTML='<div class="empty"><h3>손님이 남긴 내용을 한곳에서</h3><p>문의, 예약, 주문이 들어오면 여기에 모여요. 확인하고 답하고 상태를 바꿀 수 있어요.</p>'+go+'</div><div class="kinds">'+kinds.map(k=>'<button type="button" class="off" tabindex="-1">'+tile(k)+esc(X.businessNames[k])+'<b class="zero">0</b></button>').join('')+'</div>'
  guestBox.querySelector('[data-in]').onclick=()=>{X.entered=true;X.login()}
 }
@@ -499,13 +497,13 @@ const opened=new Set()
 function folds(){
  for(const work of $('ownerTools').querySelectorAll('.meWork')){
   if(!work.querySelector('.grp'))hub.forEach(([g],i)=>{const t=make('<div class="grp">'+g+'</div>');t.style.order=i*20;work.append(t)})
-  for(const sec of work.querySelectorAll('.panel:not(.fold)')){
+  for(const sec of work.querySelectorAll('.panel:not(.pFold)')){
    if(sec.parentElement.closest('.panel'))continue
    const h=sec.querySelector(':scope>h2'),sum=sec.querySelector(':scope>details>summary')
    let name=(h||sum)?.textContent.replace('선택','').trim();if(!name)continue
    const meta=order.get(name)||[99,'basic','gear',''],pill=sec.querySelector(':scope>.mePill')?.textContent||''
    const on=/사용 중|연결됨|설정됨|발급됨|저장됨|기본 제공/.test(pill)
-   sec.classList.add('fold');sec.style.order=meta[0]
+   sec.classList.add('pFold');sec.style.order=meta[0]
    const head=make('<button type="button" class="foldHead" aria-expanded="false">'+icon(meta[1],meta[2])+'<span><b>'+esc(name)+'</b><small>'+esc(meta[3])+'</small></span>'+(pill&&!/구조픽 ME|USD|원화/.test(pill)?'<i class="'+(on?'on':'')+'">'+esc(pill)+'</i>':'')+svg(P.chev)+'</button>')
    h?.classList.add('dup');sec.prepend(head)
    if(sum){sum.hidden=true;sum.parentElement.open=true}
@@ -536,5 +534,5 @@ addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redoBtn':'undoBtn').click();paintDesign()}
 })
 const missing=X.sets.flatMap(s=>s[1].split(' ')).filter(k=>!K[k]||!groups.some(g=>g[1].split(' ').includes(k)));if(missing.length)console.error('블록 설명 없음: '+missing.join())
-return {sync,panel,deck,palette,preview,guest,inbox,open}
+return {sync,panel,deck,title,palette,preview,guest,inbox,open}
 }

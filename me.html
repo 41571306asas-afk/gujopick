@@ -403,7 +403,7 @@ body:has(#artRoom[open]){overflow:hidden}
 .site.phonePage .hero .dx-mark.large{width:105px}
 #artViewport .site .artBack{pointer-events:none}
 .site.phonePage .hero>.row.micro:has(.star[hidden]){display:none}
-/* Creator workspace. No overrides on published profiles. */
+</style><style id="meClassic">/* Creator workspace. No overrides on published profiles. 새 화면(me-studio.js)이 켜지면 이 묶음은 빠진다. */
 body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:#191c26;letter-spacing:-.025em}
 .meStudio>header{border-bottom:1px solid var(--edge);padding:0 26px;height:64px;z-index:18}
 .meStudio .logo{font-size:21px}.meStudio .logo i{background:var(--blue);border-radius:7px}
@@ -583,14 +583,13 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=1"></script><script src="/me-templates.js?v=me4"></script>
-<script>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=1"><script src="/me-stickers.js?v=1"><\/script><script src="/me-studio.js?v=1"><\/script>')</script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=1"><script src="/me-stickers.js?v=1"><\/script><script src="/me-studio.js?v=1"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const sample={name:'서하린',en:'Harin Seo',job:'포토그래퍼',city:'Seoul, KR',bio:'낯선 도시에서 익숙한 장면을 찾아요.\n일상의 빛과 색을 필름에 담습니다.',tags:'여행, 필름, 커피',photo:'/assets/hair-main-f5w61w1r.jpg',gallery:['/assets/cafe-space-7hs6xd2a.jpg','/assets/insta-latte-h0jc65fv.jpg','/assets/cine-night-7c49ff8m.jpg'],links:[{url:'https://gujopick.com/examples',label:'Portfolio'}],ig:''}
 const fields=['name','en','job','city','bio','tags','ig'],themes={mag:'매거진',minimal:'미니멀',night:'포스터'}
 let theme='mag',gallery=[],photo='',rev=0,known='',logged=false,timer,debounce,loading=0,saving=false,initial=true
-let UI=null
 const path=decodeURIComponent(location.pathname),pub=path.startsWith('/@'),demo=path==='/@demo'
 function toast(text){clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3400)}
 async function api(op,params={}){
@@ -2252,8 +2251,8 @@ function insertPaletteBlock(b,at){
  pushUndo();blocks.splice(Number.isInteger(at)?at:blocks.length,0,b);blocks=sorted(blocks);opened=b.id;customized=true;pushUndo()
  $('modal').close();deck();refresh();$('deck').querySelector('.open')?.scrollIntoView({block:'center'})
 }
-function palette(at){
- if(UI)return UI.palette(at)
+function palette(){
+ if(UI)return UI.palette(arguments[0])
  if(blocks.length>=60)return toast('한 페이지에 최대 60개까지 넣을 수 있어요.')
  modal('블록 추가','<div class="libTop"><input aria-label="블록 검색" placeholder="블록 검색 · 예) 예약, 지도, 음악" id="findBlock"><div class="filters">'+['전체',...sets.map(x=>x[0])].map((s,i)=>'<button type="button" class="'+(!i?'selected':'')+'" data-section="'+i+'">'+s+'</button>').join('')+'</div></div><div class="meImports"><button class="accent" id="smartPick">스마트스토어 불러오기</button><button class="accent" id="coupPick">쿠팡 링크 변환</button></div><div id="options"></div>')
  $('smartPick').onclick=()=>sellerImport(true);$('coupPick').onclick=()=>sellerImport(false)
@@ -3519,6 +3518,7 @@ const art={
  layout:'M3 4h18v16H3z M3 9h18 M10 9v11',design:'M12 3a9 9 0 1 0 0 18c3 0-1-5 2-6h3c6 0 5-12-5-12Z M6 12h.5 M9 8h.5 M14 7h.5 M17 11h.5',stats:'M4 20v-6h3v6z M11 20V5h3v15z M18 20V9h3v11z',inbox:'M4 5h16l2 10v5H2v-5z M3 14h5l2 2h4l2-2h5',growth:'M3 10v5h5l12 5V4L8 10z M8 10v5l2 6H6l-1-6',
  copy:'M9 9h11v12H9z M5 16H3V3h12v2',share:'M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2',settings:'M3 6h6m4 0h8M3 18h12m4 0h2M3 12h2m4 0h12M9 4h4v4H9zM5 10h4v4H5zM15 16h4v4h-4z',plus:'M12 5v14M5 12h14',eye:'M2 12Q12-4 22 12 12 28 2 12Z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',profile:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0 M4 21a8 7 0 0 1 16 0',right:'m9 6 6 6-6 6',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',undo:'M8 5l-5 5 5 5M4 10h9q8 0 7 9',redo:'M16 5l5 5-5 5M20 10h-9q-8 0-7 9',star:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',time:'M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0M12 6v6l4 2',dots:'M5 12h.5M12 12h.5M19 12h.5',image:'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4M16 8h.1'
 }
+var UI=null // 새 편집기 화면(me-studio.js). 없으면 아래 기본 화면으로 동작한다.
 function ico(key){return '<svg aria-hidden="true" class="meSvg" viewBox="0 0 24 24"><path d="'+art[key]+'" '+(key==='dots'?'stroke-width="3.6"':'')+'/></svg>'}
 function iconButton(action,tip,key,active=false){return '<button type="button" class="meIcon '+(active?'isSet':'')+'" data-act="'+action+'" aria-label="'+tip+'" title="'+tip+'">'+ico(key)+'</button>'}
 function blockSymbol(kind){
@@ -3534,6 +3534,7 @@ function blockSymbol(kind){
  return 'layout'
 }
 function rowTitle(fold,b){
+ if(UI)return UI.title(fold,b)
  const title=String(b.label||b.data?.label||'').trim()
  const type=names[b.kind]||'블록'
  const sub=[type,b.page||'',b.pin?'고정':'',b.from||b.until?'예약':''].filter(Boolean)
