@@ -89,7 +89,7 @@ export function originalEditor(E,tpl,T){
    return `<h2>목록</h2><p>이름과 가격을 여기서 고치면 화면 곳곳에 함께 반영됩니다.</p><label>고칠 내용<select data-xlist>${K.map(k=>`<option value="${h(k)}" ${k===X.list?'selected':''}>${h(names().list(k))} (${(E.doc.l[k]||tpl.l[k].rows).length})</option>`).join('')}${money?`<option value="#n" ${X.list==='#n'?'selected':''}>금액과 할인 규칙</option>`:''}</select></label><div style="margin-top:14px">${listBody(X.list)}</div>`
   },
   photos(){
-   const out=[];for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,names().pic(k)])
+   const out=[];for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.off===1||s.off&&!E.doc.auto)&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,names().pic(k)])
    const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made||names().auto&&o?.[c]===undefined)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'&&!names().auto?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
    for(const [k,L] of Object.entries(tpl.l))if(names().listOn(k)&&names().zoneOn(L.s))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n]);go(k,L,r,i,L.f,['l',k,i],r,n)})
    return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`

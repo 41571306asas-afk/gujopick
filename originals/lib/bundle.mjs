@@ -26,6 +26,10 @@ export function bundle(C,root,ids){
    const use=new Set(trace.seen);for(const P of ['t','i','l','n'])for(const k of Object.keys(M[P]))if(!use.has(k)&&SHARED.includes(k.split(':')[0]))delete M[P][k];else if(trace.at[k]>=0)M[P][k].s=trace.at[k]
    for(const [k,L] of Object.entries(M.l))if(L.s===undefined&&trace.at[k]>=0)L.s=trace.at[k]
    M.ask=M.ask.filter(k=>M.t[k])
+   // 원본 코드가 화면에 쓰지 않는 사진(unused)과 자동 구성에서만 쓰는 사진(spare)을 표시하고, 맨 처음 나오는 사진을 첫 화면 사진으로 부른다.
+   for(const [n,list] of [[1,c.unused],[2,c.spare]])for(const k of list||[])if(M.i[k])M.i[k].off=n;else throw Error(id+': 사진 자리가 없습니다: '+k)
+   const pics=Object.entries(M.i).filter(([k,s])=>!s.g&&k.startsWith(id+':')).map(([,s])=>s),shown=pics.filter(s=>!s.off&&s.s>=0).sort((a,b)=>a.s-b.s),first=pics.find(s=>s.label==='첫 화면 사진')
+   if(shown.length&&first?.off){first.label='아래쪽 사진';shown[0].label='첫 화면 사진'}
   }
   // 이름을 따로 정하지 않은 목록은 놓인 구역 이름으로 부른다.
   for(const [k,L] of Object.entries(M.l))if(L.label===k)L.label=(M.s[L.s]?.label||'화면 안내')+(L.f.some(([,,s])=>s.t==='img')?' 사진':'')

@@ -92,7 +92,7 @@ export function autoOrig(tpl,pack,{label='',force}={}){
  A.keep(pack.items.length)
  // 사진 자리: 첫 화면, 과정, 공간 순서로 채우고 나머지는 갤러리 사진을 쓴다.
  const order=['hero','process','store','scene'];let at=0
- for(const [k,s] of Object.entries(tpl.i)){if(s.g)continue;const want=R.i?.[k]??order[at]??'gallery';at++;if(want==='-')continue;if(want[0]==='='){if(i[want.slice(1)])i[k]=i[want.slice(1)];continue}const x=shot(A.get(want));if(x){i[k]=x;alts.push(stockAlt(x.src.slice(6))||W.label)}}
+ for(const [k,s] of Object.entries(tpl.i)){if(s.g||s.off===1)continue;const want=R.i?.[k]??order[at]??'gallery';at++;if(want==='-')continue;if(want[0]==='='){if(i[want.slice(1)])i[k]=i[want.slice(1)];continue}const x=shot(A.get(want));if(x){i[k]=x;alts.push(stockAlt(x.src.slice(6))||W.label)}}
  for(const [url,want] of Object.entries(R.m||{})){const x=shot(A.get(want));if(x)m[url]=x}
  for(let j=0;j<6;j++)W['alt'+(j+1)]=alts[j]||W.label+' 사진'
  const solo=pack.kind!=='stay',quiet=pack.items.every(x=>!x.won)?noPrice:v=>v

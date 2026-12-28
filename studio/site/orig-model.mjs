@@ -92,5 +92,5 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  return {block,warn,facts,left}
 }
 const STOCK=v=>/^media:/.test(v?.src||'')
-export function sampleCount(doc,tpl){let n=0;const shown=s=>!(s.s>=0&&doc.hide.includes(s.s));for(const [k,s] of Object.entries(tpl.i))if(!s.g&&(!doc.i[k]||STOCK(doc.i[k]))&&shown(s))n++;const go=(r,f)=>{for(const [k,,s] of f)if(s.t==='img'&&s.made!==2&&(!PIC(r[k])||STOCK(r[k])))n++;else if(s.t==='rows')for(const x of r[k]||[])go(x,s.f)};for(const [k,L] of Object.entries(tpl.l))if(shown(L))for(const r of doc.l[k]||L.rows){go(r,L.f);if(L.pic&&(!r.$pic||STOCK(r.$pic)))n++}return n}
+export function sampleCount(doc,tpl){let n=0;const shown=s=>!(s.s>=0&&doc.hide.includes(s.s));for(const [k,s] of Object.entries(tpl.i))if(!s.g&&!(s.off===1||s.off&&!doc.auto)&&(!doc.i[k]||STOCK(doc.i[k]))&&shown(s))n++;const go=(r,f)=>{for(const [k,,s] of f)if(s.t==='img'&&s.made!==2&&(!PIC(r[k])||STOCK(r[k])))n++;else if(s.t==='rows')for(const x of r[k]||[])go(x,s.f)};for(const [k,L] of Object.entries(tpl.l))if(shown(L))for(const r of doc.l[k]||L.rows){go(r,L.f);if(L.pic&&(!r.$pic||STOCK(r.$pic)))n++}return n}
 export const label=(v,info)=>fill(v,{...info,shop:info.shop||'업체명'})
