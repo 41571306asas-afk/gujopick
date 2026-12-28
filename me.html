@@ -947,6 +947,14 @@ function bizDialog(b,slug){
     const total=x.price?'<p class="accent">요청 금액 '+bizWon(res.amount??x.price*Number(v.qty||1))+'</p>':''
     modal('접수했어요','<p>'+esc(b.label)+'</p>'+total+'<small>'+esc(x.thanks||note||'참여해 주셔서 고마워요.')+'</small>'+(manual?'<p>할인·복수 주문이나 가격 변경 시 판매자에게 최종 결제 금액을 확인해 주세요. 정가 결제 링크는 표시하지 않아요.</p>':res.ref?'<p>접수증을 먼저 저장하세요. 아래 링크로 결제하면 금액과 주문을 자동 확인해요.</p>'+bizCheckout(b,true,res.ref):checkout))
     if(res.receipt){
+     if(['goods','digital','vod','reservation'].includes(b.kind)&&!x.url&&!res.ref&&res.amount>0&&/^[a-f0-9]{64}$/.test(res.receipt)){
+      const a=document.createElement('a')
+      a.className='btn ghost wide'
+      a.href='https://gujopick.com/checkout.html#receipt='+res.receipt
+      a.textContent='주문서 확인 · 내 주문 연결'
+      a.rel='noreferrer'
+      $('dialogContent').append(a)
+     }
      const link=receiptURL('receipt',res.receipt)
      $('dialogContent').insertAdjacentHTML('beforeend','<div class="meCall"><b>나만의 접수증</b><p>지금 주소를 저장해 두세요. 접수 후 최대 30일 동안 '+(sub?'구독을 해지할 수 있어요.':prod?'상태와 등록된 자료를 확인할 수 있어요.':'진행 상태를 확인할 수 있어요.')+'</p><button id="saveReceipt" class="btn ghost">접수증 주소 복사</button> <a href="'+esc(link)+'" rel="noopener noreferrer" target="_blank">열기 ↗</a></div>')
      $('saveReceipt').onclick=()=>copy(link)
@@ -2524,7 +2532,7 @@ async function growth(root,h,channel=''){
  if(!root.isConnected)return
  if(!s.proof)throw Error('페이지 소유자로 로그인해 주세요.')
  const rule=s.rule||{},rules=rule.rules||(rule.post?[rule]:[]),active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
- root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
+ root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><a class="btn ghost" href="https://gujopick.com/checkout.html">주문·결제 내역</a><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
  domainPanel(s,h)+
  '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>기본 계정과 추가 계정 4개를 연결할 수 있어요. 규칙은 모든 계정을 합쳐 20개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 하루 최대 100건이에요.</p>'+
  '<label>관리할 계정<select id="igChannel"><option value="">기본 계정 '+esc(s.primaryName||'미연결')+'</option>'+(s.accounts||[]).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===channel?'selected':'')+'>@'+esc(a.name)+'</option>').join('')+'</select></label>'+
