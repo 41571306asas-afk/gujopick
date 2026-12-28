@@ -55,6 +55,15 @@ async function directory(res){
  return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
 }
 
+// 지금 켜져 있는 요금 정보. 꺼져 있으면 서버가 숫자를 내려주지 않는다
+async function rates(res){
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'rates',sid:'',h:''}),signal:AbortSignal.timeout(6000)})
+ const d=await r.json()
+ if(!r.ok||d.error)return res.status(503).json({error:'요금 정보를 불러오지 못했어요.'})
+ res.setHeader('Cache-Control','public, max-age=0, s-maxage=30, stale-while-revalidate=60')
+ return res.status(200).json(d)
+}
+
 // 구조픽이 직접 만들어 둔 예시 페이지. 회원 페이지와 같은 주소로 열린다
 let samples
 function show(h){
@@ -94,7 +103,7 @@ async function publicSite(req,res){
  const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
  if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument"'+(own?' data-show':'')+'>'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
- if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=4"></script><script src="/me-look.js')
+ if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=5"></script><script src="/me-look.js')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status((doc||sample)?200:404).send(html)
 }
@@ -102,7 +111,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex')
  if(req.method==='GET'||req.method==='HEAD'){
- try{if(req.query.directory==="1"&&!req.query.mehandle)return await directory(res);return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
+ try{if(req.query.rates==='1')return await rates(res);if(req.query.directory==="1"&&!req.query.mehandle)return await directory(res);return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
  }
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,h,d,v}=req.body||{}

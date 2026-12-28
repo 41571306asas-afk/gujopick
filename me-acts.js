@@ -188,7 +188,7 @@ ${o.vcard?b(o.vcard,'sv',`<span>${esc(o.vcard.label)} 연락처 저장</span>${I
  }
  S.loop(dt=>{if(draw<1){draw=Math.min(1,draw+dt/1.9)}if(!drag&&Math.abs(vy)>.01){yaw+=vy;vy*=.94}if(draw<1||Math.abs(vy)>.01||drag)paint()})
  S.scroll(()=>{const n=S.pass(sec);if(Math.abs(n-p)>.02)pick=-1;p=n;paint()});S.size(paint)
- S.on2(pin,'pointerdown',e=>{drag={x:e.clientX,y:yaw,m:0}});S.on2(window,'pointermove',e=>{if(!drag)return;const x=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(x));if(p>.2){const n=drag.y+x*.4;vy=(n-yaw)*.5;yaw=n;paint()}});S.on2(window,'pointerup',()=>{drag&&(S.moved=drag.m>8);drag=null})
+ S.on2(pin,'pointerdown',e=>{drag={x:e.clientX,y:yaw,m:0}});S.on2(window,'pointermove',e=>{if(!drag)return;const x=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(x));if(p>.2){const n=drag.y+x*.4;vy=(n-yaw)*.5;yaw=n;paint()}});for(const n of ['pointerup','pointercancel'])S.on2(window,n,()=>{drag&&(S.moved=drag.m>8);drag=null})
  rooms.forEach((n,i)=>n.onclick=()=>{if(S.moved)return;if(p<.5){S.sc.scrollTo({top:S.top(sec)+(sec.offsetHeight-S.h)*.6,behavior:'smooth'});return}pick=i;show(i);S.buzz(12)})
 }
 
@@ -206,7 +206,7 @@ css.push(`
 .a-type .en{padding:calc(var(--u)*64) calc(var(--u)*22) 0}.a-type .en h2{font-size:calc(var(--u)*92);line-height:.86;letter-spacing:-.075em;font-weight:900;transform-origin:0 50%}
 .a-type .rw{margin-top:calc(var(--u)*30);border-top:3px solid}.a-type .rw>div{display:grid;grid-template-columns:calc(var(--u)*56) 1fr auto;gap:calc(var(--u)*14);align-items:center;padding:calc(var(--u)*10) 0;border-bottom:1px solid #c9c7c3;font-weight:650;font-size:calc(var(--u)*17)}.a-type .rw img{width:calc(var(--u)*56);height:calc(var(--u)*70);object-fit:cover;object-position:50% 20%}
 .a-type .fm{display:block;width:100%;background:#0a0a0b;color:#fff;padding:calc(var(--u)*22);margin-top:calc(var(--u)*28);font-weight:750;font-size:calc(var(--u)*19);text-align:center}
-.a-type .sn{display:flex;gap:calc(var(--u)*22);justify-content:center;padding-top:calc(var(--u)*28);font-size:calc(var(--u)*18)}
+.a-type .sn{display:flex;gap:4px;justify-content:center;padding-top:calc(var(--u)*20);font-size:calc(var(--u)*20)}.a-type .sn>*{min-width:48px;min-height:48px;display:grid;place-items:center}
 `)
 acts.type=(host,d,S)=>{
  const o=read(d),T=said(d,'type',o),rows=o.menu.flatMap(m=>m.rows),word=[...(T.word||o.en||o.name).replace(/\s/g,'')].slice(0,4),shots=rows.filter(r=>r.photo).length>1?rows.map(r=>r.photo).filter(Boolean):pics(o),btn=T.btn||o.forms[0]?.label||''
@@ -275,7 +275,7 @@ ${o.links.find(x=>x.photo)?(x=>b(x,'lc',`${img(x.photo,x.label)}<span>${esc(x.la
   if(bits.length||g.dirty){g.clearRect(0,0,g.w,g.h);g.dirty=bits.length>0;bits=bits.filter(p=>p.y<g.h+30);for(const p of bits){p.vy+=1500*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*6;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66*Math.abs(Math.cos(p.r*1.3)));g.restore()}}})
  const pull=v=>{down=clamp(v);lv.style.setProperty('--d',down*150*S.w/390+'px');lv.style.setProperty('--k',1-down*1.36)}
  S.on2(lv,'pointerdown',e=>{drag={y:e.clientY,m:0};lv.setPointerCapture?.(e.pointerId)});S.on2(lv,'pointermove',e=>{if(!drag)return;const k=(e.clientY-drag.y)/(130*S.w/390);drag.m=Math.max(drag.m,k);pull(k);if(k>=.95&&!drag.f){drag.f=true;spin()}});const end=()=>{if(!drag)return;if(!drag.f){if(drag.m>.35||drag.m<.06){if(drag.m<.06)pull(1);spin()}}drag=null};S.on2(lv,'pointerup',end);S.on2(lv,'pointercancel',end)
- S.on2(lv,'keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pull(1);spin()}})
+ S.on2(lv,'click',e=>{if(!e.detail){pull(1);spin()}});S.on2(lv,'keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pull(1);spin()}})
  put();logoed(host,logo);return {play:()=>{pull(1);spin()}}
 }
 
@@ -361,7 +361,7 @@ acts.scoop=(host,d,S)=>{
   for(let i=0;i<=len;i+=r/2){const px=mix(a[0],x,len?i/len:0),py=mix(a[1],y,len?i/len:0);for(let u=-r;u<=r;u+=20)for(let v=-r;v<=r;v+=20)if(u*u+v*v<r*r){const X=(px+u)/20|0,Y=(py+v)/20|0;if(X>=0&&Y>=0&&X<w/20&&Y<h/20)cells.add(X+','+Y)}}
   last=[x,y];eaten=cells.size/(Math.ceil(w/20)*Math.ceil(h/20));say.textContent=eaten<.06?T.say:eaten<.3?'오, 한 번 더!':eaten<.5?'한 번만 더!':'거의 다 먹었어요';if(eaten>.55&&!open){open=true;cup.classList.add('open');say.textContent=T.done;S.buzz([30,40,60])}}
  const mv=(x,y)=>{sp.style.left=x+'px';sp.style.top=y+'px'};let down=false
- S.on2(c,'pointerdown',e=>{if(!ready)return;down=true;idle=-1;last=null;const p=S.at(e,c);mv(...p);bite(...p);S.buzz(8)});S.on2(c,'pointermove',e=>{const p=S.at(e,c);idle=-1;mv(...p);if(down&&ready)bite(...p)});S.on2(window,'pointerup',()=>{down=false;last=null})
+ S.on2(c,'pointerdown',e=>{if(!ready)return;down=true;idle=-1;last=null;const p=S.at(e,c);mv(...p);bite(...p);S.buzz(8)});S.on2(c,'pointermove',e=>{const p=S.at(e,c);idle=-1;mv(...p);if(down&&ready)bite(...p)});for(const n of ['pointerup','pointercancel'])S.on2(window,n,()=>{down=false;last=null})
  q('.ga button').onclick=()=>S.sc.scrollTo({top:S.top(q(o.menu.length?'.mn':'.ls'))-20,behavior:'smooth'})
  logoed(host,logo);if(q('.un img'))peel(q('.un img'),()=>q('.un img').classList.add('sq'),()=>q('.un img').classList.remove('sq'))
  // 만지기 전에는 숟가락이 먼저 한 번 떠 보인다
@@ -378,7 +378,7 @@ css.push(`
 .a-fridge .gd{position:relative;display:flex;align-items:flex-end;gap:calc(var(--u)*12);width:100%;transition:transform .25s}.a-fridge .gd:active{transform:scale(.97)}.a-fridge .gd:nth-child(1) .im{order:0}.a-fridge .sf:nth-child(even) .gd{flex-direction:row-reverse}
 .a-fridge .im{flex:0 0 52%;display:block;filter:drop-shadow(0 6px 6px rgba(40,60,90,.3))}.a-fridge .im img{width:100%;max-height:calc(var(--h)*.27);object-fit:contain;object-position:50% 100%}.a-fridge .sf:nth-child(3) .im{flex-basis:44%}
 .a-fridge .tg{flex:1;padding-bottom:calc(var(--u)*16);font-size:calc(var(--u)*23);line-height:1.18}.a-fridge .tg small{display:block;font-size:calc(var(--u)*15);opacity:.72;line-height:1.35;margin-top:5px}.a-fridge .tg b{display:inline-block;margin-top:calc(var(--u)*9);font-weight:400;background:var(--b);color:var(--y);border-radius:30px;padding:calc(var(--u)*6) calc(var(--u)*15);font-size:calc(var(--u)*19)}
-.a-fridge .dr{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(calc(var(--o,0)*-104deg));will-change:transform;cursor:pointer}
+.a-fridge .dr{touch-action:pan-y;position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(calc(var(--o,0)*-104deg));will-change:transform;cursor:pointer}
 .a-fridge .dr>div{position:absolute;inset:0;backface-visibility:hidden}.a-fridge .fc{background:linear-gradient(100deg,rgba(255,255,255,.5),rgba(255,255,255,0) 16%),radial-gradient(120% 70% at 26% 12%,var(--k3),transparent),linear-gradient(90deg,var(--k0),var(--k1) 82%,var(--k2));color:var(--k4);box-shadow:inset calc(var(--u)*-10) 0 calc(var(--u)*18) rgba(40,30,0,.2)}
 .a-fridge .bk{transform:rotateY(180deg);background:linear-gradient(90deg,#f4f8fa,#dfe9ef);box-shadow:inset 0 0 0 calc(var(--u)*14) #fbfdfe,inset 0 0 40px calc(var(--u)*14) rgba(120,150,175,.3)}
 .a-fridge .im.sq{filter:none}.a-fridge .im.sq img{aspect-ratio:1;object-fit:cover;border-radius:calc(var(--u)*18);box-shadow:0 8px 14px rgba(40,60,90,.28)}
@@ -394,10 +394,10 @@ acts.fridge=(host,d,S)=>{
  host.innerHTML=`<section class="fr"><div class="ins">${G.slice(0,3).map(x=>`<div class="sf">${b(x,'gd',`<span class="im">${img(x.photo,x.label)}</span><span class="tg">${esc(x.label)}<small>${esc(x.sub)}</small>${x.price?`<b>${won(x.price)}</b>`:''}</span>`)}</div>`).join('')}</div><div class="fog"></div>
 <div class="dr"><div class="bk"></div><div class="fc"><div class="lgs">${logo?`<h1 class="lg" role="img" aria-label="${esc(o.name)}" style="--m:url('${esc(logo)}')"></h1>`:`<h1 style="position:absolute;left:34px;top:60px;font-size:60px">${esc(o.name)}</h1>`}</div>${o.links.slice(0,3).map((x,i)=>`<button type="button" class="nt" data-go="${x.id}|${x.i}" style="left:${pos[i][0]}%;top:${pos[i][1]-4}%;rotate:${pos[i][2]}deg;--g:${pos[i][3]}">${i===0?img(x.photo):''}${esc(x.label)}</button>`).join('')}<div class="hn"></div><span>${esc(T.say)}</span></div></div><button type="button" class="cl">문 닫기</button></section>`
  window.GP_ME_LOOK?.fontCSS?.('pen');logoed(host,logo);host.querySelectorAll('.im img').forEach(n=>peel(n,()=>n.parentElement.classList.add('sq')));host.style.cssText+=`;--k0:${k0};--k1:${k1};--k2:${k2};--k3:${k3};--k4:${k4}`
- const q=s=>host.querySelector(s),dr=q('.dr'),fr=q('.fr');let o0=0,v=0,to=0,drag=null,moved=false
- const set=t=>{if(t!==to&&t){q('.fog').classList.remove('on');void q('.fog').offsetWidth;q('.fog').classList.add('on')}to=t;fr.classList.toggle('open',!!t);dr.style.pointerEvents=t?'none':'';S.buzz(18)}
+ const q=s=>host.querySelector(s),dr=q('.dr'),fr=q('.fr');let o0=0,v=0,to=0,drag=null,moved=false,late=0
+ const set=t=>{if(t!==to&&t){q('.fog').classList.remove('on');void q('.fog').offsetWidth;q('.fog').classList.add('on')}to=t;fr.classList.toggle('open',!!t);clearTimeout(late);if(t)late=setTimeout(()=>{dr.style.pointerEvents='none'},420);else dr.style.pointerEvents='';S.buzz(18)}
  S.loop(dt=>{if(drag)return;v+=(to-o0)*(to?42:80)*dt;v*=Math.pow(.002,dt);if(Math.abs(to-o0)+Math.abs(v)<.0004)return;o0+=v*dt*2.4;if(o0<0){o0=0;v=-v*.24}dr.style.setProperty('--o',o0.toFixed(4))})
- S.on2(dr,'pointerdown',e=>{if(e.target.closest('.nt'))return;drag={x:e.clientX,o:o0,m:0}});S.on2(window,'pointermove',e=>{if(!drag)return;const k=(drag.x-e.clientX)/(S.w*.8);drag.m=Math.max(drag.m,Math.abs(k));if(drag.m>.03){o0=clamp(drag.o+k,0,1.04);dr.style.setProperty('--o',o0)}});S.on2(window,'pointerup',()=>{if(!drag)return;const m=drag.m;drag=null;set(m<.03||o0>.22?1:0)})
+ S.on2(dr,'pointerdown',e=>{if(e.target.closest('.nt'))return;drag={x:e.clientX,o:o0,m:0}});S.on2(window,'pointermove',e=>{if(!drag)return;const k=(drag.x-e.clientX)/(S.w*.8);drag.m=Math.max(drag.m,Math.abs(k));if(drag.m>.03){o0=clamp(drag.o+k,0,1.04);dr.style.setProperty('--o',o0)}});for(const n of ['pointerup','pointercancel'])S.on2(window,n,()=>{if(!drag)return;const m=drag.m;drag=null;set(n==='pointerup'&&m<.03||o0>.22?1:0)})
  q('.cl').onclick=()=>set(0)
  host.querySelectorAll('.nt').forEach(n=>{let a=null;S.on2(n,'pointerdown',e=>{a={x:e.clientX,y:e.clientY,l:n.offsetLeft,t:n.offsetTop,m:0};n.setPointerCapture?.(e.pointerId);n.style.zIndex=9;e.stopPropagation()});S.on2(n,'pointermove',e=>{if(!a)return;const x=e.clientX-a.x,y=e.clientY-a.y;a.m=Math.max(a.m,Math.hypot(x,y));n.style.left=a.l+x+'px';n.style.top=a.t+y+'px'});S.on2(n,'pointerup',()=>{n.dataset.m=a?.m>7?1:'';a=null});n.addEventListener('click',e=>{if(n.dataset.m)e.stopPropagation()},true)})
  return {play:()=>set(1),back:()=>set(0)}
@@ -572,9 +572,9 @@ acts.water=(host,d,S)=>{
   S.loop((dt,t)=>{flow(dt);rain-=dt;if(rain<0){rain=1.6+Math.random()*1.6;poke(.12+Math.random()*.76,1-L*(.15+Math.random()*.7),70)}
    for(acc+=dt;acc>.016;acc-=.016){for(let y=1;y<M-1;y++)for(let x=1,i=y*N+1;x<N-1;x++,i++)b2[i]=((a[i-1]+a[i+1]+a[i-N]+a[i+N])*.5-b2[i])*.982;[a,b2]=[b2,a]}
    for(let i=0;i<px.length;i++){const z=a[i]+128;px[i]=z<0?0:z>255?255:z}g.activeTexture(g.TEXTURE2);g.texSubImage2D(g.TEXTURE_2D,0,0,0,N,M,g.LUMINANCE,g.UNSIGNED_BYTE,px);g.uniform2f(G.u('s'),c.width,c.height);g.uniform1f(G.u('k'),k);g.uniform1f(G.u('e'),t%1000);G.draw()})})
- const at=e=>{const [x]=S.at(e,sn);to=clamp(x/sn.offsetWidth);auto=-1;q('.sn em').style.opacity=0};S.on2(sn,'pointerdown',e=>{drag=true;at(e)});S.on2(window,'pointermove',e=>{if(drag)at(e)});S.on2(window,'pointerup',()=>{drag=false})
+ const at=e=>{const [x]=S.at(e,sn);to=clamp(x/sn.offsetWidth);auto=-1;q('.sn em').style.opacity=0};S.on2(sn,'pointerdown',e=>{drag=true;at(e)});S.on2(window,'pointermove',e=>{if(drag)at(e)});for(const n of ['pointerup','pointercancel'])S.on2(window,n,()=>{drag=false})
  S.on2(sun,'keydown',e=>{if(/Arrow/.test(e.key)){auto=-1;to=clamp(to+(/Right|Up/.test(e.key)?.1:-.1));e.preventDefault()}})
- let down=false;S.on2(c,'pointerdown',e=>{down=true;const [x,y]=S.at(e,c);poke(x/S.w,y/S.h,120);S.buzz(10)});S.on2(c,'pointermove',e=>{if(!down&&e.pointerType!=='mouse')return;const [x,y]=S.at(e,c);poke(x/S.w,y/S.h,down?46:20)},{passive:true});S.on2(window,'pointerup',()=>{down=false})
+ let down=false;S.on2(c,'pointerdown',e=>{down=true;const [x,y]=S.at(e,c);poke(x/S.w,y/S.h,120);S.buzz(10)});S.on2(c,'pointermove',e=>{if(!down&&e.pointerType!=='mouse')return;const [x,y]=S.at(e,c);poke(x/S.w,y/S.h,down?46:20)},{passive:true});for(const n of ['pointerup','pointercancel'])S.on2(window,n,()=>{down=false})
  return {poke}
 }
 

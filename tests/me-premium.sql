@@ -3,9 +3,10 @@ create function pg_temp.sess(who uuid) returns text language plpgsql as $$declar
 do $$
 declare boss uuid;a uuid;b uuid;sb text;sa text;sbb text;s1 uuid;r jsonb;u1 timestamptz;u2 timestamptz;
 begin
- insert into gp.members(email,name,owner) values('boss@t.kr','관리자',true) returning id into boss;
- insert into gp.members(email,name) values('a@t.kr','하늘') returning id into a;
- insert into gp.members(email,name) values('b@t.kr','바다') returning id into b;
+ update gp.me_rates set live=true where name='plan'; -- 꺼져 있으면 누구나 연출을 쓴다. tests/me-plans.sql 참고
+ insert into gp.members(email,pw,name,phone,shop,owner) values('isk7136@nate.com','x','관리자','','',true) returning id into boss;
+ insert into gp.members(email,pw,name,phone,shop) values('a@t.kr','x','하늘','','') returning id into a;
+ insert into gp.members(email,pw,name,phone,shop) values('b@t.kr','x','바다','','') returning id into b;
  insert into gp.me_sites(owner,handle,doc) values(a,'haneul','{}') returning site into s1;
  insert into gp.me_team(site,member,level) values(s1,b,'editor');
  sb:=pg_temp.sess(boss);sa:=pg_temp.sess(a);sbb:=pg_temp.sess(b);

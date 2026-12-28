@@ -162,6 +162,12 @@ async function store(source,channel){
  const first=s.items.find(x=>x.id===params.get('item'))
  if(first)detail(first);else if(params.has('basket'))basket();else browse()
 }
+// 수수료는 관리자가 켰을 때만 보인다
+function feeText(r){
+ if(!r.fee)return ''
+ const {cap,pct}=window.GP_RATES
+ return ' 누적 거래액 '+r.fees.map((f,i)=>(f.upto?cap(f.upto)+'까지 ':cap(r.fees[i-1].upto)+' 초과 ')+pct(f.bps)).join(', ')+'의 구조픽 수수료가 붙습니다. PG 수수료와 부가세는 별도입니다.'
+}
 function destination(d){
  return '<p>'+esc(d.name)+' · '+esc(d.phone)+'<br>['+esc(d.zip)+'] '+esc(d.street)+' '+esc(d.detail)+'</p>'
 }
@@ -193,7 +199,7 @@ async function list(){
   app.append(section)
  }
  if(d.projects.length||d.requests.some(r=>r.selling)){
-  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 매월 초기화하지 않습니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
+  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외하고 환불한 금액은 뺍니다. 매월 초기화하지 않습니다.'+feeText(await window.GP_RATES.load)+'</small>'))
  }
  app.insertAdjacentHTML('beforeend','<h2>최근 주문 요청</h2>')
  if(!d.requests.length)app.insertAdjacentHTML('beforeend','<small>주문 요청이 없습니다.</small>')

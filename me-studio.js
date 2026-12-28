@@ -580,7 +580,7 @@ let lastDoc=null,actOn=false,actWait=0,actFile=null,actAll=false,actTyping=false
 const actKept={} // 다른 연출을 구경하고 돌아와도 적어 둔 문구가 남는다
 const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">연출 설정</button><button type="button" class="acBack">내용 고치기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
 stage.append(actView,actPill)
-const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=4';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
+const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=5';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
 const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,actTyping?650:260)}
 function drawAct(){
  const k=st().look?.act,box=actView.firstElementChild;if(!actOn||!k||!lastDoc)return
@@ -589,10 +589,10 @@ function drawAct(){
 const fitAct=()=>{if(actView.hidden)return;const s=getComputedStyle(screen);Object.assign(actView.style,{inset:'auto',left:screen.offsetLeft+'px',top:screen.offsetTop+'px',width:screen.offsetWidth+'px',height:screen.offsetHeight+'px',borderRadius:s.borderRadius,border:s.border})}
 addEventListener('resize',fitAct);if(window.ResizeObserver)new ResizeObserver(fitAct).observe(screen)
 function showAct(v){actOn=!!v&&!!st().look?.act;actView.hidden=!actOn;fitAct();actPill.hidden=actOn||!st().look?.act;if(actOn)drawAct();else actView.firstElementChild.innerHTML=''}
-const premium=()=>X.premium?.on===true
+const premium=()=>X.premium?.on===true,paidOnly=()=>X.premium?.live===true // 요금제 스위치가 꺼져 있으면 누구나 연출을 쓴다
 function paintActs(){
  const now=st().look?.act||'',name=acts.find(a=>a[0]===now)?.[1];actPill.hidden=actOn||!now
- $('actPlan').innerHTML=premium()?'<b>프리미엄 이용 중</b>'+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 공개한 페이지에 보이려면 프리미엄이 필요해요.'
+ $('actPlan').innerHTML=!paidOnly()?'<b>지금은 0원</b>고른 연출이 공개한 페이지에 그대로 나와요.':premium()?'<b>프리미엄 이용 중</b>'+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 공개한 페이지에 보이려면 PREMIUM 요금제가 필요해요.'
  $('actNow').hidden=!now
  $('actNow').innerHTML=now?'<img alt="" src="/assets/acts/pick-'+now+'.webp"><b>'+name+'</b><button type="button" data-k="all" aria-expanded="'+actAll+'">'+(actAll?'접기':'다른 연출')+'</button><button type="button" data-k="off">빼기</button>':''
  $('actList').hidden=!!now&&!actAll
@@ -907,7 +907,7 @@ const hub=[
  ['자동 발송',[['인스타그램 댓글 자동 DM','talk','chat','댓글에 맞춰 DM을 보내요. Meta 심사 전이라 초안까지 저장돼요'],['새 접수 알림톡','talk','bell','주문, 문의가 오면 내 카카오톡으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
  ['주소와 연결',[['내 구조픽 주소','link','link','공개한 주소를 복사하고 열어봐요'],['개인 도메인 연결','link','globe','가지고 있는 도메인을 붙여요'],['Google Sheets','file','sheet','접수 현황을 시트로 자동 정리해요'],['상품 연동','file','shop','스마트스토어, 쿠팡 상품을 가져와요'],['광고 측정 ID','file','chart','구글, 메타, 틱톡 측정을 연결해요']]],
  ['판매와 정산',[['결제 확인과 자료 전달','sell','money','결제가 되면 자료를 자동으로 열어줘요'],['멤버십 정기결제','sell','crown','매달 결제와 구독 상태를 봐요'],['해외 결제 확인','sell','globe','달러, 엔화 결제를 따로 집계해요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
- ['구조픽 ME',[['프리미엄','basic','card','만지는 연출 이용 상태를 확인해요']]]
+ ['구조픽 ME',[['요금제','basic','card','지금 요금제와 쓴 만큼을 확인해요']]]
 ]
 const order=new Map(hub.flatMap(([g,a],i)=>a.map((r,j)=>[r[0],[i*20+j+1,...r.slice(1)]])))
 function guest(on=true){
@@ -1060,9 +1060,9 @@ $('quickME').onclick=start
 let passed=''
 let plain=false // 연출 없이 공개하겠다고 한 번 답했는지
 function guard(){
- if(X.logged&&st().look?.act&&!premium()&&!plain){
+ if(X.logged&&paidOnly()&&st().look?.act&&!premium()&&!plain){
   const name=acts.find(a=>a[0]===st().look.act)?.[1]||'연출'
-  X.modal('‘'+name+'’ 연출은 프리미엄이에요','<p>지금 공개하면 손님에게는 연출 없는 기본 페이지로 보여요. 고른 연출과 설정은 그대로 저장되고, 프리미엄을 켜는 순간 공개한 페이지에 바로 나타나요.</p><button type="button" class="btn wide" id="goPremium">프리미엄 알아보기</button><button type="button" class="btn ghost wide" id="goPlain">연출 없이 공개하기</button>')
+  X.modal('‘'+name+'’ 연출은 PREMIUM이에요','<p>지금 공개하면 손님에게는 연출 없는 기본 페이지로 보여요. 고른 연출과 설정은 그대로 저장되고, PREMIUM으로 올리는 순간 공개한 페이지에 바로 나타나요.</p><button type="button" class="btn wide" id="goPremium">요금제 보기</button><button type="button" class="btn ghost wide" id="goPlain">연출 없이 공개하기</button>')
   $('goPlain').onclick=()=>{plain=true;$('modal').close();X.publish()}
   $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
   return true

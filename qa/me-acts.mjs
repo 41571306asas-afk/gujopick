@@ -20,4 +20,7 @@ for(const [h,d] of Object.entries(show)){
  for(const m of JSON.stringify(d).matchAll(/\/assets\/acts\/([\w.-]+)/g))assert.ok(fs.existsSync('me-assets/acts/'+m[1]),h+' 사진 '+m[1])
  assert.ok(!JSON.stringify(d).includes('data:image'),h+' 사진은 파일로')
 }
-console.log('PASS 연출 14종과 예시 14장')
+// 요금 스위치가 꺼져 있는 동안 금액과 수수료율이 화면 파일에 섞이면 안 된다. 숫자는 켰을 때 서버가 내려준다
+for(const f of ['me-home.html','me-service.html','me-rates.js','me.html','me-studio.js','public/checkout.js','search-pages.mjs'])assert.ok(!/3,?900원|16,?900|3\.5\s*%|1\.5\s*%/.test(read(f)),f+' 요금이나 수수료율 노출')
+assert.ok(read('me-home.html').includes('/me-rates.js')&&read('me-service.html').includes('/me-rates.js'),'요금 스위치 연결')
+console.log('PASS 연출 14종과 예시 14장, 요금 비노출')

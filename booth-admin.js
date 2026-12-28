@@ -258,7 +258,7 @@
    const plan=document.createElement('gp-me-premium');plan.style.cssText='display:block;margin-top:34px';root.append(plan)
   }
  }
- // 프리미엄 이용권: 결제가 열리기 전이나 계좌로 받은 회원에게 직접 켜 준다
+ // 요금 스위치와 요금제 이용권. 결제가 열리기 전이나 계좌로 받은 회원에게는 여기서 직접 켜 준다
  class MePremium extends HTMLElement{
   connectedCallback(){
    if(this.shadowRoot)return
@@ -266,23 +266,56 @@
    root.innerHTML=`<style>
    :host{display:block;font-size:15px;line-height:1.5;color:#161a20}*{box-sizing:border-box}
    button,select,input{font:inherit;font-weight:650;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}button.on{background:#1f62f2;color:#fff}input{font-weight:550;color:#161a20;min-height:46px;flex:1;min-width:200px}:is(button,select,input):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
-   h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}h3{font-size:15px;margin:22px 0 4px}p{color:#5c6573;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
+   h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}h2+p{margin-top:6px}section+section{margin-top:40px}h3{font-size:15px;margin:22px 0 4px}p{color:#5c6573;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
    .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eceef2}.row>span{flex:1;min-width:200px;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:#5c6573}
-   </style><h2>구조픽 ME · 프리미엄 이용권</h2><p>만지는 연출 14종을 공개 페이지에 쓸 수 있게 해요. 남은 기간이 있으면 그 뒤에 이어 붙고, 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
-   <form><input type="search" aria-label="회원 찾기" placeholder="이름 · 이메일 · 상호 · @주소" minlength="2" required><button>찾기</button></form><p role="status"></p><div id="hit"></div><h3>이용 중이거나 켜 준 회원</h3><div id="all"></div>`
+   .sw{display:flex;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid #eceef2}.sw>div{flex:1;min-width:0}.sw b{font-size:16px}.sw p{margin:3px 0 0;font-size:14px}
+   button[role=switch]{flex:none;position:relative;width:54px;min-height:32px;height:32px;padding:0;border-radius:99px;background:#c9cfd8}button[role=switch]::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .16s}button[role=switch][aria-checked=true]{background:#1f62f2}button[role=switch][aria-checked=true]::after{transform:translateX(22px)}
+   .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px;margin:14px 0 4px;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid #eceef2;text-align:left;font-weight:550}thead th{color:#5c6573;font-size:13px}td{font-weight:650}details{margin-top:14px}summary{cursor:pointer;font-weight:650;color:#38414f;min-height:32px}
+   dialog{border:0;border-radius:20px;padding:26px;max-width:440px;width:calc(100% - 32px);color:#161a20}dialog::backdrop{background:rgba(16,20,28,.5)}dialog ul{margin:12px 0 18px;padding-left:18px;color:#38414f}dialog li{margin:6px 0}dialog menu{display:flex;gap:8px;justify-content:flex-end;margin:0;padding:0}
+   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+   </style>
+   <section><h2>구조픽 ME · 요금 스위치</h2><p>꺼 두면 지금처럼 전부 0원이고, 사이트 어디에도 금액이 나오지 않아요. 켜면 요금 화면과 회원 한도, 수수료 계산이 1분 안에 함께 바뀌어요.</p>
+   <div class="sw"><div><b id="n-plan">요금제</b><p id="d-plan">불러오는 중…</p></div><button type="button" role="switch" aria-checked="false" aria-labelledby="n-plan" aria-describedby="d-plan" data-k="plan" disabled></button></div>
+   <div class="sw"><div><b id="n-fee">판매 수수료</b><p id="d-fee">불러오는 중…</p></div><button type="button" role="switch" aria-checked="false" aria-labelledby="n-fee" aria-describedby="d-fee" data-k="fee" disabled></button></div>
+   <details><summary>켜면 이렇게 적용돼요</summary><div id="sheet"></div></details></section>
+   <section><h2>구조픽 ME · 요금제 이용권</h2><p>회원에게 PLUS나 PREMIUM을 직접 켜 줘요. 같은 요금제는 남은 기간 뒤에 이어 붙고, 다른 요금제로 바꾸면 오늘부터 다시 세요. 끄면 FREE로 돌아가고 고객이 꾸민 내용은 지워지지 않아요.</p>
+   <form id="search"><input type="search" aria-label="회원 찾기" placeholder="이름 · 이메일 · 상호 · @주소" minlength="2" required><button>찾기</button></form><p role="status"></p><div id="hit"></div><h3>이용 중이거나 켜 준 회원</h3><div id="all"></div></section>
+   <dialog aria-labelledby="askT"><h2 id="askT"></h2><ul id="askL"></ul><menu><button type="button" data-no>취소</button><button type="button" class="on" data-yes></button></menu></dialog>`
    const q=x=>root.querySelector(x),say=t=>{q('[role=status]').textContent=t}
    const call=async d=>{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'premium',h:'',d,v:0})}),j=await r.json();if(!r.ok||j.error||j.login)throw Error(j.error||'총관리자 로그인을 확인하세요.');return j}
-   const day=v=>v?new Date(v).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}):''
+   const day=v=>v?new Date(v).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}):'',num=n=>Number(n).toLocaleString('ko-KR'),plans={plus:'PLUS',premium:'PREMIUM'}
+   const man=n=>{const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return [e?num(e)+'억':'',m?num(m)+'만':''].filter(Boolean).join(' ')+' 원'}
+   let S=null
+   const paint=()=>{
+    const {plan,fee}=S.rates
+    for(const k of ['plan','fee']){const b=q('[data-k='+k+']');b.disabled=false;b.setAttribute('aria-checked',S.rates[k].live)}
+    q('#d-plan').textContent=plan.live?day(plan.changed)+'부터 켜져 있어요. FREE, PLUS, PREMIUM 한도가 적용되고 요금 화면에 금액이 나와요.':'꺼져 있어요. 모든 회원이 페이지 20개와 연출 14종을 0원으로 써요.'
+    q('#d-fee').textContent=(fee.live?day(fee.changed)+'부터 켜져 있어요. 구조픽 결제로 받은 돈에 누적 거래액 구간별로 매겨요.':'꺼져 있어요. 수수료는 0원이고 사이트에 나오지 않아요.')+(S.sold?' 지금까지 거래액 '+num(S.sold)+'원, 수수료 '+num(S.taken)+'원.':'')
+    let from=0;const v=(x,u)=>x==null?'무제한':num(x)+u
+    q('#sheet').innerHTML='<div class="scroll"><table><thead><tr><th>요금제</th>'+S.plans.map(p=>'<th>'+p.name+'</th>').join('')+'</tr></thead><tbody>'+[['월 요금',p=>num(p.won)+'원'],['페이지',p=>v(p.pages,'개')],['자동 DM',()=>'무제한'],['문의 알림톡',()=>'무제한'],['이메일 (한 달)',p=>v(p.mails,'건')],['방문 통계',p=>v(p.days,'일')],['만지는 연출',p=>p.act?'14종':'미리 보기만']].map(([t,f])=>'<tr><th>'+t+'</th>'+S.plans.map(p=>'<td>'+f(p)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="scroll"><table><thead><tr><th>누적 거래액</th><th>구조픽 수수료</th></tr></thead><tbody>'+S.fees.map(f=>{const t=!from?man(f.upto)+' 이하':f.upto?man(from)+' 초과~'+man(f.upto):man(from)+' 초과';from=f.upto;return '<tr><th>'+t+'</th><td>'+f.bps/100+'%</td></tr>'}).join('')+'</tbody></table></div><p>PG 수수료는 별도예요. 구간을 넘은 금액부터 낮은 수수료를 적용하고, 꺼져 있을 때 받은 돈에는 나중에도 매기지 않아요. 누적 거래액은 꺼져 있는 동안에도 계속 쌓여요.</p>'
+   }
+   const state=async()=>{try{S=await call({mode:'state'});paint()}catch(e){q('#d-plan').textContent=q('#d-fee').textContent=e.message}}
+   const ask=(t,list,yes)=>new Promise(ok=>{const box=q('dialog');q('#askT').textContent=t;q('#askL').replaceChildren(...list.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));q('[data-yes]').textContent=yes;box.returnValue='';box.onclose=()=>ok(box.returnValue==='yes');q('[data-yes]').onclick=()=>box.close('yes');q('[data-no]').onclick=()=>box.close();box.showModal()})
+   for(const b of root.querySelectorAll('[role=switch]'))b.onclick=async()=>{
+    const k=b.dataset.k,live=b.getAttribute('aria-checked')!=='true';b.disabled=true
+    try{S=await call({mode:'state'})}catch(e){b.disabled=false;return void(q('#d-'+k).textContent=e.message)}
+    const go=await ask(k==='plan'?(live?'요금제를 켤까요?':'요금제를 끌까요?'):(live?'판매 수수료를 켤까요?':'판매 수수료를 끌까요?'),
+     k==='plan'?(live?['요금 화면과 메인에 FREE, PLUS, PREMIUM 금액이 바로 나와요.','FREE 한도인 페이지 2개를 넘긴 회원은 '+num(S.over)+'명이에요. 있던 페이지는 유지되고 새로 만들 수만 없어요.','연출을 쓰는 회원 '+num(S.acts)+'명의 공개 페이지가 기본 모습으로 바뀌어요. 계속 쓰게 하려면 먼저 이용권을 켜 주세요.','온라인 결제는 아직 연결되지 않았어요. 신청은 메일로 들어오고, 입금을 확인한 뒤 아래에서 직접 켜 줘야 해요.','이미 쓰던 회원에게 불리한 변경이에요. 켜기 전에 약관과 공지로 미리 알렸는지 확인하세요.']:['모든 회원이 다시 페이지 20개와 연출 14종을 0원으로 써요.','이미 켜 준 이용권 기간은 그대로 흘러가요.','사이트에서 금액이 사라져요.'])
+     :(live?['요금 화면과 판매자 주문 관리 화면에 수수료 표가 바로 나와요.','지금부터 구조픽 결제로 받은 돈에만 매겨요. 고객이 자기 결제 링크로 받은 돈에는 매기지 않아요.','구조픽 결제(PG)가 아직 없어서, 켜도 실제로 걷히는 돈은 없어요.','켜기 전에 약관과 공지로 미리 알렸는지 확인하세요.']:['지금부터 받은 돈에는 수수료가 0원이에요.','이미 매긴 수수료 기록은 지워지지 않아요.','사이트에서 수수료 표가 사라져요.']),live?'켜기':'끄기')
+    if(go)try{await call({mode:'switch',name:k,live})}catch(e){q('#d-'+k).textContent=e.message;b.disabled=false;return}
+    await state()
+   }
    const list=(box,rows,empty)=>{box.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=empty;return box.append(p)}
-    for(const r of rows){const row=document.createElement('div'),who=document.createElement('span'),sub=document.createElement('small'),pick=document.createElement('select'),go=document.createElement('button'),live=r.until&&new Date(r.until)>new Date()
-     row.className='row';who.textContent=r.name||r.email;sub.textContent=[r.email,r.handles,live?day(r.until)+'까지 이용 중':r.until?day(r.until)+'에 끝남':'이용권 없음',r.note].filter(Boolean).join(' · ');who.append(sub)
-     pick.setAttribute('aria-label',(r.name||r.email)+' 기간');for(const [v,t] of [[1,'1개월'],[3,'3개월'],[6,'6개월'],[12,'12개월'],...(live?[[0,'지금 끄기']]:[])]){const o=document.createElement('option');o.value=v;o.textContent=t;pick.append(o)}
+    for(const r of rows){const row=document.createElement('div'),who=document.createElement('span'),sub=document.createElement('small'),kind=document.createElement('select'),pick=document.createElement('select'),go=document.createElement('button'),live=r.until&&new Date(r.until)>new Date(),name=r.name||r.email
+     row.className='row';who.textContent=name;sub.textContent=[r.email,r.handles,live?(plans[r.plan]||'PREMIUM')+' · '+day(r.until)+'까지':r.until?day(r.until)+'에 끝남':'이용권 없음',r.note].filter(Boolean).join(' · ');who.append(sub)
+     kind.setAttribute('aria-label',name+' 요금제');for(const k in plans)kind.append(new Option(plans[k],k,false,k===(r.plan||'premium')))
+     pick.setAttribute('aria-label',name+' 기간');for(const [v,t] of [[1,'1개월'],[3,'3개월'],[6,'6개월'],[12,'12개월'],...(live?[[0,'지금 끄기']]:[])])pick.append(new Option(t,v))
      go.className='on';go.textContent=live?'적용':'켜기'
-     go.onclick=async()=>{const n=+pick.value;if(!confirm((r.name||r.email)+' 회원의 프리미엄을 '+(n?n+'개월 '+(live?'더 늘릴까요?':'켤까요?'):'지금 끌까요?')))return;go.disabled=true;try{const a=await call({mode:'give',member:r.id,months:n,note:'관리자'});say((r.name||r.email)+(n?' · '+day(a.until)+'까지 켰어요.':' · 껐어요.'));q('#hit').replaceChildren();await all()}catch(e){say(e.message);go.disabled=false}}
-     row.append(who,pick,go);box.append(row)}}
+     go.onclick=async()=>{const n=+pick.value,k=kind.value;if(!confirm(name+' 회원의 '+(n?plans[k]+' 이용권을 '+n+'개월 '+(live&&k===r.plan?'더 늘릴까요?':'켤까요?')+(live&&k!==r.plan?' 남은 기간은 사라지고 오늘부터 다시 세요.':''):'이용권을 지금 끌까요?')))return;go.disabled=true;try{const a=await call({mode:'give',member:r.id,months:n,plan:k,note:'관리자'});say(name+(n?' · '+plans[k]+' '+day(a.until)+'까지 켰어요.':' · 껐어요.'));q('#hit').replaceChildren();await all()}catch(e){say(e.message);go.disabled=false}}
+     row.append(who,kind,pick,go);box.append(row)}}
    const all=async()=>{try{list(q('#all'),(await call({mode:'list'})).rows,'아직 켜 준 회원이 없어요.')}catch(e){q('#all').textContent=e.message}}
-   q('form').onsubmit=async e=>{e.preventDefault();say('찾는 중…');try{const {rows}=await call({mode:'find',q:q('input').value.trim()});say(rows.length?'':'찾는 회원이 없어요.');list(q('#hit'),rows,'')}catch(e){say(e.message)}}
-   all()
+   q('#search').onsubmit=async e=>{e.preventDefault();say('찾는 중…');try{const {rows}=await call({mode:'find',q:q('input').value.trim()});say(rows.length?'':'찾는 회원이 없어요.');list(q('#hit'),rows,'')}catch(e){say(e.message)}}
+   state();all()
   }
  }
  if(!customElements.get('gp-me-premium'))customElements.define('gp-me-premium',MePremium)

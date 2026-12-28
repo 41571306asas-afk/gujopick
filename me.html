@@ -556,7 +556,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 }
 </style></head><body>
 <header><a class="logo" href="/me">구조픽<i>ME</i></a><div class="tools"><button id="undoBtn" class="accent" style="font-size:13px" title="실행 취소">↩ 취소</button><button id="redoBtn" class="accent" style="font-size:13px" title="다시 실행">↪</button><button id="dashBtn" class="accent" style="font-size:13px">대시보드</button><button class="btn ghost" id="preview">미리보기</button><button class="btn" id="start">공개하기 ↗</button></div></header>
-<div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button></div></div><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
+<div id="dashboard" hidden><div class="eyebrow">GUJOPICK / ME</div><div class="row"><h1>내 대시보드</h1><button id="reloadStats" class="accent">새로고침 ↻</button></div><div id="dashSites" hidden></div><div class="panel row"><b id="accountBar"></b><div class="row"><button id="dashCopy" hidden>주소 복사</button><a class="btn ghost" id="openSite" target="_blank" rel="noopener" hidden>내 사이트 ↗</a><button class="btn" id="managePage">공개 관리</button></div></div><div class="tabs"><button data-dash="stats">통계</button><button data-dash="inbox">고객 접수함</button><button data-dash="growth">연동 관리</button><button data-dash="team">멤버</button></div><div id="ownerTools" hidden></div><div id="metricPanel"><div class="row" style="margin-top:28px"><h2>방문 통계</h2><div class="period"><button data-days="1">오늘</button><button data-days="7">7일</button><button data-days="30">30일</button><span data-longs></span></div></div><small id="longNote" hidden></small><div id="dashBody"></div></div></div><main id="studio"><div id="edit">
 <div class="eyebrow">GUJOPICK &nbsp; / &nbsp; ME</div>
 <h1>나를 소개하는 한 페이지</h1><p class="muted">소개부터 상품 판매, 예약까지 한곳에 담아보세요.</p><p><a class="accent" href="/@demo#shop" target="_blank" rel="noopener">포토그래퍼 숍 예시 보기 ↗</a></p>
 <div id="pages" hidden></div><button class="accent" type="button" id="versions" hidden>↶ 수정 이력 · 복원</button><div class="tabs"><button data-panel="base" class="on">프로필</button><button data-panel="layout">블록 편집</button><button data-panel="design">디자인</button><button data-panel="publish">주소·공개</button></div><form id="builder" novalidate><div id="base"><section><h2>프로필</h2><div class="meLab" style="display:grid;gap:10px"><button type="button" id="quickME">상호와 업종으로 무료 초안 만들기 →</button><button type="button" id="moveME">리틀리 소개·링크 가져오기 →</button><small>페이지를 공개하기 전에 미리 보고 수정할 수 있어요.</small></div>
@@ -577,14 +577,14 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <div id="markSettings"><h3>방문 분석 연결</h3><small>방문자가 동의하면 해당 서비스에 방문 이벤트를 보내요. 광고 차단이나 브라우저 설정에 따라 누락될 수 있어요. 공개 측정 ID만 입력하세요.</small>
 <label>Google 애널리틱스<input id="cfg-ga" maxlength="22" placeholder="G-XXXXXXXXXX" pattern="G-[0-9A-Z]{6,20}"></label>
 <label>Meta 픽셀<input id="cfg-meta" maxlength="24" inputmode="numeric" placeholder="숫자 ID" pattern="[0-9]{5,24}"></label>
-<label>TikTok 픽셀<input id="cfg-tt" maxlength="32" placeholder="영문 대문자와 숫자 ID" pattern="[A-Z0-9]{10,32}"></label></div></details><button class="btn wide" id="save">내 사이트 공개하기 ↗</button><small>무료 · 구조픽 계정당 20개 · 첫 공개 후 주소는 고정돼요.</small>
+<label>TikTok 픽셀<input id="cfg-tt" maxlength="32" placeholder="영문 대문자와 숫자 ID" pattern="[A-Z0-9]{10,32}"></label></div></details><button class="btn wide" id="save">내 사이트 공개하기 ↗</button><small>첫 공개 후 주소는 고정돼요.</small>
 <div id="manage" hidden><a id="visit" class="btn ghost wide" target="_blank" rel="noopener">내 사이트 열기 ↗</a><div class="row" style="margin-top:18px"><button type="button" id="hide">비공개로 전환</button><button type="button" id="remove" class="warn">사이트 삭제</button></div></div></section></form>
 <details class="meExtras"><summary>템플릿과 제작 도구</summary><p><a href="/me/cases" class="accent">예시 템플릿 36종에서 골라 시작하기 →</a></p><p><a href="/photo" class="accent">AI 네컷 사진 만들기 →</a> · <a href="/profile" class="accent">3D 캐릭터 미니 프로필 만들기 →</a></p><small>블록 추가에서 AI 네컷과 회전 캐릭터를 선택하세요. 비공개 사진은 동의 없이 공개되지 않아요.</small></details></div>
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=9"><\/script>')</script>
+<script data-studio>if(!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=10"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1861,7 +1861,7 @@ function reportsAfter(r,handle,days){
  root.className='meReport'
  $('dashBody').querySelector('.meReport')?.remove()
  $('dashBody').append(root)
- const selected=Number(days)||7
+ const selected=Number(days)||7,span=selected>365?'전체 기간':'최근 '+selected+'일'
  const when=(r.daily||[]).map(x=>x.date)
  const since=when[0]||'',until=when.at(-1)||''
  const percent=({visitors,clicked})=>visitors>0&&clicked!=null?(100*Number(clicked)/Number(visitors)).toFixed(1)+'%':'—'
@@ -1885,10 +1885,10 @@ function reportsAfter(r,handle,days){
  '</style><div class="panel"><div class="row"><h2>링크를 누른 방문자 비율</h2><span class="repPercent">'+percent(r)+'</span></div><div class="repDial"><i style="width:'+Math.min(100,parseFloat(percent(r))||0)+'%"></i></div><small>'+fmt(r.visitors)+'명 중 '+fmt(r.clicked||0)+'명이 링크를 한 번 이상 눌렀어요.</small></div>'+
  '<div class="cols rankGrid"><div class="panel"><h2>캠페인별 유입</h2><small>캠페인 태그 기준 · 상위 30개 조회수</small><br>'+ranks(campaigns,false)+'</div><div class="panel"><h2>접속 국가</h2><small>접속 위치 추정치 · 상위 50개 조회수</small><br>'+ranks(countries,false)+'</div></div>'+
  '<div class="panel"><div class="row"><h2>조회당 클릭률</h2><b class="repPercent">'+ctr({n:r.views,clicks:r.clicks})+'</b></div><small>클릭수 ÷ 조회수 × 100. 반복 클릭으로 100%를 넘을 수 있어요. 도시와 기기는 한국 시간 기준 하루 첫 접속의 추정값이에요.</small></div><div class="cols rankGrid">'+breakdown('도시 상위 50',r.cities)+breakdown('기기',r.devices)+'</div>'+
- '<div class="panel"><h2>다른 날 다시 방문한 사람 · '+fmt(r.returning||0)+'명</h2><small>조회 기간 중 한국 시간으로 서로 다른 날에 방문한 브라우저 수예요. 채널별로는 같은 채널로 이틀 이상 방문한 경우만 집계해요.</small>'+table('일별 첫 유입 경로 기준',['채널','조회','클릭','재방문'],(r.channels||[]).map(x=>[new Map(channels).get(x.name)||(x.name==='direct'?'직접·알 수 없음':'기타'),fmt(x.n),fmt(x.taps||0),fmt(x.repeats||0)]))+'</div>'+
+ '<div class="panel"'+(r.long?' hidden':'')+'><h2>다른 날 다시 방문한 사람 · '+fmt(r.returning||0)+'명</h2><small>조회 기간 중 한국 시간으로 서로 다른 날에 방문한 브라우저 수예요. 채널별로는 같은 채널로 이틀 이상 방문한 경우만 집계해요.</small>'+table('일별 첫 유입 경로 기준',['채널','조회','클릭','재방문'],(r.channels||[]).map(x=>[new Map(channels).get(x.name)||(x.name==='direct'?'직접·알 수 없음':'기타'),fmt(x.n),fmt(x.taps||0),fmt(x.repeats||0)]))+'</div>'+
  '<div class="panel"><div class="row"><h2>기간별 보고서</h2><small>'+esc(since)+' – '+esc(until)+'</small></div>'+
- '<div class="repControls"><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="30" value="'+selected+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
- '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · 최근 '+selected+'일 · 한국 시간',['날짜','방문자','조회수','클릭'],daily)+'</details>'+
+ '<div class="repControls"'+(selected>30?' hidden':'')+'><output aria-live="polite" id="repRange">최근 '+selected+'일</output><input type="range" min="1" max="30" value="'+Math.min(30,selected)+'" aria-label="오늘부터 조회할 일수"><button type="button" class="btn ghost" data-apply>기간 적용</button></div>'+
+ '<details style="margin-top:18px"><summary>일별 데이터 표 보기</summary>'+table(home+' · '+span+' · 한국 시간',['날짜','방문자','조회수','클릭'],daily)+'</details>'+
  '<div class="repControls"><button type="button" class="btn ghost" data-export>CSV 저장 ↓</button><button type="button" class="btn ghost" data-sheet>시트용 복사</button></div><small data-info>현재 페이지의 기간 합계, 일별 방문, 유입 경로, 링크, 캠페인, 국가별 집계를 내보내요.</small>'+
  (others.length?'<div class="repControls"><button type="button" class="accent" data-compare>전체 '+(others.length+1)+'개 페이지 비교하기 →</button></div><div data-compare-body aria-live="polite"></div>':'')+'</div>'+
  (handle?'<details class="panel"><summary>캠페인 링크 만들기</summary><p class="repMuted">게시물마다 다른 캠페인 이름을 쓰면 유입을 구분할 수 있어요.'+(published?'':' 현재 페이지는 비공개예요. 공개 후 공유해 주세요.')+'</p><div class="cols"><label>공유 채널<select data-channel>'+channels.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>캠페인 이름<input data-campaign maxlength="48" placeholder="spring_01" autocomplete="off" autocapitalize="off"></label></div><small>한글·영문 소문자·숫자·밑줄·하이픈만 사용해 주세요. 개인 정보는 입력하지 마세요.</small><output class="repOutput" aria-live="polite" data-url></output><div class="repControls"><button type="button" class="btn" data-copy>링크 복사</button></div></details>':'')
@@ -1939,7 +1939,7 @@ function reportsAfter(r,handle,days){
    if(!root.isConnected)return
    all=arr
    const totals=arr.reduce((t,[h,s])=>({views:t.views+Number(s.views),clicks:t.clicks+Number(s.clicks)}),{views:0,clicks:0})
-   out.innerHTML=table('최근 '+selected+'일 · 페이지별 성과',['페이지','방문자','조회수','클릭','클릭 방문자 비율'],arr.map(([h,s])=>measures('@'+h,s)))+'<small>전체 조회수 '+fmt(totals.views)+'회 · 링크 클릭 '+fmt(totals.clicks)+'회. 같은 사람이 여러 페이지를 볼 수 있어 방문자 수는 합산하지 않아요.</small>'
+   out.innerHTML=table(span+' · 페이지별 성과',['페이지','방문자','조회수','클릭','클릭 방문자 비율'],arr.map(([h,s])=>measures('@'+h,s)))+'<small>전체 조회수 '+fmt(totals.views)+'회 · 링크 클릭 '+fmt(totals.clicks)+'회. 같은 사람이 여러 페이지를 볼 수 있어 방문자 수는 합산하지 않아요.</small>'
    get('[data-info]').textContent='비교한 '+arr.length+'개 페이지의 보고서를 함께 내보내요.'
    btn.textContent='현재 페이지로 돌아가기';btn.onclick=()=>reportsAfter(r,handle,days)
   }catch{btn.textContent='다시 비교하기';out.textContent='다른 페이지의 통계를 불러오지 못했어요.'}
@@ -2349,7 +2349,9 @@ function guestAfter(root,slug){
  }
 }
 const roles={owner:'소유자',editor:'편집자',analyst:'분석가'}
-let premium=null,sites=[],siteRole='owner',dashView=new URLSearchParams(location.search).get('tab')==='growth'?'growth':'stats',saved='',pageBusy=false
+let premium=null
+const pageCap=()=>premium?.plan?.pages||20
+let sites=[],siteRole='owner',dashView=new URLSearchParams(location.search).get('tab')==='growth'?'growth':'stats',saved='',pageBusy=false
 const configKeys=['title','summary','ga','meta','tt']
 function settings(){
  const cfg={index:$('allowIndex').checked}
@@ -2377,7 +2379,7 @@ function siteMenu(){syncStudio();
 function snapshot(){return JSON.stringify(read())+'|'+$('handle').value}
 async function changeSite(next,clone,dash){
  if(pageBusy||saving||loading)return
- if(!next&&sites.filter(x=>x.role==='owner').length>=20)return toast('계정당 페이지는 20개까지 만들 수 있어요.')
+ if(!next&&sites.filter(x=>x.role==='owner').length>=pageCap())return toast((premium?.live?premium.plan.name+' 요금제는 페이지를 ':'계정당 페이지는 ')+pageCap()+'개까지 만들 수 있어요.')
  if(!clone&&snapshot()!==saved&&!UI?.empty?.()&&!confirm('저장 전 변경사항이 사라져요. 이동할까요?'))return
  pageBusy=true
  try{
@@ -2513,7 +2515,11 @@ async function studioTools(root,call,h){
  const s=await call('studioInfo'),plan=s.plan||{},campaign=s.campaign
  if(!area.isConnected||!s.queue)return
  const status=plan.ended?'해지됨':plan.failed?'갱신 결제 확인 필요':plan.active?'이용 중':plan.ongoing?'기간 종료':'무료 이용 중'
- area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b><h2>프리미엄</h2><p>'+(premium?.on?'이용 중':status)+'</p>'+(premium?.on&&premium.until&&!plan.active?'<small>'+esc(bizDate(premium.until))+'까지</small>':'')+'<p>만지는 연출 14종을 공개한 페이지에 쓸 수 있어요.</p>'+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+(s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<small>결제는 준비 중이에요. 먼저 쓰고 싶으면 <a href="mailto:hello@gujopick.com?subject=ME%20프리미엄%20신청">hello@gujopick.com</a>으로 페이지 주소를 보내 주세요.</small>')+'</section>'+
+ const p=premium?.plan,u=premium?.used||{},line=(t,v)=>'<div class="row"><span>'+t+'</span><b>'+v+'</b></div>',cap=(n,m,unit)=>fmt(n||0)+(m==null?unit:' / '+fmt(m)+unit)
+ area.innerHTML='<section class="panel"><b class="mePill">구조픽 ME</b>'+(!premium?.live?'<h2>요금제</h2><p><b>지금은 전부 0원</b><br>만지는 연출 14종까지 모든 기능을 쓸 수 있어요. 동의 없이 결제되는 일은 없어요.</p>'+line('내 페이지',cap(u.pages,p?.pages??20,'개')):
+ '<h2>요금제</h2><p><b>'+esc(p.name)+' 이용 중</b> · '+(p.won?'월 '+fmt(p.won)+'원':'0원')+(plan.ongoing?' · '+status:'')+'</p>'+line('내 페이지',cap(u.pages,p.pages,'개'))+line('이번 달 이메일',cap(u.mails,p.mails,'건'))+line('방문 통계',p.days==null?'무제한':'최근 '+p.days+'일')+line('만지는 연출',p.act?'14종':'미리 보기만')+
+ (premium.until&&!plan.active?'<small>'+esc(bizDate(premium.until))+'까지</small>':'')+(plan.until?'<small>납부 기간 종료 '+bizDate(plan.until*1000)+'</small>':'')+
+ (s.billingAvailable?'<button class="btn ghost wide" data-bill>'+(plan.ongoing?'구독 관리·해지':'요금과 결제 조건 확인')+' ↗</button>':'<a class="btn ghost wide" href="/me/pricing" target="_blank" rel="noopener">요금제 비교하기 ↗</a>'))+'</section>'+
  '<section class="panel"><b class="mePill">USD · JPY</b><h2>해외 결제 확인</h2><p>외화 상품별로 전용 Stripe 링크를 연결하세요. 통화와 금액이 일치하는 결제만 집계해요.</p><div class="cols">'+['usd','jpy'].map(k=>'<b>'+fxLabel(k,s.fx[k]||0)+'</b>').join('')+'</div><small>환불·수수료 차감 전 누적 금액이에요. 원화 매출과 분리해요.</small>'+
  '<details><summary>최근 결제 30건</summary>'+s.payments.map(r=>'<p>'+esc(r.title)+' · '+fxLabel(r.ccy,r.amount)+'<small>'+bizDate(r.created)+'</small></p>').join('')+'</details><label>예상 정산 계산 · 환율과 수수료 직접 입력<select data-ccy><option value="usd">USD</option><option value="jpy">JPY</option></select></label><label>1달러 또는 1엔당 원화<input type="number" data-fx min="0" step="any"></label><label>수수료율 (%)<input type="number" min="0" max="100" step="any" value="0" data-fee></label><p data-total></p></section>'+
  '<section class="panel"><h2>광고 매칭</h2><small>페이지 소개·직업·태그와 모집 키워드가 겹치는 순서로 추천해요. 계약은 광고주와 직접 협의하세요.</small>'+
@@ -2969,7 +2975,7 @@ function staged(root,d,s){
  if(!s.look?.act)return
  if(window.GP_ME_ACTS)return window.GP_ME_ACTS.apply(root,d)
  const show=()=>{root.style.visibility=''},file=document.createElement('script')
- root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=4'
+ root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=5'
  file.onload=()=>{if(root.isConnected)window.GP_ME_ACTS?.apply(root,d);show()};file.onerror=show
  document.head.append(file)
 }
@@ -3189,13 +3195,17 @@ async function dashboard(){
  $('dashCopy').hidden=!published;$('dashCopy').onclick=()=>copy(location.origin+'/@'+encodeURIComponent(known))
  setupDash();if(dashView!=='stats')return
  $('dashBody').innerHTML='<p class="muted">통계를 불러오고 있어요.</p>'
+ const wide=premium?.live&&premium.plan?.days==null
+ if(!wide&&period>30)period=30
+ document.querySelector('[data-longs]').innerHTML=wide?[[90,'90일'],[365,'1년'],[3650,'전체']].map(([d,t])=>'<button data-days="'+d+'">'+t+'</button>').join(''):''
+ const note=$('longNote');note.hidden=!(premium?.live&&!wide)&&period<=30;note.innerHTML=period>30?'하루 방문자 수를 더한 값이에요. 다시 방문한 사람은 30일까지만 셀 수 있어요.':'FREE는 최근 30일까지 볼 수 있어요. <a href="/me/pricing" target="_blank" rel="noopener">요금제 보기 ↗</a>'
  document.querySelectorAll('[data-days]').forEach(b=>{b.classList.toggle('on',+b.dataset.days===period);b.onclick=()=>{period=+b.dataset.days;dashboard()}})
  try{
  const r=await api('stats',{v:period,h:known})
  if(seq!==request)return
  if(r.login){logged=false;location.reload();return}
  const max=Math.max(1,...r.daily.map(x=>x.views))
- $('dashBody').innerHTML='<div class="kpis">'+['방문자','조회수','링크 클릭'].map((t,i)=>'<div class="panel"><small>'+t+'</small><b>'+fmt([r.visitors,r.views,r.clicks][i])+'</b></div>').join('')+'</div><div class="panel"><div class="row"><h2>일별 방문 추이</h2><small><span style="color:#2554ef">● 방문자</span>　<span style="color:#637ba6">● 조회수</span></small></div><div class="statsBar">'+r.daily.map((x,i)=>'<button data-day="'+i+'" aria-label="'+x.date+' 방문자 '+x.visitors+' 조회수 '+x.views+'"><i style="height:'+100*x.views/max+'%"></i><i style="height:'+100*x.visitors/max+'%"></i></button>').join('')+'</div><div class="row"><small>'+r.daily[0].date+'</small><small>'+r.daily.at(-1).date+'</small></div><p id="daily" class="accent"></p></div><div class="cols rankGrid"><div class="panel"><h2>유입 경로</h2><small>일별 첫 유입 경로 기준 조회수</small><br>'+ranks(r.channels,true)+'</div><div class="panel"><h2>링크별 클릭</h2><small>같은 버튼 이름은 합쳐서 표시해요.</small><input type="search" aria-label="클릭한 링크 검색" placeholder="링크 이름 검색" id="clickFind"><div id="clickRanks">'+ranks(r.links,false)+'</div></div></div><small>한국 시간 기준 · 본인 로그인 방문 제외 · 방문자는 기간 중 같은 브라우저를 한 번만 세요. 브라우저 저장 제한이나 기기 변경으로 오차가 생길 수 있어요. 최대 30일간 집계해요.</small>'
+ $('dashBody').innerHTML='<div class="kpis">'+['방문자','조회수','링크 클릭'].map((t,i)=>'<div class="panel"><small>'+t+'</small><b>'+fmt([r.visitors,r.views,r.clicks][i])+'</b></div>').join('')+'</div><div class="panel"><div class="row"><h2>'+(r.long==='month'?'월별':r.long==='week'?'주별':'일별')+' 방문 추이</h2><small><span style="color:#2554ef">● 방문자</span>　<span style="color:#637ba6">● 조회수</span></small></div><div class="statsBar">'+r.daily.map((x,i)=>'<button data-day="'+i+'" aria-label="'+x.date+' 방문자 '+x.visitors+' 조회수 '+x.views+'"><i style="height:'+100*x.views/max+'%"></i><i style="height:'+100*x.visitors/max+'%"></i></button>').join('')+'</div><div class="row"><small>'+r.daily[0].date+'</small><small>'+r.daily.at(-1).date+'</small></div><p id="daily" class="accent"></p></div><div class="cols rankGrid"><div class="panel"><h2>유입 경로</h2><small>일별 첫 유입 경로 기준 조회수</small><br>'+ranks(r.channels,true)+'</div><div class="panel"><h2>링크별 클릭</h2><small>같은 버튼 이름은 합쳐서 표시해요.</small><input type="search" aria-label="클릭한 링크 검색" placeholder="링크 이름 검색" id="clickFind"><div id="clickRanks">'+ranks(r.links,false)+'</div></div></div><small>한국 시간 기준 · 본인 로그인 방문 제외 · '+(r.long?'방문자는 하루마다 센 수를 더했어요.':'방문자는 기간 중 같은 브라우저를 한 번만 세요.')+' 브라우저 저장 제한이나 기기 변경으로 오차가 생길 수 있어요.</small>'
  document.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=btn.onfocus=()=>{$('daily').textContent=btn.getAttribute('aria-label')})
  $('dashBody').querySelector('.statsBar button:last-child').onclick()
  reportsAfter(r,known,period)
@@ -3287,7 +3297,7 @@ function login(){
   if(toDash){dashboard();return}
   if(draft){
    if(rev){
-    if(sites.filter(x=>x.role==='owner').length>=20)return toast('페이지가 20개라 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
+    if(sites.filter(x=>x.role==='owner').length>=pageCap())return toast('페이지가 '+pageCap()+'개를 채워 새로 공개할 수 없어요. 기존 페이지는 유지돼요.')
     await changeSite('',false,false)
     if(rev)return
    }
