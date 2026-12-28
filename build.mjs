@@ -11,7 +11,7 @@ if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw 
 write(file,code.replaceAll(/userId:Or\(([OdK])\)/g,"userId:($1||null)").replace('if(r)await X.logout','await X.logout').replace('T.role==="customer"?n("button",{type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"', 'T.role==="customer"?n("button",{hidden:true,type:"button",disabled:Pe,onClick:()=>p({kind:"grant-staff"').replace('placeholder:"예: ABCDE-23456"','placeholder:"GP- 접수번호 입력"').replace('z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})','z.receipt&&s("p",{className:"mt-3 text-xs font-bold",children:"접수번호 "+z.receipt}),z.message&&s("p",{className:"mt-3 text-sm leading-relaxed text-[var(--dim)]",children:z.message})'));
 
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public']);
-const scripts='<script src="/delivery.js"></script><script src="/members.js"></script>';
+const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
@@ -184,6 +184,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       step>0&&s('button',{type:'button',disabled:pending,onClick:()=>move(step-1),children:'이전'}),
       s('button',{type:'submit',disabled:pending,children:pending?action+' 중…':login&&step?'로그인':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
     ]}),
+    !step&&s('gp-kakao',{}),
     login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'mailto:hello@gujopick.com',children:'초기화 문의'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
   ]});
 }
@@ -448,7 +449,7 @@ const target='public/assets/index-vf1xhrg0.js'
 const anchor='n(Zi,{title:"내 신청과 진행 상태"'
 const main=read(target)
 if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
-const mainNew=main.replace(anchor,'s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
+const mainNew=main.replace(anchor,'s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
 .replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
