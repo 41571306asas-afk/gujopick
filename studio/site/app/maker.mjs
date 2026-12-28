@@ -52,7 +52,7 @@ const got=()=>understand(W.industry,W.choice),pack=()=>got().pack
 // 미리보기와 서버가 같은 함수로 만들므로 여기서 본 모습이 그대로 만들어진다.
 const SAMPLE={shop:'우리 가게',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00'}
 const make=(pkg,p,label,info)=>pkg.kind==='orig'?composeOrig(pkg,{label,info,pack:p}):compose(pkg,p,{label,info})
-function wizard(){[pickTemplate,pickIndustry,seeResult,fillInfo,fillPhotos][W.step-1]()}
+function wizard(){live();[pickTemplate,pickIndustry,seeResult,fillInfo,fillPhotos][W.step-1]()}
 async function advance(){
  try{
   if(W.step===1){if(!W.tpl)throw Error('견본을 골라 주세요.');W.pkg=await pkgOf(W.tpl);if(W.industry.trim()&&pack()){W.step=3;return wizard()}} // 업종을 이미 적었으면 다시 묻지 않고 완성 화면으로 간다
@@ -63,6 +63,27 @@ async function advance(){
  }catch(e){toast(e.message)}
 }
 let cat='',find=''
+// 업종을 적으면 견본 그림 위에 그 업종으로 만든 실제 첫 화면을 그린다. 보이는 것만, 한 번에 둘씩 만들고 멀리 지나가면 지운다.
+const LIVE={turn:0,io:null}
+function live(p,label){
+ LIVE.io?.disconnect();const turn=++LIVE.turn;if(!p||!('IntersectionObserver' in window)||navigator.connection?.saveData)return
+ const wait=[],seen=new Set();let run=0
+ const next=()=>{while(run<2&&wait.length&&turn===LIVE.turn){const f=wait.shift();if(seen.has(f)&&!$('iframe',f)){run++;draw(f).catch(()=>{}).finally(()=>{run--;next()})}}}
+ const draw=async f=>{
+  const pkg=await pkgOf(f.closest('[data-t]').dataset.t),html=await pageOf(make(pkg,p,label,SAMPLE),{tpl:pkg});if(turn!==LIVE.turn||!seen.has(f))return
+  const v=document.createElement('iframe'),k=f.clientWidth/1280;v.setAttribute('sandbox','allow-scripts');v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.transform=`scale(${k})`
+  await new Promise(ok=>{const t=setTimeout(ok,6000);v.onload=()=>{clearTimeout(t);setTimeout(ok,700)};v.srcdoc=html;f.append(v)});if(turn===LIVE.turn&&seen.has(f))f.classList.add('live')
+ }
+ LIVE.io=new IntersectionObserver(es=>{for(const e of es){const f=e.target;if(e.isIntersecting){seen.add(f);if(!wait.includes(f))wait.push(f)}else{seen.delete(f);$('iframe',f)?.remove();f.classList.remove('live')}}next()},{rootMargin:innerWidth<700?'80px':'240px'})
+ $$('.tpl:not(.old) figure').forEach(f=>LIVE.io.observe(f))
+}
+// 무엇을 어디까지 알아들었는지 그대로 알린다.
+function saying(g,typed){
+ const n=`<b>${h(g.label)}</b>`;if(!g.pack)return `<b>${h(typed)}</b>도 만들 수 있어요. 모습을 고르면 업종을 한 번만 더 여쭤볼게요.`
+ if(g.miss)return `${n} 홈페이지로 만들어 드려요. ‘${h(g.miss)}’에 맞는 글과 사진은 시작한 뒤 바꿔 주세요.`
+ if(g.photo)return `${n} 홈페이지로 만들어 드려요. ‘${h(g.photo)}’ 사진은 아직 없어 비슷한 사진으로 채웠어요. 시작한 뒤 바꿔 주세요.`
+ return `${n} 홈페이지로 만들어 드려요. 마음에 드는 모습을 고르세요.`
+}
 // 업종의 성격에 어울리는 견본을 앞에 보여준다. 나머지도 모두 쓸 수 있다.
 const NEAR={food:['restaurant','bakery','cafe','bar','cinematic','pension-04','panels'],stay:['stay','pension-07','pension-06','supercar','towns','class','gym'],shop:['mall','supercar-device','car','wear-knit','fashion','nail'],buy:['fork','gauge','mall','supercar-device'],book:['hair','nail','pilates','look','margin','wave'],class:['gym','class','pilates','pension-05'],quote:['detailing','company','wave','panels'],b2b:['company','margin','look']}
 function pickTemplate(){
@@ -73,11 +94,12 @@ function pickTemplate(){
   // 견본 이름을 찾은 것이 아니면 업종으로 알아듣는다. 어떤 업종을 적어도 견본은 모두 쓸 수 있다.
   const p=pack(),named=q&&titled.length&&!p,hit=t=>q&&[t.title,t.category,...(p?[]:[t.summary,...(t.industries||[]).map(name)])].join(' ').toLowerCase().includes(q),near=NEAR[p?.kind]||[],rank=t=>hit(t)?0:near.includes(t.id)?1+near.indexOf(t.id):99
   const half=!p&&(q.length<2||/[ㄱ-ㅣ]/.test(q)),list=named?titled:q||p?[...inCat].sort((a,b)=>rank(a)-rank(b)):inCat,say=$('.found')
-  say.hidden=named||half;say.innerHTML=say.hidden?'':p?`<b>${h(got().label)}</b> 홈페이지로 만들어 드려요. 마음에 드는 모습을 고르세요.`:`<b>${h(find.trim())}</b>도 만들 수 있어요. 모습을 고르면 업종을 한 번만 더 여쭤볼게요.`
-  $('.tpls').innerHTML=list.map(t=>`<div class="tcell"><button type="button" class="tpl ${t.engine===2?'':'old'}" data-t="${h(t.id)}" aria-pressed="${W.tpl===t.id}"><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${(t.flags||[]).map(f=>`<em>${flags[f]||''}</em>`).join('')}${t.price==='paid'?'<em>유료</em>':''}<p>${h(t.engine===2?t.category:t.category+' · 기존 편집 화면')}</p></button>${t.engine===2?`<button type="button" class="link" data-p="${h(t.id)}">${p?h(got().label)+' 미리보기':'미리보기'}</button>`:''}</div>`).join('')||'<p>이 카테고리에는 견본이 없습니다.</p>'
+  say.hidden=named||half;say.innerHTML=say.hidden?'':saying(got(),find.trim())
+  $('.tpls').innerHTML=list.map(t=>`<div class="tcell"><button type="button" class="tpl ${t.engine===2?'':'old'}" data-t="${h(t.id)}" aria-pressed="${W.tpl===t.id}"><figure>${thumb(t)}</figure><b>${h(t.title)}</b>${(t.flags||[]).map(f=>`<em>${flags[f]||''}</em>`).join('')}${t.price==='paid'?'<em>유료</em>':''}<p>${h(t.engine===2?t.category:t.category+' · 기존 편집 화면')}</p></button>${t.engine===2?`<button type="button" class="link" data-p="${h(t.id)}">미리보기</button>`:''}</div>`).join('')||'<p>이 카테고리에는 견본이 없습니다.</p>'
+  live(half||named?null:p,got().label)
  }
  draw()
- let wait;$('.tools input').oninput=e=>{find=e.target.value;W.choice='';const v=find.trim();W.industry=v&&(understand(v).how==='exact'||!templates.some(t=>t.title.toLowerCase().includes(v.toLowerCase())))?v:'';clearTimeout(wait);wait=setTimeout(draw,120)};$('.tools select').onchange=e=>{cat=e.target.value;draw()}
+ let wait;$('.tools input').oninput=e=>{find=e.target.value;W.choice='';const v=find.trim();W.industry=v&&(understand(v).how==='exact'||!templates.some(t=>t.title.toLowerCase().includes(v.toLowerCase())))?v:'';clearTimeout(wait);wait=setTimeout(draw,350)};$('.tools select').onchange=e=>{cat=e.target.value;draw()}
  $('.tpls').onclick=async e=>{
   const p=e.target.closest('[data-p]'),b=e.target.closest('[data-t]')
   if(p)return preview(p.dataset.p)
