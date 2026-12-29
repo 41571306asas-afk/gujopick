@@ -41,6 +41,6 @@ export function businessOrder(s,u,profile,test,now,o={}){
 export function domainRequest(o,b){
  const host=String(b.domain||'').toLowerCase().trim()
  need(o.profile&&o.paid&&o.status==='정식 운영'&&!o.custom?.active,'정식 운영 중인 홈페이지에서 신청하세요.')
- need(host.length<250&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)&&!/(^|\.)(gujopick\.com|vercel\.app|localhost|local|internal)$/.test(host),'소유한 도메인만 입력하세요.')
+ need(host.length<250&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)&&!/(^|\.)(gujopick\.com|gujo\.me|vercel\.app|localhost|local|internal)$/.test(host),'소유한 도메인만 입력하세요.')
  o.custom={host,token:randomUUID()}
 }

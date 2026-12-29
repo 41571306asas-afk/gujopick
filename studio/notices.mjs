@@ -34,7 +34,7 @@ export function subscribe(s,u,value,remove){
 }
 export async function dispatch(value,key,send=fetch){
  const url=endpoint(value)
- const unsigned=base({alg:'ES256',typ:'JWT'})+'.'+base({aud:url.origin,exp:Math.floor(Date.now()/1000)+1800,sub:'https://gujopick.com/'})
+ const unsigned=base({alg:'ES256',typ:'JWT'})+'.'+base({aud:url.origin,exp:Math.floor(Date.now()/1000)+1800,sub:'https://gujo.me/'})
  const token=unsigned+'.'+sign('sha256',Buffer.from(unsigned),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
  const {x,y}=createPublicKey(key).export({format:'jwk'})
  const pub=Buffer.concat([Buffer.from([4]),Buffer.from(x,'base64url'),Buffer.from(y,'base64url')]).toString('base64url')

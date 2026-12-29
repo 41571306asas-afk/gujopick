@@ -147,7 +147,7 @@ function PhotoStrip({people,stats}){
      text(winners.join(' · '),655,1150+151*i,49,ink,626)
     })
    }
-   text('gujopick.com/p/'+people.map(p=>p.slug).join('+'),540,1760,39,pair?'white':ink)
+   text('gujo.me/p/'+people.map(p=>p.slug).join('+'),540,1760,39,pair?'white':ink)
    text('구조픽  ×  MINI ME',540,1850,38,pair?'white':ink)
    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.95))
    if(!blob)throw Error()
@@ -254,7 +254,7 @@ function Form({invite,onPreview}){
  {!live&&<p className="notice">무료 데모 · 사진은 기기에만 남고 예시 캐릭터가 사용돼요. 주소 선점과 공개 등록은 준비 중이에요.</p>}
  <div className="switch">{['일반','사장님'].map((v,i)=><button key={v} type="button" aria-pressed={owner===!!i} onClick={()=>mode(!!i)}>{v}</button>)}</div>
  <div className="two">{field('name','이름','김민준',18)}{field('en','영문 이름','MINJUN',22)}</div>
- <label>내 이름 주소, 뺏기기 전에 선점하세요<div className="slug"><b>gujopick.com/p/</b><input required value={p.slug} placeholder="내이름" maxLength={20} onChange={e=>patch('slug',norm(e.target.value))}/></div></label>
+ <label>내 이름 주소, 뺏기기 전에 선점하세요<div className="slug"><b>gujo.me/p/</b><input required value={p.slug} placeholder="내이름" maxLength={20} onChange={e=>patch('slug',norm(e.target.value))}/></div></label>
  <div aria-live="polite" className={'hint '+(check.available?'ok':'')}>{!slug?'한글, 영문, 숫자, 밑줄과 하이픈을 쓸 수 있어요.':!valid(slug)?'한글, 영문 또는 숫자로 시작해 주세요.':check.failed?'주소 조회가 지연되고 있어요.':check.slug!==slug?'확인 중…':check.available?(live?'사용할 수 있는 주소예요.':'데모에서 사용할 수 있는 주소예요.'):'이미 선점된 주소예요'}
  {check.available===false&&check.ideas.map(x=><button type="button" key={x} onClick={()=>patch('slug',x)}>{x}</button>)}</div>
  <b>미니미 배경색</b><div className="palette">{Object.entries(themes).map(([k,[label,color]])=><button key={k} type="button" aria-pressed={p.theme===k} onClick={()=>patch('theme',k)} style={{'--dot':color}}>{label}</button>)}</div>
@@ -435,7 +435,7 @@ export default function Mini(){
   show({people,preview:true});window.scrollTo(0,0)
  }
  return <><Head><title>{view?view.people.map(p=>p.name).join(' + ')+' · 구조픽 미니 프로필':'무료 미니 프로필 만들기 · AI 캐릭터와 QR 코드 | 구조픽'}</title><meta name="viewport" content="width=device-width, initial-scale=1"/></Head>
- <header className="top"><a href="/" className="logo">구조픽<span>MINI ME</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
+ <header className="top"><a href="/" className="logo"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style={{display:'inline-block',width:28,height:28,verticalAlign:-7,marginRight:6}}/>구조픽<span>MINI ME</span></a><a href={view?'/profile':'/p/minjun'}>{view?'내 프로필 만들기':'완성 예시'} ↗</a></header>
  <main>{error?<p className="notice">{error}</p>:<>
  <div hidden={!!view||!ready||typeof window!=='undefined'&&location.pathname.startsWith('/p/')}>
  <Form invite={invite} onPreview={preview}/>

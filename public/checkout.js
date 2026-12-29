@@ -1,3 +1,5 @@
+import {DEMO_SHOP,demoToken,demoNav} from './demo-commerce-client.js'
+import {bookingPage} from './booking.js?v=demo1'
 const $=s=>document.querySelector(s),app=$('#app'),error=$('#err')
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const won=n=>Number(n).toLocaleString('ko-KR')+'원'
@@ -5,8 +7,8 @@ const link=(label,url)=>'<a class="btn" href="'+esc(url)+'">'+esc(label)+'</a>'
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 const box=(h,b)=>'<article><h2>'+esc(h)+'</h2>'+b+'</article>'
 const view=(h,b)=>{app.innerHTML='<h1>'+esc(h)+'</h1>'+b;scrollTo(0,0)}
-const note='<p class="muted">카드·해외 결제와 자동 청구는 아직 이용할 수 없습니다.</p>'
-const shopURL=id=>'https://gujopick.com/checkout.html?shop='+encodeURIComponent(id)
+const note='<p class="muted">카드·간편결제는 페이플 가맹점 승인 및 연동 검증 후 제공됩니다. 현재 카드 정보를 수집하거나 결제하지 않습니다.</p>'
+const shopURL=id=>(['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/checkout.html?shop='+encodeURIComponent(id)
 const params=new URLSearchParams(location.search),receipt=new URLSearchParams(location.hash.slice(1)).get('receipt')
 const button=(label,fn,main=false)=>{
  const b=document.createElement('button');b.type='button';b.textContent=label;if(main)b.className='primary'
@@ -14,6 +16,7 @@ const button=(label,fn,main=false)=>{
  return b
 }
 async function api(p){
+ if(p.source===DEMO_SHOP)p={...p,demoToken:demoToken()}
  const res=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
  const d=await res.json()
  if(d.login){
@@ -32,7 +35,7 @@ async function checkout(channel,source,items){
  const bank=q.deposit
  let info=channel==='main'?box('입금 대기',bank?.account?row('입금 계좌',esc(bank.bank)+' '+esc(bank.account))+row('예금주',esc(bank.holder))+(bank.code?row('입금자 코드',esc(bank.code)):'')+'<small>기존 신청 내역입니다. 이미 송금했다면 다시 입금하지 마세요. 담당자 확인 후 반영됩니다.</small>':'담당자와 협의한 입금 방법을 확인해 주세요. 이미 신청한 주문은 다시 접수할 필요가 없습니다.'):box('결제 전 안내','<p>판매자에게 주문 요청만 전달됩니다. 상품 가격과 수량을 확인해 주세요. 결제, 배송 및 재고 확보는 이루어지지 않습니다.</p>'+(channel==='me'?'<small>기존 ME 접수증을 계정에 연결합니다. 접수 취소는 판매자에게 요청하세요.</small>':'<small>배송지와 배송 비용은 판매자와 별도로 협의해 주세요.</small>')+'<label><input type="checkbox" id="agree"> 결제 전 주문 요청에 동의합니다.</label>')
  view('주문서',box(channel==='me'?'구조픽 ME':channel==='main'?'구조픽 서비스':'쇼핑몰 상품',lines(q))+note+info)
- if(channel==='main'){app.insertAdjacentHTML('beforeend',link('내 프로젝트','/projects.html'));return}
+ if(channel==='main'){app.insertAdjacentHTML('beforeend',box('결제 수단','<div class="row"><span>무통장입금</span><b>이용 가능</b></div><div class="row"><span>카드 · 간편결제</span><button disabled type="button">준비 중</button></div>')+link('내 프로젝트','/projects.html'));return}
  const key=crypto.randomUUID()
  app.append(button(channel==='me'?'내 주문에 연결':'주문 요청 보내기',async()=>{
   if(!$('#agree').checked)throw Error('주문 요청에 동의해 주세요.')
@@ -54,7 +57,7 @@ function freight(section,d,channel,source){
  section.append(form)
 }
 async function store(source,channel){
- const base={cart:'v3',channel,source},s=await api({...base,op:'store'})
+ const demo=source===DEMO_SHOP,base={cart:'v3',channel,source},s=await api({...base,op:'store'})
  if(!s)return
  const key='gp-cart/3/'+channel+'/'+source
  const fee=sum=>s.threshold>0&&sum>=s.threshold?0:s.fee
@@ -63,14 +66,15 @@ async function store(source,channel){
  try{cart=JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>s.items.some(i=>i.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0)}catch{}
  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify(cart))}catch{}}
  const product=x=>s.items.find(i=>i.id===x.id)
- const title=channel==='me'?'구조픽 ME':'쇼핑몰'
- const image=i=>/^(https:\/\/|\/assets\/|data:image\/(jpeg|png|webp);base64,)/i.test(i.photo||'')?'<img class="cover" alt="'+esc(i.label)+'" referrerpolicy="no-referrer" src="'+esc(i.photo)+'">':'<div class="cover empty">상품 이미지 준비 중</div>'
+ const title=demo?'모노 옷장 · 체험':channel==='me'?'구조픽 ME':'쇼핑몰'
+ const image=i=>/^(https:\/\/|\/assets\/|\/wear\/p\/|data:image\/(jpeg|png|webp);base64,)/i.test(i.photo||'')?'<img class="cover" alt="'+esc(i.label)+'" referrerpolicy="no-referrer" src="'+esc(i.photo)+'">':'<div class="cover empty">상품 이미지 준비 중</div>'
  function screen(name,markup,back){
   error.textContent=''
   view(name,markup)
   const nav=document.createElement('nav')
   nav.append(button(back?'‹ 이전':'상품 목록',back||browse),button('장바구니 ('+cart.reduce((n,x)=>n+x.qty,0)+')',basket))
   app.prepend(nav)
+  if(demo)app.insertAdjacentHTML("afterbegin",demoNav)
  }
  function browse(){
   screen(title,'<p class="muted">'+esc(terms)+'</p><div id="cards"></div>')
@@ -99,7 +103,8 @@ async function store(source,channel){
   screen('상품 상세','<article class="product">'+image(i)+'<div><h2>'+esc(i.label)+'</h2><p class="price">'+won(i.price)+'</p><p class="desc">'+esc(i.description||'')+'</p><small>'+esc(terms)+'</small>'+(opts.length?'<label>옵션<select id="choice">'+opts.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label>':'')+'<div id="qty"></div><strong id="sum"></strong></div></article>',browse)
   if(!i.available){$('#qty').textContent='품절';return}
   if(prev?.choice&&$('#choice'))$('#choice').value=prev.choice
-  let n=Math.min(prev?.qty||1,i.available)
+  const picked=!prev&&first===i&&/^[1-9][0-9]?$/.test(params.get('qty')||'')?Number(params.get('qty')):null
+  let n=Math.min(picked||prev?.qty||1,i.available)
   const price=v=>{n=v;$('#sum').textContent='상품 금액 '+won(v*i.price)}
   $('#qty').append(step(i,n,price));price(n)
   app.append(button(prev?'장바구니 수정':'장바구니 담기',()=>{
@@ -123,7 +128,7 @@ async function store(source,channel){
    $('#goods').append(el)
   }
   bill()
-  app.append(button('계속 쇼핑하기',browse),button('배송지 입력',async()=>{
+  app.append(button('계속 쇼핑하기',browse),button(demo?'주문서 확인':'배송지 입력',async()=>{
    if(cart.some(x=>x.qty>product(x).available))throw Error('재고가 부족합니다. 수량을 확인해 주세요.')
    if(s.fee==null)throw Error('판매자가 배송비를 설정한 후 주문할 수 있습니다.')
    const input={...base,items:cart.map(x=>({...x}))}
@@ -131,7 +136,7 @@ async function store(source,channel){
    if(!q)return
    if(JSON.stringify(cart)!==JSON.stringify(input.items))return basket()
    if(cart.some(x=>!q.lines.some(l=>l.id===x.id&&l.rev===product(x).rev))||q.lines.at(-1).price!==fee(q.amount-q.lines.at(-1).price))throw Error('상품 또는 배송비가 변경됐습니다. 새로고침해 주세요.')
-   address(q,input)
+   if(demo)review(q,input);else address(q,input)
   },true))
  }
  function address(q,input){
@@ -148,19 +153,35 @@ async function store(source,channel){
   }
  }
  function review(q,input){
-  screen('주문서',box(title,lines(q))+box('배송지',destination(delivery)+'<label><input type="checkbox" id="agree"> 주문 요청 및 배송을 위해 판매자에게 이름·전화번호·주소를 제공합니다. 동의하지 않으면 주문할 수 없습니다. 구조픽은 취소 시 즉시, 접수 후 30일이 지나면 자동 삭제합니다.</label>')+'<small>결제와 재고 확보는 진행되지 않습니다.</small>',()=>address(q,input))
+  screen('주문서',box(title,lines(q))+(demo?box('체험 주문','<p>실제 결제·배송 없이 접수번호를 발급합니다.</p><label><input type="checkbox" id="agree"> 체험 주문 접수에 동의합니다.</label>'):box('배송지',destination(delivery)+'<label><input type="checkbox" id="agree"> 주문 요청 및 배송을 위해 판매자에게 이름·전화번호·주소를 제공합니다. 동의하지 않으면 주문할 수 없습니다. 구조픽은 취소 시 즉시, 접수 후 30일이 지나면 자동 삭제합니다.</label>'))+'<small>결제와 재고 확보는 진행되지 않습니다.</small>',()=>demo?basket():address(q,input))
   const id=crypto.randomUUID()
   app.append(button('주문 요청 보내기',async()=>{
-   if(!$('#agree').checked)throw Error('배송 정보 제공에 동의해 주세요.')
+   if(!$('#agree').checked)throw Error(demo?'체험 주문에 동의해 주세요.':'배송 정보 제공에 동의해 주세요.')
    const r=await api({...input,op:'request',key:id,delivery,amount:q.amount,expected:q.lines,consent:true})
    if(!r)return
    cart=[];save();delivery={}
-   history.replaceState(null,'','/checkout.html')
-   view('주문 요청을 접수했어요',box('결제 전',lines(q))+link('내 주문 확인','/checkout.html'))
+   history.replaceState(null,'',demo?'/checkout.html?demoHistory=1':'/checkout.html')
+   view('주문 요청을 접수했어요',box(demo?'체험 접수 완료 · 결제 없음':'결제 전',lines(q)+'<small>주문 번호 '+esc(r.id)+'</small>')+link(demo?'체험 접수 내역':'내 주문 확인',demo?'/checkout.html?demoHistory=1':'/checkout.html')+(demo?demoNav:''))
   },true))
  }
  const first=s.items.find(x=>x.id===params.get('item'))
- if(first)detail(first);else if(params.has('basket'))basket();else browse()
+ if(params.has('nativeCart')){
+  const raw=params.get('nativeCart');let incoming
+  try{if(raw.length>7000)throw Error();incoming=JSON.parse(raw)}catch{}
+  const seen=new Set()
+  const valid=Array.isArray(incoming)&&incoming.length>0&&incoming.length<=30&&incoming.every(x=>{
+   if(!x||typeof x.id!=='string'||typeof x.choice!=='string'||seen.has(x.id))return false
+   seen.add(x.id);const i=s.items.find(y=>y.id===x.id),opts=i?.options||[]
+   return i&&Number.isInteger(x.qty)&&x.qty>=1&&x.qty<=Math.min(99,i.available)&&(opts.length?opts.includes(x.choice):x.choice==='')
+  })
+  history.replaceState(null,'','/checkout.html?'+channel+'='+encodeURIComponent(source)+'&basket=1')
+  if(!valid){browse();error.textContent='선택한 상품, 옵션 또는 재고가 변경되었습니다. 실제 상품을 다시 선택해 주세요.'}
+  else{
+   const items=incoming.map(x=>({id:x.id,qty:x.qty,choice:x.choice}))
+   screen('주문 상품 확인',items.map(x=>'<article><strong>'+esc(product(x).label)+'</strong><p>'+esc(x.choice)+' · '+x.qty+'개 · '+won(product(x).price*x.qty)+'</p></article>').join('')+'<p>판매자가 등록한 현재 가격과 재고를 기준으로 확인합니다.'+(cart.length?' 계속하면 기존 장바구니가 교체됩니다.':'')+'</p>',browse)
+   app.append(button('선택한 상품으로 주문서 계속',()=>{cart=items;save();basket()},true))
+  }
+ }else if(first)detail(first);else if(params.has('basket'))basket();else browse()
 }
 function destination(d){
  return '<p>'+esc(d.name)+' · '+esc(d.phone)+'<br>['+esc(d.zip)+'] '+esc(d.street)+' '+esc(d.detail)+'</p>'
@@ -185,6 +206,7 @@ async function list(){
   const section=document.createElement('article')
   section.innerHTML='<h2>'+esc(p.label)+' 쇼핑몰</h2>'+link('상점 보기',shopURL(p.id))
   freight(section,d,'shop',p.id)
+  section.insertAdjacentHTML('beforeend',link('예약 관리','/checkout.html?manageBooking='+encodeURIComponent(p.id)))
   section.append(button('상점 주소 복사',async()=>{await navigator.clipboard.writeText(shopURL(p.id));error.textContent='주소를 복사했습니다.'}),button('상품 등록',()=>edit(p.id)))
   for(const x of d.catalog.filter(x=>x.project===p.id)){
    const r=document.createElement('div');r.className='row';r.innerHTML='<span>'+esc(x.label)+'<small>'+won(x.price)+' · 재고 '+x.available+' · '+(x.visible?'공개':'비공개')+'</small></span>'
@@ -193,19 +215,54 @@ async function list(){
   app.append(section)
  }
  if(d.projects.length||d.requests.some(r=>r.selling)){
-  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 매월 초기화하지 않습니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
+  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 채널별 한국 시간 기준 월 누적 금액으로 수수료를 계산합니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
  }
+ if(d.settlement?.length)app.insertAdjacentHTML('beforeend',box('월별 정산 내역',d.settlement.map(x=>'<div style="border-top:1px solid #ddd;padding:12px 0"><b>'+esc(x.month)+' · '+(x.channel==='me'?'ME':'쇼핑몰')+'</b>'+row('승인 금액',won(x.gross))+row('환불 금액',won(x.refunds))+row('플랫폼 수수료',won(x.platform))+row('PG 수수료·세금 차감 전 금액',won(x.before_pg))+'</div>').join('')+'<small>실제 지급액이 아닙니다. 페이플 실제 정산 자료와 대사한 후 송금합니다.</small>'))
  app.insertAdjacentHTML('beforeend','<h2>최근 주문 요청</h2>')
  if(!d.requests.length)app.insertAdjacentHTML('beforeend','<small>주문 요청이 없습니다.</small>')
  for(const q of d.requests){
   const section=document.createElement('article')
   section.innerHTML='<small>'+esc(q.created.slice(0,10))+' · '+(q.selling?'판매':q.mine?'구매':'관리')+' · '+(q.channel==='me'?'ME':'쇼핑몰')+' · '+(q.state==='cancelled'?'요청 취소':'결제 전')+'</small>'+lines(q)+'<small>'+esc(q.id)+'</small>'
   if(q.delivery)section.insertAdjacentHTML('beforeend',destination(q.delivery))
-  if(q.mine&&q.state==='requested'&&(q.channel==='shop'||q.cart_source))section.append(button('요청 취소',async()=>{if(confirm('이 주문 요청을 취소할까요?')&&await api({op:'cancel',id:q.id}))await list()}))
+  if(q.channel==='shop'&&q.fulfillment){
+   const stage={new:'신규 주문',accepted:'접수 완료',shipped:'배송 중',completed:'거래 완료'}[q.fulfillment]
+   section.insertAdjacentHTML('beforeend','<div class="row"><span>'+esc(stage)+'</span><b>'+(!q.captured?'미결제':q.paid===q.amount?'결제 확인':q.paid===0?'환불 완료':'부분 환불')+'</b></div>')
+   if(q.tracking)section.insertAdjacentHTML('beforeend','<small>'+esc(q.carrier)+' · '+esc(q.tracking)+'</small>')
+   const update=async(op,extra={})=>{if(await api({op,id:q.id,rev:q.fulfillmentRev,...extra}))await list()}
+   if(q.selling&&q.state==='requested'){
+    if(q.fulfillment==='new')section.append(button('주문 접수',()=>update('sellerAccept')))
+    if(!q.captured&&!q.stockHeld&&['new','accepted'].includes(q.fulfillment))section.append(button('주문 거절',async()=>{if(confirm('미결제 주문을 거절할까요?'))await update('sellerReject')}))
+    if(q.captured&&q.paid===q.amount&&q.fulfillment==='accepted'&&!(q.refunds||[]).some(r=>['requested','approved'].includes(r.state))){
+     const f=document.createElement('form');f.innerHTML='<label>택배사<input name="carrier" required maxlength="40"></label><label>송장 번호<input name="tracking" required maxlength="60"></label><button type="submit">배송 등록</button>'
+     f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await update('sellerShip',{carrier:f.carrier.value,tracking:f.tracking.value})}catch(e){error.textContent=e.message}finally{btn.disabled=false}}
+     section.append(f)
+    }
+    if(q.fulfillment==='shipped'&&q.paid===q.amount)section.append(button('배송 완료',()=>update('sellerComplete')))
+   }
+  }
+
+  if(q.mine&&!q.captured&&!q.stockHeld&&q.state==='requested'&&(q.channel==='shop'||q.cart_source))section.append(button('요청 취소',async()=>{if(confirm('이 주문 요청을 취소할까요?')&&await api({op:'cancel',id:q.id}))await list()}))
+  if(q.stockAttention&&q.selling)section.insertAdjacentHTML('beforeend','<p>재고 복원 수동 확인 필요 · 상품 관리에서 재고를 확인해 주세요.</p>')
+  if(q.stockHeld)section.insertAdjacentHTML('beforeend','<p>재고 확보 · 결제 승인 확인 중</p>')
+  const refunds=q.refunds||[]
+  for(const r of refunds){
+   section.insertAdjacentHTML('beforeend','<p>환불 '+won(r.amount)+' · '+esc(({requested:'요청',approved:'승인 대기 (송금 전)',rejected:'거절',completed:'PG 확인 완료'})[r.state])+'<small>'+esc(r.reason)+'</small></p>')
+   if(q.selling&&r.state==='requested')for(const approve of [true,false])section.append(button(approve?'환불 요청 승인':'환불 요청 거절',async()=>{if(confirm(approve?'환불 요청만 승인합니다. 실제 송금은 하지 않습니다.':'환불 요청을 거절할까요?')&&await api({op:'refundDecision',id:r.id,approve}))await list()}))
+  }
+  if((q.mine||q.selling)&&q.paid>0&&!refunds.some(r=>['requested','approved'].includes(r.state))){
+   const f=document.createElement('form');f.innerHTML='<label>환불 요청 금액<input type="number" name="amount" min="1" max="'+q.paid+'" required value="'+q.paid+'"></label><label>환불 사유<input name="reason" required maxlength="200"></label><button>환불 요청</button><small>실제 결제 취소 또는 송금이 아닙니다.</small>'
+   f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{if(await api({op:'refundRequest',id:q.id,amount:+f.amount.value,reason:f.reason.value.trim()}))await list()}catch(e){error.textContent=e.message}finally{b.disabled=false}};section.append(f)
+  }
   app.append(section)
  }
 }
+async function demoHistory(){
+ const r=await api({op:'demoList',source:DEMO_SHOP,channel:'shop'});if(!r)return
+ view('내 체험 접수 내역',demoNav+box('주문',r.orders.length?r.orders.map(x=>'<section>'+lines(x)+'<small>접수번호 '+esc(x.id)+'</small></section>').join(''):'접수된 주문이 없습니다.')+box('예약',r.bookings.length?r.bookings.map(x=>'<section>'+row(esc(x.label),won(x.amount))+'<p>'+esc(x.date)+' ~ '+esc(x.checkout)+'</p><small>접수번호 '+esc(x.id)+'</small></section>').join(''):'접수된 예약이 없습니다.'))
+}
 async function init(){
+ if(params.has('demoHistory'))return demoHistory()
+ if(params.has('booking')||params.has('manageBooking'))return bookingPage(params.get('booking')||params.get('manageBooking'),params.has('manageBooking'))
  if(receipt)return checkout('me',receipt)
  if(params.has('main'))return checkout('main',params.get('main'))
  if(params.has('shop'))return store(params.get('shop'),'shop')

@@ -16,7 +16,7 @@ const OPTIONS=[
  {id:"form",name:"예약/문의 폼 + 문자 알림",price:29000},{id:"place",name:"네이버 플레이스·지도 연동",price:19000},
  {id:"insta",name:"인스타 피드 연동",price:19000}];
 const MONTHLY=[{id:"maint",name:"유지보수",price:19900},{id:"review",name:"리뷰 관리 구독",price:19900},{id:"care",name:"관리 플랜",price:9900}];
-const logoHTML=`<span class="blocks"><i></i><i class="b"></i><i></i><i></i></span>`;
+const logoHTML=`<img src="/brand/mark.webp?v=1" width="34" height="34" alt="">`;
 
 // ---------- 원본 재현 강화: 실사 영상 · 시네마틱 · 인터랙티브 (app.js 내장) ----------
 const GP_VID={

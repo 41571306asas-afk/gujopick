@@ -10,7 +10,7 @@ const apps=[[/KAKAOTALK/i,'kakao'],[/Barcelona/,'threads'],[/Instagram/,'instagr
 export function detect(headers,tag=''){
  const ua=String(headers['user-agent']||'');let host=''
  try{host=new URL(String(headers.referer||'')).hostname.toLowerCase().replace(/^(www|m)\./,'').slice(0,80)}catch{}
- if(!/^[a-z0-9.-]+$/.test(host)||/(^|\.)gujopick\.com$/.test(host))host=''
+ if(!/^[a-z0-9.-]+$/.test(host)||/(^|\.)(?:gujopick\.com|gujo\.me)$/.test(host))host=''
  const mobile=/Mobi|Android|iPhone|iPad/i.test(ua)||headers['sec-ch-ua-mobile']==='?1'
  return {source:tags[tag]||(host&&(hosts.find(x=>x[0].test(host))?.[1]||'web'))||apps.find(x=>x[0].test(ua))?.[1]||'direct',host,mobile}
 }

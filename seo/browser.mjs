@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.once('listening',r))
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--disable-gpu']})
 const base='http://127.0.0.1:'+server.address().port
-const paths=[...fs.readFileSync(root+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/gujopick.com([^<]+)/g)].map(m=>m[1])
+const paths=[...fs.readFileSync(root+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/gujo\.me([^<]+)/g)].map(m=>m[1])
 const pathsCount=paths.length
 let records=[]
 async function worker(){
@@ -37,6 +37,6 @@ async function worker(){
  await pg.close()
 }
 await Promise.all([worker(),worker(),worker()])
-if(records.length!==pathsCount||records.some(x=>x.error||x.status!==200||x.errors.length||!x.d[2]||x.d[1]!=='https://gujopick.com'+x.p))process.exitCode=1
-console.log(records.length,records.filter(x=>x.error||x.status!==200||x.errors.length||!x.d[2]||x.d[1]!=='https://gujopick.com'+x.p||x.d[4]>391).slice(0,10))
+if(records.length!==pathsCount||records.some(x=>x.error||x.status!==200||x.errors.length||!x.d[2]||x.d[1]!=='https://gujo.me'+x.p))process.exitCode=1
+console.log(records.length,records.filter(x=>x.error||x.status!==200||x.errors.length||!x.d[2]||x.d[1]!=='https://gujo.me'+x.p||x.d[4]>391).slice(0,10))
 await b.close();server.close()

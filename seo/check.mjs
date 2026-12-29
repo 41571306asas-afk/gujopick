@@ -1,3 +1,4 @@
+import {meMarketingPaths} from './me-topics.mjs'
 import fs from 'node:fs'
 import {parseHTML} from 'linkedom'
 import {XMLParser,XMLValidator} from 'fast-xml-parser'
@@ -30,7 +31,7 @@ for(const url of urls){
  for(const tag of all('script,style'))tag.remove()
  for(const a of all('a[href]')){
   const u=new URL(a.href,url)
-  if(u.origin==='https://gujopick.com'&&u.pathname!==p){
+  if(u.origin==='https://gujo.me'&&u.pathname!==p){
    incoming.add(u.origin+u.pathname)
    if(!urls.includes(u.origin+u.pathname))miss.push(u.pathname)
   }
@@ -46,5 +47,5 @@ for(const url of urls){
 }
 const orphan=urls.filter(u=>!incoming.has(u))
 console.log({pages:urls.length,faq,me,orphan,outside:[...new Set(miss)].slice(0,12),problems:problems.slice(0,12),count:problems.length})
-assert.equal(me,42)
+assert.equal(me,meMarketingPaths.length)
 assert.equal(problems.length+orphan.length,0)

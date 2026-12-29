@@ -12,7 +12,7 @@ async function rpc(op,p,sid='',staff='',ms=15000){
  if(!r.ok&&!d.error)throw Error('sales')
  return d
 }
-// gujopick.com/r/코드 또는 /r/코드-k(보낼 곳). 기록에 실패해도 고객은 그대로 메인으로 간다.
+// gujo.me/r/코드 또는 /r/코드-k(보낼 곳). 기록에 실패해도 고객은 그대로 메인으로 간다.
 export async function visit(req,res){
  res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer')
  const link=parse(req.query.sale)
@@ -37,7 +37,7 @@ export async function sales(req,res,op,p){
  if(op==='qr'){
   if(!parse(p.code))return res.status(400).json({error:'링크를 확인하세요.'})
   const {default:qr}=await import('qrcode')
-  return res.json({src:await qr.toDataURL('https://gujopick.com/r/'+p.code.toLowerCase(),{width:900,margin:3})})
+  return res.json({src:await qr.toDataURL('https://gujo.me/r/'+p.code.toLowerCase(),{width:900,margin:3})})
  }
  const ask=preview?async(o,q)=>(await import('./sample.mjs')).answer(o,q,req.headers.referer||''):(o,q)=>rpc(o,q,read(req,'__Host-gp'),read(req,'__Host-gptm'),28000)
  if(op==='xlsx'){

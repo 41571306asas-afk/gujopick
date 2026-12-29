@@ -1,3 +1,6 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
+import {isRouteName,isReservedHandle,profileURL} from '../studio/profile-address.mjs'
+import {meMarketingPaths} from '../seo/me-topics.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {parseHTML} from 'linkedom'
@@ -6,7 +9,7 @@ const h=file('me.html'),server=file('api/me.js')
 const between=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i,a);return s.slice(i,j)}
 new Function(between(h,'<script>','</script><script defer').slice(8))
 const client=between(h,'function meVia','function bizCheckout')+between(h,'function classifyJob',"$('aiPage').onclick")
-const {meVia,meSignature,mergeLinks,classifyJob}=new Function(client+';return {meVia,meSignature,mergeLinks,classifyJob}')()
+const {meVia,meSignature,mergeLinks,classifyJob}=new Function('location',client+';return {meVia,meSignature,mergeLinks,classifyJob}')({hostname:'gujo.me',origin:'https://gujo.me'})
 const {littlySource,extractProfile,publicDetails}=new Function(between(server,'const esc=','async function publicSite').replace(/^import .*$/gm,'')+';return {littlySource,extractProfile,publicDetails}')()
 for(const url of ['http://litt.ly/a','https://litt.ly@localhost/x','https://litt.ly/../','https://litt.ly/a/b','https://127.0.0.1/a','https://litt.ly/%2f','https://litt.ly.evil.org/a'])assert.throws(()=>littlySource(url))
 assert.equal(littlySource('https://litt.ly/abc_1?x=test'),'https://litt.ly/abc_1')
@@ -16,15 +19,19 @@ assert.equal(mergeLinks(old.rows,old.rows).length,0)
 assert.equal(mergeLinks([],[...old.rows,{url:'javascript:alert(1)'}]).length,1)
 assert.ok(meSignature('한글').endsWith(meVia('한글','dm')))
 assert.equal(new URL(meVia('한글','profile')).searchParams.get('mevia'),'한글')
+for(const host of ['gujo.me','gujopick.com','customer.example']){
+ const via=new Function('location',client+';return meVia')({hostname:host,origin:'https://'+host})
+ assert.equal(new URL(via('test','profile')).hostname,host==='customer.example'?'gujo.me':host)
+}
 for(const [name,type] of [['헤어숍','예약'],['미용실','예약'],['카페','매장'],['쇼핑몰','상품'],['디자이너','작업']])assert.equal(classifyJob(name)[0],type)
-const detail=publicDetails({name:'가게',job:'공방',blocks:[{kind:'text',label:'</script><script>danger'},{kind:'link',label:'secret',hidden:true},{kind:'text',label:'pending',from:Date.now()+86400000}]},'https://gujopick.com/@test','img')
+const detail=publicDetails({name:'가게',job:'공방',blocks:[{kind:'text',label:'</script><script>danger'},{kind:'link',label:'secret',hidden:true},{kind:'text',label:'pending',from:Date.now()+86400000}]},'https://gujo.me/test','img')
 assert.ok(!detail.body.includes('secret')&&!detail.ld.includes('pending')&&!detail.body.includes('<script>'))
 assert.equal(JSON.parse(detail.ld.split('json">')[1].split('</script>')[0]).name,'가게')
 const account=file('api/account.js')
-const buildHandler=new Function('account','preview',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
+const buildHandler=new Function('account','preview','serviceCors','sameOrOfficial',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
 let payload
 const mock=async data=>{payload=data;return {ok:true,status:200,d:data.op==='meRefer'?{ticket:'f'.repeat(64)}:{session:'a'.repeat(64)}}}
-const handler=buildHandler(mock,false)
+const handler=buildHandler(mock,false,serviceCors,sameOrOfficial)
 const res={headers:{},getHeader(k){return this.headers[k]},setHeader(k,v){this.headers[k]=v},status(i){this.code=i;return this},end(){},json(){}}
 await handler({method:'GET',headers:{},query:{mevia:'test',src:'dm'}},res)
 assert.equal(res.code,302);assert.equal(payload.p.channel,'dm')
@@ -45,12 +52,12 @@ assert.equal(await introAPI({LanguageModel:mockLM})('봄','카페'),'봄 카페�
 const dom=parseHTML(h).document
 for(const id of ['moveME','quickME','composeMe'])assert.equal(dom.querySelectorAll('#'+id).length,1)
 const apiSource=server.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler')
-const createME=new Function('readFileSync','path','fetch','account',apiSource)
+const createME=new Function('readFileSync','path','fetch','account','meMarketingPaths','isRouteName','isReservedHandle','profileURL','serviceCors','sameOrOfficial',apiSource)
 for(const index of [true,false]){
  const mockRead=async()=>({ok:true,json:async()=>({doc:{name:'라온',config:{index},blocks:[{kind:'link',label:'메뉴'},{kind:'text',hidden:true,label:'숨김'}]}})})
- const api=createME(()=>h,{join(){return ''}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}))
+ const api=createME(p=>p==='me-show.js'?file('me-show.js'):h,{join(_root,name){return name}},mockRead,async()=>({ok:true,d:{pages:[{handle:'라온',updated:new Date()}]}}),meMarketingPaths,isRouteName,isReservedHandle,profileURL,serviceCors,sameOrOfficial)
  const response={...res,headers:{},send(body){this.body=body}}
- await api({method:'GET',query:{mehandle:'라온'}},response)
+ await api({method:'GET',headers:{host:'gujo.me'},query:{mehandle:'라온'}},response)
  assert.equal(response.code,200)
  assert.equal(response.body.includes('type="application/ld+json"'),index)
  assert.equal(response.headers['X-Robots-Tag'].startsWith('index,'),index)
@@ -59,13 +66,24 @@ for(const index of [true,false]){
 }
 
 
+const sitemapAPI=createME(p=>p==='me-show.js'?file('me-show.js'):h,{join(_root,name){return name}},async()=>{throw Error('No external fetch expected')},async()=>({ok:true,d:{pages:[]}}),meMarketingPaths,isRouteName,isReservedHandle,profileURL,serviceCors,sameOrOfficial)
+const sitemapRes={...res,headers:{},send(body){this.body=body},removeHeader(k){delete this.headers[k]}}
+await sitemapAPI({method:'GET',query:{directory:'1'}},sitemapRes)
+assert.equal(sitemapRes.code,200)
+assert.equal(sitemapRes.headers['Content-Type'],'application/xml; charset=utf-8')
+assert.equal(sitemapRes.headers['X-Robots-Tag'],undefined)
+assert.deepEqual([...sitemapRes.body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),meMarketingPaths.map(p=>'https://gujo.me'+p))
+assert.ok(!sitemapRes.body.includes('/me/editor')&&!sitemapRes.body.includes('/me/dashboard'))
+console.log('ME marketing sitemap coverage:',meMarketingPaths.length)
+
+
 
 const start=h.indexOf('async function composeME(')
 const end=h.indexOf('\n}\n\nconst',start)
 assert.ok(end>start)
 const compose=h.slice(start,end+2)
 const init=new Function('read','fields','photo','classifyJob','localIntro',`
- const blocks=[{kind:'about'},{kind:'link',url:'https://example.org'}],unit=(kind,v)=>({kind,...v}),$=id=>fields[id]||{},deck=()=>{},refresh=()=>{},pushUndo=()=>{},panel=()=>{},toast=()=>{},dxSetPreset=()=>{}
+ const pickBlocks=()=>30,blocks=[{kind:'about'},{kind:'link',url:'https://example.org'}],unit=(kind,v)=>({kind,...v}),$=id=>fields[id]||{},deck=()=>{},refresh=()=>{},pushUndo=()=>{},panel=()=>{},toast=()=>{},dxSetPreset=()=>{}
  let loading=0,customized=false
  ${compose}
  return async()=>{await composeME(true);await composeME(true);return blocks}`)
@@ -106,7 +124,7 @@ console.log('ME editor draft, directory, referral and import checks passed')
  const source=between(h,'const art={','function linkForm(')+between(h,'function rowControls(','designInit();deck();')+between(h,'const sets=[','const pic=')+between(h,'function palette()','function manageBlock(')
  const script=`
  const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('<','&lt;'),blocks=[{id:'test',kind:'goods',label:'<demo>'}],names={goods:'실물 상품'},single=()=>false
- const known='',published=false,photo='',dashboard=()=>{},expand=()=>{},dashView='stats'
+ const pickBlocks=()=>30,known='',published=false,photo='',dashboard=()=>{},expand=()=>{},dashView='stats'
  let activeTab='layout',siteRole='owner'
  function panel(t){activeTab=t;syncStudio()}
  function modal(t,x){$('dialogContent').innerHTML=x}

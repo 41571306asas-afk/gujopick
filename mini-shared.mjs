@@ -1,7 +1,7 @@
-export const origin='https://gujopick.com'
+export const origin='https://gujo.me'
 export const examples={
- minjun:{slug:'minjun',name:'김민준',en:'MINJUN',bio:'매일 쓰고 싶은 화면을 만들어요.',job:'프로덕트 디자이너',links:['https://gujopick.com/'],atlas:'/mini-minjun.webp'},
- yuna:{slug:'yuna',name:'정유나',en:'YUNA',bio:'커피 한 잔으로 동네를 이어요.',job:'바리스타',shop:'오후의 커피',industry:'카페',about:'오후 햇살이 드는 작은 로스터리예요. 직접 볶은 원두로 매일 다른 한 잔을 내립니다.',links:['https://gujopick.com/'],atlas:'/mini-yuna.webp'}
+ minjun:{slug:'minjun',name:'김민준',en:'MINJUN',bio:'매일 쓰고 싶은 화면을 만들어요.',job:'프로덕트 디자이너',links:['https://gujo.me/'],atlas:'/mini-minjun.webp'},
+ yuna:{slug:'yuna',name:'정유나',en:'YUNA',bio:'커피 한 잔으로 동네를 이어요.',job:'바리스타',shop:'오후의 커피',industry:'카페',about:'오후 햇살이 드는 작은 로스터리예요. 직접 볶은 원두로 매일 다른 한 잔을 내립니다.',links:['https://gujo.me/'],atlas:'/mini-yuna.webp'}
 }
 export const reserved=['minjun','yuna','admin','profile','gujopick','api','login','help','support','www','staff','official']
 export const norm=s=>String(s||'').trim().normalize('NFC').toLowerCase()
@@ -61,7 +61,7 @@ export function card(ctx,people,images,story,demo=false){
  const bio=people.map(p=>p.bio).join('  /  ')
  const lines=bio.match(/.{1,25}/gu)||[]
  lines.slice(0,story?4:2).forEach((line,i)=>text(line+(i===(story?3:1)&&lines.length>i+1?'…':''),540,(story?1460:913)+i*(story?56:39),story?40:33,975,'#35435d'))
- const url='gujopick.com/p/'+people.map(p=>p.slug).join('+')
+ const url='gujo.me/p/'+people.map(p=>p.slug).join('+')
  text(demo?'구조픽 미니 프로필 미리보기':url+' 에서 돌려보세요',540,story?1725:1006,story?40:29,985,blue)
  text('구조픽',540,story?1820:1056,story?46:32,400,blue)
 }

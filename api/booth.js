@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
 import {getVercelOidcToken} from '@vercel/oidc'
 import sharp from 'sharp'
@@ -76,11 +77,12 @@ async function pairPrint(images){
  return sharp({create:{width:1440,height:1920,channels:3,background:'white'}}).composite(tiles).jpeg({quality:95}).toBuffer()
 }
 export default async function handler(req,res){
+ if(serviceCors(req,res,'booth'))return
  res.setHeader('Cache-Control','private, no-store')
  const fail=(error,status=400)=>res.status(status).json({error})
  try{
   const daily=Number(env.BOOTH_DAILY_LIMIT??30),maximum=Number(env.MINI_DAILY_LIMIT??200)
-  if(req.method!=='POST'||req.headers.origin!=='https://gujopick.com'||!req.headers['content-type']?.startsWith('application/json'))return fail('잘못된 요청이에요.',403)
+  if(req.method!=='POST'||!['gujopick.com','gujo.me'].includes(req.headers.host)||!sameOrOfficial(req,'booth')||!req.headers['content-type']?.startsWith('application/json'))return fail('잘못된 요청이에요.',403)
   const {op,id,secret,photo,theme=0,consent}=req.body||{}
   const admin=['report','viewprint','forgetprint','online','insights'].includes(op)
   const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)

@@ -2,6 +2,7 @@ import {standaloneSamples} from '../portfolio/sample-pages.mjs'
 import {loopSources} from './loop.mjs'
 import {live,LIVE,tradeCount} from './live.mjs'
 import fs from 'node:fs'
+import {links as brandLinks} from '../brand/install.mjs'
 import {createHash} from 'node:crypto'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,t)=>fs.writeFileSync(f,t)
 const hash=s=>createHash('sha256').update(s).digest('hex').slice(0,12)
@@ -79,7 +80,7 @@ for(const path of fs.readdirSync('public',{recursive:true})){
   html=html.replace('/paint.js?v=2',palette).replace('</head>',()=>`<link rel="stylesheet" href="${previewCss}">${scripts}</head>`)
  }
  html=html.replace('<body', '<body data-gp-layout="'+mode+'"').replace(/<link\b[^>]*\brel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'')
- .replace(/<\/head>/i,()=>'<link rel="icon" href="/favicon.ico"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'+inject+(path==='index.html'?homeInject:'')+'</head>')
+ .replace(/<\/head>/i,()=>brandLinks+inject+(path==='index.html'?homeInject:'')+'</head>')
  .replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+hash(js))
  .replace(/<link rel="preload" as="image" fetchpriority="high" href="\/assets\/video-brand-poster-[^"]+">/,'')
  write(p,html);count++

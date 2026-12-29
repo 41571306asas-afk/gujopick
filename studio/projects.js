@@ -71,7 +71,7 @@ function card(o,i){
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
   if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
-  else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 무통장입금 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
+  else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
   if(s==='입금 대기'&&!db.test&&o.contract)x+='<p><a href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">주문서와 입금 안내 확인 →</a></p>'
   if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · '+won(q.price)+'<br>입금을 확인하면 같은 주소로 바로 운영을 시작합니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
   if(s==='입금 대기'&&o.profile)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))

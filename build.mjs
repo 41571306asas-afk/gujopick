@@ -82,6 +82,8 @@ execFileSync('node',['--check',file]);
   execFileSync('node', ['--check', file]);
 }
 
+const brandLogo=await import('./brand/install.mjs');brandLogo.bundles(file,order);
+
 // Premium white signup (시안 1안): Toss/Apple-style spacing, soft filled
 // inputs, blue point color, plus a required "구조픽을 찾은 이유" field whose
 // value is sent with the register request and shown in the admin member list.
@@ -132,7 +134,7 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujopick.com/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
@@ -401,22 +403,22 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
 {
  const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
- const pensionUrls=['https://gujopick.com/pension/',...pensions.map(v=>'https://gujopick.com'+v.src)];
+ const pensionUrls=['https://gujo.me/pension/',...pensions.map(v=>'https://gujo.me'+v.src)];
  let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 41종');
  for(const [i,u] of pensionUrls.entries())if(!sm.includes('<loc>'+u+'</loc>')){
-  const v=pensions[i-1],img=v?v.photo:'https://gujopick.com/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
+  const v=pensions[i-1],img=v?v.photo:'https://gujo.me/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
   sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
  }
  write('public/sitemap.xml',sm);
- const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujopick.com/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
-  +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujopick.com'+v.src+'): '+v.desc).join('\n')+'\n';
+ const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujo.me/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
+  +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujo.me'+v.src+'): '+v.desc).join('\n')+'\n';
  for(const f of ['public/llms.txt','public/llms-full.txt']){
   let llms=read(f).replaceAll('견본 14종','견본 41종');
   if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))llms+=pensionLlms;
   write(f,llms);
  }
- const targets=[['public/pension/index.html','https://gujopick.com/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 달력 예약형·별장형·키즈형·한옥형 예약 화면과 금액 계산을 확인하세요. 사진·가격은 예시입니다.','https://gujopick.com/search/pension-homepage.jpg'],
-  ...pensions.map(v=>['public'+v.src,'https://gujopick.com'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.',v.photo])];
+ const targets=[['public/pension/index.html','https://gujo.me/pension/','펜션 예약 홈페이지 시안 10종 | 구조픽','구조가 서로 다른 펜션·풀빌라 웹제작 견본 10종을 비교하세요. 달력 예약형·별장형·키즈형·한옥형 예약 화면과 금액 계산을 확인하세요. 사진·가격은 예시입니다.','https://gujo.me/search/pension-homepage.jpg'],
+  ...pensions.map(v=>['public'+v.src,'https://gujo.me'+v.src,v.name+' · '+v.structureLabel+' | 구조픽',v.desc+' 사진·가격은 예시 템플릿입니다.',v.photo])];
  for(const [file,url,title,desc,img] of targets){
   let html=read(file);
   if(html.includes('rel="canonical"'))continue;
@@ -424,9 +426,9 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
   html=html.replace(/<title[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+escA(title)+'</title>')
    .replace(/<meta\s+name="description"[^>]*>/i,()=>'<meta name="description" content="'+escA(desc)+'">');
   const ld={'@context':'https://schema.org','@graph':[
-   {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'ko-KR',isPartOf:{'@id':'https://gujopick.com/#website'},primaryImageOfPage:{'@type':'ImageObject',url:img}},
-   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'구조픽',item:'https://gujopick.com/'},{'@type':'ListItem',position:2,name:'펜션 견본 10종',item:'https://gujopick.com/pension/'},...(url.endsWith('/pension/')?[]:[{'@type':'ListItem',position:3,name:title,item:url}])]}]};
-  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujopick.com/feed.xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
+   {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'ko-KR',isPartOf:{'@id':'https://gujo.me/#website'},primaryImageOfPage:{'@type':'ImageObject',url:img}},
+   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'구조픽',item:'https://gujo.me/'},{'@type':'ListItem',position:2,name:'펜션 견본 10종',item:'https://gujo.me/pension/'},...(url.endsWith('/pension/')?[]:[{'@type':'ListItem',position:3,name:title,item:url}])]}]};
+  const meta='<meta name="keywords" content="펜션 홈페이지 제작,풀빌라 홈페이지,펜션 예약 사이트,웹제작,사이트제작,구조픽"><meta name="author" content="구조픽"><meta name="application-name" content="구조픽"><meta name="apple-mobile-web-app-title" content="구조픽"><meta name="theme-color" content="#1b4fce"><link rel="alternate" hreflang="ko-KR" href="'+url+'"><link rel="alternate" hreflang="x-default" href="'+url+'">'+brandLogo.links+'<link rel="manifest" href="/site.webmanifest"><link rel="alternate" type="application/rss+xml" title="구조픽 웹제작 안내" href="https://gujo.me/feed.xml"><link rel="canonical" href="'+url+'"><meta name="robots" content="index,follow,max-image-preview:large">'
    +'<meta property="og:type" content="website"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+escA(title)+'"><meta property="og:description" content="'+escA(desc)+'"><meta property="og:image" content="'+escA(img)+'"><meta property="og:image:alt" content="'+escA(title)+'">'
    +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escA(title)+'"><meta name="twitter:description" content="'+escA(desc)+'"><meta name="twitter:image" content="'+escA(img)+'">'
    +'<script type="application/ld+json">'+JSON.stringify(ld).replaceAll('<','\\u003c')+'</script>';
@@ -437,13 +439,13 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
 
 function resolveMeHost(){
  const host=location.hostname.toLowerCase()
- if(location.pathname!=='/'||['gujopick.com','www.gujopick.com','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
+ if(location.pathname!=='/'||['gujo.me','www.gujo.me','gujopick.com','www.gujopick.com','me.gujo.me','ad.gujo.me','photo.gujo.me','shop.gujo.me','dm.gujo.me','admin.gujo.me','localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app')||location.protocol!=='https:')return
  document.documentElement.style.visibility='hidden'
  fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'host',d:{host}}),signal:AbortSignal.timeout(8000)})
  .then(r=>r.json()).then(r=>{
  if(!r.handle)throw Error()
  location.replace('/@'+encodeURIComponent(r.handle)+location.search+location.hash)
- }).catch(()=>location.replace('https://gujopick.com/me'))
+ }).catch(()=>location.replace('https://gujo.me/me'))
 }
 write('public/index.html',read('public/index.html').replace('<head>',()=>'<head><script>('+resolveMeHost.toString()+')()</script>'))
 
@@ -523,20 +525,29 @@ write('public/maker/photo-process.mjs',photoModule())
 // 등록된 모든 견본에 편집 기능이 있는지 확인한다. 없거나 원본과 어긋나면 여기서 멈춘다.
 execFileSync('node',['--no-warnings','originals/pack.mjs','--check'],{stdio:'inherit'})
 {const {covered}=await import('./originals/covered.mjs');console.log('PASS 편집할 수 있는 견본 '+covered(directSamples)+'종')}
+import {buildPublicDemo} from "./studio/public-demo-pages.mjs";buildPublicDemo()
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/plan-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/renew-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html');fs.copyFileSync('qa/see.html','public/qa-see.html')
 }
 await import('./admin/install.mjs')
 await import('./experience/install.mjs')
+brandLogo.verify()
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})
 
 if(!read('public/assets/index-vf1xhrg0.js').includes('gp-me-referrals'))throw Error('ME administrator panel missing')
 const botFile='public/robots.txt'
-if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujopick.com/me-sitemap.xml\n')
+if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujo.me/me-sitemap.xml\n')
 execFileSync(process.execPath,['qa/me-growth.mjs'],{stdio:'inherit',timeout:25000})
+
+await import('./seo/service-client.mjs')
+await import('./seo/service-domains-build.mjs')
+
+execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",timeout:20000})
+execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})

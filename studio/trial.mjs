@@ -1,3 +1,6 @@
+import {poweredBy} from './site/powered.mjs'
+import {pickerScript} from './site-commerce-picker.mjs'
+import {bookingLink} from './booking.mjs'
 import {shopLink} from './shop-link.mjs'
 import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
@@ -25,7 +28,7 @@ export async function serveTrial(req,res,read){
  const closed=()=>res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.',o.site?'/maker.html#/':'/projects.html'))
  if(!live(o))return closed()
  const active=o.profile&&o.paid&&!o.test
- const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujopick.com/site/'+o.publicKey):''
+ const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujo.me/site/'+o.publicKey):''
  if(req.query.asset){
   res.setHeader('Access-Control-Allow-Origin','*')
   const slot=req.query.asset
@@ -43,7 +46,7 @@ export async function serveTrial(req,res,read){
   return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc><lastmod>'+[o.edited,o.paid,o.custom?.connected].filter(Boolean).sort().at(-1)+'</lastmod></url></urlset>')
  }
  if(canonical&&(host||key===o.publicKey))res.setHeader('X-Robots-Tag','index, follow')
- const shopButton=active?await shopLink(o):''
+ const shopButton=(await Promise.all([active?shopLink(o):'',bookingLink(o)])).join('')
  if(o.site)return await serveSite(o,res,{host,key,canonical,shopButton})
  const hero=o.design.hero||''
  let image=/^\/assets\/[a-z0-9.-]+$/i.test(hero)?hero:''
@@ -57,7 +60,7 @@ export async function serveTrial(req,res,read){
  const page=o.profile?businessPage(o.profile,pics,canonical,!o.paid):site(o.design,o.choice,image)
  if(!live(o))return closed()
  const timer=o.paid?'':`<script nonce="${nonce}">const until=Date.now()+${Date.parse(o.trial.end)-Date.now()};function tick(){if(Date.now()>=until){document.body.hidden=true;location.reload()}else setTimeout(tick,Math.min(60000,until-Date.now()))}tick();onpageshow=e=>{if(e.persisted)location.reload()}</script>`
- return res.send(page.replaceAll('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace('</body>',()=>shopButton+'</body>').replace('</html>',()=>timer+'</html>'))
+ return res.send(page.replaceAll('<script defer src="/',()=>'<script nonce="'+nonce+'" defer src="/').replace(/<\/body>|(?=<\/html>)/,m=>poweredBy()+shopButton+(shopButton?pickerScript(nonce):'')+m).replace('</html>',()=>timer+'</html>'))
 }
 // 새 편집기로 만든 홈페이지. 고객 콘텐츠는 별도 출처로 격리(sandbox)하고, 전화·새 창 이동만 허용한다.
 async function serveSite(o,res,{host,key,canonical,shopButton}){
@@ -70,12 +73,12 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const free=paid?'':`<p class="trial" style="margin:0;padding:9px 16px;background:#191f28;color:#fff;font:600 14px/1.5 system-ui,sans-serif;text-align:center;position:relative;z-index:2147483000">구조픽 무료 공개 중 · 남은 시간 <b data-left>${Math.ceil(left/60000)}분</b></p>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
-  res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujopick.com':''))
-  return res.send(renderOriginal(tpl,doc,{nonce,canonical,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+timer}))
+  res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujo.me':''))
+  return res.send(renderOriginal(tpl,doc,{nonce,canonical,powered:true,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
  }
  res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
- const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,trial:!paid,free,lead,image:shot})
- return res.send(page.replace('</body>',()=>shopButton+timer+'</body>'))
+ const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot})
+ return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer+'</body>'))
 }
 // 공개하지 않는 주소에서 보이는 안내. 고객의 본문, 상호, 사진은 넣지 않는다.
 const notice=(t,d,to)=>`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${t}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fa;color:#191f28;font:16px/1.65 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}main{max-width:380px;padding:32px 24px;text-align:center}h1{font-size:24px;line-height:1.4;margin:0 0 10px;letter-spacing:-.03em}p{margin:0;color:#4e5968}a{display:inline-block;margin-top:24px;padding:13px 22px;border-radius:14px;background:#2264e6;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main><h1>${t}</h1><p>${d}</p>${to?`<a href="https://gujopick.com${to}">홈페이지 주인이에요</a>`:''}</main></body></html>`

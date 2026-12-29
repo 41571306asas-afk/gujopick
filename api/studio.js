@@ -1,3 +1,4 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomUUID} from 'node:crypto'
 import {details,registrations} from '../studio/ops.mjs'
 import {cleanup} from '../studio/database.mjs'
@@ -6,11 +7,12 @@ import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import sharp from 'sharp'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'studio'))return
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  try{
   const get=req.method==='GET'
-  check(get||req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
+  check(get||req.method==='POST'&&sameOrOfficial(req,'studio')&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
   const b=get?{op:'image'}:req.body
   const {op}=b
   if(preview&&['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,b))

@@ -1,3 +1,5 @@
+import {poweredBy} from './powered.mjs'
+import {nativeHooks} from './native-hooks.mjs'
 // 편집 묶음 + 고객 문서 → 완성된 HTML. 서버와 편집기가 같은 함수를 쓴다.
 import {boot} from './orig-runtime.mjs'
 import {bridge} from './orig-bridge.mjs'
@@ -68,7 +70,7 @@ export function meta(tpl,doc,o={}){
  const i=doc.info,w=words(i),region=(i.address||'').split(' ').slice(0,2).map(x=>x.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')).join(' ').trim(),label=doc.ind?.label||tpl.category
  const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>fill(textOf(tpl,doc,k),w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
  const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||'',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
- const pic=Object.keys(tpl.i).map(k=>doc.i?.[k]).find(Boolean),image=pic&&o.image?.(pic.src),origin=o.canonical?new URL(o.canonical).origin:'https://gujopick.com',abs=u=>/^https?:/.test(u)?u:/^data:/.test(u)?'':origin+u
+ const pic=Object.keys(tpl.i).map(k=>doc.i?.[k]).find(Boolean),image=pic&&o.image?.(pic.src),origin=o.canonical?new URL(o.canonical).origin:'https://gujo.me',abs=u=>/^https?:/.test(u)?u:/^data:/.test(u)?'':origin+u
  const main=Object.entries(tpl.l).find(([,s])=>s.main),names=main?rowsOf(tpl,doc,main[0]).map(r=>fill(r[main[1].main]||'',w)).filter(Boolean).slice(0,20):[]
  const prune=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v&&!(Array.isArray(v)&&!v.length)))
  return {title,desc,image:image?abs(image):'',graph:{'@context':'https://schema.org',...prune({'@type':tpl.schema||'LocalBusiness',name:i.shop,description:desc,telephone:i.phone,email:i.email,url:o.canonical,image:image?abs(image):'',address:i.address?{'@type':'PostalAddress',streetAddress:i.address,addressCountry:'KR'}:'',sameAs:[i.place,i.kakao,i.instagram,i.youtube,i.blog].filter(Boolean),hasOfferCatalog:names.length?{'@type':'OfferCatalog',name:tpl.l[main[0]].label,itemListElement:names.map(name=>({'@type':'Offer',itemOffered:{'@type':'Service',name}}))}:''})}}
@@ -77,7 +79,7 @@ const FOOT='#gp-law{all:revert;position:relative;z-index:1;box-sizing:border-box
 function foot(tpl,doc,o){
  const i=doc.info,links=[i.phone&&['tel:'+words(i).tel,'전화하기'],i.kakao&&[i.kakao,'카카오톡'],i.place&&[i.place,'네이버 플레이스'],i.booking&&[i.booking,'예약 페이지'],i.instagram&&[i.instagram,'인스타그램'],i.youtube&&[i.youtube,'유튜브'],i.blog&&[i.blog,'블로그'],i.store&&[i.store,'구매 페이지']].filter(Boolean)
  const shop=o.sample?' · 일부 사진은 예시 이미지입니다':''
- return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p><!--gp-credit--></div>`
+ return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p><!--gp-credit-->${o.powered?poweredBy():''}</div>`
 }
 // 업종 사진(media:)은 어디에서 열든 같은 주소로 바꾼다.
 const withMedia=o=>o.media?o:{...o,media:1,image:src=>/^media:/.test(src||'')?stockUrl(src.slice(6),1600,o.base||'')||(o.base||'')+'/tpl/media/'+src.slice(6)+'.webp':o.image?.(src)||''}
@@ -96,7 +98,7 @@ function page(tpl,doc,o={}){
  // 업종 자동 구성에서 숨긴 구역(후기 등)은 편집 화면이 아니면 견본 글과 사진을 아예 싣지 않는다.
  const mute=s=>doc.auto&&!o.edit&&(s.s>=0&&doc.hide?.includes(s.s)||s.off&&!s.a&&doc.auto.one&&/\d박|\d[인명]|\d원/.test(s.v))
  for(const p of tpl.parts){
-  if(typeof p==='string'){out.push(p);continue}
+  if(typeof p==='string'){out.push(!o.edit&&o.tail&&/^(fashion|wear-)/.test(tpl.id)?p.replaceAll("nav('#/order')","(window.$gpCommerce?.cart(cart)||nav('#/order'))"):p);continue}
   if(p.t&&mute(tpl.t[p.t]))continue
   if(p.i&&!p.full&&mute(tpl.i[p.i])){out.push('data:,');continue}
   if(p.t){const near=tpl.t[p.t].g&&doc.l?.[tpl.t[p.t].g[0]]
@@ -112,10 +114,11 @@ function page(tpl,doc,o={}){
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
   else if(p.nonce)out.push(nonce)
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
-  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
  }
- if(!doc.auto)return out.join('')
- let html=swap(out.join(''),doc,o);for(const u of tpl.auto?.mute||[])html=html.split(u).join('data:,') // 업종과 맞지 않는 견본 영상은 내려받지 않는다
+ const made=!o.edit&&o.tail?nativeHooks(out.join(''),tpl.id):out.join('')
+ if(!doc.auto)return made
+ let html=swap(made,doc,o);for(const u of tpl.auto?.mute||[])html=html.split(u).join('data:,') // 업종과 맞지 않는 견본 영상은 내려받지 않는다
  for(const [,a] of tpl.auto?.at||[])html=html.replace(new RegExp(a==='value'?'(<option value=")[^"]*[가-힣][^"]*(?=")':'(\\s'+a+'=")[^"]*[가-힣][^"]*(?=")','g'),'$1') // 이름표는 화면이 열릴 때 보이는 글자로 다시 채운다
  if(tpl.auto?.app)html=html.replace(new RegExp('src="'+tpl.auto.app[0]+'[^"]*"'),()=>'src="'+root(tpl.auto.app[1])+'"').replace(/<script[^>]*src="[^"]*three-kit[^"]*"><\/script>/,'')
  return html

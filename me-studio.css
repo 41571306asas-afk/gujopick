@@ -11,7 +11,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 /* ---- 위쪽 ---- */
 .meS2.meStudio>header{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:18px;height:var(--top);padding:0 20px;background:#fff;border-bottom:1px solid var(--line);backdrop-filter:none;z-index:30}
 .meS2 .logo{display:flex!important;align-items:center;gap:9px!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.04em!important}
-.meS2 .logo svg{width:24px;height:24px;fill:#a3adbd}.meS2 .logo svg .b{fill:var(--blue)}
+.meS2 .logo img{width:30px;height:30px;flex:none}
 .meS2 .logo i{background:none!important;color:var(--blue)!important;padding:0!important;margin-left:4px!important;font:800 18px/1 inherit!important;font-family:inherit!important;letter-spacing:-.02em!important}
 #chip{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 13px;border:1px solid var(--line);border-radius:var(--r);font-size:14px;font-weight:600;max-width:260px;min-width:0}
 #chip:hover,#chip[aria-expanded=true]{border-color:var(--ink)}
@@ -325,7 +325,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 @media(max-width:900px){
 body.meS2{--top:98px;--bar:74px}
 .meS2.meStudio>header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:52px 45px;gap:0 8px;padding:0 12px;height:var(--top)}
-.meS2 .logo span{display:none}.meS2 .logo svg{width:27px;height:27px}
+.meS2 .logo span{display:none}.meS2 .logo img{width:32px;height:32px}
 .meS2 #meNav{grid-column:2;grid-row:1;justify-content:flex-start;gap:0;border:0!important;padding:0!important;box-shadow:none!important;background:none!important}.meS2 #meNav button{padding:0 12px;font-size:15px}.meS2 #meNav button[aria-current=page]:after{right:3px;top:11px;width:6px;height:6px}
 .meS2.meStudio .tools{display:contents}
 .meS2.meStudio .tools #start{grid-column:3;grid-row:1;align-self:center;padding:0 14px;min-height:38px;max-width:none;font-size:14px}
@@ -401,3 +401,184 @@ body.meS2{--top:98px;--bar:74px}
 .cutIn{display:flex;align-items:center;gap:8px}.cutIn img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:conic-gradient(#e8ebf1 25%,#fff 0 50%,#e8ebf1 0 75%,#fff 0) 0 0/14px 14px}.meS2.meStudio #builder .cutIn .btn{width:auto;min-height:42px;margin:0!important;padding:0 14px!important;display:inline-flex;align-items:center;font-size:14px!important}
 .pad canvas{display:block;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:#f7f9fc;touch-action:none;cursor:crosshair}.pad p{margin:7px 0 0;font-size:12.5px;color:#6a7384;text-align:center}
 .logoIn{margin-bottom:18px}.logoIn .lab{margin-top:14px}
+
+/* ---------- 손님: 접수함, 연동 관리, 멤버 ----------
+   옅은 회색 바닥에 흰 면. 테두리와 격자를 쓰지 않고 여백과 글자 크기로만 나눈다.
+   성과 화면과 편집기에는 걸리지 않게 data-view로 묶는다. */
+body.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]){--floor:#f2f4f6;--ink:#191f28;--body:#4e5968;--sub:#5f6a79;--fill:#f2f4f6;--press:#e9ecef;--hair:#eef0f3;background:var(--floor)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]).meStudio>header{border-bottom-color:transparent}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #studio{background:var(--floor)!important}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]).meStudio #dashboard{max-width:1088px;padding:36px 24px 110px;background:none}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .tabs{border:0;gap:24px;margin:0 0 22px 4px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .tabs button{padding:4px 0;font-size:24px;font-weight:700;letter-spacing:-.035em;color:#7a8491;transition:color .15s}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .tabs :is(.on,button:hover){color:var(--ink);box-shadow:none}
+
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .panel{border:0!important;border-radius:20px;padding:26px 28px;margin:0 0 14px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard h2{font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.4}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard :is(p,.muted){font-size:15px;line-height:1.6;color:var(--body);margin:6px 0 0;text-wrap:pretty}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard small{font-size:13.5px;line-height:1.55;color:var(--sub)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .bIcon{width:42px;height:42px;border-radius:14px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .bIcon svg{width:21px;height:21px;stroke-width:2}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .t-basic{background:#eef0f3;color:#4e5968}
+
+/* 누르는 것과 적는 것 */
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn{border:0;border-radius:14px;min-height:50px;padding:0 22px;font-size:15.5px;font-weight:650;transition:background .15s,transform .1s}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn:not(.ghost):hover{background:#1c49cf}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn.ghost{background:var(--fill);color:#333d4b}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn.ghost:hover{background:var(--press)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn:active{transform:scale(.98)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .btn:disabled{background:#dfe3e8;color:#6b7684;transform:none;cursor:default}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .wide{width:100%}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard :is(.warn,.meMini,button.accent,.ibActs a.accent){display:inline-flex;align-items:center;min-height:38px;margin:0;padding:0 13px;border-radius:10px;background:var(--fill);color:#4e5968;font-size:14px;font-weight:600;transition:background .15s}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard :is(.warn,.meMini,button.accent,.ibActs a.accent):hover{background:var(--press)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .warn{color:#c9283e}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) :is(#dashboard,#modal) :is(input:not([type=checkbox],[type=radio]),textarea,select){background-color:var(--fill)!important;background-image:none;border:1.5px solid transparent!important;border-radius:14px!important;min-height:52px;padding:13px 16px;font-size:16px;color:var(--ink);font-weight:500;margin-top:8px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) :is(#dashboard,#modal) :is(input:not([type=checkbox],[type=radio]),textarea,select):focus{background-color:#fff!important;border-color:var(--blue)!important;outline:0!important}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) :is(#dashboard,#modal) ::placeholder{color:#6b7684;opacity:1}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) :is(#dashboard,#modal) select:not([hidden]){appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:20px!important}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard label{font-size:14px;font-weight:600;color:var(--body)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--body)}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #modal{border:0;border-radius:24px;padding:26px 26px 28px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #modal .btn{border:0;border-radius:14px;min-height:52px;font-size:16px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #modal .btn.ghost{background:var(--fill)}
+
+/* 접수함 */
+.meS2[data-view=inbox] #ownerTools>div>div:has(>.kinds){grid-template-columns:268px minmax(0,1fr);grid-template-rows:repeat(10,auto) 1fr;gap:0 18px}
+.meS2[data-view=inbox] #ownerTools .kinds{grid-row:1/12;top:calc(var(--top) + 18px)}
+.meS2:is([data-view=inbox],[data-view=growth]) .kinds{border:0;border-radius:20px;background:#fff;padding:10px}
+.meS2:is([data-view=inbox],[data-view=growth]) .kinds :is(button,div){display:flex;align-items:center;gap:13px;border:0;border-radius:14px;padding:8px 12px 8px 10px;font-size:15.5px;font-weight:600;color:#333d4b;background:none;transition:background .15s}
+.meS2[data-view=inbox] .kinds button:hover{background:#f7f8fa}
+.meS2[data-view=inbox] .kinds button[aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:700}
+.meS2:is([data-view=inbox],[data-view=growth]) #dashboard .kinds .bIcon{width:36px;height:36px;border-radius:12px}.meS2:is([data-view=inbox],[data-view=growth]) #dashboard .kinds .bIcon svg{width:18px;height:18px}
+.meS2[data-view=inbox] .kinds b{position:relative;font-size:16px;font-weight:700;color:var(--ink)}.meS2[data-view=inbox] .kinds b.zero{color:#6b7684;font-weight:600}
+.meS2[data-view=inbox] .kinds sup{position:absolute;top:1px;right:-9px;width:6px;height:6px;margin:0;padding:0;border-radius:50%;background:#f04452}
+
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent){display:flex;align-items:center;gap:14px;background:none;padding:0 4px 16px;margin:0}
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>.row{order:1;margin:0}.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>.row button.accent.accent{background:none;padding:0;min-height:0;color:var(--blue);font-size:14.5px}
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>p{margin:0;font-size:14.5px;color:var(--sub);text-wrap:balance}
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>:is(.row,.btn){flex:none;white-space:nowrap}.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>.btn{order:2;width:auto;margin:0 0 0 auto;background:#fff;min-height:46px;padding:0 18px;font-size:15px}
+.meS2[data-view=inbox] #ownerTools>div>div>.panel:has(>.row>h2+button.accent){order:-3}
+.meS2[data-view=inbox] #ownerTools>div>div>.panel:has(>.meKpis){order:-1}
+
+.meS2[data-view=inbox] #dashboard .none{padding:76px 28px 80px;text-align:center}
+.meS2[data-view=inbox] #dashboard .none h2{font-size:24px}.meS2[data-view=inbox] #dashboard .none p{margin:8px 0 26px;font-size:16px}
+.meS2[data-view=inbox] #dashboard .none .btn+.btn{margin-left:8px}
+
+.meS2[data-view=inbox] #dashboard .meKpis{gap:0;margin:0 0 16px}
+.meS2[data-view=inbox] #dashboard .meKpis span{border:0;border-radius:0;background:none;padding:0 0 0 24px;text-align:left;font-size:14.5px;font-weight:500;color:var(--sub);border-left:1px solid var(--hair)}
+.meS2[data-view=inbox] #dashboard .meKpis span:first-child{padding-left:0;border:0}
+.meS2[data-view=inbox] #dashboard .meKpis b{margin-top:2px;font-size:30px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.meS2[data-view=inbox] #dashboard .meKpis~p{font-size:14.5px}
+.meS2[data-view=inbox] #dashboard .meKpis~details{margin-top:12px}
+.meS2[data-view=inbox] #dashboard .meContact{border-color:var(--hair);font-size:15px;color:#333d4b}
+
+.meS2[data-view=inbox] #dashboard .ibFind [type=search]{margin:0!important}
+.ibChips{display:flex;gap:6px;margin:14px 0 0;overflow-x:auto;scrollbar-width:none}
+.ibChips button{flex:none;height:38px;padding:0 15px;border-radius:19px;background:#f2f4f6;font-size:14.5px;font-weight:600;color:#4e5968;transition:background .15s}
+.ibChips button:hover{background:#e9ecef}.ibChips button[aria-pressed=true]{background:#191f28;color:#fff}
+.meS2:is([data-view=inbox],[data-view=growth]) #dashboard summary{display:flex;align-items:center;gap:6px;list-style:none}.meS2:is([data-view=inbox],[data-view=growth]) #dashboard summary::-webkit-details-marker{display:none}
+.meS2:is([data-view=inbox],[data-view=growth]) #dashboard summary:after{content:"";width:7px;height:7px;margin:-4px 0 0 3px;border:solid #8b95a1;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.meS2:is([data-view=inbox],[data-view=growth]) #dashboard details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.ibFold{display:flex;flex-wrap:wrap;gap:0 22px}.ibFold>[open]{flex:1 0 100%}.ibFold>[open]>div{margin-bottom:8px}
+.ibMore{margin:16px 0 0}.ibMore>div:not([data-rollup]){display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}.meS2[data-view=inbox] #dashboard .ibMore :is(select,input){height:54px}
+.meS2[data-view=inbox] #dashboard .ibFind>.row{gap:8px;margin-top:20px;padding-top:18px;border-top:1px solid var(--hair);justify-content:flex-start}
+.meS2[data-view=inbox] #dashboard .ibFind>.row>b{margin-right:auto;font-size:16px}
+.meS2[data-view=inbox] #dashboard .ibFind>.row>.btn{width:auto;min-height:38px;margin:0;padding:0 13px;border-radius:10px;font-size:14px;font-weight:600;color:#4e5968}
+.meS2[data-view=inbox] #dashboard .ibFind>.cols{display:none}
+
+.meS2[data-view=inbox] #dashboard .ib{padding:24px 26px 20px}
+.ibHead{display:flex;align-items:flex-start;gap:15px}.ibHead>div{flex:1;min-width:0}
+.meS2[data-view=inbox] #dashboard .ibHead h2{font-size:18px}.meS2[data-view=inbox] #dashboard .ibHead p{margin:1px 0 0;overflow-wrap:anywhere}.meS2[data-view=inbox] #dashboard .ibHead>small{margin:3px 0 0;white-space:nowrap}
+.meS2[data-view=inbox] #dashboard .ib .facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0 57px;color:#333d4b;font-weight:600;font-size:15px}
+.meS2[data-view=inbox] #dashboard .ib .said{margin:14px 0 0 57px!important;padding:14px 17px;border-radius:4px 16px 16px;background:var(--fill);color:#333d4b;width:fit-content;max-width:calc(100% - 57px);overflow-wrap:anywhere}
+.meS2[data-view=inbox] #dashboard .ibActs{flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:18px 0 0 57px!important}
+.meS2[data-view=inbox] #dashboard .ibActs select{width:auto!important;min-height:38px;padding:0 34px 0 13px;border-radius:10px!important;font-size:14px;font-weight:650;background-position:right 9px center!important;background-size:17px!important}
+.meS2[data-view=inbox] #dashboard .ib[data-status=new] select{background-color:#e8efff!important;color:#1f4fd6}
+.meS2[data-view=inbox] #dashboard .ib[data-status=active] select{background-color:#fff3df!important;color:#a15400}
+.meS2[data-view=inbox] #dashboard .ib[data-status=done] select{background-color:#e3f6ec!important;color:#0b7446}
+.meS2[data-view=inbox] #dashboard .ibActs.ibActs button.warn{margin-left:auto;background:none;color:var(--sub)}.meS2[data-view=inbox] #dashboard .ibActs.ibActs button.warn:hover{background:#fdecee;color:#c9283e}
+.meS2[data-view=inbox] #dashboard .rank{height:8px;border-radius:4px;margin:6px 0 14px}.meS2[data-view=inbox] #dashboard .rank:last-child{margin-bottom:2px}
+.meS2[data-view=inbox] #dashboard .kinds [aria-pressed=true] .t-basic{background:#fff}
+
+/* 연동 관리: 왼쪽 목록, 오른쪽 설정 */
+.meS2[data-view=growth] .meWork{grid-template-columns:436px minmax(0,1fr);grid-template-rows:repeat(24,auto) 1fr;gap:0 18px}
+.meS2[data-view=growth] .grp{grid-column:1;margin:0;padding:26px 28px 8px;border-radius:20px 20px 0 0;background:#fff;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.meS2[data-view=growth] #dashboard .pFold{display:contents}
+.meS2[data-view=growth] .foldHead{grid-column:1;position:relative;z-index:0;gap:15px;min-height:70px;padding:10px 26px 10px 28px;border-radius:0;background:#fff}
+.meS2[data-view=growth] .foldHead:before{content:"";position:absolute;inset:2px 12px;z-index:-1;border-radius:16px;transition:background .15s}
+.meS2[data-view=growth] button.foldHead:hover:before{background:#f7f8fa}.meS2[data-view=growth] .pFold.open>.foldHead:before{background:var(--fill)}
+.meS2[data-view=growth] .foldHead:focus-visible{outline:0}.meS2[data-view=growth] .foldHead:focus-visible:before{outline:2px solid var(--blue)}
+.meS2[data-view=growth] .last>.foldHead{padding-bottom:22px;border-radius:0 0 20px 20px;margin-bottom:14px}.meS2[data-view=growth] .last>.foldHead:before{bottom:14px}
+.meS2:is([data-view=inbox],[data-view=growth]) .foldHead b{font-size:16px;font-weight:650;color:#333d4b}.meS2:is([data-view=inbox],[data-view=growth]) #dashboard .foldHead small{font-size:13.5px;margin-top:2px;line-height:1.4}
+.meS2[data-view=growth] .foldHead i{padding:0;background:none;font-size:14px;font-weight:600;color:var(--sub)}.meS2[data-view=growth] .foldHead i.on{background:none;color:var(--blue)}
+.meS2[data-view=growth] .foldHead>svg{width:18px;height:18px;margin-left:-7px;color:#8b95a1;transform:rotate(-90deg)}
+.meS2[data-view=growth] #dashboard .pFold>.fBody{display:none}
+.meS2[data-view=growth] #dashboard .pFold.open>.fBody{display:block;grid-column:2;grid-row:1/26;align-self:start;position:sticky;top:calc(var(--top) + 18px);min-width:0;margin:0;padding:32px 34px 36px;border-radius:20px;background:#fff}
+.fBody>h3{margin:0 0 10px;font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.35;color:#191f28}
+.meS2[data-view=growth] #dashboard .fBody>:is(h2.dup,.mePill){display:none}
+.meS2[data-view=growth] #dashboard .fBody h2{font-size:19px;margin-top:32px}.meS2[data-view=growth] #dashboard .fBody small+h2{font-size:30px;margin-top:2px}.meS2[data-view=growth] #dashboard .fBody .cols{margin-top:18px}
+.meS2[data-view=growth] #dashboard .fBody a.accent{display:inline-block;margin-top:14px;font-size:15px;font-weight:600}
+.meS2[data-view=growth] #dashboard .fBody>label{display:block;margin-top:22px}
+.meS2[data-view=growth] #dashboard .fBody :is(.btn,.warn){margin:18px 8px 0 0}.meS2[data-view=growth] #dashboard .fBody .btn.wide{margin-right:0}
+.meS2[data-view=growth] #dashboard .fBody .btn.wide+.btn.wide{margin-top:8px}
+.meS2[data-view=growth] #dashboard .fBody details{margin-top:18px}
+.meS2[data-view=growth] #dashboard .fBody .row{padding:15px 0;margin:0;border-bottom:1px solid var(--hair);font-size:15.5px}.meS2[data-view=growth] #dashboard .fBody .row:last-child{border:0}
+.meS2[data-view=growth] #dashboard .fBody .row span{color:var(--sub);font-size:15px}
+.meS2[data-view=growth] #dashboard .meCall{background:var(--fill);border-radius:16px;padding:18px 20px;margin-top:20px;font-size:16px;color:#333d4b}
+.meS2[data-view=growth] #dashboard .fBody .cols>b{padding:18px 20px;border-radius:16px;background:var(--fill);font-size:20px}
+.meS2[data-view=growth] .step{border-top:1px solid var(--hair);padding-top:26px;margin-top:28px}.meS2[data-view=growth] .stepT{font-size:18px;letter-spacing:-.03em}
+.meS2[data-view=growth] .stepT i{width:26px;height:26px;border-radius:50%;background:#e8efff;color:#1f4fd6;font-weight:700}
+.meS2[data-view=growth] .dmDemo{border-radius:20px;padding:22px;margin-top:20px}.meS2[data-view=growth] #dashboard .dmDemo p{margin:0;border:0;border-radius:18px;color:#333d4b}.meS2[data-view=growth] #dashboard .dmDemo .me{color:#fff}
+.meS2[data-view=growth] #dashboard .step label:has([type=checkbox]){display:flex;align-items:center;gap:9px;font-size:15px}
+.meS2[data-view=growth] #dashboard [type=checkbox]{width:20px!important;height:20px;margin:0;accent-color:var(--blue)}
+
+/* 멤버 */
+.meS2[data-view=team] .team{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.meS2[data-view=team] #dashboard .team .panel{padding:32px 34px 34px}.meS2[data-view=team] #dashboard .team h2{font-size:22px}
+.meS2[data-view=team] .team h2 em{font-style:normal;color:var(--blue);margin-left:3px}
+.teamNote{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:16px 20px;border-radius:16px;background:#e8efff;color:#1b3f9e;font-size:15px}.teamNote b{font-weight:650}
+.teamNote a{flex:none;font-size:14.5px;font-weight:700;color:#1f4fd6!important}
+.meS2[data-view=team] #dashboard .team form>label{display:block;margin-top:26px}
+.teamAt{display:flex;align-items:center;margin-top:8px;padding-left:16px;border-radius:14px;background:#f2f4f6;border:1.5px solid transparent}.teamAt i{font-style:normal;font-size:16px;font-weight:500;color:#5f6a79}
+.teamAt:focus-within{background:#fff;border-color:var(--blue)}.meS2[data-view=team] #dashboard .teamAt input{flex:1;min-width:0;margin:0;padding-left:1px;border:0!important;background:none!important}
+.team fieldset{border:0;margin:24px 0 0;padding:0;display:grid;gap:8px}.team legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600;color:#4e5968}
+.meS2[data-view=team] #dashboard .team fieldset label{position:relative;display:block;margin:0;cursor:pointer}.team fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+.team fieldset span{display:block;padding:16px 54px 17px 20px;border-radius:16px;background:#f2f4f6;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.team fieldset b{font-size:16px;font-weight:650;color:#191f28}.team fieldset small{margin:2px 0 0}
+.team fieldset span:after{content:"";position:absolute;right:20px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#d1d6db url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.500l3.500 3.500L17 9'/%3E%3C/svg%3E") center/18px no-repeat}
+.team fieldset :checked+span{background:#fff;border-color:var(--blue)}.team fieldset :checked+span:after{background-color:var(--blue)}.team fieldset :focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.team form:has(:disabled) :is(fieldset,.teamAt){opacity:.55}
+.meS2[data-view=team] #dashboard .team form .btn{margin:22px 0 0}.meS2[data-view=team] #dashboard .team form+small{margin-top:16px}
+.meS2[data-view=team] #dashboard [data-members] .row{gap:14px;margin:18px 0 0}.meS2[data-view=team] #dashboard [data-members] .row>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e8efff;color:#1f4fd6;font-style:normal;font-weight:700}
+.meS2[data-view=team] #dashboard [data-members] .row>b{flex:1;min-width:0;font-size:16px;font-weight:650;color:#333d4b;overflow:hidden;text-overflow:ellipsis}.meS2[data-view=team] #dashboard [data-members] small{margin:0;font-weight:450}
+
+/* 공개 전 안내: 눌러야 할 것처럼 보이지 않게 목록으로만 보여 준다 */
+.meS2:is([data-view=inbox],[data-view=growth]) .empty{border:0;border-radius:20px;background:#fff;padding:60px 28px 64px;margin-bottom:14px}
+.meS2:is([data-view=inbox],[data-view=growth]) .empty h3{font-size:26px;color:var(--ink)}.meS2:is([data-view=inbox],[data-view=growth]) #dashboard .empty p{margin:8px auto 26px;font-size:16px}
+.soon{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.soon section{margin:0;border-radius:20px;background:#fff;padding:26px 18px 18px}.soon h4{margin:0 10px 10px;font-size:18px;font-weight:700;letter-spacing:-.03em;color:#191f28}
+.meS2 #guestBox .soon .kinds{margin:0;padding:0;background:none}.meS2 #guestBox .soon .foldHead{gap:15px;min-height:64px;padding:8px 10px;background:none}
+
+@media(max-width:899px){
+.ibMore>div:not([data-rollup]){grid-template-columns:1fr}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]).meStudio #dashboard{padding:22px 16px 90px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .tabs{gap:18px;margin:0 4px 16px}.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .tabs button{font-size:21px}
+.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]) #dashboard .panel{padding:22px 20px;margin-bottom:12px}
+.meS2[data-view=inbox] #ownerTools .kinds{display:flex;order:-2;gap:6px;margin:0 -16px 14px;padding:0 16px;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none}
+.meS2[data-view=inbox] #ownerTools>div>div:has(>.kinds){display:flex;flex-direction:column}
+.meS2[data-view=inbox] #ownerTools .kinds button{flex:none;gap:7px;height:42px;padding:0 15px;border-radius:21px;background:#fff;font-size:14.5px}
+.meS2[data-view=inbox] #ownerTools .kinds button[aria-pressed=true]{background:var(--ink);color:#fff}.meS2[data-view=inbox] #ownerTools .kinds [aria-pressed=true] b{color:#fff}
+.meS2[data-view=inbox] #dashboard #ownerTools .kinds .bIcon{display:none}.meS2[data-view=inbox] #ownerTools .kinds b{margin:0;font-size:14.5px}.meS2[data-view=inbox] #ownerTools .kinds sup{top:0;right:-7px}
+.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent){flex-wrap:wrap;gap:10px 14px;padding:0 4px 14px}.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>p{flex:1 0 100%}.meS2[data-view=inbox] #ownerTools .panel:has(>.row>h2+button.accent)>.btn{min-height:40px;padding:0 14px;font-size:14.5px;border-radius:12px}
+.meS2[data-view=inbox] #dashboard .none{padding:52px 20px 56px}.meS2[data-view=inbox] #dashboard .none .btn{width:100%}.meS2[data-view=inbox] #dashboard .none .btn+.btn{margin:8px 0 0}
+.meS2[data-view=inbox] #dashboard .meKpis span{padding-left:16px}.meS2[data-view=inbox] #dashboard .meKpis b{font-size:26px}
+.meS2[data-view=inbox] #dashboard .ibFind>.row{flex-wrap:wrap}.meS2[data-view=inbox] #dashboard .ibFind>.row>b{flex:1 0 100%}
+.meS2[data-view=inbox] #dashboard .ib{padding:20px}.ibHead{gap:13px}.meS2[data-view=inbox] #dashboard .ib :is(.facts,.said,.ibActs){margin-left:0!important}.meS2[data-view=inbox] #dashboard .ib .said{max-width:100%}
+.meS2[data-view=growth] .meWork{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.meS2[data-view=growth] .grp{padding:22px 20px 6px}
+.meS2[data-view=growth] #dashboard .pFold{display:block;padding:0;margin:0;border-radius:0;background:#fff}
+.meS2[data-view=growth] #dashboard .pFold.last{border-radius:0 0 20px 20px;margin-bottom:12px;padding-bottom:10px}.meS2[data-view=growth] .last>.foldHead{margin:0;padding-bottom:10px}.meS2[data-view=growth] .last>.foldHead:before{bottom:2px}
+.meS2[data-view=growth] .foldHead{padding:10px 18px 10px 20px;background:none}.meS2[data-view=growth] .foldHead:before{inset:2px 8px}.meS2[data-view=growth] .foldHead>svg{transform:none}.meS2[data-view=growth] .pFold.open>.foldHead>svg{transform:rotate(180deg)}
+.meS2:is([data-view=inbox],[data-view=growth]) #dashboard .foldHead small{display:block}
+.meS2[data-view=growth] #dashboard .pFold.open>.fBody{position:static;padding:8px 20px 26px;border-radius:0}.fBody>h3{display:none}
+.meS2[data-view=team] .team,.soon{grid-template-columns:1fr;gap:12px}.meS2[data-view=team] #dashboard .team .panel{margin:0;padding:26px 20px}
+}

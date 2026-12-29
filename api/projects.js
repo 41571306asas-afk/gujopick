@@ -1,3 +1,6 @@
+import {demoBookingAction} from '../studio/public-demo.mjs'
+import {bookingAction} from '../studio/booking.mjs'
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {serveTrial} from '../studio/trial.mjs'
 import {previous,attach,blockers} from '../studio/membership.mjs'
 import {broadcast,settings,subscribe} from '../studio/notices.mjs'
@@ -8,14 +11,17 @@ import {dashboard,project} from '../studio/projects.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
+ if(serviceCors(req,res,'projects'))return
  res.setHeader('Cache-Control','private,no-store')
  try{
   if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
-  check(req.method==='POST'&&req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
+  check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
+  if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)
   // 견본 목록과 견본은 로그인 전에도 볼 수 있다. 만들기, 저장, 분석은 로그인이 필요하다.
   if(!u&&['site.catalog','site.template'].includes(req.body?.action))return res.json(await siteAction({id:'',role:'guest',email:''},req.body))
+  if(typeof req.body?.action==='string'&&req.body.action.startsWith('booking.'))return res.json(await bookingAction(u,req.body))
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body
   if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))

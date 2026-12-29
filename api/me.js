@@ -1,3 +1,6 @@
+import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
+import {isRouteName,isReservedHandle,profileURL} from '../studio/profile-address.mjs'
+import {meMarketingPaths} from '../seo/me-topics.mjs'
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
 const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me'
@@ -46,10 +49,19 @@ function publicDetails(doc,url,image){
  if(titles.length)data.hasPart=titles.map(name=>({'@type':'WebPageElement',name}))
  return {desc,ld:'<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>',body:'<article><h1>'+esc(doc.name)+'</h1><p>'+esc([doc.job,doc.city].filter(Boolean).join(' · '))+'</p><p>'+esc(doc.bio||desc)+'</p><ul>'+titles.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></article>'}
 }
-async function directory(res){
+async function directory(res,profilesOnly=false){
  const {ok,d}=await account({op:'meDirectory',p:{},sid:''})
  if(!ok||!Array.isArray(d?.pages))throw Error()
- const xml=d.pages.map(p=>'<url><loc>https://gujopick.com/@'+encodeURIComponent(p.handle)+'</loc><lastmod>'+new Date(p.updated).toISOString()+'</lastmod></url>').join('')
+ const seen=new Set()
+ const profiles=d.pages.flatMap(p=>{
+  const handle=String(p?.handle||'').normalize('NFC').toLowerCase()
+  if(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(handle)||seen.has(handle))return []
+  seen.add(handle)
+  const date=new Date(p.updated)
+  return '<url><loc>'+profileURL(handle)+'</loc>'+(Number.isFinite(date.getTime())?'<lastmod>'+date.toISOString()+'</lastmod>':'')+'</url>'
+ })
+ const xml=(profilesOnly?[]:meMarketingPaths).map(p=>'<url><loc>https://gujo.me'+p+'</loc></url>').concat(profiles).join('')
+ res.removeHeader?.('X-Robots-Tag')
  res.setHeader('Content-Type','application/xml; charset=utf-8')
  res.setHeader('Cache-Control','public, max-age=0, s-maxage=300')
  return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
@@ -83,12 +95,16 @@ async function publicSite(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  return res.end(Buffer.from(doc.photo.slice(doc.photo.indexOf(',')+1),'base64'))
  }
+ if((doc||sample)&&req.query.legacy==='1'&&req.headers.host==='gujo.me'&&!isRouteName(h)){
+  const query=new URLSearchParams(Object.entries(req.query).filter(([k])=>!['legacy','mehandle'].includes(k)).flatMap(([k,v])=>Array.isArray(v)?v.map(x=>[k,x]):[[k,v]]))
+  res.setHeader('Location',profileURL(h)+(query.size?'?'+query:''));return res.status(308).end()
+ }
  const cfg=doc?.config||{}
  const index=doc&&cfg.index===true
  const robot=index?'index,follow,max-image-preview:large':'noindex,follow'
  const title=esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
- const url='https://gujopick.com/@'+encodeURIComponent(h)
- const image=own?'https://gujopick.com'+own.photo:doc?'https://gujopick.com/api/me?portrait='+encodeURIComponent(h):'https://gujopick.com/search/me.jpg'
+ const url=profileURL(h)
+ const image=own?'https://gujo.me'+own.photo:doc?'https://gujo.me/api/me?portrait='+encodeURIComponent(h):'https://gujo.me/search/me.jpg'
  const details=index?publicDetails(doc,url,image):null
  const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
  const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
@@ -99,17 +115,22 @@ async function publicSite(req,res){
  return res.status((doc||sample)?200:404).send(html)
 }
 export default async function handler(req,res){
+ if(serviceCors(req,res,'me'))return
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex')
  if(req.method==='GET'||req.method==='HEAD'){
- try{if(req.query.directory==="1"&&!req.query.mehandle)return await directory(res);return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
+ try{if(req.query.directory==="1"&&!req.query.mehandle)return await directory(res,req.query.profiles==='1');return await publicSite(req,res)}catch{return res.status(503).send('잠시 후 다시 시도해 주세요.')}
  }
- if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'잘못된 접근입니다.'})
+ if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||!sameOrOfficial(req,'me'))return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,h,d,v}=req.body||{}
+ if(op==='check'&&isReservedHandle(h))return res.json({available:false})
+ if(op==='save'&&isReservedHandle(h))return res.status(400).json({error:'공식 서비스에서 사용하는 주소예요. 다른 이름을 선택해 주세요.'})
+ const payload=['igStart','billingStart','billingManage'].includes(op)?{...(d||{}),platformHost:req.headers.host==='gujo.me'?'gujo.me':'gujopick.com'}:d
+ if(op==='domainSet'&&/(^|\.)(gujo\.me|gujopick\.com)$/i.test(String(d?.host||'').trim().replace(/\.$/,'')))return res.status(400).json({error:'구조픽 공식 도메인은 개인 페이지에 연결할 수 없어요.'})
  if(op==='importLittly')return importLittly(req,res)
  if(op==='qr'&&typeof h==='string'&&/^[a-z0-9가-힣_-]{2,20}$/i.test(h)){
   const {default:qr}=await import('qrcode')
-  return res.json({src:await qr.toDataURL('https://gujopick.com/@'+encodeURIComponent(h),{width:1080,margin:4})})
+  return res.json({src:await qr.toDataURL(profileURL(h),{width:1080,margin:4})})
  }
  if(op==='view'&&d&&typeof d==='object'){
   d.country=req.headers['x-vercel-ip-country']||''
@@ -120,7 +141,7 @@ export default async function handler(req,res){
  }
  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
  try{
-  const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,h,d,v,sid}),signal:AbortSignal.timeout(15000)})
+  const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,h,d:payload,v,sid}),signal:AbortSignal.timeout(15000)})
   if(r.ok)return res.json(await r.json())
  }catch{}
  return res.status(503).json({error:'저장소에 연결하지 못했어요. 다시 시도해 주세요.'})

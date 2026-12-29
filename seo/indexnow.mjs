@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {XMLParser} from 'fast-xml-parser'
 import assert from 'node:assert/strict'
-const host='gujopick.com',origin='https://'+host
+const host='gujo.me',origin='https://'+host
 const read=f=>fs.readFileSync('public/'+f,'utf8')
 const get=url=>execFileSync('curl',['-fsS','--max-time','25',url],{maxBuffer:4000000,encoding:'utf8'})
 const key=read('gujopick-indexnow-key.txt').trim()

@@ -13,9 +13,13 @@ for(const k of names){
  const f=fields(k);assert.ok(f.length>1,k+' 설정')
  for(const x of f){assert.match(x.k,/^[a-z]{1,6}\d?$/,k+'.'+x.k+' 서버가 받는 이름');if(x.type==='p')assert.ok(Object.hasOwn(x.rule,x.base),k+'.'+x.k+' 기본값');if(x.type==='t')assert.ok(x.rule<=60&&String(x.base).length<=60,k+'.'+x.k+' 글자 수')}
 }
-assert.equal(Object.keys(show).length,14);assert.equal(new Set(Object.values(show).map(d=>d.style.look.act)).size,14,'예시마다 다른 연출')
+// 연출 없이 만든 예시(김도윤 주황 명함)는 사진만 확인한다
+const acted=Object.values(show).filter(d=>d.style.look.act)
+assert.equal(acted.length,14);assert.equal(new Set(acted.map(d=>d.style.look.act)).size,14,'예시마다 다른 연출')
 for(const [h,d] of Object.entries(show)){
- const act=d.style.look.act;assert.ok(has(act),h);assert.deepEqual(needs(act,d).filter(n=>n.must&&!n.ok),[],h+' 재료')
+ for(const m of JSON.stringify(d).matchAll(/\/assets\/acts\/([\w.-]+)/g))assert.ok(fs.existsSync('me-assets/acts/'+m[1]),h+' 사진 '+m[1])
+ const act=d.style.look.act;if(!act)continue
+ assert.ok(has(act),h);assert.deepEqual(needs(act,d).filter(n=>n.must&&!n.ok),[],h+' 재료')
  const known=new Set(fields(act).map(f=>f.k));for(const k in d.style.look.set||{})assert.ok(known.has(k),h+' 모르는 설정 '+k)
  for(const m of JSON.stringify(d).matchAll(/\/assets\/acts\/([\w.-]+)/g))assert.ok(fs.existsSync('me-assets/acts/'+m[1]),h+' 사진 '+m[1])
  assert.ok(!JSON.stringify(d).includes('data:image'),h+' 사진은 파일로')

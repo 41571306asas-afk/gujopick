@@ -50,7 +50,7 @@ let map=read('sitemap.xml')
 const dates=fs.existsSync('seo/dates.json')?JSON.parse(fs.readFileSync('seo/dates.json')):{}
 const next={},esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const articles=JSON.parse(fs.readFileSync('seo/articles.json'))
-for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujopick.com(\/[^<]*))<\/loc>/g)){
+for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujo\.me(\/[^<]*))<\/loc>/g)){
  const f=file(path)
  let html=updateLegal(read(f)).replace(/((?:src|href)="[.]?\/)(assets\/index-(?:vf1xhrg0|e56e1dsf)[.]js|search\/guide[.]css|search\/browse[.]js|site-visits[.]js)(?:[?]v=[a-f0-9]+)?"/g,(_,prefix,asset)=>prefix+asset+'?v='+revisions.get(asset)+'"')
  write(f,html)
@@ -73,4 +73,4 @@ for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujopick.com(\/[^<]*))<\/
 }
 write('sitemap.xml',map)
 if(process.env.GP_RECORD_DATES==='yes')fs.writeFileSync('seo/dates.json',JSON.stringify(next,null,2)+'\n')
-for(const f of ['llms-full.txt'])write(f,read(f)+'\n'+articles.filter(t=>t.status==='approved').map(t=>'## '+t.title+'\n'+t.sections.map(x=>x.join('\n')).join('\n')+'\nhttps://gujopick.com/insights/'+t.slug).join('\n'))
+for(const f of ['llms-full.txt'])write(f,read(f)+'\n'+articles.filter(t=>t.status==='approved').map(t=>'## '+t.title+'\n'+t.sections.map(x=>x.join('\n')).join('\n')+'\nhttps://gujo.me/insights/'+t.slug).join('\n'))

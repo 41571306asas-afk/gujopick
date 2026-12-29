@@ -48,7 +48,7 @@
   q('#makeUrl').onclick=async()=>{
    const name=q('input').value.trim(),msg=q('#urlMsg')
    if(!/^[a-zA-Z가-힣0-9_-]{1,40}$/.test(name)||/[0-9]{8}/.test(name)){msg.textContent='개인정보 없이 한글·영문·숫자·하이픈·밑줄로 입력해 주세요.';return}
-   const url=new URL(q('#dest').value,'https://gujopick.com')
+   const url=new URL(q('#dest').value,'https://gujo.me')
    url.search=new URLSearchParams({utm_source:q('#src').value,utm_medium:'paid',utm_campaign:name})
    try{await navigator.clipboard.writeText(url.href);msg.textContent='복사했어요 · '+url.href}catch{msg.textContent=url.href}
   }
@@ -268,17 +268,18 @@
    button,select,input{font:inherit;font-weight:650;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}button.on{background:#1f62f2;color:#fff}input{font-weight:550;color:#161a20;min-height:46px;flex:1;min-width:200px}:is(button,select,input):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}h3{font-size:15px;margin:22px 0 4px}p{color:#5c6573;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
    .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eceef2}.row>span{flex:1;min-width:200px;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:#5c6573}
-   </style><h2>구조픽 ME · 프리미엄 이용권</h2><p>만지는 연출 14종을 공개 페이지에 쓸 수 있게 해요. 남은 기간이 있으면 그 뒤에 이어 붙고, 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
+   </style><h2>구조픽 ME · 픽미 이용권</h2><p>같은 등급은 연장되며 등급 변경 시 지금부터 새 기간을 적용해요. 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
    <form><input type="search" aria-label="회원 찾기" placeholder="이름 · 이메일 · 상호 · @주소" minlength="2" required><button>찾기</button></form><p role="status"></p><div id="hit"></div><h3>이용 중이거나 켜 준 회원</h3><div id="all"></div>`
    const q=x=>root.querySelector(x),say=t=>{q('[role=status]').textContent=t}
    const call=async d=>{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'premium',h:'',d,v:0})}),j=await r.json();if(!r.ok||j.error||j.login)throw Error(j.error||'총관리자 로그인을 확인하세요.');return j}
    const day=v=>v?new Date(v).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}):''
    const list=(box,rows,empty)=>{box.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=empty;return box.append(p)}
     for(const r of rows){const row=document.createElement('div'),who=document.createElement('span'),sub=document.createElement('small'),pick=document.createElement('select'),go=document.createElement('button'),live=r.until&&new Date(r.until)>new Date()
-     row.className='row';who.textContent=r.name||r.email;sub.textContent=[r.email,r.handles,live?day(r.until)+'까지 이용 중':r.until?day(r.until)+'에 끝남':'이용권 없음',r.note].filter(Boolean).join(' · ');who.append(sub)
+     row.className='row';who.textContent=r.name||r.email;sub.textContent=[r.email,r.handles,['무료','플러스','프리미엄'][r.level],live?day(r.until)+'까지 이용 중':r.until?day(r.until)+'에 끝남':'이용권 없음',r.note].filter(Boolean).join(' · ');who.append(sub)
+     const tier=document.createElement('select');tier.setAttribute('aria-label','이용권 등급');tier.add(new Option('플러스','plus'));tier.add(new Option('프리미엄','premium'));tier.value=r.level===2?'premium':'plus';who.append(tier)
      pick.setAttribute('aria-label',(r.name||r.email)+' 기간');for(const [v,t] of [[1,'1개월'],[3,'3개월'],[6,'6개월'],[12,'12개월'],...(live?[[0,'지금 끄기']]:[])]){const o=document.createElement('option');o.value=v;o.textContent=t;pick.append(o)}
      go.className='on';go.textContent=live?'적용':'켜기'
-     go.onclick=async()=>{const n=+pick.value;if(!confirm((r.name||r.email)+' 회원의 프리미엄을 '+(n?n+'개월 '+(live?'더 늘릴까요?':'켤까요?'):'지금 끌까요?')))return;go.disabled=true;try{const a=await call({mode:'give',member:r.id,months:n,note:'관리자'});say((r.name||r.email)+(n?' · '+day(a.until)+'까지 켰어요.':' · 껐어요.'));q('#hit').replaceChildren();await all()}catch(e){say(e.message);go.disabled=false}}
+     go.onclick=async()=>{const n=+pick.value;if(!confirm((r.name||r.email)+' 회원 '+(n?tier.selectedOptions[0].text+' '+n+'개월 '+(live?(r.level===2)===(tier.value==='premium')?'연장할까요?':'기존 이용권을 교체할까요?':'적용할까요?'):'지금 끌까요?')))return;go.disabled=true;try{const a=await call({mode:'give',member:r.id,tier:tier.value,months:n,note:'관리자'});say((r.name||r.email)+(n?' · '+day(a.until)+'까지 켰어요.':' · 껐어요.'));q('#hit').replaceChildren();await all()}catch(e){say(e.message);go.disabled=false}}
      row.append(who,pick,go);box.append(row)}}
    const all=async()=>{try{list(q('#all'),(await call({mode:'list'})).rows,'아직 켜 준 회원이 없어요.')}catch(e){q('#all').textContent=e.message}}
    q('form').onsubmit=async e=>{e.preventDefault();say('찾는 중…');try{const {rows}=await call({mode:'find',q:q('input').value.trim()});say(rows.length?'':'찾는 회원이 없어요.');list(q('#hit'),rows,'')}catch(e){say(e.message)}}
