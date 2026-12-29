@@ -524,6 +524,8 @@ if(process.env.VERCEL_ENV==='preview'){
  }
 }
 fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')
+fs.copyFileSync('studio/maker-sw.js','public/maker-sw.js') // 새 문의 알림(studio/site/alerts.mjs)
+fs.copyFileSync('studio/maker.webmanifest','public/maker.webmanifest')
 // 고객 홈페이지 편집기, 견본 관리, 견본 사진. 목록은 studio/site/assets.mjs 한 곳에서 관리한다.
 import {assets as makerAssets,photoModule} from './studio/site/assets.mjs'
 execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'})
