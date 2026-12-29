@@ -21,7 +21,7 @@ import {pinned,pin} from './originals.mjs'
 import {clearPrices} from './honest.mjs'
 import {carry} from './renew.mjs'
 import {fitPaper} from './paper.mjs'
-import {policy} from './pay-offers.mjs'
+import {policy,memOf} from './pay-offers.mjs'
 import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
@@ -179,7 +179,7 @@ export async function siteAction(u,b){
   const orig=isOrig(row.draft),tpl=orig?await tplOf(row.draft):null;let doc=normalize(row.draft,{strict:true});const r=orig?reviewOrig(doc,tpl,{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
-  {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on}} // 온라인 결제를 켠 채 공개했는지 이때 정해 둔다
+  {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on};doc.mem={on:memOf(doc,P)}} // 온라인 결제와 손님 회원가입을 켠 채 공개했는지 이때 정해 둔다
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
@@ -275,7 +275,7 @@ export async function receiveLead(req,res){
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
  // 알림이 늦거나 실패해도 문의 접수는 그대로 끝낸다.
- await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/edit/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+ await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/desk/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
  return res.json({ok:true,no:id})
 }
 // 날짜별 횟수만 더한다. 90일이 지난 날은 지운다.

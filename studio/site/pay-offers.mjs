@@ -81,6 +81,8 @@ export function policy(tpl,doc,pack){
  return {can:true,on:P.on??first,type:S.type,one:S.one||0,ship:S.type==='cart'&&(P.ship??ships),pickup:S.type==='cart'&&(P.pickup??!!S.pickup),
   fee:P.fee??was(S.fee)??(typeof S.fee==='number'?S.fee:SHIP.fee),free:P.free??was(S.free)??(S.fee&&!S.free?0:SHIP.free),far:P.far??0,rule:P.rule||RULE[S.type],keys:{fee:typeof S.fee==='string'?S.fee:'',free:typeof S.free==='string'?S.free:'',nofree:!!(S.fee&&!S.free)}}
 }
+// 손님 회원가입: 정하지 않았으면 온라인 결제를 켠 홈페이지에서만 받는다
+export const memOf=(doc,P)=>doc?.mem?.on??!!(P?.can&&P.on)
 // ---- 금액 계산
 const isDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v
 export const today=(at=Date.now())=>new Date(at+9*3600000).toISOString().slice(0,10)

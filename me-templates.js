@@ -78,7 +78,7 @@ const link=(label,url)=>({id:bid(),kind:'link',label,url,hidden:false});
 function blocksFor(cat,t){
  const [name,en,job,bio,tags,photo,theme,paper,ink,pop,headline,item1,item2,price]=t;
  const menu=blk('menuList','안내',{label:'안내',items:[{label:item1,price,body:headline+'\n자세한 내용은 문의해 주세요.'},{label:item2,price:'상담 후 안내',body:'상황에 맞춰 가장 알맞은 방법을 제안해요.'}]});
- const faq=blk('faq','자주 묻는 질문',{label:'자주 묻는 질문',items:[{question:'어떻게 신청하나요?',answer:'아래 신청·문의 버튼으로 내용을 남겨 주세요. 확인 후 순서대로 연락드려요.'},{question:'결제는 어떻게 하나요?',answer:'판매자가 안내하는 결제 링크나 방법으로 직접 결제해요. 구조픽은 결제대금을 받지 않아요.'}]});
+ const faq=blk('faq','자주 묻는 질문',{label:'자주 묻는 질문',items:[{question:'어떻게 신청하나요?',answer:'아래 신청·문의 버튼으로 내용을 남겨 주세요. 확인 후 순서대로 연락드려요.'},{question:'결제는 어떻게 하나요?',answer:'주문한 뒤 접수증에서 결제와 진행 상태를 확인할 수 있어요.'}]});
  const base=[blk('about'),blk('title',headline),blk('text',bio.replace(/\n/g,' ')),menu];
  if(cat==='card')return [blk('about'),blk('vcard',name,{label:name,org:job,phone:'010-0000-0000',email:'hello@example.com',url:'https://gujo.me/me'}),link('상담 신청하기','https://gujo.me/me'),faq];
  if(cat==='space')return [...base,blk('reservation','예약 요청',{description:'희망 날짜와 시간을 골라 주세요. 확정 여부는 운영자가 별도로 안내해요.',options:['오전','오후','저녁'],question:'인원과 이용 목적'}),blk('location','오시는 길',{label:'오시는 길',address:'서울특별시',mode:'네이버 지도',body:'정확한 주소는 예약 확정 후 안내해요.'}),faq];

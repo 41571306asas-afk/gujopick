@@ -18,7 +18,7 @@ for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public'])
  write(file,code.replace(old,'cafe-vanilla-9qa5cbdj.jpg').replaceAll(alt,'alt:"나무 받침에 놓인 바닐라 라떼"').replace('caption:"만드는 과정",alt:"나무','caption:"신메뉴 소개",alt:"나무'))
  fs.rmSync('public/assets/'+old)
 }
-const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
+const scripts='<script defer src="/gp-kakao.js"></script><script defer src="/gp-sites.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
@@ -163,7 +163,7 @@ addContact(file, 'check:"결제 후 구조 교체 1회 무료"', 'check:"완성�
 // 고객이 만든 홈페이지에서 파는 상품의 수수료, 정산, 주문 정보. 판매자는 계좌를 넣을 때 이 조건에 동의한다(shop/orders.mjs 의 deal). 요율은 shop/fees.mjs 한 곳에서 가져온다
 {const {feeText}=await import('./shop/fees.mjs'),card=(await import('./pay/payple.mjs')).mode()!=='off'
  addContact(file, '["자료 제공과 검수",', '["홈페이지 판매와 수수료","구조픽으로 만든 홈페이지에서 온라인 결제를 켠 경우의 조건입니다. 상품과 이용권, 숙소의 판매자는 그 홈페이지를 운영하는 회원이고, 구조픽은 통신판매중개자로서 거래 당사자가 아닙니다. 상품의 내용과 배송, 교환, 환불은 판매자가 책임지며, 판매자는 손님의 청약철회와 환불 요청을 법에서 정한 기간 안에 처리해야 합니다. 구조픽 수수료는 한 달 결제 금액 '+feeText()+'이고 부가세는 따로 더합니다. 각 구간의 요율은 그 구간에 든 금액에만 적용하고, 환불한 금액에는 수수료를 받지 않습니다. 판매자는 돈을 받을 계좌를 넣을 때 이 조건에 동의하며, 동의하기 전의 주문에는 수수료가 없습니다. '+(card?'카드로 결제된 대금은 구매가 확정된 뒤 수수료와 부가세, 카드사 수수료를 빼고 매주 금요일에 판매자 계좌로 보냅니다. ':'')+'무통장입금처럼 판매자가 바로 받은 대금의 수수료는 '+(card?'카드 정산에서 빼고, 빼지 못한 금액은 ':'')+'매달 1일에 청구합니다. 1,000원보다 적으면 다음 달로 넘깁니다. 10일까지 내지 않으면 판매자가 직접 받는 결제 수단을 멈추고, 내면 바로 다시 엽니다. '+(card?'정산한 뒤 환불된 금액은 다음 정산에서 빼거나 청구합니다. ':'')+'구조픽은 부가가치세법에 따라 판매 내역을 국세청에 제출할 수 있습니다."],["자료 제공과 검수",')
- addContact(file, '["보관과 삭제",', '["홈페이지 주문","구조픽으로 만든 홈페이지에서 주문하면 이름, 휴대폰 번호, 받는 주소, 배송 요청과 남긴 말을 그 홈페이지의 판매자에게 전달합니다. 무통장입금을 고르면 입금하는 분 이름과 현금영수증 번호도 전달합니다. 환불받을 계좌는 판매자가 환불을 처리하면 지웁니다. 결제창만 열고 결제하지 않은 주문은 2일 뒤, 접수만 했거나 입금하지 않은 주문은 90일 뒤 지우고, 결제한 주문은 전자상거래법에 따라 5년간 보관합니다. 판매자가 넣은 계좌는 정산과 입금 안내에만 쓰고, 입금 계좌는 주문한 손님에게만 보여 줍니다."],["보관과 삭제",')
+ addContact(file, '["보관과 삭제",', '["홈페이지 주문","구조픽으로 만든 홈페이지에서 주문하면 이름, 휴대폰 번호, 받는 주소, 배송 요청과 남긴 말을 그 홈페이지의 판매자에게 전달합니다. 무통장입금을 고르면 입금하는 분 이름과 현금영수증 번호도 전달합니다. 환불받을 계좌는 판매자가 환불을 처리하면 지웁니다. 결제창만 열고 결제하지 않은 주문은 2일 뒤, 접수만 했거나 입금하지 않은 주문은 90일 뒤 지우고, 결제한 주문은 전자상거래법에 따라 5년간 보관합니다. 판매자가 넣은 계좌는 정산과 입금 안내에만 쓰고, 입금 계좌는 주문한 손님에게만 보여 줍니다.'+(card?' 정산 받을 계좌를 넣으면 계좌번호와 생년월일 또는 사업자등록번호를 계좌 확인을 위해 페이플에 전달하며, 생년월일은 저장하지 않습니다.':'')+' 이메일을 적으면 주문과 배송 안내를 보내며, 메일은 Resend를 통해 보냅니다."],["홈페이지 회원","구조픽으로 만든 홈페이지에 회원으로 가입하면 이메일, 이름, 휴대폰 번호, 배송지, 주문 내역, 광고 수신 동의 여부를 그 홈페이지의 운영자가 회원 관리와 주문 처리에 씁니다. 구조픽은 운영자를 대신해 보관합니다. 회원 정보는 홈페이지마다 따로 두고 다른 홈페이지와 나누지 않습니다. 비밀번호는 알아볼 수 없게 바꿔 보관합니다. 탈퇴하면 회원 정보를 바로 지우고, 주문 기록만 전자상거래법에 따라 5년간 보관합니다. 로그인 상태는 30일짜리 쿠키로 기억합니다. 만 14세 미만은 가입할 수 없습니다."],["보관과 삭제",')
 }
 // 사진과 영상을 R2에 두기 시작한 배포에만 넣는다
 if (process.env.R2_PUBLIC_URL) addContact(file, '["보관과 삭제",', '["홈페이지 사진과 영상","공개한 홈페이지의 사진과 직접 올린 영상은 손님에게 빠르게 보여 드리려고 클라우드플레어(Cloudflare R2)에 복사해 둡니다. 촬영 위치 같은 사진 속 정보는 지우고 올립니다. 홈페이지에서 빼거나 이용이 끝나면 함께 지웁니다."],["보관과 삭제",');
@@ -418,13 +418,21 @@ if((await import('./pay/payple.mjs')).mode()!=='off'){
  let page=fs.readFileSync('public/me-service.html','utf8')
  for(const [a,b] of [
   ["<div class=\"card\"><h3 style=\"font-size:17px\">카드 결제와 금요일 입금</h3><p>손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요. 결제대행사 심사가 끝나면 열려요. <a href=\"/me-order.html?demo=1\" style=\"text-decoration:underline\">결제 화면 예시 보기</a></p></div>",""],
-  [" ['↗','판매자 직접 결제','내 결제 링크를 그대로 연결해요. 구조픽은 결제대금을 받지 않고 수수료도 없어요.'],"," ['₩','카드 결제와 금요일 입금','계좌만 등록하면 손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],\n ['↗','판매자 직접 결제','쓰던 결제 링크를 그대로 연결해도 돼요. 이 방식은 구조픽을 거치지 않아요.'],"],
-  ["'구조픽 판매 수수료 없음'","'카드 결제도 연결 가능'"],
-  ["손님이 카드로 바로 결제하고 매주 금요일에 입금받는 기능은 결제대행사 심사가 끝나면 열려요.'","마케팅 메뉴의 카드 결제와 정산에서 계좌를 등록하면 손님이 카드로 바로 결제하고, 판매 대금은 다음 주 금요일에 들어와요.'"],
+  [" ['▤','상품 주문 받기',"," ['₩','카드 결제와 금요일 입금','계좌만 등록하면 손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],\n ['▤','상품 주문 받기',"],
+  ["'결제대행사 심사가 끝나면 열려요'","'계좌만 등록하면 바로 사용'"],
+  [" 결제대행사 심사가 끝나면 열리고, 그 전까지는 주문만 받아요.'"," 마케팅 메뉴의 카드 결제와 정산에서 계좌를 등록하면 바로 쓸 수 있어요.'"],
  ]){if(page.split(a).length!==2)throw Error('me-service copy '+a.slice(0,30));page=page.replace(a,()=>b)}
  fs.writeFileSync('public/me-service.html',page)
 }
 fs.copyFileSync('me-home.html','public/me-home.html')
+if((await import('./pay/payple.mjs')).mode()!=='off'){
+ let page=fs.readFileSync('public/me-home.html','utf8')
+ for(const [a,b] of [
+  ['상품을 올리면 주문이 접수함으로 바로 들어와요. 카드 결제는 심사가 끝나면 열려요.','손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],
+  [' 카드 결제는 결제대행사 심사가 끝나면 열리고, 그 전까지는 주문만 받아요.',''],
+ ]){if(page.split(a).length!==2)throw Error('me-home copy '+a.slice(0,30));page=page.replace(a,()=>b)}
+ fs.writeFileSync('public/me-home.html',page)
+}
 fs.copyFileSync('me-templates.js','public/me-templates.js')
 for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-studio.css','me-acts.js','me-show.js','me-goods.js'])fs.copyFileSync(f,'public/'+f)
 fs.cpSync('me-assets','public/assets',{recursive:true})
@@ -521,7 +529,7 @@ const target='public/assets/index-vf1xhrg0.js'
 const anchor='n(Zi,{title:"내 신청과 진행 상태"'
 const main=read(target)
 if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
-const mainNew=main.replace(anchor,'s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
+const mainNew=main.replace(anchor,'s("gp-sites",{}),s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
 .replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
