@@ -19,7 +19,7 @@ async def drive(g,i):
   await g.locator('dialog.bag[open] .q button').last.click();return 'dialog.bag[open] .go',num(await g.locator('dialog.bag[open] .t').inner_text())
  i=i.split(':')[0]
  if i in('table','grocer','closet','scene'):
-  await g.evaluate("()=>{const c=document.getElementById('cart');for(let k=0;k<3;k++){const b=[...document.querySelectorAll('article.it .pl,article.it button,button.it')].filter(b=>!c.contains(b)&&!b.closest('dialog'));b[k?1:0].click();const d=document.getElementById('db');if(d&&document.getElementById('dlg')?.open)d.click()}if(!c.open)c.showModal()}");return '#of [type=submit]',num(await txt(g,'#cs'))
+  await g.evaluate("()=>{const c=document.getElementById('cart');for(let k=0;k<3;k++){const b=[...document.querySelectorAll('article.it .pl,article.it button,button.it .go,#st #sb')].filter(b=>!c.contains(b)&&!b.closest('dialog'));b[k&&b.length>1?1:0].click();const d=document.getElementById('db');if(d&&document.getElementById('dlg')?.open)d.click()}if(!c.open)c.showModal()}");return '#of [type=submit]',num(await txt(g,'#cs'))
  if i in WEAR:
   await g.evaluate("location.hash='#/p/1'");await g.wait_for_timeout(500);z=g.locator('#sh-p [data-z]:not(:disabled)')
   if await z.count():await z.first.click()

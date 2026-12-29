@@ -20,6 +20,8 @@ const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'te
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
+ const lm=/^\/login\/(kakao|naver|google)$/.exec(path);if(lm){path='/api/shop';query.login=lm[1]}
+ const mm=/^\/mall\/([\w-]+)(?:\/(.+))?$/.exec(path);if(mm){path='/api/shop';query.mall=mm[1];if(mm[2])query.item=mm[2]}
  const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gpo=','gpo=').replace(' Secure;',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
  r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
  try{

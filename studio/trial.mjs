@@ -6,7 +6,8 @@ import {shopLink} from './shop-link.mjs'
 import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
 import {liveDoc,short,siteOn} from './site/store.mjs'
-import {sealed} from './site/pay-clean.mjs'
+import {sealed,memOn} from './site/pay-clean.mjs'
+import {policy} from './site/pay-offers.mjs'
 import {memBar} from './site/member-bar.mjs'
 import {styles as sheets,media} from '../templates/registry.mjs'
 import {isOrig,sampleCount} from './site/orig-model.mjs'
@@ -85,16 +86,16 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const payBase=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
  // 남은 시간은 서버가 정한다. 화면을 열어 둔 채 시간이 다 되면 본문을 가리고 다시 불러와 종료 화면을 보인다.
  const timer=paid?'':`<script nonce="${nonce}">(()=>{const end=performance.now()+${Math.max(0,left)},tick=()=>{const ms=end-performance.now();if(ms<=0){document.body.hidden=true;location.reload();return}const m=Math.ceil(ms/60000);document.querySelectorAll('[data-left]').forEach(x=>x.textContent=[m>59?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '));setTimeout(tick,Math.min(15000,ms))};tick();onpageshow=e=>{if(e.persisted)location.reload()}})()</script>`
- const bar=doc.mem?.on===true?memBar(o.publicKey||key||o.trial.key,payBase,nonce):''
+ const sell=o.sell||null,mem=memOn(doc,sell),bars=P=>{const own=!!P?.own;return mem||own?memBar(o.publicKey||key||o.trial.key,payBase,nonce,{mem,sell:own?sell:null,mall:!!P?.on&&P.type==='cart'&&!own}):''}
  const free=paid?'':`<p class="trial" style="margin:0;padding:9px 16px;background:#191f28;color:#fff;font:600 14px/1.5 system-ui,sans-serif;text-align:center;position:relative;z-index:2147483000">구조픽 무료 공개 중 · 남은 시간 <b data-left>${span(left)}</b></p>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
   res.setHeader('Content-Security-Policy',allow(csp(tpl,nonce,host?'https://gujo.me':'')))
-  const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
+  const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||'',...(o.pick?{pick:o.pick}:{})}),bar=bars(policy(tpl,doc,tradeOf(doc.ind),sell))
   return res.send(renderOriginal(tpl,doc,{pay,film,nonce,canonical,powered,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+bar+timer}))
  }
  res.setHeader('Content-Security-Policy',allow(`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`))
- const pay=payFor(null,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
+ const pay=payFor(null,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||'',...(o.pick?{pick:o.pick}:{})}),bar=bars(policy(null,doc,tradeOf(doc.ind),sell))
  const page=renderPage(pay?.doc||doc,{pay,css:sheets[doc.tpl.style]||'',media,film,paid,nonce,canonical,powered,trial:!paid,free,lead,image:shot})
  return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+bar+timer+'</body>'))
 }

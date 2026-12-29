@@ -22,6 +22,14 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/mall/:key/:item",
+      "destination": "/api/shop?mall=:key&item=:item"
+    },
+    {
+      "source": "/mall/:key",
+      "destination": "/api/shop?mall=:key"
+    },
+    {
       "source": "/login/:p(kakao|naver|google)",
       "destination": "/api/shop?login=:p"
     },
