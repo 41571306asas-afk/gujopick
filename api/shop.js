@@ -9,6 +9,7 @@ import * as phone from '../shop/phone.mjs'
 import {book as sheet,peopleBook} from '../shop/sheet.mjs'
 import * as members from '../shop/members.mjs'
 import * as payout from '../shop/payout.mjs'
+import {mail,isMail} from '../shop/mail.mjs'
 import {expired} from '../studio/ops.mjs'
 import {tell} from '../studio/site/alerts.mjs'
 const host=req=>'https://'+req.headers.host
@@ -58,9 +59,10 @@ export default async function handler(req,res){
   if(b.op==='act'){const o=await open(b);await shop.buyerAct(o,b.act,b,giveBack);if(b.act==='drop'&&o.phone?.oid)await phone.drop(o.phone.oid);return res.json(await show(await shop.get(o.id)))}
   // 여기부터 로그인
   const u=await identity(req);check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
-  if(['office','close','payout','config','due','bill','books','send'].includes(b.op)){
+  if(['office','close','payout','config','due','bill','books','send','mailtest'].includes(b.op)){
    check(u.role==='owner','대표 전용입니다.',403)
    if(b.op==='close')await shop.closeWeek();if(b.op==='config')await shop.setConfig(b);if(b.op==='due')await shop.dueAct(b);if(b.op==='bill')await shop.billDues();if(b.op==='books'){const m=String(b.month||'');return file(res,'구조픽 판매 정산 '+m+'.xlsx',await sheet(m))}if(b.op==='payout')return res.json(await shop.payout(b))
+   if(b.op==='mailtest'){check(isMail(u.email),'대표 계정에 받을 수 있는 이메일이 없습니다.',409);return res.json({ok:await mail({to:u.email,shop:'구조픽',kind:'code',subject:'구조픽 메일 시험',lines:['메일이 잘 도착했습니다.','손님에게 보내는 주문 안내와 사장님에게 보내는 알림이 이 주소에서 나갑니다.'],link:'https://gujo.me/maker.html#/settle',label:'판매 정산 열기'}),to:u.email})}
    let sent=null;if(b.op==='send')sent=await payout.payouts();else if(b.op==='office')await payout.recheck()
    return res.json({...await shop.office(),hub:payout.ready(),...(sent?{sent}:{})})
   }

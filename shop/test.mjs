@@ -207,7 +207,7 @@ console.log('PASS 손님 회원, 손님 관리, 이메일 안내')
  // 대기 목록에 모르는 이체가 섞여 있으면 보내지 않고 거둔다
  await X.sell();await O.closeWeek(day[3]);bank.group='Gx';bank.waiting.push({group_key:'Gx',distinct_key:'stranger',billing_tran_id:'z',tran_amt:'1000',sub_id:'z'});const b1=bank.won;r=await PO.payouts();assert.match(r.note,/장부와 달라/);assert.equal(bank.won,b1);assert.equal(bank.waiting.length,0);r=await PO.payouts();assert.equal((await row(day[3],X)).state,'지급 완료')
  // 저절로 보내기는 대표가 켰을 때만. 끊긴 등록은 다음에 다시 한다
- await X.sell();await O.closeWeek(day[4]);assert.equal(await PO.auto(),null);await api('d',{op:'config',auto:true},403);await api('owner',{op:'config',auto:true});bank.faults.queue='late';await PO.auto();assert.notEqual((await row(day[4],X)).state,'지급 완료');await PO.auto();await PO.auto();assert.equal((await row(day[4],X)).state,'지급 완료');await api('owner',{op:'config',auto:false})}
+ await X.sell();await O.closeWeek(day[4]);assert.equal(await PO.auto(),null);await api('d',{op:'config',auto:true},403);await api('d',{op:'mailtest'},403);assert((await api('owner',{op:'mailtest'})).ok);await api('owner',{op:'config',auto:true});bank.faults.queue='late';await PO.auto();assert.notEqual((await row(day[4],X)).state,'지급 완료');await PO.auto();await PO.auto();assert.equal((await row(day[4],X)).state,'지급 완료');await api('owner',{op:'config',auto:false})}
 console.log('PASS 정산 자동 송금: 계좌 확인, 잔액, 중복 방지, 끊긴 응답')
 // 10. 개인정보: 결제하지 않은 주문은 이틀 뒤, 접수만 한 주문은 90일 뒤 지운다
 {const x=await order(A.key,cart);await O.daily(Date.now()+3*86400000);await api('guest',{op:'view',id:x.id,token:x.token},404)}
