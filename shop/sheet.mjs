@@ -56,5 +56,5 @@ export async function book(m,site=''){
  const O=[['구분','날짜','주문번호','판매자','사업자등록번호','내용','결제 수단','돈 받은 곳','결제 금액','구조픽 수수료 (공급가액)','수수료 부가세','카드사 수수료',...ends,'정산일·청구번호'],...L.map(l=>[l.kind,{d:l.d},l.id,l.shop,reg(l.reg),l.n,l.w,l.own?'판매자':'구조픽',l.won,l.fee,l.vat,l.pg,l.own?0:l.won-l.fee-l.vat-l.pg,l.own?l.fee+l.vat:0,l.bill])]
  if(A.length>1)A.push(total(A,3,9));if(O.length>1)O.push(total(O,8,6).concat(''))
  const N=[['이 자료의 기준'],[m.replace('-','년 ')+'월에 결제되거나 환불된 주문입니다. 날짜는 한국 시간입니다.'],['환불은 음수로 따로 적었습니다. 지난달 주문을 이번 달에 환불했다면 이번 달에 있습니다.'],['카드, 카카오페이, 네이버페이는 구조픽이 받아 판매자에게 보낸 돈이고, 휴대폰결제와 무통장입금은 판매자가 바로 받은 돈입니다.'],['휴대폰결제에서 페이앱이 떼는 수수료는 들어 있지 않습니다. 페이앱 관리자에서 확인하세요.'],['신고에 쓰기 전에 세무사에게 확인하세요.']]
- return xlsx([{name:site?'합계':'판매자별',width:[22,12,17,11,24,27,14,24,14,14,21,26],rows:A,total:A.length>1},{name:'주문별',width:[8,13,18,20,17,30,13,12,14,24,14,14,21,26,20],rows:O,total:O.length>1},{name:'안내',width:[100],rows:N,plain:true}])
+ return xlsx([{name:site?'합계':'판매자별',width:[22,12,18,13,29,33,14,28,17,15,25,31],rows:A,total:A.length>1},{name:'주문별',width:[9,13,19,22,18,32,13,14,14,28,17,15,25,31,21],rows:O,total:O.length>1},{name:'안내',width:[126],rows:N,plain:true}])
 }
