@@ -1,5 +1,5 @@
 // 고객 편집기. 화면은 게시 화면과 같은 렌더러로 그리고, 고객이 바꾸는 것은 데이터뿐이다.
-import {$,$$,h,ic,svg,api,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField} from './kit.mjs'
+import {$,$$,h,ic,svg,api as call,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField} from './kit.mjs'
 import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,review,cleanInfo,words,fill,palette,link} from '../model.mjs'
 import {blocks,isEmpty,looks} from '../blocks.mjs'
 import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
@@ -21,14 +21,16 @@ const swatches=['#ff4a1c','#e11d48','#2563eb','#0f766e','#15803d','#7c3aed','#b4
 const clone=v=>structuredClone(v)
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 
-export async function openEditor(app,id,{templates,thumb}){
+// trial: 로그인 전 견본 고쳐 보기(maker.mjs). 서버 대신 이 기기에 저장하고, 저장하기를 누르면 trial.save 가 내 홈페이지로 옮긴다.
+export async function openEditor(app,id,{templates,thumb,trial}){
+ const api=trial?trial.api:call,SAVED=trial?'이 기기에 보관 중':'저장됨'
  let X=null;const norm=d=>X?X.fit(d):normalize(d) // X: 원본 견본을 편집할 때만 있다
  let got;try{got=await api('site.open',{id})}catch(e){toast(e.message);return null}
  const E={id,rev:got.rev,doc:normalize(got.draft),schema:got.schema,site:got.site,live:got.live,history:got.history,leads:got.leads,same:got.same,past:[],next:[],tab:got.tpl?'text':'sections',sel:null,mode:innerWidth<901?'m':'pc',list:'items',dirty:false,saving:null,last:'',timer:0,gone:false}
  const KEY='gp-maker-'+id,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({rev:E.rev,doc:E.doc}))}catch{}},drop=()=>{try{localStorage.removeItem(KEY)}catch{}}
  const pack=()=>tradeOf(E.doc.ind)||industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
- app.innerHTML=`<div class="ed"><header class="bar"><a class="ic" href="#/" aria-label="내 홈페이지 목록">${svg('back')}</a><b data-name></b><span class="st" role="status">저장됨</span><span class="sp"></span><button type="button" class="left" data-a="publish" hidden></button>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">게시</button></header>
- <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${(got.tpl?ORIG_TABS:TABS).map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
+ app.innerHTML=`<div class="ed${trial?' try':''}"><header class="bar"><a class="ic" href="${trial?trial.back:'#/'}" aria-label="${trial?'견본 목록으로':'내 홈페이지 목록'}">${svg('back')}</a><b data-name></b><span class="st" role="status">${SAVED}</span><span class="sp"></span><button type="button" class="left" data-a="publish" hidden></button>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">${trial?'저장하기':'게시'}</button></header>${trial?trial.note:''}
+ <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${(got.tpl?ORIG_TABS:TABS).filter(([k])=>!trial||!['leads','history'].includes(k)).map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
  <div class="stage">${got.tpl?'<div class="seg modes" role="group" aria-label="화면 쓰임"><button type="button" data-xmode="edit" aria-pressed="true">고치기</button><button type="button" data-xmode="browse" aria-pressed="false">둘러보기</button></div>':''}<div class="holder">${got.tpl?'':'<iframe class="frame" title="편집 화면"></iframe>'}</div><div class="selbar" hidden></div></div></div></div>`
  const frame=got.tpl?null:$('.frame'),stage=$('.stage'),holder=$('.holder'),panel=$('.panel'),st=$('.st')
  const status=(t,bad)=>{st.textContent=t;st.classList.toggle('err',!!bad)}
@@ -84,7 +86,7 @@ export async function openEditor(app,id,{templates,thumb}){
  function flush(){
   clearTimeout(E.timer);if(E.saving||!E.dirty)return E.saving||Promise.resolve()
   E.dirty=false;status('저장 중');const doc=E.doc
-  return E.saving=api('site.save',{id,rev:E.rev,doc}).then(r=>{E.rev=r.rev;if(!E.dirty){drop();status('저장됨')}},async e=>{
+  return E.saving=api('site.save',{id,rev:E.rev,doc}).then(r=>{E.rev=r.rev;if(!E.dirty){drop();status(SAVED)}},async e=>{
    E.dirty=true
    if(e.status===409&&/먼저 저장/.test(e.message)){status('저장 안 됨',1);await conflict()}
    else if(!e.status||e.status>=500){status('연결 끊김 · 이 기기에 보관 중',1);if(!E.gone)later(8000)}
@@ -94,10 +96,10 @@ export async function openEditor(app,id,{templates,thumb}){
  async function conflict(){
   const mine=E.doc,o=await api('site.open',{id});E.rev=o.rev
   if(await ask('다른 기기에서 먼저 저장했습니다','이 화면의 내용으로 덮어쓰거나, 다른 기기에서 저장한 내용을 불러올 수 있습니다. 취소하면 저장된 내용을 불러옵니다.','이 화면 내용으로 저장')){E.doc=mine;later(10)}
-  else{E.past.push(mine);E.doc=norm(o.draft);E.dirty=false;drop();status('저장됨');paint();show();toast('저장된 내용을 불러왔습니다.','내 화면으로 되돌리기',()=>step(E.past,E.next))}
+  else{E.past.push(mine);E.doc=norm(o.draft);E.dirty=false;drop();status(SAVED);paint();show();toast('저장된 내용을 불러왔습니다.','내 화면으로 되돌리기',()=>step(E.past,E.next))}
  }
  const settle=async()=>{endText();for(let i=0;i<6&&(E.dirty||E.saving);i++){await flush();if(E.dirty)await wait(150)}if(E.dirty)throw Error('저장하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')}
- const adopt=(r,msg)=>{E.past.push(E.doc);E.next=[];E.rev=r.rev;if(X&&(r.draft.tpl.id!==E.doc.tpl.id||!r.draft.kind)||!X&&r.draft.kind)return location.reload();E.doc=norm(r.draft);E.dirty=false;drop();if(r.schema)E.schema=r.schema;E.sel=null;status('저장됨');paint();show();if(msg)toast(msg,'되돌리기',()=>step(E.past,E.next))}
+ const adopt=(r,msg)=>{E.past.push(E.doc);E.next=[];E.rev=r.rev;if(X&&(r.draft.tpl.id!==E.doc.tpl.id||!r.draft.kind)||!X&&r.draft.kind)return location.reload();E.doc=norm(r.draft);E.dirty=false;drop();if(r.schema)E.schema=r.schema;E.sel=null;status(SAVED);paint();show();if(msg)toast(msg,'되돌리기',()=>step(E.past,E.next))}
  // ---- 글자 바로 고치기
  const type=path=>{const p=path.split('.');return p[0]==='s'?blocks[sec(p[1])?.type]?.fields[p[2]]:null}
  function startText(el){
@@ -115,7 +117,7 @@ export async function openEditor(app,id,{templates,thumb}){
  function endText(){
   const el=edit;if(!el)return;edit=null
   const max=+el.dataset.max,path=el.dataset.e,p=path.split('.');let v=el.innerText.replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim();const was=el.dataset.was.trim()
-  el.onblur=el.oninput=el.onkeydown=null;el.removeAttribute('contenteditable');status(E.dirty?'저장 안 됨':E.saving?'저장 중':'저장됨')
+  el.onblur=el.oninput=el.onkeydown=null;el.removeAttribute('contenteditable');status(E.dirty?'저장 안 됨':E.saving?'저장 중':SAVED)
   if(v===was){if(!v)el.classList.add('blank-t');if(stale){clearTimeout(stale);stale=setTimeout(paint,350)}return}
   if(v.length>max){v=v.slice(0,max).trim();toast(`디자인이 깨지지 않도록 ${max}자까지만 넣었습니다.`)}
   if(p[0]==='d'&&p[3]===primary(p[1])&&!v){toast('이름은 비워 둘 수 없습니다. 지우려면 내용 메뉴에서 삭제하세요.');el.innerText=was;return}
@@ -234,11 +236,11 @@ export async function openEditor(app,id,{templates,thumb}){
   history(){const f=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});return `<h2>게시 기록</h2><p>게시할 때마다 그때의 화면을 보관합니다. 최근 10개까지 남습니다.</p><ul class="rows">${E.live?`<li><span class="nm">지금 게시 중 · ${f(E.live.at)}</span><button type="button" data-ver="live">비교</button></li>`:'<li><span class="nm">아직 게시하지 않았습니다</span></li>'}${E.history.map(v=>`<li><span class="nm">${v.v}번째 게시 · ${f(v.at)}</span><button type="button" data-ver="${v.v}">비교</button></li>`).join('')}<li><span class="nm">처음 만든 상태</span><button type="button" data-ver="base">비교</button></li></ul>`}
  }
  function show(){
-  $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===E.tab));const n=$('.tabs .n');n.hidden=!E.leads;n.textContent=E.leads||''
+  $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===E.tab));const n=$('.tabs .n');if(n){n.hidden=!E.leads;n.textContent=E.leads||''}
   const zones=$$('details[data-zone][open]',panel).map(d=>d.dataset.zone),open=$$('details[open]',panel).map(d=>d.closest('li')?.dataset.i),y=panel.scrollTop,at=document.activeElement?.dataset?.f
   panel.innerHTML=ic('x','닫기','data-shut').replace('class="ic"','class="ic x"')+(X?.P[E.tab]||P[E.tab])()
   zones.forEach(z=>{const d=$(`[data-zone="${z}"]`,panel);if(d)d.open=true})
-  open.forEach(i=>{const d=$(`li[data-i="${i}"] details`,panel);if(d)d.open=true});panel.scrollTop=y;if(at)$(`[data-f="${at}"]`,panel)?.focus();sortable()
+  open.forEach(i=>{const d=$(`li[data-i="${i}"] details`,panel);if(d)d.open=true});panel.scrollTop=y;if(at)$(`[data-f="${at}"]`,panel)?.focus();if(trial){$('[data-reset=design]',panel)?.remove();const r=$('[data-reset=all]',panel);if(r)r.textContent='견본 처음 모습으로'}sortable()
  }
  function tab(k,toggle){if(toggle&&E.tab===k&&panel.classList.contains('open')){panel.classList.remove('open');return}E.tab=k;inner=null;show();panel.scrollTop=0;panel.classList.add('open')}
  async function loadLeads(){
@@ -277,7 +279,7 @@ export async function openEditor(app,id,{templates,thumb}){
   }catch(e){toast(e.message)}
  }
  function preview(){
-  endText();const d=dialog(`<header class="bar"><b>게시 전 미리보기</b><span class="sp"></span><div class="seg wide"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div>${ic('full','전체화면','data-full')}<button type="button" class="go" data-p>게시</button>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="미리보기"></iframe></div>`,'full'),m=v=>{$('.pv',d).classList.toggle('m',v==='m');$$('.seg button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v))}
+  endText();const d=dialog(`<header class="bar"><b>${trial?'미리보기':'게시 전 미리보기'}</b><span class="sp"></span><div class="seg wide"><button type="button" data-m="pc">PC</button><button type="button" data-m="m">모바일</button></div>${ic('full','전체화면','data-full')}<button type="button" class="go" data-p>${trial?'저장하기':'게시'}</button>${ic('x','닫기','data-close')}</header><div class="pv"><iframe sandbox="allow-scripts" title="미리보기"></iframe></div>`,'full'),m=v=>{$('.pv',d).classList.toggle('m',v==='m');$$('.seg button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v))}
   withFrame($('iframe',d),E.doc);m(E.mode);$('.seg',d).onclick=e=>e.target.dataset.m&&m(e.target.dataset.m);$('[data-full]',d).onclick=()=>fullscreen($('.pv',d));$('[data-p]',d).onclick=()=>{d.close();publish()}
  }
  // ---- 게시와 결제. 금액과 남은 시간은 서버가 돌려준 값만 보여준다.
@@ -291,7 +293,7 @@ export async function openEditor(app,id,{templates,thumb}){
   $('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));next()}
  }
  function publish(){
-  endText();X?.closePop();clock();const r=X?X.review():review(E.doc,pack()),o=E.site.order
+  endText();X?.closePop();if(trial)return trial.save(()=>clone(E.doc));clock();const r=X?X.review():review(E.doc,pack()),o=E.site.order
   if(o&&!o.paid&&o.tried&&!o.open)return pay()
   if(r.block.length)return needInfo(r,publish)
   const first=!o||!o.paid&&!o.tried,P=plan()
@@ -346,6 +348,7 @@ export async function openEditor(app,id,{templates,thumb}){
  }
  // 전체 디자인만 바꾸기: 다른 견본, 참고 사이트, 일반 시안. 금액은 서버가 바뀐 시안으로 다시 정한다.
  function switchTpl(){
+  if(trial)return location.assign(trial.back)
   const now=E.doc.tpl.id,refer=!!E.doc.ref,all=templates.filter(t=>fits(pack(),t.id)),order=ranked(pack()),list=[...all].sort((a,b)=>(order.indexOf(a.id)+1||99)-(order.indexOf(b.id)+1||99)),lock=E.site.order&&!E.site.order.paid&&E.site.order.status==='입금 대기'
   if(lock)return toast('입금을 기다리는 동안에는 금액이 달라질 수 있어 디자인을 바꿀 수 없습니다. 신청 내역에서 입금 요청을 취소한 뒤 바꿔 주세요.')
   const d=dialog(`<div class="dlg"><h2>전체 디자인 바꾸기</h2><p>업체 정보와 사진, 품목은 새 디자인에도 옮겨 드립니다.</p><label class="tog"><input type="checkbox" data-move checked> 직접 고친 제목과 색도 옮기기</label>
@@ -419,7 +422,7 @@ export async function openEditor(app,id,{templates,thumb}){
  fit();paint();show()
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){
-  endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'','#/edit/'+id);return false}}
+  endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'',trial?'#/try/'+trial.tpl:'#/edit/'+id);return false}}
   E.gone=true;clearInterval(E.tick);X?.close();clearTimeout(E.timer);app.onclick=null;document.removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden);removeEventListener('online',online);removeEventListener('beforeunload',leave);ro.disconnect();$$('dialog').forEach(d=>d.close());return true
  }}
 }

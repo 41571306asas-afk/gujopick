@@ -315,7 +315,10 @@ const from=js.indexOf('c("section",{id:"structures"'),to=js.indexOf(',s("section
 if(from<0||to<0||to-from>9000)throw Error('Order structures section missing');
 js=js.slice(0,from)+'s("gp-hot",{id:"structures",ref:e=>{if(e)e.gp={list:Ce,open:t,apply:l}}})'+js.slice(to);
 one('s("div",{className:"mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3",children:Ce.map((h,G)=>s(S,{delay:G%3*90,children:c("article",{className:','s("gp-tabs",{}),s("div",{className:"mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3",children:Ce.map((h,G)=>s(S,{delay:G%3*90,children:c("article",{"data-sample":h.id,className:');
-js=js.replace(/(title:"구조마다 보여주는 방식이 다릅니다",sub:)"[^"]*"/,(_,a)=>a+'"카테고리를 누르면 그 업종에 어울리는 견본만 모아 보여드려요. 업종이 달라도 고른 구조 그대로 우리 가게 내용으로 바꿔요."');
+// 카드와 미리보기에서 바로 고쳐 보기. 편집기 이름은 /sites/ 견본만 뒤쪽(phone-gauge → gauge)이다.
+one('children:[s("button",{type:"button",onClick:()=>t(h),"aria-label":`${h.name} 미리보기`','children:[s("a",{href:"/maker.html#/try/"+(h.layout==="site"?h.id.split("-")[1]:h.id),"aria-label":`${h.name} 견본 직접 수정하기`,style:{gridColumn:"1/-1",background:"#2064e8",color:"#fff",textAlign:"center"},className:"rounded-2xl px-4 py-3 font-extrabold",children:"직접 수정하기"}),s("button",{type:"button",onClick:()=>t(h),"aria-label":`${h.name} 미리보기`');
+one('s("button",{type:"button",onClick:()=>i(e.id),className:"pointer-events-auto rounded-full bg-white px-4 py-2','s("button",{type:"button","data-gp-for":e.layout==="site"?e.id.split("-")[1]:e.id,onClick:()=>i(e.id),className:"pointer-events-auto rounded-full bg-white px-4 py-2');
+js=js.replace(/(title:"구조마다 보여주는 방식이 다릅니다",sub:)"[^"]*"/,(_,a)=>a+'"카테고리를 누르면 그 업종에 어울리는 견본만 모아 보여드려요. ‘직접 수정하기’를 누르면 로그인 없이 글자와 사진을 바로 바꿔볼 수 있어요."');
 one('{to:12,suffix:"종",duration:900,label:"고르는 구조"}','{to:'+TOTAL+',suffix:"종",duration:900,label:"고르는 구조"}');
 write(order,js)}
 {const js=read('experience/hot.js').replace('/*GROUPS*/[]',()=>JSON.stringify(GROUPS)).replace('/*HOT*/[]',()=>JSON.stringify(HOT)),name='gp-hot-'+createHash('sha256').update(js).digest('hex').slice(0,12)+'.js';
@@ -524,6 +527,7 @@ write('public/maker/photo-process.mjs',photoModule())
 // 등록된 모든 견본에 편집 기능이 있는지 확인한다. 없거나 원본과 어긋나면 여기서 멈춘다.
 execFileSync('node',['--no-warnings','originals/pack.mjs','--check'],{stdio:'inherit'})
 {const {covered}=await import('./originals/covered.mjs');console.log('PASS 편집할 수 있는 견본 '+covered(directSamples)+'종')}
+execFileSync(process.execPath,['--no-warnings','tests/try-sample.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
 import {buildPublicDemo} from "./studio/public-demo-pages.mjs";buildPublicDemo()
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})

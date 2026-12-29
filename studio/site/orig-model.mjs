@@ -60,8 +60,9 @@ export function fit(raw,tpl){
  }
  return doc
 }
-export function composeOrig(tpl,{label,info={},pack}={}){
- const auto=pack?autoOrig(tpl,pack,{label}):null
+// asis: 견본을 그대로 고쳐 보려는 경우. 업종 글로 갈아 끼우지 않고 상표와 새 업체의 사실일 수 없는 말만 바꾼다.
+export function composeOrig(tpl,{label,info={},pack,asis}={}){
+ const auto=pack&&!asis?autoOrig(tpl,pack,{label}):null
  const own=pack&&!auto?brand(tpl,pack,label):{},doc=fit({v:2,kind:'orig',tpl:{id:tpl.id,version:tpl.version,title:tpl.title},ind:{id:pack?.id,label:label||tpl.category},info,hide:tpl.off||[],gap:1,...own,...auto},tpl)
  if(pack)faceless(tpl,doc,pack)
  if(auto)doc.auto.l=Object.fromEntries(Object.keys(auto.auto.l).filter(k=>doc.l[k]).map(k=>[k,mark(doc.l[k])]))
