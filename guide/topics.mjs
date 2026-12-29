@@ -1,5 +1,5 @@
 export const topics=[
- ['홈페이지 제작','homepage-laptop','노트북에 띄운 홈페이지 시안','/order.html','무료 시안 신청하기'],
+ ['홈페이지 제작','homepage-laptop','노트북에 띄운 홈페이지 시안','/maker.html#/new','홈페이지 만들어 보기'],
  ['네이버 플레이스','cafe-main','카페 매장 전경','/services/place-setup','플레이스 세팅 살펴보기'],
  ['인스타그램','insta-cake','케이크를 담은 피드 사진','/services/reels','릴스 제작 살펴보기'],
  ['광고 마케팅','company-detail','브랜드 소개 이미지','/landing-page-design','랜딩페이지 제작 보기'],

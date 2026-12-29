@@ -61,9 +61,7 @@
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
 })();
 
-// Sample apply: popup shows the application form itself (#apply section of
-// order.html in form-only mode), never the landing page hero. The chosen
-// sample stays selected in the form via the sample query parameter.
+// 신청서만 보여 주는 화면(order.html?gpForm=1)과, 견본의 만들기 단추가 여는 주소.
 (()=>{
  const params=new URLSearchParams(location.search);
  if(params.has('gpForm')){
@@ -146,33 +144,12 @@
    if(names.some(name=>label.includes(name)))return id;
   return '';
  }
- function openApply(sample){
-  document.querySelector('.gp-apply-pop')?.remove();
-  const src='/order.html?gpForm=1'+(sample?'&sample='+encodeURIComponent(sample):'');
-  const wrap=document.createElement('div');wrap.className='gp-apply-pop';
-  wrap.innerHTML=`<style>
-   .gp-apply-pop{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
-   .gp-apply-sheet{background:#fff;width:min(760px,100%);height:min(92svh,900px);border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -12px 64px rgba(0,0,0,.25);animation:gpUp .28s ease}
-   @keyframes gpUp{from{transform:translateY(40px);opacity:.6}}
-   .gp-apply-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #eef1f5}
-   .gp-apply-head b{font-size:18px;letter-spacing:-.03em;color:#191f28}
-   .gp-apply-head button{width:40px;height:40px;border-radius:14px;background:#f2f4f6;font-size:18px;color:#4e5968}
-   .gp-apply-sheet iframe{flex:1;width:100%;border:0;background:#fff}
-   @media(min-width:760px){.gp-apply-pop{align-items:center;padding:24px}.gp-apply-sheet{border-radius:28px}}
-  </style><div class="gp-apply-sheet" role="dialog" aria-modal="true" aria-label="시안 신청">
-   <div class="gp-apply-head"><b>이 구조로 시안 신청하기</b><button type="button" aria-label="닫기">✕</button></div>
-   <iframe title="시안 신청 폼" src="${src}"></iframe></div>`;
-  const close=()=>{wrap.remove();document.body.style.overflow=''};
-  wrap.addEventListener('click',e=>{if(e.target===wrap)close()});
-  wrap.querySelector('button').onclick=close;
-  addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();removeEventListener('keydown',esc)}});
-  document.body.append(wrap);document.body.style.overflow='hidden';
- }
+ // 견본에서 누르면 그 디자인을 고른 채로 만들기 화면을 연다. 편집기 이름은 /sites/ 견본만 뒤쪽이다(phone-gauge → gauge).
+ const makeUrl=id=>'/maker.html#/new'+(id?'/'+encodeURIComponent(id.replace(/^(?:phone-(?=(?:gauge|fork|mall)$)|pet-(?=(?:class|wave)$)|hair-(?=(?:towns|look|margin|panels)$))/,'')):'');
  document.addEventListener('click',e=>{
-  const el=e.target.closest('a,button');if(!el||el.closest('.gp-apply-pop'))return;
-  if(!el.textContent.includes('이 구조로 신청'))return;
+  const el=e.target.closest('a,button');if(!el||!/이 구조로 신청|이 디자인으로 만들기/.test(el.textContent)||/^\/maker\.html/.test(el.getAttribute('href')||''))return;
   e.preventDefault();e.stopPropagation();
-  openApply(sampleId(el));
+  location.assign(makeUrl(el.dataset.gpFor||el.closest('[data-sample]')?.dataset.sample||sampleId(el)));
  },true);
 })();
 
