@@ -59,7 +59,7 @@ export const SEEN={꿀벌:'s1766 s1768 s1771',박스:'s657 s659 s855 s848',종�
  상패:'s2104 s2099',트로피:'s2099 s2102 s2103 s2100',인터폰:'s2171 s2174',콘센트:'s2108 s2106 s2109 s2107',중문:'s2395 s2396',현관문:'s2116 s2112 s2111 s2115',공기청정기:'s2119 s2118',안마의자:'s2122 s2123',복사기:'s2125 s2124',프린터:'s2124 s2125',빔프로젝터:'s2130 s2132 s2131 s2129',
  천막:'s2181 s2178 s2180',보트:'s2182 s2185 s2186 s2184',금니:'s2187 s2190 s2188',금:'s2187 s2190 s2188 s2189',은:'s2195 s2193 s2194',자동차유리:'s2200 s2197 s2199',전동휠체어:'s2202 s2201',홍보:'s2290 s2285 s2286',등산복:'s2204 s2205 s2207',골프웨어:'s2319 s2318',수영복:'s2314 s2315',가발:'s2209 s2208',
  헌책:'s2333 s2336 s2338',중고서적:'s2336 s2338 s2333',사무용가구:'s2291 s2285',원목가구:'s377 s1557 s1559',테이블의자:'s2178 s2180',블루베리:'s2327 s2328 s2325 s2330',향수:'s2087 s2088 s2086',비누:'s2090 s2091 s2092 s2093',로봇:'s2304 s2305 s2306'}
-// 사진이 모자라던 업종에 나중에 더한 사진(2026-12-30). 원래 사진 뒤에 붙는다. a:1 이면 앞에 온다(원래 사진에 카페나 도넛처럼 분위기만 맞춘 사진이 섞여 있던 업종). i 는 품목 순서(0부터)에 맞는 사진으로 바꾼다.
+// 사진이 모자라던 업종에 나중에 더한 사진(2026-12-30). 원래 사진 뒤에 붙는다. a:1 이면 앞에 온다(원래 사진에 카페나 도넛처럼 분위기만 맞춘 사진이 섞여 있던 업종). i 는 품목 순서(0부터)에 맞는 사진으로 바꾼다. cut 은 사진이 넉넉해져서 이 업종에서 뺀 채움 사진.
 export const EXTRA={
  kickboard:{g:'s2497 s2498',i:{2:'s2497'}},
  climbing:{g:'s2499 s2500 s2501 s2502'},
@@ -68,8 +68,8 @@ export const EXTRA={
  pest:{a:1,g:'s2510 s2511 s2512 s2513 s2514'},
  campgear:{a:1,g:'s2515 s2516 s2517 s2518 s2519 s2520 s2521'},
  aquarium:{g:'s2522 s2523 s2524 s2525 s2526 s2527'},
- tteok:{a:1,g:'s2528 s2529 s2530 s2531 s2532'},
- ricestore:{a:1,g:'s2531 s2632 s2633 s2634 s2635 s2636 s2637'},
+ tteok:{cut:'s153 s151',a:1,g:'s2528 s2529 s2530 s2531 s2532'},
+ ricestore:{cut:'s192 s948 s947',a:1,g:'s2531 s2632 s2633 s2634 s2635 s2636 s2637'},
  hatshop:{a:1,g:'s2533 s2534 s2535 s2536 s2537 s2538'},
  studio:{a:1,g:'s2539 s2540 s2541'},
  bowling:{g:'s2542 s2543 s2544 s2545'},
@@ -77,23 +77,23 @@ export const EXTRA={
  toyshop:{g:'s2551 s2552 s2553 s2554 s2555'},
  dental:{g:'s2556 s2557 s2558 s2559'},
  stationery:{g:'s2560 s2561 s2562 s2563 s2564 s2565'},
- droneshop:{a:1,g:'s2566 s2567 s2568'},
+ droneshop:{cut:'s771 s821',a:1,g:'s2566 s2567 s2568'},
  pingpong:{g:'s2569 s2570 s2571'},
  futsal:{g:'s2572 s2573 s2574 s2575 s2576'},
- skiresort:{a:1,g:'s2577 s2578 s2579 s2580 s2581 s2582',i:{0:'s2579',2:'s2578'}},
- surfshop:{a:1,g:'s2583 s2584 s2585 s2586 s2587 s2588'},
- dance:{a:1,g:'s2589 s2590 s2591 s2592'},
- fishing:{a:1,g:'s2593 s2594 s2595 s2596'},
+ skiresort:{cut:'s1322',a:1,g:'s2577 s2578 s2579 s2580 s2581 s2582',i:{0:'s2579',2:'s2578'}},
+ surfshop:{cut:'s7 s6 s39 s766 s9',a:1,g:'s2583 s2584 s2585 s2586 s2587 s2588'},
+ dance:{cut:'s927',a:1,g:'s2589 s2590 s2591 s2592'},
+ fishing:{cut:'s1319 s26',a:1,g:'s2593 s2594 s2595 s2596'},
  bicycle:{g:'s2597 s2598 s2599 s2600 s2601'},
  arcade:{g:'s2602 s2603 s2604 s2605'},
- recordshop:{a:1,g:'s2606 s2607 s2608 s2609 s2610'},
+ recordshop:{cut:'s1571 s59 s160',a:1,g:'s2606 s2607 s2608 s2609 s2610'},
  tennis:{g:'s2611 s2612 s2613 s2614'},
  church:{a:1,g:'s2615 s2616 s2617 s2618 s2619'},
- partyshop:{a:1,g:'s2620 s2621 s2622 s2623 s2624 s2625',i:{1:'s2620',3:'s2624'}},
- sockshop:{g:'s2626 s2627 s2628'},
+ partyshop:{cut:'s170 s169 s1402 s1406',a:1,g:'s2620 s2621 s2622 s2623 s2624 s2625',i:{1:'s2620',3:'s2624'}},
+ sockshop:{cut:'s1646',g:'s2626 s2627 s2628'},
  honey:{a:1,g:'s2629 s2630 s2631'},
- nutshop:{a:1,g:'s2638 s2639 s2640 s2641 s2642 s2643'},
- parking:{a:1,g:'s2644 s2645 s2646 s2647'},
+ nutshop:{cut:'s199',a:1,g:'s2638 s2639 s2640 s2641 s2642 s2643'},
+ parking:{cut:'s428 s1883 s58 s59 s160',a:1,g:'s2644 s2645 s2646 s2647'},
  doorlock:{a:1,g:'s2648 s2649 s2650 s2651',i:{3:'s2648'}},
  space:{g:'s2652 s2653 s2654 s2655',i:{3:'s2654'}},
  tax:{g:'s2656 s2657 s2658 s2659'},
@@ -105,4 +105,5 @@ const L=s=>s.split(' ').map(x=>x==='-'?'':x)
 export const OFFICE=new Set('s59 s160 s42 s58 s40 s978 s982 s985 s981'.split(' '))
 export const grow=(shots,add)=>Object.fromEntries(Object.entries(shots).map(([k,v])=>[k,add.rest===SPORT&&k!=='i'?v.filter(n=>!OFFICE.has(n)):v]).map(([k,v])=>[k,add.cut&&k!=='i'?v.filter(n=>!add.cut.split(' ').includes(n)):v]).map(([k,v])=>[k,!add[k]?v:k==='i'?L(add[k]):[...new Set([...L(add[k]),...v])]]))
 
-export const more=(shots,add)=>({...shots,g:[...new Set(add.a?[...L(add.g),...shots.g]:[...shots.g,...L(add.g)])],...(add.i?{i:Array.from({length:Math.max(shots.i.length,...Object.keys(add.i).map(n=>+n+1))},(_,n)=>add.i[n]||shots.i[n]||'')}:{})})
+const drop=(shots,cut)=>Object.fromEntries(Object.entries(shots).map(([k,v])=>[k,k==='i'?v:v.filter(n=>!cut.includes(n))]))
+export const more=(was,add,shots=add.cut?drop(was,L(add.cut)):was)=>({...shots,g:[...new Set(add.a?[...L(add.g),...shots.g]:[...shots.g,...L(add.g)])],...(add.i?{i:Array.from({length:Math.max(shots.i.length,...Object.keys(add.i).map(n=>+n+1))},(_,n)=>add.i[n]||shots.i[n]||'')}:{})})
