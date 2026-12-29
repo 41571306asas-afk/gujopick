@@ -208,7 +208,8 @@ begin
  if op='start' then
   -- 문자 중계기가 꺼져 있고 메일도 못 보내면 모두에게 똑같이 알린다
   if d->>'mail' is distinct from 'yes' and not (exists(select 1 from gp.tm_gateway where enabled and cred is not null) and exists(select 1 from gp.tm_seoul where last_seen>now()-interval '30 seconds')) then return '{"offline":true}';end if;
-  select * into u from gp.members where email=lower(trim(d->>'email')) and active;
+  -- 총관리자 계정은 문자로도 다시 정할 수 없다
+  select * into u from gp.members where email=lower(trim(d->>'email')) and active and not owner;
   num:=regexp_replace(coalesce(u.phone,''),'\D','','g');
   if u.id is null then return '{"ok":true}';end if;
   if num ~ '^01[016789]\d{7,8}$' then
@@ -224,7 +225,7 @@ begin
   return '{"ok":true}';
  elsif op='drop' then delete from gp.recover where id=(d->>'id')::uuid and checked is null;return '{}';
  elsif op='check' then
-  select r.* into c from gp.recover r join gp.members m on m.id=r.member where m.email=lower(trim(d->>'email')) and m.active and r.kind in('sms','mail') and r.used is null and r.expires>now() order by r.created desc limit 1 for update of r;
+  select r.* into c from gp.recover r join gp.members m on m.id=r.member where m.email=lower(trim(d->>'email')) and m.active and not m.owner and r.kind in('sms','mail') and r.used is null and r.expires>now() order by r.created desc limit 1 for update of r;
   if not found or c.tries>=5 then return '{"error":"인증번호가 맞지 않거나 시간이 지났어요. 다시 받아 주세요."}';end if;
   update gp.recover set tries=tries+1 where id=c.id;
   if c.code<>extensions.digest(d->>'code','sha256') then return '{"error":"인증번호가 맞지 않아요. 다시 확인해 주세요."}';end if;
@@ -238,7 +239,8 @@ begin
   select * into c from gp.recover where code=extensions.digest(d->>'token','sha256') and kind='link' and used is null and expires>now() for update;
   if not found then return '{"error":"시간이 지났어요. 처음부터 다시 해 주세요."}';end if;
   update gp.recover set used=now() where id=c.id;
-  update gp.members set pw=extensions.crypt(d->>'password',extensions.gen_salt('bf',11)) where id=c.member and active returning * into u;
+  update gp.members set pw=extensions.crypt(d->>'password',extensions.gen_salt('bf',11)) where id=c.member and active and not owner returning * into u;
+  if not found then return '{"error":"시간이 지났어요. 처음부터 다시 해 주세요."}';end if;
   delete from gp.sessions where member=c.member;delete from gp.limits where bucket='account:'||u.email;
   insert into gp.events(actor,action,ref) values(c.member,'passwordReset',c.member::text);
   return '{"ok":true}';
