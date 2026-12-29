@@ -9,6 +9,8 @@ async def make(pg,tpl,trade,shop):
  await pg.click(f'.tpl[data-t="{tpl}"] .use');await name(pg,shop);await pg.fill('[name=phone]','010-%04d-%04d'%(random.randrange(1000,9999),random.randrange(10000)));await pg.click('.s3 .send');await pg.wait_for_selector('.ed',timeout=25000);await pg.wait_for_timeout(1600)
 async def ticks(pg):
  for c in await pg.locator('dialog input[type=checkbox]').all():await c.check()
+ w=pg.locator('dialog [name=won][value=keep]') # 결제하는 디자인은 예시 금액을 그대로 팔지 직접 골라야 공개된다
+ if await w.count() and not await pg.locator('dialog [name=won]:checked').count():await w.check()
 async def run(br,W,H,tag):
  for tpl,trade,shop in (('wave','공방','김씨공방'),('table','꽃집','동네꽃집')):
   t=f'{tag} {tpl}';pg=await page(br,W,H);await make(pg,tpl,trade,shop)
