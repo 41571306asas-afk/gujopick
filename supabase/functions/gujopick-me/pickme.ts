@@ -792,7 +792,7 @@ async function mailRun(ticket:string){
   const part=m.to.slice(i,i+100)
   const list=await Promise.all(part.map(async(t:any)=>{
    const token=t.id+'.'+await byeSign(t.id),link='https://gujo.me/me/editor#bye='+token
-   return {from:'"'+who+'" <'+mailFrom+'>',to:[t.mail],subject:m.title,...(m.reply?{reply_to:m.reply}:{}),text:m.body+'\n\n'+'-'.repeat(20)+'\n'+who+' gujo.me/'+m.handle+'\n이 메일을 그만 받으려면 '+link,headers:{'List-Unsubscribe':'<'+env('SUPABASE_URL')+'/functions/v1/gujopick-me?bye='+token+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}}
+   return {from:'"'+who+'" <'+mailFrom+'>',to:[t.mail],subject:m.title,...(m.reply?{reply_to:m.reply}:{}),text:m.body+'\n\n'+'-'.repeat(20)+'\n'+who+' gujo.me/'+m.handle+'\n이 페이지에서 소식 받기를 신청하셔서 보내 드려요.\n그만 받으려면 '+link+'\n\n발송 대행: 구조픽 ME, 애디랩컴퍼니\n서울특별시 강남구 역삼로 512, 5층 2535호, hello@gujopick.com',headers:{'List-Unsubscribe':'<'+env('SUPABASE_URL')+'/functions/v1/gujopick-me?bye='+token+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}}
   }))
   try{
    const r=await fetch('https://api.resend.com/emails/batch',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':m.id+'-'+i},body:JSON.stringify(list),signal:AbortSignal.timeout(20000)})
