@@ -114,7 +114,7 @@ dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25p
 .tipPick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.bizCard .tipPick button{flex:1 1 auto;min-width:84px;min-height:44px;margin:0;padding:8px 12px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font:650 15px/1.3 inherit;font-family:inherit;opacity:.88;cursor:pointer}.bizCard .tipPick button:hover{opacity:1}
 .tipPick.big{margin:16px 0 4px}#bizForm .tipPick.big button{flex:1 1 calc(33% - 8px);width:auto;min-width:92px;min-height:52px;margin:0;padding:10px;border:1px solid #d5dae2;border-radius:14px;background:#fff;color:#161a20;font:650 16px/1.3 inherit;font-family:inherit;box-shadow:none}#bizForm .tipPick.big button[aria-pressed=true]{border-color:#1f62f2;background:#edf3ff;color:#174fc4;box-shadow:inset 0 0 0 1px #1f62f2}
 .bizCard .tipPick.two button,#bizForm .tipPick.big.two button{flex:1 1 calc(50% - 8px)}
-.tipNote{margin:14px 0}.tipNote summary,.payOne summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;color:#4c5665}.payOne label{display:flex!important;gap:10px;align-items:flex-start;margin:4px 0 0;font-size:15px;line-height:1.5}.payOne label input{width:22px!important;height:22px;flex:none;margin:0}.payOne[hidden],[data-note][hidden]{display:none}
+.tipNote{margin:14px 0}.tipNote summary,.payOne summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;color:#4c5665}.payOne label{display:flex!important;gap:10px;align-items:flex-start;margin:4px 0 0;font-size:15px;line-height:1.5}.payOne label input{width:22px!important;height:22px;flex:none;margin:0}.payOne[hidden],[data-note][hidden]{display:none}.payWays{border:0;margin:16px 0 4px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.payWays legend{padding:0;margin-bottom:8px;font-size:15px;font-weight:650}.payOne .payWays label{position:relative;display:grid!important;place-items:center;min-height:50px;margin:0;border:1px solid #d5dae2;border-radius:14px;color:#161a20;font-weight:650;text-align:center}.payOne .payWays label input{position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer}.payWays label:has(:checked){border-color:#1f62f2;background:#edf3ff;color:#174fc4!important;box-shadow:inset 0 0 0 1px #1f62f2}.payWays label:has(:focus-visible){outline:2px solid #1f62f2;outline-offset:2px}
 .tipWall{margin-top:16px;text-align:left}.tipWall>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid #8884;font-size:15px}.tipWall>div p{grid-column:1/-1;margin:0;opacity:.82;font-size:15px;overflow-wrap:anywhere}.tipWall .tipSum{margin:0 0 8px;font-size:15px}.tipSet{border:0;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tipSet legend{padding:0;margin-bottom:8px;font-size:14px}.tipSet input{margin:0;min-width:0;text-align:center}.tipOn{display:flex!important;gap:8px;align-items:center;min-height:36px;margin:6px 0 0}.tipOn input{width:auto!important;margin:0}
 .guest .share{border:1px solid #9996;background:transparent;padding:8px 14px;border-radius:28px;font-size:14px;color:inherit}
 #ownerTools .row{flex-wrap:wrap}
@@ -630,7 +630,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=7"></script><script src="/me-templates.js?v=me5"></script>
+<script src="/me-look.js?v=7"></script><script src="/me-goods.js?v=3"></script><script src="/me-templates.js?v=me5"></script>
 <script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=16"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=19"><\/script>')</script>
 <script>
 (()=>{
@@ -662,9 +662,11 @@ const tipPlan=x=>x.url?{amounts:x.price?[x.price]:[],free:false}:{amounts:x.amou
 const payHost=()=>['127.0.0.1','localhost','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me'
 let payAsk;const payCan=slug=>payAsk??=fetch((location.hostname==='me.gujo.me'?payHost():'')+'/api/settle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'can',handle:slug.toLowerCase()})}).then(r=>r.json()).catch(()=>({}))
 // 결제 화면으로 옮겨 바로 결제창을 연다. 접수증 값은 주소의 # 뒤와 이 기기에만 둔다
-function payNow(receipt){try{sessionStorage.setItem('gp-me-go',receipt)}catch{}location.href=payHost()+'/me-order.html#receipt='+receipt}
+const payWays={card:'앱카드',number:'카드번호 입력',naver:'네이버페이',kakao:'카카오페이'}
+function payNow(receipt,way){try{sessionStorage.setItem('gp-me-go',receipt);if(way)sessionStorage.setItem('gp-me-way',way)}catch{}location.href=payHost()+'/me-order.html#receipt='+receipt}
 const paySeller=c=>{const s=c.seller||{},biz=s.biz?s.biz.replace(/(\d{3})(\d{2})(\d{5})/,'$1-$2-$3'):'';return [['판매자',c.shop],['대표자',s.boss],['사업자등록번호',biz],['연락처',s.tel],['주소',s.addr],['이메일',s.email]].filter(x=>x[1]).map(([k,v])=>k+' '+esc(v)).join('<br>')}
 const bizWon=n=>Number(n).toLocaleString('ko-KR')+'원'
+const GOODS=window.GP_ME_GOODS({$,esc,api,bizWon,payCan,paySeller,copy,toast,modal,shrink:(...a)=>shrink(...a),pub,demo})
 const shipStates={ready:'배송 준비',sent:'배송 중',delivered:'배송 완료',pickup:'직접 수령',returned:'반품 접수'}
 function shippingText(s){
  return s&&Object.hasOwn(shipStates,s.state)?[shipStates[s.state],s.carrier,s.tracking].filter(Boolean).join(' · '):''
@@ -853,6 +855,7 @@ function businessValid(b){
  if(bizProducts.includes(b.kind)&&(!Number.isInteger(x.price)||x.price<0||x.price>99999999||(x.url&&!bizHref(x.url))))return false
  if(b.kind==='tip'&&x.amounts&&(x.amounts.length>4||new Set(x.amounts).size!==x.amounts.length||x.amounts.some(n=>!Number.isInteger(n)||n<tipMin||n>tipMax)))return false
  if(b.kind==='reservation'&&x.price&&(!Number.isInteger(x.price)||x.price<1000||x.price>9999999))return false
+ if(!GOODS.valid(b))return false
  const a=x.options||[]
  return !(a.length>12||(b.kind==='poll'&&a.length<2)||new Set(a).size!==a.length||a.some(v=>v.length>48))
 }
@@ -871,6 +874,7 @@ function businessDetails(b){
  if(['goods','digital'].includes(k))out+='<label>누적 공급 수량<input data-biz="stock" type="number" min="0" max="999999" value="'+(x.stock??'')+'" placeholder="비우면 수량 제한 없음"></label><small>옵션 합산 · 수량 관리 중 접수된 주문만 차감하고 취소하면 복원해요. 재입고 수량은 기존 공급 수량에 더하세요.</small><small data-left></small>'
  if(k==='subscribe')out+='<small>이메일은 필수예요. 추가 정보는 방문자가 선택해서 입력해요.</small>'+[['askName','이름'],['askPhone','전화번호']].map(([key,name])=>'<label><input style="width:auto" type="checkbox" data-biz="'+key+'" '+(x[key]?'checked':'')+'> '+name+' 입력란 표시</label>').join('')
  if(k==='reservation')out+=slotSettings(x)
+ out+=GOODS.fields(b)
  return out+'<small>접수 내역은 내 대시보드에서 30일 동안 볼 수 있어요.</small>'
 }
 function bindBusiness(b,el){
@@ -898,6 +902,7 @@ function bindBusiness(b,el){
   else x[key]=key==='url'?v.trim():v
  })
  const tips=[...el.querySelectorAll('[data-tip]')];tips.forEach(t=>t.oninput=()=>{t.value=t.value.replace(/[^0-9]/g,'').slice(0,7);x.amounts=[...new Set(tips.map(i=>Number(i.value)).filter(Boolean))].sort((m,n)=>m-n)})
+ GOODS.bind(b,el,{redraw:deck,refresh,busy:n=>{loading+=n},slug:()=>$('handle').value,name:()=>$('name').value,home:()=>known})
  const file=el.querySelector('.bizFile'),clear=el.querySelector('.bizClear')
  if(file)file.onchange=async e=>{
   const f=file.files[0]
@@ -918,8 +923,8 @@ function businessRender(b,d,s){
  if(x.photo)html+='<img loading="lazy" alt="'+esc(title)+'" src="'+esc(x.photo)+'">'
  html+='<div class="bizCopy"><div class="bizType">'+icon(paths[k]||'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5')+businessNames[k]+'</div><h3>'+esc(title)+'</h3>'
  if(x.description)html+='<p>'+esc(x.description)+'</p>'
- if(x.price&&k!=='tip')html+='<strong>'+bizWon(x.price)+'</strong>'
- html+='</div></div>'
+ if(x.price&&k!=='tip')html+='<strong>'+GOODS.price(x)+'</strong>'
+ html+=GOODS.mark(b)+'</div>'+GOODS.card(b)+'</div>'
  if(k==='tip'){const p=tipPlan(x);if(p.amounts.length)html+='<div class="tipPick'+(p.amounts.length===4?' two':'')+'">'+p.amounts.map(n=>'<button type="button" class="chip" data-send="'+esc(b.id)+'" data-won="'+n+'">'+bizWon(n)+'</button>').join('')+'</div>'}
  if(x.options?.length&&k==='poll')html+='<div style="margin-top:3cqw">'+x.options.map(o=>'<span class="chip">'+esc(o)+'</span>').join('')+'</div>'
  html+='<button data-send="'+esc(b.id)+'" type="button" class="go custom '+esc(s.shape)+'" aria-label="'+esc(title+' · '+bizActions[k])+'">'+bizActions[k]+icon('M5 12h14m-6-6 6 6-6 6')+'</button>'
@@ -936,6 +941,7 @@ function tipWall(root,slug){
  }).catch(()=>{})
 }
 function businessAfter(root,d,slug){
+ GOODS.after(root,d,slug,b=>{const t=[...root.querySelectorAll('button[data-send]')].find(e=>e.dataset.send===b.id);t?t.click():bizDialog(b,slug)})
  for(const button of root.querySelectorAll('button[data-join]'))button.onclick=()=>joinForm(d.blocks.find(x=>x.id===button.dataset.join),slug,pub&&!demo)
  for(const button of root.querySelectorAll('button[data-send]')){
   const b=d.blocks.find(block=>block.id===button.dataset.send&&!block.hidden)
@@ -953,6 +959,12 @@ function businessAfter(root,d,slug){
    }
   }else button.onclick=()=>bizDialog(b,slug,Number(button.dataset.won)||0)
  }
+ // 이 페이지가 카드 결제를 받으면 단추 글도 '요청' 대신 '구매'로 바꾼다
+ const paid=b=>b&&!b.data?.url&&b.data?.price>=1000&&['goods','digital','vod','reservation'].includes(b.kind)
+ if(pub&&!demo&&(d.blocks||[]).some(b=>!b.hidden&&paid(b)))payCan(slug).then(c=>{
+  if(!c.open)return
+  for(const t of root.querySelectorAll('button.go[data-send]')){const b=d.blocks.find(x=>x.id===t.dataset.send);if(!paid(b)||t.textContent==='상품 상세 보기')continue;const word=b.kind==='reservation'?'예약하고 결제하기':'구매하기';t.firstChild.textContent=word;t.setAttribute('aria-label',(b.label||'')+' '+word)}
+ })
  tipWall(root,slug)
 }
 // 사업자등록번호 자릿수와 검증 숫자만 확인한다. 실제 등록 여부를 조회하지는 않는다
@@ -1019,7 +1031,7 @@ function bizDialog(b,slug,won=0){
  paint();form.addEventListener('input',()=>paint())
  const asked=live&&priced?payCan(slug).then(c=>{
   if(!c.open||!form.isConnected)return
-  one=c;send.insertAdjacentHTML('beforebegin','<div data-one class="payOne"><details><summary>판매자 정보</summary><small>'+paySeller(c)+'</small></details><label><input type="checkbox" name="agree"><span>'+(tip?'후원 내용':'주문 내용')+'과 판매자 정보를 확인했고, <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 결제 진행에 동의해요.</span></label></div>');paint()
+  one=c;send.insertAdjacentHTML('beforebegin','<div data-one class="payOne">'+((c.ways||[]).length>1?'<fieldset class="payWays"><legend>결제 방법</legend>'+c.ways.map((k,i)=>'<label><input type="radio" name="way" value="'+k+'" '+(i?'':'checked')+'><span>'+payWays[k]+'</span></label>').join('')+'</fieldset>':'')+'<details><summary>판매자 정보</summary><small>'+paySeller(c)+'</small></details><label><input type="checkbox" name="agree"><span>'+(tip?'후원 내용':'주문 내용')+'과 판매자 정보를 확인했고, <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 결제 진행에 동의해요.</span></label></div>');paint()
  }):0
  if(x.price&&['goods','digital'].includes(k))form.elements.qty.oninput=e=>$('bizTotal').textContent='예상 금액 '+bizWon(x.price*Number(e.target.value))
  if(x.promo){
@@ -1050,7 +1062,7 @@ function bizDialog(b,slug,won=0){
   try{
    const res=await api('submit',{h:slug.toLowerCase(),d:{block:b.id,visitor:bizVisitor(slug),name:(v.name||'').trim(),contact,address:(v.address||'').trim(),phone:(v.phone||'').trim(),answers:(x.extra||[]).map((q,i)=>v['extra'+i]),message:(v.message||'').trim(),choice:v.choice||'',date:v.date||'',qty:Number(v.qty||1),coupon:v.coupon||'',...(tip?{amount:pick,note:(v.note||'').trim()}:{}),...(pay?{pay:true}:{}),consent:true}})
    if(!res.ok)throw Error('접수하지 못했어요. 다시 확인해 주세요.')
-   if(pay&&res.receipt&&res.amount>=1000)return payNow(res.receipt)
+   if(pay&&res.receipt&&res.amount>=1000)return payNow(res.receipt,v.way)
    if(form.isConnected&&$('modal').open){
     const manual=prod&&(v.coupon?.trim()||Number(v.qty||1)>1||res.amount!==x.price)
     const total=x.price?'<p class="accent">요청 금액 '+bizWon(res.amount??x.price*Number(v.qty||1))+'</p>':''
@@ -1116,7 +1128,7 @@ async function businessDashboard(root,handle){
  if(!wrap.isConnected)return
  message.textContent='최근 30일, 최대 500건이에요. 금액은 실제 결제와 다를 수 있어요.'
  message.className='muted'
- const bill=document.createElement('button');bill.className='btn ghost wide';bill.type='button';bill.textContent='결제 요청 보내기';bill.onclick=()=>billPanel();message.after(bill);pushAsk(wrap)
+ const bill=document.createElement('button');bill.className='btn ghost wide';bill.type='button';bill.textContent='결제 요청 보내기';bill.onclick=()=>billPanel();message.after(bill);if(rows.some(r=>['goods','digital','vod','reservation'].includes(r.kind))){const talk=document.createElement('button');talk.className='btn ghost wide';talk.type='button';talk.textContent='받은 후기 보기';talk.onclick=()=>GOODS.desk(handle);bill.after(talk)};pushAsk(wrap)
  if(!rows.length)UI?.inbox(wrap,rows)
  if(!rows.length){wrap.insertAdjacentHTML('beforeend','<div class="panel none"><h2>아직 들어온 접수가 없어요</h2><p class="muted">페이지 주소를 알리면 문의, 예약, 주문이 여기에 쌓여요.</p><button class="btn" type="button" data-copy>내 페이지 주소 복사</button><button class="btn ghost" type="button" data-edit>접수 블록 넣으러 가기</button></div>');wrap.querySelector('[data-copy]').onclick=()=>copy('https://gujo.me/'+encodeURIComponent(handle));wrap.querySelector('[data-edit]').onclick=()=>{location.hash='edit'};return}
  if(rows.some(r=>r.kind==='guest'))wrap.insertAdjacentHTML('beforeend','<div class="panel guestNote"><b>방명록 공개 관리</b><small>처음에는 비공개로 접수돼요. 이름과 내용에 개인정보가 없는지 확인한 뒤 공개 승인하세요. 상태를 바꾸면 다시 숨길 수 있어요.</small></div>')
@@ -2977,6 +2989,7 @@ async function receiptView(type,token){
   holder.innerHTML='<a class="logo" href="/me"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;vertical-align:-6px;margin-right:6px">구조픽 ME</a><section class="panel"><span class="mePill">개인 전용</span><h1>'+esc(r.label||'자료 받기')+'</h1><p>'+esc(r.kind==='subscribe'?(r.status==='cancelled'?'구독 해지됨':'구독 중'):st[r.status]||'')+'</p><div id="privateOp"></div><small>주소를 아는 분은 누구나 볼 수 있어요. 공유에 유의하세요.</small></section>'
   const slot=$('privateOp')
   if(type==='receipt')cardPay(token,r.kind,r.amount).then(a=>a&&slot.isConnected&&slot.before(a))
+  if(type==='receipt'){GOODS.write(slot,token);if(['digital','vod'].includes(r.kind)&&r.status!=='cancelled'){const box=document.createElement('div');slot.before(box);GOODS.loadFiles().then(f=>f.buyer(box,token)).then(on=>{if(on&&!r.target)slot.textContent=''}).catch(()=>{})}}
   if(type==='receipt'&&['goods','digital','vod','reservation','tip'].includes(r.kind)){
    const info=document.createElement('p')
    info.textContent=[r.orderNo&&'주문번호 '+r.orderNo,r.date,r.choice,r.qty&&r.qty+(r.kind==='reservation'?'명':'개'),r.amount?'요청 금액 '+bizWon(r.amount):'',r.settled?'결제 확인':'',shippingText(r.shipping)].filter(Boolean).join(' · ')

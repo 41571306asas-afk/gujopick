@@ -44,6 +44,9 @@ const result=d=>({ok:d.PCD_PAY_RST==='success',code:text(d.PCD_PAY_CODE,20),msg:
 const doubt=['PCCF0007','PCCF0014','PCCF0015','SPCD0014','SPCD1000']
 const settle=d=>{const r=result(d);if(!r.ok&&doubt.includes(r.code))throw new Unknown(r.code);return r}
 export const confirm=async(key,req)=>settle(await send(base('api')+'/api/v1/payments/cards/approval/confirm',{PCD_CST_ID:env.PAYPLE_CST_ID||'mock',PCD_CUST_KEY:env.PAYPLE_CUST_KEY||'mock',PCD_AUTH_KEY:key,PCD_PAY_REQKEY:req}))
+// 카드번호를 넣는 결제(PCD_CARD_VER 01). 승인 주소와 필요한 값이 앱카드와 다르다: https://docs.payple.kr/v2/card-pwd (2026-12-30 확인)
+// 이때 페이플이 카드 등록값(PCD_PAYER_ID)을 함께 만든다. 손님은 회원이 아니므로 결제가 끝나면 부르는 쪽에서 drop으로 바로 지운다
+export const confirmNumber=async(key,req,payer)=>settle(await send(base('pay')+'/php/PayCardConfirmAct.php?ACT_=PAYM',{PCD_CST_ID:env.PAYPLE_CST_ID||'mock',PCD_CUST_KEY:env.PAYPLE_CUST_KEY||'mock',PCD_AUTH_KEY:key,PCD_PAY_REQKEY:req,PCD_PAYER_ID:payer}))
 export async function charge({payer,no,oid,goods,amount,email}){
  const a=await auth({PCD_PAY_TYPE:'card',PCD_SIMPLE_FLAG:'Y'});if(a.error)return {ok:false,...a.error}
  return settle(await send(base('pay')+'/php/SimplePayCardAct.php?ACT_=PAYM',{...a,PCD_PAY_TYPE:'card',PCD_PAYER_ID:payer,PCD_PAYER_NO:no,PCD_PAY_GOODS:goods,PCD_PAY_TOTAL:String(amount),PCD_PAY_OID:oid,PCD_SIMPLE_FLAG:'Y',PCD_PAY_ISTAX:'Y',...(email?{PCD_PAYER_EMAIL:email}:{})}))

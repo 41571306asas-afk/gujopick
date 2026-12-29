@@ -43,6 +43,16 @@ function cleanBusiness(b:any){
    data.photo=x.photo
   }
  }
+ // 상품 상세 화면: 사진 더 넣기, 정가, 자세한 설명, 배송과 환불 안내, 후기와 구매 수
+ if(['goods','digital','vod'].includes(b.kind)){
+  const more=x.photos??[];if(!Array.isArray(more)||more.length>5||more.some((p:any)=>typeof p!=='string'||p.length>155000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(p)))throw Error('Invalid photo')
+  if(more.length)data.photos=more
+  if(x.was){if(!Number.isInteger(x.was)||x.was>99999999||x.was<=x.price||!x.price)throw Error('Check price');data.was=x.was}
+  for(const [k,n] of [['detail',3000],['policy',800]] as const){const t=bizText(x[k],n);if(t)data[k]=t}
+  if(x.sold===true)data.sold=true
+  if(b.kind!=='goods'&&x.days!=null){if(!Number.isInteger(x.days)||x.days<1||x.days>3650)throw Error();data.days=x.days} // 산 뒤 자료를 볼 수 있는 날
+ }
+ if(['goods','digital','vod','reservation'].includes(b.kind)&&x.reviews===false)data.reviews=false
  if(b.kind==='tip'){
   const a=x.amounts??[];if(!Array.isArray(a)||a.length>4||new Set(a).size!==a.length||a.some((n:any)=>!Number.isInteger(n)||n<tipMin||n>tipMax))throw Error('Check amounts')
   data.amounts=[...a].sort((m,n)=>m-n);data.free=x.free!==false;data.wall=x.wall!==false;data.hideWon=x.hideWon===true
@@ -812,6 +822,14 @@ async function mailRun(ticket:string){
  await more('mailDone',{id:m.id,sent,failed})
  return answer({ok:true})
 }
+async function slipMail(m:any){
+ if(!mailReady()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.to||'')||!/^[a-f0-9]{64}$/.test(m.token||''))return {ok:false}
+ const shop=String(m.shop||'구조픽 ME').replace(/["<>\r\n]/g,''),link='https://gujo.me/me-order.html#receipt='+m.token,s=m.seller||{},line=(k:string,v:any)=>v?k+': '+String(v).replace(/[\r\n]/g,' '):null // null인 줄은 빼고, 빈 문자열은 문단 사이로 둔다
+ const body=[m.kind==='tip'?shop+'에게 후원금을 보냈어요. 고맙습니다.':'결제가 끝났어요. 고맙습니다.','',line(m.kind==='tip'?'후원':'주문',m.label),line('선택',m.choice),line('금액',Number(m.amount).toLocaleString('ko-KR')+'원'),line('이용일',m.use),'',m.files?'자료 받기와 주문 내용 보기':'주문 내용과 환불 요청',link,'이 주소를 아는 사람은 누구나 열 수 있으니 다른 사람에게 보내지 마세요.','','판매자',line('이름',shop),line('대표자',s.boss),line('사업자등록번호',s.biz),line('연락처',s.tel),line('이메일',s.email),'','상품과 환불은 판매자가 책임져요. 구조픽은 통신판매중개자로 거래 당사자가 아니에요.','발송: 구조픽 ME, 애디랩컴퍼니'].filter(v=>v!==null).join('\n')
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':'slip-'+m.token.slice(0,32)},body:JSON.stringify({from:'"'+shop+'" <'+mailFrom+'>',to:[m.to],...(s.email?{reply_to:s.email}:{}),subject:(m.kind==='tip'?'후원해 주셔서 고맙습니다: ':m.files?'자료를 받아 보세요: ':'결제가 끝났어요: ')+String(m.label||'').replace(/[\r\n]/g,' ').slice(0,60),text:body}),signal:AbortSignal.timeout(9000)})
+ if(!r.ok)console.warn('slip mail',r.status);await r.body?.cancel()
+ return {ok:r.ok}
+}
 const moreOps=['pushInfo','pushOn','pushOff','pushTest','moreInfo','paySet','fileSet','joinPlan','joinLook','joinStart','joinView','joinCancel','joinStop','byeView']
 async function moreRun(op:string,d:any,sid:string,h:string){
  const ask=(o:string,x:any={})=>more(o,x,sid,h)
@@ -883,8 +901,9 @@ async function moreRun(op:string,d:any,sid:string,h:string){
  throw Error()
 }
 
+const reviewOps=['item','reviewSum','reviewLook','reviewSlip','reviewWrite','reviewDrop','reviewDesk','reviewReply','reviewHide']
 const sellerOps=['alertSet','stripeSet','offerSet','stripeInit']
-const extraOps=[...moreOps,'studioInfo','campaign','billingStart','billingManage',...sellerOps,'smartImport','coupangLinks','alimSend','planMail','cancelMail','mailClaim','igDirect','settings','host','domainSet','domainVerify','tag','sheet','sheetRead','igPosts','igComplete','igRule','igStart','igOff','receipt','withdraw','redeem','grant']
+const extraOps=[...moreOps,...reviewOps,'studioInfo','campaign','billingStart','billingManage',...sellerOps,'smartImport','coupangLinks','alimSend','planMail','cancelMail','mailClaim','igDirect','settings','host','domainSet','domainVerify','tag','sheet','sheetRead','igPosts','igComplete','igRule','igStart','igOff','receipt','withdraw','redeem','grant']
 Deno.serve(async req=>{
  const endpoint=new URL(req.url)
  if(endpoint.searchParams.has('stripe'))return stripeEvent(req,endpoint.searchParams.get('stripe')||'').catch(()=>new Response(null,{status:500}))
@@ -901,6 +920,10 @@ Deno.serve(async req=>{
   if(!req.headers.get('x-gp-inside')||req.headers.get('x-gp-inside')!==env('SUPABASE_SERVICE_ROLE_KEY'))return new Response(null,{status:403})
   return answer(await pushSend(d.devices,{title:String(d.title||'').slice(0,60),body:String(d.body||'').slice(0,120),h:String(d.h||''),tab:d.tab==='growth'?'growth':'inbox',tag:'settle'}))
  }
+ if(op==='slipMail'){ // 결제한 손님에게 주문 확인과 자료 받는 주소를 보낸다. 정산 함수만 부를 수 있다
+  if(!req.headers.get('x-gp-inside')||req.headers.get('x-gp-inside')!==env('SUPABASE_SERVICE_ROLE_KEY'))return new Response(null,{status:403})
+  return answer(await slipMail(d))
+ }
  if(op==='domainDemo'){
  const token=env('ME_VERCEL_TOKEN')
  const host='test-me.gujopick.com'
@@ -910,7 +933,7 @@ Deno.serve(async req=>{
  return answer({state,tls})
  }
  if(typeof h!=='string'||h.length>20||!Number.isSafeInteger(v)||v<0||!d||typeof d!=='object'||Array.isArray(d))throw Error()
- if(!h&&!['pushInfo','pushOn','pushOff','pushTest','joinView','joinCancel','byeView','stats','mine','host','receipt','withdraw','redeem','sheetRead','mailClaim','premium'].includes(op))throw Error()
+ if(!h&&!['pushInfo','pushOn','pushOff','pushTest','joinView','joinCancel','byeView','stats','mine','host','receipt','withdraw','redeem','sheetRead','mailClaim','premium','reviewSlip','reviewWrite','reviewDrop'].includes(op))throw Error()
  if(![...revenueOps,...extraOps,'premium','capacity','history','version','inbox','board','team','stage','fulfill','submit','stats','view','click','read','mine','check','save','hide','remove'].includes(op)||typeof sid!=='string'||sid.length>64)throw Error()
  if(['board','submit','view','click','read','check','save'].includes(op)&&(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h)||['admin','gujopick','official','help','support','sample','staff','me','demo','구조픽','관리자','login','api',...showcase].includes(h)))return answer({error:'사용할 수 없는 주소예요.'})
  const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -936,6 +959,24 @@ Deno.serve(async req=>{
  if(extraOps.includes(op)){
   const tool=(action:string,data:any={})=>rpc(action,data,0,'gp_me_tools')
   if(moreOps.includes(op))return await moreRun(op,d,sid,h)
+  if(op==='item'){ // 상품 상세 화면을 열 때만 사진 여러 장과 긴 설명을 보낸다
+   if(!/^b[a-f0-9]{12}$/.test(d.block))throw Error()
+   return answer({b:(await rpc('form',{block:d.block},0)).b||null})
+  }
+  if(reviewOps.includes(op)){
+   const ask=(o:string,x:any={})=>rpc(o,x,0,'gp_me_reviews')
+   const page=Number.isInteger(d.page)&&d.page>=0&&d.page<=500?d.page:0
+   if(op==='reviewSum')return answer(await ask('sum'))
+   if(op==='reviewDesk')return answer(await ask('desk',{page}))
+   if(op==='reviewLook'){if(!/^b[a-f0-9]{12}$/.test(d.block))throw Error();return answer(await ask('look',{block:d.block,page}))}
+   if(op==='reviewReply'||op==='reviewHide'){if(!/^[a-f0-9-]{36}$/.test(d.id))throw Error();return answer(await ask(op==='reviewReply'?'reply':'hide',op==='reviewReply'?{id:d.id,text:bizText(d.text,300)}:{id:d.id,on:d.on===true}))}
+   if(typeof d.token!=='string'||!/^[a-f0-9]{64}$/.test(d.token))throw Error()
+   if(op!=='reviewWrite')return answer(await ask(op==='reviewSlip'?'slip':'drop',{token:d.token}))
+   if(!Number.isInteger(d.stars)||d.stars<1||d.stars>5||d.consent!==true)throw Error()
+   const out=await ask('write',{token:d.token,stars:d.stars,body:bizText(d.body,500,true),name:bizText(d.name,24)||'구매자'})
+   if(out.noticeId){EdgeRuntime.waitUntil(pushLetter(out.noticeId,'새 후기가 올라왔어요').catch(()=>{}));delete out.noticeId}
+   return answer(out)
+  }
   const slug=normalizeDomain
   if(op==='host'&&d.host==='test-me.gujopick.com')return answer({handle:'demo'})
   if(op==='host')return answer(await tool('host',{host:slug(d.host,true)}))
@@ -1205,6 +1246,8 @@ Deno.serve(async req=>{
  if(!visible.has('social'))doc.ig=''
  if(!visible.has('about')){doc.bio='';doc.tags=''}
  doc.links=[]
+ // 첫 화면은 가볍게 둔다. 뺀 사진과 설명은 상세 화면을 열 때 item으로 받는다
+ for(const b of doc.blocks)if(b.data&&(b.data.photos||b.data.detail||b.data.policy)){b.data.more=true;delete b.data.photos;delete b.data.detail;delete b.data.policy}
  }
  return answer(out)
  }catch(e){return answer({error:e instanceof Error&&e.message==='rpc'?'저장소 연결을 확인해 주세요.':'입력한 정보와 링크를 확인해 주세요.'})}

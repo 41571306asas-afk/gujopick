@@ -189,7 +189,7 @@ export async function siteAction(u,b){
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
  if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});await sameWay(r.draft);return {rev:r.rev,draft:r.draft}}
- if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base),pop=row.draft.pop;row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections,sz:base.sz};if(pop)row.draft.pop=pop});return {rev:r.rev,draft:r.draft}}
+ if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base),{pop,bot}=row.draft;row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections,sz:base.sz};if(pop)row.draft.pop=pop;if(bot)row.draft.bot=bot});return {rev:r.rev,draft:r.draft}}
  // 견본 바꾸기, 참고 사이트 디자인 입히기, 일반 시안으로 돌아가기. 금액은 바뀐 시안에서 다시 정해진다.
  if(act==='switch'||act==='design'||act==='plain'){
   const spec=act==='design'?await referSpec(text(b.ref,64)):null;must(act!=='design'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
@@ -197,9 +197,9 @@ export async function siteAction(u,b){
   // 고객이 직접 고친 품목, 제목, 색은 새 디자인에도 옮긴다. 옮기지 않기를 고르면 새 디자인 그대로 시작한다.
   const from=b.keep===false?null:isOrig(cur)?await tplOf(cur):isRefer(cur)?referPackage(cur.ref):await getPackage(cur.tpl.id,cur.tpl.version).catch(()=>null),move=(d,next)=>carry(d,next,{pack:packOf(d),from,to:pkg})
   let way;const r=await update(row=>{const d=row.draft,was=isRefer(d)
-   if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info,...(d.pop?{pop:d.pop}:{})};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
+   if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info,...(d.pop?{pop:d.pop}:{}),...(d.bot?{bot:d.bot}:{})};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
    if(spec&&!was)row.plain={draft:d,base:row.base,schema:row.schema,way:site.way||'sample'};if(!spec){delete row.plain;delete row.ref}else row.ref=b.ref
-   const fresh=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.draft=normalize({...move(d,fresh),...(d.pop?{pop:d.pop}:{})});row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
+   const fresh=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.draft=normalize({...move(d,fresh),...(d.pop?{pop:d.pop}:{}),...(d.bot?{bot:d.bot}:{})});row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
   await change(s=>{const o=own(s,u,id);o.tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};o.way=wayOf(r.draft,way);return {}})
   return {rev:r.rev,draft:r.draft,schema:r.value.schema||null,way:wayOf(r.draft,way)}
  }
@@ -252,7 +252,7 @@ export async function receiveLead(req,res){
  if(!name||!/^[0-9 ()+-]+$/.test(phone)||!/^\d{8,12}$/.test(phone.replace(/\D/g,'')))return no('성함과 연락처를 확인해 주세요.')
  if(b.consent!=='on'&&b.consent!==true)return no('개인정보 전달에 동의해 주세요.')
  const doc=(await read(rowId(o.site))).value?.live?.doc
- if(!doc||!isOrig(doc)&&!doc.sections.some(x=>x.type==='inquiry'&&!x.hide))return no('문의 접수를 받지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
+ if(!doc||!isOrig(doc)&&!doc.bot?.on&&!doc.sections.some(x=>x.type==='inquiry'&&!x.hide))return no('문의 접수를 받지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
  const rows=(await read(leadId(o.site))).value?.rows||[],hour=Date.now()-3600000
  if(rows.filter(x=>Date.parse(x.at)>hour).length>=20||rows.length>=500)return no('문의가 많아 잠시 접수를 멈췄습니다. 전화로 문의해 주세요.',429)
  if(rows.some(x=>x.phone===phone&&x.message===text(b.message,500)&&Date.now()-Date.parse(x.at)<120000))return no('방금 접수한 문의입니다.',409)
