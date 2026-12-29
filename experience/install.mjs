@@ -70,7 +70,7 @@ for(const path of fs.readdirSync('public',{recursive:true})){
  if(!/<\/head>/i.test(html))throw Error('Missing head: '+path)
  const mode=path==='index.html'||path==='portfolio.html'||path==='examples.html'||path.startsWith('portfolio/')||['contact.html','diagnosis.html'].includes(path)?'overlay':
   path==='me.html'?'editor':
-  /^(demo-|dealer\/|stay\/|bike\/|wear\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample':
+  standaloneSamples.has(path)||/^(demo-|dealer\/|stay\/|bike\/|wear\/|samples\/|sites\/|pension\/(?!index)|fashion14|forge13)/.test(path)?'sample': // 갤러리에 올린 견본은 폴더가 어디든 사이트 머리글을 붙이지 않는다
   path==='order.html'?'order':
   /^(me-service\.|me\/|menu-photo\.|profile\.|booth\.)/.test(path)?'tools':'simple'
  const standalone=standaloneSamples.has(path)
