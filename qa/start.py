@@ -12,9 +12,9 @@ with sync_playwright() as p:
  g.on('pageerror',lambda e:er.append('PE '+str(e)[:200]));g.on('response',lambda r:er.append(str(r.status)+' '+r.url[:100]) if r.status>=400 and 'unsplash' not in r.url else None)
  srv=lambda q='edit':g.evaluate("q=>fetch('/api/projects?hot='+q,{cache:'no-store'}).then(r=>r.json())",q)
  g.goto(B+'/qa/login?who=owner');g.goto(B+'/maker.html#/new');g.wait_for_selector('.own');g.wait_for_timeout(800);g.screenshot(path='/tmp/w/own.png',full_page=True)
- ok('교체 단추 수',g.locator('.ph1 .swap').count()==4 and g.locator('.hc .swap').count()==5 and g.locator('.mv').count()==41)
+ N=g.locator('.dc').count();ok('교체 단추 수',g.locator('.ph1 .swap').count()==4 and g.locator('.hc .swap').count()==5 and g.locator('.mv').count()==g.locator('.dc').count()>=41)
  # 휴대폰 교체
- g.click('[data-phone="1"]');g.wait_for_selector('.pk');ok('휴대폰 창 개수',g.locator('.pk-l [data-id]').count()==45);g.wait_for_timeout(700);g.screenshot(path='/tmp/w/pick.png');g.click('.pk [data-g=swapped]');ok('업종 바꾼 화면 묶음',g.locator('.pk-l [data-id]:visible').count()==4);g.click('.pk [data-g=""]');g.click('.pk-l [data-id=gym]');g.wait_for_function("document.querySelector('[data-say=phones]').innerText.includes('바꿨어요')");v=srv();ok('휴대폰 저장',v['phones'][1]=={'id':'gym','label':'헬스장'},v['phones'])
+ g.click('[data-phone="1"]');g.wait_for_selector('.pk');ok('휴대폰 창 개수',g.locator('.pk-l [data-id]').count()==N+4);g.wait_for_timeout(700);g.screenshot(path='/tmp/w/pick.png');g.click('.pk [data-g=swapped]');ok('업종 바꾼 화면 묶음',g.locator('.pk-l [data-id]:visible').count()==4);g.click('.pk [data-g=""]');g.click('.pk-l [data-id=gym]');g.wait_for_function("document.querySelector('[data-say=phones]').innerText.includes('바꿨어요')");v=srv();ok('휴대폰 저장',v['phones'][1]=={'id':'gym','label':'헬스장'},v['phones'])
  g.click('[data-phone="0"]');g.click('.pk-l [data-id=gym]');g.wait_for_timeout(500);v=srv();ok('이미 있는 화면은 자리 바꿈',[x['id'] for x in v['phones']][:2]==['gym','trade-fish'])
  g.click('[data-undo=phones]');g.wait_for_timeout(500);v=srv();ok('되돌리기',[x['id'] for x in v['phones']][:2]==['trade-fish','gym'])
  g.fill('[data-name="2"]','헤어샵');g.press('[data-name="2"]','Enter');g.wait_for_timeout(500);ok('업종 이름',srv()['phones'][2]['label']=='헤어샵')

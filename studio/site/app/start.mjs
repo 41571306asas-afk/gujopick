@@ -18,7 +18,7 @@ async function load(list,isOwner){
 export const orderNow=list=>arrange(now.order,list.map(t=>t.id))
 export const card=t=>({name:t.title,type:t.category,desc:t.summary||'',src:'',photo:t.thumbs?.pc||'',groups:[],...CARDS[t.id]})
 const tpl=id=>T.find(t=>t.id===id),pic=t=>{const s=t?.thumbs?.pc||'';return /^img-/.test(s)?'/api/studio?id='+s:s}
-const shot=id=>'/maker/app/shots/'+id+'.webp'
+const shot=id=>CARDS[id]?.phone||'/maker/app/shots/'+id+'.webp'
 const admin=()=>owner&&!peek
 // 없어진 견본이 섞여 있어도 늘 다섯 칸을 채운다.
 const hot=()=>{const have=id=>!!tpl(makerId(id)),out=now.ids.filter(have);for(const t of T){const s=CARDS[t.id]?.id;if(out.length<HOT.length&&s&&!out.includes(s))out.push(s)}return out.slice(0,HOT.length)}

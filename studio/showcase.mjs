@@ -1,5 +1,6 @@
 // 견본을 나누는 카테고리와 '지금 뜨는 HOT' 다섯 자리. 홈페이지 견본 화면 두 곳과 서버가 같은 표를 쓴다.
 // 견본을 새로 등록하면 GROUPS 에도 한 번은 넣는다. 빠지면 빌드가 멈춘다. 한 견본이 여러 카테고리에 들어가도 된다.
+import {MADE} from './site/made.mjs'
 const pensions=Array.from({length:10},(_,i)=>'pension-'+String(i+1).padStart(2,'0'))
 export const GROUPS=[
  ['car','🚗','자동차',['detailing','supercar','dealer-3d','car','bike']],
@@ -8,10 +9,11 @@ export const GROUPS=[
  ['shop','🛍️','쇼핑몰',['fashion','wear-hood','wear-knit','wear-tailor','wear-used','wear-denim','phone-mall']],
  ['food','🍜','맛집 · 카페',['cinematic','restaurant','cafe','bakery','bar']],
  ['care','💇','뷰티 · 운동',['pilates','gym','hair','nail','hair-towns','hair-look','hair-margin','hair-panels']],
+ ['photo','📷','사진 · 스튜디오',[]],
  ['pet','🐶','반려동물',['pet-class','pet-wave']],
  ['site','🏢','웹 홈페이지',['company','hair-margin','hair-panels','hair-look','hair-towns']],
  ['lead','💬','랜딩형 상담',['phone-gauge','phone-fork','pet-class','detailing','company']]
-].map(([id,emoji,label,ids])=>({id,emoji,label,ids}))
+].map(([id,emoji,label,ids])=>({id,emoji,label,ids:[...ids,...MADE.filter(x=>x.groups.includes(id)).map(x=>x.id)]}))
 export const SAMPLES=[...new Set(GROUPS.flatMap(g=>g.ids))]
 export const groupOf=id=>GROUPS.find(g=>g.ids.includes(id))
 export const HOT=['detailing','stay','cinematic','wear-hood','phone-gauge']
@@ -26,8 +28,8 @@ export function mend(ids){
 
 // ---- 홈페이지 만들기 첫 화면(/maker.html#/new). 화면(studio/site/app/start.mjs)과 서버(hot.mjs)가 같은 표를 쓴다.
 // 편집기에서 쓰는 번호. /sites/ 견본만 뒤쪽 이름이다(phone-gauge → gauge).
-export const makerId=id=>id.replace(/^(phone|pet|hair)-/,'')
-// 견본 소개: 번호, 이름, 구조, 원본 주소, 대표 사진, 한 줄 소개. 견본을 새로 등록하면 여기에도 한 줄 넣는다. 빠지면 빌드가 멈춘다.
+export const makerId=id=>id.replace(/^(?:phone-(?=(?:gauge|fork|mall)$)|pet-(?=(?:class|wave)$)|hair-(?=(?:towns|look|margin|panels)$))/,'')
+// 견본 소개: 번호, 이름, 구조, 원본 주소, 대표 사진, 한 줄 소개. studio/site/made.mjs 에 등록한 견본은 저절로 들어온다.
 export const CARDS=Object.fromEntries([
  ['cinematic', '서월주막', '시네마틱 스크롤형', '/demo-cinematic.html', '/assets/cine-jeon-h35cpqd4.jpg', '스크롤하면 영화처럼 골목에서 대문 안 마당까지 들어갑니다.'],
  ['detailing', '포지 오토 스튜디오', '자동차 시공 영상 스크롤형', '/forge13.html', '/forge13-1.webp', '스크롤에 맞춰 폼 세차부터 랩핑까지 영상으로 보고, 색상과 예상 견적까지 확인합니다.'],
@@ -70,12 +72,12 @@ export const CARDS=Object.fromEntries([
  ['hair-look', '하얀 룩북', '가운데 로고 · 화보 격자형', '/sites/hair-look/', '/sites/hair-look/card.webp', '가운데 로고 아래로 화보와 사진 격자가 이어집니다.'],
  ['hair-margin', '여백', '여백 · 큰 사진 넘김형', '/sites/hair-margin/', '/sites/hair-margin/card.webp', '여백을 살리고 큰 사진을 넘기며 보여줍니다.'],
  ['hair-panels', '한 장씩', '전체 화면 한 장씩형', '/sites/hair-panels/', '/sites/hair-panels/card.webp', '화면을 가득 채운 사진이 한 장씩 넘어갑니다.']
-].map(([id,name,type,src,photo,desc])=>[makerId(id),{id,name,type,src,photo,desc,groups:GROUPS.filter(g=>g.ids.includes(id)).map(g=>g.id)}]))
+].map(([id,name,type,src,photo,desc])=>[makerId(id),{id,name,type,src,photo,desc,phone:'/maker/app/shots/'+makerId(id)+'.webp'}]).concat(MADE.map(x=>[x.id,{id:x.id,name:x.name,type:x.structureLabel.replace(/형 구조$/,'형'),src:'/samples/'+x.id+'/',photo:'/samples/'+x.id+'/card.webp',desc:x.desc.split(/(?<=\.) /)[0],phone:'/originals/thumbs/'+x.id+'-m.webp'}])).map(([k,x])=>[k,{...x,groups:GROUPS.filter(g=>g.ids.includes(x.id)).map(g=>g.id)}]))
 // 디자인을 늘어놓는 기본 순서. 운영자가 바꾸면 저장한 순서를 쓴다.
-export const ORDER=['pension-04','cafe','wear-hood','stay','wave','bike','pension-03','wear-knit','supercar','hair','pension-05','dealer-3d','wear-tailor','pension-01','nail','gauge','pension-09','towns','bakery','wear-used','pension-08','pension-07','class','restaurant','wear-denim','pension-10','fork','panels','pension-02','car','look','pension-06','mall','company','pilates','margin','cinematic','detailing','bar','fashion','gym']
+export const ORDER=['pension-04','cafe','wear-hood','stay','wave','bike','pension-03','wear-knit','supercar','hair','pension-05','dealer-3d','wear-tailor','pension-01','nail','gauge','pension-09','towns','bakery','wear-used','pension-08','pension-07','class','restaurant','wear-denim','pension-10','fork','panels','pension-02','car','look','pension-06','mall','company','pilates','margin','cinematic','detailing','bar','fashion','gym',...MADE.map(x=>x.id)]
 // 저장한 순서에 없는 견본은 맨 뒤에 붙이고, 없어진 견본은 건너뛴다.
 export const arrange=(ids,have)=>{const keep=[...new Set([...(Array.isArray(ids)?ids:[]),...ORDER])].filter(x=>have.includes(x));return [...keep,...have.filter(x=>!keep.includes(x))]}
-// 첫 화면 휴대폰 네 자리. 업종을 바꾼 화면 네 장과 견본의 휴대폰 화면 중에서 고른다. 그림은 studio/site/app/shots/<번호>.webp
+// 첫 화면 휴대폰 네 자리. 업종을 바꾼 화면 네 장과 견본의 휴대폰 화면 중에서 고른다. 그림은 studio/site/app/shots/<번호>.webp, 새로 등록한 견본은 originals/thumbs/<번호>-m.webp
 export const SWAPPED=[['trade-fish','횟집','대표메뉴 · 후기형'],['trade-dog','애견미용','디자인 예약형'],['trade-hair','미용실','룩북 컬렉션형'],['trade-cafe','카페','프랜차이즈 메뉴형']].map(([id,label,type])=>({id,label,type}))
 export const PHONES=SWAPPED.map(({id,label})=>({id,label}))
 export const PHONE_NAME=12

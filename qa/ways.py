@@ -24,7 +24,7 @@ async def name(pg,shop='바람결상회'):
  await pg.wait_for_selector('[name=shop]');await pg.fill('[name=shop]',shop);await pg.fill('[name=phone]','02-123-4567')
 async def run(br,W,H,tag):
  # 1. 업종을 적고, 디자인을 고르고, 가게 이름을 넣어 편집까지
- pg=await page(br,W,H);await pg.goto(B+'/maker.html#/new');await pg.wait_for_selector('.designs .dc');await shot(pg,tag+'-start');ok(tag+' 첫 화면에 갈래가 하나',await pg.locator('.ways3').count()==0 and await pg.locator('.dc').count()==41);ok(tag+' 가로로 밀리지 않음',await pg.evaluate('document.documentElement.scrollWidth')<=W)
+ pg=await page(br,W,H);await pg.goto(B+'/maker.html#/new');await pg.wait_for_selector('.designs .dc');await shot(pg,tag+'-start');ok(tag+' 첫 화면에 갈래가 하나',await pg.locator('.ways3').count()==0 and await pg.locator('.dc').count()>=41);ok(tag+' 가로로 밀리지 않음',await pg.evaluate('document.documentElement.scrollWidth')<=W)
  await pg.fill('#trade','인천에서 중고노트북 매입해요');await pg.press('#trade','Enter');await pg.wait_for_selector('.s2');await pg.wait_for_timeout(1500);await shot(pg,tag+'-tpl');t=await pg.inner_text('.s2-h');ok(tag+' 업종을 알아듣고 금액 하나','노트북' in t and '99,000원' in t);ok(tag+' 디자인 화면 가로',await pg.evaluate('document.documentElement.scrollWidth')<=W)
  n=await pg.locator('.tpl').count();await pg.click('.more');ok(tag+' 더 보기',n==6 and await pg.locator('.tpl').count()>30)
  await pg.click('[data-look=orig]');ok(tag+' 원본으로 보기',await pg.locator('.tpl iframe').count()==0 and await pg.locator('[data-asis]').count()>30);await pg.click('[data-look=mine]')

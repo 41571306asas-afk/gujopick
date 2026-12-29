@@ -30,7 +30,7 @@ assert.deepEqual(await hotList(),left)
 import fs from 'node:fs'
 const {CARDS,ORDER,PHONES,SWAPPED,makerId,arrange,fairPhones,mendPhones}=await import('../studio/showcase.mjs'),{startList}=await import('../studio/hot.mjs'),{catalog}=await import('../studio/site/catalog.mjs'),{homeOf}=await import('../studio/site/try.mjs')
 const all=(await catalog()).map(t=>t.id)
-for(const id of SAMPLES){const c=CARDS[makerId(id)];assert(c?.id===id&&c.name&&c.type&&c.desc&&/^\/[\w/.-]+$/.test(c.src)&&c.photo,'studio/showcase.mjs 의 CARDS 에 '+id+' 견본을 적어 주세요.');assert(all.includes(makerId(id)),id);assert(fs.existsSync('studio/site/app/shots/'+makerId(id)+'.webp'),'휴대폰 화면 그림이 없습니다: studio/site/app/shots/'+makerId(id)+'.webp');assert(homeOf(makerId(id)))}
+for(const id of SAMPLES){const c=CARDS[makerId(id)];assert(c?.id===id&&c.name&&c.type&&c.desc&&/^\/[\w/.-]+$/.test(c.src)&&c.photo,'studio/showcase.mjs 의 CARDS 에 '+id+' 견본을 적어 주세요. (studio/site/made.mjs 에 등록하면 저절로 들어갑니다)');assert(all.includes(makerId(id)),id);const f=c.phone.replace(/^\/maker\/app\//,'studio/site/app/').slice(c.phone.startsWith('/maker')?0:1);assert(fs.existsSync(f),'휴대폰 화면 그림이 없습니다: '+f);assert(homeOf(makerId(id)))}
 assert.equal(Object.keys(CARDS).length,SAMPLES.length);assert.deepEqual([...ORDER].sort(),Object.keys(CARDS).sort(),'기본 순서에 빠지거나 겹친 견본이 있습니다.')
 for(const x of SWAPPED)assert(fs.existsSync('studio/site/app/shots/'+x.id+'.webp'),x.id)
 let v=await startList();assert.deepEqual(v.phones,PHONES);assert.deepEqual(v.order,arrange(null,all));assert.equal(v.order.length,all.length);assert.deepEqual(v.ids,left)

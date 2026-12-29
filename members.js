@@ -145,11 +145,11 @@
   return '';
  }
  // 견본에서 누르면 그 디자인을 고른 채로 만들기 화면을 연다. 편집기 이름은 /sites/ 견본만 뒤쪽이다(phone-gauge → gauge).
- const makeUrl=id=>'/maker.html#/new'+(id?'/'+encodeURIComponent(id.replace(/^(phone|pet|hair)-/,'')):'');
+ const makeUrl=id=>'/maker.html#/new'+(id?'/'+encodeURIComponent(id.replace(/^(?:phone-(?=(?:gauge|fork|mall)$)|pet-(?=(?:class|wave)$)|hair-(?=(?:towns|look|margin|panels)$))/,'')):'');
  document.addEventListener('click',e=>{
   const el=e.target.closest('a,button');if(!el||!/이 구조로 신청|이 디자인으로 만들기/.test(el.textContent)||/^\/maker\.html/.test(el.getAttribute('href')||''))return;
   e.preventDefault();e.stopPropagation();
-  location.assign(makeUrl(sampleId(el)));
+  location.assign(makeUrl(el.dataset.gpFor||el.closest('[data-sample]')?.dataset.sample||sampleId(el)));
  },true);
 })();
 
