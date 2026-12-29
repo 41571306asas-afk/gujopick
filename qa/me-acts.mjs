@@ -4,13 +4,15 @@ import assert from 'node:assert/strict'
 const read=f=>fs.readFileSync(f,'utf8'),w={}
 new Function('window','matchMedia','document',read('me-acts.js'))(w,()=>({matches:false}),{})
 new Function('window',read('me-show.js'))(w)
-const {list,fields,needs,has}=w.GP_ME_ACTS,names=Object.keys(list).sort(),show=w.GP_ME_SHOW
+const {list,fields,needs,has,inks}=w.GP_ME_ACTS,names=Object.keys(list).sort(),show=w.GP_ME_SHOW
 const studio=[...read('me-studio.js').match(/const acts=\[(.+?)\]\]/)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]).sort()
 const server=read('supabase/functions/gujopick-me/look.ts').match(/ act:\[(.+?)\]/)[1].match(/\w+/g).sort()
 assert.equal(names.length,14);assert.deepEqual(studio,names,'편집기 목록');assert.deepEqual(server,names,'서버 목록')
 for(const k of names){
  assert.ok(fs.existsSync('me-assets/acts/pick-'+k+'.webp'),k+' 고르기 그림')
  const f=fields(k);assert.ok(f.length>1,k+' 설정')
+ // 색 칸: 추천 색이 화면에 보일 색 표에 모두 있어야 한다
+ for(const x of f)if(x.type==='c'){const t=typeof x.rule==='string'&&f.find(y=>y.k===x.rule);if(t)assert.deepEqual(Object.keys(inks[k][t.k]).sort(),Object.keys(t.rule).sort(),k+' 색 표');else{assert.ok(inks[k][x.k],k+' 처음 색');for(const c of x.rule)assert.match(c,/^#[0-9a-f]{6}$/,k+' 추천 색')}}
  for(const x of f){assert.match(x.k,/^[a-z]{1,6}\d?$/,k+'.'+x.k+' 서버가 받는 이름');if(x.type==='p')assert.ok(Object.hasOwn(x.rule,x.base),k+'.'+x.k+' 기본값');if(x.type==='t')assert.ok(x.rule<=60&&String(x.base).length<=60,k+'.'+x.k+' 글자 수')}
 }
 // 연출 없이 만든 예시(김도윤 주황 명함)는 사진만 확인한다

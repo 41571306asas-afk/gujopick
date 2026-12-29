@@ -8,7 +8,7 @@ const file=p=>read(p,'utf8')
 const h=file('me.html'),server=file('api/me.js')
 const between=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i,a);return s.slice(i,j)}
 new Function(between(h,'<script>','</script><script defer').slice(8))
-const client=between(h,'function meVia','function bizCheckout')+between(h,'function classifyJob',"$('aiPage').onclick")
+const client=between(h,'function meVia','function businessValid(')+between(h,'function classifyJob',"$('aiPage').onclick")
 const {meVia,meSignature,mergeLinks,classifyJob}=new Function('location',client+';return {meVia,meSignature,mergeLinks,classifyJob}')({hostname:'gujo.me',origin:'https://gujo.me'})
 const {littlySource,extractProfile,publicDetails}=new Function(between(server,'const esc=','async function publicSite').replace(/^import .*$/gm,'')+';return {littlySource,extractProfile,publicDetails}')()
 for(const url of ['http://litt.ly/a','https://litt.ly@localhost/x','https://litt.ly/../','https://litt.ly/a/b','https://127.0.0.1/a','https://litt.ly/%2f','https://litt.ly.evil.org/a'])assert.throws(()=>littlySource(url))

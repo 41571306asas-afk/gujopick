@@ -26,6 +26,9 @@ html:has(.gp-unified){scroll-padding-top:94px}
 .gp-unified .gp-bar,.gp-unified>header,.gp-unified[data-gp-layout="tools"] #__next>header,.gp-unified[data-gp-layout="order"] header:has(nav[aria-label="페이지 목차"]){display:none!important}
 .gp-unified:is([data-gp-layout="order"],[data-gp-layout="tools"],[data-gp-layout="simple"]){padding-top:var(--gp-space)}
 .gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)){padding-top:var(--gp-space)}
+/* 첫 화면 틀([data-generated-space-root])은 화면에 고정돼 있어 위의 body 여백이 닿지 않는다. 본문 첫 칸 안쪽에 같은 여백을 준다.
+   가운데 안내문(.text-center), 가입 화면(.gp-join), 관리자(.min-h-screen)는 스스로 여백이 넉넉하다. */
+.gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)) [data-generated-space-root] main>:first-child:not(.text-center,.gp-join,.min-h-screen)::before{content:"";display:block;height:calc(var(--gp-space) - 20px)}
 body:has([role=dialog][aria-modal=true],dialog[open]) gp-header{display:none}
 .gp-unified .gp-stage{padding-top:76px}
 .gp-kicker{contain:layout;display:flex;align-items:center;gap:.28em;color:#162547;font-size:clamp(18px,1.55vw,24px);font-weight:700;letter-spacing:-.05em;white-space:nowrap}

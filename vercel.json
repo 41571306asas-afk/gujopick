@@ -22,6 +22,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/login/:p(kakao|naver|google)",
+      "destination": "/api/shop?login=:p"
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -1249,6 +1253,19 @@
     },
     {
       "source": "/buy.html",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/member.html",
       "headers": [
         {
           "key": "X-Frame-Options",
