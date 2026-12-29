@@ -44,7 +44,7 @@ function filter(i){
  for(const c of cards){
   io.unobserve(c);stop(c)
   c.getAnimations().forEach(a=>a.cancel())
-  c.hidden=!!((i&&c.dataset.type!==tabs[i].firstChild.textContent.trim())||(industry&&industry!==c.dataset.kind))
+  c.hidden=!!((i&&!c.dataset.type.split('|').includes(tabs[i].dataset.type))||(industry&&industry!==c.dataset.kind))
   delete c.dataset.shown
   if(!c.hidden)io.observe(c)
  }

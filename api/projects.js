@@ -8,6 +8,7 @@ import {identity} from '../studio/identity.mjs'
 import {preview,read,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
+import {hotList,hotAction} from '../studio/hot.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
@@ -16,6 +17,8 @@ export default async function handler(req,res){
  try{
   if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
+  // 지금 뜨는 HOT 다섯 개. 누구나 보는 목록이라 1분 동안 서버 앞단에 담아 두고 나눠 준다.
+  if(req.method==='GET'&&req.query?.hot==='1'){const ids=await hotList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json({ids})}
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)
@@ -24,6 +27,7 @@ export default async function handler(req,res){
   if(typeof req.body?.action==='string'&&req.body.action.startsWith('booking.'))return res.json(await bookingAction(u,req.body))
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body
+  if(typeof b.action==='string'&&b.action.startsWith('hot.'))return res.json(await hotAction(u,b))
   if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))
   if(typeof b.action==='string'&&b.action.startsWith('tpl.')){check(siteOn(),'견본 관리는 준비 중입니다.',404);return res.json(await templateAction(u,b))}
   if(b.action==='attach'){

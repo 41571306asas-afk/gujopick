@@ -2,6 +2,7 @@
 // 파일 이름 규칙: <id>.mp4 본편, <id>-preview.mp4 소리 없는 6초 미리보기, <id>.webp 대표 이미지(1280x720)
 // 세로 영상은 tall:true를 붙인다. 대표 이미지는 720x1280, 미리보기는 540x960
 import {logos} from './identity.mjs'
+import {GROUPS} from '../studio/showcase.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 const categories=[
@@ -14,14 +15,16 @@ const categories=[
   {id:'osaka',name:'오사카',kind:'여행',sec:17,date:'2026-12-29',style:'실사 시네마틱 영상',text:'오사카에서 찍은 공개 촬영본을 골라 밤에서 낮으로 이어지게 편집하고, 색감과 음악을 새로 입혔어요.',concept:true},
  ]},
 ]
+// 견본 화면의 카테고리 앞에 붙는 그림글자. 표는 studio/showcase.mjs 에 있다.
+const EMOJI=Object.fromEntries(GROUPS.map(g=>[g.label,g.emoji+' ']))
 function galleryCard(esc){
- return w=>`<article id="${w.id}" data-type="${w.type}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
+ return w=>`<article id="${w.id}" data-type="${esc((w.groups||[w.type]).join('|'))}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
  <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt="${esc(w.alt||'')}"><span>${esc(w.caption||w.type)}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
  <p hidden>${esc(w.text)}</p></article>`
 }
 async function gallery(works,esc,fee,groups){
  const examples=Boolean(fee)
- const tabs=examples?['전체',...groups.filter(k=>works.some(w=>w.type===k))]:['전체','홈페이지','상세페이지','광고영상','로고']
+ const tabs=examples?['전체',...groups.filter(k=>works.some(w=>w.groups.includes(k)))]:['전체','홈페이지','상세페이지','광고영상','로고']
  const featured=examples?works.filter(w=>!w.poster.startsWith('https://')).slice(0,18):works
  const {default:sharp}=await import('sharp')
  for(const w of works){
@@ -41,7 +44,7 @@ async function gallery(works,esc,fee,groups){
  <p>${examples?`업종별 홈페이지 견본 ${works.length}종을 모았어요.<br>마음에 드는 견본을 눌러 화면 구성을 확인하세요.`:'홈페이지부터 광고영상까지, 구조픽의 콘셉트 작업을 모았어요.<br>마음에 드는 작품을 골라 제작을 문의하세요.'}</p></div>
  <div class="wall" aria-hidden="true"><div class="track">${rails}</div></div><button id="pause" aria-label="움직임 일시정지">Ⅱ</button></div></section>
  <section class="wrap" id="video-ads" aria-label="${examples?'홈페이지 견본':'포트폴리오'} 목록"><div class="filters">
- <div class="tabs${examples?' sample-tabs':''}">${tabs.map((k,i)=>`<button aria-pressed="${!i}">${k} <sup>${works.filter(w=>!i||w.type===k).length}</sup></button>`).join('')}</div>
+ <div class="tabs${examples?' sample-tabs':''}">${tabs.map((k,i)=>`<button data-type="${esc(k)}" aria-pressed="${!i}">${EMOJI[k]||''}${k} <sup>${works.filter(w=>!i||(w.groups||[w.type]).includes(k)).length}</sup></button>`).join('')}</div>
  <select aria-label="업종 선택"><option value="">업종 전체</option>${[...new Set(works.map(w=>w.kind))].map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>
  <div class="grid">${works.map(card).join('')}</div><p role="status" id="empty" hidden>선택한 업종의 ${examples?'견본':'작품'}이 없습니다. <button>필터 초기화</button></p>
  <p class="legal">${examples?`${esc(fee)}　<a href="/industry-homepage">업종별 홈페이지 제작 안내 ↗</a>`:`콘셉트 시안에 표시된 가격은 예시입니다. ${esc(works.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.`}</p></section>
@@ -49,23 +52,13 @@ async function gallery(works,esc,fee,groups){
 `
 }
 export async function examplesPage({samples,fee,esc}){
- const groups={
-  '전자제품':['phone-*'],
-  '반려동물':['pet-*'],
-  '식음료':['cinematic','cafe','bar','bakery','restaurant'],
-  '자동차':['detailing','car','supercar','dealer-3d','bike'],
-  '쇼핑몰':['fashion','wear-*'],
-  '숙박':['pension-*','stay'],
-  '뷰티·운동':['pilates','gym','hair','hair-*','nail'],
-  '기업':['company']
- }
  const works=samples.map(sample=>{
   const {id,name,category,structureLabel,desc,photo,photoAlt,url}=sample
-  const type=Object.keys(groups).find(key=>groups[key].some(v=>v.endsWith('*')?id.startsWith(v.slice(0,-1)):id===v))||'기타'
-  return {id,name:name||category,kind:category,type,poster:photo,alt:photoAlt,caption:category,text:desc,
+  const mine=GROUPS.filter(g=>g.ids.includes(id)).map(g=>g.label),type=mine[0]
+  return {id,name:name||category,kind:category,type,groups:mine,poster:photo,alt:photoAlt,caption:category,text:desc,
    url}
  })
- const body=await gallery(works,esc,fee,[...Object.keys(groups),'기타'])
+ const body=await gallery(works,esc,fee,GROUPS.map(g=>g.label))
  const file='public/examples.html'
  const html=fs.readFileSync(file,'utf8')
   .replace('<link rel="stylesheet" href="/search/pages.css">',()=>'<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')

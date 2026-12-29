@@ -306,25 +306,23 @@ const framed=[
 addContact(order,');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',');Ce.push(...'+JSON.stringify(framed)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
 addContact(order,'case"dealer":case"pension":case"fashion"','case"site":case"wear":case"bike":case"stay":case"dealer":case"pension":case"fashion"');
 addContact(order,'children:e.layout==="dealer"?s("iframe",{src:e.src','children:e.layout==="site"||e.layout==="wear"||e.layout==="bike"||e.layout==="stay"?s("iframe",{src:e.src,title:e.name+" 견본",allow:"autoplay; clipboard-write",className:"block h-full w-full border-0"}):e.layout==="dealer"?s("iframe",{src:e.src');
-// 카테고리 필터: 전체 / 펜션·풀빌라 / 그 외 구조
-const pensionFilter=`<script>(()=>{let mode='all';const labels=[['all','전체 구조'],['pension','펜션 · 풀빌라'],['other','그 외 구조']];
-function apply(){const sec=document.getElementById('samples');if(!sec)return;const grid=sec.querySelector('div.grid');if(!grid)return;
-const cards=[...grid.children];if(cards.length<15)return;
-let nav=document.getElementById('gp-sample-filter');
-if(!nav){nav=document.createElement('div');nav.id='gp-sample-filter';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','구조 카테고리');
-nav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:36px';
-for(const [key,label] of labels){const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=label;
-b.style.cssText='border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s';
-b.onclick=()=>{mode=key;apply()};nav.append(b)}
-grid.before(nav)}
-for(const b of nav.children){const on=b.dataset.key===mode;b.setAttribute('aria-selected',on);
-b.style.background=on?'#2064e8':'#fff';b.style.color=on?'#fff':'#333d4b';b.style.border='1px solid '+(on?'#2064e8':'#d8dee7')}
-for(const card of cards){const isPension=card.textContent.includes('펜션 · 풀빌라');
-card.style.display=(mode==='all'||(mode==='pension')===isPension)?'':'none'}}
-new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply()})();</`+'script>';
-write('public/order.html',read('public/order.html').replaceAll('열두 가지','마흔한 가지').replace('</body>',()=>pensionFilter+'<script defer src="/paint.js?v=2"></script></body>'));
+// '지금 뜨는 HOT' 다섯 자리와 견본 카테고리. 카테고리 표는 studio/showcase.mjs, 화면은 experience/hot.js 에 있다.
+const {GROUPS,HOT,SAMPLES}=await import('./studio/showcase.mjs');
+const TOTAL=SAMPLES.length,TOTAL_KO=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][TOTAL%10],TENS_KO=['','열','스물','서른','마흔','쉰','예순'][TOTAL/10|0];
+const ALL_KO=(TOTAL===20?'스무':TENS_KO+TOTAL_KO)+' 가지';
+{let js=read(order);const one=(a,b)=>{if(js.split(a).length!==2)throw Error('Order anchor '+a.slice(0,70));js=js.replace(a,()=>b)};
+const from=js.indexOf('c("section",{id:"structures"'),to=js.indexOf(',s("section",{id:"samples"',from);
+if(from<0||to<0||to-from>9000)throw Error('Order structures section missing');
+js=js.slice(0,from)+'s("gp-hot",{id:"structures",ref:e=>{if(e)e.gp={list:Ce,open:t,apply:l}}})'+js.slice(to);
+one('s("div",{className:"mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3",children:Ce.map((h,G)=>s(S,{delay:G%3*90,children:c("article",{className:','s("gp-tabs",{}),s("div",{className:"mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3",children:Ce.map((h,G)=>s(S,{delay:G%3*90,children:c("article",{"data-sample":h.id,className:');
+js=js.replace(/(title:"구조마다 보여주는 방식이 다릅니다",sub:)"[^"]*"/,(_,a)=>a+'"카테고리를 누르면 그 업종에 어울리는 견본만 모아 보여드려요. 업종이 달라도 고른 구조 그대로 우리 가게 내용으로 바꿔요."');
+one('{to:12,suffix:"종",duration:900,label:"고르는 구조"}','{to:'+TOTAL+',suffix:"종",duration:900,label:"고르는 구조"}');
+write(order,js)}
+{const js=read('experience/hot.js').replace('/*GROUPS*/[]',()=>JSON.stringify(GROUPS)).replace('/*HOT*/[]',()=>JSON.stringify(HOT)),name='gp-hot-'+createHash('sha256').update(js).digest('hex').slice(0,12)+'.js';
+write('public/'+name,js);execFileSync('node',['--check','public/'+name]);
+write('public/order.html',read('public/order.html').replaceAll('열두 가지',ALL_KO).replace('</head>',()=>'<script defer src="/'+name+'"></script></head>').replace('</body>',()=>'<script defer src="/paint.js?v=2"></script></body>'))}
 fs.copyFileSync('paint.js','public/paint.js');
-write(order,read(order).replaceAll('열두 가지','마흔한 가지').replaceAll('열세 가지','마흔한 가지').replaceAll('열네 가지','마흔한 가지'));
+write(order,['열두 가지','열세 가지','열네 가지'].reduce((js,x)=>js.replaceAll(x,ALL_KO),read(order)));
 execFileSync('node',['--check',order]);
 
 
@@ -380,6 +378,7 @@ const catalog=await import('./search-pages.mjs')
 const {examplesPage}=await import('./portfolio/page.mjs')
 const {samplePages}=await import('./portfolio/sample-pages.mjs')
 const directSamples=samplePages([...catalog.samples,...pensions,dealer,...framed],catalog.esc)
+{const ids=directSamples.map(s=>s.id),miss=[...ids.filter(x=>!SAMPLES.includes(x)),...SAMPLES.filter(x=>!ids.includes(x))];if(miss.length)throw Error('studio/showcase.mjs 의 카테고리와 견본 목록이 다릅니다: '+miss.join(', '))}
 await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
 
 // 검색용 정적 페이지에도 펜션 카테고리를 반영한다 (search-pages는 기존 14종만 읽음).
@@ -392,11 +391,11 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
   let html=read(file);
   if(!html.includes(anchor))throw Error('Pension search anchor missing in '+file);
   html=html.replace(anchor,()=>anchor+cards)
-   .replaceAll('견본 14종','견본 41종').replaceAll('견본 구조 14종','견본 구조 41종');
+   .replaceAll('견본 14종','견본 '+TOTAL+'종').replaceAll('견본 구조 14종','견본 구조 '+TOTAL+'종');
   write(file,html);
  }
- write(file,read(file).replaceAll('견본 구조 14종','견본 구조 41종'));
- for(const f of ['public/feed.xml','public/search/routes.js'])write(f,read(f).replaceAll('견본 14종','견본 41종').replaceAll('견본 구조 14종','견본 구조 41종'));
+ write(file,read(file).replaceAll('견본 구조 14종','견본 구조 '+TOTAL+'종'));
+ for(const f of ['public/feed.xml','public/search/routes.js'])write(f,read(f).replaceAll('견본 14종','견본 '+TOTAL+'종').replaceAll('견본 구조 14종','견본 구조 '+TOTAL+'종'));
 }
 
 // 펜션 시안 SEO: sitemap(이미지 포함)·llms 반영 + canonical/OG/Twitter/구조화 데이터 보완 (딜러 시안은 noindex라 제외)
@@ -404,7 +403,7 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
  const escA=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
  const pensionUrls=['https://gujo.me/pension/',...pensions.map(v=>'https://gujo.me'+v.src)];
- let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 41종');
+ let sm=read('public/sitemap.xml').replaceAll('견본 14종','견본 '+TOTAL+'종');
  for(const [i,u] of pensionUrls.entries())if(!sm.includes('<loc>'+u+'</loc>')){
   const v=pensions[i-1],img=v?v.photo:'https://gujo.me/search/pension-homepage.jpg',ttl=v?v.name+' · '+v.structureLabel:'펜션 예약 홈페이지 시안 10종';
   sm=sm.replace('</urlset>','  <url><loc>'+u+'</loc><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>'+escA(img)+'</image:loc><image:title>'+escA(ttl)+'</image:title></image:image></url>\n</urlset>');
@@ -413,7 +412,7 @@ await examplesPage({samples:directSamples,esc:catalog.esc,fee:catalog.fee})
  const pensionLlms='\n## 펜션 · 풀빌라 웹제작 견본\n\n- [펜션 예약 홈페이지 시안 10종](https://gujo.me/pension/): 구조가 서로 다른 펜션·풀빌라 사이트제작 견본 10종. 사진·가격은 예시이며 실제 예약이 아닙니다.\n'
   +pensions.map(v=>'- ['+v.name+' · '+v.structureLabel+'](https://gujo.me'+v.src+'): '+v.desc).join('\n')+'\n';
  for(const f of ['public/llms.txt','public/llms-full.txt']){
-  let llms=read(f).replaceAll('견본 14종','견본 41종');
+  let llms=read(f).replaceAll('견본 14종','견본 '+TOTAL+'종');
   if(!llms.includes('## 펜션 · 풀빌라 웹제작 견본'))llms+=pensionLlms;
   write(f,llms);
  }
@@ -532,6 +531,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/renew-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html');fs.copyFileSync('qa/see.html','public/qa-see.html')
