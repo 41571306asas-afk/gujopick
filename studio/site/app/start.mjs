@@ -25,7 +25,7 @@ const hot=()=>{const have=id=>!!tpl(makerId(id)),out=now.ids.filter(have);for(co
 export const MARK='<img src="/brand/mark.webp?v=1" alt="">'
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',tick='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',left='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',right='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
 // 세 단계가 함께 쓰는 머리글
-export const top=(n,guest)=>`<header class="mt"><div><a class="mt-logo" href="/">${MARK}구조픽</a><nav aria-label="주 메뉴"><button type="button" data-to="designs">디자인 ${n}종</button><a href="/portfolio">포트폴리오</a><a href="/contact">맡기기</a></nav><a class="mt-my" href="${guest?'/menu-photo?next=maker#/auth':'#/'}">${guest?'로그인':'내 홈페이지'}</a></div></header>`
+export const top=(n,guest)=>`<header class="mt"><div><a class="mt-logo" href="/">${MARK}구조픽</a><nav aria-label="주 메뉴"><button type="button" data-to="designs">디자인 ${n}종</button><a href="/portfolio">포트폴리오</a><a href="/contact">맡기기</a></nav><a class="mt-my" href="${guest?'/#/login':'#/'}">${guest?'로그인':'내 홈페이지'}</a></div></header>`
 export const pill=t=>`<p class="pill">${MARK}${t}</p>`
 const CHIPS=['횟집','미용실','카페','애견미용','중고노트북 매입']
 const say=(k,text='',back=null)=>{const b=$(`[data-say="${k}"]`);if(!b)return;b.innerHTML=`<span>${h(text||b.dataset.help)}</span>${back?'<button type="button" data-undo="'+k+'">되돌리기</button>':''}`}
@@ -76,7 +76,7 @@ function pick(k,at){
 }
 const move=(id,to)=>{const o=now.order.filter(x=>x!==id);o.splice(Math.max(0,Math.min(o.length,to)),0,id);if(o.join()!==now.order.join())save('order',o);else DRAW.order()}
 // ---- 첫 화면
-export async function startPage({app,templates,me,W,keep,see,make,at,login,saveNext}){
+export async function startPage({app,templates,me,W,keep,see,make,at,login}){
  await load(templates,me?.role==='owner')
  const n=T.length,guest=me?.role==='guest',price=won(WAYS.sample.price)
  const ask=(id,go)=>`<form class="ask1" data-ask><label class="sr" for="${id}">어떤 일을 하시나요</label><input id="${id}" name="q" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="예: 부천에서 횟집 해요" value="${h(W.industry)}"><button>${go}</button></form>`
@@ -94,7 +94,7 @@ export async function startPage({app,templates,me,W,keep,see,make,at,login,saveN
  const type=(v,from)=>{W.industry=v;W.choice='';$$('[data-ask] input').forEach(x=>{if(x!==from)x.value=v});$$('[data-chip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chip===v.trim()));keep()}
  const goTo=k=>{const el=k==='top'?$('#trade'):$('#'+k);if(!el)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';if(k==='top'){scrollTo({top:0,behavior:calm});el.focus({preventScroll:true})}else el.scrollIntoView({behavior:calm})}
  function wire(){
-  const R=$('.mk');$('[data-login]')?.addEventListener('click',saveNext)
+  const R=$('.mk');
   R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.elements.q.value.trim();if(!v){f.elements.q.focus();return toast('업종을 적어 주세요. 예: 부천에서 횟집 해요')}type(v,f.elements.q);see()})
   R.addEventListener('input',e=>{if(e.target.name==='q')type(e.target.value,e.target)})
   R.addEventListener('click',e=>{
