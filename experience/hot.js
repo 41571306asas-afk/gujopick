@@ -50,7 +50,7 @@
    const [open,mine]=await Promise.all([get(1),get('me')])
    const ids=last=this.fit(mine?.ids||open?.ids||this.ids);this.admin=mine?.admin===true
    if(this.admin||!same(ids,this.ids)){this.ids=ids;this.draw()}
-   if(!this.admin&&/[?&]hot=1/.test(location.search))this.say(!mine?'관리자인지 확인하지 못했어요. 새로고침해 주세요.':mine.user?'지금 로그인한 계정은 관리자가 아니에요. 관리자 계정으로 로그인하면 노출 교체 단추가 보여요.':'관리자로 로그인하면 노출 교체 단추가 보여요.',null,mine&&'/menu-photo?next=hot#/auth')
+   if(!this.admin&&/[?&]hot=1/.test(location.search))this.say(!mine?'관리자인지 확인하지 못했어요. 새로고침해 주세요.':mine.user?'지금 로그인한 계정은 관리자가 아니에요. 관리자 계정으로 로그인하면 노출 교체 단추가 보여요.':'관리자로 로그인하면 노출 교체 단추가 보여요.',null,mine&&'/#/login')
   }
   draw(){
    this.root.querySelector('.grid').innerHTML=this.ids.map((id,i)=>{const s=this.by.get(id),g=groupOf(id);return `<article class="card"><button type="button" class="open" data-open="${esc(id)}" aria-label="${esc(s.name)} ${esc(short(s))} 견본 열어보기"><img src="${esc(s.photo)}" alt="" ${i?'loading="lazy"':''}><span class="tag">${g.emoji} ${esc(g.label)}</span><span class="cap"><b>${esc(short(s))}</b><small>${i?esc(s.name):esc(s.desc)}</small></span></button><div class="do">${i?'':`<span class="go" aria-hidden="true">${eye} 열어보기</span>`}<a class="edit" href="${editOf(s)}" aria-label="${esc(s.name)} 견본 직접 수정하기">${pen} 직접 수정${i?'':'하기'}</a></div>${this.admin?`<button type="button" class="swap" data-swap="${i}">노출 교체</button>`:''}</article>`}).join('')
@@ -58,6 +58,7 @@
   }
   say(text,undo,login){const b=this.root.querySelector('.bar');b.hidden=false;b.setAttribute('role','status');b.innerHTML=`<span>${esc(text)}</span>${undo?'<button type="button" data-undo>되돌리기</button>':''}${login?`<a href="${login}">관리자 로그인</a>`:''}`;this.undo=undo}
   click(e){
+   if(e.target.closest('a[href$="/#/login"]'))try{sessionStorage.setItem('gp-login-back',JSON.stringify({to:'/order.html?hot=1#structures',at:Date.now()}))}catch{}
    const t=e.target.closest('button');if(!t)return
    if(t.dataset.open)return this._gp.open(this.by.get(t.dataset.open))
    if(t.dataset.swap)return this.choose(+t.dataset.swap)

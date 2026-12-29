@@ -11,7 +11,7 @@ const source={repo:'기본 견본',custom:'관리자 견본',legacy:'기존 방�
 const bar=(t,x='')=>`<header class="bar"><a class="ic" href="${t==='홈페이지 견본 관리'?'/projects.html':'#/'}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a><b>${h(t)}</b><span class="sp"></span>${x}</header>`
 async function load(){db=await api('tpl.list')}
 async function route(){
- try{await load()}catch(e){app.innerHTML=bar('홈페이지 견본 관리')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p>${e.status===401?'<p><a class="btnlike" href="/menu-photo#/auth">로그인</a></p>':''}</main>`;return}
+ try{await load()}catch(e){app.innerHTML=bar('홈페이지 견본 관리')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p>${e.status===401?'<p><a class="btnlike" href="/#/login">로그인</a></p>':''}</main>`;return}
  const [,p,id]=location.hash.split('/');if(p==='edit'&&id)return edit(id);list()
 }
 function list(){

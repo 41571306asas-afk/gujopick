@@ -1,5 +1,5 @@
 // 고객 시작 화면: 내 홈페이지 목록 → 업종 적기 → 디자인 고르기 → 가게 이름 넣고 바로 보기 → 편집. 첫 화면은 start.mjs 에 있다. 사진은 원하는 고객만 먼저 넣는다.
-import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos} from './kit.mjs'
+import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos,LOGIN,JOIN} from './kit.mjs'
 import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
 import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
@@ -10,6 +10,8 @@ import {NEAR,ranked,fits} from '../pick.mjs'
 import {tryDoc,homeOf,ownInfo} from '../try.mjs'
 import {fitPaper} from '../paper.mjs'
 import {startPage,early,top,pill,card,orderNow} from './start.mjs'
+// 만들기는 gujo.me 에서만 연다. 다른 서비스 주소(photo.gujo.me 등)에서는 로그인과 만들던 내용이 보이지 않는다.
+if(/^(me|ad|photo|shop|dm|admin)\.gujo\.me$/.test(location.hostname))location.replace('https://gujo.me/maker.html'+location.search+(location.hash||'#/new'))
 if(location.hash.startsWith('#/new'))early()
 const app=$('#app');let me,templates,W=null,editor=null
 // step: way 첫 화면, trade 업종 되묻기, tpl 디자인, url 참고 주소, name 가게 이름과 미리보기, photos 사진. go: 로그인하고 돌아오면 이어서 할 일(url 분석, create 저장)
@@ -30,13 +32,12 @@ async function boot(){
 }
 // 저장이 필요한 순간에만 로그인을 부탁한다. 고르던 내용은 그대로 남는다.
 async function enter(btn){btn.disabled=true;btn.textContent='들어가는 중입니다';const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).catch(()=>null);if(r?.ok){me=null;return boot()}btn.disabled=false;btn.textContent='바로 시험해 보기';toast('들어가지 못했습니다. 잠시 뒤 다시 눌러 주세요.');return false}
-const LOGIN='/menu-photo?next=maker#/auth',saveNext=()=>{keepW();try{sessionStorage.setItem('gp-maker-next',location.hash||'#/new')}catch{}}
 function login(why,then){
- saveNext();const d=dialog(`<div class="dlg"><h2>로그인하고 이어서 할게요</h2><p>${h(why)} 지금까지 한 내용은 그대로 남아 있습니다.</p><div class="acts" style="justify-content:flex-start"><a class="btnlike" href="${LOGIN}">로그인 · 회원가입</a><button type="button" data-close>나중에</button></div>${TRY?'<hr class="sep"><p class="hint">시험용 화면이라 아이디 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><button type="button" class="ghost" data-guest>바로 시험해 보기</button>':''}</div>`)
+ keepW();const d=dialog(`<div class="dlg"><h2>로그인하고 이어서 할게요</h2><p>${h(why)} 지금까지 한 내용은 그대로 남아 있습니다.</p><div class="acts" style="justify-content:flex-start"><a class="btnlike" href="${LOGIN}">로그인</a><a class="btnlike sub" href="${JOIN}">처음이에요 · 회원가입</a><button type="button" data-close>나중에</button></div>${TRY?'<hr class="sep"><p class="hint">시험용 화면이라 아이디 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><button type="button" class="ghost" data-guest>바로 시험해 보기</button>':''}</div>`)
  $('[data-guest]',d)?.addEventListener('click',async e=>{if(await enter(e.target)){d.close();then()}})
 }
 function loginPage(){
- saveNext();app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="'+LOGIN+'">로그인 · 회원가입</a> <a class="btnlike sub" href="#/new">로그인 없이 먼저 만들어 보기</a></p>'+(TRY?'<hr class="sep"><h2>시험용 화면입니다</h2><p>아이디와 비밀번호 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><p><button type="button" class="go" data-guest>바로 시험해 보기</button></p>':'')+'</main>'
+ keepW();app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="'+LOGIN+'">로그인</a> <a class="btnlike sub" href="'+JOIN+'">회원가입</a> <a class="btnlike sub" href="#/new">로그인 없이 먼저 만들어 보기</a></p>'+(TRY?'<hr class="sep"><h2>시험용 화면입니다</h2><p>아이디와 비밀번호 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><p><button type="button" class="go" data-guest>바로 시험해 보기</button></p>':'')+'</main>'
  $('[data-guest]')?.addEventListener('click',async e=>{if(await enter(e.target))route()})
 }
 async function route(){
@@ -130,7 +131,7 @@ const got=()=>understand(W.industry,W.choice),pack=()=>got().pack
 // 미리보기와 서버가 같은 함수로 만들므로 여기서 본 모습이 그대로 만들어진다.
 const SAMPLE={shop:'우리 가게',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00'}
 const make=(pkg,p,label,info)=>pkg.kind==='orig'?composeOrig(pkg,{label,info,pack:p}):compose(pkg,p,{label,info,...(W?.photos.logo&&pkg===W.pkg?{logo:W.photos.logo.value}:{})})
-function wizard(){live();mark();const s=at;at='';({way:()=>{keepW();if(!s)scrollTo(0,0);return startPage({app,templates,me,W,login:LOGIN,saveNext,keep:keepW,see:seeDesigns,make:choose,at:s})},trade:pickIndustry,tpl:pickTemplate,url:pickUrl,name:nameStep,photos:fillPhotos})[W.step]()}
+function wizard(){live();mark();const s=at;at='';({way:()=>{keepW();if(!s)scrollTo(0,0);return startPage({app,templates,me,W,login:LOGIN,keep:keepW,see:seeDesigns,make:choose,at:s})},trade:pickIndustry,tpl:pickTemplate,url:pickUrl,name:nameStep,photos:fillPhotos})[W.step]()}
 // 업종이 정해지면 다음으로, 모르면 한 번만 되묻는다. 이미 적은 업종은 다시 묻지 않는다.
 async function known(list=false){
  const g=got();if(!W.industry.trim()||!g.pack){if(W.step!=='trade'){W.step='trade';wizard()}if(W.industry.trim())askMore(g);return false}
