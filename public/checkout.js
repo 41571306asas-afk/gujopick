@@ -162,7 +162,23 @@ async function store(source,channel){
   },true))
  }
  const first=s.items.find(x=>x.id===params.get('item'))
- if(first)detail(first);else if(params.has('basket'))basket();else browse()
+ if(params.has('nativeCart')){
+  const raw=params.get('nativeCart');let incoming
+  try{if(raw.length>7000)throw Error();incoming=JSON.parse(raw)}catch{}
+  const seen=new Set()
+  const valid=Array.isArray(incoming)&&incoming.length>0&&incoming.length<=30&&incoming.every(x=>{
+   if(!x||typeof x.id!=='string'||typeof x.choice!=='string'||seen.has(x.id))return false
+   seen.add(x.id);const i=s.items.find(y=>y.id===x.id),opts=i?.options||[]
+   return i&&Number.isInteger(x.qty)&&x.qty>=1&&x.qty<=Math.min(99,i.available)&&(opts.length?opts.includes(x.choice):x.choice==='')
+  })
+  history.replaceState(null,'','/checkout.html?'+channel+'='+encodeURIComponent(source)+'&basket=1')
+  if(!valid){browse();error.textContent='선택한 상품, 옵션 또는 재고가 변경되었습니다. 실제 상품을 다시 선택해 주세요.'}
+  else{
+   const items=incoming.map(x=>({id:x.id,qty:x.qty,choice:x.choice}))
+   screen('주문 상품 확인',items.map(x=>'<article><strong>'+esc(product(x).label)+'</strong><p>'+esc(x.choice)+' · '+x.qty+'개 · '+won(product(x).price*x.qty)+'</p></article>').join('')+'<p>판매자가 등록한 현재 가격과 재고를 기준으로 확인합니다.'+(cart.length?' 계속하면 기존 장바구니가 교체됩니다.':'')+'</p>',browse)
+   app.append(button('선택한 상품으로 주문서 계속',()=>{cart=items;save();basket()},true))
+  }
+ }else if(first)detail(first);else if(params.has('basket'))basket();else browse()
 }
 function destination(d){
  return '<p>'+esc(d.name)+' · '+esc(d.phone)+'<br>['+esc(d.zip)+'] '+esc(d.street)+' '+esc(d.detail)+'</p>'

@@ -1,3 +1,4 @@
+import {nativeHooks} from './native-hooks.mjs'
 // 편집 묶음 + 고객 문서 → 완성된 HTML. 서버와 편집기가 같은 함수를 쓴다.
 import {boot} from './orig-runtime.mjs'
 import {bridge} from './orig-bridge.mjs'
@@ -66,7 +67,7 @@ function foot(tpl,doc,o){
 export function render(tpl,doc,o={}){
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
  for(const p of tpl.parts){
-  if(typeof p==='string'){out.push(p);continue}
+  if(typeof p==='string'){out.push(!o.edit&&o.tail&&/^(fashion|wear-)/.test(tpl.id)?p.replaceAll("nav('#/order')","(window.$gpCommerce?.cart(cart)||nav('#/order'))"):p);continue}
   if(p.t){const near=tpl.t[p.t].g&&doc.l?.[tpl.t[p.t].g[0]]
    const v=say(textOf(tpl,doc,p.t),w)
    if(!p.c){out.push(esc(v.replace(/\n/g,' ')));continue}
@@ -82,7 +83,7 @@ export function render(tpl,doc,o={}){
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
   else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${spots(doc,o)}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
  }
- return out.join('')
+ return !o.edit&&o.tail?nativeHooks(out.join(''),tpl.id):out.join('')
 }
 // 고객 홈페이지는 별도 출처로 격리하고, 견본이 실제로 쓰는 주소만 연다.
 // 고객 도메인에서는 견본에 딸린 정적 파일을 구조픽 주소로 넘기므로(from) 그 주소도 함께 연다.
