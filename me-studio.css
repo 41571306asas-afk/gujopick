@@ -231,7 +231,7 @@ body.meS2{--bg:#fff;--ink:#10141f;--sub:#5c667a;--line:#dce1ea;--grid:#eef1f6;--
 .scope{border:1px solid var(--line);border-radius:var(--r);padding:8px;margin:0 0 18px;background:var(--soft)}.scope .hint{margin:8px 3px 2px;color:#394256}.scope .hint b{color:var(--ink)}.scope>.hint:first-child{margin:2px 3px}
 .scope [data-same]{color:var(--blue);font-weight:650;text-decoration:underline;text-underline-offset:3px;margin-left:4px}
 .meS2.meStudio #builder .scope .opts>[aria-pressed=true]{background:var(--blue);color:#fff!important;border-color:var(--blue);box-shadow:none}.scope .opts>[aria-pressed=true]:after{display:none}
-[data-all]>.lab:first-child{margin-top:20px!important}
+[data-all]>.lab:first-child{margin-top:20px!important}.meS2 :is(#radBox,#depBox):not([hidden]){margin-top:20px}
 /* 켜고 끄는 줄 */
 .swRow{display:flex;align-items:center;justify-content:space-between;gap:14px}.swRow b{display:block;font-size:14.5px;font-weight:650;color:var(--ink)}.swRow small{display:block;margin:1px 0 0}.swRow .meToggle{flex:none;min-width:44px;min-height:44px;margin:0!important;display:grid;place-items:center}
 #offerBox{border-top:1px solid var(--line);margin:18px -18px 0;padding:14px 18px 0}#offerWho{margin-top:10px}#pkDeal{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px 7px 14px}

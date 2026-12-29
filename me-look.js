@@ -61,7 +61,7 @@ css.textContent=`
 .site.lkMove.lk-solid{--edge2:var(--btn)}
 .site.lkTint .info .go.custom:not(.outline),.site.lkTint a.meEm{background:var(--btn);color:var(--btnText)}
 .site.lkTint .info .go.custom.outline{border-color:var(--btn)}
-.site.lkTint.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkCard a.meCard:not(.meEm),.site.lkCard .bizCard{background:color-mix(in srgb,var(--paper) 72%,white);color:var(--ink);border:1px solid var(--rule)}
+.site.lkTint.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkCard a.meCard:not(.meEm),.site.lkCard .bizCard{background:var(--card,color-mix(in srgb,var(--paper) 72%,white));color:var(--ink);border:1px solid var(--rule)}
 .site.lkMove.lkPoint .info .go.custom:not(.outline):not(.lkMain),.site.lkMove a.meCard:not(.meEm),.site.lkMove .bizCard{background:color-mix(in srgb,var(--paper) 42%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .site.lkTint .info .bizCard button.go.custom:not(.outline){background:var(--btn)!important;color:var(--btnText)!important}
 .site.lkRad .info .go.custom,.site.lkRad a.meCard,.site.lkRad .bizCard,.site.lkRad .info .bizCard button.go.custom{border-radius:var(--rad)!important}
@@ -92,6 +92,54 @@ css.textContent=`
 .site .x1s-soft{box-shadow:0 calc(var(--dep)*.8px) calc(var(--dep)*2.6px) #0a10242e!important}
 .site .x1s-solid{box-shadow:calc(var(--dep)*1px) calc(var(--dep)*1px) 0 color-mix(in srgb,var(--ink) 88%,transparent)!important;border:1.5px solid var(--ink)!important}
 .site .x1s-press{box-shadow:0 calc(var(--dep)*1px) 0 color-mix(in srgb,var(--btn) 62%,#111827)!important}
+/* 카드와 목록: 사진은 카드 끝까지 채우고, 글은 왼쪽, 화살표는 오른쪽에 둔다 */
+.meCard i{font-style:normal}
+.site.lkOn .blockTitle{text-wrap:balance;word-break:keep-all}
+.site.lkOn .bodytext{text-wrap:pretty;word-break:keep-all;line-height:1.6;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
+.site.lkOn .info:has(>.blockTitle):has(+.info>.bodytext){padding-bottom:0}.site.lkOn .info:has(>.blockTitle)+.info:has(>.bodytext){padding-top:2.6cqw}
+.site.lkOn .info:has(>.bodytext)+.info.linkBox{padding-top:0}
+.site.lkOn .info.row:has(>#profileShare[hidden]){justify-content:center;font-size:14px;opacity:.78;padding-bottom:10px}
+.site.lkCard a.meCard.small:not(:has(>img,small)){justify-content:center;min-height:56px;padding:4cqw;font-size:clamp(15px,4.3cqw,20px);letter-spacing:-.03em;text-align:center}
+.site.lkCard a.meCard.small:not(:has(>img,small)) i{display:none}
+.site.lkCard .cxList>a.go.custom{font-size:clamp(15px,4.2cqw,20px);letter-spacing:-.03em}
+/* 글을 왼쪽에 맞추면 사진과 이름도 왼쪽에 놓는다 */
+.site.phonePage:is(.lkH-round,.lkH-square)[style*="text-align: left"] .portraitCrop{width:21cqw;max-width:100px;margin:19cqw 0 4.4cqw 6cqw;box-shadow:0 6px 20px #0b12281f}
+.site.phonePage:is(.lkH-round,.lkH-square,.lkH-text)[style*="text-align: left"] .names{text-align:left;padding:0 6cqw 3cqw}
+.site.lkCard .info :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;padding:0;min-height:0;overflow:hidden;text-align:start;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:clamp(14px,4.1cqw,19px);font-weight:650;letter-spacing:-.03em;line-height:1.35}
+.site.lkRad .info :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img){border-radius:min(var(--rad),22px)!important}
+.site.lkCard :is(.gpCols,.gpCards,.gpStrip)>a.go.custom>img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:0}
+.site.lkCard :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img)>span{padding:3.2cqw 0 3.4cqw 3.8cqw;min-width:0}
+.site.lkCard :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img)>b{padding-right:3.8cqw}
+.site.lkCard .gpThree>a.go.custom:has(>img){font-size:clamp(12.5px,3.4cqw,16px)}.site.lkCard .gpThree>a.go.custom:has(>img)>b{display:none}
+.site.lkCard .gpCols{gap:3cqw}
+.site.lkCard .cx a.go>b{font-size:0;font-size-adjust:none;line-height:0;display:grid;place-items:center}
+.site.lkCard .cx a.go>b::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;border-radius:1px;transform:rotate(45deg);margin-right:3px;opacity:.38}
+.site.lkCard[style*="text-align: left"] .cxList>a.go.custom{justify-content:space-between;padding-inline:4.6cqw}
+.site.lkCard .cx[data-section="menuList"]>.cxList{background:var(--card);border:1px solid var(--line);border-radius:min(var(--rad,18px),22px);padding:1.6cqw 4.6cqw}
+.site.lkCard .cx[data-section="menuList"]>.cxList>:first-child{border-top:0}.site.lkCard .cx[data-section="menuList"]>.cxList>:last-child{border-bottom:0}
+.site.lkCard .cx[data-section="menuList"] .cxCard:has(.mnPic){grid-template-columns:54px minmax(0,1fr);column-gap:14px;padding:15px 0}
+.site.lkCard .mnPic{width:54px;height:54px;border-radius:15px}
+.site.lkCard .cx[data-section] h3{font-size:clamp(19px,5.3cqw,25px);letter-spacing:-.045em}
+.site.lkCard .cx:is([data-section="statsBox"],[data-section="hours"],[data-section="list"]) .cxCard{background:var(--card);border:1px solid var(--line);border-radius:min(var(--rad,18px),22px);padding:4.4cqw 4.6cqw}
+.site.lkCard .stepNo i{display:none}
+.site.lkCard .cx>.cxCard{background:var(--card);border:1px solid var(--line);border-radius:min(var(--rad,18px),22px);padding:4.4cqw 4.6cqw}
+.site.lkCard .bizCard{padding:4.4cqw 4.6cqw}
+.site.lkCard .info.linkBox+.info:has(h3){padding-top:7cqw}
+.site.lkCard[style*="text-align: center"] .cx[data-section]>h3{text-align:center}
+.site.lkCard .cxList>a.go.custom:has(>img){display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;padding:3.2cqw 4.6cqw 3.2cqw 3.6cqw}
+.site.lkCard .cxList>a.go.custom>img{width:46px;height:46px;aspect-ratio:1;object-fit:cover;border-radius:13px}
+.site.lkCard.lk-soft .cx:is([data-section="menuList"],[data-section="steps"],[data-section="faq"])>.cxList{box-shadow:0 calc(var(--dep)*.8px) calc(var(--dep)*2.6px) #0a10242e}
+.site.lkCard.lk-solid .cx:is([data-section="menuList"],[data-section="steps"],[data-section="faq"])>.cxList{box-shadow:calc(var(--dep)*1px) calc(var(--dep)*1px) 0 var(--edge2,color-mix(in srgb,var(--ink) 88%,transparent));border:1.5px solid var(--edge2,var(--ink))}
+.site.lkCard.lk-press .cx:is([data-section="menuList"],[data-section="steps"],[data-section="faq"])>.cxList{box-shadow:0 calc(var(--dep)*1px) 0 color-mix(in srgb,var(--btn) 62%,#111827)}
+.site.lkCard :is(.bizCard,a.meCard:not(.meEm)),.site.lkTint.lkPoint .info .cxList>a.go.custom:not(.outline):not(.lkMain){border-color:var(--line)}
+.site.lkCard .cx[data-section="steps"]>.cxList{gap:0;background:var(--card);border:1px solid var(--line);border-radius:min(var(--rad,18px),22px);padding:1.6cqw 4.6cqw}
+.site.lkCard .cx[data-section="steps"]>.cxList>.cxCard{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;row-gap:3px;padding:15px 0;background:none;border:0;border-radius:0;text-align:start}
+.site.lkCard .cx[data-section="steps"] .cxCard>*{grid-column:2}
+.site.lkCard .cx[data-section="steps"] .cxCard>.stepNo{grid-area:1/1/span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--markBg);color:var(--mark);font:700 14px/1 inherit;font-family:inherit;letter-spacing:0;z-index:1}
+.site.lkCard .cx[data-section="steps"] .cxCard:not(:last-child)::before{content:"";position:absolute;left:14px;top:51px;bottom:-9px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--btn) 14%,transparent)}
+.site.lkCard .cx[data-section="faq"]>.cxList{background:var(--card);border:1px solid var(--line);border-radius:min(var(--rad,18px),22px);padding:1.2cqw 4.6cqw}
+.site.lkCard .cx[data-section="faq"]>.cxList>:first-child{border-top:0}.site.lkCard .cx[data-section="faq"]>.cxList>:last-child{border-bottom:0}
+.site.lkMove.lkCard :is(.cx:is([data-section="menuList"],[data-section="steps"],[data-section="faq"])>.cxList,:is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img)){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 /* 이름 아래 협업 제안 단추 */
 .site .lkOffer{display:inline-flex;align-items:center;gap:7px;min-height:42px;margin:13px 0 2px;padding:0 17px 0 14px;border:1.5px solid currentColor;border-radius:99px;background:color-mix(in srgb,var(--paper) 46%,transparent);color:var(--ink);font:inherit;font-size:14px;font-weight:650;letter-spacing:-.02em;line-height:1.2;cursor:pointer;text-shadow:none}
 .site .lkOffer svg{width:18px;height:18px;flex:none}
@@ -313,7 +361,7 @@ function scene(root,id,scroller){
  let paint=null,w=0,h=0,last=0
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
  const size=()=>{
-  const nw=root.clientWidth,nh=Math.round(scroller?(root.parentElement?.clientHeight||scroller.clientHeight):innerHeight)
+  const nw=root.clientWidth,nh=Math.round(scroller?(root.parentElement?.clientHeight||scroller.clientHeight):innerHeight-(innerWidth>=540&&root.classList.contains('phonePage')?64:0))
   if(!nw||!nh||nw===w&&Math.abs(nh-h)<90&&nh<=h)return
   w=nw;h=nh;canvas.style.height=h+'px'
   paint=painter(canvas,id,w,h,Math.min(2,devicePixelRatio||1));paint(performance.now()/1000)
@@ -380,6 +428,12 @@ function applyAll(root,style,x,scroller){
  if(Number.isFinite(x.radius)){root.classList.add('lkRad');root.style.setProperty('--rad',Math.max(0,Math.min(40,x.radius))+'px')}
  if(Object.hasOwn(shades,x.shade)&&x.shade!=='none'){root.classList.add('lk-'+x.shade);root.style.setProperty('--dep',String(Math.max(1,Math.min(12,x.depth||4))))}
  if(x.tone==='point')root.classList.add('lkPoint')
+ // 카드 바탕: 밝은 바탕색에서는 흰색, 어두운 바탕색에서는 바탕보다 조금 밝게
+ const floor=[style.paper,cs.getPropertyValue('--paper').trim()].find(v=>/^#[0-9a-f]{6}$/i.test(v||'')),lit=floor?floor.slice(1).match(/../g).map(v=>parseInt(v,16)).reduce((n,v,i)=>n+v*[.299,.587,.114][i],0):180
+ const sky=Object.hasOwn(scenes,x.scene),pale=/^#[0-9a-f]{6}$/i.test(pop)&&light(pop)&&lit>110
+ root.style.setProperty('--mark',pale?'var(--btnText)':'var(--btn)');root.style.setProperty('--markBg',pale?'var(--btn)':'color-mix(in srgb,var(--btn) 11%,transparent)')
+ root.style.setProperty('--card','color-mix(in srgb,var(--paper) '+(sky?'42%,transparent':lit>226?'0%,white':lit<110?'90%,white':'72%,white')+')')
+ root.style.setProperty('--line','color-mix(in srgb,var(--ink) '+(sky?18:lit<110?14:lit>226&&lit<253?5:10)+'%,transparent)')
  if(x.font){const fam=fontCSS(x.font);if(fam){root.style.fontFamily=fam;
   // 굵기가 하나뿐인 글꼴을 억지로 굵게 만들면 글자가 뭉개진다
   if(!fonts.find(f=>f[0]===x.font)[4])root.style.fontSynthesis='none'
@@ -397,7 +451,7 @@ function applyAll(root,style,x,scroller){
   }
  }
  const buttons=[...root.querySelectorAll('a.meEm')]
- const first=buttons.length?buttons:[...root.querySelectorAll('.info .go.custom:not(.bizCard *),a.meCard,.bizCard button.go')].slice(0,1)
+ const first=buttons.length?buttons:[...root.querySelectorAll('.info .go.custom:not(.bizCard *,:has(>img)),a.meCard,.bizCard button.go')].slice(0,1)
  first.forEach(b=>b.classList.add('lkMain'))
  if(Object.hasOwn(fx,x.fx)&&x.fx!=='none'){root.classList.add('lkFx-'+x.fx);first.forEach(b=>b.classList.add('lkHot'))}
  if(Object.hasOwn(scenes,x.scene)){root.classList.add('lkMove');if(!light(scenes[x.scene][1]))root.classList.add('lkDark');root.style.backgroundImage='none';scene(root,x.scene,scroller)}

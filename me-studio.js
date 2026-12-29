@@ -106,6 +106,7 @@ const heroPick='<div class="lab">사진 배치</div><div class="opts" style="--n
 // [이름, 바탕, 글자, 버튼, 모양, 둥글기, 나머지]
 const looks=[
  ['깨끗한 흰색','#ffffff','#14181f','#14181f','soft',14,{tone:'point',shade:'soft',depth:3}],
+ ['깔끔한 카드','#f4f6f9','#14181f','#2457ec','soft',18,{tone:'point'}],
  ['구조픽 블루','#f1f5ff','#10204a','#2457ec','pill',40,{}],
  ['별빛 밤',0,0,0,'pill',40,{scene:'star',tone:'point'}],
  ['벚꽃 바람',0,0,0,'pill',40,{scene:'blossom',font:'batang'}],
@@ -1108,8 +1109,12 @@ function guard(){
   $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
   return true
  }
- const list=memo.get(),left=[],shots=(X.photo&&list.includes(mark(X.photo))?1:0)+X.gallery.filter(s=>list.includes(mark(s))).length
- if(shots)left.push(['me','예시 사진 '+shots+'장'])
+ const list=memo.get(),left=[],demo=s=>list.includes(mark(s)),album=X.blocks.find(b=>b.kind==='gallery')
+ // 갤러리를 지웠으면 안에 있던 예시 사진도 같이 뺀다
+ if(!album)for(let i=X.gallery.length;i--;)if(demo(X.gallery[i]))X.gallery.splice(i,1)
+ const shots=X.gallery.filter(demo).length
+ if(X.photo&&demo(X.photo))left.push(['me','예시 대표 사진'])
+ if(shots)left.push([album.id,'갤러리 예시 사진 '+shots+'장'])
  for(const b of X.blocks)if(!b.hidden&&b.kind==='menuList'){const n=(b.data?.items||[]).filter(x=>D?.sampleMenu.has(x.label)).length;if(n)left.push([b.id,'예시 메뉴 '+n+'개'])}
  const key=left.map(l=>l[1]).join()
  if(!left.length||passed===key)return false
