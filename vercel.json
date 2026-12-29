@@ -1261,6 +1261,19 @@
       ]
     },
     {
+      "source": "/member.html",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
       "source": "/(sales|tm|projects|me-admin|maker-admin|reset).html",
       "headers": [
         {

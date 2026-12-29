@@ -43,7 +43,7 @@ export function moneyOf(s,uid){
 // 고객 홈페이지에서 들어온 주문(shop/orders.mjs). 결제창만 열었다 닫은 주문(wait)은 세지 않는다. 금액은 주문한 달에 묶고, 판매자 화면과 같은 값을 쓴다.
 const counted=o=>!!preview||!qa(o)
 async function orders(s,list){
- const out=[];for(const o of list){if(!o.order||!counted(service(s,o)||o))continue;const shop=await shopDoc(o.receipt);for(const m of (shop.months||[]).slice(-24))for(const r of await orderRows(o.receipt,m))if(r.state!=='wait')out.push({...r,site:o.receipt,shop:o.shop||''})}
+ const out=[];for(const o of list){if(!o.order||!counted(service(s,o)||o))continue;const shop=await shopDoc(o.receipt);for(const m of (shop.months||[]).slice(-24))for(const r of await orderRows(o.receipt,m))if(r.state!=='wait'){const {p,u,...x}=r;out.push({...x,site:o.receipt,shop:o.shop||''})}}
  return out.sort((a,b)=>a.at<b.at?1:-1)
 }
 function sales(L){

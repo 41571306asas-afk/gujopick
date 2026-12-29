@@ -30,7 +30,7 @@ export async function account({bank,num,kind,info,sub}){
  return {...out(r),key:r.billing_tran_id,holder:String(r.account_holder_name||'').trim(),bankName:String(r.bank_name||'').trim()}
 }
 export async function remain(){const r=await ask('/account/remain'),n=Number(r.remain_amt);return {...out(r),won:Number.isFinite(n)?n:0}}
-export async function queue({key,amount,sub,distinct}){const r=await ask('/transfer/request',{billing_tran_id:key,tran_amt:String(amount),sub_id:sub,distinct_key:distinct,print_content:'구조픽ME'});return {...out(r),grp:r.group_key}}
+export async function queue({key,amount,sub,distinct,print='구조픽ME'}){const r=await ask('/transfer/request',{billing_tran_id:key,tran_amt:String(amount),sub_id:sub,distinct_key:distinct,print_content:print});return {...out(r),grp:r.group_key}}
 export async function waiting(grp){const r=await ask('/request/result/group_key',{group_key:grp});return {...out(r),list:Array.isArray(r.list)?r.list:[]}}
 export async function run(grp){return out(await ask('/transfer/execute',{group_key:grp,billing_tran_id:'ALL',execute_type:'NOW',...(mode()==='test'?{webhook_url:'https://gujo.me/api/settle?hook=transfer'}:{})}))}
 export async function drop(grp){return out(await ask('/transfer/execute',{group_key:grp,billing_tran_id:'ALL',execute_type:'CANCEL'}))}

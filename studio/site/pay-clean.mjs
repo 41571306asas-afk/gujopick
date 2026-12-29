@@ -9,3 +9,5 @@ export function cleanPay(p){
 }
 // 공개된 홈페이지는 게시할 때 정해 둔 값만 따른다. 결제 기능이 생기기 전에 게시한 홈페이지는 주인이 다시 게시할 때까지 그대로 문의로 받는다.
 export const sealed=doc=>doc&&typeof doc.pay?.on!=='boolean'?{...doc,pay:{...doc.pay,on:false}}:doc
+// 손님 회원가입을 받을지. 게시할 때 정해 두며, 이 기능 전에 게시한 홈페이지는 다시 게시할 때까지 단추가 생기지 않는다.
+export const cleanMem=m=>m&&typeof m==='object'&&typeof m.on==='boolean'?{mem:{on:m.on}}:{}

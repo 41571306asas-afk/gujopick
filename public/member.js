@@ -1,0 +1,70 @@
+// 고객 홈페이지의 손님 회원 화면. 모든 홈페이지가 이 화면 하나를 함께 쓰고, 회원은 홈페이지마다 따로다. 로그인 상태는 서버(/api/shop)가 정한다.
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],app=$('#app'),Q=new URLSearchParams(location.search),key=Q.get('s')||''
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),won=n=>Number(n||0).toLocaleString('ko-KR')+'원',tel=v=>String(v||'').replace(/\D/g,'').replace(/^(02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'),day=v=>new Date(v).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}),short=v=>Number(v.slice(5,7))+'월 '+Number(v.slice(8))+'일'
+const keep={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},set(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}}
+async function api(op,p={}){const r=await fetch('/api/shop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'m.'+op,key,...p})}).catch(()=>{throw Error('인터넷 연결을 확인해 주세요.')}),d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.error||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'),{status:r.status});return d}
+let I,said=''
+const fault=m=>{const e=$('.err');if(e){e.textContent=m;e.scrollIntoView({block:'center',behavior:'smooth'})}}
+const form=(sel,fn)=>{const f=$(sel);f.onsubmit=async e=>{e.preventDefault();const b=$('.go',f);if(b.disabled)return;const was=b.textContent;b.disabled=true;fault('');try{await fn(f)}catch(x){if(x.status===401&&I.me){I.me=null;return go('login')}fault(x.message)}finally{b.disabled=false;if(b.isConnected)b.textContent=was}}
+ f.addEventListener('input',()=>{const e=$('.err');if(e)e.textContent=''})
+ for(const i of $$('[type=tel]',f))i.oninput=()=>{const v=tel(i.value);if(v!==i.value&&/^\d{9,11}$/.test(i.value.replace(/\D/g,'')))i.value=v}}
+const go=p=>{if(location.hash==='#/'+p)route();else location.hash='#/'+p}
+const field=(n,l,o={})=>`<label class="f">${l}<input name="${n}" type="${o.type||'text'}" ${o.mode?`inputmode="${o.mode}"`:''} autocomplete="${o.auto||'off'}" maxlength="${o.max||100}" ${o.opt?'':'required'} value="${h(o.v||'')}" ${o.ph?`placeholder="${h(o.ph)}"`:''}></label>`
+const tabs=on=>`<nav class="tabs" aria-label="내 정보">${[['orders','내 주문'],['me','내 정보']].map(([k,t])=>`<a href="#/${k}" ${on===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>`
+const page=(title,body)=>{const m=said;said='';document.title=title+' | '+I.shop;app.innerHTML=`<div class="one"><h1>${title}</h1>${m?`<p class="note b" role="status" style="margin-bottom:14px">${h(m)}</p>`:''}${body}</div>`;scrollTo(0,0)}
+// 가입하거나 로그인한 뒤: 주문하던 중이면 주문서로, 아니면 내 주문으로
+async function enter(me){
+ I.me=me;const id=Q.get('o'),token=id&&keep.get('gp-order-'+id);if(token)await api('claim',{id,token}).then(()=>{said='방금 한 주문을 내 주문에 넣었습니다.'}).catch(()=>{})
+ if(Q.get('back')==='cart'&&keep.get('gp-cart'))return location.replace('/buy.html?cart=1');go('orders')
+}
+const V={
+ login(){
+  page('로그인',`<section><form novalidate>${field('email','이메일',{type:'email',auto:'username',v:keep.get('gp-mail')})}${field('password','비밀번호',{type:'password',auto:'current-password'})}<p class="err" role="alert"></p><button class="go" style="margin-top:20px">로그인</button></form><p class="foot-l">${I.on?'<a href="#/join">회원가입</a>':''}<a href="#/find">비밀번호 찾기</a><a href="/buy.html">비회원 주문 조회</a></p></section>${Q.get('back')==='cart'?'<p style="text-align:center;margin-top:6px"><a class="in-l" href="/buy.html?cart=1">로그인하지 않고 주문하기</a></p>':''}`)
+  form('form',async f=>{const {me}=await api('login',{email:f.email.value,password:f.password.value});keep.set('gp-mail',null);await enter(me)})
+ },
+ join(){
+  if(!I.on)return page('회원가입','<section><p>이 홈페이지는 지금 회원가입을 받지 않습니다. 주문은 회원가입 없이 할 수 있습니다.</p></section>')
+  const old=keep.get('gp-cart')?.b||{}
+  page('회원가입',`<section><p class="k" style="margin-bottom:18px">${h(I.shop)} 회원이 되면 ${I.buys?'주소를 다시 적지 않아도 되고, ':''}주문과 배송을 한곳에서 봅니다.</p><form novalidate>${field('email','이메일',{type:'email',auto:'username',ph:'name@example.com'})}${field('password','비밀번호 <small>영문과 숫자를 섞어 8자 이상</small>',{type:'password',auto:'new-password'})}<div class="two t" style="margin-top:14px">${field('name','이름',{auto:'name',max:30,v:old.n})}${field('phone','휴대폰',{type:'tel',mode:'numeric',auto:'tel',max:13,ph:'010-0000-0000',v:tel(old.p)})}</div>
+  <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px"><label class="tick"><input type="checkbox" name="age" required><span>만 14세 이상입니다</span></label><label class="tick"><input type="checkbox" name="agree" required><span>회원가입과 개인정보 이용에 동의합니다</span></label><details style="margin:8px 0 0 34px"><summary class="k" style="cursor:pointer;min-height:32px">자세히 보기</summary><p class="k" style="margin-top:6px">${h(I.shop)}${/[가-힣]$/.test(I.shop)&&(I.shop.charCodeAt(I.shop.length-1)-44032)%28?'이':'가'} 회원 관리와 주문 처리, 상담을 위해 이메일, 이름, 휴대폰 번호와 배송지를 이용합니다. 홈페이지를 만들고 관리하는 구조픽이 대신 보관합니다. 탈퇴하면 바로 지우고, 주문 기록은 법에 따라 5년간 보관합니다. 동의하지 않아도 회원가입 없이 주문할 수 있습니다. <a href="/privacy" target="_blank" rel="noopener">구조픽 개인정보 안내</a></p></details><label class="tick" style="margin-top:12px"><input type="checkbox" name="mk"><span>새 상품과 할인 소식을 받겠습니다 <small>선택</small></span></label></div>
+  <p class="err" role="alert"></p><button class="go" style="margin-top:20px">가입하기</button></form><p class="foot-l"><a href="#/login">이미 회원이에요</a></p></section>`)
+  form('form',async f=>{if(!f.email.value.trim())throw Error('이메일을 적어 주세요.');if(f.password.value.length<8)throw Error('비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요.');if(!f.name.value.trim())throw Error('이름을 적어 주세요.');if(f.phone.value.replace(/\D/g,'').length<9)throw Error('휴대폰 번호를 확인해 주세요.');if(!f.age.checked)throw Error('만 14세 이상만 가입할 수 있습니다.');if(!f.agree.checked)throw Error('회원가입과 개인정보 이용에 동의해 주세요.');const {me}=await api('join',{email:f.email.value,password:f.password.value,name:f.name.value,phone:f.phone.value,age:true,agree:true,mk:f.mk.checked});said='가입했습니다.';await enter(me)})
+ },
+ find(){
+  page('비밀번호 찾기',`<section><p class="k" style="margin-bottom:16px">가입한 이메일로 인증번호를 보냅니다.</p><form novalidate>${field('email','이메일',{type:'email',auto:'username'})}<p class="err" role="alert"></p><button class="go" style="margin-top:20px">인증번호 받기</button></form><p class="foot-l"><a href="#/login">로그인으로 돌아가기</a></p></section>`)
+  form('form',async f=>{const email=f.email.value;await api('code',{email});V.reset(email)})
+ },
+ reset(email){
+  if(!email)return go('find')
+  page('새 비밀번호 정하기',`<section><p class="k" style="margin-bottom:16px">${h(email)}로 가입했다면 인증번호가 도착합니다. 안 보이면 스팸함을 확인해 주세요. 10분 안에 넣어야 합니다.</p><form novalidate>${field('code','인증번호 여섯 자리',{mode:'numeric',auto:'one-time-code',max:6})}${field('password','새 비밀번호 <small>영문과 숫자를 섞어 8자 이상</small>',{type:'password',auto:'new-password'})}<p class="err" role="alert"></p><button class="go" style="margin-top:20px">비밀번호 바꾸기</button></form><p class="foot-l"><a href="#/find">인증번호 다시 받기</a></p></section>`)
+  form('form',async f=>{const {me}=await api('reset',{email,code:f.code.value.trim(),password:f.password.value});said='비밀번호를 바꿨습니다.';await enter(me)})
+ },
+ async orders(){
+  if(!I.me)return go('login')
+  const {orders:L}=await api('orders')
+  page('내 주문',`${tabs('orders')}<section>${L.length?`<ul class="od">${L.map(o=>`<li><button type="button" data-o="${h(o.id)}">${o.k?`<img src="${h(o.k)}" alt="" referrerpolicy="no-referrer">`:'<i></i>'}<span><span class="tag ${o.state==='cancelled'?'off':''}">${h(o.label)}</span><b>${h(o.n)}</b><small>${o.a?short(o.a)+' ~ '+short(o.b):day(o.at)}${o.track?.no?', '+h(o.track.co+' '+o.track.no):''}</small></span><strong>${won(o.state==='cancelled'?o.total:o.total-o.refunded)}</strong></button></li>`).join('')}</ul>`:'<p class="k">아직 주문이 없습니다.</p>'}<p class="err" role="alert"></p></section>
+  <section style="margin-top:14px"><details><summary style="cursor:pointer;font-weight:700;min-height:32px">가입하기 전에 한 주문 가져오기</summary><form novalidate style="margin-top:14px"><div class="two t">${field('id','주문 번호',{max:20,ph:'S로 시작하는 번호'})}${field('phone','주문할 때 적은 휴대폰',{type:'tel',mode:'numeric',max:13,v:tel(I.me.phone)})}</div><button class="go" style="margin-top:16px">내 주문에 넣기</button></form></details></section>`)
+  $$('[data-o]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('open',{id:b.dataset.o});keep.set('gp-order-'+r.id,r.token);location.href='/buy.html?o='+encodeURIComponent(r.id)}catch(x){fault(x.message);b.disabled=false}})
+  $$('.od img').forEach(x=>x.onerror=()=>x.replaceWith(document.createElement('i')))
+  form('form',async f=>{await api('claim',{id:f.id.value,phone:f.phone.value});said='주문을 가져왔습니다.';await V.orders()})
+ },
+ me(){
+  if(!I.me)return go('login');const m=I.me,a=m.addr||{}
+  page('내 정보',`${tabs('me')}<section><form id="f1" novalidate><p class="k" style="margin-bottom:14px">${h(m.email)}, ${day(m.at)} 가입</p><div class="two t">${field('name','이름',{auto:'name',max:30,v:m.name})}${field('phone','휴대폰',{type:'tel',mode:'numeric',auto:'tel',max:13,v:tel(m.phone)})}</div>${I.buys?`<div style="margin-top:14px">${field('zip','우편번호',{mode:'numeric',auto:'postal-code',max:5,opt:1,v:a.zip})}${field('a','기본 배송지',{auto:'address-line1',max:120,opt:1,v:a.a})}${field('d','상세 주소',{auto:'address-line2',max:80,opt:1,v:a.d})}</div>`:''}<label class="tick" style="margin-top:16px"><input type="checkbox" name="mk" ${m.mk?'checked':''}><span>새 상품과 할인 소식을 받겠습니다</span></label><p class="err" role="alert"></p><button class="go" style="margin-top:18px">저장하기</button></form></section>
+  <section style="margin-top:14px"><details><summary style="cursor:pointer;font-weight:700;min-height:32px">비밀번호 바꾸기</summary><form id="f2" novalidate style="margin-top:14px"><input type="email" name="email" value="${h(m.email)}" autocomplete="username" hidden>${field('old','지금 비밀번호',{type:'password',auto:'current-password'})}${field('password','새 비밀번호 <small>영문과 숫자를 섞어 8자 이상</small>',{type:'password',auto:'new-password'})}<button class="go" style="margin-top:16px">바꾸기</button></form></details></section>
+  <section style="margin-top:14px"><details><summary style="cursor:pointer;font-weight:700;min-height:32px">회원 탈퇴</summary><form id="f3" novalidate style="margin-top:12px"><p class="k">탈퇴하면 회원 정보가 바로 지워지고 되돌릴 수 없습니다. 주문 기록은 법에 따라 5년간 판매자에게 남습니다.</p>${field('password','비밀번호',{type:'password',auto:'current-password'})}<button class="go" style="margin-top:16px;background:#d92d20">탈퇴하기</button></form></details></section><p class="foot-l"><button type="button" class="link" data-out>로그아웃</button></p>`)
+  form('#f1',async f=>{const zip=f.zip?.value.trim(),addr=!I.buys?undefined:zip||f.a.value.trim()?{zip,a:f.a.value,d:f.d.value}:null;I.me=(await api('save',{name:f.name.value,phone:f.phone.value,mk:f.mk.checked,...(addr!==undefined?{addr}:{})})).me;said='저장했습니다.';V.me()})
+  form('#f2',async f=>{I.me=(await api('save',{old:f.old.value,password:f.password.value})).me;said='비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됩니다.';V.me()})
+  form('#f3',async f=>{if(!f.password.value)throw Error('비밀번호를 적어 주세요.');await api('leave',{password:f.password.value});I.me=null;said='탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.';go('login')})
+  $('[data-out]').onclick=async()=>{await api('logout').catch(()=>{});I.me=null;go('login')}
+ }
+}
+async function route(){const p=location.hash.slice(2)||(I.me?'orders':'login'),side=$('#side');side.textContent=I.me?'내 정보':'비회원 주문 조회';side.href=I.me?'#/me':'/buy.html';try{await(V[p]||V.login)()}catch(e){if(e.status===401){I.me=null;return go('login')}page('열지 못했습니다',`<section><p>${h(e.message)}</p></section>`)}}
+async function init(){
+ if(!key){I={shop:'구조픽'};return page('홈페이지에서 들어와 주세요','<section><p>회원 화면은 가입한 홈페이지의 로그인 단추로 열 수 있습니다.</p><p class="foot-l"><a href="/buy.html">주문 번호로 조회하기</a></p></section>')}
+ I=await api('info');const a=$('#home');a.textContent=I.shop;a.href=I.url;addEventListener('hashchange',route)
+ if(I.me&&/^#\/(login|join)?$/.test(location.hash||'#/')&&Q.get('back')==='cart'&&keep.get('gp-cart'))return location.replace('/buy.html?cart=1')
+ if(I.me&&/^#\/(login|join|find)$/.test(location.hash))history.replaceState(null,'','#/orders');await route()
+}
+init().catch(e=>{I={shop:'구조픽'};page('열지 못했습니다',`<section><p>${h(e.message)}</p></section>`)})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
