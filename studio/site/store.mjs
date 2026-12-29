@@ -149,7 +149,7 @@ export async function siteAction(u,b){
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
  if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});await sameWay(r.draft);return {rev:r.rev,draft:r.draft}}
- if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections}});return {rev:r.rev,draft:r.draft}}
+ if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections,sz:base.sz}});return {rev:r.rev,draft:r.draft}}
  // 견본 바꾸기, 참고 사이트 디자인 입히기, 일반 시안으로 돌아가기. 금액은 바뀐 시안에서 다시 정해진다.
  if(act==='switch'||act==='design'||act==='plain'){
   const spec=act==='design'?await referSpec(text(b.ref,64)):null;must(act!=='design'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')

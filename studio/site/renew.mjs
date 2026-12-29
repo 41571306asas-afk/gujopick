@@ -5,6 +5,7 @@ import {composeOrig,isOrig} from './orig-model.mjs'
 import {mark} from './orig-auto.mjs'
 import {looks,blocks} from './blocks.mjs'
 import {can} from './package.mjs'
+import {dropSize} from './size.mjs'
 export const PARTS={photos:'사진만',words:'문구만',color:'색상만',shape:'섹션 모양만'}
 export const COLORS=['#2563eb','#0f766e','#b45309','#be123c','#6d28d9','#15803d','#0e7490','#9a3412','#334155','#a16207']
 const J=JSON.stringify,same=(a,b)=>J(a)===J(b),spin=(L,n)=>L.length<2?L:L.map((_,i)=>L[(i+n)%L.length]),pic=v=>!!v&&typeof v==='object'&&typeof v.src==='string'
@@ -55,7 +56,7 @@ function color(d,pkg){
 }
 function shape(d,pkg){
  if(isOrig(d))return null
- let n=0;for(const s of d.sections){const L=looks(d.tpl.style,s.type);if(s.hide||L.length<2||!can(pkg?.schema,s.id,'variant'))continue;s.variant=L[(L.indexOf(s.variant)+1)%L.length];n++}
+ let n=0;for(const s of d.sections){const L=looks(d.tpl.style,s.type);if(s.hide||L.length<2||!can(pkg?.schema,s.id,'variant'))continue;s.variant=L[(L.indexOf(s.variant)+1)%L.length];if(d.sz)d.sz=dropSize(d.sz,s.id);n++}
  return n?d:null
 }
 // ---- 전체 디자인을 바꿀 때: 고객이 고친 품목, 사진, 제목, 색을 새 디자인으로 옮긴다.

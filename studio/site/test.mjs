@@ -153,3 +153,11 @@ console.log('PASS modules')
  const a=await call();assert.equal(a.code,200);assert.equal(a.body.user.role,'customer');assert(/@example\.invalid$/.test(a.body.user.email)&&/Secure; HttpOnly/.test(a.cookie))
  const fs=await import('node:fs'),src=fs.readFileSync('api/account.js','utf8'),id=fs.readFileSync('studio/identity.mjs','utf8');assert(src.indexOf("'guest'")>src.indexOf('if(preview){')&&src.indexOf("'guest'")<src.indexOf('운영 계정과 분리된'));assert(id.indexOf("check(preview,'프리뷰 전용입니다.',403)")<id.indexOf("b.op==='guest'"))}
 console.log('PASS preview guest')
+// 크기 조절: 자리 이름과 숫자만 남기고, 스타일에 다른 코드를 섞을 수 없다. 크기를 바꾸지 않은 홈페이지는 한 글자도 달라지지 않는다.
+{const {cleanSize,sizeCss,dropSize}=await import('./size.mjs'),{normalize,compose}=await import('./model.mjs'),{renderPage}=await import('./render.mjs'),{composeOrig,fit}=await import('./orig-model.mjs'),{render}=await import('./orig-render.mjs'),{originals,original}=await import('./originals.mjs')
+ const evil={'#a{}</style><script>':{z:1.2},'#a > p;color:red':{z:1.2},'body > p:hover':{z:1.2},'*':{z:2},'#a > p\\7b':{z:1},'@import x':{z:1},'#a > p':{z:'1;color:red',w:'5'},'#b > p':{z:99,x:1},'#c':{v:'9'}}
+ assert.deepEqual(cleanSize({p:evil}),{sz:{p:{'#b > p':{z:3}}}});assert.deepEqual(cleanSize(null),{});assert.deepEqual(cleanSize({p:{'body > main > h1':{f:1}}}),{});assert.deepEqual(cleanSize({g:{p:9,m:1}}),{sz:{g:{p:1.3}}})
+ const css=sizeCss({p:{'#a > p':{z:1.2}},m:{'#a > img':{w:80,r:1.5}},g:{p:1.1}});assert(css.startsWith('@media(min-width:901px){')&&css.includes('#a > p[data-gpz]{zoom:1.32!important}')&&css.includes('@media(max-width:900px){#a > img{width:80%'));assert(!/[<@](?!media)/.test(css))
+ assert.deepEqual(dropSize({p:{'#a > p':{z:1},'#ab > p':{z:2}}},'a'),{p:{'#ab > p':{z:2}}})
+ const o=original(originals()[0].id),d=composeOrig(o,{info:{shop:'시험'}}),plain=render(o,d,{nonce:'n'});assert(!plain.includes('gp-size'));d.sz={p:{'#hero > h1':{z:.8}},g:{m:1.1}};const f=fit(d,o);assert.deepEqual(f.sz,d.sz);const page=render(o,f,{nonce:'n'});assert(page.includes('<style id="gp-size">@media(min-width:901px){#hero > h1{zoom:0.8!important')&&page.includes('<script nonce="n">(function grow('));assert.equal(render(o,{...f,sz:undefined},{nonce:'n'}),plain)}
+console.log('PASS sizes')

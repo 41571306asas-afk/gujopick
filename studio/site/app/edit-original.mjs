@@ -17,18 +17,18 @@ export function originalEditor(E,tpl,T){
  const names=()=>{if(!N){N=naming(tpl,E.doc);setTimeout(()=>{N=null},0)}return N} // 한 번 그리는 동안만 기억한다
  let win=null,seq=0,pop=null,late=0
  const post=m=>win?.contentWindow?.postMessage(m,'*'),W=()=>words(E.doc.info)
- X.fit=d=>fit(d,tpl)
+ X.fit=d=>fit(d,tpl);X.post=post
  // ---- 화면 그리기: 새 창을 뒤에서 다 그린 뒤 바꿔 끼워 깜빡임을 줄인다.
  const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l]).match(/img-[a-f0-9]{64}/g)||[])]
  X.data={}
  const load=async doc=>{await Promise.all(pics(doc).map(async k=>{X.data[k]??=await photoData(k).catch(()=>'')}));return k=>X.data[k]||''}
  X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{image:await load(doc),...o})
  X.paint=async()=>{
-  clearTimeout(late);const me=++seq,html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
-  const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.size(f)
+  clearTimeout(late);const me=++seq,keep=T.size.keep(),html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
+  const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.fit(f)
   await new Promise(r=>{const on=e=>{if(e.source===f.contentWindow&&e.data?.gp==='ready'){removeEventListener('message',on);r()}};addEventListener('message',on);setTimeout(()=>{removeEventListener('message',on);r()},6000)})
   if(me!==seq){f.remove();return}
-  const old=win;win=f;post({gp:'mode',mode:X.mode});post({gp:'scroll',y:X.y});f.style.position='';f.style.opacity='';f.style.pointerEvents='';old?.remove();$$('.frame',T.holder).forEach(x=>{if(x!==f)x.remove()});T.size(f)
+  const old=win;win=f;post({gp:'mode',mode:X.mode});post({gp:'scroll',y:X.y});post({gp:'size-mode',mode:X.mode});if(keep||X.mode==='size')T.size.data({keep});f.style.position='';f.style.opacity='';f.style.pointerEvents='';old?.remove();$$('.frame',T.holder).forEach(x=>{if(x!==f)x.remove()});T.fit(f)
  }
  const later=(ms=700)=>{clearTimeout(late);late=setTimeout(X.paint,ms)}
  X.later=later
@@ -97,7 +97,7 @@ export function originalEditor(E,tpl,T){
    return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
-   const C=Object.entries(tpl.c);return `<h2>디자인</h2>${T.again()}<hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(E.doc.theme.c[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`
+   const C=Object.entries(tpl.c);return `<h2>디자인</h2>${T.again()}${T.sizeBox()}<hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(E.doc.theme.c[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`
   }
  }
  // ---- 화면에서 누른 자리 찾기
@@ -137,7 +137,7 @@ export function originalEditor(E,tpl,T){
   return out
  }
  function pick(m){
-  closePop()
+  closePop();T.size.drop()
   if(m.law)return T.tab('info')
   if(m.text){const f=findText(m);if(f&&!(f.l&&!tpl.l[f.l].f.some(([,,x])=>x.t!=='id'))){if(f.info){T.tab('info');setTimeout(()=>{const x=$(`[data-info] [name="${f.info}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},60);return}return openPop(f,m)}}
   const p=m.img||m.under;if(p){const path=findPic(p,m);if(path){const s=m.rect;X.ratio={[JSON.stringify(path)]:s.w>20&&s.h>20?Math.round(s.w)+'/'+Math.round(s.h):'4/3'};return T.photoForm(JSON.stringify(path))}if(m.img)return T.toast(m.img.tag==='VIDEO'?'견본에 들어 있는 영상입니다. 영상은 바꿀 수 없습니다.':'견본에 딸린 장식 사진이라 바꿀 수 없습니다.')}
@@ -148,13 +148,15 @@ export function originalEditor(E,tpl,T){
  function openPop(f,m){
   pop=document.createElement('div');pop.className='pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','바로 고치기')
   const L=f.l&&tpl.l[f.l],body=f.n?input(['n',f.n],E.doc.n[f.n]??tpl.n[f.n].v,{t:'num'},names().num(f.n)):f.t?input(['t',f.t],textOf(tpl,E.doc,f.t),{t:'text',max:tpl.t[f.t].m+20,lines:tpl.t[f.t].lines},tpl.t[f.t].n||'문구'):rowBody(f.l,f.i,(E.doc.l[f.l]||L.rows)[f.i])
-  pop.innerHTML=`<div class="ph"><b>${h(f.n?'숫자 고치기':f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
-  T.stage.append(pop);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
-  if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+10,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
+  pop.innerHTML=`<div class="ph"><b>${h(f.n?'숫자 고치기':f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}<div class="sz-row" hidden></div></div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
+  T.stage.append(pop);T.size.row($('.sz-row',pop),m.x,m.y);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
+  if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+26,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
+  else{const H=pop.getBoundingClientRect().top-k.top,b=(m.rect.t+m.rect.h)*z+30;if(b>H)post({gp:'by',y:(b-H)/z})} // 휴대폰에서 고치는 글이 창에 가리지 않게 올린다
   const c=f.c!==undefined&&$(`[data-x="${CSS.escape(JSON.stringify(['l',f.l,f.i,f.c]))}"]`,pop)||$('textarea,input:not([type=checkbox]):not([type=color])',pop);if(c){c.scrollIntoView({block:'nearest'});if(innerWidth>900||f.t){c.focus();c.select?.()}}
  }
- function closePop(){if(pop){pop.remove();pop=null}}
+ function closePop(){if(pop){pop.remove();pop=null;if(X.mode==='edit')T.size.drop()}}
  X.closePop=closePop
+ X.photo=p=>{const path=findPic(p,{});if(!path)return T.toast('견본에 딸린 장식 사진이라 바꿀 수 없습니다.');X.ratio={[JSON.stringify(path)]:p.W>20&&p.H>20?p.W+'/'+p.H:'4/3'};T.photoForm(JSON.stringify(path))}
  // ---- 값 바꾸기
  const read=t=>{const k=t.dataset.k,v=t.value;return k==='bool'?t.checked:k==='num'?(v.replace(/[^\d.-]/g,'')===''?undefined:+v.replace(/[^\d.-]/g,'')):k==='nums'?v.split(/[,\s]+/).filter(Boolean).map(Number):k==='strs'?v.split('\n').map(x=>x.trim()).filter(Boolean):v}
  function write(t){
@@ -195,7 +197,7 @@ export function originalEditor(E,tpl,T){
  X.setMode=m=>{X.mode=m;closePop();post({gp:'mode',mode:m})}
  X.goto=i=>post({gp:'zone',i})
  X.review=()=>reviewOrig(E.doc,tpl,{paid:!!E.site.order?.paid})
- const onmsg=e=>{if(!win||e.source!==win.contentWindow||!e.data?.gp)return;const m=e.data;if(m.gp==='pick')pick(m);if(m.gp==='at')X.y=m.y;if(m.gp==='key')T.key(m)}
+ const onmsg=e=>{if(!win||e.source!==win.contentWindow||!e.data?.gp)return;const m=e.data;if(/^size/.test(m.gp)&&T.size.hear(m))return;if(m.gp==='pick')pick(m);if(m.gp==='at')X.y=m.y;if(m.gp==='key')T.key(m)}
  addEventListener('message',onmsg)
  X.close=()=>{removeEventListener('message',onmsg);clearTimeout(late);closePop();seq++}
  X.jump=f=>{if(f.kind==='l'){X.list=f.key;T.tab('lists')}else{X.zone=tpl.t[f.key]?.s??-1;T.tab('text');setTimeout(()=>{const x=$(`[data-x="${CSS.escape(JSON.stringify(['t',f.key]))}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},80)}}

@@ -11,10 +11,12 @@ import {samplePrices} from '../honest.mjs'
 import {renew,PARTS} from '../renew.mjs'
 import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
+import {sizeBar} from './size.mjs'
+import {sizer,sizeCss,grow,dropSize} from '../size.mjs'
 import {WAYS as PLANS,wayOf,won} from '../price.mjs'
 import {referTags,referPackage} from '../refer.mjs'
 const CANVAS=`html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}[data-s],[data-s] *{cursor:pointer}[data-e]{cursor:text!important;min-width:1em;min-height:1em}[data-e].blank-t::before{content:attr(data-ph);opacity:.45}[data-e][contenteditable]{outline:3px solid #2563eb;outline-offset:4px;background:#2563eb14;border-radius:3px;-webkit-user-select:text;user-select:text}
-[data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}
+[data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}.gp-sizing .pic[data-i]::after{display:none}.gp-sizing [data-e]{cursor:pointer!important;outline:0!important}.gp-sizing .sel::after{display:none}
 @media(hover:hover){[data-e]:hover{outline:2px dashed #2563eb;outline-offset:4px}.pic[data-i]::after{opacity:0}.pic[data-i]:hover::after{opacity:1}[data-l]:hover,[data-i="logo"]:hover,[data-menu]:hover{outline:2px dashed #2563eb;outline-offset:3px}}`
 const TABS=[['sections','list','구성'],['lists','box','내용'],['photos','pic','사진'],['design','paint','디자인'],['info','shop','업체 정보'],['menu','menu','메뉴'],['leads','mail','문의함'],['history','hist','기록']]
 const swatches=['#ff4a1c','#e11d48','#2563eb','#0f766e','#15803d','#7c3aed','#b45309','#14171a','#d6a243','#0ea5b7']
@@ -31,7 +33,7 @@ export async function openEditor(app,id,{templates,thumb,trial}){
  const pack=()=>tradeOf(E.doc.ind)||industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
  app.innerHTML=`<div class="ed${trial?' try':''}"><header class="bar"><a class="ic" href="${trial?trial.back:'#/'}" aria-label="${trial?'견본 목록으로':'내 홈페이지 목록'}">${svg('back')}</a><b data-name></b><span class="st" role="status">${SAVED}</span><span class="sp"></span><button type="button" class="left" data-a="publish" hidden></button>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish">${trial?'저장하기':'게시'}</button></header>${trial?trial.note:''}
  <div class="ed-main"><nav class="tabs" role="tablist" aria-label="편집 메뉴">${(got.tpl?ORIG_TABS:TABS).filter(([k])=>!trial||!['leads','history'].includes(k)).map(([k,i,l])=>`<button type="button" role="tab" data-tab="${k}">${svg(i)}${l}${k==='leads'?'<i class="n" hidden></i>':''}</button>`).join('')}</nav><section class="panel" aria-live="off"></section>
- <div class="stage">${got.tpl?'<div class="seg modes" role="group" aria-label="화면 쓰임"><button type="button" data-xmode="edit" aria-pressed="true">고치기</button><button type="button" data-xmode="browse" aria-pressed="false">둘러보기</button></div>':''}<div class="holder">${got.tpl?'':'<iframe class="frame" title="편집 화면"></iframe>'}</div><div class="selbar" hidden></div></div></div></div>`
+ <div class="stage"><div class="seg modes${got.tpl?'':' two'}" role="group" aria-label="화면 쓰임"><button type="button" data-xmode="edit" aria-pressed="true">고치기</button><button type="button" data-xmode="size" aria-pressed="false">크기 조절</button>${got.tpl?'<button type="button" data-xmode="browse" aria-pressed="false">둘러보기</button>':''}</div><div class="holder">${got.tpl?'':'<iframe class="frame" title="편집 화면"></iframe>'}</div><div class="selbar" hidden></div></div></div></div>`
  const frame=got.tpl?null:$('.frame'),stage=$('.stage'),holder=$('.holder'),panel=$('.panel'),st=$('.st')
  const status=(t,bad)=>{st.textContent=t;st.classList.toggle('err',!!bad)}
  // ---- 캔버스
@@ -39,10 +41,11 @@ export async function openEditor(app,id,{templates,thumb,trial}){
  frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" id="font"><style id="vars"></style><style>${BASE_CSS}${(styles[E.doc.tpl.style]||'').replaceAll('</','<\\/')}${CANVAS}</style></head><body></body></html>`
  await ready}
  const fd=()=>frame.contentDocument
+ let S=null;const Z=sizeBar(E,{stage,toast,commit:(f,o)=>commit(f,o),post:m=>X?X.post(m):S?.on(m),photo:p=>X?X.photo(p):p.i?photoForm(p.i,p.W+'/'+p.H):toast('바꿀 수 없는 사진입니다.')})
  let edit=null,stale=0
  const fit=(F=frame||$('.frame:last-of-type',holder))=>{
   if(F instanceof Event||Array.isArray(F))F=frame||$('.frame',holder);if(!F){F=document.createElement('i')}
-  const m=E.mode==='m',phone=innerWidth<901,pad=phone?0:28,W=stage.clientWidth-(m&&!phone?0:pad),H=stage.clientHeight-(phone?0:28)-(got.tpl?52:0),w=m?(phone?Math.min(430,stage.clientWidth):390):1360,k=m?Math.min(1,stage.clientWidth/w):Math.min(1,W/w)
+  const m=E.mode==='m',phone=innerWidth<901,pad=phone?0:28,W=stage.clientWidth-(m&&!phone?0:pad),H=stage.clientHeight-(phone?0:28)-52,w=m?(phone?Math.min(430,stage.clientWidth):390):1360,k=m?Math.min(1,stage.clientWidth/w):Math.min(1,W/w)
   F.style.width=w+'px';F.style.height=H/k+'px';F.style.transform=k===1?'':`scale(${k})`;holder.style.width=w*k+'px';holder.style.height=H+'px'
   stage.classList.toggle('m',m);$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===E.mode));$('[data-modem]').innerHTML=ic(m?'pc':'ph',m?'PC 화면으로 보기':'모바일 화면으로 보기','data-a="mode"')
  }
@@ -57,25 +60,25 @@ export async function openEditor(app,id,{templates,thumb,trial}){
   $$('[data-e]',d).forEach(x=>{if(!x.textContent)x.classList.add('blank-t')})
   for(const s of E.doc.sections)if(s.hide)$(`[data-s="${s.id}"]`,d)?.classList.add('hid')
   mark();frame.contentWindow.scrollTo(0,y)
-  heads()
+  heads();setTimeout(()=>Z.data({fresh:1}))
  }
  const sec=sid=>E.doc.sections.find(s=>s.id===sid)
  function mark(scroll){
   if(X)return
   const d=fd();$$('.sel',d).forEach(x=>x.classList.remove('sel'));const el=E.sel&&$(`[data-s="${E.sel}"]`,d),bar=$('.selbar');if(el){el.classList.add('sel');if(scroll){const top=el.getBoundingClientRect().top+frame.contentWindow.scrollY-70;frame.contentWindow.scrollTo(0,Math.max(0,top))}}
-  const s=E.sel&&sec(E.sel);bar.hidden=!s
+  const s=E.sel&&sec(E.sel);bar.hidden=!s||Z.on
   if(s){const p=w=>can(E.schema,s.id,w);bar.innerHTML=`<b>${h(blocks[s.type].label)}</b>${p('move')?ic('up','위로 옮기기','data-a="up"')+ic('down','아래로 옮기기','data-a="down"'):''}${p('hide')?ic(s.hide?'off':'eye',s.hide?'다시 보이기':'숨기기','data-a="hide"'):''}<button type="button" data-a="detail">수정</button>`}
  }
  // ---- 값 읽고 쓰기: s.<섹션>.<항목> · d.<목록>.<번호>.<항목> · i.<업체 정보> · logo
  const spot=(path,write)=>{if(X&&path[0]==='[')return X.spot(path,write);const [a,b,c,k]=path.split('.');if(path==='logo')return [E.doc,'logo'];if(a==='i')return [E.doc.info,b];if(a==='s')return [sec(b)?.d||{},c];return [E.doc.data[b]?.[+c]||{},k]}
  const get=path=>{const [o,k]=spot(path);return o[k]}
  const primary=k=>Object.keys(LISTS[k].fields)[0]
- function commit(fn,{key='',soft=false,quiet=false}={}){
+ function commit(fn,{key='',soft=false,quiet=false,drawn=false}={}){
   const before=clone(E.doc);fn(E.doc);let after;try{after=norm(E.doc)}catch(e){E.doc=before;toast(e.message);return false}
   if(JSON.stringify(before)===JSON.stringify(after)){E.doc=after;return true}
   const now=Date.now();if(!(key&&E.last===key&&now-E.lastAt<4000)){E.past.push(before);if(E.past.length>80)E.past.shift()}
   E.last=key;E.lastAt=now;E.next=[];E.doc=after;E.dirty=true;E.same=false;keep();status('저장 안 됨');later()
-  if(X&&soft)heads()
+  if(drawn||X&&soft)heads() // drawn: 화면에는 이미 반영돼 있다
   else if(soft){clearTimeout(stale);stale=setTimeout(paint,350)}else paint()
   if(!quiet)show();return true
  }
@@ -125,9 +128,10 @@ export async function openEditor(app,id,{templates,thumb,trial}){
   set(path,v,{soft:true})
  }
  function bind(){
-  const d=fd()
+  const d=fd();S=sizer(frame.contentWindow,(k,v)=>Z.hear({gp:k,...v}),{css:sizeCss,grow,stack:(x,y)=>d.elementsFromPoint(x,y),zone:e=>e.closest('[data-s],header,footer'),cls:1})
   d.addEventListener('click',e=>{
-   const t=e.target.closest?.('*');if(!t)return
+   const t=e.target.closest?.('*');if(!t)return;if(S.grab(e))return e.preventDefault()
+   if(Z.on){e.preventDefault();endText();return S.pick(e.clientX,e.clientY)}Z.drop()
    const a=t.closest('a,button,summary,label,input,select');if(a&&!t.closest('[contenteditable]'))e.preventDefault()
    const s=t.closest('[data-s]');if(s&&E.sel!==s.dataset.s){E.sel=s.dataset.s;mark();if(E.tab==='sections')show()}
    const add=t.closest('[data-add]');if(add)return rowForm(add.dataset.add)
@@ -213,6 +217,7 @@ export async function openEditor(app,id,{templates,thumb,trial}){
  }
  let inner=null
  function detail(sid){inner=sid;E.sel=sid;E.tab='sections';show();mark(true);panel.classList.add('open');panel.scrollTop=0}
+ const sizeBox=()=>`<hr class="sep"><h3>크기</h3><p class="hint">글자, 사진, 배경을 화면에서 끌어서 키우고 줄입니다. PC와 모바일은 따로 저장됩니다.</p><button type="button" data-szopen>크기 조절 시작</button>`
  const renewBox=()=>`<h3 style="margin-top:16px">한 번에 바꾸기</h3><p class="hint">누를 때마다 다른 조합으로 바뀝니다. 마음에 안 들면 실행 취소를 누르세요.</p><div class="renew">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-renew="${k}">${l}</button>`).join('')}<button type="button" data-switch>전체 디자인</button></div><label class="tog"><input type="checkbox" data-keep ${E.free?'':'checked'}> 직접 고친 곳은 그대로 두기</label>`
  const P={
   sections(){
@@ -229,7 +234,7 @@ export async function openEditor(app,id,{templates,thumb,trial}){
    for(const [k,L] of Object.entries(E.doc.data))L.forEach((r,i)=>{for(const [n,[l,x]] of Object.entries(LISTS[k].fields))if(typeof x==='string')out.push([`d.${k}.${i}.${n}`,r[n],fill(r.name||r.title||LISTS[k].label+' '+(i+1),w)+(k==='compare'?' · '+l:''),x])})
    return `<h2>사진</h2><p>원본은 따로 보관하므로 언제든 되돌릴 수 있습니다.</p><div class="pics">${out.map(([p,v,l,r])=>`<button type="button" data-photo="${p}" data-ratio="${r}"><i style="${v?`background-image:url('${h(url(v.src))}');background-position:${v.fx}% ${v.fy}%${v.cut||p==='logo'?';background-size:contain;background-repeat:no-repeat':''}`:''}"></i><span>${h(l)}<small class="${v&&/^media:/.test(v.src)?'warn':''}">${!v?'사진 없음':/^media:/.test(v.src)?'기본 사진':'내 사진'}</small></span></button>`).join('')}</div>`
   },
-  design(){const t=E.doc.theme;return `<h2>디자인</h2>${renewBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
+  design(){const t=E.doc.theme;return `<h2>디자인</h2>${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
   menu(){const w=words(E.doc);return `<h2>상단 메뉴</h2><p>누르면 이동할 섹션을 고르세요.</p><ul class="rows" data-sort="menu">${E.doc.menu.map((m,i)=>`<li data-i="${i}"><button type="button" class="grip" aria-label="메뉴 순서 바꾸기">⋮⋮</button><input data-ml="${i}" maxlength="14" aria-label="메뉴 이름" value="${h(fill(m.label,w))}" style="margin:0;flex:1;min-width:0"><select data-mt="${i}" aria-label="이동할 섹션" style="margin:0;flex:1;min-width:0">${E.doc.sections.filter(s=>s.type!=='hero').map(s=>`<option value="${s.id}" ${s.id===m.to?'selected':''}>${blocks[s.type].label}</option>`).join('')}</select>${ic('x','메뉴 삭제',`data-mx="${i}"`)}</li>`).join('')}</ul>${E.doc.menu.length<LIMITS.menu?'<button type="button" class="go" data-madd>메뉴 추가</button>':''}`},
   leads(){setTimeout(loadLeads);return '<h2>문의함</h2><p>홈페이지 문의 양식으로 받은 내용입니다. 90일이 지나면 자동으로 지워집니다.</p><div data-leads>불러오는 중입니다.</div>'},
@@ -369,14 +374,15 @@ export async function openEditor(app,id,{templates,thumb,trial}){
   up:()=>shift(-1),down:()=>shift(1)
  }
  const shift=n=>{const i=E.doc.sections.findIndex(s=>s.id===E.sel),j=i+n;if(j<0||j>=E.doc.sections.length||!can(E.schema,E.doc.sections[j].id,'move'))return;commit(()=>{const X=E.doc.sections;X.splice(j,0,...X.splice(i,1))});mark(true)}
+ const setMode=m=>{endText();$$('[data-xmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.xmode===m));X?.setMode(m);Z.mode(m);if(m==='size')panel.classList.remove('open');if(!X){fd().documentElement.classList.toggle('gp-sizing',m==='size');mark()}}
  const click=async e=>{
   const t=e.target.closest('button');if(!t||t.closest('dialog'))return;const D=t.dataset
   if(D.a)return acts[D.a]?.();if(D.mode){E.mode=D.mode;return fit()}if(D.tab)return tab(D.tab,true)
-  if(D.xmode){$$('[data-xmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));return X.setMode(D.xmode)}if(X&&X.click(D))return
+  if(D.xmode)return setMode(D.xmode);if(Z.click(t))return;if('szopen' in D){panel.classList.remove('open');return setMode('size')}if(X&&X.click(D))return
   if('shut' in D)return panel.classList.remove('open');if('out' in D){inner=null;return show()}
   if(D.sec)return detail(D.sec);if(D.hide){return commit(()=>{const s=sec(D.hide);if(s.hide)delete s.hide;else s.hide=true})}
   if('newsec' in D)return newSection();if(D.photo)return photoForm(D.photo,D.ratio);if(D.link)return linkForm(D.link);if(D.add)return rowForm(D.add)
-  if(D.variant)return commit(()=>sec(inner).variant=D.variant)
+  if(D.variant)return commit(()=>{sec(inner).variant=D.variant;if(E.doc.sz)E.doc.sz=dropSize(E.doc.sz,inner)})
   if('drop' in D){const sid=inner;inner=null;E.sel=null;commit(()=>{E.doc.sections=E.doc.sections.filter(s=>s.id!==sid)});return toast('섹션을 삭제했습니다.','되돌리기',acts.undo)}
   if(D.rm){const [k,i]=D.rm.split('.');commit(()=>E.doc.data[k].splice(+i,1));return toast('삭제했습니다.','되돌리기',acts.undo)}
   if(D.dup){const [k,i]=D.dup.split('.');if(E.doc.data[k].length>=LISTS[k].max)return toast('더 넣을 수 없습니다.');return commit(()=>E.doc.data[k].splice(+i+1,0,clone(E.doc.data[k][+i])))}
@@ -414,11 +420,11 @@ export async function openEditor(app,id,{templates,thumb,trial}){
   if(!(e.ctrlKey||e.metaKey)||edit||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return
   const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?acts.redo():acts.undo()}else if(k==='y'){e.preventDefault();acts.redo()}else if(k==='s'){e.preventDefault();flush()}
  }
- document.addEventListener('keydown',keys)
+ document.addEventListener('keydown',keys);stage.addEventListener('change',e=>Z.change(e.target))
  const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving){keep();e.preventDefault();e.returnValue=''}}
  addEventListener('online',online);addEventListener('beforeunload',leave);const ro=new ResizeObserver(fit);ro.observe(stage)
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
- if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,commit,photoForm,tab,show,toast,holder,panel,stage,size:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
+ if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,size:Z,sizeBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  fit();paint();show()
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){

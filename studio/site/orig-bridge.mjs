@@ -1,5 +1,5 @@
 // 편집 화면(격리된 창) 안에서만 실행된다. 누른 글자와 사진이 무엇인지 편집기에 알리고, 편집기가 보낸 값을 화면에 바로 반영한다.
-export function bridge(){
+export function bridge(sizer,sizeCss,grow,sz){
  const w=window,d=document,gp=w.$gp,Z=gp.D.z||[];let mode='edit',box=null
  const send=(k,v)=>parent.postMessage({gp:k,...v},'*')
  const comment=k=>{const t=d.createTreeWalker(d.body,128),out=[];let n;while(n=t.nextNode())if(n.data==='gp:'+k)out.push(n);return out}
@@ -14,7 +14,7 @@ export function bridge(){
  const lift=d.createElement('style');lift.textContent='[data-gpn]{pointer-events:auto!important}';d.head.append(lift);const off=v=>{if(lift.sheet)lift.sheet.disabled=v};off(true)
  let marked=0;const mark=now=>{if(!now&&Date.now()-marked<900)return;for(const e of d.body.getElementsByTagName('*')){const no=getComputedStyle(e).pointerEvents==='none';if(no!==e.hasAttribute('data-gpn'))e.toggleAttribute('data-gpn',no)}marked=Date.now()}
  const clear=e=>{let o=1;for(let p=e;p&&p!==d.documentElement;p=p.parentElement)o*=+getComputedStyle(p).opacity;return o>.05}
- const under=(x,y,now)=>{mark(now);off(false);const L=d.elementsFromPoint(x,y);off(true);return L.filter(e=>!e.closest('#gp-hint')&&(!e.closest('[data-gpn]')||clear(e)))}
+ const under=(x,y,now)=>{mark(now);off(false);const L=d.elementsFromPoint(x,y);off(true);return L.filter(e=>!e.closest('#gp-hint,#gp-grab')&&(!e.closest('[data-gpn]')||clear(e)))}
  // 낱말마다 쪼개 움직이는 글이나 계산된 금액은 감싼 글로 찾는다.
  const around=n=>{const out=[];for(let p=n.parentElement,i=0;p&&p!==d.body&&i<8;p=p.parentElement,i++){const t=(p.textContent||'').replace(/\s+/g,' ').trim();if(t.length>500)break;if(t!==out.at(-1))out.push(t)}return out}
  const look=(x,y,now)=>{
@@ -24,22 +24,29 @@ export function bridge(){
  }
  const hint=d.createElement('div');hint.id='gp-hint';hint.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;border:2px dashed #2563eb;border-radius:4px;display:none';d.documentElement.append(hint)
  const frame=r=>{hint.style.display=r?'block':'none';if(r)Object.assign(hint.style,{left:r.l-4+'px',top:r.t-4+'px',width:r.w+8+'px',height:r.h+8+'px'})}
- w.addEventListener('mousemove',e=>{if(mode!=='edit')return;const l=look(e.clientX,e.clientY);frame(l&&(l.data.text||l.data.img)?l.data.rect:null)},true)
+ // 크기 조절. 구역은 견본의 구역 목록에서 찾고, 목록에 없으면 가장 가까운 section 으로 본다.
+ const part=e=>{for(let p=e;p&&p!==d.body;p=p.parentElement)if(p.dataset?.gps!==undefined||Z.some(z=>z&&p.matches(z)))return p;return e.closest?.('section,footer,header')||null}
+ const S=sizer(w,send,{css:sizeCss,grow,stack:(x,y)=>under(x,y),zone:part,sz})
+ w.addEventListener('mousemove',e=>{if(mode!=='edit'||S.grab(e))return;const l=look(e.clientX,e.clientY);frame(l&&(l.data.text||l.data.img)?l.data.rect:null)},true)
  w.addEventListener('scroll',()=>frame(null),true)
  w.addEventListener('click',e=>{
+  if(S.grab(e)){e.preventDefault();e.stopImmediatePropagation();return}
+  if(mode==='size'){e.preventDefault();e.stopImmediatePropagation();S.pick(e.clientX,e.clientY);return}
   if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation();const l=look(e.clientX,e.clientY,1);if(l)send('pick',{...l.data,W:innerWidth,H:innerHeight});return}
   const a=e.target.closest?.('a[href]');if(!a)return;const u=a.getAttribute('href')
   if(/^#[^/]/.test(u)&&!e.defaultPrevented){setTimeout(()=>{if(e.defaultPrevented)return;d.getElementById(decodeURIComponent(u.slice(1)))?.scrollIntoView({behavior:'smooth'})});e.preventDefault()}else if(!/^#/.test(u))e.preventDefault()
  },true)
- for(const k of ['submit','dblclick'])w.addEventListener(k,e=>{if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation()}},true)
+ for(const k of ['submit','dblclick'])w.addEventListener(k,e=>{if(mode!=='browse'){e.preventDefault();e.stopImmediatePropagation()}},true)
  for(const k of ['dragstart'])w.addEventListener(k,e=>e.preventDefault(),true)
  w.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[zys]$/i.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();send('key',{key:e.key.toLowerCase(),shift:e.shiftKey})}})
  w.addEventListener('message',e=>{
   if(e.source!==parent||!e.data?.gp)return;const m=e.data
+  if(/^size-/.test(m.gp))return S.on(m)
   if(m.gp==='mode'){mode=m.mode;frame(null)}
   if(m.gp==='text'){if(comment(m.key).length)put(m.key,m.value);else swap(m.old,m.value)}
   if(m.gp==='swap')swap(m.a,m.b)
   if(m.gp==='css'){const s=d.getElementById(m.id)||d.head.appendChild(Object.assign(d.createElement('style'),{id:m.id}));s.textContent=m.css}
+  if(m.gp==='by')scrollBy({top:m.y,behavior:'instant'})
   if(m.gp==='scroll')scrollTo({top:m.y,behavior:'instant'})
   if(m.gp==='zone'){const e=d.querySelector(Z[m.i]||`[data-gps="${m.i}"]`);if(e){e.scrollIntoView({block:'start'});if(m.up)scrollBy(0,-m.up);setTimeout(()=>{const r=e.getBoundingClientRect();frame({l:r.left+6,t:r.top+6,w:r.width-12,h:r.height-12});setTimeout(()=>frame(null),1200)},60)}}
  })

@@ -1,6 +1,7 @@
 // 원본 견본으로 만든 고객 문서. gap 은 아직 없는 업체 정보 자리를 채우거나 지우라는 표시로, 새로 만드는 문서에만 붙는다(이미 만든 홈페이지는 그대로 둔다).
 // 원본과 달라진 값만 저장하고, 저장 전에 편집 자리 목록과 맞춰 걸러 낸다.
 import {cleanInfo,image,fail,fill} from './model.mjs'
+import {cleanSize} from './size.mjs'
 import {allot,FACE,stockAlt} from './photos.mjs'
 import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
@@ -20,7 +21,7 @@ export function normalizeOrig(raw,{strict=false}={}){
  const T=raw.turn,turn=Object.fromEntries(['p','w','c'].map(k=>[k,T?.[k]]).filter(([,n])=>Number.isInteger(n)&&n>0&&n<1000))
  return {v:2,kind:'orig',...(Object.keys(turn).length?{turn}:{}),tpl:{id:clean(raw.tpl.id,40),version:clean(raw.tpl.version,20),title:clean(raw.tpl.title,40)},ind:{id:/^[a-z0-9-]{2,40}$/.test(raw.ind?.id)?raw.ind.id:'general',label:clean(raw.ind?.label,30)||'매장'},info:cleanInfo(raw.info,strict),
   theme:{c:pairs(raw.theme?.c,hex,40)},t:pairs(raw.t,v=>typeof v==='string'?text(v):undefined,800),n:pairs(raw.n,num,80),i:pairs(raw.i,v=>image(v)||undefined,120),
-  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...(raw.facts===true?{facts:true}:{}),...(raw.gap===1?{gap:1}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
+  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...cleanSize(raw.sz),...(raw.facts===true?{facts:true}:{}),...(raw.gap===1?{gap:1}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
 }
 // 견본에 있는 자리만, 정해진 종류의 값으로 남긴다.
 export function fit(raw,tpl){
