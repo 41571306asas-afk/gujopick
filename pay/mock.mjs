@@ -19,9 +19,9 @@ export async function reply(url,b){
  if(!preview)throw Error('모의 결제는 운영에서 쓸 수 없습니다.')
  const p=url.pathname
  if(p==='/php/auth.php')return {result:'success',result_msg:'사용자 인증 완료!!',cst_id:'mock',custKey:'mock',AuthKey:'mock'}
- if(p==='/api/v1/payments/cards/approval/confirm'){
+ if(p==='/api/v1/payments/cards/approval/confirm'||p==='/php/PayCardConfirmAct.php'){
   const w=await get('win|'+b.PCD_PAY_REQKEY)
-  if(!w||w.key!==b.PCD_AUTH_KEY)return no('PCCFD001','거래 세션 만료')
+  if(!w||w.key!==b.PCD_AUTH_KEY||(w.payer||'')!==(b.PCD_PAYER_ID||'')||!!w.payer!==p.startsWith('/php/'))return no('PCCFD001','거래 세션 만료')
   const bad=fault('confirm');if(bad)return bad
   if(await get('pay|'+w.oid))return no('PCCF0007','이미 승인 요청이 완료된 거래')
   const r=await capture(w.oid,w.total,w.goods);fault('confirm',true);return r
@@ -52,11 +52,11 @@ export async function reply(url,b){
  throw Error('모의 페이플에 없는 주소 '+p)
 }
 // 결제창 대신: 고객이 고른 결과를 실제 결제창과 같은 이름으로 돌려준다.
-export async function answer(a,choice){
+export async function answer(a,choice,way=''){
  const common={PCD_PAY_OID:a.oid,PCD_PAY_TOTAL:String(a.amount),PCD_PAY_TYPE:'card'}
  if(choice==='close')return {...common,PCD_PAY_RST:'close',PCD_PAY_CODE:'',PCD_PAY_MSG:'결제창을 닫았습니다.'}
  if(choice==='deny')return {...common,PCD_PAY_RST:'error',PCD_PAY_CODE:'CPCA0002',PCD_PAY_MSG:'카드사 인증 실패'}
  if(a.type==='card'){const id='MOCK'+randomUUID().replaceAll('-','');await put('user|'+id,{on:true});return {...common,PCD_PAY_RST:'success',PCD_PAY_CODE:'0000',PCD_PAY_WORK:'AUTH',PCD_PAYER_ID:id}}
- const key=randomUUID(),req=randomUUID();await put('win|'+req,{key,oid:a.oid,total:a.amount,goods:a.goods})
- return {...common,PCD_PAY_RST:'success',PCD_PAY_CODE:'0000',PCD_PAY_WORK:'CERT',PCD_AUTH_KEY:key,PCD_PAY_REQKEY:req}
+ const key=randomUUID(),req=randomUUID(),payer=way==='number'?'MOCK'+randomUUID().replaceAll('-',''):'';await put('win|'+req,{key,oid:a.oid,total:a.amount,goods:a.goods,payer});if(payer)await put('user|'+payer,{on:true})
+ return {...common,PCD_PAY_RST:'success',PCD_PAY_CODE:'0000',PCD_PAY_WORK:'CERT',PCD_AUTH_KEY:key,PCD_PAY_REQKEY:req,...(payer?{PCD_PAYER_ID:payer}:{})}
 }

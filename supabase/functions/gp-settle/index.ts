@@ -33,6 +33,12 @@ Deno.serve(async req=>{
    if(t.devices?.length)await fetch(env('SUPABASE_URL')+'/functions/v1/gujopick-me',{method:'POST',headers:{'Content-Type':'application/json','x-gp-inside':env('SUPABASE_SERVICE_ROLE_KEY')},body:JSON.stringify({op:'notify',sid:'',h:'',d:{devices:t.devices,h:t.handle,title:String(b.note?.title||'').slice(0,60),body:String(b.note?.body||'').slice(0,120),tab:b.note?.tab}}),signal:AbortSignal.timeout(12000)})
    return say({ok:true})
   }
+  if(b.fn==='files')return say(await rpc('gp_me_files',{op:String(b.op),sid:String(b.sid||''),d}))
+  if(b.fn==='slip'){ // 결제가 끝난 손님에게 주문 확인 메일을 한 번 보낸다. 보내는 일은 gujopick-me가 한다
+   const m=await rpc('gp_me_files',{op:'mail',sid:'',d:{trust:true,letter:String(b.letter)}})
+   if(m.to)await fetch(env('SUPABASE_URL')+'/functions/v1/gujopick-me',{method:'POST',headers:{'Content-Type':'application/json','x-gp-inside':env('SUPABASE_SERVICE_ROLE_KEY')},body:JSON.stringify({op:'slipMail',sid:'',h:'',d:m}),signal:AbortSignal.timeout(12000)})
+   return say({ok:true})
+  }
   if(b.fn==='relay'){ // 페이플은 등록한 고정 주소만 받는다. 서울 서버가 대신 보낸다
    const j=b.job;if(!['live','test'].includes(j?.hub)||!paths.includes(j.path)||typeof j.body!=='object')return say({ok:false},400)
    const task=await rpc('gp_seoul_enqueue',{payload:{hub:j.hub,path:j.path,body:j.body,auth:String(j.auth||'')}})

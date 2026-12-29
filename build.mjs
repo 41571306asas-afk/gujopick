@@ -141,6 +141,8 @@ addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시�
 // 구조픽이 직접 파는 것과 회원이 파는 것을 나눠 알린다
 addContact(file, '["자료 제공과 검수",', '["직접 판매와 입점 판매","홈페이지 제작, 메뉴 사진, 월 관리, 이용권처럼 구조픽이 직접 파는 상품은 구조픽(애디랩컴퍼니)이 판매자입니다. 구조픽 ME 페이지에 회원이 올린 상품은 그 회원이 판매자이고, 구조픽은 통신판매중개자로서 거래 당사자가 아닙니다. 판매자가 누구인지는 결제 화면에 표시합니다. 입점 상품의 내용, 배송, 환불은 판매자가 책임지며, 분쟁이 생기면 구조픽이 판매자 정보를 제공하고 해결을 돕습니다."],["구조픽 ME 판매 대금과 환불","구조픽 ME 카드 판매를 이용하는 경우의 조건입니다. 손님이 카드로 결제한 대금은 전자결제대행사 페이플을 통해, 판매자 화면에 표시한 수수료와 부가세를 뺀 뒤 판매자가 등록한 계좌로 보냅니다. 목요일부터 수요일까지의 판매분을 다음 주 금요일에 보냅니다. 발송하지 않은 주문, 이용일이 지나지 않은 예약, 환불을 처리 중인 주문은 그 사유가 끝난 뒤의 금요일에 보냅니다. 결제대행사나 은행 사정으로 늦어지면 확인되는 날 바로 보냅니다. 판매자는 손님의 청약철회와 환불 요청을 법에서 정한 기간 안에 처리해야 합니다. 입금한 뒤의 환불은 다음 입금액에서 빼고, 모자란 금액은 판매자가 냅니다. 내지 않은 금액이 있으면 새 카드 결제와 페이지 삭제가 제한되고, 구조픽이 손님에게 먼저 환불한 뒤 판매자에게 청구할 수 있습니다. 구조픽은 부가가치세법에 따라 판매 내역을 국세청에 제출할 수 있습니다."],["자료 제공과 검수",');
 addContact(file, '["보관과 삭제",', '["구조픽 ME 판매와 정산","구조픽 ME 카드 판매를 이용하는 경우입니다. 상품을 카드로 결제하면 주문한 페이지의 판매자에게 주문 내용과 결제 상태를 전달합니다. 판매자가 계좌를 등록하면 계좌번호와 생년월일 또는 사업자등록번호를 계좌 확인을 위해 페이플에 전달하고 구조픽은 저장하지 않습니다. 은행 이름, 계좌 끝 네 자리, 예금주, 페이플이 준 계좌 식별값은 정산에만 씁니다. 판매자가 적은 상호, 대표자, 사업자등록번호, 연락처, 주소와 이메일은 결제하는 손님에게 보여 줍니다. 판매와 정산 기록은 법에 따라 5년간 보관합니다."],["보관과 삭제",');
+addContact(file, '["보관과 삭제",', '["구조픽 ME 후기","상품을 산 분이 접수증이나 주문 화면에서 후기를 쓰면 적은 이름, 별점, 후기 글, 고른 옵션, 쓴 날짜가 판매 페이지에 공개됩니다. 주문자 이름과 연락처는 공개하지 않습니다. 쓴 분이 지우거나 판매 페이지가 없어질 때까지 보관합니다. 판매자는 답글을 달거나 글을 가릴 수 있고, 가린 후기의 별점은 평균에 그대로 들어가며 가린 개수를 함께 보여 줍니다."],["보관과 삭제",')
+if (process.env.R2_FILE_BUCKET) addContact(file, '["보관과 삭제",', '["구조픽 ME 자료 파일","판매자가 전자책이나 강의 파일을 올리면 공개되지 않는 저장소(Cloudflare R2)에 보관하고, 산 분에게만 잠깐 열리는 주소로 드립니다. 환불을 확인할 때 쓰려고 산 분이 자료를 처음 연 시각과 횟수를 보관하고 판매자와 함께 봅니다. 결제가 끝나면 적어 주신 이메일로 주문 확인 메일을 한 번 보냅니다(발송사 Resend). 판매자가 파일을 지우면 저장소에서도 지웁니다."],["보관과 삭제",')
 // 홈페이지는 손님이 만들고 미리 본 뒤에 결제한다. 약관과 상품 설명이 실제 순서와 환불 기준을 같게 말하도록 맞춘다
 addContact(file, '홈페이지 제작은 두 가지 구조 시안을 먼저 보여드리고, 마음에 드는 방향을 고르신 뒤 결제하시면 제작에 들어갑니다. 결제 후 구조 교체는 1회 무료입니다.',
   '홈페이지를 직접 만드시는 경우 만들기, 고치기, 미리보기는 무료이고, 처음 공개한 때부터 하루(24시간) 동안 무료로 열립니다. 무료 공개는 사업자번호 하나에 한 번, 사업자번호가 없으면 한 사람당 한 번입니다. 완성된 화면을 확인하고 계속 운영하실 때 결제하며, 결제하면 만든 내용과 주소가 그대로 이어집니다. 제작을 맡기시는 경우에는 작업 범위, 기간, 금액, 환불 기준을 적은 견적서를 먼저 보내 드리고, 동의와 결제를 확인한 뒤 작업을 시작합니다.');
@@ -424,9 +426,9 @@ if((await import('./pay/payple.mjs')).mode()!=='off'){
 }
 fs.copyFileSync('me-home.html','public/me-home.html')
 fs.copyFileSync('me-templates.js','public/me-templates.js')
-for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-studio.css','me-acts.js','me-show.js'])fs.copyFileSync(f,'public/'+f)
+for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-studio.css','me-acts.js','me-show.js','me-goods.js'])fs.copyFileSync(f,'public/'+f)
 fs.cpSync('me-assets','public/assets',{recursive:true})
-for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-acts.js','me-show.js'])execFileSync('node',['--check','public/'+f])
+for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-acts.js','me-show.js','me-goods.js'])execFileSync('node',['--check','public/'+f])
 execFileSync('node',['--check','public/me-templates.js'])
 const identity=await import('./portfolio/identity.mjs')
 await identity.install(file)
@@ -588,6 +590,7 @@ import {buildPublicDemo} from "./studio/public-demo-pages.mjs";buildPublicDemo()
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/plan-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','studio/site/bot-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/people-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/renew-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
