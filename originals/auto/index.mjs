@@ -5,7 +5,8 @@ import p from './lists-p.mjs'
 import w from './lists-w.mjs'
 import c from './lists-c.mjs'
 import s from './lists-s.mjs'
-const TEXT=JSON.parse(fs.readFileSync(new URL('./text.json',import.meta.url),'utf8')),LISTS={...a,...p,...w,...c,...s}
+import m from './lists-m.mjs'
+const TEXT=JSON.parse(fs.readFileSync(new URL('./text.json',import.meta.url),'utf8')),LISTS={...a,...p,...w,...c,...s,...m}
 const NATIVE={bakery:['bakery'],bar:['bar'],cafe:['cafe'],car:['usedcar'],company:['company'],gym:['gym'],hair:['hair'],nail:['nail'],pilates:['pilates'],restaurant:['korean']}
 // 카드 값으로 만들어지는 문구의 틀. d 는 금액 표기, d1 은 숙박 단위가 없는 업종에서만 쓴다.
 const D={'{{price#}}원':'{{price₩}}','{{weekday#}}원':'{{weekday₩}}','{{weekend#}}원':'{{weekend₩}}','{{c0#}}원 / 1회':'{{c0₩}}','+{{c0#}}원':'{{c0₩}}','{{label}} 한 병':'{{label}}','{{label}} 14시':'{{label}}','{{name}} 竹軒':'{{name}}','{{name}} 蓮堂':'{{name}}','{{name}} 松齋':'{{name}}'}
