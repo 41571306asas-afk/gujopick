@@ -63,7 +63,7 @@ $('cc').append(...CHALK.map((c,i)=>{const b=el('<button type="button" class="c">
 const wipe=()=>cx.clearRect(0,0,cv.width,cv.height);$('er').onclick=wipe;
 function quiz(){hi=0;$('qz').textContent=QUIZ[qi].q;$('an').replaceChildren();$('ht').textContent='힌트 보기'}quiz();$('nx').onclick=()=>{qi=(qi+1)%QUIZ.length;wipe();quiz()};
 // 처음에는 분필 그림이 저절로 그려진다
-function doodle(){const W=cv.width,H=cv.height,m=innerWidth<900,X=m?W*.5:W*.76,Y=m?H*.63:H*.52,r=Math.min(W,H)*(m?.27:.29),P=[];const add=(c,f,a,b,n)=>{let q=null;for(let i=0;i<=n;i++){const p=f(a+(b-a)*i/n);if(q)P.push([c,q,p]);q=p}};
+function doodle(){const W=cv.width,H=cv.height,m=innerWidth<900,X=m?W*.5:W*.75,Y=m?H*.63:H*.5,r=Math.min(W*.6,H)*(m?.27:.27),P=[];const add=(c,f,a,b,n)=>{let q=null;for(let i=0;i<=n;i++){const p=f(a+(b-a)*i/n);if(q)P.push([c,q,p]);q=p}};
  add(0,t=>[X-r*1.35+t*r*2.7,Y+r*.95+Math.sin(t*9)*R],0,1,16);add(0,t=>[X-r*1.1+Math.sin(t*8)*R,Y+r*1.2-t*r*2.3],0,1,14);add(1,t=>[X+t*r,Y+r*.7-(1-t*t)*r*1.45],-1,1,26);add(2,t=>[X,Y-r*.75+t*r*1.7],0,1,10);add(3,t=>[X+Math.cos(t)*r*.13,Y-r*.75+Math.sin(t)*r*.13],0,6.5,16);
  const go=k=>{for(let i=0;i<2&&k<P.length;i++,k++){const s=col;col=P[k][0];mark(P[k][1],P[k][2]);col=s}if(k<P.length&&!last)calm?go(k):requestAnimationFrame(()=>go(k))};go(0)}doodle();
 $('ht').onclick=()=>{const L=QUIZ[qi].h;if(hi>=L.length)return;const p=document.createElement('p');p.textContent=L[hi++];$('an').append(p);$('ht').textContent=hi<L.length?'한 줄 더':'다 풀었어요'};
