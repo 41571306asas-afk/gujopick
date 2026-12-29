@@ -84,6 +84,7 @@ export async function saveImage(id,src){
  if(!ok&&!(await read(id)).value)throw Error('Upload failed')
 }
 import {sweep} from './ops.mjs'
+import {on as r2,drop} from './r2.mjs'
 export async function cleanup(){
  let wipe=[]
  const {ids}=await change(s=>{const ids=sweep(s);wipe=s.orders.filter(o=>o.kind==='site'&&o.expired&&!o.wiped).map(o=>o.receipt).slice(0,20);for(const o of s.orders)if(wipe.includes(o.receipt))o.wiped=true;return {ids}})
@@ -92,6 +93,7 @@ export async function cleanup(){
  for(let i=0;i<ids.length;i+=5){
   await Promise.all(ids.slice(i,i+5).map(async id=>{
    if(/^img-[a-f0-9]{64}$/.test(id)&&await storage('remove',{id}).catch(()=>false))done.push(id)
+   if(/^vid-[a-f0-9]{40}$/.test(id)&&r2()&&await drop('v/'+id.slice(4)+'.mp4').then(()=>true,()=>false))done.push(id) // 고객이 올린 영상은 R2에만 있다
   }))
  }
  if(done.length)await change(s=>{

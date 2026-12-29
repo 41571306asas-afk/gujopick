@@ -43,15 +43,15 @@ function subscriptions(o,a){
  const z=o.cycle
  if(!z)return a&&o.paid&&o.status!=='취소됨'?fold('월 관리 등록',form('plan','갱신 조건 저장',text('price','다음 한 달 요금 (원)','','number')+text('until','현재 이용 종료일','','date'))):''
  const hidden='<input type="hidden" name="end" value="'+h(z.end)+'">'
- let ui='<p><b>'+h(z.phase)+'</b> · '+h(z.end)+'까지 · 월 '+won(z.price)+'</p>'
+ let ui='<p><b>'+h((z.host?z.host+' · ':'')+z.phase)+'</b> · '+h(z.end)+'까지 · 월 '+won(z.price)+'</p>'
  if(z.auto?.on)ui+='<p><b>카드 자동결제</b> · '+h(z.auto.name)+' '+h(z.auto.num)+(z.auto.fail?.next?'<br>지난 결제 실패 · '+h(z.auto.fail.msg)+' · '+h(z.auto.fail.next)+'에 다시 결제':'')+'</p>'
  else if(z.auto?.why)ui+='<p>자동결제 멈춤 · '+h(z.auto.why)+'</p>'
  if(!a&&db.pay&&o.paid&&o.status!=='취소됨')ui+='<p><a href="/checkout.html?plan='+encodeURIComponent(o.receipt)+'">'+(z.auto?.on?'자동결제 관리 →':'카드 자동결제 등록 →')+'</a></p>'
- if(a&&z.cards?.length)ui+=z.cards.map(b=>'<p><button type="button" data-cardback="'+b.price+'" data-bill="'+h(b.reference)+'">'+h(b.date)+' 월 관리 '+won(b.price)+' 카드 취소</button></p>').join('')
+ if(a&&z.cards?.length)ui+=z.cards.map(b=>'<p><button type="button" data-cardback="'+b.price+'" data-bill="'+h(b.reference)+'">'+h(b.date)+' '+h(z.host||'월 관리')+' '+won(b.price)+' 카드 취소</button></p>').join('')
  if(z.requested)ui+='<p>갱신 신청 · 입금 확인 대기</p>'
  if(a&&z.requested)ui+=form('payPlan','입금 확인 후 한 달 연장',hidden+text('price','확인한 금액','','number')+text('reference','입금 확인번호'))
- if(!a&&z.left<=7&&!z.requested&&!z.auto?.on)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
- if(!a&&!z.stopped&&!z.requested)ui+=form('stopPlan','다음 갱신 중단',hidden)
+ if(!z.host&&!a&&z.left<=7&&!z.requested&&!z.auto?.on)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
+ if(!z.host&&!a&&!z.stopped&&!z.requested)ui+=form('stopPlan','다음 갱신 중단',hidden)
  return ui+z.paid.map(t=>'<small>'+t.date+' · '+won(t.price)+' · '+t.end+'까지</small><br>').join('')
 }
 async function download(o){

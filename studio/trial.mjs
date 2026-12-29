@@ -16,8 +16,10 @@ import {tradeOf} from './site/trade.mjs'
 import {randomUUID} from 'node:crypto'
 import {expired} from './ops.mjs'
 import {preview,siteOf} from './database.mjs'
-import {allow,urlOf} from './r2.mjs'
+import {allow,urlOf,on,base} from './r2.mjs'
 import {kick} from './r2-photos.mjs'
+import {planOf} from './site/plans.mjs'
+import {filmFile} from './site/film.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function live(o,at=Date.now()){
  return !!(o?.trial&&o.design&&o.status!=='취소됨'&&!expired(o,at)&&(o.paid||Date.parse(o.trial.end)>at))
@@ -76,6 +78,7 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  if(!doc||!live(o))return res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.','/maker.html#/'))
  const nonce=randomUUID(),paid=!!o.paid,left=Date.parse(o.trial.end)-Date.now()
  kick(o)
+ const plan=planOf(o),powered=!plan.clean,film=k=>plan.video&&on()?base()+'/'+filmFile(k):'' // 용량 플랜을 쓰는 곳은 아래 구조픽 표시를 빼고, 올린 영상을 보여 준다
  const shot=k=>o.images[short(k)]?urlOf(o,short(k))||(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):'',lead=host?'/lead':'/api/projects?lead='+key
  // 결제 화면은 언제나 구조픽 주소에서 연다. 고객 도메인은 페이플에 등록되어 있지 않다.
  const payBase=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
@@ -86,11 +89,11 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
   res.setHeader('Content-Security-Policy',allow(csp(tpl,nonce,host?'https://gujo.me':'')))
   const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
-  return res.send(renderOriginal(tpl,doc,{pay,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
+  return res.send(renderOriginal(tpl,doc,{pay,film,nonce,canonical,powered,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
  }
- res.setHeader('Content-Security-Policy',allow(`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`))
+ res.setHeader('Content-Security-Policy',allow(`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`))
  const pay=payFor(null,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
- const page=renderPage(pay?.doc||doc,{pay,css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot})
+ const page=renderPage(pay?.doc||doc,{pay,css:sheets[doc.tpl.style]||'',media,film,paid,nonce,canonical,powered,trial:!paid,free,lead,image:shot})
  return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer+'</body>'))
 }
 // 공개하지 않는 주소에서 보이는 안내. 고객의 본문, 상호, 사진은 넣지 않는다.

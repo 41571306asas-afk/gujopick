@@ -1,5 +1,5 @@
 // 고객 편집기. 화면은 게시 화면과 같은 렌더러로 그리고, 고객이 바꾸는 것은 데이터뿐이다.
-import {$,$$,h,ic,svg,api as call,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField,paperPick,paperAsk} from './kit.mjs'
+import {$,$$,h,ic,svg,api as call,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField,paperPick,paperAsk,uploadTo} from './kit.mjs'
 import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,review,samples,cleanInfo,words,fill,palette,link} from '../model.mjs'
 import {blocks,isEmpty,looks} from '../blocks.mjs'
 import {renderBody,themeCss,BASE_CSS,FONT_CSS} from '../render.mjs'
@@ -11,6 +11,8 @@ import {samplePrices} from '../honest.mjs'
 import {renew,PARTS} from '../renew.mjs'
 import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
+import {roomBar,planDialog} from './room.mjs'
+import {film,filmFrom,filmBox,sendFilm,stopFilm,filming,pickFilm,dropFilm} from './film.mjs'
 import {FIXBACK,FREE,NOBACK,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
 import {pickMany,manyBox} from './many.mjs'
 import {todoBar} from './todo.mjs'
@@ -35,6 +37,19 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  let X=null;const norm=d=>X?X.fit(d):normalize(d) // X: 원본 견본을 편집할 때만 있다
  let got;try{got=await api('site.open',{id})}catch(e){toast(e.message);return null}
  const E={id,rev:got.rev,doc:normalize(got.draft),schema:got.schema,site:got.site,live:got.live,history:got.history,leads:got.leads,same:got.same,past:[],next:[],tab:got.tpl?'text':'sections',sel:null,mode:innerWidth<901?'m':'pc',list:'items',dirty:false,saving:null,last:'',timer:0,gone:false}
+ // 용량: 사진을 올릴 때마다 다시 읽고, 가득 차면 용량 창을 연다
+ uploadTo(trial?'':id);let R=trial?null:got.room||null;filmFrom(got.room?.film)
+ const roomIn=()=>roomBar(R)+filmBox(E.doc,R),roomBox=()=>`<div data-roombox>${roomIn()}</div>`,roomDraw=()=>{const b=$('[data-roombox]');if(b)b.innerHTML=roomIn()},roomLoad=async()=>{if(trial||E.gone)return;try{const x=await api('site.room',{id});R=x.room;got.card=x.card;roomDraw();return R}catch{}}
+ const plans=async()=>{await roomLoad();if(R&&!$('.plan-d'))planDialog(R,{api,card:got.card,settle:()=>settle(),reload:roomLoad})}
+ let lately=0;const onRoom=()=>{clearTimeout(lately);lately=setTimeout(roomLoad,600)}
+ if(!trial){document.addEventListener('gp-room',onRoom);document.addEventListener('gp-full',plans);app.addEventListener('click',e=>{if(e.target.closest('[data-room]'))plans();const f=e.target.closest('[data-film]')?.dataset.film;if(f==='stop')stopFilm();if(f==='pick')pickFilm(addFilm);if(f==='drop')dropFilm().then(y=>{if(y)commit(()=>delete E.doc.clip)})})
+  app.addEventListener('change',e=>{const k=e.target.dataset?.clip,v=e.target.value?.trim();if(k&&E.doc.clip&&(E.doc.clip[k]||'')!==v)commit(()=>{if(v)E.doc.clip[k]=v;else delete E.doc.clip[k]},{quiet:true})})}
+ // 올리는 동안에도 다른 곳을 고칠 수 있다. 제목과 설명은 바꾼 영상에 그대로 이어 쓴다
+ async function addFilm(file){
+  try{toast('영상을 확인하고 있습니다.','',null,20000);const c=await sendFilm(file,{api,id,redraw:()=>{$('.toast')?.remove();roomDraw()}});if(E.gone)return;const {t,b}=E.doc.clip||{};commit(()=>{E.doc.clip={...c,...(t?{t}:{}),...(b?{b}:{})}});toast('영상을 넣었습니다. 게시하면 홈페이지 맨 아래 업체 정보 위에 보입니다.')}
+  catch(e){toast(e.message,'',null,9000);if(e.status===413)plans()}
+  roomLoad()
+ }
  const KEY='gp-maker-'+id,keep=()=>{if(!view)try{localStorage.setItem(KEY,JSON.stringify({rev:E.rev,doc:E.doc}))}catch{}},drop=()=>{try{localStorage.removeItem(KEY)}catch{}}
  const pack=()=>tradeOf(E.doc.ind)||industries.find(p=>p.id===E.doc.ind.id)||industries.find(p=>p.id==='general')
  app.innerHTML=`<div class="ed${trial?' try':''}"><header class="bar"><a class="ic" href="${trial?trial.back:'#/'}" aria-label="${trial?trial.backLabel||'견본 목록으로':'내 홈페이지 목록'}">${svg('back')}</a><b data-name></b><span class="st" role="status">${SAVED}</span><span class="sp"></span><button type="button" class="left" data-a="publish" hidden></button>${ic('undo','실행 취소','data-a="undo"')}${ic('redo','다시 실행','data-a="redo"')}<div class="seg wide" role="group" aria-label="화면 크기"><button type="button" data-mode="pc">PC</button><button type="button" data-mode="m">모바일</button></div><span class="only-m" data-modem></span><button type="button" class="wide ghost" data-a="compare">변경 전후</button><button type="button" class="wide ghost" data-a="preview">미리보기</button><button type="button" class="go" data-a="publish" ${view?'hidden':''}>${trial?'저장하기':'게시'}</button></header>${trial?trial.note:'<div class="todo" role="region" aria-label="공개 전 할 일" hidden></div>'}
@@ -62,7 +77,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(edit){stale=true;return}
   const d=fd(),y=frame.contentWindow.scrollY;clearTimeout(stale);stale=0
   $('#vars',d).textContent=themeCss(E.doc);const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
-  d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,image:url})
+  d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,film,image:url})
   $$('[data-slip]',d).forEach(x=>x.classList.add('out'));$$('[data-stamp],[data-r]',d).forEach(x=>x.classList.add('in'));$$('.steps li',d).forEach(x=>x.classList.add('on'))
   $$('[data-e]',d).forEach(x=>{if(!x.textContent)x.classList.add('blank-t')})
   for(const s of E.doc.sections)if(s.hide)$(`[data-s="${s.id}"]`,d)?.classList.add('hid')
@@ -255,7 +270,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   lists(){const ks=Object.keys(LISTS);return `<h2>내용</h2><p>가격과 이름은 여기서 한 번만 고치면 모든 화면에 함께 반영됩니다.</p><label>고칠 내용<select data-list>${ks.map(k=>`<option value="${k}" ${k===E.list?'selected':''}>${LISTS[k].label} (${E.doc.data[k].length})</option>`).join('')}</select></label><div style="margin-top:14px">${rows(E.list)}</div>`},
   photos(){
    const out=slots()
-   return `<h2>사진</h2><p>원본은 따로 보관하므로 언제든 되돌릴 수 있습니다.</p>${manyBox()}<div class="pics">${out.map(([p,v,l,r])=>`<button type="button" data-photo="${p}" data-ratio="${r}"><i style="${v?`background-image:url('${h(url(v.src))}');background-position:${v.fx}% ${v.fy}%${v.cut||p==='logo'?';background-size:contain;background-repeat:no-repeat':''}`:''}"></i><span>${h(l)}<small class="${v&&/^media:/.test(v.src)?'warn':''}">${!v?'사진 없음':/^media:/.test(v.src)?'기본 사진':'내 사진'}</small></span></button>`).join('')}</div>`
+   return `<h2>사진</h2><p>원본은 따로 보관하므로 언제든 되돌릴 수 있습니다.</p>${roomBox()}${manyBox()}<div class="pics">${out.map(([p,v,l,r])=>`<button type="button" data-photo="${p}" data-ratio="${r}"><i style="${v?`background-image:url('${h(url(v.src))}');background-position:${v.fx}% ${v.fy}%${v.cut||p==='logo'?';background-size:contain;background-repeat:no-repeat':''}`:''}"></i><span>${h(l)}<small class="${v&&/^media:/.test(v.src)?'warn':''}">${!v?'사진 없음':/^media:/.test(v.src)?'기본 사진':'내 사진'}</small></span></button>`).join('')}</div>`
   },
   design(){const t=E.doc.theme;return `<h2>디자인</h2>${paperBox()}<hr class="sep">${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
@@ -468,15 +483,15 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?acts.redo():acts.undo()}else if(k==='y'){e.preventDefault();acts.redo()}else if(k==='s'){e.preventDefault();flush()}
  }
  document.addEventListener('keydown',keys);stage.addEventListener('change',e=>Z.change(e.target))
- const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving){keep();e.preventDefault();e.returnValue=''}}
+ const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving||filming()){keep();e.preventDefault();e.returnValue=''}}
  addEventListener('online',online);addEventListener('beforeunload',leave);const ro=new ResizeObserver(fit);ro.observe(stage)
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
- if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,paper:paperBox,size:Z,sizeBox,many:manyBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
+ if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,room:roomBox,paper:paperBox,size:Z,sizeBox,many:manyBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  if(!trial)todo=todoBar($('.todo'),{id,list:todos,go:doTodo})
  fit();paint();show();if(['leads','ops'].includes(first))tab(first)
  if(!view)try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){
   endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'',trial?trial.hash||'#/try/'+trial.tpl:'#/edit/'+id);return false}}
-  E.gone=true;clearInterval(E.tick);todo?.stop();X?.close();clearTimeout(E.timer);app.onclick=null;document.removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden);removeEventListener('online',online);removeEventListener('beforeunload',leave);ro.disconnect();$$('dialog').forEach(d=>d.close());return true
+  E.gone=true;stopFilm();uploadTo('');document.removeEventListener('gp-room',onRoom);document.removeEventListener('gp-full',plans);clearInterval(E.tick);todo?.stop();X?.close();clearTimeout(E.timer);app.onclick=null;document.removeEventListener('keydown',keys);document.removeEventListener('visibilitychange',hidden);removeEventListener('online',online);removeEventListener('beforeunload',leave);ro.disconnect();$$('dialog').forEach(d=>d.close());return true
  }}
 }

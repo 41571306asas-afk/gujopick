@@ -61,7 +61,7 @@ function moneyTab({shop,book,fee}){
  +(t.asked?`<p class="hint">결제 전인 주문 ${num(t.asked)}건은 매출에 넣지 않았습니다.</p>`:'')
  +(B.some(([,b])=>b.n)?`<h2 class="ppl-h">날짜 예약</h2>`+cards(B.map(([k,b])=>[k,num(b.n)+'건',b.n?won(b.won):'']))+'<p class="hint">안내한 금액이고 실제로 받았는지는 확인되지 않아 매출에 넣지 않았습니다.</p>':'')
  +`<h2 class="ppl-h">고객이 구조픽에 낸 돈</h2>`+cards([['누적',won(fee.all),'환불을 뺀 금액'],['이번 달',won(fee.month)],['입금 대기',won(fee.wait)]])+(fee.rows.length?T(['내용','금액','날짜'],fee.rows.map(r=>[h(r.what)+(r.shop||r.how?`<small>${h([r.shop,r.how].filter(Boolean).join(' · '))}</small>`:''),won(r.won),r.at?day(r.at):'날짜 없음'])):none('아직 결제한 내역이 없습니다.'))
- +fee.plans.map(p=>`<p class="hint">월 관리 ${p.shop?h(p.shop)+' · ':''}매달 ${won(p.price)} · ${h(p.end)}까지${p.stop?' · 해지 예정':p.auto?' · 카드 자동결제':''}</p>`).join('')
+ +fee.plans.map(p=>`<p class="hint">${h(p.name||'월 관리')} ${p.shop?h(p.shop)+' · ':''}매달 ${won(p.price)} · ${h(p.end)}까지${p.stop?' · 해지 예정':p.auto?' · 카드 자동결제':''}</p>`).join('')
 }
 export async function personPage(app,bar,key,tab){
  let d;const now=location.hash;try{d=await api('own.person',{key})}catch(e){return fail(app,bar,e)}

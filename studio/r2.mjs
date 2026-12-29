@@ -26,6 +26,19 @@ async function call(method,name,body,headers={}){
 const FOREVER='public, max-age=31536000, immutable'
 export const put=(name,body,type,cache=FOREVER)=>call('PUT',name,body,{'content-type':type,'cache-control':cache})
 export const drop=name=>call('DELETE',name)
+// 큰 영상은 고객 기기에서 R2로 바로 올린다. 크기와 형식까지 서명하므로 허락한 파일 말고는 올라가지 않는다. 10분 동안만 쓸 수 있다.
+const enc=v=>encodeURIComponent(v).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())
+export function presign(name,{size,type,headers={'content-length':String(size),'content-type':type},method='PUT',region='auto',at=new Date(),ttl=600,host=env('R2_ACCOUNT_ID')+'.r2.cloudflarestorage.com',path='/'+env('R2_BUCKET')+'/'+name,key=env('R2_ACCESS_KEY_ID'),secret=env('R2_SECRET_ACCESS_KEY')}={}){
+ const time=at.toISOString().replace(/[-:]|\.\d{3}/g,''),day=time.slice(0,8),scope=day+'/'+region+'/s3/aws4_request',all={...headers,host},names=Object.keys(all).sort()
+ const query=Object.entries({'X-Amz-Algorithm':'AWS4-HMAC-SHA256','X-Amz-Credential':key+'/'+scope,'X-Amz-Date':time,'X-Amz-Expires':String(ttl),'X-Amz-SignedHeaders':names.join(';')}).map(([k,v])=>enc(k)+'='+enc(v)).join('&')
+ const request=[method,path,query,names.map(k=>k+':'+all[k]+'\n').join(''),names.join(';'),'UNSIGNED-PAYLOAD'].join('\n')
+ return 'https://'+host+path+'?'+query+'&X-Amz-Signature='+createHmac('sha256',mac(mac(mac(mac('AWS4'+secret,day),region),'s3'),'aws4_request')).update(['AWS4-HMAC-SHA256',time,scope,sha(request)].join('\n')).digest('hex')
+}
+// 올라온 파일의 앞부분만 읽어 크기와 형식을 확인한다
+export async function peek(name){
+ const r=await call('GET',name,undefined,{range:'bytes=0-31'}),size=Number((r.headers.get('content-range')||'').split('/')[1])||0
+ return {size,type:r.headers.get('content-type')||'',head:Buffer.from(await r.arrayBuffer())}
+}
 // 공개 주소에 원본 번호를 드러내지 않는다. 같은 사진은 언제나 같은 이름이라 두 번 올려도 하나만 남는다.
 export const nameOf=id=>'p/'+sha('r2|'+id).slice(0,40)+'.webp'
 // 사진을 바꾼 직후에는 새 사진이 올라갈 때까지 예전 주소로 보인다

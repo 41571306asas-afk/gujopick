@@ -9,7 +9,7 @@ globalThis.fetch=async(u,o={})=>{
  const name=String(u).split('/gujopick/')[1];if(o.method==='PUT'){assert.equal(o.headers['content-type'],'image/webp');assert.match(o.headers['cache-control'],/immutable/);bucket.set(name,o.body)}else bucket.delete(name);return new Response('')
 }
 const {change,read,saveImage,siteOf}=await import('./database.mjs'),r2=await import('./r2.mjs'),{sync,clean,kick}=await import('./r2-photos.mjs'),{serveTrial}=await import('./trial.mjs')
-const img=n=>'img-'+String(n).repeat(64),src='data:image/jpeg;base64,'+Buffer.from('photo').toString('base64')
+const img=n=>'img-'+String(n).repeat(64),src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const order=(k,x={})=>({kind:'service',site:'ST-'+k,receipt:'PJ-'+k,uid:'u'+k,service:'홈페이지',status:'정식 운영',profile:{v2:true},design:{one:'가게'},trial:{key:k.repeat(36),start:new Date().toISOString(),end:new Date(Date.now()+3600000).toISOString()},images:{s1:img(1),s2:img(2)},photos:[],log:[],...x})
 for(const n of [1,2,3])await saveImage(img(n),src)
 await change(s=>{s.orders.push(order('a',{paid:'2026-12-30',publicKey:'a'.repeat(36)}),order('b',{status:'견적 제안'}),order('c',{paid:'2026-12-30',custom:{active:true,host:'shop.example.com'}}));return {}})

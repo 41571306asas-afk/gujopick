@@ -4,6 +4,7 @@ import {cleanInfo,image,fail,fill} from './model.mjs'
 import {cleanSize} from './size.mjs'
 import {cleanPay} from './pay-clean.mjs'
 import {cleanPop,cleanOrd,cleanFace} from './extra.mjs'
+import {cleanClip} from './film.mjs'
 import {allot,FACE,stockAlt} from './photos.mjs'
 import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
@@ -23,7 +24,7 @@ export function normalizeOrig(raw,{strict=false}={}){
  const T=raw.turn,turn=Object.fromEntries(['p','w','c'].map(k=>[k,T?.[k]]).filter(([,n])=>Number.isInteger(n)&&n>0&&n<1000))
  return {v:2,kind:'orig',...(Object.keys(turn).length?{turn}:{}),tpl:{id:clean(raw.tpl.id,40),version:clean(raw.tpl.version,20),title:clean(raw.tpl.title,40)},ind:{id:/^[a-z0-9-]{2,40}$/.test(raw.ind?.id)?raw.ind.id:'general',label:clean(raw.ind?.label,30)||'매장'},info:cleanInfo(raw.info,strict),
   theme:{c:pairs(raw.theme?.c,hex,40),...(hex(raw.theme?.bg)?{bg:hex(raw.theme.bg)}:{}),...cleanFace(raw.theme?.f)},t:pairs(raw.t,v=>typeof v==='string'?text(v):undefined,800),n:pairs(raw.n,num,80),i:pairs(raw.i,v=>image(v)||undefined,120),
-  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...cleanSize(raw.sz),...cleanOrd(raw.ord),...cleanPop(raw.pop),...cleanPay(raw.pay),...(raw.facts===true?{facts:true}:{}),...(raw.gap===1?{gap:1}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
+  l:pairs(raw.l,v=>Array.isArray(v)?v.slice(0,200).map(r=>cell(r)).filter(r=>r&&typeof r==='object'&&!Array.isArray(r)):undefined,80),hide:[...new Set((Array.isArray(raw.hide)?raw.hide:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<200))],...cleanSize(raw.sz),...cleanOrd(raw.ord),...cleanPop(raw.pop),...cleanClip(raw.clip,image),...cleanPay(raw.pay),...(raw.facts===true?{facts:true}:{}),...(raw.gap===1?{gap:1}:{}),...(raw.auto&&typeof raw.auto==='object'?{auto:{id:clean(raw.auto.id,40),...(raw.auto.one?{one:1}:{}),...(raw.auto.free?{free:1}:{}),...(raw.auto.x?{x:pairs(raw.auto.x,v=>typeof v==='string'?clean(v,300):undefined,20)}:{}),l:pairs(raw.auto.l,v=>typeof v==='string'?clean(v,12):undefined,80)},m:Object.fromEntries(Object.entries(raw.m||{}).slice(0,80).filter(([k,v])=>/^[\w./:-]{6,120}$/.test(k)&&image(v)).map(([k,v])=>[k,image(v)]))}:{}),form:[],sections:[],data:{},menu:[]}
 }
 // 견본에 있는 자리만, 정해진 종류의 값으로 남긴다.
 export function fit(raw,tpl){
@@ -82,7 +83,7 @@ function faceless(tpl,doc,pack){
  for(const [k,L] of Object.entries(tpl.l)){const rows=doc.l[k]||L.rows;if(!FACE.test(JSON.stringify(rows)))continue;doc.l[k]=doc.l[k]?swap(rows):rows.map((r,j)=>{const near=r.filter?.(x=>typeof x==='string'&&/[가-힣]/.test(x)&&x.length<=20)||[];return {$:j,...Object.fromEntries(L.f.filter(([c])=>r[c]!==undefined).map(([c])=>[c,swap(r[c],near)]))}})}
  Object.assign(doc,fit(doc,tpl))
 }
-export function imagesOrig(doc){const out=new Set();(function go(v){if(PIC(v)){for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l]);return [...out]}
+export function imagesOrig(doc){const out=new Set();(function go(v){if(PIC(v)){for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}else if(v&&typeof v==='object')Object.values(v).forEach(go)})([doc.i,doc.l,doc.clip]);return [...out]}
 const FACT=/후기|평점|별점|만족도|재방문|누적|\d[\d,]*\s*(명|곳|건|대|회|팀)\s*(이상|이|을|의|\+)|\d+\s*년\s*(동안|째|경력|연속|전통)|경력|수상|1위|최고|최대 할인|\d+\s*%|할인|쿠폰|1\+1|무료|보증|환불|당일|이벤트|한정|since\s*\d/i
 // 게시 전 점검. block 게시 불가, facts 사실인지 고객이 확인해야 하는 견본 문구, warn 안내
 export function reviewOrig(doc,tpl,{paid=false}={}){

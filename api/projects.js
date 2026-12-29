@@ -79,7 +79,15 @@ export default async function handler(req,res){
     return {id:row.receipt}
    }))
   }
+  if(b.action==='hostPlan')check(payMode()!=='off','카드 자동결제를 준비하고 있습니다. 준비가 끝나면 신청할 수 있습니다.',409)
   const result=await change(s=>project(s,u,b,!!preview))
+  // 용량 플랜: 카드가 없으면 카드 등록 화면으로 보내고, 더 큰 플랜으로 올리는 것은 등록한 카드로 바로 결제한다
+  if(b.action==='hostPlan'){
+   const find=async()=>(await read()).value.orders.find(x=>x.receipt===result.id);const o=await find()
+   if(!o.plan.auto?.on)return res.json({id:result.id,card:true})
+   if(o.plan.next?.now){const {bill}=await import('../pay/engine.mjs'),p=await bill(result.id).catch(e=>{if(!e.status)throw e;return {state:'failed',msg:e.message}});check(p?.state!=='failed','카드 결제가 되지 않아 쓰던 플랜을 그대로 둡니다. '+(p?.msg||''),409);check(p?.state==='paid','결제를 확인하고 있습니다. 잠시 뒤 새로고침해 주세요.',409);return res.json({id:result.id,done:'결제하고 플랜을 바꿨습니다.'})}
+   return res.json({id:result.id,done:o.plan.next?'다음 결제부터 바뀝니다.':'지금 플랜을 그대로 씁니다.'})
+  }
   if(!preview&&process.env.GP_PUSH==='enabled'&&!['expense','production','saveDraft','manage','restore','opened'].includes(b.action)){
    try{
     const s=(await read()).value
