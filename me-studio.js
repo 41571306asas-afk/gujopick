@@ -499,6 +499,9 @@ function letGo(){
  const n=aimNode();if(!n)return
  const to=n.getBoundingClientRect(),d=from.top-to.top
  n.animate([{transform:'translateY('+d+'px) scale(1.02)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})
+ // 놓은 블록이 화면 끝에 걸리면 보이는 곳으로 데려온다
+ const s=screen.getBoundingClientRect(),room=Math.max(24,(s.height-to.height)/2)
+ if(to.top<s.top+8||to.bottom>s.bottom-8)screen.scrollTo({top:screen.scrollTop+to.top-s.top-room,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 // 편집창 없이 테두리와 손잡이만 보이게 고른다 (휴대폰)
 function point(id){aim=id;site().querySelectorAll('.now').forEach(n=>n.classList.remove('now'));const n=aimNode();n?.classList.add('now');grips(n);place(false)}
