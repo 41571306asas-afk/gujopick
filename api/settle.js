@@ -43,6 +43,7 @@ export default async function handler(req,res){
   const b=req.body||{},sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
   if(payple.mode()==='off'&&b.op!=='sheet')return res.json({off:true})
   const receipt=()=>{check(/^[a-f0-9]{64}$/.test(b.receipt||''),'주문 주소가 맞지 않아요.');return b.receipt}
+  if(b.op==='can'){const h=String(b.handle||'').toLowerCase();check(/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h),'페이지 주소를 확인해 주세요.');return res.json(signed(await user('can','',{handle:h})))}
   if(b.op==='order'){
    let o=signed(await user('order','',{receipt:receipt()}))
    if(o.checking){await market.resolve(o.checking).catch(()=>{});o=signed(await user('order','',{receipt:b.receipt}))}

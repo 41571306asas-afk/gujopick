@@ -24,20 +24,21 @@ async function api(op,d={}){
  const r=await fetch('/api/settle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,receipt,...d})}),x=await r.json().catch(()=>({error:'주문을 확인하지 못했어요. 잠시 후 다시 해 주세요.'}));if(x.error)throw Error(x.error);return x}
 const lines=a=>'<dl>'+a.filter(x=>x&&x[1]).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
 const tick='<div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.3 4.3 8.7-9.3"/></svg></div>'
-const seller=d=>{const s=d.seller||{},biz=s.biz?s.biz.replace(/(\d{3})(\d{2})(\d{5})/,'$1-$2-$3'):'';return '<section><h2>판매자</h2>'+lines([['이름',esc(d.shop)],['대표자',esc(s.boss)],['사업자등록번호',esc(biz)],['연락처',esc(s.tel)],['주소',esc(s.addr)],['이메일',esc(s.email)]])+'<small style="margin-top:8px">이 상품은 '+esc(d.shop)+'에서 팔아요. 구조픽은 통신판매중개자로 거래 당사자가 아니며, 상품과 배송, 환불은 판매자가 책임져요.</small></section>'}
+const seller=d=>{const s=d.seller||{},biz=s.biz?s.biz.replace(/(\d{3})(\d{2})(\d{5})/,'$1-$2-$3'):'';return '<section><h2>판매자</h2>'+lines([['이름',esc(d.shop)],['대표자',esc(s.boss)],['사업자등록번호',esc(biz)],['연락처',esc(s.tel)],['주소',esc(s.addr)],['이메일',esc(s.email)]])+'<small style="margin-top:8px">'+(d.kind==='tip'?'이 후원금은 '+esc(d.shop)+'에게 전달돼요. 구조픽은 결제를 중개하며, 환불은 받는 분이 처리해요.':'이 상품은 '+esc(d.shop)+'에서 팔아요. 구조픽은 통신판매중개자로 거래 당사자가 아니며, 상품과 배송, 환불은 판매자가 책임져요.')+'</small></section>'}
 const word={requested:'판매자가 확인 중',approved:'카드 취소 중',completed:'환불 완료',rejected:'판매자가 거절'}
 function draw(d,note=''){
  const page='/'+encodeURIComponent(d.handle),slip=demo?'<button class="sub" data-reset>처음부터 다시 보기</button>':'<a class="go sub" href="/me/editor#receipt='+receipt+'">접수증 보기</a>'
+ const tip=d.kind==='tip'
  let h=demo?'<p class="test">예시 화면이에요. 실제로 결제되지 않아요.</p>':d.mode==='mock'?'<p class="test">시험 화면이에요. 실제로 결제되지 않아요.</p>':d.mode==='test'?'<p class="test">페이플 시험 환경이에요. 24시간 안에 자동 취소돼요.</p>':''
  if(d.paid){
   const ask=d.refunds.find(r=>['requested','approved'].includes(r.state))
-  h+='<h1>'+(d.left>0?'결제가 끝났어요':'환불이 끝났어요')+'</h1>'+(note?'<p class="bad" role="status">'+esc(note)+'</p>':'')+'<section>'+(d.left>0?tick:'')+'<p class="k">'+esc(d.label)+'</p><p class="sum">'+won(d.left>0?d.left:d.amount)+'</p>'+lines([['결제 시각',time(d.paid)],['카드',esc([d.card?.name,(d.card?.num||'').slice(-4)].filter(Boolean).join(' '))],d.kind==='goods'&&['배송',d.ship?.tracking?esc(d.ship.carrier+' '+d.ship.tracking):d.shipped?'발송했어요':'준비 중'],d.left<d.amount&&['환불한 금액',won(d.amount-d.left)]])+(d.left<=0?'<small>카드사에 따라 며칠 뒤 취소로 보여요.</small>':'')+slip+(/^https:/.test(d.card?.receipt||'')?'<a class="go sub" target="_blank" rel="noopener noreferrer" href="'+esc(d.card.receipt)+'">매출전표</a>':'')+'</section>'
+  h+='<h1>'+(d.left>0?tip?'응원을 보냈어요. 고마워요!':'결제가 끝났어요':'환불이 끝났어요')+'</h1>'+(note?'<p class="bad" role="status">'+esc(note)+'</p>':'')+'<section>'+(d.left>0?tick:'')+'<p class="k">'+esc(d.label)+'</p><p class="sum">'+won(d.left>0?d.left:d.amount)+'</p>'+lines([['결제 시각',time(d.paid)],['카드',esc([d.card?.name,(d.card?.num||'').slice(-4)].filter(Boolean).join(' '))],d.kind==='goods'&&['배송',d.ship?.tracking?esc(d.ship.carrier+' '+d.ship.tracking):d.shipped?'발송했어요':'준비 중'],d.left<d.amount&&['환불한 금액',won(d.amount-d.left)]])+(d.left<=0?'<small>카드사에 따라 며칠 뒤 취소로 보여요.</small>':'')+slip+(/^https:/.test(d.card?.receipt||'')?'<a class="go sub" target="_blank" rel="noopener noreferrer" href="'+esc(d.card.receipt)+'">매출전표</a>':'')+'</section>'
   if(d.refunds.length||d.left>0)h+='<section><h2>환불</h2>'+(d.refunds.length?lines(d.refunds.map(r=>[time(r.created),won(r.amount)+' '+word[r.state]])):'')+(ask?'<small>환불되면 결제한 카드로 취소돼요. 답이 늦으면 판매자에게 연락해 주세요.</small>':d.left>0?'<details><summary>환불 요청하기</summary><textarea aria-label="환불을 요청하는 이유" maxlength="200" placeholder="이유를 적어 주세요. 판매자에게 전달돼요."></textarea><p class="bad" role="alert" style="margin-top:10px"></p><button class="sub" data-ask>'+won(d.left)+' 환불 요청</button></details>':'')+'</section>'
  }else if(d.checking)h+='<h1>결제를 확인하고 있어요</h1><section><p>카드사 승인 결과를 확인하는 중이에요. 다시 결제하지 말고 잠시 기다려 주세요.</p><button data-again>지금 확인하기</button></section>'
  else if(d.open){
   const l=back&&d.last,why=l?.state==='failed'?(l.code==='close'?'결제를 마치지 않고 창을 닫았어요. 결제되지 않았어요.':'결제되지 않았어요. '+(l.msg||'카드 정보를 확인해 주세요.')):''
   h+='<h1>결제하기</h1>'+(why?'<p class="bad" role="alert">'+esc(why)+'</p>':'')+'<section><p class="k">'+esc(d.label)+(d.qty>1?' '+d.qty+(d.kind==='reservation'?'명':'개'):'')+'</p><p class="sum">'+won(d.amount)+'</p>'+(d.use?'<small>이용일 '+esc(d.use)+'</small>':'')+'<label><input type="checkbox" data-agree><span>주문 내용과 판매자 정보를 확인했고, <a href="/terms" target="_blank" rel="noopener">이용약관</a>과 결제 진행에 동의해요.</span></label><p class="bad" role="alert" style="margin-top:14px" data-no></p><button data-pay>'+won(d.amount)+' 카드로 결제</button></section>'
- }else h+='<h1>카드로 결제할 수 없는 주문이에요</h1><section>'+lines([['상품',esc(d.label)],['금액',won(d.amount)]])+'<small>'+(d.state==='cancelled'?'취소된 주문이에요.':'결제 방법은 판매자에게 확인해 주세요.')+'</small>'+slip+'</section>'
+ }else h+='<h1>카드로 결제할 수 없는 주문이에요</h1><section>'+lines([['상품',esc(d.label)],['금액',won(d.amount)]])+'<small>'+(d.late?'결제 시간이 지났어요. 페이지로 돌아가 다시 주문해 주세요.':d.state==='cancelled'?'취소된 주문이에요.':'결제 방법은 판매자에게 확인해 주세요.')+'</small>'+slip+'</section>'
  app.innerHTML=h+seller(d)+(demo?'<a class="go sub" style="background:none" href="/me">구조픽 ME로 가기</a>':'<a class="go sub" style="background:none" href="'+page+'">'+esc(d.shop)+' 페이지로 돌아가기</a>');scrollTo(0,0)
  const $=s=>app.querySelector(s),run=async(b,no,fn)=>{if(b.disabled)return;b.disabled=true;if(no)no.textContent='';try{await fn()}catch(e){if(no)no.textContent=e.message;else alert(e.message)}finally{b.disabled=false}}
  if($('[data-reset]'))$('[data-reset]').onclick=()=>{delete show.paid;show.refunds=[];draw(show)}
@@ -58,6 +59,9 @@ async function pay(){
 }
 async function load(){const d=await api('order');if(d.off)throw Error('카드 결제는 아직 준비 중이에요.');draw(d)}
 const fail=e=>{app.innerHTML='<h1>주문을 열지 못했어요</h1><section><p>'+esc(e.message)+'</p><button data-r>다시 열기</button></section>';app.querySelector('[data-r]').onclick=()=>load().catch(fail)}
-receipt||demo?load().catch(fail):fail(Error('접수증에 있는 결제 단추로 다시 들어와 주세요.'))
+// 페이지에서 금액과 판매자 정보를 확인하고 동의한 뒤 넘어온 손님은 단추를 다시 누르지 않고 바로 결제창을 연다. 창을 닫고 돌아오면 이 화면에서 다시 결제할 수 있다
+let go='';try{go=sessionStorage.getItem('gp-me-go');sessionStorage.removeItem('gp-me-go')}catch{}
+const quick=async()=>{await load();const b=app.querySelector('[data-pay]');if(!b)return;app.querySelector('[data-agree]').checked=true;b.click()}
+receipt&&go===receipt&&!back?quick().catch(fail):receipt||demo?load().catch(fail):fail(Error('접수증에 있는 결제 단추로 다시 들어와 주세요.'))
 })()
 </script></body></html>
