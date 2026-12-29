@@ -8,7 +8,7 @@ import {identity} from '../studio/identity.mjs'
 import {preview,read,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
-import {hotList,hotAction} from '../studio/hot.mjs'
+import {hotList,hotAction,startList} from '../studio/hot.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 export default async function handler(req,res){
@@ -21,6 +21,9 @@ export default async function handler(req,res){
   if(req.method==='GET'&&req.query?.hot==='1'){const ids=await hotList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json({ids})}
   // 관리자에게만 '노출 교체' 단추를 보이려고 묻는다. 로그인하지 않은 손님은 바로 아니라고 답하고, 저장 권한은 hot.save 에서 다시 확인한다.
   if(req.method==='GET'&&req.query?.hot==='me'){const u=await identity(req);return res.json(u?.role==='owner'?{admin:true,ids:await hotList()}:{admin:false,user:!!u})}
+  // 홈페이지 만들기 첫 화면: 휴대폰 네 자리, HOT 다섯 자리, 디자인 순서. 손님 것은 1분 담아 두고, 대표가 고칠 때는 방금 저장한 값을 준다.
+  if(req.method==='GET'&&req.query?.hot==='start'){const v=await startList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json(v)}
+  if(req.method==='GET'&&req.query?.hot==='edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await startList())}
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)

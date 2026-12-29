@@ -36,8 +36,7 @@ export async function guides({publish,esc,write}){
  const top=list.filter(t=>Number(popular[t.slug])>0).sort((a,b)=>popular[b.slug]-popular[a.slug]).slice(0,3)
  const picks=top.length?top:list.filter(t=>t!==featured).slice(0,3)
  const chips=['전체',...topics.map(t=>t[0])].map((c,i)=>`<button type="button" aria-pressed="${i===0}" data-id="${i-1}">${c}</button>`).join('')
- const form='<dialog aria-label="홈페이지 시안 신청"><button type="button" id="closeApply">닫기 ×</button><iframe title="시안 신청서"></iframe></dialog>'
- const apply='<a data-apply href="/order.html#apply">홈페이지 무료 시안 신청 ↗</a>'
+  const apply='<a href="/maker.html#/new">홈페이지 만들어 보기 ↗</a>'
  const title='구조픽 가이드'
  publish('/insights',title,'가게를 알리고 예약과 주문을 늘리는 데 필요한 홈페이지, 플레이스, 광고 운영 방법을 살펴보세요.',`
  <section class="spot"><a class="heroGuide" href="${url(featured)}"><img src="/search/guide-feature.webp" alt="" width="880" height="1172" fetchpriority="high"><div><b>추천 가이드</b><h2>${esc(featured.title)}</h2><strong>가이드 읽기 <span aria-hidden="true">↗</span></strong></div></a>
@@ -53,7 +52,7 @@ export async function guides({publish,esc,write}){
   ${t.sections.map(([q,r],i)=>`<h2 id="part-${i}">${esc(q)}</h2><p>${esc(r)}</p>`).join('')}
   <h2>자주 묻는 질문</h2>${t.faq.map(([q,r])=>`<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}
   <h2>참고 자료</h2>${t.sources.map(([n,u])=>`<a class="ref" href="${esc(u)}">${esc(n)} ↗</a>`).join('')}
-  <div class="action"><h2>${t.topic===0?'우리 가게 시안을 먼저 확인해 보세요':'직접 적용해 보세요'}</h2>${service==='/order.html'?apply+'<a href="/examples">업종별 견본 보기</a>':'<a href="'+service+'">'+label+' ↗</a>'+apply}</div></article>${form}
+  <div class="action"><h2>${t.topic===0?'우리 가게 홈페이지를 먼저 만들어 보세요':'직접 적용해 보세요'}</h2>${service==='/maker.html#/new'?apply+'<a href="/examples">업종별 견본 보기</a>':'<a href="'+service+'">'+label+' ↗</a>'+apply}</div></article>
   <h2>관련 가이드</h2><div class="grid">${cards(related)}</div><a class="all" href="/insights">← 전체 가이드 보기</a>`,
   {group:['/insights',title],guide:true,post:t,photo:image(t),questions:t.faq,keywords:[cat(t),...(t.keywords||[]),t.title].join(', ')})
  }
