@@ -6,6 +6,7 @@ import {identity,qaAuth} from '../studio/identity.mjs'
 import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import sharp from 'sharp'
+import {mode as payMode} from '../pay/payple.mjs'
 export default async function handler(req,res){
  if(serviceCors(req,res,'studio'))return
  res.setHeader('Cache-Control','private, no-store')
@@ -17,7 +18,7 @@ export default async function handler(req,res){
   const {op}=b
   if(preview&&['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,b))
   const user=await identity(req)
-  const info={test:!!preview}
+  const info={test:!!preview,pay:payMode()!=='off'}
   const bank=async()=>preview?{account:'351-****-****-73',bank:'농협',holder:'전자마켓'}:(await read('bank')).value
   if(op==='ready'){
    const cfg=await bank()

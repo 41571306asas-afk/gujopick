@@ -52,7 +52,7 @@ export function opsPanel(E,T){
  }
  async function statsLoad(){if(T.trial)return;try{stats=await T.api('site.stats',{id:T.id})}catch(e){const b=$('[data-stats]',T.panel);if(b)b.innerHTML=`<p class="hint">${h(e.message)}</p>`;return}const b=$('[data-stats]',T.panel);if(b)b.innerHTML=statsBox()}
  // ---- QR코드
- const qrBox=()=>qr?`<div class="qr"><img src="${qr.src}" alt="홈페이지로 가는 QR코드"><p>${h(qr.url.replace(/^https?:\/\//,''))}</p></div>${qr.paid?'':'<p class="hint">무료 공개는 1시간 뒤 닫힙니다. 결제하면 같은 QR코드로 다시 열립니다.</p>'}<div class="acts"><button type="button" data-qrd="code">QR코드 내려받기</button><button type="button" class="go" data-qrd="card">매장 안내물 내려받기</button></div>`:'<p class="hint">휴대폰 카메라로 찍으면 홈페이지가 열립니다. 매장 문, 계산대, 명함에 붙여 보세요.</p><button type="button" data-qrmake>QR코드 만들기</button>'
+ const qrBox=()=>qr?`<div class="qr"><img src="${qr.src}" alt="홈페이지로 가는 QR코드"><p>${h(qr.url.replace(/^https?:\/\//,''))}</p></div>${qr.paid?'':'<p class="hint">무료 공개는 처음 공개한 때부터 하루 뒤 닫힙니다. 결제하면 같은 QR코드로 다시 열립니다.</p>'}<div class="acts"><button type="button" data-qrd="code">QR코드 내려받기</button><button type="button" class="go" data-qrd="card">매장 안내물 내려받기</button></div>`:'<p class="hint">휴대폰 카메라로 찍으면 홈페이지가 열립니다. 매장 문, 계산대, 명함에 붙여 보세요.</p><button type="button" data-qrmake>QR코드 만들기</button>'
  const save=(src,name)=>{const a=document.createElement('a');a.href=src;a.download=name;document.body.append(a);a.click();a.remove()}
  async function poster(){
   const W=1748,H=2480,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',shop=E.doc.info.shop||'홈페이지'

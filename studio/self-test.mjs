@@ -21,7 +21,7 @@ const data={consent:true,profile:{shop:'시험',template:'hair',registration:'00
 assert.throws(()=>run(u,'selfPublish',{...data,consent:false}))
 id=run(u,'selfPublish',data)
 const site=()=>s.orders[0]
-assert.equal(Date.parse(site().trial.end)-Date.parse(site().trial.start),3600000)
+assert.equal(Date.parse(site().trial.end)-Date.parse(site().trial.start),86400000)
 assert(!businessPage(site().profile).includes('<script>throw'))
 assert.throws(()=>run(v,'selfEdit',data))
 assert.throws(()=>run(v,'selfPublish',data))

@@ -3,7 +3,7 @@ const gpDesign=Ce.find(v=>v.id===gpCompany.template)
 const gpMobile=/휴대폰|스마트폰|중고폰|핸드폰|아이폰/.test(gpCompany.industry)
 const gpAction=gpMobile?'중고폰 매입 상담':/구매|판매|쇼핑/.test(gpCompany.industry)?'구매 문의':/예약|미용|뷰티|숙박|식당|네일/.test(gpCompany.industry)?'예약 문의':'상담 문의'
 const gpCollection=gpMobile?'취급 기종':gpCompany.industry+' 안내'
-const gpLegal='대표 '+gpCompany.representative+' · 사업자등록번호 '+gpCompany.registration+(gpCompany.email?' · '+gpCompany.email:'')
+const gpLegal='대표 '+gpCompany.representative+(gpCompany.registration?' · 사업자등록번호 '+gpCompany.registration:'')+(gpCompany.email?' · '+gpCompany.email:'')
 const gpTel='tel:'+gpCompany.phone.replace(/\D/g,'')
 const gpMap=gpCompany.place||(gpCompany.address?'https://map.naver.com/p/search/'+encodeURIComponent(gpCompany.address):'')
 function gpCall(){location.href=gpTel}

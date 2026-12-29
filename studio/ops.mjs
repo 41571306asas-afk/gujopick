@@ -74,7 +74,7 @@ export function action(s,u,b){
  const o=s.creditOrders.find(x=>x.receipt===id)
  need(o&&(admin||o.uid===u.id),'충전 내역을 확인하세요.')
  if(op==='voidBuy'){
-  need(!o.paid&&o.status==='입금 대기','입금 전 신청만 취소 가능합니다.')
+  need(!o.paid&&!o.paying&&o.status==='입금 대기','입금 전 신청만 취소 가능합니다.')
   o.status='취소됨';record(s,u,o,'충전 신청 취소',0,reason,key);return {}
  }
  need(o.paid&&o.bankCode,'입금 확인된 충전만 환불할 수 있습니다.')

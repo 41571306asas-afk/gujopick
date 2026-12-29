@@ -8,7 +8,7 @@ const gpPictures=['cover','second','third','fourth','fifth','space'].map(k=>picB
 const gpPic=n=>gpPictures[n%gpPictures.length]||picBiz.logo||'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="900" height="700"%3E%3Crect width="100%25" height="100%25" fill="%232c383c"/%3E%3C/svg%3E'
 const phoneLink='tel:'+pBiz.phone.replace(/\D/g,'')
 const mobileShop=/중고폰|스마트폰|휴대폰|핸드폰/.test(pBiz.industry)
-const gpData={N:pBiz.shop,I:pBiz.industry,H:pBiz.tagline||pBiz.shop,D:pBiz.intro||pBiz.industry,P:pBiz.phone,L:pBiz.address||'전화 문의',R:pBiz.closed||'전화 문의',T:pBiz.hours||'전화 문의',G:mobileShop?'취급 기종':'상품 · 서비스',J:mobileShop?'모델명과 상태에 따라 금액이 달라질 수 있어요.':'세부 조건은 문의해 주세요.',Q:mobileShop?'매입 상담':'상담 문의',q:mobileShop?'기종과 용량, 상태를 알려주세요.':'궁금한 항목을 알려주세요.',F:pBiz.shop+' · 대표 '+pBiz.representative+' · '+pBiz.registration}
+const gpData={N:pBiz.shop,I:pBiz.industry,H:pBiz.tagline||pBiz.shop,D:pBiz.intro||pBiz.industry,P:pBiz.phone,L:pBiz.address||'전화 문의',R:pBiz.closed||'전화 문의',T:pBiz.hours||'전화 문의',G:mobileShop?'취급 기종':'상품 · 서비스',J:mobileShop?'모델명과 상태에 따라 금액이 달라질 수 있어요.':'세부 조건은 문의해 주세요.',Q:mobileShop?'매입 상담':'상담 문의',q:mobileShop?'기종과 용량, 상태를 알려주세요.':'궁금한 항목을 알려주세요.',F:pBiz.shop+' · 대표 '+pBiz.representative+(pBiz.registration?' · '+pBiz.registration:'')}
 for(let i=0;i<3;i++){const v=gpItem(i);gpData['ABC'[i]]=v.name;gpData['abc'[i]]=v.desc;gpData['XYZ'[i]]=v.price}
 const gpDay=Array.from({length:6},(_,i)=>({t:'0'+(i+1),label:gpItem(i).name,title:gpItem(i).name,desc:gpItem(i).desc,img:gpPic(i)}))
 const gpEscape=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')

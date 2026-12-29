@@ -14,7 +14,7 @@ if(process.env.GP_REF){
  https.default.request=fake
 }
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
-const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default}
+const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
 const server=http.createServer(async(q,r)=>{
@@ -32,7 +32,7 @@ const server=http.createServer(async(q,r)=>{
   if(path==='/qa/expire'){await change(s=>{for(const o of s.orders)if(o.trial&&!o.paid)o.trial.end=new Date(Date.now()-1000).toISOString();return {}});return r.json({ok:true})}
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
-   const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}
+   const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
    const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
    return await fns[path]({method:q.method,headers,query,body},r)
   }

@@ -264,7 +264,10 @@ async function init(){
  if(params.has('demoHistory'))return demoHistory()
  if(params.has('booking')||params.has('manageBooking'))return bookingPage(params.get('booking')||params.get('manageBooking'),params.has('manageBooking'))
  if(receipt)return checkout('me',receipt)
- if(params.has('main'))return checkout('main',params.get('main'))
+ if(params.has('main')||params.has('plan')){
+  const {open}=await import('/pay.js'),plan=params.has('plan')
+  return open(params.get('main')||params.get('plan'),plan,params.get('pay'),()=>plan?list():checkout('main',params.get('main')))
+ }
  if(params.has('shop'))return store(params.get('shop'),'shop')
  if(params.has('me'))return store(params.get('me'),'me')
  return list()

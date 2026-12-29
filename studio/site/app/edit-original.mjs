@@ -82,6 +82,16 @@ export function originalEditor(E,tpl,T){
  const zoneBody=i=>{const T=texts(i),L=listsOf(i);return `${L.map(([k,l])=>`<button type="button" class="link" data-golist="${h(k)}">${h(names().auto?names().kind(k):l.label)} 고치기</button>`).join('')}${T.map(textField).join('')}`||'<p class="hint">이 구역의 글자는 업체 정보에서 자동으로 들어갑니다.</p>'}
  // 구역에 딸리지 않은 묶음(영상 위 문구, 작업과 가격 등)
  const loose=()=>{const K=Object.entries(tpl.l).filter(([k,L])=>!(L.s>=0)&&L.rows.length&&L.f.some(([,,s])=>s.t!=='id')&&names().listOn(k));return K.length?`<div class="loose">${K.map(([k,L])=>`<button type="button" data-golist="${h(k)}">${h(names().list(k))} <small>${(E.doc.l[k]||L.rows).length}</small></button>`).join('')}</div>`:''}
+ // 바꿀 수 있는 사진 자리 [위치, 지금 값, 모양, 이름, 구역]. 화면에 나오는 순서대로 준다.
+ const where=L=>L.s>=0?L.s:L.main===undefined?99:2 // 구역이 적혀 있지 않은 큰 상품 목록은 첫 화면 바로 다음으로 본다
+ X.slots=()=>{
+  const out=[];for(const [k,s] of Object.entries(tpl.i).sort((a,b)=>(a[1].s??99)-(b[1].s??99)))if(!s.g&&!(s.off===1||s.off&&!E.doc.auto)&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,names().pic(k),/^첫 화면/.test(names().pic(k))?-1:s.s??99])
+  const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made||names().auto&&o?.[c]===undefined)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'&&!names().auto?' · '+n:''),where(L)]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
+  for(const [k,L] of Object.entries(tpl.l))if(names().listOn(k)&&names().zoneOn(L.s))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n,where(L)]);go(k,L,r,i,L.f,['l',k,i],r,n)})
+  return out
+ }
+ // 아직 내 사진이 아닌 자리. 화면 위쪽 구역부터, 같은 구역에서는 큰 사진 다음에 목록 사진 순서로 채운다.
+ X.blank=()=>X.slots().map((x,i)=>[x,i]).filter(([[,v]])=>!mine(v)).sort(([a,i],[b,j])=>a[4]-b[4]||i-j).map(([[p,,,l]])=>({path:JSON.stringify(p),label:l}))
  // ---- 구역 순서: 화면이 알려 준 묶음(X.turn) 안에서 보이는 순서만 바꾼다.
  const seen=i=>{const s=tpl.s[i];return (texts(i).length+listsOf(i).length||!s.lock)&&names().zoneOn(i)}
  const turnable=()=>new Set(X.turn?.ok?X.turn.list.filter(x=>x.m&&(x.z<0||tpl.s[x.z]&&seen(x.z)&&(!x.h||E.doc.hide.includes(x.z)))).map(x=>x.z):[])
@@ -102,10 +112,8 @@ export function originalEditor(E,tpl,T){
    return `<h2>목록</h2><p>이름과 가격을 여기서 고치면 화면 곳곳에 함께 반영됩니다.</p><label>고칠 내용<select data-xlist>${K.map(k=>`<option value="${h(k)}" ${k===X.list?'selected':''}>${h(names().list(k))} (${(E.doc.l[k]||tpl.l[k].rows).length})</option>`).join('')}${money?`<option value="#n" ${X.list==='#n'?'selected':''}>금액과 할인 규칙</option>`:''}</select></label><div style="margin-top:14px">${listBody(X.list)}</div>`
   },
   photos(){
-   const out=[];for(const [k,s] of Object.entries(tpl.i).sort((a,b)=>(a[1].s??99)-(b[1].s??99)))if(!s.g&&!(s.off===1||s.off&&!E.doc.auto)&&!(s.s>=0&&E.doc.hide.includes(s.s)))out.push([['i',k],E.doc.i[k]??s.v,s,names().pic(k)])
-   const go=(k,L,r,i,f,path,o,name)=>{for(const [c,n,s] of f)if(s.made||names().auto&&o?.[c]===undefined)continue;else if(s.t==='img')out.push([[...path,c],o?.[c],s,name+(n&&n!=='사진'&&!names().auto?' · '+n:'')]);else if(s.t==='rows')(o?.[c]||[]).forEach((x,j)=>go(k,L,r,i,s.f,[...path,c,j],x,name+' '+(j+1)))}
-   for(const [k,L] of Object.entries(tpl.l))if(names().listOn(k)&&names().zoneOn(L.s))(E.doc.l[k]||L.rows).forEach((r,i)=>{const n=nameOf(k,r,i);if(L.pic)out.push([['l',k,i,'$pic'],r.$pic,{},n]);go(k,L,r,i,L.f,['l',k,i],r,n)})
-   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
+   const out=X.slots()
+   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p>${out.length>1?T.many():''}<div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
    const C=Object.entries(tpl.c),now=colors(tpl,E.doc);return `<h2>디자인</h2>${T.paper()}<hr class="sep">${T.again()}${T.sizeBox()}<hr class="sep"><h3>글꼴</h3><div class="opt">${[['','원래 글꼴'],...Object.entries(FACES).map(([k,f])=>[k,f.label])].map(([k,l])=>`<button type="button" data-face="${k}" aria-pressed="${(E.doc.theme.f||'')===k}">${l}</button>`).join('')}</div><hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(now[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`

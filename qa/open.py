@@ -1,4 +1,4 @@
-"""고객 한 명의 전체 흐름: 만들기 → 고치기 → 다시 접속 → 1시간 무료 공개 → 방문자 문의 → 만료 → 결제 확인 → 같은 주소 복구.
+"""고객 한 명의 전체 흐름: 만들기 → 고치기 → 다시 접속 → 하루 무료 공개 → 방문자 문의 → 만료 → 결제 확인 → 같은 주소 복구.
 먼저 GP_REF=<시험 사이트 폴더> node qa/maker-server.mjs 4173 을 띄운다. 실제 결제와 외부 전송은 없다."""
 import asyncio,sys,re,os,json
 from playwright.async_api import async_playwright
@@ -38,7 +38,7 @@ async def run(br,W,H,tag,q,ref,price):
   for k,v in [('address','인천 남동구 예술로 149'),('hours','평일 10:00–19:00'),('email','a@example.com')]:
    if await p.locator(f'dialog[open] [name={k}]').count() and not await p.input_value(f'dialog[open] [name={k}]'):await p.fill(f'dialog[open] [name={k}]',v)
   await p.click('dialog[open] .go');await p.wait_for_selector('dialog[open] [name=how]')
- t=await p.inner_text('dialog[open]');await shot('publish');ok(n+'공개 전에 1시간과 결제 금액 안내','1시간' in t and f'{price:,}원' in t)
+ t=await p.inner_text('dialog[open]');await shot('publish');ok(n+'공개 전에 하루와 결제 금액 안내','하루 무료로 공개' in t and f'{price:,}원' in t)
  for c in await p.locator('dialog[open] input[type=checkbox][required]').all():await c.check()
  await p.click('dialog[open] .go');await opened(p);link=await p.input_value('dialog[open] input[readonly]');await shot('opened');await p.evaluate("document.querySelector('dialog[open]').close()")
  ok(n+'편집 화면에 남은 시간',('무료 공개' in await p.inner_text('.left')) if await p.locator('.left:visible').count() else False)
@@ -64,7 +64,7 @@ async def run(br,W,H,tag,q,ref,price):
   await p.click('[data-tab=history]');await p.wait_for_selector('[data-ver]');await p.click('[data-ver="1"]');await p.wait_for_selector('[data-back]');await p.wait_for_timeout(500);await p.click('[data-back]');await p.wait_for_timeout(1200);ok(n+'이전에 공개한 내용으로 되돌리기','제가 고친 제목' in await f.locator('h1').first.inner_text())
   await p.click('[data-a=undo]');await p.wait_for_timeout(500);ok(n+'되돌리기 취소','두 번째 제목' in await f.locator('h1').first.inner_text());await saved(p)
  # 만료
- await p.evaluate("fetch('/qa/expire')");await p.wait_for_timeout(300);r=await v.reload();t=await v.inner_text('body');await v.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-end.png');ok(n+'1시간 뒤 본문 차단',r.status==410 and '두 번째 제목' not in await v.content(),r.status)
+ await p.evaluate("fetch('/qa/expire')");await p.wait_for_timeout(300);r=await v.reload();t=await v.inner_text('body');await v.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-end.png');ok(n+'무료 공개가 끝난 뒤 본문 차단',r.status==410 and '두 번째 제목' not in await v.content(),r.status)
  await p.reload();await p.wait_for_selector('.ed');await p.wait_for_timeout(1200);ok(n+'만료 뒤에도 주인은 편집 가능','두 번째 제목' in await p.frame_locator('.frame').locator('h1').first.inner_text())
  # 결제 신청 → 관리자 확인
  await p.click('[data-a=publish]:not(.left)');await p.wait_for_selector('dialog[open] [name=signer]');t=await p.inner_text('dialog[open]');await shot('pay');ok(n+'만료 뒤 결제 금액 '+f'{price:,}',f'{price:,}원' in t and '같은 주소' in t)

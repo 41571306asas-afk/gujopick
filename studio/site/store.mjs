@@ -4,8 +4,8 @@ import {read,change,saveImage,preview} from '../database.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
-import {businessOrder,openTrial,quoteOf,triedBefore} from '../self-orders.mjs'
-import {isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
+import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
+import {FREE,isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
@@ -21,6 +21,7 @@ import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
 import {HITS,today} from './extra.mjs'
 import {tell,alertAction} from './alerts.mjs'
+import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
@@ -66,10 +67,10 @@ async function linkPhotos(u,id,row){
  if(want.join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:''}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
 const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
 
-// 게시(open)는 처음이면 1시간 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
+// 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
 // 견적 금액은 언제나 지금 공개하려는 시안에서 다시 구하므로, 결제 뒤 열리는 화면과 금액이 어긋나지 않는다.
 function publishState(s,u,id,doc,now,{open=true}={}){
  const site=own(s,u,id),info=doc.info,way=wayOf(doc,site.way)
@@ -79,16 +80,16 @@ function publishState(s,u,id,doc,now,{open=true}={}){
  let o=service(s,site),first=!o
  if(first){
   o=businessOrder(s,u,profile,!!preview,now,{way,open});o.site=id;o.status='견적 제안'
-  note('견적 제안',open?'홈페이지 1시간 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
+  note('견적 제안',open?'홈페이지 '+FREE+' 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
  }else{
   must(o.status!=='취소됨'&&!expired(o),'취소한 신청입니다. 새 홈페이지로 시작하거나 문의해 주세요.')
-  must(o.shop===info.shop&&o.profile.registration===info.registration,'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
+  must(o.shop===info.shop&&sameNumber(o.profile,info.registration),'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
   if(o.paid)must(priceOf(way)<=o.quote.price,`참고 사이트 디자인은 총 ${PLANS.url.price.toLocaleString('ko-KR')}원 상품입니다. 이미 결제한 홈페이지에 적용하려면 문의해 주세요.`)
   else{
    if(o.quote.price!==priceOf(way))must(o.status!=='입금 대기','입금 확인을 기다리는 동안에는 제작 방식을 바꿀 수 없습니다. 내 프로젝트에서 입금 신청을 되돌린 뒤 다시 시도해 주세요.')
    if(open){
-    if(o.trial.start===null){must(!triedBefore(s,info.registration,o),'이미 무료로 공개해 본 사업자번호입니다. 결제하고 바로 공개해 주세요.');Object.assign(o.trial,openTrial(now));note('홈페이지 1시간 무료 공개')}
-    else must(live(o),'무료 공개 1시간이 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
+    if(o.trial.start===null){must(!triedBefore(s,{...profile,uid:u.id},o),TRIED(info.registration)+' 결제하고 바로 공개해 주세요.');Object.assign(o.trial,openTrial(now));note('홈페이지 '+FREE+' 무료 공개')}
+    else must(live(o),'무료 공개가 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
    }
    if(o.quote.price!==priceOf(way)||o.way!==way){o.quote=quoteOf(way,now);o.way=way;note('제작 방식 변경',PLANS[way].label+' · '+o.quote.price.toLocaleString('ko-KR')+'원')}
   }
@@ -132,7 +133,7 @@ export async function siteAction(u,b){
  const sameWay=async d=>{const way=wayOf(d,isRefer(d)?'':site.way==='trade'?'trade':'sample');if(way!==(site.way||'sample')||d.tpl.id!==site.tpl.id)await change(s=>{const o=own(s,u,id);o.way=way;o.tpl={id:d.tpl.id,version:d.tpl.version,title:d.tpl.title};return {}})}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)

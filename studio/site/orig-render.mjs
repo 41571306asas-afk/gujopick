@@ -42,10 +42,12 @@ const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
 // 고객이 하나씩 고른 색이 먼저, 그다음이 배경색 고르기로 정한 색
 export const colors=(tpl,doc)=>({...paperTokens(tpl,doc.theme?.bg),...doc.theme?.c})
+// 업체가 채우라고 적어 둔 안내는 편집할 때만 보이고 공개 화면에는 나오지 않는다.
+const TODO='통신판매업신고 번호를 적어 주세요'
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
  const w=words(doc.info),gap=gaps(doc),put=v=>flat(say(gap(v),w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.gap&&['address','hours','closed','registration','owner','email'].some(k=>!doc.info[k])?{gap:1}:{}),...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
- for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
+ for(const [k,s] of Object.entries(tpl.t))if(s.j){if(s.v===TODO&&!doc.t?.[k]&&!o.edit){D.t[k]='';continue}const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  const C=colors(tpl,doc);for(const [k,s] of Object.entries(tpl.c))if(s.j&&C[k])(D.c??={})[k]=C[k]
  for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])
@@ -73,8 +75,8 @@ function spots(doc,o){const out=[],seen=new Set();(function go(v){if(PIC(v)){con
 export function hideCss(tpl,doc){return [...new Set([...(doc.hide||[]),...(doc.gap&&!doc.info?.address&&tpl.auto?.map||[])])].map(n=>{const s=tpl.s[n];if(!s)return '';return `${s.path||`[data-gps="${n}"]`}{display:none!important}`+(s.id?`a[href="#${s.id}"]{display:none!important}`:'')}).join('')}
 export function meta(tpl,doc,o={}){
  const i=doc.info,w=words(i),region=(i.address||'').split(' ').slice(0,2).map(x=>x.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')).join(' ').trim(),label=doc.ind?.label||tpl.category
- const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>fill(textOf(tpl,doc,k),w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
- const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||'',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
+ const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>textOf(tpl,doc,k)).filter(v=>!/\{(registration|owner)\}/.test(v)).map(v=>fill(v,w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
+ const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||[i.shop,label].filter(Boolean).join(' ')+' 안내',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
  const pic=Object.keys(tpl.i).map(k=>doc.i?.[k]).find(Boolean),image=pic&&o.image?.(pic.src),origin=o.canonical?new URL(o.canonical).origin:'https://gujo.me',abs=u=>/^https?:/.test(u)?u:/^data:/.test(u)?'':origin+u
  const main=Object.entries(tpl.l).find(([,s])=>s.main),names=main?rowsOf(tpl,doc,main[0]).map(r=>fill(r[main[1].main]||'',w)).filter(Boolean).slice(0,20):[]
  const prune=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v&&!(Array.isArray(v)&&!v.length)))
