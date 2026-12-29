@@ -43,6 +43,9 @@ const server=http.createServer(async(q,r)=>{
    }
    return r.json(out)
   }
+  if(path==='/qa/bill'){ // 두 주가 지난 것처럼 수수료를 청구한다. late 를 주면 기한까지 지난 것으로 만든다: ?late=ST-…
+   const O=await mod('shop/orders.mjs'),F=await mod('shop/fees.mjs'),t=Date.now()+15*86400000;const out=await O.billDues(F.kday(t),t);if(query.late)await change(v=>{for(const d of v.dues||[])if(d.state==='unpaid')d.until='2020-01-01';return {value:v}},'doc-'+digest('shop|'+query.late));return r.json(out)
+  }
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))

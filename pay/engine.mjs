@@ -13,7 +13,7 @@ export const attempt=async oid=>{const v=(await read(key(oid))).value;return v?.
 const mark=(oid,fn)=>change(v=>{check(v,'결제 기록이 없습니다.',404);return fn(v)||{}},key(oid))
 export const memberNo=uid=>BigInt('0x'+digest('payer|'+uid).slice(0,14)).toString()
 // 결과를 적는 곳. 구조픽 주문은 ledger.mjs, 고객 홈페이지에서 들어온 주문(GPS)은 shop/orders.mjs 이다.
-const book=p=>p.type==='shop'?shop.book(p):{lock:()=>change(s=>ledger.lock(s,p)),unlock:()=>change(s=>ledger.unlock(s,p)),settle:()=>change(s=>ledger.settle(s,p)),refund:r=>change(s=>ledger.refund(s,p,r)),warn:m=>change(s=>ledger.warn(s,p,m))}
+const book=p=>p.type==='shop'?shop.book(p):p.type==='due'?shop.dueBook(p):{lock:()=>change(s=>ledger.lock(s,p)),unlock:()=>change(s=>ledger.unlock(s,p)),settle:()=>change(s=>ledger.settle(s,p)),refund:r=>change(s=>ledger.refund(s,p,r)),warn:m=>change(s=>ledger.warn(s,p,m))}
 const log=(what,e)=>console.warn('pay',what,String(e?.message||e).slice(0,80))
 
 export async function begin(u,id,what){
@@ -40,6 +40,14 @@ export async function beginShop(o,method,token){
  if(o.paying){await resolve(o.paying.oid).catch(e=>log('resolve',e));o=await shop.get(o.id);check(!o.paying,'앞서 진행한 결제를 확인하고 있습니다. 잠시 후 다시 확인하세요.',409)}
  check(['wait','asked'].includes(o.state),'결제할 수 있는 상태가 아닙니다. 새로고침 후 확인하세요.',409)
  const p={oid:'GPS'+randomUUID().replaceAll('-','').slice(0,26).toUpperCase(),order:o.id,uid:o.uid,at:now(),state:'ready',type:'shop',amount:o.total,method,token,payer:'shop|'+o.buyer.p,goods:(o.seller.name+' '+(o.lines[0]?.n||'')+(o.lines.length>1?' 외 '+(o.lines.length-1)+'건':'')).replace(/[^0-9A-Za-z가-힣 ]/g,' ').replace(/\s+/g,' ').trim().slice(0,40)}
+ await change(v=>{check(!v);return {value:p}},key(p.oid));return p
+}
+// 고객사가 구조픽에 내는 밀린 수수료. 청구서 번호와 금액은 서버 기록(shop/orders.mjs)에서 읽는다
+export async function beginDue(site,uid,email,id){
+ check(payple.mode()!=='off','카드 결제는 아직 준비 중입니다. 계좌로 보내 주세요.',409)
+ let x=await shop.dueOf(site,id);if(x.state==='paying'){await resolve(x.oid).catch(e=>log('resolve',e));x=await shop.dueOf(site,id);check(x.state!=='paying','앞서 진행한 결제를 확인하고 있습니다. 잠시 후 다시 확인하세요.',409)}
+ check(x.state==='unpaid','이미 낸 수수료입니다. 새로고침해 주세요.',409)
+ const p={oid:'GPC'+randomUUID().replaceAll('-','').slice(0,26).toUpperCase(),order:id,site,uid,email,at:now(),state:'ready',type:'due',amount:x.won,goods:'구조픽 판매 수수료'}
  await change(v=>{check(!v);return {value:p}},key(p.oid));return p
 }
 // 결제창이 돌려준 값. 금액과 주문을 서버 기록과 대조하고, 잠근 뒤에만 승인을 요청한다.

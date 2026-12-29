@@ -7,12 +7,13 @@ import * as payple from '../pay/payple.mjs'
 import * as ledger from '../pay/ledger.mjs'
 import * as engine from '../pay/engine.mjs'
 import {daily as shopDaily} from '../shop/orders.mjs'
+import * as phone from '../shop/phone.mjs'
 const host=req=>'https://'+req.headers.host
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 // 페이플에서 돌아오는 요청은 다른 사이트에서 온 것이라 로그인 쿠키가 없다. 주문 확인은 같은 사이트로 옮긴 뒤에 한다.
 function onward(res,to){res.setHeader('Content-Type','text/html; charset=utf-8');res.status(200).send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>결제 확인 | 구조픽</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font:600 17px system-ui,sans-serif;color:#161a20;background:#f3f4f7"><p>결제 결과를 확인하고 있어요. <a href="'+esc(to)+'">바로 이동</a></p><script>location.replace('+JSON.stringify(to).replaceAll('<','\\u003c')+')</script></body></html>')}
-const page=(p,extra='')=>p?.type==='shop'?'/buy.html?o='+p.order+'&pay='+p.oid+'#'+p.token:'/checkout.html?'+(p?.type==='card'?'plan':'main')+'='+encodeURIComponent(p?.order||'')+(p?'&pay='+p.oid:'')+extra
-async function tell(p){if(p?.type==='shop')return;if(!preview&&p?.state==='paid'&&p.applied)try{const s=(await read()).value;await broadcast(s,null,true);await broadcast(s,p.uid,false)}catch{console.warn('pay notice')}}
+const page=(p,extra='')=>p?.type==='shop'?'/buy.html?o='+p.order+'&pay='+p.oid+'#'+p.token:p?.type==='due'?'/maker.html#/shop/'+p.site+'/money':'/checkout.html?'+(p?.type==='card'?'plan':'main')+'='+encodeURIComponent(p?.order||'')+(p?'&pay='+p.oid:'')+extra
+async function tell(p){if(['shop','due'].includes(p?.type))return;if(!preview&&p?.state==='paid'&&p.applied)try{const s=(await read()).value;await broadcast(s,null,true);await broadcast(s,p.uid,false)}catch{console.warn('pay notice')}}
 async function view(u,id){
  const s=(await read()).value,t=ledger.locate(s,id);check(t&&(u.role==='owner'||t.o.uid===u.id),'주문을 찾을 수 없습니다.',404)
  const o=t.o,z=t.type==='order'&&o.plan?cycle(o):null,cfg=t.type==='credit'||o.profile?preview?{bank:'농협',account:'351-****-****-73',holder:'전자마켓'}:(await read('bank')).value:null
@@ -29,18 +30,30 @@ async function start(req,u,b){
  return {script:payple.script(),form:{clientKey:payple.clientKey(),PCD_PAY_TYPE:'card',PCD_PAY_WORK:p.type==='card'?'AUTH':'CERT',PCD_CARD_VER:p.type==='card'?'01':'02',PCD_PAY_GOODS:p.goods,PCD_PAY_TOTAL:p.amount,PCD_PAY_OID:p.oid,PCD_PAYER_NO:engine.memberNo(p.uid),PCD_PAYER_EMAIL:p.email,PCD_PAY_ISTAX:'Y',PCD_RST_URL:url}}
 }
 // 프리뷰의 모의 결제창
+const sham=(p,L)=>{const st='display:block;width:100%;min-height:54px;margin:10px 0 0;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;';return '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>모의 결제창</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#f3f4f7;color:#161a20;font:500 16px/1.5 \'Pretendard Variable\',Pretendard,system-ui,\'Noto Sans KR\',sans-serif"><form method="post" style="background:#fff;border-radius:24px;padding:28px;width:min(400px,calc(100vw - 32px));box-sizing:border-box"><p style="margin:0;color:#8f5600;font-weight:650">모의 '+(p.method==='phone'?'휴대폰결제':'결제')+'창 · 실제로 결제되지 않습니다</p><h1 style="font-size:24px;letter-spacing:-.03em;margin:14px 0 2px">'+esc(p.goods)+'</h1><p style="margin:0 0 20px;font-size:28px;font-weight:750;letter-spacing:-.04em">'+Number(p.amount).toLocaleString('ko-KR')+'원</p>'+L.map(([v,t],i)=>'<button name="choice" value="'+v+'" style="'+st+(i?'background:#f1f3f6;color:#38414f':'background:#1f62f2;color:#fff')+'">'+t+'</button>').join('')+'</form></body></html>'}
 async function mockWindow(req,res){
  check(preview&&payple.mode()==='mock','없는 화면입니다.',404);const p=await engine.attempt(String(req.query.window));check(p?.state==='ready','이미 끝난 결제입니다.',409)
  if(req.method==='POST'){const {answer}=await import('../pay/mock.mjs');const f=await answer(p,String(req.body?.choice));await engine.back(p.oid,f).catch(e=>{if(!e.status)throw e});return onward(res,page(p))}
- const b=(v,t,s)=>'<button name="choice" value="'+v+'" style="'+s+'">'+t+'</button>',st='display:block;width:100%;min-height:54px;margin:10px 0 0;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;'
  res.setHeader('Content-Type','text/html; charset=utf-8')
- return res.status(200).send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>모의 결제창</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#f3f4f7;color:#161a20;font:500 16px/1.5 \'Pretendard Variable\',Pretendard,system-ui,\'Noto Sans KR\',sans-serif"><form method="post" style="background:#fff;border-radius:24px;padding:28px;width:min(400px,calc(100vw - 32px));box-sizing:border-box"><p style="margin:0;color:#8f5600;font-weight:650">모의 결제창 · 실제로 결제되지 않습니다</p><h1 style="font-size:24px;letter-spacing:-.03em;margin:14px 0 2px">'+esc(p.goods)+'</h1><p style="margin:0 0 20px;font-size:28px;font-weight:750;letter-spacing:-.04em">'+Number(p.amount).toLocaleString('ko-KR')+'원</p>'+b('ok',p.type==='card'?'카드 등록하기':'결제하기',st+'background:#1f62f2;color:#fff')+b('deny','카드 거절로 시험',st+'background:#f1f3f6;color:#38414f')+b('close','창 닫기로 시험',st+'background:#f1f3f6;color:#38414f')+'</form></body></html>')
+ return res.status(200).send(sham(p,[['ok',p.type==='card'?'카드 등록하기':'결제하기'],['deny','카드 거절로 시험'],['close','창 닫기로 시험']]))
+}
+// 프리뷰의 모의 휴대폰결제 창. 실제로는 페이앱 화면으로 간다
+async function mockPhone(req,res){
+ check(phone.isMock(),'없는 화면입니다.',404);const p=await phone.attempt(String(req.query.phonewin));check(p?.type==='shop'&&p.state==='ready','이미 끝난 결제입니다.',409)
+ if(req.method==='POST'){if(req.body?.choice==='ok'){const {pay}=await import('../pay/payapp-mock.mjs');await pay(p.mul);await phone.returned(p.oid)}return onward(res,page(p))}
+ res.setHeader('Content-Type','text/html; charset=utf-8');return res.status(200).send(sham(p,[['ok','결제하기'],['close','창 닫기로 시험']]))
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
  const q=req.query||{}
  try{
   if(q.window)return await mockWindow(req,res)
+  if(q.phonewin)return await mockPhone(req,res)
+  if(q.phoned)return onward(res,page(await phone.returned(String(q.phoned)))) // 휴대폰결제를 마치고 돌아온 손님. 결과는 아래 알림으로만 적는다
+  if(q.phone){ // 페이앱 알림. 200 과 SUCCESS 로 답하지 않으면 5분마다 다시 보낸다
+   check(req.method==='POST'&&phone.phoneOid(q.phone)&&req.body&&typeof req.body==='object','잘못된 요청입니다.');await phone.notice(q.phone,req.body)
+   res.setHeader('Content-Type','text/plain; charset=utf-8');return res.status(200).send('SUCCESS')
+  }
   if(q.back){ // 결제창 결과
    check(req.method==='POST'&&engine.oidOk(q.back)&&req.body&&typeof req.body==='object','잘못된 요청입니다.')
    let p
