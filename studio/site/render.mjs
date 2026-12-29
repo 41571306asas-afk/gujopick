@@ -1,4 +1,5 @@
 import {clipHtml} from './film.mjs'
+import {policyLinks,policyNote} from './policy-bar.mjs'
 import {poweredBy} from './powered.mjs'
 // 홈페이지 문서 → 완성된 HTML. 서버에서 만들어 검색엔진이 첫 응답만으로 내용을 읽을 수 있다.
 import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
@@ -63,6 +64,7 @@ function body(raw,o={}){
  const name=esc(i.shop||'업체명')
  const social=[['instagram','인스타그램'],['youtube','유튜브'],['blog','블로그'],['kakao','카카오톡'],['place','네이버 플레이스'],['store','구매 페이지']].filter(([k])=>i[k])
  const law=[i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.mailorder&&'통신판매업신고 '+i.mailorder,i.address,i.phone,i.email].filter(Boolean)
+ const pol=policyLinks(doc,o,'display:inline-block;margin:0 18px 0 0;padding:8px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit'),polHtml=pol?`<p class="law" data-policy style="opacity:1">${pol}</p>`:'',noteHtml=policyNote(o)?`<p class="law">${policyNote(o)}</p>`:''
  const sections=doc.sections.map(s=>renderSection(c,s)).join('\n'),mark=`<a class="brand" href="#hero"${c.edit?' data-i="logo"':''}>${logo?`<img src="${esc(logo)}" alt="${name}">`:`<b>${name}</b>`}</a>`
  const nav=menu.length?`<nav class="menu" aria-label="주요 메뉴"${c.edit?' data-menu':''}>${menu.map(m=>`<a href="#${m.to}">${t(m.label)}</a>`).join('')}</nav><button class="burger" type="button" aria-expanded="false" aria-label="메뉴 열기"><i></i></button>`:''
  const F=doc.ref?referFrame(doc.ref):frameOf(doc.tpl.style)
@@ -76,7 +78,7 @@ function body(raw,o={}){
   const bar={branches:()=>`<div class="bar-t"><span>${spots.length?'지점 안내':esc(i.hours||t('{label}'))}</span>${spots.length?spots.slice(0,8).map(x=>A(at('branches')||(x.phone?'tel:'+x.phone.replace(/\D/g,''):''),esc(x.name))).join(''):A(at('visit'),t('{visit}'))+A(at('items'),t('{items}'))+A(call,'전화')}</div>`,
    notice:()=>{const n=doc.data.notices[0];return `<div class="bar-t">${n&&at('notices')?A(at('notices'),`<b>${esc(n.title)}</b> <u>자세히 보기</u>`):A(ask,`<b>${t('{cBand}')}</b> <u>${label}</u>`)}</div>`},
    hours:()=>`<div class="bar-t"><b>${name}</b>${i.hours?`<span>${esc(i.hours)}</span>`:''}${A(call,esc(i.phone||''))}</div>`}[F.bar]?.()||''
-  const legal=`<p class="law">${law.map(esc).join('<span> · </span>')}</p>`
+  const legal=polHtml+`<p class="law">${law.map(esc).join('<span> · </span>')}</p>`+noteHtml
   const help=call||i.hours||ask?`<div class="help"><h2>고객센터</h2>${call?`<p class="help-n"><a href="${esc(call)}">${esc(i.phone)}</a></p>`:''}<dl>${i.hours?`<div><dt>운영시간</dt><dd>${esc(i.hours)}</dd></div>`:''}${i.closed?`<div><dt>휴무일</dt><dd>${esc(i.closed)}</dd></div>`:''}</dl><div class="help-b">${A(ask,label)}${A(faq,'자주 묻는 질문')}</div></div>`:''
   const foot={
    help:()=>`<div class="wrap foot-in"><div><p class="foot-n">${name}</p>${legal}${links?`<ul>${social.map(([k,l])=>`<li>${A(i[k],l)}</li>`).join('')}</ul>`:''}</div>${help}</div>`,
@@ -100,7 +102,7 @@ ${clipHtml(doc,o)}<footer class="foot">${foot}${o.powered?poweredBy():''}</foote
 ${nav}
 ${call?`<a class="top-call" href="${esc(call)}">${esc(i.phone)}</a>`:''}</header>
 <main id="main">${sections}</main>
-${clipHtml(doc,o)}<footer class="foot"><div class="wrap"><p class="foot-n">${name}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}<p class="law">${law.map(esc).join('<span> · </span>')}</p></div>${o.powered?poweredBy():''}</footer>
+${clipHtml(doc,o)}<footer class="foot"><div class="wrap"><p class="foot-n">${name}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}${polHtml}<p class="law">${law.map(esc).join('<span> · </span>')}</p>${noteHtml}</div>${o.powered?poweredBy():''}</footer>
 ${call||ask?`<nav class="dock" aria-label="빠른 문의">${call?`<a href="${esc(call)}">전화</a>`:''}${ask&&ask!==call?`<a class="on" href="${esc(ask)}">${t(main?.label||'{action}')}</a>`:''}</nav>`:''}`
 }
 const absolute=(u,base)=>/^https?:|^data:/.test(u)?u:base+u

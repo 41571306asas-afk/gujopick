@@ -11,7 +11,7 @@ const derive=promisify(scrypt),now=()=>new Date().toISOString(),doc=(k,v)=>'doc-
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,n),digits=v=>String(v??'').replace(/\D/g,'')
 const mailOf=v=>String(v??'').trim().toLowerCase().slice(0,120),isMail=v=>/^[^\s@"'<>()\\,;:]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)
 const rowKey=(site,email)=>doc('member',site+'|'+email),bucket=(site,id)=>doc('members',site+'|'+id[1]),sess=t=>doc('msess',digest(t))
-export const TERMS='2026-12-30',DAYS=30
+export const DAYS=30
 export const memberOn=d=>d?.mem?.on===true
 const cookieName=site=>'__Host-gpm_'+digest('m|'+site).slice(0,10)
 const cookie=(site,t,sec)=>`${cookieName(site)}=${t}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${sec}`
@@ -20,6 +20,7 @@ const hashOf=async(p,salt)=>(await derive(p,salt,64)).toString('hex')
 const good=async(m,p)=>{const h=await derive(String(p||'').slice(0,200),m?.salt||'0'.repeat(32),64);return !!m?.hash&&timingSafeEqual(h,Buffer.from(m.hash,'hex'))}
 const pwOk=p=>check(typeof p==='string'&&p.length>=8&&p.length<=100&&/[A-Za-z]/.test(p)&&/\d/.test(p),'비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요.',400)
 const person=(b,must=true)=>{const n=text(b.name,30),p=digits(b.phone).slice(0,12);if(must||b.name!==undefined)check(n,'이름을 적어 주세요.',400);if(must||b.phone!==undefined)check(/^0\d{8,10}$/.test(p),'휴대폰 번호를 확인해 주세요.',400);return {n,p}}
+const place=a=>{check(/^\d{5}$/.test(a.zip||'')&&text(a.a,120).length>4,'주소를 확인해 주세요.',400);return {zip:a.zip,a:text(a.a,120),d:text(a.d,80)}}
 const show=m=>({id:m.id,name:m.name,email:m.email,phone:m.phone,addr:m.addr||null,mk:!!m.mk,at:m.at,pw:!!m.hash,by:(m.links||[]).map(x=>social.NAMES[x.p])})
 const listed=m=>({id:m.id,n:m.name,p:m.phone,e:m.email,at:m.at,mk:!!m.mk})
 async function enlist(site,m,off){await change(v=>{v=v?.rows?v:{rows:{}};if(off)delete v.rows[m.id];else v.rows[m.id]=listed(m);return {value:v}},bucket(site,m.id))}
@@ -44,9 +45,9 @@ export const prove=(site,email)=>edit(site,email,v=>{v.sure=1})
 export const tie=(site,email,x)=>edit(site,email,v=>{v.seen=now();v.links=[...(v.links||[]).filter(y=>!(y.p===x.p&&y.id===x.id)),x].slice(-6)})
 export async function login(site,email,password){await blocked(site,email);const m=await byEmail(site,email),ok=await good(m,password);await miss(site,email,ok);check(ok,'이메일이나 비밀번호가 맞지 않습니다.',401);await edit(site,email,v=>{v.seen=now()});return m}
 export async function create(site,S,b,{sure=false,password}={}){
- const email=mailOf(b.email);check(memberOn(S.doc),'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);if(password!==undefined)pwOk(password);const {n,p}=person(b)
- check(b.age===true,'만 14세 이상만 가입할 수 있습니다.',400);check(b.agree===true,'회원가입과 개인정보 이용에 동의해 주세요.',400);await limit('join',site,200)
- const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,...(password!==undefined?{salt,hash:await hashOf(password,salt)}:{}),...(sure?{sure:1}:{}),sv:0,at:now(),agree:{v:TERMS,at:now()},...(b.mk===true?{mk:now()}:{}),orders:[]}
+ const email=mailOf(b.email);check(memberOn(S.doc),'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);if(password!==undefined)pwOk(password);const {n,p}=person(b),addr=b.addr?place(b.addr):null
+ check(b.age===true,'만 14세 이상만 가입할 수 있습니다.',400);check(b.agree===true,'이용약관과 개인정보 이용에 동의해 주세요.',400);await limit('join',site,200)
+ const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,...(password!==undefined?{salt,hash:await hashOf(password,salt)}:{}),...(sure?{sure:1}:{}),sv:0,at:now(),agree:{at:now(),...await O.stamp(S)},...(addr?{addr}:{}),...(b.mk===true?{mk:now()}:{}),orders:[]}
  await change(v=>{check(!v?.id,'이미 가입한 이메일입니다. 이메일로 로그인해 주세요.',409);return {value:m}},rowKey(site,email));await enlist(site,m);return m
 }
 const mine=async(req,site)=>{const m=await who(req,site);check(m,'로그인이 필요합니다.',401);return m}
@@ -56,7 +57,7 @@ const miss=(site,email,ok)=>change(v=>({value:ok?{n:0,at:0}:{n:v&&Date.now()-v.a
 
 export async function memberApi(req,res,b){
  const S=await O.shopBy(b.key),site=S.o.site,shop=S.doc.info.shop||'홈페이지',on=memberOn(S.doc),email=mailOf(b.email)
- if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:O.homeOf(S),me:m?show(m):null,buys:S.policy.can&&S.policy.on,social:await social.ways(site)}}
+ if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:O.homeOf(S),me:m?show(m):null,buys:S.policy.can&&S.policy.on,ship:!!(S.policy.can&&S.policy.on&&S.policy.ship),social:await social.ways(site)}}
  if(['m.social','m.peek','m.finish','m.tie'].includes(b.op))return social.socialApi(res,S,b)
  if(b.op==='m.join')return {me:await start(res,site,await create(site,S,b,{password:b.password??''}))}
  if(b.op==='m.login')return {me:await start(res,site,await login(site,email,b.password))}
@@ -75,9 +76,9 @@ export async function memberApi(req,res,b){
  }
  const me=await mine(req,site)
  if(b.op==='m.save'){
-  const {n,p}=person(b,false),a=b.addr,pw=b.password!==undefined;if(a)check(/^\d{5}$/.test(a.zip||'')&&text(a.a,120).length>4,'주소를 확인해 주세요.',400)
+  const {n,p}=person(b,false),a=b.addr,pw=b.password!==undefined,home=a?place(a):null
   let next={};if(pw){if(me.hash){await blocked(site,me.email);const ok=await good(me,b.old);await miss(site,me.email,ok);check(ok,'지금 비밀번호가 맞지 않습니다.',400)}pwOk(b.password);const salt=randomBytes(16).toString('hex');next={salt,hash:await hashOf(b.password,salt),sv:(me.sv||0)+1}}
-  const {value}=await edit(site,me.email,v=>{Object.assign(v,next);if(n)v.name=n;if(p)v.phone=p;if(a)v.addr={zip:a.zip,a:text(a.a,120),d:text(a.d,80)};if(b.addr===null)delete v.addr;if(typeof b.mk==='boolean'){if(b.mk)v.mk||=now();else delete v.mk}return {value:v}})
+  const {value}=await edit(site,me.email,v=>{Object.assign(v,next);if(n)v.name=n;if(p)v.phone=p;if(home)v.addr=home;if(b.addr===null)delete v.addr;if(typeof b.mk==='boolean'){if(b.mk)v.mk||=now();else delete v.mk}return {value:v}})
   await enlist(site,value);return {me:pw?await start(res,site,value):show(value)}
  }
  if(b.op==='m.leave'){

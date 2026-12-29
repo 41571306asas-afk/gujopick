@@ -68,6 +68,13 @@
 ## 직접 받은 돈의 수수료
 휴대폰결제와 무통장입금은 돈이 판매자에게 바로 들어간다. 금요일 카드 정산에서 먼저 빼고, 뺄 데가 없으면 매달 1일(`billDues`)에 청구한다. 10일까지 내지 않으면 그 홈페이지의 두 수단을 잠그고(`late`), 카드로 내거나 대표가 `받았습니다` 를 누르면 풀린다. 판매자가 배송을 적지 않아도 결제하고 두 주가 지나면 수수료를 매긴다. 이미 청구한 금액은 다음 카드 정산이 더 크면 청구서째로 뺀다. 1,000원보다 적으면 다음 달로 넘긴다.
 
+## 약관과 정책
+- 온라인 결제나 회원가입을 켠 홈페이지에는 이용약관, 개인정보처리방침, 배송·교환·환불(숙소는 예약 취소·환불, 이용권은 이용권 환불)이 저절로 생긴다. 홈페이지 맨 아래 단추(`studio/site/policy-bar.mjs`)와 회원가입, 주문 화면에서 `/shop-terms.html` 로 연다.
+- 기본 문안은 `shop/terms.mjs` 가 상호, 배송비, 판매 방식에 맞춰 그때그때 만든다. 사장님이 관리페이지 설정에서 고치면 적용하는 날과 함께 `shop.terms` 에 쌓이고, 지난 내용도 남는다. 회원과 주문에는 동의한 내용의 시각을 함께 적는다.
+- 판매자 정보, 법이 손님에게 더 유리하면 법을 따른다는 줄, 구조픽이 통신판매중개자라는 줄은 사장님이 지울 수 없다. 문안은 참고용이며 법률 자문이 아니다.
+- 주문서에는 주문 상품, 배송 정보, 결제만 둔다. 약관은 단추 아래 한 줄로 잇고 긴 안내는 넣지 않는다.
+- 주소는 `public/address.js` 하나로 받는다(카카오 우편번호 서비스, 열쇠와 비용 없음). 검색을 열지 못하면 직접 적는 칸이 나온다.
+
 ## 새 디자인을 등록할 때
 결제 화면은 모든 디자인이 `/buy.html` 하나를 쓴다. 디자인 안에 이름, 주소, 결제 수단을 받는 주문서를 만들지 않는다. 금액이 있는 디자인을 `SPEC` 이나 `ASK` 어디에도 적지 않으면 빌드가 멈춘다.
 1. 손님이 돈을 내는 디자인이면 `pay-offers.mjs` 의 `SPEC` 에 상품 자리와 금액 규칙을 적는다.
@@ -83,4 +90,4 @@
 
 ## 시험
 - `node --no-warnings shop/test.mjs`
-- `node --no-warnings qa/maker-server.mjs 4173` 을 띄우고 `python3 qa/shop-walk.py http://localhost:4173 site`, `python3 qa/shop-ops.py http://localhost:4173`, `python3 qa/member-flow.py http://localhost:4173`, `python3 qa/social-flow.py http://localhost:4173`, `python3 qa/member-bar.py http://localhost:4173`
+- `node --no-warnings qa/maker-server.mjs 4173` 을 띄우고 `python3 qa/shop-walk.py http://localhost:4173 site`, `python3 qa/shop-ops.py http://localhost:4173`, `python3 qa/member-flow.py http://localhost:4173`, `python3 qa/shop-terms.py http://localhost:4173`, `python3 qa/social-flow.py http://localhost:4173`, `python3 qa/member-bar.py http://localhost:4173`

@@ -50,6 +50,7 @@ export default async function handler(req,res){
   check(req.method==='POST'&&req.headers.origin===host(req)&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
   const b=req.body||{};check(JSON.stringify(b).length<30000,'요청이 너무 큽니다.',400)
   if(b.op==='ways')return res.json({phone:(await shop.config()).phone===true}) // 견본 결제 화면에서 보일 수단
+  if(b.op==='legal')return res.json(await shop.legal(b.key)) // 이용약관, 개인정보처리방침, 배송·교환·환불
   if(/^m\.[a-z]+$/.test(b.op||''))return res.json(await members.memberApi(req,res,b)) // 손님 회원
   if(b.op==='quote'){const {site,...q}=await shop.quote(b),m=await members.who(req,site);return res.json({...q,me:m?{name:m.name,phone:m.phone,email:m.email,addr:m.addr||null}:null})}
   if(b.op==='place'){
@@ -80,6 +81,9 @@ export default async function handler(req,res){
   }
   if(b.op==='setup'){await save(site,b,u);return res.json(await board(svc,b.month,u))}
   if(b.op==='board')return res.json(await board(svc,b.month,u))
+  if(b.op==='terms'||b.op==='termsave'){ // 약관과 정책은 홈페이지 주인만 고친다
+   check(site.uid===u.id,'홈페이지 주인만 고칠 수 있습니다.',403);if(b.op==='termsave')await shop.termsSave(svc,b);return res.json(await shop.termsBoard(svc,(await members.membersOf(site.receipt)).length>0))
+  }
   if(b.op==='allow'){check(u.role==='owner','대표 전용입니다.',403);await shop.phoneState(site.receipt,p=>{p.allow=b.on===true});return res.json(await board(svc,b.month,u))}
   if(b.op==='phone'){ // 페이앱 연결. 운영자가 열어 준 홈페이지에서 주인만 한다
    check(await shop.phoneOpen(await shop.shopDoc(site.receipt)),'지금은 쓸 수 없는 기능입니다.',409);   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else{await shop.setup(site.receipt,{deal:b.deal,phone:null},u.id);check(shop.agreed(await shop.shopDoc(site.receipt)),'판매 수수료와 정산 조건에 동의해 주세요.',400);await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)})}return res.json(await board(svc,b.month,u))

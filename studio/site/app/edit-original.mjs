@@ -28,7 +28,7 @@ export function originalEditor(E,tpl,T){
  const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l,doc.clip]).match(/img-[a-f0-9]{64}/g)||[])]
  X.data={}
  const load=async doc=>{await Promise.all(pics(doc).map(async k=>{X.data[k]??=await photoData(k).catch(()=>'')}));return k=>X.data[k]||''}
- X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{film,image:await load(doc),pay:payFor(o.tpl||tpl,doc,tradeOf(doc.ind),{edit:1,base:location.origin}),...o})
+ X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{film,image:await load(doc),pay:payFor(o.tpl||tpl,doc,tradeOf(doc.ind),{edit:1,base:location.origin}),terms:location.origin+'/shop-terms.html',...o})
  X.paint=async()=>{
   clearTimeout(late);const me=++seq,keep=T.size.keep(),html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
   const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.fit(f)

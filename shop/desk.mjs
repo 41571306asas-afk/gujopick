@@ -6,7 +6,8 @@ import {expired} from '../studio/ops.mjs'
 import {card,docId} from '../studio/site/store.mjs'
 import {bells} from '../studio/site/alerts.mjs'
 import {goods} from '../studio/site/pay-offers.mjs'
-import {board,rows,shopDoc,load,picture,stockOf,shown,hide} from './orders.mjs'
+import {board,rows,shopDoc,load,picture,stockOf,shown,hide,factsOf} from './orders.mjs'
+import {legalOf} from './terms.mjs'
 import {month,kday,plus} from './fees.mjs'
 // 낼 수수료가 있을 때 내는 방법: 카드가 열려 있는지, 구조픽 계좌
 export async function dueWays(dues){
@@ -35,5 +36,6 @@ export async function desk(s,site,now=Date.now()){
   orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,back,bill,p,u,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
   top:Object.values(sold).sort((a,b)=>b.won-a.won).slice(0,6).map(x=>({...x,k:G.get(x.n)?.k||''})),goods:[...G.values()],
   leads:{fresh:leads.filter(x=>x.status==='신규').length,called:leads.filter(x=>x.status==='연락함').length,done:leads.filter(x=>x.status==='완료').length,rows:leads.slice(0,6).map(({id,at,name,phone,item,message,status})=>({id,at,name,phone,item,message:String(message||'').slice(0,90),status}))},
+  legal:S?legalOf(factsOf(S),shop).docs.map(({k,title,own,from,next})=>({k,title,own,from,...(next?{next:next.from}:{})})):[],
   policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,deal:B.deal,mem:B.mem,checked:B.checked,pays:B.pays,bankFee:B.bankFee,phoneOpen:B.phoneOpen,phone:B.phone,dues:B.dues,late:B.late,tel:B.tel,sheets:[...new Set([B.thisMonth,...B.months])],rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
 }

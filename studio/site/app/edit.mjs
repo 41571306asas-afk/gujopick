@@ -78,7 +78,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(edit){stale=true;return}
   const d=fd(),y=frame.contentWindow.scrollY;clearTimeout(stale);stale=0
   $('#vars',d).textContent=themeCss(E.doc);const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
-  d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,film,image:url})
+  d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,film,image:url,pay:{policy:sales()},terms:location.origin+'/shop-terms.html'})
   $$('[data-slip]',d).forEach(x=>x.classList.add('out'));$$('[data-stamp],[data-r]',d).forEach(x=>x.classList.add('in'));$$('.steps li',d).forEach(x=>x.classList.add('on'))
   $$('[data-e]',d).forEach(x=>{if(!x.textContent)x.classList.add('blank-t')})
   for(const s of E.doc.sections)if(s.hide)$(`[data-s="${s.id}"]`,d)?.classList.add('hid')
@@ -469,7 +469,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  panel.addEventListener('change',e=>{if('keep' in e.target.dataset)E.free=!e.target.checked})
  panel.addEventListener('input',input)
  panel.addEventListener('change',e=>{
-  const t=e.target,D=t.dataset;if(t.closest('[data-mem]')){commit(()=>{E.doc.mem={on:t.checked}});show();return}if(t.closest('[data-sales]')){commit(()=>{E.doc.pay=readSales(t,E.doc.pay)});if(t.type==='checkbox')show();return}
+  const t=e.target,D=t.dataset;if(t.closest('[data-mem]')){commit(()=>{E.doc.mem={on:t.checked}});show();return}if(t.closest('[data-sales]')){commit(()=>{E.doc.pay=readSales(t,E.doc.pay,sales())});if(t.type==='checkbox')show();return}
   if(D.pop||X&&(D.x||'xlist' in D))return input(e);input(e)
   if(D.f){const q=D.f.split('.');if(q[0]==='d'&&q[3]===primary(q[1])){if(!t.value.trim()){t.value=fill(get(D.f)||'',words(E.doc));toast('이름은 비워 둘 수 없습니다.')}else{const s=t.closest('details')?.querySelector('summary span');if(s)s.textContent=t.value}}}
   if('list' in D){E.list=t.value;return show()}
