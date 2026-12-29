@@ -52,7 +52,7 @@ with sync_playwright() as p:
         d=g.evaluate(DOC,i);k=set(re.findall(r'img-[a-f0-9]{64}',json.dumps(d)));ok(f'{i} 올린 사진이 이 기기에 남음',len(k)>=1,k)
         g.reload();ready(g);g.wait_for_timeout(500);d2=g.evaluate(DOC,i);ok(f'{i} 새로고침해도 이어짐','우리 집 첫 문구' in json.dumps(d2,ensure_ascii=False) and g.locator('.toast').inner_text().startswith('지난번에'))
         g.locator('[data-tab=photos]').click();ok(f'{i} 새로고침해도 사진이 보임',g.locator('.pics small',has_text='내 사진').count()>=1)
-        g.locator('.bar .go').click();ok(f'{i} 저장하기는 로그인을 부탁함','로그인' in g.locator('dialog h2').inner_text());ok(f'{i} 로그인하고 돌아올 곳',g.evaluate('sessionStorage.getItem("gp-maker-next")')=='#/try/'+i)
+        g.locator('.bar .go').click();ok(f'{i} 저장하기는 로그인을 부탁함','로그인' in g.locator('dialog h2').inner_text());ok(f'{i} 로그인하고 돌아올 곳',g.locator('dialog a.btnlike').first.get_attribute('href')=='/#/login' and g.evaluate('sessionStorage.getItem("gp-try-want")')==i,g.locator('dialog a.btnlike').first.get_attribute('href'))
         g.evaluate("fetch('/qa/login?who=customer').then(r=>r.json())");g.wait_for_timeout(400);g.reload();ready(g)
         ok(f'{i} 로그인하고 돌아오면 저장 창이 바로 열림','저장할게요' in g.locator('dialog h2').inner_text());f=g.locator('dialog form')
         f.locator('[name=shop]').fill('');f.locator('.go').click();ok(f'{i} 업체 이름 없이는 저장하지 않음','업체 이름' in g.locator('.toast').inner_text())

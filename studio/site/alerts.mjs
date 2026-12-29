@@ -35,6 +35,8 @@ export async function tell(uid,{title,body,url},send=fetch){
  if(gone.size)await change(r=>({value:{subs:(r?.subs||[]).filter(s=>!gone.has(s.e))}}),rowId(uid)).catch(()=>{})
  return got.filter(s=>s>=200&&s<300).length
 }
+// 알림을 켜 둔 기기 수
+export const bells=async uid=>((await read(rowId(uid))).value?.subs||[]).length
 export async function alertAction(u,b,send){
  const mine=()=>read(rowId(u.id)).then(r=>r.value?.subs||[])
  if(b.op==='state'){const L=await mine();return {key:(await key()).pub,on:L.some(s=>s.e===b.address),count:L.length}}

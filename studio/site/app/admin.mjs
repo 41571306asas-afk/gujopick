@@ -5,12 +5,16 @@ import {blocks,looks} from '../blocks.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {validatePackage,FLAGS,PLACES} from '../package.mjs'
 import {industries,packages,latest} from '../../../templates/registry.mjs'
+import {peoplePage,personPage} from './people.mjs'
 const app=$('#app');let db,find='',cat='',kind=''
 const PERM=[['move','순서 이동'],['hide','숨기기'],['remove','삭제'],['text','문구 수정'],['image','사진 교체'],['variant','모양 변경']],PLACE={hero:'업종 대표 사진',process:'업종 과정 사진',store:'업종 매장 사진',product:'업종 대표 상품 사진',product2:'업종 상품 사진 2',product3:'업종 상품 사진 3',scene1:'넓은 배경 사진 1',scene2:'넓은 배경 사진 2',scene3:'넓은 배경 사진 3',detail:'업종 소품 사진'}
 const source={repo:'기본 견본',custom:'관리자 견본',legacy:'기존 방식',orig:'원본 화면 견본'}
 const bar=(t,x='')=>`<header class="bar"><a class="ic" href="${t==='홈페이지 견본 관리'?'/projects.html':'#/'}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a><b>${h(t)}</b><span class="sp"></span>${x}</header>`
+const ownBar=t=>bar(t).replace('href="#/"','href="'+(location.hash.startsWith('#/person')?'#/people':'/projects.html')+'"')
 async function load(){db=await api('tpl.list')}
 async function route(){
+ const [,w,who,tab]=location.hash.split('/');app.onclick=null;scrollTo(0,0);document.title=(w==='people'||w==='person'?'고객별 홈페이지':'홈페이지 견본 관리')+' | 구조픽'
+ if(w==='people')return peoplePage(app,ownBar);if(w==='person'&&who)return personPage(app,ownBar,who,tab)
  try{await load()}catch(e){app.innerHTML=bar('홈페이지 견본 관리')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p>${e.status===401?'<p><a class="btnlike" href="/#/login">로그인</a></p>':''}</main>`;return}
  const [,p,id]=location.hash.split('/');if(p==='edit'&&id)return edit(id);list()
 }

@@ -30,6 +30,9 @@ const server=http.createServer(async(q,r)=>{
    r.setHeader('Set-Cookie','qa='+cookie.split('=')[1]+'; Path=/; HttpOnly');return r.json({ok:true})
   }
   if(path==='/qa/expire'){await change(s=>{for(const o of s.orders)if(o.trial&&!o.paid)o.trial.end=new Date(Date.now()-1000).toISOString();return {}});return r.json({ok:true})}
+  if(path==='/qa/book'){ // 시험 예약 한 건 넣기: ?site=ST-…
+   const o=(await read()).value.orders.find(o=>o.kind==='service'&&o.site===query.site),at=Date.now()+86400000;await change(()=>({value:{services:[],version:1,reservations:[{id:'qa-1',key:'k',buyer:'qa',service:'s',label:'시험 커트',contact:'010-2222-3333',amount:20000,status:'confirmed',date:new Date(at).toISOString().slice(0,10),time:'10:00',start:at,end:at+3600000,created:Date.now()}]}}),'doc-'+digest('booking|'+o.receipt));return r.json({ok:true})
+  }
   if(path==='/qa/shops'){ // 결제 디자인을 모두 공개해 주소를 돌려준다
    const {SPEC}=await mod('studio/site/pay-offers.mjs'),base=Math.floor(Math.random()*8e6)*100,out={},own=x=>({table:'반찬가게',grocer:'과일가게',closet:'의류 쇼핑몰',scene:'소품샵',flower:'꽃집',engrave:'각인 공방',classes:'온라인 강의',night:'온라인 강의',ember:'요가원',plates:'헬스장',reps:'헬스장',onair:'필라테스',floors:'공유오피스'})[x]||(/^pension|^stay/.test(x)?'펜션':'의류 쇼핑몰');let k=0
    for(const id of [...Object.keys(SPEC),...(query.more||'').split(',').filter(Boolean)]){

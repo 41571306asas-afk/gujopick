@@ -4,6 +4,8 @@ export const TIERS=[[0,10000000,350],[10000000,100000000,300],[100000000,1000000
 export const platform=(base,won)=>Math.round(TIERS.reduce((n,[lo,hi,bps])=>n+Math.max(0,Math.min(base+won,hi)-Math.max(base,lo))*bps,0)/10000)
 // 판매자에게 줄 돈 = 남은 결제 금액 - 구조픽 수수료 - 그 부가세 - 카드사(PG) 수수료
 export function split(base,net,pg=0){const fee=platform(base,net),vat=Math.round(fee*.1),card=Math.round(net*pg/10000);return {fee,vat,pg:card,due:net-fee-vat-card}}
+// 무통장입금은 돈이 판매자 계좌로 바로 들어간다. 받을 수수료만 남겨 두고 다음 카드 정산에서 뺀다
+export function direct(base,net){const fee=platform(base,net),vat=Math.round(fee*.1);return {fee,vat,pg:0,due:-(fee+vat)}}
 export const month=at=>new Date(Date.parse(at)+9*3600000).toISOString().slice(0,7)
 export const kday=(at=Date.now())=>new Date((typeof at==='number'?at:Date.parse(at))+9*3600000).toISOString().slice(0,10)
 export const plus=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)

@@ -17,6 +17,8 @@ export const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon
 export const LOGIN='/#/login',JOIN='/#/signup'
 export const comeBack=(to=location.pathname+location.search+(location.hash||''))=>{try{sessionStorage.setItem('gp-login-back',JSON.stringify({to,at:Date.now()}))}catch{}}
 document.addEventListener('click',e=>{if(e.target.closest?.(`a[href="${LOGIN}"],a[href="${JOIN}"],a[href$="gujo.me${LOGIN}"],a[href$="gujo.me${JOIN}"]`))comeBack()},true)
+// 시험 주소인지. 예시 자료와 시험 입장은 여기서만 켠다.
+export const TRYHOST=/\.vercel\.app$|^localhost$|^127\./.test(location.hostname)
 export async function api(action,data={}){
  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})}).catch(()=>{throw Object.assign(Error('인터넷 연결을 확인해 주세요.'),{status:0})})
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'),{status:r.status});return j

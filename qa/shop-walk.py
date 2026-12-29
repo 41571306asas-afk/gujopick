@@ -19,26 +19,26 @@ async def drive(g,i):
   await g.locator('dialog.bag[open] .q button').last.click();return 'dialog.bag[open] .go',num(await g.locator('dialog.bag[open] .t').inner_text())
  i=i.split(':')[0]
  if i in('table','grocer','closet','scene'):
-  await g.evaluate("()=>{const c=document.getElementById('cart');for(let k=0;k<3;k++){const b=[...document.querySelectorAll('article.it .pl,article.it button,button.it')].filter(b=>!c.contains(b)&&!b.closest('dialog'));b[k?1:0].click();const d=document.getElementById('db');if(d&&document.getElementById('dlg')?.open)d.click()}if(!c.open)c.showModal()}");await g.fill('#on','김손님');await g.fill('#op','010-1234-5678');await g.fill('#oa','서울 강남구 테헤란로 1');return '#of [type=submit]',num(await txt(g,'#cs'))
+  await g.evaluate("()=>{const c=document.getElementById('cart');for(let k=0;k<3;k++){const b=[...document.querySelectorAll('article.it .pl,article.it button,button.it')].filter(b=>!c.contains(b)&&!b.closest('dialog'));b[k?1:0].click();const d=document.getElementById('db');if(d&&document.getElementById('dlg')?.open)d.click()}if(!c.open)c.showModal()}");return '#of [type=submit]',num(await txt(g,'#cs'))
  if i in WEAR:
   await g.evaluate("location.hash='#/p/1'");await g.wait_for_timeout(500);z=g.locator('#sh-p [data-z]:not(:disabled)')
   if await z.count():await z.first.click()
-  await g.locator('#sh-p [data-n]').click();await g.wait_for_timeout(500);f=await g.locator('#sh-o form input[type=text],#sh-o form input[type=tel]').all();await f[0].fill('김손님');await f[1].fill('010-1234-5678');await f[2].fill('서울 강남구 테헤란로 1');return '#sh-o form .cta',num(await txt(g,'#sh-o .sh-sm .t span:last-child'))
+  await g.locator('#sh-p [data-a]').click();await g.wait_for_timeout(500);await g.evaluate("()=>document.querySelector('#sh-k').hidden&&document.querySelector('[data-k],.sh-bag,[aria-label^=장바구니]').click()");await g.wait_for_timeout(400);return '#sh-k [data-o]',num(await txt(g,'#sh-k .sh-sm .t span:last-child'))
  if i=='flower':
   for k in(0,1,1):await g.locator('#rail button').nth(k).click();await g.wait_for_timeout(700)
-  await g.fill('#nm','김손님');await g.fill('#ph','010-1234-5678');return '#form [type=submit]',num(await txt(g,'#sum'))
+  return '#form [type=submit]',num(await txt(g,'#sum'))
  if i=='engrave':
-  await g.fill('#nm','하나둘');await setv(g,'#qn','40');await g.fill('#who','김손님');await g.fill('#tel','010-1234-5678');return '#form [type=submit]',num(await txt(g,'#st'))
+  await g.fill('#nm','하나둘');await setv(g,'#qn','40');return '#form [type=submit]',num(await txt(g,'#st'))
  if i=='classes':
-  await g.evaluate("show(0)");await g.fill('#nm','김손님');await g.fill('#ph','010-1234-5678');return '#db',num(await txt(g,'#db'))
+  await g.evaluate("show(0)");return '#db',num(await txt(g,'#db'))
  if i=='night':
-  await g.evaluate("()=>{for(let k=0;k<3;k++)document.querySelectorAll('article.rk button')[k].click()}");await g.fill('#nm','김손님');await g.fill('#ph','010-1234-5678');return '#tf [type=submit]',num(await txt(g,'#ts'))
+  await g.evaluate("()=>{for(let k=0;k<3;k++)document.querySelectorAll('article.rk button')[k].click()}");return '#tf [type=submit]',num(await txt(g,'#ts'))
  if i in('ember','plates','reps','onair','floors'):
   await g.wait_for_selector('#pg [data-gp-buy]');return '#pg>div:nth-child(2) [data-gp-buy]',num((await txt(g,'#pg>div:nth-child(2) [data-gp-buy]')).split(' ',1)[-1]) or num(await txt(g,'#pg>div:nth-child(2) b'))
  if i=='pension-01':
   await setv(g,'#checkin',IN);await setv(g,'#checkout',OUT2);await setv(g,'#guests','4')
   for k in range(4):await g.evaluate("k=>document.querySelectorAll('.opt')[k].click()",k)
-  await g.fill('#guestName','김손님');await g.fill('#guestPhone','010-1234-5678');return '#bookForm [type=submit]',None
+  return '#bookForm [type=submit]',None
  if i=='pension-02':
   await g.evaluate("""([a,b])=>{state.checkin=new Date(a+'T00:00:00');state.checkout=new Date(b+'T00:00:00');for(const o of OPTIONS)state.options[o.id]=true;state.guests=3;for(const f of ['renderAll','render','update','updateAll','renderCalendar','renderSummary'])try{eval(f)()}catch{}}""",[IN,OUT2]);return ('#mBtn' if (g.viewport_size['width']<600) else '#reserveBtn'),None
  if i=='pension-03':
@@ -64,7 +64,7 @@ async def drive(g,i):
   for s in(('#optBreakfast','#optBbq','#optPool') if i[-1]=='9' else('#optBreakfast','#optChef','#optSpa','#optLate')):await setv(g,s,1)
   return ('#bookSubmit' if i[-1]=='9' else '#sheetSubmit'),num(await txt(g,'#sumTotal'))
  if i in('curtain','keyrack','lightup'):
-  await g.evaluate("()=>{const b=document.querySelectorAll('#rl0 button,#kr button,#wn button');b[2].click()}");await g.wait_for_timeout(1200);await g.fill('#nm','김손님');await g.fill('#ph','010-1234-5678');return '#tf [type=submit]',None
+  await g.evaluate("()=>{const b=document.querySelectorAll('#rl0 button,#tb button');b[2].click()}");await g.wait_for_timeout(1200);return '#tf [type=submit]',None
  if i=='stay':
   await g.evaluate("()=>{const e=document.querySelector('#send');e.scrollIntoView()}");await g.wait_for_timeout(400);await g.click('#next');await g.wait_for_timeout(300);await g.evaluate("()=>[...document.querySelectorAll('button')].filter(b=>/^\\d+/.test(b.textContent.trim())&&!b.disabled)[11].click()");await g.wait_for_timeout(300);return '#send',None
 async def local(route): # 공개한 홈페이지의 결제 화면은 늘 gujo.me 에서 열린다. 시험에서는 로컬 서버가 대신 답한다
@@ -82,7 +82,7 @@ async def main():
     c=await b.new_context(viewport={'width':W,'height':850 if W>600 else 844},is_mobile=W<600,has_touch=W<600);await c.route('https://gujo.me/**',local);g=await c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)[:160]));msg=''
     try:
      await g.goto(B+(raw(i) if MODE=='raw' else '/site/'+shops[i]['key']),wait_until='domcontentloaded');await g.wait_for_timeout(900)
-     sel,seen=await drive(g,i);await g.wait_for_timeout(300);f=g.locator(sel).first;label=(await f.inner_text()).strip();await f.scroll_into_view_if_needed(timeout=4000);await g.screenshot(path=f'{OUT}/{MODE}-{i.replace(':','_')}-{W}-a.png')
+     sel,seen=await drive(g,i);await g.wait_for_timeout(300);f=g.locator(sel).first;label=(await f.inner_text()).strip();dup=await g.evaluate("k=>{const F=document.querySelector(k)?.closest('form,dialog,.sh-o');return [...(F||document.createElement('i')).querySelectorAll('input[autocomplete=name],input[type=tel],[autocomplete=street-address]')].some(e=>e.offsetParent)}",sel);await f.scroll_into_view_if_needed(timeout=4000);await g.screenshot(path=f'{OUT}/{MODE}-{i.replace(':','_')}-{W}-a.png')
      try:await f.click(timeout=4000)
      except Exception:await f.evaluate('e=>e.click()')
      await g.wait_for_url('**/buy.html*',timeout=8000);
@@ -91,7 +91,8 @@ async def main():
      await g.wait_for_selector('.sum',timeout=8000);await g.wait_for_timeout(400);total=num(await g.locator('.sum').first.inner_text())
      await g.screenshot(path=f'{OUT}/{MODE}-{i.replace(':','_')}-{W}-b.png',full_page=True);wide=await g.evaluate('document.documentElement.scrollWidth-innerWidth')
      if seen is not None and seen!=total:msg+=f' 금액이 다름 화면 {seen} 결제 {total}'
-     if '결제' not in label:msg+=' 단추 글자: '+label
+     if dup:msg+=' 이름 칸이 또 나옴'
+     if '결제' not in label and i.split(':')[0] not in WEAR:msg+=' 단추 글자: '+label
      if wide>0:msg+=f' 가로로 {wide}px 넘침'
      er=[e for e in er if 'serviceWorker' not in e];print(('FAIL ' if msg or er else 'PASS ')+f'{i} {W} {label!r} {total:,}원'+msg+(' '+str(er) if er else ''))
     except Exception as e:
