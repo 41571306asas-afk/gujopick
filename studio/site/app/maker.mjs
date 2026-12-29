@@ -47,6 +47,7 @@ async function route(){
  if(!await boot())return
  const [,page,id,...more]=location.hash.split('/')
  if(page==='try'&&id)return tryOut(id)
+ if(page==='see'&&id)return see(id)
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
@@ -61,6 +62,24 @@ async function route(){
   }else if(!W)W=await backW()||blank()
   return onward()}
  return home()
+}
+// ---- 총관리자가 고객의 관리 화면을 그대로 보기. 서버에는 읽기만 부탁하므로 무엇을 눌러도 고객 홈페이지는 바뀌지 않는다.
+async function see(id){
+ let got;try{got=await api('own.see',{id,do:'open'})}catch(e){app.innerHTML=bar('고객 화면 보기')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`;return}
+ holdPhotos(true)
+ const NO='보기 전용이라 바꿀 수 없습니다.',look=(d,b)=>api('own.see',{id,do:d,...(b?.v!==undefined?{v:b.v}:{})})
+ const trial={view:true,tpl:'',hash:'#/see/'+id,back:h('/maker-admin.html#/person/'+got.who),backLabel:'고객 정보로',saved:'보기 전용',bells:got.bells,
+  note:`<div class="trying seeing"><p><b>${h(got.email||'고객')} 님의 관리 화면입니다.</b> 눌러 보셔도 고객 홈페이지에는 저장되지 않습니다.</p>${ic('x','안내 닫기','data-note')}</div>`,
+  save(){toast('보기 전용이라 게시할 수 없습니다.')},
+  async api(act,b={}){
+   if(act==='site.open')return structuredClone(got)
+   if(act==='site.save')return {rev:b.rev+1}
+   if(['site.version','site.stats','site.qr'].includes(act))return look(act.slice(5),b)
+   if(act==='site.leads')throw Error('새 문의 '+got.leads+'건이 있습니다. 손님의 이름과 연락처가 들어 있어 여기서는 내용을 보여 드리지 않습니다.')
+   if(['site.catalog','site.template'].includes(act))return api(act,b)
+   throw Error(NO)
+  }}
+ editor=await openEditor(app,'see-'+id,{templates,thumb,trial});$('[data-note]')?.addEventListener('click',()=>$('.trying').remove())
 }
 // ---- 견본 바로 고쳐 보기: 로그인 전에도 견본 그대로 열어 고친다. 고친 내용과 사진은 이 기기에만 두고, 저장하기를 누르면 내 홈페이지로 옮긴다.
 const tryKey=id=>'gp-try-'+id,WANT='gp-try-want'
@@ -107,7 +126,7 @@ async function home(){
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'결제를 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&'/site/'+(o.publicKey||o.key)
  app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
- <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
 // ---- 단계별 입력

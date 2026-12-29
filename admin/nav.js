@@ -9,7 +9,7 @@ const groups=[
  ['운영',[['dashboard','대시보드','home','/#/admin'],['applications','상담신청','chat','/?tab=applications#/admin'],['members','회원','people','/?tab=members#/admin'],['revisions','수정 요청','pen','/?tab=revisions#/admin']]],
  ['구조픽 ME',[['me','ME 현황','link','/me-admin.html']]],
  ['영업과 정산',[['staff','직원별 실적','badge','/sales.html#staff'],['todo','정산 할 일','check','/sales.html#todo'],['source','유입 경로','route','/sales.html#source'],['pay','정산','wallet','/sales.html#pay'],['rule','인센티브 기준','tune','/sales.html#rule'],['tm','TM 영업관리','phone','/tm.html']]],
- ['제작과 납품',[['projects','홈페이지 신청·납품','doc','/projects.html'],['photo','포토 입금 확인','photo','/menu-photo#/admin'],['maker','홈페이지 견본 관리','pen','/maker-admin.html'],['hot','만들기 첫 화면 바꾸기','tune','/maker.html?own=1#/new']]]]
+ ['제작과 납품',[['people','고객별 홈페이지','people','/maker-admin.html#/people'],['projects','홈페이지 신청·납품','doc','/projects.html'],['photo','포토 입금 확인','photo','/menu-photo#/admin'],['maker','홈페이지 견본 관리','pen','/maker-admin.html'],['hot','만들기 첫 화면 바꾸기','tune','/maker.html?own=1#/new']]]]
 const dock=[['dashboard','홈'],['applications','상담'],['staff','직원'],['pay','정산']]
 const base='*{box-sizing:border-box}a,button{font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;border:0;background:none;cursor:pointer;text-align:left}:focus-visible{outline:2px solid #1f62f2;outline-offset:2px}.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#cf3a26;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}'
 const css=base+`:host{all:initial;font:600 15px/1.4 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.015em;color:#161a20;-webkit-font-smoothing:antialiased}
@@ -57,7 +57,7 @@ function draw(){
 const sales=()=>wait||=fetch('/api/tm',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"sales.me","p":{}}'}).then(r=>r.json()).then(d=>{if(!d.owner)throw Error(d.error||'영업 자료를 불러오지 못했습니다.');return d}).catch(e=>{wait=null;throw e})
 const todo=d=>d.reviews.length+d.candidates.length+d.errors.length+d.holds.filter(h=>h.why!=='담당자 확인').length+d.statements.filter(s=>s.state==='draft').length
 function mount(at,o={}){
- Object.assign(state,{at,own:o.own||{},person:o.person||''},o.staff?{staff:o.staff}:{},o.sample!=null?{sample:o.sample}:{});Object.assign(state.count,o.count||{})
+ Object.assign(state,{at:o.mark||at,own:o.own||{},person:o.person||''},o.staff?{staff:o.staff}:{},o.sample!=null?{sample:o.sample}:{});Object.assign(state.count,o.count||{})
  if(!host){
   host=document.createElement('gp-admin-menu');root=host.attachShadow({mode:'open'});const st=document.createElement('style');st.id='gpn-page';st.textContent=page;document.head.append(st)
   if(!document.querySelector('link[href*=pretendard]')){const f=document.createElement('link');f.rel='stylesheet';f.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';document.head.append(f)}
@@ -106,7 +106,7 @@ if(shared){
  const check=async()=>{
   if(!inside())return unmount()
   if(boss===undefined)try{const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"getViewerAccess","p":{}}'});boss=!!(await r.json()).isOwner}catch{boss=false}
-  if(boss&&inside())mount(shared);else unmount()
+  if(boss&&inside())mount(shared,shared==='maker'&&/^#\/(people|person)/.test(location.hash)?{mark:'people'}:{});else unmount()
  }
  addEventListener('hashchange',check);check()
 }

@@ -22,6 +22,7 @@ export function opsPanel(E,T){
  const sub=async()=>{const r=await navigator.serviceWorker.getRegistration('/maker.html');return r?.active?.scriptURL.endsWith(SW)?r.pushManager.getSubscription():null}
  const bellHtml=()=>`<h3>새 문의 알림</h3>${T.trial?later:`<div data-bell>${bellBox()}</div>`}`
  function bellBox(){
+  if(T.view)return `<p class="hint">${T.view.bells?'이 고객이 알림을 받는 기기는 '+T.view.bells+'대입니다.':'이 고객은 아직 알림을 켜지 않았습니다.'}</p>`
   const ua=navigator.userAgent,app=inApp(ua),copy='<button type="button" data-bellcopy>주소 복사</button>'
   if(app)return `<p class="hint">${app==='다른 앱'?'앱 안에서 연 화면에서는':app+' 안에서 연 화면에서는'} 알림을 켤 수 없습니다. 주소를 복사해 ${ios()?'사파리':'크롬이나 삼성 인터넷'}에 붙여 넣고 로그인한 뒤 켜 주세요.</p>${copy}`
   if(ios()&&oldIos(ua))return '<p class="hint">아이폰 알림은 iOS 16.4부터 됩니다. 설정의 일반, 소프트웨어 업데이트에서 올린 뒤 다시 열어 주세요.</p>'
@@ -32,7 +33,7 @@ export function opsPanel(E,T){
   return bell.on?`<p class="hint">이 기기로 새 문의를 알려 드립니다.${bell.count>1?` 알림을 받는 기기는 모두 ${bell.count}대입니다.`:''}${/Android|iPhone|iPad|Mobi/i.test(ua)||ios()?'':' PC에서는 브라우저가 켜져 있을 때 옵니다.'}</p><div class="acts"><button type="button" data-bellt>시험 알림 보내기</button><button type="button" data-bell0>알림 끄기</button></div>`:'<p class="hint">홈페이지로 문의가 오면 이 휴대폰이나 PC에 바로 알려 드립니다. 따로 드는 비용은 없습니다.</p><button type="button" class="go" data-bell1>알림 켜기</button>'
  }
  const bellDraw=()=>$$('[data-bell]',T.panel).forEach(x=>x.innerHTML=bellBox())
- async function bellLoad(){if(T.trial||!can()||ios()&&!home())return;try{const s=await sub().catch(()=>null);bell=await T.api('site.alerts',{op:'state',address:s?.endpoint||''});bell.on=bell.on&&!!s&&Notification.permission==='granted'}catch(e){bell={on:false}}bellDraw()}
+ async function bellLoad(){if(T.trial||T.view||!can()||ios()&&!home())return;try{const s=await sub().catch(()=>null);bell=await T.api('site.alerts',{op:'state',address:s?.endpoint||''});bell.on=bell.on&&!!s&&Notification.permission==='granted'}catch(e){bell={on:false}}bellDraw()}
  async function bellOn(b){
   b.disabled=true;b.textContent='켜는 중입니다'
   try{
