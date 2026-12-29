@@ -28,7 +28,7 @@ const O={
  gym:{b:'#070b09',t:['gym:accentSoft'],s:{[root('#070b09')]:'#070b09',[root('#0d1512')]:'#0d1512','#preview-quote':'#0d1512'},g:[fade('to','#070b09')]}
 }
 // 사진과 영상, 3D 화면이 바탕까지 이어진 디자인. 바탕만 바꾸면 이음새가 드러나므로 바꾸지 않는다.
-const WHOLE=['stay','bike','dealer-3d','supercar','supercar-device','detailing','cinematic','pension-07','pension-10']
+const WHOLE=['tone','stay','bike','dealer-3d','supercar','supercar-device','detailing','cinematic','pension-07','pension-10']
 // x: 견본 묶음, 원본 견본, 또는 기본 스타일로 만든 홈페이지 문서
 export const fixed=id=>WHOLE.includes(id)
 export function paperOf(x){
