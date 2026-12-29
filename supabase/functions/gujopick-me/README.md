@@ -1,6 +1,12 @@
 # gujopick-me
 
-운영 서버의 전체 코드는 Supabase에 있고, 이 폴더에는 화면과 짝이 맞아야 하는 검사 부분만 둔다.
+운영 서버의 전체 코드는 `pickme.ts` 하나다. 2026-12-30(v35)부터 Supabase에는 이 저장소의 정해진 커밋을 불러오는 한 줄만 올린다.
+
+배포: ① 바꾼 `pickme.ts`를 GitHub에 올린다. ② Supabase `gujopick-me`의 `index.ts`를 아래 한 줄로 배포한다. 커밋 번호는 40자리 전체를 쓰고, `verify_jwt`는 끈다. ③ `/api/me`에 `{op:'read',h:'gujo'}`를 보내 확인한다. 되돌릴 때는 예전 커밋 번호로 다시 배포한다. 저장소를 비공개로 바꾸면 이 주소를 읽지 못하므로 그때는 파일 내용을 그대로 올린다.
+
+```ts
+import "https://raw.githubusercontent.com/41571306asas-afk/gujopick/<커밋>/supabase/functions/gujopick-me/pickme.ts"
+```
 
 - `look.ts`: `style.look` 검사. 연출(`act`)과 연출 설정(`set`)을 포함한다.
 - `artwork.ts`: 스티커와 배경 자리 검사.
