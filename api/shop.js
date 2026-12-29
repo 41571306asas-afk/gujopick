@@ -34,8 +34,8 @@ async function gateOf(o){try{const S=await shop.shopBy(o.key),D=await shop.shopD
 async function open(b){const o=await fresh(String(b.id||''));check(shop.allowed(o,b.token),'주문을 확인할 수 없습니다. 주문 번호와 휴대폰 번호로 다시 찾아 주세요.',403);return o}
 const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:'',why:'',pays:[]};return {...v,mode:g.mode,why:g.why,pays:g.pays}}
 // 돈 받는 계좌가 바뀌면 주인에게 알린다. 남이 계정에 들어와 계좌만 바꿔 두는 일을 바로 알아차리게 한다
-async function save(site,b){
- const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b)
+async function save(site,b,u){
+ const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b,site.uid===u.id?u.id:'') // 동의는 홈페이지 주인만 할 수 있다
  if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/shop/'+site.receipt}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 }
 export default async function handler(req,res){
@@ -63,13 +63,13 @@ export default async function handler(req,res){
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
   if(!svc||expired(svc)){ // 아직 공개하지 않은 홈페이지도 계좌는 미리 넣을 수 있다
-   if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit});const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x)})
+   if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit,deal:b.deal},u);const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x),deal:x.deal?.at||''})
   }
-  if(b.op==='setup'){await save(site,b);return res.json(await board(svc,b.month,u))}
+  if(b.op==='setup'){await save(site,b,u);return res.json(await board(svc,b.month,u))}
   if(b.op==='board')return res.json(await board(svc,b.month,u))
   if(b.op==='allow'){check(u.role==='owner','대표 전용입니다.',403);await shop.phoneState(site.receipt,p=>{p.allow=b.on===true});return res.json(await board(svc,b.month,u))}
   if(b.op==='phone'){ // 페이앱 연결. 운영자가 열어 준 홈페이지에서 주인만 한다
-   check(await shop.phoneOpen(await shop.shopDoc(site.receipt)),'지금은 쓸 수 없는 기능입니다.',409);   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)});return res.json(await board(svc,b.month,u))
+   check(await shop.phoneOpen(await shop.shopDoc(site.receipt)),'지금은 쓸 수 없는 기능입니다.',409);   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else{await shop.setup(site.receipt,{deal:b.deal,phone:null},u.id);check(shop.agreed(await shop.shopDoc(site.receipt)),'판매 수수료와 정산 조건에 동의해 주세요.',400);await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)})}return res.json(await board(svc,b.month,u))
   }
   if(b.op==='payDue')return res.json({pay:await dueWindow(req,site,u,String(b.id||''))})
   if(b.op==='sheet'){const m=String(b.month||'');return file(res,'판매 내역 '+m+'.xlsx',await sheet(m,site.receipt))}
