@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>커튼너머 · 바다 앞 펜션 견본</title><meta name="description" content="첫 화면을 커튼이 가리고 있습니다. 양옆으로 당기면 바다가 펼쳐지고, 아래 방 이름을 누르면 그 방 창밖 풍경으로 바뀝니다.">
+<title>커튼너머 · 바다 앞 펜션 견본</title><meta name="description" content="첫 화면을 진짜 커튼 사진이 가리고 있습니다. 양옆으로 당기면 바다가 펼쳐지고, 아래 방 이름을 누르면 그 방 창밖 풍경으로 바뀝니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#fff;--ink:#0d2b36;--dim:#4d6872;--ac:#0f6f8f;--on:#fff;--g:clamp(18px,4vw,64px);--mw:1440px;--r2:99px}
+:root{--bg:#fff;--ink:#12262e;--dim:#566a72;--ac:#1c5a70;--on:#fff;--g:clamp(20px,3.6vw,64px);--mw:1760px;--r2:3px}
 :root{--vh:min(100svh,75vw)}@media(max-width:900px){:root{--vh:min(100svh,215vw)}}
 *{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
 html{scroll-padding-top:90px;-webkit-text-size-adjust:100%}
@@ -33,11 +33,16 @@ body{--e:max(var(--g),calc((100vw - var(--mw))/2 + var(--g)))}.over{position:abs
 #dl{margin-top:48px}#dl div{display:grid;grid-template-columns:4.6em 1fr 1.1fr;gap:clamp(14px,3vw,50px);align-items:center;border-top:1.5px solid #0d2b3626;padding:20px 0}#dl b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}#dl h3{font-size:clamp(27px,3.4vw,52px);font-weight:600;letter-spacing:-.045em}#dl p{font-size:18.5px;color:var(--dim)}
 #pr{background:#e4f1f4}#pg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:46px}#pg article{background:#fff;border-radius:30px;overflow:hidden;display:grid;grid-template-columns:.9fr 1.1fr}#pg img{width:100%;height:100%;min-height:260px;object-fit:cover}#pg div{padding:28px;display:flex;flex-direction:column}#pg h3{font-size:29px;font-weight:600}#pg p{color:var(--dim);font-size:17.5px;margin-top:6px}#pg b{margin-top:auto;font-size:27px;font-weight:600;letter-spacing:-.055em}
 @media(max-width:900px){#hr h1{font-size:13vw;bottom:130px}#rl0{gap:0;padding:5px;width:calc(100% - 20px)}#rl0 button{font-size:16.5px;flex:1;padding:0 4px;height:48px}#dl div{grid-template-columns:4em 1fr;gap:2px 10px;padding:16px 0}#dl p{grid-column:2;font-size:17px}#pg{grid-template-columns:1fr}#pg article{grid-template-columns:1fr}#pg img{min-height:0;height:210px}#pg div{padding:20px 22px 24px;gap:0}#pg b{margin-top:12px}}
+
+#hr{background:linear-gradient(#0d2b36,#0d2b36)}.cu{overflow:hidden;background:#ebe7e0;box-shadow:0 0 46px #0a222b73;border-radius:0!important}.cu img{position:absolute;top:0;left:-32.8%;width:312.5%;max-width:none;height:100%;object-fit:fill}.cu::after{background:linear-gradient(90deg,#0d2b3600 86%,#0d2b3633)}.over{color:var(--ink);transition:color .4s}.fu .over{color:#fff}
+#hr h1{font-size:clamp(46px,6.4vw,112px)}#hd{width:64px;height:64px;margin:-32px;background:#fff;color:var(--ink);font-size:21px;font-weight:500;box-shadow:0 6px 30px #0a222b59}#rl0{background:none;box-shadow:none;padding:0;gap:clamp(18px,2.2vw,36px);color:#fff}#rl0 button{padding:0;font-weight:500;font-size:18px;height:46px;border-bottom:1px solid #0000;border-radius:0;text-shadow:0 1px 14px #0a222bb3}#rl0 [aria-pressed=true]{background:none;border-color:#fff}
+#dl div{border-top-width:1px}#dl b{font-size:19px;font-weight:400}#dl h3{font-size:clamp(21px,1.9vw,28px)}#dl p{font-size:17px}#pr{background:#eef2f2}#pg{gap:clamp(10px,1.2vw,20px)}#pg article{border-radius:0;grid-template-columns:1.15fr .85fr}#pg img{min-height:300px}#pg h3{font-size:22px}#pg p{font-size:17px}#pg b{font-size:21px;font-weight:600}
+@media(max-width:900px){#hr h1{font-size:13vw}#rl0{width:calc(100% - 40px);justify-content:space-between;gap:8px}#rl0 button{flex:none;font-size:16px}#pg article{grid-template-columns:1fr}#pg img{min-height:0;height:58vw}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body data-gp-sample="curtain">
 <header class="over"><div class="w"><b>커튼너머</b><a href="#hr">창밖</a><a href="#dy">하루</a><a href="#pr">방과 값</a><a class="cta" href="#ct">날짜 묻기</a></div></header><main>
-<section id="hr" aria-label="커튼을 옆으로 당기면 바다가 보입니다"><div id="vw"></div><i class="cu" id="cl"></i><i class="cu" id="cr"></i><span id="hd" aria-hidden="true">↔</span><h1>커튼만<br>열면 바다</h1><div id="rl0"></div></section>
+<section id="hr" aria-label="커튼을 옆으로 당기면 바다가 보입니다"><div id="vw"></div><i class="cu" id="cl"><img src="https://images.pexels.com/photos/7114134/pexels-photo-7114134.jpeg?auto=compress&cs=tinysrgb&w=1900" alt="햇빛이 든 흰 커튼" draggable="false"></i><i class="cu" id="cr"></i><span id="hd" aria-hidden="true">↔</span><h1>커튼만<br>열면 바다</h1><div id="rl0"></div></section>
 <section class="sec" id="dy"><div class="w"><h2>할 일은<br>몇 개 없습니다</h2><div id="dl"></div></div></section>
 <section class="sec" id="pr"><div class="w"><h2>방마다<br>보이는 바다가 다릅니다</h2><div id="pg"></div></div></section>
 <section class="sec" id="ct"><div class="w g"><div><h2>파도가 센 날도<br>좋습니다</h2><p class="in">원하는 날짜를 적어 주시면 그 주의 물때와 날씨를 함께 알려 드립니다.</p><dl><div><dt>주소</dt><dd>강원도 예시시 물결길 7</dd></div><div><dt>시간</dt><dd>들어오기 15:00, 나가기 11:00</dd></div><div><dt>전화</dt><dd>0000-0000</dd></div></dl></div><form id="tf"><input class="fld" id="nm" required maxlength="30" autocomplete="name" placeholder="이름" aria-label="이름"><input class="fld" id="ph" type="tel" required maxlength="18" autocomplete="tel" placeholder="연락처" aria-label="연락처"><textarea class="fld" id="mm" maxlength="400" placeholder="원하는 날짜와 인원을 적어 주세요" aria-label="원하는 날짜와 인원"></textarea><button class="cta" type="submit">날짜 묻기</button><p class="say" id="ds" role="status"></p></form></div></section><section class="sec" id="fa"><div class="w g"><h2>자주 묻는 질문</h2><div class="fq" id="fq"></div></div></section></main>
@@ -52,7 +57,7 @@ const FAQ=[{q:'바다까지 얼마나 걸리나요?',a:'문을 열고 서른 걸
 const SEND=(v,ok)=>ok(); // 접수 연결 자리
 const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원',el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('fq').append(...FAQ.map((x,i)=>{const d=el('<details><summary></summary><p></p></details>');d.open=!i;d.firstChild.textContent=x.q;d.lastChild.textContent=x.a;return d}));
-let at=0,o=0,to=0;const hr=$('hr');$('vw').append(...ROOM.map(r=>{const m=new Image;m.alt='';m.src=r.v;m.draggable=false;return m}));
+let at=0,o=0,to=0;const hr=$('hr');$('cr').append($('cl').firstChild.cloneNode());$('vw').append(...ROOM.map(r=>{const m=new Image;m.alt='';m.src=r.v;m.draggable=false;return m}));
 $('rl0').append(...ROOM.map((r,i)=>{const b=el('<button type="button"></button>');b.textContent=r.n;b.onclick=()=>{at=i;view();slide(100)};return b}));const view=()=>{[...$('vw').children].forEach((m,i)=>m.classList.toggle('on',i===at));[...$('rl0').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===at))};view();
 function put(v){o=Math.max(0,Math.min(100,v));hr.style.setProperty('--o',o);hr.style.setProperty('--f',1-o*.0062);hr.classList.toggle('op',o>40);document.body.classList.toggle('fu',o>84)}
 let raf;function slide(v){cancelAnimationFrame(raf);if(calm)return put(v);const a=o,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100);put(a+(v-a)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(f)})(t0)}
