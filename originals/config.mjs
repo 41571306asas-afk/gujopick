@@ -1,6 +1,7 @@
 // 견본마다 다른 점만 적는다. 새 견본은 {file, title, category} 만 있어도 편집 자리가 자동으로 만들어진다.
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
+import {samples} from './config-samples.mjs'
 import {car,device,DEVICE_CSS} from './velora/make.mjs'
 // 고정폭 글꼴에는 한글이 없어 윈도우에서 굴림체로 뭉개져 보인다. 한글만 읽기 쉬운 글꼴로 이어 준다. 원본 코드는 그대로 둔다.
 const KO_MONO='@font-face{font-family:"IBM Plex Mono";src:local("Pretendard"),local("Apple SD Gothic Neo"),local("Malgun Gothic"),local("Noto Sans CJK KR");unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7FF}'
@@ -63,6 +64,7 @@ const LIST={
   patch:[["won=d=>[5,6].includes(d.getDay())?520000:390000,full=d=>{const x=d.getDate()*7+d.getMonth()*13+d.getDay()*5;return[5,6].includes(d.getDay())?x%4!==1:x%5===0};",'won=d=>[5,6].includes(d.getDay())?$gp.n("weekend",520000):$gp.n("weekday",390000),full=d=>$gp.closed(d);'],["$('at').innerHTML='<b>견본이라 실제로 접수되지는 않아요</b>숙소에 맞춰 만들 때 네이버 예약이나 문자로 연결합니다.';$('send').disabled=true","$gp.ask($('at').innerText)"]],
   nums:{weekday:'일요일~목요일 1박',weekend:'금·토요일 1박'},extra:{CLOSED:{label:'예약이 찬 날짜',hint:'달력에서 고를 수 없게 됩니다.',f:[[0,'날짜',{t:'date'}]]}},
   lists:{G1:{label:'집 정보'},G2:{label:'요금과 취소 안내'}}},
+ ...samples({SEND_LIVE,WON_LIVE}),
  // 새 메인 3안에서 나온 견본: 꽃다발 만들기, 이름 각인, 흐르는 사진 벽
  flower:{file:'samples/flower/index.html',title:'모아꽃',category:'꽃집',schema:'Florist',brand:{shop:['모아꽃'],address:['서울시 예시구 꽃길 12, 1층']},patch:[SEND_LIVE,WON_LIVE],
   set:{'견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.':'주문을 받았어요. 확인한 뒤 연락드리겠습니다.'},names:{'BASE.n':'기본 다발 이름'},nums:{'BASE.p':'기본 다발 가격','BASE.s':'배달비'},force:['BASE.n','BASE.p','BASE.s'],
