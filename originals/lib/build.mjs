@@ -133,7 +133,7 @@ export function build(id,C,root){
  for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&C.dead?.includes(s.v))s.off=1
  const tf=path.join(root,'originals/trace',id+'.json');if(fs.existsSync(tf)){const dead=new Set(JSON.parse(fs.readFileSync(tf,'utf8')).dead.filter(x=>!C.live?.includes(x)));for(const s of Object.values(M.t))if(!s.j&&!s.a&&!s.g&&dead.has(s.v))s.off=1}
  // 값이 업체 정보 하나뿐인 자리는 업체 정보에서 고친다.
- const pkg={id,title:C.title,category:C.category,group:C.group,summary:C.summary||'',info:brand,words:C.words||[],hosts:Object.fromEntries(Object.entries(hosts).map(([k,v])=>[k,[...v]])),law:C.law!==false,...(C.foot?{foot:C.foot}:{}),...(off.length?{off}:{}),...(C.css?{css:C.css}:{}),...(C.pad?{pad:C.pad}:{}),...(C.d3?{d3:C.d3}:{}),...(C.schema?{schema:C.schema}:{}),...M,parts:out}
+ const pkg={id,title:C.title,category:C.category,group:C.group,summary:C.summary||'',info:brand,words:C.words||[],hosts:Object.fromEntries(Object.entries(hosts).map(([k,v])=>[k,[...v]])),law:C.law!==false,...(C.foot?{foot:C.foot}:{}),...(off.length?{off}:{}),...(C.css?{css:C.css}:{}),...(C.pad?{pad:C.pad}:{}),...(C.d3?{d3:C.d3}:{}),...(C.reads?{reads:1}:{}),...(C.schema?{schema:C.schema}:{}),...M,parts:out}
  pkg.version=createHash('sha256').update(JSON.stringify(pkg)).digest('hex').slice(0,12);pkg.source=createHash('sha256').update(src).digest('hex').slice(0,16)
  return pkg
 }

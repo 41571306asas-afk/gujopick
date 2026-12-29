@@ -99,9 +99,19 @@ await api('a',{action:'site.lead',id,lead:ls[0].id,status:'연락함'})
 console.log('PASS visitor inquiry, limits, privacy')
 
 // 네일 견본은 손님이 올린 디자인 사진을 예약과 함께 받는다. 다른 원본 견본으로 온 사진은 버린다.
-for(const [tpl,n,who] of [['tint',1,'b'],['tone',0,'a']]){const s=(await api(who,{action:'site.create',template:tpl,industry:'네일',info:{...info,shop:'손톱 '+tpl,registration:n?'2222222222':'3333333333'}})).id,o=await api(who,{action:'site.open',id:s}),p=await api(who,{action:'site.publish',id:s,rev:o.rev,consent:true,facts:true}),k=(await read()).value.orders.find(x=>x.site===s).trial.key
+const nails={};for(const [tpl,n,who] of [['tint',1,'b'],['tone',0,'a']]){const s=nails[tpl]=(await api(who,{action:'site.create',template:tpl,industry:'네일',info:{...info,shop:'손톱 '+tpl,registration:n?'2222222222':'3333333333'}})).id,o=await api(who,{action:'site.open',id:s}),p=await api(who,{action:'site.publish',id:s,rev:o.rev,consent:true,facts:true}),k=(await read()).value.orders.find(x=>x.site===s).trial.key
  assert.equal((await lead({lead:k},{...q,message:'손톱 '+tpl})).status,200);const L=(await api(who,{action:'site.leads',id:s})).rows;assert.equal(L[0].photos.length,n,tpl);if(n)assert.equal((await call('a',studio,{method:'GET',query:{id:L[0].photos[0]},body:{}})).status,403)}
 console.log('PASS nail design photos')
+// 결제하면 사진이 다른 저장소(R2)에서 나간다. 사진 색을 읽어 입히는 네일 견본에는 우리 주소를 함께 적어, 저장소가 읽기를 막아도 입혀 보기가 멈추지 않게 한다
+{const {nameOf}=await import('../r2.mjs'),keep={...process.env},pic=async w=>({src:await upload(w),fx:50,fy:50,z:1})
+ for(const [tpl,who,reads] of [['tint','b',1],['tone','a',0]]){const sid=nails[tpl];let o=await api(who,{action:'site.open',id:sid});const d=structuredClone(o.draft);d.l.LOOK??=structuredClone((await import('./originals.mjs')).original(tpl).l.LOOK.rows);d.l.LOOK[0].k=await pic(who);if(reads)d.i.i1=await pic(who)
+  o=await api(who,{action:'site.save',id:sid,rev:o.rev,doc:d});await api(who,{action:'site.publish',id:sid,rev:o.rev,consent:true,facts:true})
+  await change(st=>{const x=st.orders.find(y=>y.kind==='service'&&y.site===sid);x.paid=new Date().toISOString();x.cdn=Object.fromEntries(Object.entries(x.images).map(([k,v])=>[k,nameOf(v)]));return {}})
+  Object.assign(process.env,{R2_ACCOUNT_ID:'a'.repeat(32),R2_ACCESS_KEY_ID:'KEY',R2_SECRET_ACCESS_KEY:'S',R2_BUCKET:'gujopick',R2_PUBLIC_URL:'https://img.example.com'})
+  const x=(await read()).value.orders.find(y=>y.kind==='service'&&y.site===sid),v=await visit({trial:x.trial.key});assert.equal(v.status,200);const far=v.body.match(/https:\/\/img\.example\.com\/p\/[a-f0-9]{40}\.webp(#[^"'\\\s<)]*)?/g)||[];assert(far.length,tpl+' 저장소 주소')
+  const own=far.filter(u=>u.includes('#')).map(u=>u.split('#')[1].replaceAll('&amp;','&').replaceAll('\\u0026','&'));if(!reads)assert.equal(own.length,0,tpl+' 는 우리 주소를 붙이지 않음');else{assert(own.length>=2);for(const u of new Set(own)){const q=new URLSearchParams(u.split('?')[1]),r=await visit({trial:q.get('trial'),asset:q.get('asset')});assert.equal(r.status,200,u);assert.equal(r.head['access-control-allow-origin'],'*');assert.match(r.head['content-type'],/^image\//)}}
+  assert(!/<meta[^>]*og:image[^>]*#/.test(v.body),'공유 그림 주소는 그대로');for(const k of ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET','R2_PUBLIC_URL'])if(keep[k]===undefined)delete process.env[k];else process.env[k]=keep[k]}}
+console.log('PASS nail photos from storage')
 
 // 5. 체험 종료 → 관리자 연장 → 입금 신청 → 승인 → 정식 → 재수정
 const svc=()=>read().then(x=>x.value.orders.find(o=>o.site===id));const act=async(who,action,x={},ok=200)=>api(who,{action,id:(await svc()).receipt,version:(await svc()).log.length,token:randomUUID(),...x},ok)

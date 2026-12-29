@@ -12,7 +12,7 @@ import {packs8,CLOSED,BEASTS} from '../../templates/kinds/packs8.mjs'
 import {locate,tidy,glued} from './words.mjs'
 import {WAYS,PLACES,THINGS,WORDS1,WIDE,REMAP,familyOf,wayPhotos,kitOf,DESK} from '../../templates/kinds/ways.mjs'
 import {stock} from '../../templates/stock.mjs'
-import {ADD,SEEN,OFFICE,grow} from '../../templates/kinds/shots3.mjs'
+import {ADD,EXTRA,SEEN,OFFICE,grow,more} from '../../templates/kinds/shots3.mjs'
 const RAW=[...packs,...packs2,...packs3,...packs4,...packs5,...packs6,...packs7,...packs8],byId=new Map(RAW.map(p=>[p.id,p]))
 const SAME=[[/숍|샾|삽$/g,'샵'],[/까페|카폐|커페/g,'카페'],[/팬션|펜숀/g,'펜션'],[/랩탑|놋북|노트불/g,'노트북'],[/핸드폰|핸펀|휴데폰/g,'휴대폰'],[/악세사리|악세서리/g,'액세서리'],[/케잌|케익/g,'케이크'],[/쥬얼리/g,'주얼리'],[/렌트카/g,'렌터카'],[/오토바이크/g,'오토바이'],[/인테리아|인터리어/g,'인테리어'],[/헬쓰/g,'헬스'],[/필라태스/g,'필라테스'],[/부동산중계/g,'부동산중개'],[/수퍼/g,'슈퍼'],[/미용원|미용소/g,'미용실'],[/바베큐/g,'바비큐'],[/맛사지|마싸지/g,'마사지'],[/세탁방/g,'빨래방'],[/꽃가게|꽃매장/g,'꽃집'],[/빵가게/g,'빵집'],[/술가게/g,'술집'],[/밥가게/g,'밥집']]
 export const norm=s=>SAME.reduce((v,[a,b])=>v.replace(a,b),String(s??'').toLowerCase().replace(/[^0-9a-z가-힣]/g,''))
@@ -221,7 +221,7 @@ function make(kind,thing,near){
  const rate=kind==='shop'?1.2:/^(usedcar|moto)$/.test(near?.id)?.8:.4,step=w=>w>3e4?1e4:1e3
  return (p=>named&&!plain?focus(p,t):p)(finish({...base,id:as,kind,label:thing,thing:thing||'물건',...(goods?{items:goods.items.map(([a,b,c,w])=>[a,b,c,Math.round(w*rate/step(w*rate))*step(w*rate)])}:{}),shots:near?resolve(near.id).shots:pools(NEUTRAL[kind]),...(near?.accent?{accent:near.accent}:{})}))
 }
-function resolve(id){const p=byId.get(id),r=p.from?merge(resolve(p.from),p):p;return ADD[id]?{...r,shots:grow(r.shots,ADD[id]),...(ADD[id].rest?{rest:ADD[id].rest}:{})}:r}
+function resolve(id){const p=byId.get(id),r=p.from?merge(resolve(p.from),p):p;const q=ADD[id]?{...r,shots:grow(r.shots,ADD[id]),...(ADD[id].rest?{rest:ADD[id].rest}:{})}:r;return EXTRA[id]?{...q,shots:more(q.shots,EXTRA[id])}:q}
 const done=new Map()
 export function trade(id){if(!byId.has(id))return null;if(!done.has(id)){const p=resolve(id);done.set(id,finish({...merge(kinds[p.kind],p),id,label:byId.get(id).label}))}return done.get(id)}
 export const trades=()=>RAW.map(p=>({id:p.id,label:p.label,kind:p.kind}))
