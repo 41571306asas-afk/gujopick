@@ -106,6 +106,7 @@ const heroPick='<div class="lab">사진 배치</div><div class="opts" style="--n
 // [이름, 바탕, 글자, 버튼, 모양, 둥글기, 나머지]
 const looks=[
  ['깨끗한 흰색','#ffffff','#14181f','#14181f','soft',14,{tone:'point',shade:'soft',depth:3}],
+ ['깔끔한 카드','#f4f6f9','#14181f','#2457ec','soft',18,{tone:'point'}],
  ['구조픽 블루','#f1f5ff','#10204a','#2457ec','pill',40,{}],
  ['별빛 밤',0,0,0,'pill',40,{scene:'star',tone:'point'}],
  ['벚꽃 바람',0,0,0,'pill',40,{scene:'blossom',font:'batang'}],

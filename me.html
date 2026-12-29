@@ -87,7 +87,7 @@ select{width:100%;font:inherit;font-weight:500;padding:12px 6px;background:#f5f7
 .site .info .album{grid-template-columns:repeat(var(--columns,2),1fr)}
 .site .album:not(.two) button:first-child{grid-column:span 1}.site .album:not(.two) button:first-child img{aspect-ratio:1 / 1.15}
 .site .album.one img,.site .album.one button:first-child img{aspect-ratio:auto}
-.site .bannerImg{border-radius:10px}.site .micro{color:inherit}
+.site .stepNo i{font-style:normal}.site .bannerImg{border-radius:10px}.site .micro{color:inherit}
 #toast{pointer-events:none}.unit .inner label{margin-top:6px}
 @media(max-width:780px){.tabs{top:62px}.tools button.btn{font-size:13px;padding:9px}.logo{font-size:18px}.logo i{font-size:18px;margin-left:3px}header{padding:0 11px;gap:3px}.kpis{gap:5px}.kpis .panel{padding:10px 6px}.kpis small{font-size:12px}#dashboard{padding:26px 15px}.rankGrid{display:block}.statsBar{gap:2px}#edit{padding:22px 16px 60px}#stage{height:335px}#screen{height:256px;width:198px}.full #screen{width:100%;height:auto}#dashboard .panel{min-width:0}.public #screen{width:100%;height:auto}.tabs button{font-size:13px}}
 dialog.library{width:min(94vw,680px);max-width:94vw;max-height:86dvh;padding:25px;overflow:auto}
@@ -374,12 +374,14 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .public #screen:has(.phonePage),.full #screen:has(.phonePage){padding:32px 0}
 #screen .site.phonePage{border-radius:48px;box-shadow:0 0 0 12px var(--rim,#fff5),0 20px 65px #14142924}
 /* 공개 페이지: 휴대폰 틀과 배경은 화면에 붙어 있고 안의 내용만 지나간다. 연출 페이지는 제 화면을 쓴다 */
-html:has(.phFrame){scroll-padding-block:48px}
+html:has(.phFrame){scroll-padding-block:100px 48px}
 .public :is(main,#studio,#stage,#screen):has(.phFrame){overflow:visible}
 .public #screen:not(:has(.actOn)):has(.phFrame) .site.phonePage{border-radius:0;box-shadow:none;overflow:clip;min-height:calc(100dvh - 64px)}
 .public #screen:not(:has(.actOn)) .site:not([style*="visibility: hidden"])~.phFrame{display:block;position:fixed;z-index:9;inset:32px 0;width:480px;margin:auto;border-radius:48px;pointer-events:none;box-shadow:0 0 0 12px var(--rim,#fff),0 20px 65px #14142924,0 0 0 200vmax var(--surround,#eef0f5)}
 .phFrame:before,.phFrame:after{content:"";position:absolute;left:0;right:0;height:32px;pointer-events:auto}.phFrame:before{bottom:100%}.phFrame:after{top:100%}
 .public .site .phBar{position:sticky;top:32px}
+.public .site .phBar:before{content:"";position:absolute;inset:0 0 auto;height:84px;pointer-events:none;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--paper) 66%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent)}
+.public .site .phBar.off:before{opacity:1}
 .public .site .phWall{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none}.phWall i{display:block;position:sticky;top:32px;height:calc(100dvh - 64px)}
 .public .site:has(>.phWall){background-image:none!important}
 .public .site.phonePage .lkScene canvas{top:32px}
@@ -594,8 +596,8 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=5"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=13"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=13"><\/script>')</script>
+<script src="/me-look.js?v=6"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=13"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=14"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1347,7 +1349,7 @@ function contentRender(b,doc,s){
   const path='/p/'+d.slug.split('+').map(encodeURIComponent).join('+')
   value=title+'<iframe title="회전 캐릭터" loading="lazy" style="width:100%;height:510px;aspect-ratio:auto;border:0;border-radius:18px" src="'+path+'"></iframe>'+action(path,'프로필 크게 보기 ↗');break
  }
- case 'group':value=title+list(x=>action(x.url,(x.photo?img(x.photo,''):'')+esc(x.label)+' <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
+ case 'group':value=title+list(x=>action(x.url,(x.photo?img(x.photo,''):'')+'<span>'+esc(x.label)+'</span> <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
  case 'sns':value=title+(d.layout==='아이콘'?list(x=>'<a class="cxSns" href="'+esc(x.url)+'" data-id="'+esc(b.id)+'" aria-label="'+esc(x.network)+'"'+rel+'>'+snsIcon(x.network)+'</a>','cxIcons'):list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex'));break
  case 'imageLink':value=action(url,img(d.photo,d.alt||d.label)+'<div class="row">'+itemTitle(d.label)+'<span>↗</span></div>','cxList');break
  case 'slider':value=title+'<div class="cxCarousel" data-auto="'+(parseInt(d.auto)||0)+'">'+list(x=>x.url?action(x.url,img(x.photo,x.alt),'cxSlide'):img(x.photo,x.alt),'cxSlides')+
@@ -1393,7 +1395,7 @@ function contentRender(b,doc,s){
  case 'menuList':value=title+list(x=>card((x.photo?'<img class="mnPic" loading="lazy" alt="" src="'+esc(x.photo)+'">':'')+'<div class="row">'+itemTitle(x.label)+'<span>'+esc(x.price)+'</span></div>'+desc(x.body)));break
  case 'statsBox':value=title+list(x=>card(desc(x.metric)+'<span class="cxDigits">'+esc(x.value)+'</span>'),'cxGrid');break
  case 'profileCard':value=card(img(d.photo,d.label)+title+body+(url?action(url,'프로필 열기 ↗','cxOutline'):''));break
- case 'steps':value=title+list((x,i)=>card('<div class="micro">STEP '+(i+1)+'</div>'+itemTitle(x.label)+desc(x.body)));break
+ case 'steps':value=title+list((x,i)=>card('<div class="micro stepNo"><i>STEP </i>'+(i+1)+'</div>'+itemTitle(x.label)+desc(x.body)));break
  case 'pageSearch':value='<input type="search" class="cxFind" aria-label="이 페이지 검색" placeholder="'+esc(d.label||'이 페이지 검색')+'"><div class="cxNote" role="status"></div>';break
  case 'storefront':value=card('<div class="micro">NAVER SMART STORE</div>'+body+action(url,esc(d.label)+' ↗'));break
  case 'membership':value=card('<div class="micro">정기 멤버십</div>'+itemTitle(d.label)+desc(d.price)+desc(d.body)+action(url,'정기결제 안내 보기 ↗')+(d.portal?action(d.portal,'구독 관리·해지 ↗'):'')+desc('가입·결제·해지는 판매자 사이트에서 진행해요.'));break
@@ -2794,7 +2796,7 @@ function renderBlock(b,d,s){
  if(ig&&!d.ig)return ''
  const label=ig?'Instagram':b.label,url=ig?'https://www.instagram.com/'+encodeURIComponent(d.ig)+'/':b.url
  if(!label||!/^https:\/\//i.test(url))return ''
- if(!ig&&(b.card||b.src||b.note||b.emphasis))return tag+' linkBox"><a class="meCard '+esc(b.card||'small')+(b.emphasis?' meEm':'')+'" href="'+esc(url)+'" data-id="'+esc(b.old||b.id)+'" target="_blank" rel="noopener noreferrer nofollow ugc">'+(b.src?'<img alt="" src="'+esc(b.src)+'">':'')+'<span>'+esc(label)+' ↗'+(b.note?'<small>'+esc(b.note)+'</small>':'')+'</span></a></div>'
+ if(!ig&&(b.card||b.src||b.note||b.emphasis))return tag+' linkBox"><a class="meCard '+esc(b.card||'small')+(b.emphasis?' meEm':'')+'" href="'+esc(url)+'" data-id="'+esc(b.old||b.id)+'" target="_blank" rel="noopener noreferrer nofollow ugc">'+(b.src?'<img alt="" src="'+esc(b.src)+'">':'')+'<span>'+esc(label)+'<i> ↗</i>'+(b.note?'<small>'+esc(b.note)+'</small>':'')+'</span></a></div>'
  return tag+' linkBox"><a class="go '+(s.shape==='line'?'':'custom '+esc(s.shape))+'" data-id="'+esc(ig?'ig':b.old||b.id)+'" rel="noopener noreferrer nofollow ugc" target="_blank" href="'+esc(url)+'">'+esc(label)+'<b>↗</b></a></div>'
  }}
  return val?tag+'">'+val+'</div>':''
@@ -2993,6 +2995,9 @@ function draw(d,slug){
 }
 // PC에서 보는 휴대폰 틀: 내용 위에 구멍 뚫린 틀을 화면에 붙여 두고, 그라데이션과 무늬 배경도 같이 붙여 둔다
 function framed(root){
+ // 내려서 보는 동안에는 공유 단추 뒤로 지나가는 글자를 흐리게 가린다
+ const top=()=>root.querySelector('.phBar')?.classList.toggle('off',scrollY>24)
+ removeEventListener('scroll',framed.top);framed.top=top;addEventListener('scroll',top,{passive:true});top()
  const frame=document.createElement('div')
  frame.className='phFrame';frame.setAttribute('aria-hidden','true')
  frame.style.setProperty('--rim',root.style.getPropertyValue('--rim'))
