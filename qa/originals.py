@@ -46,7 +46,9 @@ async def one(br,id):
   # 처음부터 가장 많이 담긴 목록은 추가 단추가 없어야 맞다. 하나 지워 자리를 만든 뒤 추가를 시험한다
   if l.get('max') and n>=l['max']:
    check(id,'한도에서는 추가 단추 없음',await pg.locator('[data-xadd]').count()==0)
-   await pg.click('.rows li[data-i="1"] summary');await pg.locator('.rows li[data-i="1"] [data-xrm]').first.click();await pg.wait_for_timeout(1500);n-=1
+   if not await pg.locator('.rows li[data-i="1"] [data-xrm]').first.is_visible():await pg.click('.rows li[data-i="1"] summary')
+   if not await pg.locator('.rows li[data-i="1"] [data-xrm]').first.is_visible():await pg.click('.rows li[data-i="1"] summary')
+   await pg.locator('.rows li[data-i="1"] [data-xrm]').first.click();await pg.wait_for_timeout(1500);n-=1
   await pg.click('[data-xadd]');await pg.wait_for_timeout(1800);cnt=await pg.locator('.panel .rows li').count();check(id,'항목 추가',cnt==n+1,(cnt,n))
   if n>1 and not await pg.locator('.rows li[data-i="1"] [data-xrm]').first.is_visible():await pg.click('.rows li[data-i="1"] summary')
   await pg.locator('.rows li[data-i="1"] [data-xrm]').first.click();await pg.wait_for_timeout(1500);check(id,'항목 삭제',await pg.locator('.panel .rows li').count()==n);await save()
