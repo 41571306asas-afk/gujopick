@@ -8,7 +8,7 @@ const gpBack=(()=>{
   const sign=()=>/^#\/(login|signup)/.test(location.hash),here=()=>sign()||/^#\/(mypage|admin)/.test(location.hash)
   const look=async()=>{
    if(!to()||!here())return
-   if(sign()&&!document.getElementById('gp-back-note')){const s=document.createElement('style');s.id='gp-back-note';const w=(/^\/maker\.html/.test(to())?'만들던 홈페이지로':'보던 화면으로')+' 바로 돌아가요.';s.textContent=`.gp-join::before{content:"로그인하면 ${w}";display:block;margin:20px 0 28px;padding:14px 18px;border-radius:14px;background:#edf4ff;color:#1746a2;font-size:15px;font-weight:600;line-height:1.5}.gp-join[aria-label=회원가입]::before{content:"가입하면 ${w}"}`;document.head.append(s)}
+   if(sign()&&!document.getElementById('gp-back-note')){const s=document.createElement('style');s.id='gp-back-note';const w=(/^\/maker\.html/.test(to())?'만들던 홈페이지로':'보던 화면으로')+' 바로 돌아가요.';s.textContent=`form.gp-join::before{content:"로그인하면 ${w}";display:block;margin:20px 0 28px;padding:14px 18px;border-radius:14px;background:#edf4ff;color:#1746a2;font-size:15px;font-weight:600;line-height:1.5}form.gp-join[aria-label=회원가입]::before{content:"가입하면 ${w}"}`;document.head.append(s)}
    const d=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"getViewerAccess","p":{}}',credentials:'same-origin',cache:'no-store'}).then(r=>r.json()).catch(()=>null)
    if(d?.user&&d.user.role!=='guest'&&here())go()
   }
