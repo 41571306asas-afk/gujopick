@@ -47,7 +47,10 @@ export async function putPhoto(src){
  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src)),k='img-'+[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')
  held.set(k,src);cache.set(k,src);await box('readwrite',s=>s.put(src,k)).catch(()=>{});return k
 }
-async function upload(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
+// 어느 홈페이지에 올리는 사진인지 함께 보내야 그 홈페이지의 용량으로 센다. 용량이 가득 차면 편집기가 용량 창을 연다.
+let filmAt=null;export const filmBy=f=>{filmAt=f} // 미리보기에 쓸 영상 주소(app/film.mjs)
+let site='';export const uploadTo=id=>{site=id||''}
+async function upload(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src,...(site?{site}:{})})});const j=await r.json().catch(()=>({}));if(r.status===413)document.dispatchEvent(new Event('gp-full'));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');if(site)document.dispatchEvent(new Event('gp-room'));cache.set(j.key,src);return j.key}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 읽지 못했습니다. JPG, PNG, WebP 파일을 골라 주세요.'));i.src=src})
 // 해상도, 흐림, 밝기 검사와 자동 초점. 초점은 윤곽이 많이 모인 곳으로 잡는다.
 export function inspect(img,spec){
@@ -93,8 +96,8 @@ export async function pageOf(doc,o={}){const html=await pageRaw(doc,o);return ht
 async function pageRaw(doc,{paid=false,tpl,pop}={}){
  const keys=[...new Set(JSON.stringify(doc).match(/img-[a-f0-9]{64}/g)||[])],m={};await Promise.all(keys.map(async k=>{m[k]=await photoData(k).catch(()=>'')}))
  const pay=payFor(tpl,doc,tradeOf(doc.ind),{demo:1,frame:1,base:location.origin,shop:doc.info.shop||''})
- if(doc.kind==='orig')return renderOriginal(tpl,doc,{pay,pop,image:k=>m[k]||''})
- return renderPage(doc,{pay,css:styles[doc.tpl.style]||'',media,paid,pop,image:k=>m[k]||''})
+ if(doc.kind==='orig')return renderOriginal(tpl,doc,{pay,pop,film:filmAt,image:k=>m[k]||''})
+ return renderPage(doc,{pay,css:styles[doc.tpl.style]||'',media,paid,pop,film:filmAt,image:k=>m[k]||''})
 }
 export const thumb=t=>t.thumbs?.pc?`<img src="${h(/^img-/.test(t.thumbs.pc)?'/api/studio?id='+t.thumbs.pc:t.thumbs.pc)}" alt="" loading="lazy">${t.thumbs.mobile?`<img class="m" src="${h(/^img-/.test(t.thumbs.mobile)?'/api/studio?id='+t.thumbs.mobile:t.thumbs.mobile)}" alt="" loading="lazy">`:''}`:`<span class="none">${h(t.title)}</span>`
 export const infoField=(k,v='')=>{const f=INFO[k],a=`name="${k}" maxlength="${f.max}" value="${h(v)}" placeholder="${h(f.hint||(f.kind==='url'?'https://':''))}"`;return `<label>${f.label}${f.must?' <small>필수</small>':f.opt?' <small>선택</small>':''}${f.kind==='long'?`<textarea name="${k}" maxlength="${f.max}">${h(v)}</textarea>`:`<input ${a} ${f.kind==='tel'?'inputmode="tel" autocomplete="tel"':f.kind==='url'?'inputmode="url"':f.kind==='email'?'inputmode="email"':''}>`}<small data-bad></small></label>`}

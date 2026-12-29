@@ -1,6 +1,7 @@
 import {createPrivateKey,createPublicKey,sign} from 'node:crypto'
 import {check,digest} from './workflow.mjs'
 import {cycle} from './cycles.mjs'
+import {started} from './site/plans.mjs'
 import {record} from './ops.mjs'
 const base=v=>Buffer.from(JSON.stringify(v)).toString('base64url')
 export function settings(){
@@ -51,7 +52,7 @@ export function reminders(s,today){
  const ids=[]
  for(const o of s.orders.filter(x=>x.kind==='service'&&x.plan)){
   const z=cycle(o,today)
-  if(!z||o.plan.stop||z.left>7)continue
+  if(!z||o.plan.stop||z.left>7||!started(o,today))continue
   const tag=z.left<0?'미납 · 만료':z.left===0?'오늘 만료':'갱신 예정'
   const k='cycle:'+o.receipt+':'+z.end+':'+tag
   if(s.audit.some(x=>x.key===k))continue

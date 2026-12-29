@@ -24,7 +24,7 @@ export async function begin(u,id,what){
  const p={oid:'GPC'+randomUUID().replaceAll('-','').slice(0,26).toUpperCase(),order:id,uid:u.id,email:u.email,at:now(),state:'ready'}
  if(what==='card'){
   check(t.type==='order'&&t.o.plan&&t.o.paid&&!['환불 검토','취소됨'].includes(t.o.status),'월 관리 내역을 확인하세요.',409)
-  Object.assign(p,{type:'card',amount:t.o.plan.price,goods:'구조픽 월 관리 자동결제'})
+  Object.assign(p,{type:'card',amount:ledger.charge(t.o),goods:'구조픽 '+ledger.monthly(t.o)+' 자동결제'})
  }else{
   check(ledger.payable(t),'결제할 수 있는 상태가 아닙니다. 새로고침 후 확인하세요.',409)
   Object.assign(p,{type:t.type,amount:t.price,goods:t.goods})
@@ -162,7 +162,7 @@ export async function bill(id,today=day()){
  const c=(await read(cardKey(id))).value
  if(!c?.payer){await change(s=>ledger.quit(s,id,'','카드를 다시 등록해 주세요.'));return null}
  // 같은 달 같은 회차는 주문번호가 같아서 두 번 청구될 수 없다
- const p={...d,oid:'GPM'+digest([id,d.end,d.n].join('|')).slice(0,26).toUpperCase(),at:now(),tried:now(),day:today,state:'approving'}
+ const p={...d,oid:'GPM'+digest([id,d.end,d.n,...(d.run?[d.run]:[]),...(d.swap?[d.swap]:[])].join('|')).slice(0,26).toUpperCase(),at:now(),tried:now(),day:today,state:'approving'}
  const old=await attempt(p.oid)
  if(old?.state==='failed'){await change(s=>ledger.failed(s,old,old));return old}
  if(old)return resolve(p.oid)

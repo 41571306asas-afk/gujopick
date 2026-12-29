@@ -1,5 +1,6 @@
 import {day} from './cycles.mjs'
 import {qa} from './ops.mjs'
+import {started} from './site/plans.mjs'
 const need=(ok,msg)=>{if(!ok)throw Object.assign(Error(msg),{status:409})}
 const clean=(v,n=100)=>String(v??'').trim().slice(0,n)
 const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9
@@ -93,7 +94,7 @@ export function report(s,test,today=day(),month=today.slice(0,7)){
   const refunds=o.refundHistory||[]
   for(const x of refunds)cash(x.date,-x.amount)
   if((o.refund||0)>refunds.reduce((a,x)=>a+x.amount,0))r.unknown++
-  if(o.plan&&o.status!=='취소됨'&&!o.plan.stop){
+  if(started(o,today)&&o.status!=='취소됨'&&!o.plan.stop){
    if(o.plan.end>=today)r.mrr+=o.plan.price
    if(o.plan.request)r.unpaid+=o.plan.price
    if((Date.parse(o.plan.end)-Date.parse(today))/86400000<=7)alert(o,'갱신 확인',o.plan.end)
@@ -110,7 +111,7 @@ export function report(s,test,today=day(),month=today.slice(0,7)){
  r.cac=r.first?Math.round(r.ads/r.first):null
  const cohort=projects.filter(x=>inMonth(x.date))
  r.leads=cohort.length;r.won=cohort.filter(x=>x.accepted).length
- const renew=projects.filter(x=>x.plan).flatMap(o=>[...(o.plan.bills||[]).map(b=>({at:b.previous,yes:true})),{at:o.plan.end,yes:false}]).filter(x=>x.at&&inMonth(x.at)&&x.at<=today)
+ const renew=projects.filter(x=>x.plan&&(!x.plan.tier||x.plan.bills.length)).flatMap(o=>[...(o.plan.bills||[]).filter(b=>!b.tier||b.previous!==b.date).map(b=>({at:b.previous,yes:true})),{at:o.plan.end,yes:false}]).filter(x=>x.at&&inMonth(x.at)&&x.at<=today)
  r.renewals=renew.filter(x=>x.yes).length;r.eligible=renew.length
  r.profit=r.paid-r.returned-r.cost-r.overhead
  r.alerts.sort((a,b)=>a.date.localeCompare(b.date))

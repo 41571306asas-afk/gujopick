@@ -1,3 +1,4 @@
+import {clipHtml} from './film.mjs'
 import {poweredBy} from './powered.mjs'
 // 홈페이지 문서 → 완성된 HTML. 서버에서 만들어 검색엔진이 첫 응답만으로 내용을 읽을 수 있다.
 import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
@@ -89,7 +90,7 @@ ${F.rail?`<aside class="rail-l" aria-label="바로가기">${box?`<button type="b
 ${F.quick?`<nav class="quick-r" aria-label="빠른 메뉴">${[['ask','{inquiry}'],['list','{items}'],['won','{price}'],['pin','{visit}'],['call','전화']].map(([k,l],n)=>A(rows[n],`${icon(k)}<span>${t(l)}</span>`)).join('')}</nav>`:''}
 ${F.dots?`<nav class="dots" data-dots aria-label="화면 이동">${doc.sections.filter(s=>shown.has(s.id)&&['hero','panel'].includes(s.type)).map((s,n)=>`<a href="#${s.id}" aria-label="${n+1}번째 화면"></a>`).join('')}</nav>`:''}
 <main id="main">${sections}</main>
-<footer class="foot">${foot}${o.powered?poweredBy():''}</footer>
+${clipHtml(doc,o)}<footer class="foot">${foot}${o.powered?poweredBy():''}</footer>
 <div class="float"><button type="button" data-up hidden aria-label="맨 위로">${icon('up')}</button>${talk?`<a href="${esc(talk)}"${ext(talk)} aria-label="${i.kakao?'카카오톡 상담':label}">${icon('ask')}<span>${i.kakao?'카카오톡 상담':esc(short)}</span></a>`:''}</div>
 <nav class="dock" aria-label="빠른 이동">${dock}</nav>`
  }
@@ -98,7 +99,7 @@ ${F.dots?`<nav class="dots" data-dots aria-label="화면 이동">${doc.sections.
 ${nav}
 ${call?`<a class="top-call" href="${esc(call)}">${esc(i.phone)}</a>`:''}</header>
 <main id="main">${sections}</main>
-<footer class="foot"><div class="wrap"><p class="foot-n">${name}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}<p class="law">${law.map(esc).join('<span> · </span>')}</p></div>${o.powered?poweredBy():''}</footer>
+${clipHtml(doc,o)}<footer class="foot"><div class="wrap"><p class="foot-n">${name}</p>${social.length?`<ul>${social.map(([k,l])=>`<li><a href="${esc(i[k])}" target="_blank" rel="noopener noreferrer">${l}</a></li>`).join('')}</ul>`:''}<p class="law">${law.map(esc).join('<span> · </span>')}</p></div>${o.powered?poweredBy():''}</footer>
 ${call||ask?`<nav class="dock" aria-label="빠른 문의">${call?`<a href="${esc(call)}">전화</a>`:''}${ask&&ask!==call?`<a class="on" href="${esc(ask)}">${t(main?.label||'{action}')}</a>`:''}</nav>`:''}`
 }
 const absolute=(u,base)=>/^https?:|^data:/.test(u)?u:base+u

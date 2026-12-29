@@ -21,7 +21,7 @@ async function view(u,id){
   site:o.site||'',url:o.site&&o.paid&&o.publicKey?'/site/'+o.publicKey:'',
   card:o.card?{name:o.card.name,num:o.card.num,at:o.card.at,receipt:o.card.receipt}:null,terms:o.quote?.terms||'',
   bank:ledger.payable(t)&&cfg?.account?{bank:cfg.bank,account:cfg.account,holder:cfg.holder,code:o.bankCode||''}:null,
-  plan:z?{...z,paid:o.plan.bills.slice(-6).reverse().map(b=>({date:b.date,price:b.price,end:b.end,receipt:b.card?.receipt||'',back:(b.refunds||[]).reduce((n,r)=>n+r.amount,0)})),stopped:!!o.plan.stop,auto:o.plan.auto?{on:o.plan.auto.on,name:o.plan.auto.name,num:o.plan.auto.num,why:o.plan.auto.why||'',fail:o.plan.auto.fail||null}:null}:null}
+  plan:z?{...z,...(o.plan.tier?{host:true,site:o.site||'',price:ledger.charge(o),up:!!o.plan.next?.now}:{}),name:ledger.monthly(o),paid:o.plan.bills.slice(-6).reverse().map(b=>({date:b.date,price:b.price,end:b.end,receipt:b.card?.receipt||'',back:(b.refunds||[]).reduce((n,r)=>n+r.amount,0)})),stopped:!!o.plan.stop,auto:o.plan.auto?{on:o.plan.auto.on,name:o.plan.auto.name,num:o.plan.auto.num,why:o.plan.auto.why||'',fail:o.plan.auto.fail||null}:null}:null}
 }
 async function start(req,u,b){
  check(b.agree===true,'결제 내용에 동의해 주세요.')

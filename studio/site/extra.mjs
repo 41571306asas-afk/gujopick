@@ -26,11 +26,14 @@ export function popRun(d,L,o){
 }
 // ---- 방문과 전화 누른 횟수. 손님을 알아볼 수 있는 정보는 보내지 않고, 새로고침과 검색 로봇은 세지 않는다.
 export const HITS={v:'방문',q:'QR코드로 방문',c:'전화 누름',k:'카카오톡 누름',m:'지도 누름'}
+// 어디에서 들어왔는지. 사이트 이름만 정해진 몇 가지로 나눠 세고, 주소나 검색어는 보내지도 적지도 않는다. 매달 보내는 통계 보고서에 쓴다.
+export const FROM={n:'네이버',g:'구글',i:'인스타그램',k:'카카오톡',y:'유튜브',f:'페이스북',d:'다음',e:'다른 사이트',z:'주소를 바로 열거나 앱에서'}
 export function hitRun(w,u){
  const d=w.document,n=w.navigator;if(/bot\b|crawl|spider|headless|lighthouse|facebookexternalhit|scrap|preview/i.test(n.userAgent)||n.webdriver)return
- const send=k=>{try{w.fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({hit:k}),keepalive:true}).catch(()=>{})}catch{}}
+ const send=(k,f)=>{try{w.fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({hit:k,...(f?{from:f}:{})}),keepalive:true}).catch(()=>{})}catch{}}
+ const from=()=>{let r='';try{r=new w.URL(d.referrer).hostname}catch{}const a=n.userAgent;for(const [k,h,x] of [['n',/(^|\.)naver\.(com|me)$/,/NAVER\(/],['i',/(^|\.)instagram\.com$/,/Instagram/],['k',/(^|\.)kakao\.com$/,/KAKAOTALK/],['g',/(^|\.)google\.[a-z.]+$/],['y',/(^|\.)(youtube\.com|youtu\.be)$/],['f',/(^|\.)(facebook\.com|fb\.com)$/,/FBA[NV]/],['d',/(^|\.)daum\.net$/]])if(h.test(r)||x&&!r&&x.test(a))return k;return r&&r!==w.location.hostname?'e':'z'}
  const way=(w.performance.getEntriesByType('navigation')[0]||{}).type
- if(way!=='reload'&&way!=='back_forward'){const go=()=>{if(d.visibilityState!=='visible')return;d.removeEventListener('visibilitychange',go);send(/[?&]from=qr\b/.test(w.location.search)?'q':'v')};w.setTimeout(()=>{d.addEventListener('visibilitychange',go);go()},1200)}
+ if(way!=='reload'&&way!=='back_forward'){const go=()=>{if(d.visibilityState!=='visible')return;d.removeEventListener('visibilitychange',go);/[?&]from=qr\b/.test(w.location.search)?send('q'):send('v',from())};w.setTimeout(()=>{d.addEventListener('visibilitychange',go);go()},1200)}
  let last=0;w.addEventListener('click',e=>{const a=e.composedPath().find(x=>x.tagName==='A'&&x.getAttribute('href'));if(!a)return;const h=a.getAttribute('href'),k=/^tel:/i.test(h)?'c':/^https?:\/\/(pf|open)\.kakao\.com/i.test(h)?'k':/^https?:\/\/((m\.|place\.|m\.place\.)?map\.(naver|kakao)\.com|naver\.me|(m\.)?place\.naver\.com|maps\.(google|app\.goo))/i.test(h)?'m':'';if(k&&Date.now()-last>1500){last=Date.now();send(k)}},true)
 }
 // 게시 화면 맨 끝에 붙인다. 이미 지난 알림은 싣지 않는다.

@@ -10,6 +10,7 @@ import {live} from '../trial.mjs'
 import {siteAction,card,docId} from './store.mjs'
 import {bells} from './alerts.mjs'
 import {HITS,today} from './extra.mjs'
+import {started,tierOf,hostName} from './plans.mjs'
 const must=(ok,m,c=404)=>check(ok,m,c),SEE=['open','version','stats','qr']
 const key=uid=>digest('person|'+uid).slice(0,20)
 const service=(s,o)=>o.order?s.orders.find(x=>x.kind==='service'&&x.receipt===o.order):null
@@ -29,8 +30,8 @@ export function moneyOf(s,uid){
   if(o.paid&&o.quote?.price)put(o.paid,o.service,o.shop,o.quote.price,how(o));else if(o.status==='입금 대기')wait+=o.quote?.price||0
   let back=0;for(const x of o.refundHistory||[]){back+=x.amount;put(x.date,o.service+' 환불',o.shop,-x.amount)}
   if((o.refund||0)>back)put(null,o.service+' 환불',o.shop,back-o.refund)
-  for(const b of o.plan?.bills||[]){put(b.date,'월 관리',o.shop,b.price,how(b));for(const x of b.refunds||[])put(x.date,'월 관리 환불',o.shop,-x.amount)}
-  if(o.plan&&o.status!=='취소됨')plans.push({shop:o.shop||'',price:o.plan.price,end:o.plan.end,stop:!!o.plan.stop,auto:!!o.plan.auto?.on})
+  for(const b of o.plan?.bills||[]){const w=b.tier?hostName(b.tier):'월 관리';put(b.date,w,o.shop,b.price,how(b));for(const x of b.refunds||[])put(x.date,w+' 환불',o.shop,-x.amount)}
+  if(started(o)&&o.status!=='취소됨')plans.push({name:o.plan.tier?hostName(tierOf(o)):'월 관리',shop:o.shop||'',price:o.plan.price,end:o.plan.end,stop:!!o.plan.stop,auto:!!o.plan.auto?.on})
  }
  for(const o of s.creditOrders.filter(mine)){
   if(o.paid)put(o.paidAt,'메뉴 사진 '+o.plan,'',o.price,o.card?'카드':o.method||'계좌이체');else if(o.status==='입금 대기')wait+=o.price

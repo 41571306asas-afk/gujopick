@@ -17,8 +17,8 @@ async function allowed(req:Request) {
 
 Deno.serve(async req=>{
  if(req.method!=='POST'||!await allowed(req))return new Response(null,{status:403})
- const {id,op,rev,data}=await req.json()
- if(!/^(bank|state|(?:img-|doc-)[0-9a-f]{64})$/.test(id)||!['write','read'].includes(op)&&!(op==='remove'&&id.startsWith('img-')))return new Response(null,{status:400})
+ const {id,op,rev,data,key:site,host}=await req.json()
+ if(!/^(bank|state|site|(?:img-|doc-)[0-9a-f]{64})$/.test(id)||id==='site'&&op!=='read'||!['write','read'].includes(op)&&!(op==='remove'&&id.startsWith('img-')))return new Response(null,{status:400})
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
  const reply=(v:unknown)=>Response.json(v,{headers:{"cache-control":"private,no-store"}})
  const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false,autoRefreshToken:false}})
@@ -26,6 +26,14 @@ Deno.serve(async req=>{
   const {data,error}=await db.from('gp_studio_live_rows').select('body').eq('category','_meta').eq('identity_key','bank').single()
   if(error)return new Response(null,{status:503})
   return reply({rev:1,data:JSON.stringify(data.body)})
+ }
+ // 손님이 연 홈페이지의 주문 한 건
+ if(id==='site'){
+  const byHost=typeof host==='string'&&/^[a-z0-9.-]{3,250}$/.test(host)
+  if(!byHost&&!(typeof site==='string'&&/^[-a-f0-9]{36}$/.test(site)))return new Response(null,{status:400})
+  const {data:order,error}=await db.rpc('gp_studio_site',byHost?{h:host}:{k:site})
+  if(error)return new Response(null,{status:502})
+  return reply({order:order??null})
  }
  if(id==='state'){
   const {data:result,error}=await db.rpc('gp_studio_live_store',{action:op,expected:rev??0,payload:op==='write'?JSON.parse(data):null})

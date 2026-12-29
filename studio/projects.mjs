@@ -4,6 +4,8 @@ import {FREE,FREE_MS,priceOf} from './site/price.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
+import {pickPlan} from './host-plan.mjs'
+import {started,tierOf,hostName} from './site/plans.mjs'
 import {randomUUID} from 'node:crypto'
 import {check,digest} from './workflow.mjs'
 import {record,expired} from './ops.mjs'
@@ -25,7 +27,7 @@ function visible(o,admin){
  if(rest.card)rest.card={name:o.card.name,num:o.card.num,at:o.card.at,receipt:o.card.receipt}
  if(o.trial&&!admin&&!live(o))delete rest.design
  if(expired(o)){delete rest.profile;delete rest.images;delete rest.delivery;delete rest.samples;delete rest.design}
- return {...rest,automatic:reward?.won,cycle:plan&&cycle(o)?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop,auto:plan.auto?{on:plan.auto.on,name:plan.auto.name,num:plan.auto.num,why:plan.auto.why,fail:plan.auto.fail&&{msg:plan.auto.fail.msg,next:plan.auto.fail.next}}:null,cards:plan.bills.filter(b=>b.card&&!b.refunds?.length).slice(-1).map(b=>({reference:admin?b.reference:'',price:b.price,date:b.date}))}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
+ return {...rest,automatic:reward?.won,cycle:started(o)&&cycle(o)?{...cycle(o),...(plan.tier?{host:hostName(tierOf(o))}:{}),requested:!!plan.request,stopped:!!plan.stop,auto:plan.auto?{on:plan.auto.on,name:plan.auto.name,num:plan.auto.num,why:plan.auto.why,fail:plan.auto.fail&&{msg:plan.auto.fail.msg,next:plan.auto.fail.next}}:null,cards:plan.bills.filter(b=>b.card&&!b.refunds?.length).slice(-1).map(b=>({reference:admin?b.reference:'',price:b.price,date:b.date}))}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
 }
 export function dashboard(s,user,test,month){
  const admin=user.role==='owner'
@@ -176,7 +178,10 @@ export function project(s,u,b,test=false){
    case 'restore':
     owner();must(o.staff.previous,'복원할 이전 기록이 없습니다.')
     o.staff=o.staff.previous;internal=true;label='상담 기록 복원';note='';break
+   case 'hostPlan':{ // 홈페이지 용량 플랜 신청과 변경
+    customer();const r=pickPlan(o,b);label=r.label;note=r.note;break}
    case 'plan':case 'requestPlan':case 'stopPlan':case 'payPlan':
+    must(!o.plan?.tier||action==='stopPlan','홈페이지 용량 플랜은 카드 자동결제로만 이어집니다.')
     must(action!=='payPlan'||!o.paying,'자동결제를 확인하고 있습니다. 잠시 후 다시 시도하세요.')
     label=subscription(s,o,b,admin);note=o.plan.end+' · '+o.plan.price+'원';break
    case 'renew':
