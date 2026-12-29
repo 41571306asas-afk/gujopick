@@ -50,6 +50,7 @@ async function route(){
  const [,page,id,...more]=location.hash.split('/')
  if(page==='try'&&id)return tryOut(id)
  if(page==='see'&&id)return see(id)
+ if(page==='boss'&&id)return boss(id,more[0]==='shop'?more[1]:'')
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
@@ -71,7 +72,7 @@ async function route(){
 async function see(id){
  const ask1=DEMO?sample:api;let got;try{got=await ask1('own.see',{id,do:'open'})}catch(e){app.innerHTML=bar('고객 화면 보기')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`;return}
  holdPhotos(true)
- const NO='보기 전용이라 바꿀 수 없습니다.',look=(d,b)=>ask1('own.see',{id,do:d,...(b?.v!==undefined?{v:b.v}:{})})
+ const NO=NOSEE,look=(d,b)=>ask1('own.see',{id,do:d,...(b?.v!==undefined?{v:b.v}:{})})
  const trial={view:true,tpl:'',hash:'#/see/'+id,back:h('/maker-admin.html'+Q+'#/person/'+got.who),backLabel:'고객 정보로',saved:'보기 전용',bells:got.bells,
   note:`<div class="trying seeing"><p><b>${h(got.email||'고객')} 님의 관리 화면입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'눌러 보셔도 고객 홈페이지에는 저장되지 않습니다.'}</p>${ic('x','안내 닫기','data-note')}</div>`,
   save(){toast('보기 전용이라 게시할 수 없습니다.')},
@@ -84,6 +85,17 @@ async function see(id){
    throw Error(NO)
   }}
  editor=await openEditor(app,'see-'+id,{templates,thumb,trial});$('[data-note]')?.addEventListener('click',()=>$('.trying').remove())
+}
+// 사장님이 로그인하면 보는 첫 화면과 주문 관리. 같은 화면을 그대로 그리고, 자료만 대표 전용 읽기 통로에서 받는다.
+const NOSEE='보기 전용이라 바꿀 수 없습니다.'
+app.addEventListener('click',e=>{if(location.hash.startsWith('#/boss/')&&e.target.closest('[data-del],[data-no],a[href*=manageBooking],a[href="/projects.html"]')){e.preventDefault();e.stopPropagation();toast(NOSEE)}},true)
+async function boss(key,site){
+ const ask1=DEMO?sample:api,note=email=>`<div class="trying seeing on"><p><b>${h(email||'고객')} 님이 보는 화면입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'보기 전용이라 눌러도 바뀌지 않습니다.'}</p></div>`
+ try{
+  if(!site){const V=await ask1('own.home',{key});return await home({...V,note:note(V.email),back:'/maker-admin.html'+Q+'#/person/'+h(key)})}
+  const first=await ask1('own.board',{id:site});let once=first
+  return await openShop(app,site,{bar,see:{home:'#/boss/'+h(key),edit:'#/see/',note:note(first.email),call:async(op,d)=>{if(op==='board'){const v=once;once=null;return v||ask1('own.board',{id:site,month:d.month})}if(op==='order')return ask1('own.sale',{id:site,order:d.id});throw Error(NOSEE)}}})
+ }catch(e){app.innerHTML=bar('고객 화면 보기','/maker-admin.html'+Q+'#/people')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html'+Q+'#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`}
 }
 // ---- 견본 바로 고쳐 보기: 로그인 전에도 견본 그대로 열어 고친다. 고친 내용과 사진은 이 기기에만 두고, 저장하기를 누르면 내 홈페이지로 옮긴다.
 const tryKey=id=>'gp-try-'+id,WANT='gp-try-want'
@@ -124,14 +136,16 @@ async function keepTry(id,pkg,get,close){
   }catch(x){if(x.status===401){me=null;d.close();await boot();return keepTry(id,pkg,get,close)}toast(x.message);b.disabled=false;b.textContent='저장하기'}
  }
 }
-async function home(){
- W=null;dropW()
- const {sites}=await api('site.list').catch(e=>{toast(e.message);return {sites:[]}})
+// V: 총관리자가 고객 화면을 보기만 할 때(boss). 목록은 같고 누르는 곳만 보기 전용 화면으로 바꾼다.
+async function home(V){
+ if(!V){W=null;dropW()}
+ const {sites}=V||await api('site.list').catch(e=>{toast(e.message);return {sites:[]}}),fix=V?'#/see/':'#/edit/',till=V?'#/boss/'+V.who+'/shop/':'#/shop/'
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'결제를 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
- const link=o=>o&&o.open&&'/site/'+(o.publicKey||o.key)
- app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
- <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}${s.order?`<a class="btnlike sm sub" href="#/shop/${h(s.id)}" data-shop="${h(s.id)}" hidden>주문 관리</a>`:''}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
- if(sites.some(s=>s.order))shopApi('counts').then(C=>$$('[data-shop]').forEach(a=>{const c=C[a.dataset.shop];if(!c)return;a.hidden=false;if(c.todo)a.textContent='주문 관리 '+c.todo})).catch(()=>{})
+ const link=o=>o&&o.open&&(o.publicKey||o.key)&&'/site/'+(o.publicKey||o.key)
+ app.innerHTML=bar('홈페이지 만들기',V?.back)+(V?.note||'')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
+ <p><a class="btnlike" href="${V?location.hash:'#/new'}" ${V?'data-no':''}>새 홈페이지 만들기</a>${!V&&me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}${s.order?`<a class="btnlike sm sub" href="${till}${h(s.id)}" data-shop="${h(s.id)}" hidden>주문 관리</a>`:''}<a class="btnlike sm" href="${fix}${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ if(sites.some(s=>s.order))(V?Promise.resolve(V.counts):shopApi('counts')).then(C=>$$('[data-shop]').forEach(a=>{const c=C[a.dataset.shop];if(!c)return;a.hidden=false;if(c.todo)a.textContent='주문 관리 '+c.todo})).catch(()=>{})
+ if(V)return
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
 // ---- 단계별 입력

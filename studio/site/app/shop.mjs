@@ -12,23 +12,24 @@ export const label=r=>r.claim?'취소 요청':r.type==='stay'&&r.state==='ready'
 const todo=r=>r.claim||['asked','paid'].includes(r.state),busy=async(b,fn)=>{const t=b.textContent;b.disabled=true;try{return await fn()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=t}}
 const BANKS=['국민은행','신한은행','우리은행','하나은행','농협은행','기업은행','카카오뱅크','토스뱅크','케이뱅크','새마을금고','우체국','신협','수협은행','SC제일은행','부산은행','대구은행(iM뱅크)','광주은행','전북은행','경남은행','제주은행']
 
-export async function openShop(app,site,{bar,edit}){
- let B,view='orders',filter=''
- const top=t=>bar(t,'#/'),load=async(more={})=>{B=await shopApi(more.op||'board',{site,month:B?.month,...more});draw()}
+// see: 총관리자가 고객 화면을 보기만 할 때 {call,home,edit,note}. 누르는 일은 서버로 가지 않고 안내만 뜬다.
+export async function openShop(app,site,{bar,see}){
+ let B,view='orders',filter='';const shopCall=see?.call||shopApi,home=see?.home||'#/',fix=see?.edit||'#/edit/'
+ const top=t=>bar(t,home)+(see?.note||''),load=async(more={})=>{B=await shopCall(more.op||'board',{site,month:B?.month,...more});draw()}
  app.innerHTML=top('주문 관리')+'<main class="page"><p class="hint" role="status">불러오는 중입니다.</p></main>'
- try{await load()}catch(e){app.innerHTML=top('주문 관리')+`<main class="page"><h1>주문을 불러오지 못했습니다</h1><p>${h(e.message)}</p><p><a class="btnlike" href="#/">내 홈페이지로</a></p></main>`;return}
+ try{await load()}catch(e){app.innerHTML=top('주문 관리')+`<main class="page"><h1>주문을 불러오지 못했습니다</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${home}">내 홈페이지로</a></p></main>`;return}
  function notice(){
   const P=B.policy
   if(!P.can)return `<div class="sh-n"><p><b>이 홈페이지는 온라인 결제를 쓰지 않습니다.</b>${P.why==='law'?'법이나 카드사 규정으로 온라인 결제가 막힌 업종이라 문의로만 받습니다.':P.why==='price'?'금액이 적힌 상품이 없습니다. 상품에 금액을 넣으면 켤 수 있습니다.':'손님은 문의로 연락합니다.'}</p></div>`
-  if(!P.on)return `<div class="sh-n"><p><b>온라인 결제가 꺼져 있습니다.</b>수정 화면의 운영 메뉴에서 켜고 게시해 주세요.</p><a class="btnlike sm" href="#/edit/${h(site)}/ops">켜러 가기</a></div>`
+  if(!P.on)return `<div class="sh-n"><p><b>온라인 결제가 꺼져 있습니다.</b>수정 화면의 운영 메뉴에서 켜고 게시해 주세요.</p><a class="btnlike sm" href="${fix}${h(site)}${see?'':'/ops'}">켜러 가기</a></div>`
   if(B.mode==='mock')return '<div class="sh-n"><p><b>시험용 화면입니다.</b>손님에게 모의 결제창이 열리고 실제로 결제되지 않습니다.</p></div>'
   if(B.why==='account'||!B.account&&B.mode!=='off')return '<div class="sh-n"><p><b>정산 받을 계좌를 넣어 주세요.</b>계좌를 넣으면 손님이 카드로 결제할 수 있습니다.</p><button type="button" class="go" data-account>계좌 넣기</button></div>'
-  if(B.why==='trial')return `<div class="sh-n"><p><b>무료 공개 중에는 주문만 받습니다.</b>정식 운영을 시작하면 손님이 카드로 바로 결제합니다.</p><a class="btnlike sm" href="#/edit/${h(site)}">정식 운영 시작하기</a></div>`
+  if(B.why==='trial')return `<div class="sh-n"><p><b>무료 공개 중에는 주문만 받습니다.</b>정식 운영을 시작하면 손님이 카드로 바로 결제합니다.</p><a class="btnlike sm" href="${fix}${h(site)}">정식 운영 시작하기</a></div>`
   if(B.mode==='off')return `<div class="sh-n"><p><b>카드 결제를 여는 중입니다.</b>그동안 들어온 주문은 결제 전 주문으로 쌓이고 알림을 보내 드립니다.${B.account?'':' 정산 받을 계좌를 미리 넣어 두면 열리는 대로 바로 결제를 받습니다.'}</p>${B.account?'':'<button type="button" data-account>계좌 넣기</button>'}</div>`
   return ''
  }
  function draw(){
-  if(B.none){app.innerHTML=top('주문 관리')+`<main class="page"><h1>아직 공개하지 않은 홈페이지입니다</h1><p>공개하면 여기에서 주문을 받고 관리합니다.</p><p><a class="btnlike" href="#/edit/${h(site)}">수정 화면 열기</a></p></main>`;return}
+  if(B.none){app.innerHTML=top('주문 관리')+`<main class="page"><h1>아직 공개하지 않은 홈페이지입니다</h1><p>공개하면 여기에서 주문을 받고 관리합니다.</p><p><a class="btnlike" href="${fix}${h(site)}">수정 화면 열기</a></p></main>`;return}
   const P=B.policy,stay=P.type==='stay',tabs=[['orders',(stay?'예약':'주문')+(B.todo?' '+B.todo:'')],['money','정산'],...(P.type==='cart'?[['stock','재고']]:stay?[['days','예약 날짜']]:[])]
   app.innerHTML=top(B.shop||'주문 관리')+`<main class="page sh"><h1>${stay?'예약 관리':'주문 관리'}</h1><p>손님이 결제하면 문의 알림을 켠 기기로 알려 드립니다.</p>${notice()}<div class="chips" role="group" aria-label="보기">${tabs.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${view===k}">${h(t)}</button>`).join('')}</div><div data-body></div></main>`
   $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});$('[data-account]')?.addEventListener('click',account)
@@ -41,9 +42,9 @@ export async function openShop(app,site,{bar,edit}){
   $('select',box)?.addEventListener('change',e=>{B.month=e.target.value;load().catch(e=>toast(e.message))});$$('[data-f]',box).forEach(b=>b.onclick=()=>{filter=b.dataset.f;draw()});$$('[data-o]',box).forEach(b=>b.onclick=()=>busy(b,()=>detail(b.dataset.o)).then(()=>{}))
  }
  async function detail(id){
-  let o=await shopApi('order',{site,id});const d=dialog('<div class="dlg sh-d"></div>');let changed=false
+  let o=await shopCall('order',{site,id});const d=dialog('<div class="dlg sh-d"></div>');let changed=false
   d.addEventListener('close',()=>changed&&load().catch(()=>{}))
-  const act=async(b,data)=>{const r=await busy(b,()=>shopApi('do',{site,id,...data}));if(r){o=r;changed=true;paint()}}
+  const act=async(b,data)=>{const r=await busy(b,()=>shopCall('do',{site,id,...data}));if(r){o=r;changed=true;paint()}}
   function paint(){
    const paid=o.pay&&!['closed','cancelled'].includes(o.state),left=o.total-o.refunded,pre=['wait','asked'].includes(o.state)
    $('.dlg',d).innerHTML=`<p class="sh-top"><span class="sh-s ${o.claim||['asked','paid'].includes(o.state)?'on':o.state==='cancelled'?'off':''}">${h(o.claim?'취소 요청':o.label)}</span><small>${h(o.id)}</small><button type="button" class="ic" data-close aria-label="닫기">✕</button></p>
@@ -66,7 +67,7 @@ export async function openShop(app,site,{bar,edit}){
  }
  function account(){
   const a=B.account,d=dialog(`<form class="dlg"><h2>정산 받을 계좌</h2><p>구매가 확정된 금액을 매주 금요일에 모아 보내 드립니다. 사업자는 사업자 명의, 개인은 본인 명의 계좌를 넣어 주세요.</p><label>은행<select name="bank" required><option value="">고르기</option>${BANKS.map(b=>`<option ${b===a?.bank?'selected':''}>${b}</option>`).join('')}</select></label><label>계좌번호<input name="no" inputmode="numeric" maxlength="24" autocomplete="off" required placeholder="${h(a?.no||'숫자만')}"></label><label>예금주<input name="name" maxlength="30" required value="${h(a?.name||'')}"></label><div class="acts"><button type="button" data-close>취소</button><button class="go">저장</button></div></form>`)
-  $('form',d).onsubmit=e=>{e.preventDefault();const f=e.target;busy($('.go',d),async()=>{B=await shopApi('setup',{site,month:B.month,account:{bank:f.bank.value,no:f.no.value,name:f.name.value}});d.close();draw();toast('계좌를 저장했습니다.')})}
+  $('form',d).onsubmit=e=>{e.preventDefault();const f=e.target;busy($('.go',d),async()=>{B=await shopCall('setup',{site,month:B.month,account:{bank:f.bank.value,no:f.no.value,name:f.name.value}});d.close();draw();toast('계좌를 저장했습니다.')})}
  }
  function money(box){
   const M=B.money,a=B.account
@@ -76,7 +77,7 @@ export async function openShop(app,site,{bar,edit}){
   <section><h2>정산 내역</h2>${B.bills.length?`<ul class="sh-l">${B.bills.map(b=>`<li><div class="sh-r"><span class="sh-s ${b.state==='지급 완료'?'':'on'}">${h(b.state)}</span><span class="sh-w"><b>${date(b.date)}</b><small>주문 ${b.orders.length}건, 결제 ${won(b.gross)}, 수수료 ${won(b.fee+b.vat+b.pg)}</small></span><strong>${won(b.net)}</strong></div></li>`).join('')}</ul>`:'<p class="hint">아직 정산한 내역이 없습니다.</p>'}</section>`
   $('[data-account2]',box).onclick=account
  }
- const save=(b,data,msg)=>busy(b,async()=>{B=await shopApi('setup',{site,month:B.month,...data});draw();toast(msg)})
+ const save=(b,data,msg)=>busy(b,async()=>{B=await shopCall('setup',{site,month:B.month,...data});draw();toast(msg)})
  function stock(box){
   box.innerHTML=`<p class="hint">수량을 적으면 팔린 만큼 줄고, 0이 되면 결제를 막습니다. 비워 두면 수량을 따지지 않습니다.</p><ul class="sh-l">${B.stock.map((x,i)=>`<li><form class="sh-r" data-i="${i}"><span class="sh-w"><b>${h(x.n)}</b>${x.q===0?'<small class="bad">품절</small>':''}</span><input name="q" inputmode="numeric" maxlength="5" aria-label="${h(x.n)} 남은 수량" value="${x.q??''}" placeholder="제한 없음"><button>저장</button></form></li>`).join('')}</ul>`
   $$('form',box).forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.q.value.replace(/\D/g,'');save($('button',f),{stock:{n:B.stock[+f.dataset.i].n,q:v===''?null:Number(v)}},'저장했습니다.')})

@@ -1,9 +1,9 @@
 // 총관리자가 고객별 홈페이지, 문의, 주문, 매출을 보는 자리. 읽기만 한다. 고객이 쓰는 처리기에 정해진 읽기 작업만 넘기므로 여기서 고객 자료가 바뀌지 않는다.
 // 손님 이름과 연락처가 들어 있는 문의와 주문은 누를 때만 읽고, 언제 열어 보았는지 기록을 남긴다.
 import {read,change,preview} from '../database.mjs'
-import {qa} from '../ops.mjs'
+import {qa,expired} from '../ops.mjs'
 import {bookingRows} from '../booking.mjs'
-import {shopDoc,rows as orderRows,get as orderOf,forSeller} from '../../shop/orders.mjs'
+import {shopDoc,rows as orderRows,get as orderOf,forSeller,board,counts as todoCounts} from '../../shop/orders.mjs'
 import {month} from '../../shop/fees.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
@@ -96,6 +96,17 @@ export async function peopleAction(u,b){
  if(act==='order'){
   const o=await orderOf(b.id),site=all(s).find(x=>x.receipt===o.site);must(site,'주문을 찾을 수 없습니다.');await note(s,u,key(site.uid),'trade')
   const {to,shippers,url,can,...r}=forSeller(o);return {...r,receiver:to?.n||'',claim:o.claim||null}
+ }
+ // 고객(사장님)이 로그인하면 보는 화면 그대로: 내 홈페이지 목록, 주문 관리와 정산, 주문 한 건. 읽기만 한다.
+ if(act==='home'){
+  const mine=all(s).filter(o=>key(o.uid)===b.key);must(mine.length,'고객을 찾을 수 없습니다.');must(mine.some(o=>!left(s,o)),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);const uid=mine[0].uid
+  const shut=new Set(mine.filter(o=>left(s,o)).map(o=>o.receipt)),{sites}=await siteAction({id:uid,role:'customer',email:''},{action:'site.list'});await note(s,u,b.key,'home')
+  return {who:b.key,email:mine[0].email||'',sites:sites.filter(x=>!shut.has(x.id)),counts:await todoCounts(uid)}
+ }
+ if(act==='board'||act==='sale'){
+  const o=act==='sale'?await orderOf(b.order):null,site=all(s).find(x=>x.receipt===b.id&&(!o||o.site===x.receipt));must(site,'홈페이지를 찾을 수 없습니다.');must(!left(s,site),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);await note(s,u,key(site.uid),'trade')
+  if(o)return forSeller(o)
+  const svc=service(s,site),who={who:key(site.uid),email:site.email||''};return !svc||expired(svc)?{none:true,shop:site.shop||'',...who}:{...await board(svc,b.month),...who}
  }
  if(act==='see'){
   const o=all(s).find(o=>o.receipt===b.id);must(o,'홈페이지를 찾을 수 없습니다.');must(!left(s,o),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);must(SEE.includes(b.do),'보기 전용이라 바꿀 수 없습니다.',403)
