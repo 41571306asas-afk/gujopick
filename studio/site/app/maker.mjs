@@ -261,7 +261,7 @@ const mine=()=>{const g=got();return withPhotos(make(W.pkg,g.pack,g.label,{...SA
 // 가게 이름을 적으면 옆의 PC와 휴대폰 화면에 바로 들어간다. 새 화면이 다 그려진 뒤에 바꿔 끼워 깜빡이지 않는다.
 const SHOW={io:null,turn:0,html:''}
 function boxes(){return $$('.dv-p').filter(b=>b.clientWidth>0)}
-function place(b){const w=+b.dataset.w,k=b.clientWidth/w;$$('iframe',b).forEach(f=>{f.style.cssText=`width:${w}px;height:${Math.ceil(b.clientHeight/k)}px;transform:scale(${k})`})}
+function place(b){const w=+b.dataset.w,k=b.clientWidth/w;$$('iframe',b).forEach(f=>{f.style.cssText=`width:${w}px;height:${Math.max(w<500?800:0,Math.ceil(b.clientHeight/k))}px;transform:scale(${k})`})}
 function put(b){
  const turn=SHOW.turn,f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=b.dataset.w==='390'?'휴대폰 미리보기':'PC 미리보기';f.tabIndex=-1;f.scrolling='no';b.dataset.turn=turn
  f.onload=()=>setTimeout(()=>{if(b.dataset.turn!==String(turn))return f.remove();f.classList.add('on');setTimeout(()=>$$('iframe',b).forEach(x=>x!==f&&x.remove()),280)},b.querySelector('iframe.on')?500:60)
