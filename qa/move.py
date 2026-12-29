@@ -7,7 +7,7 @@ def ok(n,v,x=''):
     global bad;print('PASS' if v else 'FAIL',n,'' if v else str(x)[:1500],flush=True);bad+=not v
 # 화면 안에 다 보이고, 움직일 틈이 있는 것을 고른다.
 FIND='''([kind,skip])=>{const see=e=>{const r=e.getBoundingClientRect();let o=1;for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const s=getComputedStyle(p);o*=+s.opacity;if(/fixed|sticky/.test(s.position)||s.visibility==='hidden')return 0}return o>.5&&r.width>(kind==='text'?60:70)&&r.width<innerWidth*1.01&&r.height>(kind==='text'?18:60)&&r.height<innerHeight*.95};
- const L=[...document.querySelectorAll(kind==='text'?'h2,h3,p':'img')].filter(e=>!e.closest('#gp-law,#gp-grab,footer,dialog,nav,header,details,button,[class*=sticky]')&&see(e)&&(kind!=='text'||e.textContent.trim().length>3&&e.textContent.trim().length<200));const e=L[skip];if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});return e}'''
+ const L=[...document.querySelectorAll(kind==='text'?'h2,h3,p':'img')].filter(e=>!e.closest('#gp-law,#gp-grab,footer,dialog,nav,header,details,'+(kind==='text'?'button,':'')+'[class*=sticky]')&&see(e)&&(kind!=='text'||e.textContent.trim().length>3&&e.textContent.trim().length<200));const e=L[skip];if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});return e}'''
 INK='''(e,k)=>{let q=e.getBoundingClientRect();if(k==='text'){const g=document.createRange();g.selectNodeContents(e);q=g.getBoundingClientRect()}const z=(e.closest('section,[data-gps],footer')||document.body).getBoundingClientRect();return [q.left-z.left,q.top-z.top,q.width,q.height,scrollY,q.left]}'''
 POINT='''(e,k)=>{let q=e.getBoundingClientRect();if(k==='text'){const g=document.createRange();g.selectNodeContents(e);q=[...g.getClientRects()].find(r=>r.width>20)||q}return [Math.min(innerWidth-20,Math.max(20,q.left+Math.min(q.width/2,60))),q.top+q.height/2]}'''
 PATH='e=>{const o=[];for(let p=e;p&&p!==document.body;p=p.parentElement)o.unshift(p.tagName+":nth-child("+([...p.parentElement.children].indexOf(p)+1)+")");return "body>"+o.join(">")}'
@@ -18,7 +18,7 @@ with sync_playwright() as p:
         if only and mode!=only:continue
         for i in ids:
             c=b.new_context(viewport={'width':w,'height':h},is_mobile=m,has_touch=m);g=c.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)[:200]));cdp=c.new_cdp_session(g)
-            c.route('**://images.unsplash.com/**',lambda r:r.fulfill(path='samples/snap/img/hanbok1.webp',content_type='image/webp'))
+            c.route(lambda u:not u.startswith('http://localhost'),lambda r:r.fulfill(path='samples/snap/img/hanbok1.webp',content_type='image/webp') if r.request.resource_type=='image' else r.abort())
             g.goto('http://localhost:4173/maker.html#/try/'+i);g.wait_for_selector('.ed.try .frame',timeout=30000);g.wait_for_timeout(2800);g.locator('[data-xmode=size]').click();g.wait_for_timeout(400)
             WALK='async()=>{for(let y=0;y<Math.min(document.documentElement.scrollHeight,12000);y+=innerHeight*.7){scrollTo({top:y,behavior:"instant"});await new Promise(o=>setTimeout(o,90))}scrollTo({top:0,behavior:"instant"})}'
             fr=lambda:[x for x in g.frames if x!=g.main_frame][-1];doc=lambda:g.evaluate('id=>JSON.parse(localStorage.getItem("gp-try-"+id)||"null")?.doc?.sz||null',i)
@@ -45,10 +45,11 @@ with sync_playwright() as p:
                 except Exception as x:print('  다시 찾지 못함',str(x)[:80]);return None
             for kind in ('text','photo'):
                 done=False
-                for skip in range(1,14):
+                for skip in range(1 if kind=='text' else 0,14):
                     el=fr().evaluate_handle(FIND,[kind,skip]).as_element()
                     if not el:break
                     g.wait_for_timeout(450);q=el.evaluate(POINT,kind);x0,y0,k=scale();old=doc()
+                    if not 4<q[1]<fr().evaluate('innerHeight')-4:continue # 화면 밖에 있으면 편집기 단추를 누르게 된다
                     if m:
                         g.touchscreen.tap(x0+q[0]*k,y0+q[1]*k);g.wait_for_timeout(450);H=fr().evaluate(HIT,q)
                         if not H['m'] or 'z' in H['f'].split():continue

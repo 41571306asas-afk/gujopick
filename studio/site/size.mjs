@@ -198,7 +198,11 @@ export function sizer(w,say,o){
    const s=G(e);if(s.display==='inline'&&!/^(IMG|VIDEO|CANVAS)$/.test(e.tagName)||s.display==='contents')continue
    const had=kept([e],mov);if(!had.length&&s.translate&&s.translate!=='none')continue
    const q=path(e),t=had.some(k=>mov(k).t)||s.position==='static'?1:0,i=kind==='text'?3:2,go=(x,y)=>test(q,{x,y,i,...(t?{t}:{})},()=>spot(e),slide)
-   const r=test(q,{x:0,y:0,i,...(t?{t}:{})},()=>ink(e,kind),slide),m=reach(e,r);if(m.x1-m.x0<24&&m.y1-m.y0<24)continue
+   const r=test(q,{x:0,y:0,i,...(t?{t}:{})},()=>ink(e,kind),slide),m=reach(e,r)
+   if(m.x1-m.x0<24&&m.y1-m.y0<24){ // 칸을 꽉 채운 사진은 칸을 통째로 옮긴다
+    let p=e.parentElement;while(p&&p!==d.body&&G(p).overflowX==='visible'&&G(p).clipPath==='none')p=p.parentElement
+    if(p&&p!==d.body&&L.length<8&&!L.includes(p)&&zone(p)!==p&&!/^(SECTION|MAIN|HEADER|FOOTER)$/.test(p.tagName)&&rect(p).width<r.width*1.12+8&&rect(p).height<r.height*1.12+8)L.push(p);continue
+   }
    // 안에 띄워 둔 것이 자리를 잃으면 한 겹 바깥을 옮긴다.
    const float=had.length?[]:[...e.getElementsByTagName('*')].slice(0,60).filter(c=>/absolute|fixed/.test(G(c).position)),was=float.map(spot);if(float.length&&test(q,{x:0,y:0,i,...(t?{t}:{})},()=>float.some((c,j)=>spot(c).some((v,k)=>!near(v,was[j][k],2))),slide))continue
    const o=go(0,0),a=go(100,0),b=go(0,100),J=[a[0]-o[0],a[1]-o[1],b[0]-o[0],b[1]-o[1]].map(v=>v/100),D=J[0]*J[3]-J[1]*J[2];if(Math.abs(D)<.02)continue
