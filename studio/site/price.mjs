@@ -13,7 +13,9 @@ export const wayOf=(doc,way)=>isRefer(doc)?doc.ref?.shot?'shot':'url':way==='tra
 // 화면 사진(캡처)을 참고한 시안은 주소 분석이 되지 않은 고객을 위한 길이라 기본 제작비만 받는다.
 WAYS.shot={label:'화면 사진을 참고해 만들기',price:99000,terms:'화면 사진 참고 홈페이지 제작 1회 99,000원'}
 export const priceOf=way=>(WAYS[way]||WAYS.sample).price
-export const termsOf=way=>(WAYS[way]||WAYS.sample).terms+' · 직접 편집 포함 · 도메인 구매 별도 · 자동 결제 없음'
+// 만들고 미리 본 뒤에 결제하므로 단순 변심은 환불하지 않는다. 결제 창에서 따로 알리고 동의를 받고, 견적과 계약서에도 남긴다. 기준 전체는 이용약관의 '홈페이지 환불 기준'
+export const NOBACK='결제하고 홈페이지가 열린 뒤에는 단순 변심으로 환불되지 않습니다.',FIXBACK='작동하지 않거나 안내와 다르면 구조픽이 먼저 고치고, 고치지 못하면 전액 환불합니다.'
+export const termsOf=way=>(WAYS[way]||WAYS.sample).terms+' · 직접 편집 포함 · 도메인 구매 별도 · 자동 결제 없음 · 환불: '+NOBACK+' '+FIXBACK
 // 남은 시간. 23시간 5분처럼 적는다.
 export const span=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),t=Math.floor(m/60);return [t?t+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' ')}
 export const won=n=>Number(n||0).toLocaleString('ko-KR')+'원'

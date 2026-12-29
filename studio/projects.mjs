@@ -113,6 +113,7 @@ export function project(s,u,b,test=false){
    }
    case 'quote':
     owner();at('신청 접수','견적 제안');must(amount(b.price)&&b.price&&note&&Number.isInteger(b.limit)&&b.limit>=0&&b.limit<=30)
+    must(!/^작업 범위:[ \t]*(\r?\n|$)/.test(note),'작업 범위를 적은 뒤 보내 주세요.')
     validateReward(s,o);const discount=o.reward?.won??b.discount??0
     must(amount(discount)&&discount<b.price&&(!discount||o.campaign),'할인 금액과 프로모션 코드를 확인하세요.')
     o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
