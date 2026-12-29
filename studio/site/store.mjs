@@ -5,7 +5,7 @@ import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
-import {FREE,isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
+import {FREE,isRefer,wayOf,priceOf,termsOf,WAYS as PLANS} from './price.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
@@ -93,6 +93,8 @@ function publishState(s,u,id,doc,now,{open=true}={}){
     else must(live(o),'무료 공개가 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
    }
    if(o.quote.price!==priceOf(way)||o.way!==way){o.quote=quoteOf(way,now);o.way=way;note('제작 방식 변경',PLANS[way].label+' · '+o.quote.price.toLocaleString('ko-KR')+'원')}
+   // 조건 문구가 바뀌었으면 아직 동의하지 않은 견적에 새 문구를 넣는다. 이미 동의한 견적은 그대로 둔다
+   else if(o.status!=='입금 대기'&&o.quote.terms!==termsOf(way))o.quote=quoteOf(way,now)
   }
   note(open?'홈페이지 수정 게시':'결제할 시안 저장');if(o.log.length>400)o.log.splice(1,o.log.length-400)
  }

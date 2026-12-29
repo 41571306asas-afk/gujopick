@@ -11,7 +11,7 @@ import {samplePrices} from '../honest.mjs'
 import {renew,PARTS} from '../renew.mjs'
 import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
-import {FREE,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
+import {FIXBACK,FREE,NOBACK,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
 import {pickMany,manyBox} from './many.mjs'
 import {todoBar} from './todo.mjs'
 import {sizeBar} from './size.mjs'
@@ -369,7 +369,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   endText();X?.closePop()
   const r=agreed||(X?X.review():review(E.doc,pack())),o=E.site.order;if(o?.status==='입금 대기')return bank(o) // agreed: 바로 앞 창에서 확인하고 동의한 내용. 같은 확인을 두 번 받지 않는다
   if(r.block.length)return needInfo(r,()=>pay())
-  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${agreed?'':checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
+  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p><div class="back"><b>환불 안내</b><p>${NOBACK} 만들기, 고치기, 미리보기를 무료로 해 볼 수 있으니 완성된 화면을 확인한 뒤 결제해 주세요.</p><p>${FIXBACK}</p><a href="/terms" target="_blank" rel="noopener">환불 기준 전체 보기</a></div>${agreed?'':checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><label class="tog"><input type="checkbox" name="noback" required> 완성된 화면을 확인했고, 결제 후 단순 변심은 환불되지 않는 것에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
   fixes(d,r)
   $('form',d).onsubmit=async e=>{
    e.preventDefault();if(!agreed)r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
