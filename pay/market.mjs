@@ -43,7 +43,7 @@ async function finish(oid,r){
  const p=await attempt(oid)
  if(!d.again){
   if(d.topup)await refunds()
-  else await tell(p.seller,'결제가 완료됐어요',p.goods+', '+won(p.amount),'inbox')
+  else await tell(p.seller,d.tip?'후원이 들어왔어요':'결제가 완료됐어요',p.goods+', '+won(p.amount),'inbox')
  }
  return p
 }
