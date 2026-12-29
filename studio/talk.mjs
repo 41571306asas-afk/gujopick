@@ -5,7 +5,7 @@ import {getVercelOidcToken} from '@vercel/oidc'
 import {check} from './workflow.mjs'
 import * as r2 from './r2.mjs'
 import {botBrain} from './site/bot-view.mjs'
-import {meFacts,cleanConf} from './talk-facts.mjs'
+import {meFacts,meSkin,cleanConf} from './talk-facts.mjs'
 const url='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-talk'
 export async function db(op,d={},sid=''){
  const token=process.env.VERCEL?await getVercelOidcToken():'local'
@@ -94,6 +94,18 @@ export async function meRoom(handle){
  const h=String(handle||'').normalize('NFC').toLowerCase();if(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h))return null
  const r=await db('room',{handle:h});return r.off?null:{kind:'me',ref:r.ref,owner:r.owner,name:r.name,facts:meFacts(r.doc,r.conf)}
 }
+// 새로 넣은 사진은 작게 줄여 번호를 붙이고, 설정에는 번호만 남긴다
+async function dress(conf){
+ const art=[];for(const [k,w,h] of [['photo',192,192],['cover',900,1400]]){
+  const v=conf.look?.[k];if(!v||!v.startsWith('data:'))continue
+  const {default:sharp}=await import('sharp'),body=await sharp(Buffer.from(v.split(',')[1],'base64'),{limitInputPixels:24000000}).rotate().resize(w,h,k==='photo'?{fit:'cover'}:{fit:'inside',withoutEnlargement:true}).webp({quality:k==='photo'?84:74}).toBuffer().catch(()=>null)
+  check(body&&body.length<420000,'사진을 못 읽었어요. 다른 사진으로 골라주세요.',400)
+  const id=randomUUID();art.push({id,body:body.toString('base64')});conf.look[k]=id
+ }
+ return {conf,...(art.length?{art}:{})}
+}
+export async function art(id){const r=await db('art',{id:uuid(id)});check(r.body,'사진을 찾을 수 없어요.',404);return Buffer.from(r.body,'base64')}
+export const artUrl=id=>'/api/talk?art='+id
 // 사장님이 하는 일
 const DESK={take:0,auto_on:0,end:0,block:0,drop:0}
 export async function desk(sid,b){
@@ -101,8 +113,8 @@ export async function desk(sid,b){
  const op=String(b.op||''),id=()=>uuid(b.id),after=Number.isSafeInteger(b.after)&&b.after>=0?b.after:0
  if(op==='inbox')return {...said(await db('inbox',{},sid)),photo:r2.fileOn()}
  if(op==='mine')return said(await db('mine',{quick:(Array.isArray(b.quick)?b.quick:[]).slice(0,20).map(x=>line(x,300)),ring:b.ring==='all'?'all':'call',plain:b.plain===true},sid))
- if(op==='conf')return said(await db('conf',{handle:String(b.handle||'').normalize('NFC').toLowerCase().slice(0,20),conf:cleanConf(b.conf)},sid))
- if(op==='prices'){const r=said(await db('page',{handle:String(b.handle||'').normalize('NFC').toLowerCase().slice(0,20)},sid));return r.login?r:{items:meFacts(r.doc,{}).items}}
+ if(op==='conf')return said(await db('conf',{handle:String(b.handle||'').normalize('NFC').toLowerCase().slice(0,20),...await dress(cleanConf(b.conf))},sid))
+ if(op==='prices'){const r=said(await db('page',{handle:String(b.handle||'').normalize('NFC').toLowerCase().slice(0,20)},sid));return r.login?r:{items:meFacts(r.doc,{}).items,facts:meFacts(r.doc,{}),skin:meSkin(r.doc),face:/^data:image\/(jpeg|png|webp);base64,/.test(r.doc?.photo||'')&&r.doc.photo.length<700000?r.doc.photo:''}}
  if(op==='open')return said(await db('open',{id:id(),after,look:b.look===true},sid))
  if(op==='reply')return said(await db('reply',{id:id(),after,t:line(b.t,1000),...(b.ask==='contact'?{ask:'contact'}:{})},sid))
  if(op==='memo')return said(await db('memo',{id:id(),after,t:line(b.t,600)},sid))

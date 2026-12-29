@@ -21,9 +21,9 @@ async function rpc(fn:string,data:unknown){
  return r.json()
 }
 // 회원 없이 서버가 하는 일은 운영 서버가 부를 때만 있다. 이 함수 자체가 운영 서버만 받으므로 trust 를 여기서 붙인다
-const inside=new Set(['room','sweep'])
+const inside=new Set(['room','sweep','art'])
 Deno.serve(async req=>{
- if(req.method!=='POST'||Number(req.headers.get('content-length'))>150000||!await allowed(req))return new Response(null,{status:403})
+ if(req.method!=='POST'||Number(req.headers.get('content-length'))>1300000||!await allowed(req))return new Response(null,{status:403})
  try{
   const b=await req.json(),d=b.d&&typeof b.d==='object'?b.d:{}
   delete d.trust;if(inside.has(b.op))d.trust=true

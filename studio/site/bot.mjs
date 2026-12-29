@@ -5,7 +5,7 @@ import {values} from './orig-render.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,''),code=f=>f.toString().replace(/<\//g,'<\\/')
 import {botBrain,botRun} from './bot-view.mjs'
-import {timeText,mergeItems} from '../talk-facts.mjs'
+import {timeText,mergeItems,lookOut,lookPics} from '../talk-facts.mjs'
 export {cleanBot,QAS} from './extra.mjs'
 export {botBrain,botRun}
 // 고객이 정하지 않은 예시 금액은 공개할 때 '문의'로 바뀌어 온다(honest.mjs). 숫자가 없는 금액은 모르는 것으로 본다
@@ -26,13 +26,14 @@ export function botFacts(tpl,doc,plain){
  try{items=doc.kind==='orig'?(L=>L.length?L.map(x=>({n:x.n,p:x.p,o:x.o})):priced(tpl,doc))(goods(tpl,doc)):(doc.data?.items||[]).map(x=>({n:x.name,p:x.price,d:x.desc}))}catch{}
  const seen=new Set();items=items.map(x=>({n:clean(x.n,40),p:won(x.p),...(x.d?{d:clean(x.d,90)}:x.o?{d:clean(x.o,40)}:{})})).filter(x=>x.n&&!seen.has(x.n)&&seen.add(x.n)).slice(0,40);items=plain?items:mergeItems(items,doc.bot?.items,doc.bot?.only)
  const faq=doc.kind==='orig'?[]:(doc.data?.faq||[]).map(x=>({q:clean(x.title,80),a:clean(x.body,400)})).filter(x=>x.q&&x.a)
- return {shop:t('shop',40),phone:t('phone',18),address:t('address'),hours:t('hours'),closed:t('closed'),kakao:t('kakao',300),place:t('place',350),booking:t('booking',350),items,qa:[...(doc.bot?.qa||[]).filter(x=>x.q&&x.a),...faq],hi:clean(doc.bot?.hi,120),...(doc.bot?.time?{when:timeText(doc.bot.time)}:{}),...(doc.bot?.staff?{staff:doc.bot.staff}:{})}
+ const F={shop:t('shop',40),phone:t('phone',18),address:t('address'),hours:t('hours'),closed:t('closed'),kakao:t('kakao',300),place:t('place',350),booking:t('booking',350),items,qa:[...(doc.bot?.qa||[]).filter(x=>x.q&&x.a),...faq],hi:clean(doc.bot?.hi,120),...(doc.bot?.time?{when:timeText(doc.bot.time)}:{}),...(doc.bot?.staff?{staff:doc.bot.staff}:{})}
+ return {...F,look:lookOut(doc.bot?.look,F,doc.bot?.live===true)}
 }
 // 무엇을 알고 있고 무엇이 비어 있는지. 편집 화면에서 채울 것을 알려 준다
 export const botKnows=F=>[['영업시간',F.hours],['쉬는 날',F.closed],['주소',F.address],['전화',F.phone],['가격',F.items.some(x=>x.p)],['직접 적은 답',F.qa.length]].map(([k,v])=>[k,!!v])
 
 // 게시 화면 맨 끝에 붙인다
-export function botTail(tpl,doc,{nonce,lead,edit,talk}={}){
- if(edit||!doc.bot?.on)return '';const n=nonce?` nonce="${nonce}"`:''
- return `<script${n}>(${code(botRun)})(window,${js(botFacts(tpl,doc))},${code(botBrain)},${js({lead:lead||'',...(lead&&talk&&doc.bot.live?{talk:{u:lead,wrap:1,save:'gp-talk',...talk}}:{})})})</script>`
+export function botTail(tpl,doc,{nonce,lead,edit,talk,image}={}){
+ if(edit||!doc.bot?.on)return '';const F=botFacts(tpl,doc);if(F.look)F.look=lookPics(F.look,v=>image?.(v.src)||'');const n=nonce?` nonce="${nonce}"`:''
+ return `<script${n}>(${code(botRun)})(window,${js(F)},${code(botBrain)},${js({lead:lead||'',...(lead&&talk&&doc.bot.live?{talk:{u:lead,wrap:1,save:'gp-talk',...talk}}:{})})})</script>`
 }

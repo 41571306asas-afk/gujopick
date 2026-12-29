@@ -1,5 +1,6 @@
 // 구조픽 상담함. 구조픽 ME 페이지와 홈페이지로 들어온 상담을 한곳에서 보고 답한다.
 import {STAFF,DAYS,PRICES,timeText,plainName,mergeItems} from '/talk-facts.mjs'
+import {lookEditor} from '/talk-look.mjs'
 import {nice} from '/talk-nice.mjs'
 const app=document.getElementById('app'),$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pic=n=>'<img src="/assets/ic1/'+n+'.webp" width="144" height="144" alt="">'
@@ -30,12 +31,12 @@ addEventListener('focus',()=>{if(I.gate&&!document.hidden)call('inbox').then(r=>
 
 // ── 틀
 function shell(){
- app.innerHTML=`<header class="top"><h1><img src="/icon-192.png" alt=""><span>상담함</span></h1><nav aria-label="메뉴"><button type="button" data-tab="chat">상담<b hidden></b></button><button type="button" data-tab="set">설정</button></nav><span class="sp"></span><button type="button" class="btn sm" data-bell hidden>알림 켜기</button></header><div class="body"></div>`
+ app.innerHTML=`<header class="top"><h1><img src="/icon-192.png" alt=""><span>상담함</span></h1><nav aria-label="메뉴"><button type="button" data-tab="chat">상담<b hidden></b></button><button type="button" data-tab="look">꾸미기</button><button type="button" data-tab="set">설정</button></nav><span class="sp"></span><button type="button" class="btn sm" data-bell hidden>알림 켜기</button></header><div class="body"></div>`
  page()
 }
 function page(){
  for(const b of $$('.top nav button'))b.setAttribute('aria-current',b.dataset.tab===I.tab?'page':'false')
- const B=$('.body');if(I.tab==='set'){B.innerHTML='<div class="set"><div></div></div>';return settings()}
+ const B=$('.body');ED?.stop();ED=null;if(I.tab==='look')return lookPage(B);if(I.tab==='set'){B.innerHTML='<div class="set"><div></div></div>';return settings()}
  B.innerHTML='<div class="desk"><section class="col" aria-label="상담 목록"><div class="flt" role="group" aria-label="상태로 보기"></div><div class="where"></div><ul class="rows"></ul></section><section class="talk" aria-label="대화"></section><aside class="info" aria-label="손님 정보"></aside></div>'
  list();talk(true)
 }
@@ -116,7 +117,7 @@ setInterval(()=>{for(const e of $$('[data-w]'))e.textContent=span(e.dataset.w)},
 
 // ── 설정
 const sw=(k,on,l)=>`<span class="sw"><input type="checkbox" ${k} ${on?'checked':''} aria-label="${h(l)}"><i></i></span>`
-const D={},S={},base=r=>({qa:[],items:[],...(r.conf||{})}),bare=c=>({...c,qa:c.qa.map(({q,a})=>({q,a})),items:c.items.filter(x=>x.n&&x.p).map(({n,p,d})=>({n,p,...(d?{d}:{})}))}),clean=r=>!D[r.handle]||JSON.stringify(bare(base(r)))===JSON.stringify(bare(D[r.handle]))
+const D={},S={},X={},base=r=>({qa:[],items:[],...(r.conf||{})}),bare=c=>({...c,qa:c.qa.map(({q,a})=>({q,a})),items:c.items.filter(x=>x.n&&x.p).map(({n,p,d})=>({n,p,...(d?{d}:{})}))}),sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,sorted(v[k])])):v,clean=r=>!D[r.handle]||JSON.stringify(sorted(bare(base(r))))===JSON.stringify(sorted(bare(D[r.handle])))
 // 가격 안내. 사이트에 적힌 가격을 줄마다 보여 주고, 채팅에서만 다르게 말할 가격을 옆에 적는다
 function priceBox(r,c){
  const L=S[r.handle];if(!L)return '<p class="d">가격 불러오는 중이에요</p>'
@@ -127,15 +128,31 @@ function priceBox(r,c){
 // 손님에게 실제로 나갈 가격을 바로 보여 준다
 const priceSay=(r,c)=>{const L=mergeItems(S[r.handle]||[],bare(c).items,c.only).filter(x=>x.p);return L.length?L.slice(0,8).map(x=>x.n+' '+x.p).join('\n')+(L.length>8?'\n이 밖에도 '+(L.length-8)+'가지 더 있어요.':''):'아직 안내할 가격이 없어요. 물어보면 연락처를 남겨달라고 해요.'}
 const paintPrice=x=>{const p=$('.said-as p',x.d);if(p)p.textContent=priceSay(x.r,x.c)}
-async function loadPrice(handle){if(!handle||S[handle])return;try{S[handle]=(await call('prices',{handle})).items}catch(x){if(x.login)return;S[handle]=[];toast(x.message)}
+async function loadPrice(handle){if(!handle||S[handle])return;try{const r=await call('prices',{handle});S[handle]=r.items;X[handle]=r}catch(x){if(x.login)return;S[handle]=[];X[handle]={items:[],facts:{shop:'',items:[],qa:[]}};toast(x.message)}
  const d=$$('details[data-h]').find(x=>x.dataset.h===handle),b=d&&$('.pricebox',d),r=I.rooms.find(x=>x.handle===handle);if(b&&r){b.innerHTML=priceBox(r,D[handle]);paintPrice({r,c:D[handle],d})}}
+// ── 꾸미기. 실제 상담창을 보면서 고친다
+let ED=null
+const mePages=()=>I.rooms.filter(r=>r.kind==='me')
+async function lookPage(B){
+ const L=mePages();if(!L.length){const site=I.rooms.find(r=>r.kind==='site');B.innerHTML=`<div class="none" style="align-self:center">${pic('chat')}<b>${site?'홈페이지 상담창은 홈페이지 편집기에서 꾸며요':'아직 만든 페이지가 없어요'}</b><a class="btn pri" style="margin-top:14px" href="${site?'/maker.html#/edit/'+h(site.ref)+'/ops':'/me/editor'}">${site?'편집기 열기':'만들기'}</a></div>`;return}
+ const r=L.find(x=>x.handle===I.open)||L[0];I.open=r.handle;const c=D[r.handle]??=structuredClone(base(r))
+ B.innerHTML='<p class="load">상담창 불러오는 중이에요</p>';const [m]=await Promise.all([import('/maker/bot-view.mjs'),loadPrice(r.handle)]);if(I.tab!=='look'||I.open!==r.handle||!X[r.handle])return
+ B.innerHTML=`<div class="lookp"><div class="lookb"><div class="ti">${L.length>1?`<select data-lookroom aria-label="꾸밀 페이지">${L.map(x=>`<option value="${h(x.handle)}" ${x===r?'selected':''}>${h(x.name)}</option>`).join('')}</select>`:`<b>${h(r.name)}</b>`}<span data-lookst></span></div><button type="button" class="btn pri" data-looksave>저장</button></div><div class="lookr"></div></div>`
+ const x=X[r.handle],face=x.face||'';ED=lookEditor($('.lookr'),{get:()=>c,changed:lookState,live:true,color:'#1f62f2',skin:x.skin,face,say:toast,pic:v=>v.startsWith('data:')?v:'/api/talk?art='+v,upload:small,
+  facts:()=>({...x.facts,items:mergeItems(S[r.handle],bare(c).items,c.only),staff:c.staff,...(c.time?{when:timeText(c.time)}:{})})},m);lookState()
+}
+const lookState=()=>{const r=I.rooms.find(x=>x.handle===I.open),b=$('[data-looksave]');if(!b||!r)return;const same=clean(r),on=D[r.handle].on;b.disabled=same&&on;b.textContent=on?'저장':'저장하고 상담창 켜기';$('[data-lookst]').textContent=!on?'아직 꺼져 있어요':same?'저장돼 있어요':'저장하면 1분 안에 바뀌어요'}
+// 사진은 이 기기에서 먼저 줄여서 보낸다
+async function small(file,k){if(file.size>15000000)throw Error('15MB 이하 사진을 골라주세요.');const b=await createImageBitmap(file).catch(()=>{throw Error('사진을 못 읽었어요. JPG나 PNG로 골라주세요.')}),face=k==='photo',m=face?Math.min(b.width,b.height):0,s=face?384/m:Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=face?384:Math.round(b.width*s);c.height=face?384:Math.round(b.height*s);const g=c.getContext('2d');if(face)g.drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,384,384);else g.drawImage(b,0,0,c.width,c.height)
+ for(const q of [.86,.7,.55,.4]){const v=c.toDataURL('image/webp',q);if(v.length<460000)return v}throw Error('사진이 너무 커요. 더 작은 사진을 골라주세요.')}
+async function saveRoom(r){const c=D[r.handle],v=await call('conf',{handle:r.handle,conf:{...bare(c),qa:bare(c).qa.filter(x=>x.q||x.a)}});r=I.rooms.find(x=>x.handle===r.handle)||r;r.id=v.id;r.conf=v.conf;const n=structuredClone(base(r));for(const k of Object.keys(c))delete c[k];Object.assign(c,n);toast(v.conf.on?'저장했어요. 페이지에는 1분 안에 보여요.':'저장했어요.')}
 function roomCard(r){
  if(r.kind==='site')return `<div class="card"><div class="hd">${pic('shop').replace('<img','<img class="ic"')}<div class="ti"><b>${h(r.name||'홈페이지')}</b><span>홈페이지 상담창은 홈페이지 편집기의 운영 메뉴에서 바꿔요</span></div><a class="btn sm" href="/maker.html#/edit/${h(r.ref)}/ops">편집기 열기</a></div></div>`
  const c=D[r.handle]??=structuredClone(base(r)),t=c.time||{},saved=clean(r)
  return `<details class="card" data-h="${h(r.handle)}" ${I.open===r.handle?'open':''}><summary>${pic('chat').replace('<img','<img class="ic"')}<div class="ti"><b>${h(r.name)}</b><span>gujo.me/${h(r.handle)}${r.visible?'':', 아직 공개하지 않은 페이지'}</span></div>${c.on?'<span class="tag staff">켜짐</span>':'<span class="tag">꺼짐</span>'}</summary><div class="bd">
 <div class="line"><span><b>상담창 쓰기</b><small>페이지 오른쪽 아래에 상담 버튼이 생겨요. 먼저 자동으로 답하고, 손님이 부르면 직접 답하면 돼요. 비용은 없어요.</small></span>${sw('data-on',c.on,'상담창 쓰기')}</div>
-<label class="f">첫 인사<input data-hi maxlength="120" value="${h(c.hi||'')}" placeholder="안녕하세요! 궁금한 거 편하게 물어보세요."></label>
-<div class="two"><label class="f">손님에게 보일 이름<select data-staff>${STAFF.map(n=>`<option ${n===(c.staff||STAFF[0])?'selected':''}>${n}</option>`).join('')}</select></label><span></span><label class="f">답하는 시간 (시작)<input type="time" data-from value="${h(t.from||'')}"></label><label class="f">답하는 시간 (끝)<input type="time" data-to value="${h(t.to||'')}"></label></div>
+<button type="button" class="golook" data-golook><span class="dots"><i style="background:${h(c.look?.c||'#1f62f2')}"></i><i style="background:${h(c.look?.pa||'#ffffff')}"></i><i style="background:${h(c.look?.bg||'#f6f7f9')}"></i></span><span><b>상담창 꾸미기</b><small>색, 배경, 사진, 인사말, 버튼을 보면서 바꿔요</small></span></button>
+<div class="two"><label class="f">답하는 사람 이름<input data-staff maxlength="10" list="staffs" value="${h(c.staff||'')}" placeholder="${STAFF[0]}"><datalist id="staffs">${STAFF.map(n=>`<option>${n}</option>`).join('')}</datalist></label><span></span><label class="f">답하는 시간 (시작)<input type="time" data-from value="${h(t.from||'')}"></label><label class="f">답하는 시간 (끝)<input type="time" data-to value="${h(t.to||'')}"></label></div>
 <div class="days" role="group" aria-label="답하는 요일">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-day="${d}" aria-pressed="${!t.days?.length||t.days.includes(d)}">${DAYS[d]}</button>`).join('')}</div>
 <p class="d">${c.time?h(timeText(c.time))+'에 답해요. 그 밖의 시간에는 연락처를 남겨달라고 안내해요.':'시간을 비워 두면 언제든 부를 수 있어요.'}</p>
 <h3 style="font-size:16.5px;margin:22px 0 4px">가격 안내</h3><p class="d">사이트에 적힌 가격으로 답해요. 채팅에서만 다르게 말하고 싶으면 옆에 적어주세요.</p><div class="pricebox">${priceBox(r,c)}</div>
@@ -190,26 +207,28 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
  if('edit' in d){I.edit=true;info();return $('[data-who] input')?.focus()}if('noedit' in d){I.edit=false;return info()}
  if('done' in d){try{put(await call('done',{id:I.id,after:I.after,on:!!d.done}));info();list()}catch(x){toast(x.message)}return}
  if('quicksave' in d){const L=$('[data-quick]').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20);return mine({quick:L})}
+ if('looksave' in d){const r=I.rooms.find(x=>x.handle===I.open);t.disabled=true;if(!D[r.handle].on)D[r.handle].on=true;try{await saveRoom(r);ED?.see()}catch(x){toast(x.message)}return lookState()}
  const x=roomAt(t);if(!x)return
  if(d.day!==undefined){let L=x.c.time?.days?.length?[...x.c.time.days]:[0,1,2,3,4,5,6];const n=+d.day;L=L.includes(n)?L.filter(v=>v!==n):[...L,n].sort();if(!L.length)return toast('요일은 하나 이상 골라주세요.');setTime(x.c,'days',L);return redraw(t)}
  if('padd' in d){x.c.items.push({n:'',p:''});redraw(t);return $(`[data-h="${x.r.handle}"] [data-pn="${x.c.items.length-1}"]`)?.focus()}
  if(d.pdel!==undefined){x.c.items.splice(+d.pdel,1);return redraw(t)}
  if('add' in d){x.c.qa.push({q:'',a:'',open:true});redraw(t);return $(`[data-h="${x.r.handle}"] [data-i="${x.c.qa.length-1}"] [data-q]`)?.focus()}
  if(d.del!==undefined){x.c.qa.splice(+d.del,1);return redraw(t)}
- if('save' in d){t.disabled=true;const c={...bare(x.c),qa:bare(x.c).qa.filter(v=>v.q||v.a)};try{const r=await call('conf',{handle:x.r.handle,conf:c});x.r.id=r.id;x.r.conf=r.conf;D[x.r.handle]=structuredClone(base(x.r));redraw(t);toast(r.conf.on?'저장했어요. 페이지에는 1분 안에 보여요.':'저장했어요.')}catch(y){t.disabled=false;toast(y.message)}}
+ if('golook' in d){I.tab='look';I.open=x.r.handle;return page()}
+ if('save' in d){t.disabled=true;try{await saveRoom(x.r);redraw(t)}catch(y){t.disabled=false;toast(y.message)}}
 })
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset,x=roomAt(t);if(!x)return
  if(d.sp!==undefined){const k=plainName(d.sp),i=x.c.items.findIndex(v=>plainName(v.n)===k),p=t.value.trim();if(i<0){if(p){if(x.c.items.length>=PRICES)return toast('채팅 가격은 '+PRICES+'개까지 적을 수 있어요.');x.c.items.push({n:d.sp,p})}}else x.c.items[i].p=p;paintPrice(x);return dirty(x)}
  if(d.pn!==undefined||d.pp!==undefined){const v=x.c.items[+(d.pn??d.pp)];if(v)v[d.pn!==undefined?'n':'p']=t.value;paintPrice(x);return dirty(x)}
- if('hi' in d){if(t.value.trim())x.c.hi=t.value;else delete x.c.hi;return dirty(x)}
- const i=t.closest('[data-i]');if(!i)return;const q=x.c.qa[+i.dataset.i];q.open=true;if('q' in d){q.q=t.value;$('summary span',i).textContent=t.value||'질문을 적어주세요'}if('a' in d){q.a=t.value;const g=$('summary em',i);if(g)g.hidden=!!t.value.trim()}dirty(x)})
+ const i=t.closest('[data-i]');if(!i)return;const q=x.c.qa[+i.dataset.i];q.open=true;if('q' in d){const b=x.c.look?.btn?.find(v=>v.k==='q'&&v.q===q.q);if(b&&t.value.trim())b.q=t.value;q.q=t.value;$('summary span',i).textContent=t.value||'질문을 적어주세요'}if('a' in d){q.a=t.value;const g=$('summary em',i);if(g)g.hidden=!!t.value.trim()}dirty(x)})
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset
+ if('lookroom' in d){I.open=t.value;return page()}
  if(t.closest('.where')){I.room=t.value;return list()}
  if('ring' in d)return mine({ring:t.checked?'all':'call'});if('nicer' in d)return mine({plain:!t.checked})
  const x=roomAt(t);if(!x)return
  if('on' in d){if(t.checked)x.c.on=true;else delete x.c.on;return redraw(t)}
  if('only' in d){if(t.checked)x.c.only=true;else delete x.c.only;return redraw(t)}
- if('staff' in d){if(t.value===STAFF[0])delete x.c.staff;else x.c.staff=t.value;return redraw(t)}
+ if('staff' in d){const v=t.value.trim();if(!v||v===STAFF[0])delete x.c.staff;else x.c.staff=v;return dirty(x)}
  if('from' in d||'to' in d){setTime(x.c,'from' in d?'from':'to',t.value);return redraw(t)}
  if('pack' in d&&t.value){for(const q of PACKS[t.value])if(x.c.qa.length<30&&!x.c.qa.some(v=>v.q===q))x.c.qa.push({q,a:''});return redraw(t)}})
 document.addEventListener('toggle',e=>{const x=e.target.matches?.('details[data-h]')&&roomAt(e.target);if(x&&e.target.open){I.open=x.r.handle;loadPrice(I.open)}else if(x&&I.open===x.r.handle)I.open='';const i=e.target.closest?.('[data-i]');if(i&&e.target===i){const y=roomAt(i);if(y?.c.qa[+i.dataset.i])y.c.qa[+i.dataset.i].open=i.open}},true)
@@ -218,7 +237,7 @@ addEventListener('beforeunload',e=>{if(I.rooms.some(r=>r.kind==='me'&&!clean(r))
 
 async function boot(r){
  try{got(r||await call('inbox'))}catch(x){if(x.login)return;app.innerHTML=`<p class="load">${h(x.message)}<br><button type="button" class="btn" onclick="location.reload()" style="margin-top:16px">다시 열기</button></p>`;return}
- const id=/^#([0-9a-f-]{36})$/.exec(location.hash)?.[1];if(new URLSearchParams(location.search).get('tab')==='set')I.tab='set'
+ const id=/^#([0-9a-f-]{36})$/.exec(location.hash)?.[1];const want=new URLSearchParams(location.search).get('tab');if(['set','look'].includes(want))I.tab=want
  shell();bellLoad();const w=innerWidth>760&&I.talks[0];if(id&&I.talks.some(t=>t.id===id))pick(id);else if(I.tab==='chat'&&w)pick((I.talks.find(t=>t.mode==='wait')||w).id,true)
  plan()
 }

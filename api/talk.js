@@ -1,7 +1,8 @@
 // 상담 채팅. 구조픽 ME 페이지의 손님과, 상담함(/talk.html)을 쓰는 사장님이 부른다. 홈페이지의 손님은 문의 주소(/lead)로 들어온다.
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {check} from '../studio/workflow.mjs'
-import {guest,meRoom,desk,shot} from '../studio/talk.mjs'
+import {lookPics} from '../studio/talk-facts.mjs'
+import {guest,meRoom,desk,shot,art,artUrl} from '../studio/talk.mjs'
 import {fileOn} from '../studio/r2.mjs'
 const cookie=req=>(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
 export default async function handler(req,res){
@@ -10,8 +11,10 @@ export default async function handler(req,res){
  try{
   if(req.method==='GET'&&req.query?.me){ // ME 페이지를 열 때마다 묻는다. 1분 동안 서버 앞단에 담아 두고 나눠 준다
    const r=await meRoom(req.query.me);res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=300')
+   if(r?.facts.look)r.facts.look=lookPics(r.facts.look,artUrl)
    return res.json(r?{on:true,facts:r.facts,photo:fileOn()}:{off:true})
   }
+  if(req.method==='GET'&&req.query?.art){const b=await art(req.query.art);res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','public, max-age=31536000, immutable');return res.send(b)}
   if(req.method==='GET'&&req.query?.photo){res.setHeader('Referrer-Policy','no-referrer');return res.redirect(302,await shot(cookie(req),req.query.talk,req.query.photo))}
   check(req.method==='POST','요청 경로를 확인해 주세요.',403)
   if(req.headers['content-type']?.startsWith('application/json')){ // 사장님

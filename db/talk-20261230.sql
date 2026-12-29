@@ -23,8 +23,11 @@ create trigger talk_left after delete on gp.talk_photos for each row execute fun
 create table gp.talk_blocks(room uuid not null references gp.talk_rooms(id) on delete cascade,visitor bytea not null,until timestamptz not null,primary key(room,visitor));
 -- 사장님 한 사람의 설정: 자주 쓰는 답, 알림을 받는 때, 짧은 답장 다듬기
 create table gp.talk_owners(member uuid primary key references gp.members(id) on delete cascade,conf jsonb not null default '{}',seen timestamptz);
+-- 상담창에 넣은 사진(프로필, 배경). 손님에게 그대로 보이는 그림이라 작게 줄여 여기에 둔다. 바꾸면 앞의 것은 지운다
+create table gp.talk_art(id uuid primary key,room uuid not null references gp.talk_rooms(id) on delete cascade,body text not null check(length(body)<600000),created timestamptz not null default now());
+create index talk_art_room on gp.talk_art(room);
 do $x$ declare t text;begin
- foreach t in array array['talk_rooms','talks','talk_msgs','talk_photos','talk_gone','talk_blocks','talk_owners'] loop
+ foreach t in array array['talk_rooms','talks','talk_msgs','talk_photos','talk_gone','talk_blocks','talk_owners','talk_art'] loop
   execute format('alter table gp.%I enable row level security',t);execute format('revoke all on gp.%I from public,anon,authenticated,service_role',t);
  end loop;
 end $x$;
@@ -71,6 +74,8 @@ begin
   select * into r from gp.talk_rooms z where z.kind='me' and z.ref=s.site::text;
   if not found or r.conf->'on' is distinct from 'true'::jsonb then return '{"off":true}';end if;
   return jsonb_build_object('ref',s.site,'owner',s.owner,'name',s.doc->>'name','conf',r.conf,'doc',s.doc);
+ elsif op='art' then
+  select z.body into q from gp.talk_art z where z.id::text=d->>'id';return jsonb_build_object('body',q);
  elsif op='sweep' then -- 매일: 마지막 대화에서 30일이 지난 상담을 지운다. 연락처를 남긴 상담은 90일 동안 둔다
   if d->'trust' is distinct from 'true'::jsonb then return '{}';end if;
   if d?'done' then delete from gp.talk_gone where key in(select jsonb_array_elements_text(d->'done'));return '{"ok":true}';end if;
@@ -167,6 +172,8 @@ begin
   if not found then return '{"error":"페이지를 먼저 공개해 주세요."}';end if;
   if jsonb_typeof(d->'conf')<>'object' or pg_column_size(d->'conf')>60000 then return '{"error":"내용이 너무 길어요."}';end if;
   insert into gp.talk_rooms as z(kind,ref,owner,name,conf) values('me',s.site::text,s.owner,left(coalesce(s.doc->>'name',s.handle),60),d->'conf') on conflict(kind,ref) do update set conf=excluded.conf,owner=excluded.owner,name=excluded.name,fresh=null returning * into r;
+  insert into gp.talk_art(id,room,body) select (z->>'id')::uuid,r.id,z->>'body' from jsonb_array_elements(case when jsonb_typeof(d->'art')='array' then d->'art' else '[]' end) z on conflict do nothing;
+  delete from gp.talk_art z where z.room=r.id and z.id::text not in (coalesce(r.conf#>>'{look,photo}',''),coalesce(r.conf#>>'{look,cover}',''));
   return jsonb_build_object('id',r.id,'conf',r.conf);
  end if;
  -- 아래는 상담 한 건을 다룬다
