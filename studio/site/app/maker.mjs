@@ -191,7 +191,7 @@ function saying(g){
  return ''
 }
 const FEW=6;let look='mine',every=false,lookFor=''
-const kindName=(t,p)=>{const v=card(t).type;return p?.kind==='stay'?v:v.replace(/^펜션 /,'')}
+const kindName=(t,p)=>{let v=card(t).type;if(p?.kind!=='stay')v=v.replace(/^펜션 /,'');return p?.id==='bakery'?v:v.replace('대표빵','대표상품')}
 const eul=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'이면':'면'},ro=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'}
 function pickTemplate(){
  const g=got(),p=g.pack;if(!p){W.step=W.industry.trim()?'trade':'way';return wizard()}
@@ -263,7 +263,7 @@ const SHOW={io:null,turn:0,html:''}
 function boxes(){return $$('.dv-p').filter(b=>b.clientWidth>0)}
 function place(b){const w=+b.dataset.w,k=b.clientWidth/w;$$('iframe',b).forEach(f=>{f.style.cssText=`width:${w}px;height:${Math.ceil(b.clientHeight/k)}px;transform:scale(${k})`})}
 function put(b){
- const turn=SHOW.turn,f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=b.dataset.w==='390'?'휴대폰 미리보기':'PC 미리보기';f.tabIndex=-1;b.dataset.turn=turn
+ const turn=SHOW.turn,f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=b.dataset.w==='390'?'휴대폰 미리보기':'PC 미리보기';f.tabIndex=-1;f.scrolling='no';b.dataset.turn=turn
  f.onload=()=>setTimeout(()=>{if(b.dataset.turn!==String(turn))return f.remove();f.classList.add('on');setTimeout(()=>$$('iframe',b).forEach(x=>x!==f&&x.remove()),280)},b.querySelector('iframe.on')?500:60)
  f.srcdoc=SHOW.html;b.append(f);place(b)
 }
