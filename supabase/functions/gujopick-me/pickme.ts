@@ -6,6 +6,9 @@ function bizText(value:any,max:number,required=false){
  if(typeof value!=='string'||value.length>max||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)||(required&&!value.trim()))throw Error('Invalid field')
  return value.trim()
 }
+// 후원 금액. 외부 결제 링크를 넣은 블록은 그 링크의 금액으로 고정한다. 화면(me.html의 tipPlan)과 같은 규칙이다
+const tipMin=1000,tipMax=500000
+const tipPlan=(x:any)=>x.url?{amounts:x.price?[x.price]:[],free:false}:{amounts:x.amounts?.length?x.amounts:x.price>=tipMin&&x.price<=tipMax?[x.price]:[3000,5000,10000],free:x.free!==false}
 function cleanBusiness(b:any){
  if(!businessKinds.includes(b.kind))throw Error('Unknown kind')
  const x=b.data||{}, label=bizText(b.label,60,true)
@@ -40,10 +43,15 @@ function cleanBusiness(b:any){
    data.photo=x.photo
   }
  }
+ if(b.kind==='tip'){
+  const a=x.amounts??[];if(!Array.isArray(a)||a.length>4||new Set(a).size!==a.length||a.some((n:any)=>!Number.isInteger(n)||n<tipMin||n>tipMax))throw Error('Check amounts')
+  data.amounts=[...a].sort((m,n)=>m-n);data.free=x.free!==false;data.wall=x.wall!==false;data.hideWon=x.hideWon===true
+ }
  if(['goods','digital'].includes(b.kind)&&x.stock!=null){
   if(!Number.isInteger(x.stock)||x.stock<0||x.stock>999999)throw Error()
   data.stock=x.stock
  }
+ if(b.kind==='reservation'&&x.price){if(!Number.isInteger(x.price)||x.price<1000||x.price>9999999)throw Error('Check price');data.price=x.price}
  if(b.kind==='reservation'&&x.capacity!=null){
   if(!Number.isInteger(x.capacity)||x.capacity<1||x.capacity>999)throw Error()
   const slots=(a:any)=>{if(!Array.isArray(a)||a.length>12||new Set(a).size!==a.length||a.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))throw Error();return a}
@@ -73,7 +81,7 @@ function deliveryAddress(d:any){
 function cleanSubmission(b:any,d:any){
  if(!b||!businessKinds.includes(b.kind)||b.hidden||b.id!==d.block||d.consent!==true||typeof d.visitor!=='string'||!/^[a-f0-9]{32}$/.test(d.visitor))throw Error('Invalid request')
  const k=b.kind,poll=k==='poll',sub=k==='subscribe'
- const name=poll||(sub&&!b.data?.askName)?'':bizText(d.name,36,!sub)
+ const tip=k==='tip',name=poll||(sub&&!b.data?.askName)?'':bizText(d.name,36,!sub&&!tip)||(tip?'익명':'')
  const contact=poll?'':bizText(d.contact,120,true)
  const mail=/^[A-Za-z0-9._+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+$/.test(contact)
  if(!poll&&!mail&&(sub||!/^\+?[0-9 -]{8,22}$/.test(contact)||!/^\d{8,15}$/.test(contact.replace(/\D/g,''))))throw Error('Invalid contact')
@@ -83,7 +91,8 @@ function cleanSubmission(b:any,d:any){
  if(!Number.isInteger(qty)||qty<1||qty>99)throw Error('Invalid quantity')
  const coupon=x.promo?bizText(d.coupon,20).toUpperCase():''
  if(coupon&&coupon!==x.promo)throw Error()
- const amount=bizProducts.includes(k)?Math.floor(qty*x.price*(100-(coupon?x.discount:0))/100):0
+ if(tip){const p=tipPlan(x),n=d.amount??p.amounts[0]??0;if(!Number.isInteger(n)||!p.amounts.includes(n)&&!(p.free&&n>=tipMin&&n<=tipMax)&&!(x.url&&n===0))throw Error('Invalid amount');return {name,contact,message:bizText(d.message,60),note:bizText(d.note,200),choice:'',date:'',qty:1,amount:n,coupon:'',...(d.pay===true?{pay:true}:{})}}
+ const amount=k==='reservation'?qty*(x.price||0):bizProducts.includes(k)?Math.floor(qty*x.price*(100-(coupon?x.discount:0))/100):0
  if(!Number.isSafeInteger(amount)||amount>999999999||amount<0)throw Error('Invalid amount')
  const date=k==='reservation'?bizText(d.date,10,true):''
  if(k==='reservation'){
@@ -97,7 +106,7 @@ function cleanSubmission(b:any,d:any){
   message='전화번호 '+tel
  }
  if(x.extra?.length)message+='\n'+x.extra.map((q:string,i:number)=>q+' — '+bizText(d.answers?.[i],100,true)).join('\n')
- return {name,contact,message,choice,date,qty,amount,coupon,...(k==='goods'&&d.address?{address:deliveryAddress(d)}:{})}
+ return {name,contact,message,choice,date,qty,amount,coupon,...(d.pay===true&&amount>0?{pay:true}:{}),...(k==='goods'&&d.address?{address:deliveryAddress(d)}:{})}
 }
 
 const cxLabel=['label','제목',48]
@@ -1078,11 +1087,13 @@ Deno.serve(async req=>{
  const details=await rpc('form',{block:d.block},0)
  if(!details.b)return answer({error:'현재 접수할 수 없는 항목이에요.'})
  const payload=details.b.kind==='guest'?{name:bizText(d.name,36,true),message:bizText(d.message,350,true),contact:'',choice:'',date:'',qty:1,amount:0}:cleanSubmission(details.b,d)
- const receipt=['subscribe','vod','digital','goods','reservation'].includes(details.b.kind)?opaque():undefined
+ const receipt=['subscribe','vod','digital','goods','reservation','tip'].includes(details.b.kind)?opaque():undefined
  const result=await rpc('submit',{visitor:d.visitor,block:d.block,payload,receipt},details.rev)
  if(result.noticeId){
-  if(['inquiry','application','goods','vod','digital','reservation'].includes(details.b.kind))EdgeRuntime.waitUntil(alertOwner(result.noticeId).catch(()=>{}))
-  EdgeRuntime.waitUntil(pushLetter(result.noticeId).catch(()=>{}))
+  // 바로 결제로 이어지는 주문은 결제가 끝난 뒤에 알린다(pay/market.mjs). 결제창만 열었다 닫은 사람 때문에 알림이 오지 않는다
+  const paying=(payload as any).pay===true
+  if(!paying&&['inquiry','application','goods','vod','digital','reservation'].includes(details.b.kind))EdgeRuntime.waitUntil(alertOwner(result.noticeId).catch(()=>{}))
+  if(!paying)EdgeRuntime.waitUntil(pushLetter(result.noticeId).catch(()=>{}))
   // 판매자가 페이앱을 연결해 두었으면 서버가 계산한 금액 그대로 결제창을 만든다
   if(bizProducts.includes(details.b.kind)&&(payload as any).amount>=1000)try{const o=await more('payOpen',{id:result.noticeId});if(o.ref){result.pay=await payStart(o);delete result.ref}}catch{result.payFail=true}
   delete result.noticeId
