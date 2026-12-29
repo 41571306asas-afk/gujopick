@@ -1,4 +1,5 @@
 // 원본 화면 견본의 편집 규칙 시험. 외부 요청 없이 실행한다: node --no-warnings originals/test.mjs
+import fs from 'node:fs'
 import {originals,original} from '../studio/site/originals.mjs'
 import {composeOrig,fit,normalizeOrig,reviewOrig} from '../studio/site/orig-model.mjs'
 import {render,csp} from '../studio/site/orig-render.mjs'
@@ -24,5 +25,8 @@ for(const {id} of originals()){
 // 노트북 3D: 치수는 범위 안에서만
 {const t=original('supercar-device'),d=composeOrig(t,{info});d.l.ITEMS=structuredClone(t.l.ITEMS.rows);Object.assign(d.l.ITEMS[0],{w:99,screen:[0,0,2,1],quad:Array(12).fill(.5),name:'새 제품'});const c=fit(d,t).l.ITEMS[0];ok(c.w===undefined&&c.screen===undefined&&c.quad.length===12&&c.name==='새 제품','3D 치수 범위')
  ok(render(original('supercar'),composeOrig(original('supercar'),{info}),{}).includes('Lamborghini Huracan Evo'),'3D 모델 저작자 표시')}
+// 네일: 손 사진을 바꾼 뒤 맞춘 손톱 자리만 저장하고 화면에 넘긴다. 손톱 찾기 코드는 견본과 편집기가 같아야 한다
+{const t=original('tint'),d=composeOrig(t,{info}),q=[.3,.4,.2,.3,.03,-1],src='img-'+'a'.repeat(64);d.i.i1={src,fx:50,fy:50,z:1};d.l.SEAT=[0,1,2,3,4].map(i=>({$:i,...(i===1?{q}:i===2?{q:[1,2]}:i===3?{q:[9,9,9,9,9,9]}:{})}));const c=fit(d,t);ok(JSON.stringify(c.l.SEAT.map(r=>r.q||0))===JSON.stringify([0,q,0,0,0]),'손톱 자리 값');ok(render(t,c,{image:()=>'https://x.example/hand.jpg'}).includes('[0.3,0.4,0.2,0.3,0.03,-1]'),'손톱 자리가 화면에 전달')
+ const code=s=>{const a=s.indexOf('const NAIL=');return a<0?'':s.slice(a,s.indexOf('return {load,learn,look',a))},A=code(fs.readFileSync(new URL('../samples/tint/index.html',import.meta.url),'utf8')),B=code(fs.readFileSync(new URL('../studio/site/app/nail-find.mjs',import.meta.url),'utf8'));ok(A.length>4000&&A===B,'손톱 찾기 코드가 견본과 편집기에서 같음')}
 try{normalizeOrig({tpl:{}});ok(false,'빈 문서')}catch(e){ok(!/실패/.test(e.message),'빈 문서 거절')}
 console.log('PASS 원본 화면 견본 '+originals().length+'종, 확인 '+n+'가지')

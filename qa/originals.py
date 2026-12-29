@@ -56,6 +56,12 @@ async def one(br,id):
  await pg.click('[data-tab=photos]');P=pg.locator('.pics [data-photo]')
  if await P.count():
   await P.first.click();await pg.set_input_files('dialog input[type=file]',{'name':'a.jpg','mimeType':'image/jpeg','buffer':UP});await pg.wait_for_function("!document.querySelector('dialog [data-ok]').disabled&&document.querySelector('dialog .crop img')",timeout=15000);await pg.wait_for_timeout(400);await pg.click('dialog [data-ok]');await pg.wait_for_timeout(2500)
+  # 손 사진을 바꾼 네일 견본은 손톱 자리를 맞춰야 새 사진이 나온다
+  if await pg.locator('.dlg.nails').count():
+   await pg.wait_for_function("!/찾고 있습니다/.test(document.querySelector('[data-say]').textContent)",timeout=60000);b=await pg.locator('.lapv>canvas').first.bounding_box()
+   for i,k in ((1,.3),(2,.5)):
+    await pg.click(f'[data-f="{i}"]');await pg.mouse.move(b['x']+b['width']*k,b['y']+b['height']*.6);await pg.mouse.down();await pg.mouse.move(b['x']+b['width']*k,b['y']+b['height']*.4,steps=4);await pg.mouse.up()
+   await pg.click('.nails [data-ok]');await pg.wait_for_timeout(3000);check(id,'맞춘 손톱에만 디자인을 입힘',await fr().evaluate("document.querySelectorAll('#nv .na').length")==2)
   check(id,'올린 사진이 화면에 나옴',await fr().evaluate("document.documentElement.outerHTML.includes('data:image/')||JSON.stringify($gp.D).includes('data:image/')"));await save()
  # 색
  await pg.click('[data-tab=design]');C=pg.locator('.cs input[type=color]')

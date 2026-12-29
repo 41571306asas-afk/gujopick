@@ -1,6 +1,6 @@
 // 고객 홈페이지의 주문과 결제. 손님은 로그인하지 않고 주문 열쇠로, 판매자와 대표는 로그인으로 확인한다. 금액은 언제나 서버가 공개된 홈페이지에서 다시 구한다.
 import {identity} from '../studio/identity.mjs'
-import {read,preview} from '../studio/database.mjs'
+import {read} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import * as payple from '../pay/payple.mjs'
 import * as engine from '../pay/engine.mjs'
@@ -12,6 +12,7 @@ import * as payout from '../shop/payout.mjs'
 import * as social from '../shop/social.mjs'
 import {mail,isMail} from '../shop/mail.mjs'
 import {expired} from '../studio/ops.mjs'
+import {desk,dueWays} from '../shop/desk.mjs'
 import {tell} from '../studio/site/alerts.mjs'
 const host=req=>'https://'+req.headers.host
 async function window_(req,o,method,token){
@@ -27,9 +28,9 @@ async function dueWindow(req,site,u,id){
 }
 const giveBack=(oid,won)=>phone.phoneOid(oid)?phone.giveBack(oid,won):engine.giveBack(oid,won)
 // 판매자 화면. 낼 수수료가 있으면 내는 방법도 함께 준다
-async function board(svc,m,u){
- const B={...await shop.board(svc,m),hub:payout.ready(),...(u?.role==='owner'?{boss:true,allow:(await shop.shopDoc(svc.site)).phone?.allow===true}:{})};if(!B.dues.some(d=>['unpaid','paying'].includes(d.state)))return B
- const c=preview?{bank:'농협',account:'351-****-****-73',holder:'전자마켓'}:(await read('bank')).value;return {...B,pay:{card:payple.mode()!=='off',bank:c?.account?{bank:c.bank,no:c.account,name:c.holder}:null}}
+const board=async(svc,m,u)=>more(await shop.board(svc,m),svc.site,u)
+async function more(x,site,u){
+ const B={...x,hub:payout.ready(),...(u?.role==='owner'?{boss:true,allow:(await shop.shopDoc(site)).phone?.allow===true}:{})},pay=await dueWays(B.dues);return pay?{...B,pay}:B
 }
 function file(res,name,buf){res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(name));return res.status(200).send(buf)}
 // 결제를 확인하고 있던 주문은 볼 때마다 한 번 더 확인한다
@@ -40,7 +41,7 @@ const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:
 // 돈 받는 계좌가 바뀌면 주인에게 알린다. 남이 계정에 들어와 계좌만 바꿔 두는 일을 바로 알아차리게 한다
 async function save(site,b,u){
  const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b,site.uid===u.id?u.id:'',payout.ready()&&b.account?.info?(a,x)=>payout.verify(site.receipt,a,x):null) // 동의는 홈페이지 주인만 할 수 있다
- if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/shop/'+site.receipt}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+ if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/desk/'+site.receipt+'/money'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
@@ -71,6 +72,8 @@ export default async function handler(req,res){
   }
   if(b.op==='counts')return res.json(await shop.counts(u.id))
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
+  // 관리페이지 첫 화면. 다른 고객의 화면은 대표도 여기서 열지 못하고, 기록이 남는 own.desk 로만 본다.
+  if(b.op==='desk'){check(site.uid===u.id,'홈페이지를 찾을 수 없습니다.',404);return res.json(await more(await desk(s,site),site.receipt,u))}
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
   if(!svc||expired(svc)){ // 아직 공개하지 않은 홈페이지도 계좌는 미리 넣을 수 있다
    if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit,deal:b.deal},u);const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x),deal:x.deal?.at||'',hub:payout.ready()})

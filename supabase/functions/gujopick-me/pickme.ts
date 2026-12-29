@@ -6,9 +6,9 @@ function bizText(value:any,max:number,required=false){
  if(typeof value!=='string'||value.length>max||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)||(required&&!value.trim()))throw Error('Invalid field')
  return value.trim()
 }
-// 후원 금액. 외부 결제 링크를 넣은 블록은 그 링크의 금액으로 고정한다. 화면(me.html의 tipPlan)과 같은 규칙이다
+// 후원 금액. 화면(me.html의 tipPlan)과 같은 규칙이다
 const tipMin=1000,tipMax=500000
-const tipPlan=(x:any)=>x.url?{amounts:x.price?[x.price]:[],free:false}:{amounts:x.amounts?.length?x.amounts:x.price>=tipMin&&x.price<=tipMax?[x.price]:[3000,5000,10000],free:x.free!==false}
+const tipPlan=(x:any)=>({amounts:x.amounts?.length?x.amounts:x.price>=tipMin&&x.price<=tipMax?[x.price]:[3000,5000,10000],free:x.free!==false})
 function cleanBusiness(b:any){
  if(!businessKinds.includes(b.kind))throw Error('Unknown kind')
  const x=b.data||{}, label=bizText(b.label,60,true)
@@ -33,11 +33,7 @@ function cleanBusiness(b:any){
    if(!/^[A-Z0-9_-]{2,20}$/.test(x.promo)||typeof x.promo!=='string'||!Number.isInteger(x.discount)||x.discount<1||x.discount>95||!x.price)throw Error()
    data.promo=x.promo;data.discount=x.discount
   }
-  if(x.url){
-   const url=new URL(bizText(x.url,500,true))
-   if(url.protocol!=='https:'||url.username||url.password||url.href.length>500)throw Error('Invalid checkout link')
-   data.url=url.href
-  }
+  // 결제는 구조픽 결제창에서만 한다. 예전 초안에 남은 외부 결제 주소(x.url)는 저장하지 않는다
   if(x.photo){
    if(typeof x.photo!=='string'||x.photo.length>155000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(x.photo))throw Error('Invalid photo')
    data.photo=x.photo
@@ -101,7 +97,7 @@ function cleanSubmission(b:any,d:any){
  if(!Number.isInteger(qty)||qty<1||qty>99)throw Error('Invalid quantity')
  const coupon=x.promo?bizText(d.coupon,20).toUpperCase():''
  if(coupon&&coupon!==x.promo)throw Error()
- if(tip){const p=tipPlan(x),n=d.amount??p.amounts[0]??0;if(!Number.isInteger(n)||!p.amounts.includes(n)&&!(p.free&&n>=tipMin&&n<=tipMax)&&!(x.url&&n===0))throw Error('Invalid amount');return {name,contact,message:bizText(d.message,60),note:bizText(d.note,200),choice:'',date:'',qty:1,amount:n,coupon:'',...(d.pay===true?{pay:true}:{})}}
+ if(tip){const p=tipPlan(x),n=d.amount??p.amounts[0]??0;if(!Number.isInteger(n)||!p.amounts.includes(n)&&!(p.free&&n>=tipMin&&n<=tipMax))throw Error('Invalid amount');return {name,contact,message:bizText(d.message,60),note:bizText(d.note,200),choice:'',date:'',qty:1,amount:n,coupon:'',...(d.pay===true?{pay:true}:{})}}
  const amount=k==='reservation'?qty*(x.price||0):bizProducts.includes(k)?Math.floor(qty*x.price*(100-(coupon?x.discount:0))/100):0
  if(!Number.isSafeInteger(amount)||amount>999999999||amount<0)throw Error('Invalid amount')
  const date=k==='reservation'?bizText(d.date,10,true):''
@@ -134,7 +130,6 @@ const cxDefs:Record<string,any[]>={
  spinCard:['회전 캐릭터','◉',[cxTitle,['slug','공개 프로필 주소의 이름',40,'text']]],
  pageSearch:['페이지 검색','⌕',[['label','검색창 안내',48,'text',true]]],
  storefront:['스마트스토어','▩',[cxLabel,['url','네이버 스마트스토어 주소',500,'store'],cxCaption]],
- membership:['정기 멤버십','✧',[cxLabel,['price','금액 및 청구 주기',60],['body','혜택 및 해지 방법',400],['url','정기결제 링크 (페이앱을 연결했다면 비워 두세요)',500,'url',true],['portal','구독 관리·해지 포털',500,'url',true]]],
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
@@ -159,7 +154,6 @@ const cxDefs:Record<string,any[]>={
  calendar:['일정 추가','▤',[cxLabel,cxDate,['end','종료 (한국 시간)',16,'datetime-local'],['place','장소',150,'text',true],cxCaption,['alarm','캘린더 알림 요청',12,['없음','10분 전','30분 전','60분 전','1440분 전']]]],
  timeline:['연혁·이력','╎',[cxTitle],[['when','시기',50],cxLabel,cxCaption],12],
  pdfShare:['공개 PDF 공유','⇩',[cxLabel,['pdf','누구나 다운로드 가능한 PDF · 최대 512KB',700000,'pdf']]],
- globalShop:['해외 판매 링크','◎',[cxLabel,[...cxPhoto,true],['currency','표시 통화',3,['USD','JPY']],['amount','판매 가격 · 엔화는 정수로 입력',12,'money'],['url','판매자의 외부 결제 URL',500,'url'],cxCaption]],
  tiktok:['TikTok 영상','♪',[cxLabel,['url','TikTok 동영상 주소 · @아이디/video/번호',500,'tiktok']]],
  clips:['영상 모음','▷',[cxTitle,['layout','영상 배치',8,['목록','가로 넘김']],['auto','유튜브 재생',12,['클릭 재생','음소거 자동 재생']]],[cxLabel,cxUrl],8],
  musicList:['음악 목록','♫',[cxTitle],[cxLabel,cxUrl],12],
@@ -219,7 +213,6 @@ function cleanContent(b:any){
   if(!Array.isArray(b.data.items)||!b.data.items.length||b.data.items.length>limit)throw Error(name)
   data.items=b.data.items.map((x:any)=>parse(items,x))
  }
- if(b.kind==='globalShop'&&data.currency==='JPY'&&data.amount.includes('.'))throw Error('엔화 가격')
  if(b.kind==='calendar'&&data.end<=data.date)throw Error('종료 시간')
  if(b.kind==='spinCard'&&!/^[a-zA-Z0-9가-힣_-]+(?:\+[a-zA-Z0-9가-힣_-]+)?$/.test(data.slug))throw Error()
  return {data,label:data.label||name}

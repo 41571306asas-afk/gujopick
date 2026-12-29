@@ -198,7 +198,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   $('[data-none]',d).onclick=()=>{v=null;notes=[];draw()}
   const lib=$('[data-lib]',d);if(lib)lib.onclick=()=>{const b=$('.lib',d),open=b.hidden;b.hidden=!open;lib.setAttribute('aria-expanded',open);if(open&&!b.firstChild)library(b,{pack:pack(),used:new Set((JSON.stringify(E.doc).match(/media:[\w-]+/g)||[]).map(x=>x.slice(6))),now:/^media:/.test(v?.src)?v.src.slice(6):'',onPick:k=>{v={src:'media:'+k,fx:50,fy:50,z:1};notes=[];dev='pc';draw();box.scrollIntoView({block:'nearest',behavior:'smooth'})}});if(open)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}))}
   const first=$('[data-first]',d);if(first)first.onclick=()=>busy(async()=>{const b=await baseDoc(),keep=E.doc;let x;E.doc=b;try{x=get(path)}catch{}finally{E.doc=keep}if(!x||typeof x!=='object')return toast('처음 만들 때는 사진이 없던 자리입니다.');v=clone(x);notes=[];dev='pc'})
-  $('[data-ok]',d).onclick=()=>{d.close();if(!v&&p[1]==='gallery')return commit(()=>E.doc.data.gallery.splice(+p[2],1));set(path,v)}
+  $('[data-ok]',d).onclick=()=>{d.close();if(!v&&p[1]==='gallery')return commit(()=>E.doc.data.gallery.splice(+p[2],1));const was=get(path);let hand='';commit(()=>{const [t,k]=spot(path,true);if(v)t[k]=v;else delete t[k];hand=X?.renail(path,was)});if(hand)X.nails(hand)}
   draw()
  }
  // ---- 버튼
@@ -258,7 +258,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  function fillMany(){
   const list=blank(),room=X||!E.doc.sections.some(s=>s.type==='gallery'&&!s.hide)?0:LISTS.gallery.max-E.doc.data.gallery.length
   if(!list.length&&!room)return toast('바꿀 예시 사진이 남아 있지 않습니다. 바꾸고 싶은 사진을 하나씩 눌러 주세요.')
-  endText();X?.closePop();pickMany({list,room,spec:specOf,done(put,more){commit(()=>{for(const [path,v] of put){const [o,k]=spot(path,true);o[k]=v}if(more.length)E.doc.data.gallery.push(...more.map(image=>({image})))});toast('사진 '+(put.length+more.length)+'곳을 바꿨습니다.','되돌리기',acts.undo,7000)}})
+  endText();X?.closePop();pickMany({list,room,spec:specOf,done(put,more){let hand='';commit(()=>{for(const [path,v] of put){const [o,k]=spot(path,true),was=o[k];o[k]=v;hand=X?.renail(path,was)||hand}if(more.length)E.doc.data.gallery.push(...more.map(image=>({image})))});toast('사진 '+(put.length+more.length)+'곳을 바꿨습니다.','되돌리기',acts.undo,7000);if(hand)X.nails(hand)}})
  }
  const P={
   sections(){

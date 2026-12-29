@@ -28,12 +28,12 @@ const K={
  about:['basic','me','소개글과 태그','소개글이나 태그를 적어 주세요'],title:['basic','title','구간을 나누는 큰 글자','제목을 적어 주세요'],text:['basic','text','자유롭게 쓰는 글','내용을 적어 주세요'],rich:['basic','rich','굵게, 형광펜, 밑줄','내용을 적어 주세요'],list:['basic','list','체크, 번호 목록','항목을 적어 주세요'],quote:['basic','quote','강조하고 싶은 한마디','문구를 적어 주세요'],line:['basic','line','얇은 선 하나',''],space:['basic','space','블록 사이 띄우기','높이를 정해 주세요'],
  photo:['media','image','사진 한 장 크게','사진을 올려 주세요'],gallery:['media','images','사진 여러 장','사진을 올려 주세요'],slider:['media','slide','옆으로 넘기는 사진','사진을 올려 주세요'],beforeAfter:['media','half','전후를 밀어서 비교','전후 사진을 올려 주세요'],
  video:['media','play','유튜브 영상 재생','유튜브 주소를 넣어 주세요'],clips:['media','film','영상 여러 개','영상 주소를 넣어 주세요'],tiktok:['media','short','틱톡 영상 재생','틱톡 영상 주소를 넣어 주세요'],vimeo:['media','play','비메오 영상 재생','비메오 주소를 넣어 주세요'],movie:['media','film','영상 파일 주소 재생','영상 주소를 넣어 주세요'],musicList:['media','note','듣고 싶은 곡 모음','곡과 주소를 넣어 주세요'],spotify:['media','note','곡, 앨범 바로 듣기','스포티파이 주소를 넣어 주세요'],soundcloud:['media','wave','음원 바로 듣기','사운드클라우드 주소를 넣어 주세요'],audio:['media','wave','음원 파일 재생','음원 주소를 넣어 주세요'],
- inquiry:['talk','chat','손님 문의 받기','문의 제목을 적어 주세요'],application:['talk','form','참가, 상담 신청 받기','신청 제목을 적어 주세요'],subscribe:['talk','mail','이메일, 번호 모으기','제목을 적어 주세요'],poll:['talk','poll','의견 투표 받기','선택지를 두 개 이상 넣어 주세요'],guest:['talk','pen','방문자가 남기는 글','제목을 적어 주세요'],notice:['talk','horn','꼭 알릴 소식','공지 제목과 내용을 적어 주세요'],faq:['talk','ask','접었다 펴는 답변','질문과 답변을 적어 주세요'],contact:['talk','call','전화, 문자 버튼','전화번호를 넣어 주세요'],mail:['talk','mail','메일 쓰기 버튼','이메일 주소를 넣어 주세요'],kakao:['talk','talk','채널, 오픈채팅 연결','카카오톡 주소를 넣어 주세요'],vcard:['talk','card','휴대폰에 번호 저장','이름과 전화번호를 넣어 주세요'],copytext:['talk','copy','계좌, 코드 복사','복사할 내용을 넣어 주세요'],pageSearch:['talk','find','페이지 안에서 찾기','안내 문구를 적어 주세요'],
- goods:['sell','bag','주문 요청 받기','상품 이름을 적어 주세요'],digital:['sell','down','파일, 전자책 판매','자료 이름을 적어 주세요'],vod:['sell','cap','강의 신청 받기','강의 이름을 적어 주세요'],reservation:['sell','cal','날짜, 시간, 정원 관리','예약 제목을 적어 주세요'],tip:['sell','gift','응원과 후원 받기','제목을 적어 주세요'],membership:['sell','crown','매달 받는 정기 결제','금액과 결제 주소를 넣어 주세요'],globalShop:['sell','globe','달러, 엔화로 판매','가격과 결제 주소를 넣어 주세요'],menuList:['sell','menu','메뉴와 가격표','메뉴를 하나 이상 넣어 주세요'],affiliate:['sell','tag','추천 상품과 광고 고지','주소와 고지 문구를 넣어 주세요'],sponsor:['sell','ad','광고 배너 자리','사진, 주소, 표시 문구를 넣어 주세요'],
+ inquiry:['talk','chat','손님 문의 받기','문의 제목을 적어 주세요'],application:['talk','form','참가, 상담 신청 받기','신청 제목을 적어 주세요'],subscribe:['talk','mail','이메일, 번호 모으기','제목을 적어 주세요'],poll:['talk','poll','의견 투표 받기','선택지를 두 개 이상 넣어 주세요'],guest:['talk','pen','방문자가 남기는 글','제목을 적어 주세요'],notice:['talk','horn','꼭 알릴 소식','공지 제목과 내용을 적어 주세요'],faq:['talk','ask','접었다 펴는 답변','질문과 답변을 적어 주세요'],contact:['talk','call','전화, 문자 버튼','전화번호를 넣어 주세요'],mail:['talk','mail','메일 쓰기 버튼','이메일 주소를 넣어 주세요'],kakao:['talk','talk','채널, 오픈채팅 연결','카카오톡 주소를 넣어 주세요'],vcard:['talk','card','휴대폰에 번호 저장','이름과 전화번호를 넣어 주세요'],copytext:['talk','copy','주소, 코드 복사','복사할 내용을 넣어 주세요'],pageSearch:['talk','find','페이지 안에서 찾기','안내 문구를 적어 주세요'],
+ goods:['sell','bag','주문 요청 받기','상품 이름을 적어 주세요'],digital:['sell','down','파일, 전자책 판매','자료 이름을 적어 주세요'],vod:['sell','cap','강의 신청 받기','강의 이름을 적어 주세요'],reservation:['sell','cal','날짜, 시간, 정원 관리','예약 제목을 적어 주세요'],tip:['sell','gift','응원과 후원 받기','제목을 적어 주세요'],menuList:['sell','menu','메뉴와 가격표','메뉴를 하나 이상 넣어 주세요'],affiliate:['sell','tag','추천 상품과 광고 고지','주소와 고지 문구를 넣어 주세요'],sponsor:['sell','ad','광고 배너 자리','사진, 주소, 표시 문구를 넣어 주세요'],
  location:['info','pin','지도와 길찾기','주소를 넣어 주세요'],hours:['info','clock','요일별 여는 시간','요일과 시간을 넣어 주세요'],calendar:['info','day','내 캘린더에 추가','날짜를 정해 주세요'],countdown:['info','timer','마감까지 남은 시간','마감 시각을 정해 주세요'],timeline:['info','path','경력과 이력','시기와 내용을 적어 주세요'],steps:['info','steps','순서대로 안내','단계를 적어 주세요'],statsBox:['info','num','성과를 숫자로','항목과 숫자를 넣어 주세요'],profileCard:['info','card','팀원, 강사 소개','이름과 사진을 넣어 주세요'],
  storefront:['file','shop','내 스토어로 연결','스마트스토어 주소를 넣어 주세요'],attachment:['file','clip','파일 주소 연결','파일 주소를 넣어 주세요'],pdfShare:['file','file','PDF 바로 받기','PDF를 올려 주세요'],fourFrame:['file','four','구조픽 네컷 사진','네컷 사진을 올려 주세요'],spinCard:['file','spin','360도 도는 내 캐릭터','미니 프로필 이름을 넣어 주세요']
 }
-const groups=[['자주 쓰는 블록','link group sns photo inquiry reservation'],['링크','link group sns social imageLink'],['글과 정리','about title text rich list quote line space'],['사진과 영상','photo gallery slider beforeAfter video clips tiktok vimeo movie musicList spotify soundcloud audio'],['문의와 소통','inquiry application subscribe poll guest notice faq contact mail kakao vcard copytext pageSearch'],['판매와 예약','goods digital vod reservation tip membership globalShop menuList affiliate sponsor'],['매장과 일정','location hours calendar countdown timeline steps statsBox profileCard'],['파일과 연결','storefront attachment pdfShare fourFrame spinCard']]
+const groups=[['자주 쓰는 블록','link group sns photo inquiry reservation'],['링크','link group sns social imageLink'],['글과 정리','about title text rich list quote line space'],['사진과 영상','photo gallery slider beforeAfter video clips tiktok vimeo movie musicList spotify soundcloud audio'],['문의와 소통','inquiry application subscribe poll guest notice faq contact mail kakao vcard copytext pageSearch'],['판매와 예약','goods digital vod reservation tip menuList affiliate sponsor'],['매장과 일정','location hours calendar countdown timeline steps statsBox profileCard'],['파일과 연결','storefront attachment pdfShare fourFrame spinCard']]
 /* 그림: 3D로 뽑은 아이콘(assets/ic1)과 서비스별 진짜 로고(assets/ic1/sns). 위의 선 그림은 단추 안의 작은 표시에만 쓴다 */
 const sameAs={cam:'sns/instagram',short:'sns/tiktok',talk:'sns/kakaotalk',sheet:'sns/sheets',gift:'heart',num:'blocks',bar:'button'}
 const kindPic={imageLink:'imagego',video:'sns/youtube',vimeo:'sns/vimeo',spotify:'sns/spotify',soundcloud:'sns/soundcloud',clips:'clips',subscribe:'news',storefront:'sns/naver',statsBox:'trophy'}
@@ -150,7 +150,7 @@ dz.innerHTML=
  '<div class="lab">버튼 글자색</div><div class="opts seg" style="--n:2"><button type="button" id="txtAuto">자동으로 맞추기</button><label class="pickFile" id="txtOwn">직접 고르기<input type="color" id="txtIn" aria-label="버튼 글자색"></label></div></div>'+
 '<div class="card" data-tool="sticker"><h3>스티커</h3><div class="chips" id="stCats"></div><div class="stickers" id="stList"></div><p class="hint" id="stHint"></p></div>'+
 '<div class="card" data-tool="font"><h3>글꼴</h3><div class="scope"></div><div class="chips" id="fCats"></div><div class="faces" id="fList"></div><div data-all="name"><div class="lab">이름 크기</div>'+seg('style.size',{sm:'작게',md:'보통',lg:'크게'})+'</div><div class="lab">글자색</div>'+swatch('ink',['#14181f','#3b2a1c','#10204a','#12382d','#4a2333','#5b6475','#ffffff'],'글자색')+'</div>'+
-'<div class="card" data-tool="act"><h3>연출<i>페이지 전체</i></h3><p class="plan" id="actPlan"></p><div class="actNow" id="actNow" hidden></div><div class="acts" id="actList"></div><div id="actNeed"></div><div id="actSet"></div></div>'+
+'<div class="card" data-tool="act"><h3>연출<i>페이지 전체</i></h3><div class="actNow" id="actNow" hidden></div><div class="acts" id="actList"></div><div id="actShots"></div><div id="actSet"></div><div id="actNeed"></div><p class="plan" id="actPlan"></p></div>'+
 '<div class="card" data-tool="shape"><h3>배치<i>페이지 전체</i></h3>'+heroPick+'<div class="lab">글 정렬</div>'+seg('style.align',{left:'왼쪽',center:'가운데',right:'오른쪽'})+'<div class="lab">블록 간격</div>'+seg('style.gap',{tight:'좁게',normal:'보통',wide:'넓게'})+'<div class="lab">갤러리 배치</div>'+opts(6,Object.entries({'1':'한 줄','2':'두 줄','3':'세 줄',strip:'옆으로',mosaic:'크게 하나',stack:'원본 비율'}).map(([k,t])=>btn('style.grid',k,t)).join(''),'seg six')+'<div class="lab">사진 모서리</div>'+seg('extra.frame',{plain:'기본',round:'둥글게',print:'인화지',arch:'아치'})+'</div>'
 {
  const old=[...$('design').children],brand=old.find(n=>n.matches('.meConfig'))
@@ -713,6 +713,7 @@ const vv=window.visualViewport
 function keyboard(){
  const k=small.matches?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0,on=k>90
  body.style.setProperty('--kb',(on?k:0)+'px');body.classList.toggle('kb',on)
+ if(current==='act')requestAnimationFrame(()=>{fitAct();const n=document.activeElement;if(on&&fly.contains(n))n.scrollIntoView({block:'center'})})
  if(typing&&on)requestAnimationFrame(()=>{const h=typing?.host.getBoundingClientRect(),s=screen.getBoundingClientRect();if(h&&(h.top<s.top+20||h.bottom>s.bottom-20))screen.scrollTop+=h.top-s.top-Math.max(20,(s.height-h.height)/2)})
 }
 if(vv){vv.addEventListener('resize',keyboard);vv.addEventListener('scroll',keyboard)}
@@ -726,76 +727,134 @@ viewMode.onclick=e=>{const b=e.target.closest('[data-g]');if(b){setMode(!!b.data
 const acts=[['lock','잠금화면'],['plan','도면이 집으로'],['type','글자 속으로'],['slot','슬롯머신'],['run','달리는 코스'],['globe','스노볼'],['scoop','떠먹기'],['water','수면'],['smash','격파'],['develop','폴라로이드'],['fridge','냉장고'],['candle','촛불'],['pet','쓰다듬기'],['rest','10초 쉼']]
 let lastDoc=null,actOn=false,actWait=0,actFile=null,actAll=false,actTyping=false
 const actKept={} // 다른 연출을 구경하고 돌아와도 적어 둔 문구가 남는다
-const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">연출 설정</button><button type="button" class="acBack">내용 고치기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
+const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">꾸미기</button><button type="button" class="acBack">연출 없이 보기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
 stage.append(actView,actPill)
-const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=5';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
+const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=6';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
 const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,actTyping?650:260)}
 function drawAct(){
  const k=st().look?.act,box=actView.firstElementChild;if(!actOn||!k||!lastDoc)return
- actLoad().then(()=>{if(!actOn)return;box.innerHTML='';const n=document.createElement('div');box.append(n);box.scrollTop=0;window.GP_ME_ACTS.mount(n,k,lastDoc,{touch:false,go:()=>X.toast('공개하면 손님이 여기를 눌러요.')})}).catch(e=>{console.error(e);X.toast('연출을 불러오지 못했어요. 다시 눌러 주세요.')})
+ actLoad().then(()=>{if(!actOn)return;box.innerHTML='';const n=document.createElement('div');box.append(n);box.scrollTop=0;window.GP_ME_ACTS.mount(n,k,lastDoc,{touch:false,go:id=>{if(!skip)editBlock(id)}})}).catch(e=>{console.error(e);X.toast('연출을 불러오지 못했어요. 다시 눌러 주세요.')})
 }
-const fitAct=()=>{if(actView.hidden)return;const s=getComputedStyle(screen);Object.assign(actView.style,{inset:'auto',left:screen.offsetLeft+'px',top:screen.offsetTop+'px',width:screen.offsetWidth+'px',height:screen.offsetHeight+'px',borderRadius:s.borderRadius,border:s.border})}
-addEventListener('resize',fitAct);if(window.ResizeObserver)new ResizeObserver(fitAct).observe(screen)
+const fitAct=()=>{
+ if(actView.hidden)return
+ const s=getComputedStyle(screen),box=actView.firstElementChild,w=screen.offsetWidth,h=screen.offsetHeight
+ Object.assign(actView.style,{inset:'auto',left:screen.offsetLeft+'px',top:screen.offsetTop+'px',width:w+'px',height:h+'px',borderRadius:s.borderRadius,border:s.border})
+ // 휴대폰에서 편집창이 열려 있으면 남은 자리에 첫 화면 전체를 줄여서 보여 준다
+ const room=small.matches&&current==='act'?fly.getBoundingClientRect().top-screen.getBoundingClientRect().top:0,mini=room>60&&room<h-40
+ actView.classList.toggle('mini',mini)
+ if(!mini)return Object.assign(box.style,{width:'',height:'',transform:''})
+ const k=Math.max(.2,(room-20)/h);actView.style.height=room+'px';Object.assign(box.style,{width:w+'px',height:h+'px',transform:'translateX(-50%) scale('+k+')'})
+}
+addEventListener('resize',fitAct);if(window.ResizeObserver){const o=new ResizeObserver(fitAct);o.observe(screen);o.observe(fly)}
 function showAct(v){actOn=!!v&&!!st().look?.act;actView.hidden=!actOn;fitAct();actPill.hidden=actOn||!st().look?.act;if(actOn)drawAct();else actView.firstElementChild.innerHTML=''}
 const premium=()=>X.premium?.on===true||X.premium?.level===1&&['lock','type','develop','globe'].includes(st().look?.act)
 function paintActs(){
  const now=st().look?.act||'',name=acts.find(a=>a[0]===now)?.[1];actPill.hidden=actOn||!now
- $('actPlan').innerHTML=premium()?(X.premium.level===1?'<b>플러스 이용 중</b>':'<b>프리미엄 이용 중</b>')+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 플러스는 4종, 프리미엄은 14종을 공개할 수 있어요.'
+ $('actPlan').closest('.card').classList.toggle('on',!!now);$('actPlan').innerHTML=premium()?(X.premium.level===1?'<b>플러스 이용 중</b>':'<b>프리미엄 이용 중</b>')+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 플러스는 4종, 프리미엄은 14종을 공개할 수 있어요.'
  $('actNow').hidden=!now
  $('actNow').innerHTML=now?'<img alt="" src="/assets/acts/pick-'+now+'.webp"><b>'+name+'</b><button type="button" data-k="all" aria-expanded="'+actAll+'">'+(actAll?'접기':'다른 연출')+'</button><button type="button" data-k="off">빼기</button>':''
  $('actList').hidden=!!now&&!actAll
  $('actList').innerHTML=acts.map(([k,t])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(now===k)+'"><i><img alt="" loading="lazy" src="/assets/acts/pick-'+k+'.webp"></i>'+t+'</button>').join('')
- $('actNeed').innerHTML=$('actSet').innerHTML='';if(now)actLoad().then(()=>{if(st().look?.act===now){paintNeed();paintSet()}}).catch(()=>{})
+ $('actShots').innerHTML=$('actNeed').innerHTML=$('actSet').innerHTML='';if(now)actLoad().then(()=>{if(st().look?.act===now){paintNeed();paintSet()}}).catch(()=>{})
 }
 function pickAct(k){
  const l=look();if(l.act&&l.set)actKept[l.act]=l.set
  commit(()=>{const n=look();if(k){n.act=k;if(actKept[k])n.set=structuredClone(actKept[k]);else delete n.set}else{delete n.act;delete n.set}})
- actAll=false;paintActs();if(k&&small.matches)tool('');showAct(!!k);if(!small.matches)fly.scrollTop=0
+ actAll=false;paintActs();if(k&&small.matches)tool('');showAct(!!k);if(!small.matches)fly.scrollTop=0;if(k)X.toast('글자나 사진을 누르면 바로 바꿀 수 있어요.')
 }
 // 로고: 연출과 기본 페이지가 같이 쓴다
 const logoFile=make('<input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg" hidden>');stage.append(logoFile)
 logoFile.onchange=async()=>{const f=logoFile.files[0];logoFile.value='';if(!f)return;try{const src=await X.dxLogo(f);commit(()=>Object.assign(extra(),{mark:'logo',logo:src,markSize:extra().markSize||'medium'}));paintLogo();X.toast('로고를 넣었어요.')}catch{X.toast('15MB 이하 PNG, WebP, JPG 로고를 골라 주세요.')}}
 const logoBox=make('<div class="logoIn"></div>');logoBox.onclick=e=>{const k=e.target.closest('[data-logo]')?.dataset.logo;if(k==='pick')logoFile.click();else if(k==='drop'){commit(()=>{extra().mark='none';delete extra().logo});paintLogo()}}
 function paintLogo(){const v=st().extra?.logo;logoBox.innerHTML='<div class="lab">내 로고</div><div class="cutIn">'+(v?'<img alt="" src="'+esc(v)+'">':'')+'<button type="button" class="btn ghost" data-logo="pick">'+(v?'바꾸기':'로고 넣기')+'</button>'+(v?'<button type="button" class="btn ghost" data-logo="drop">빼기</button>':'')+'</div><p class="hint">배경이 없는 PNG가 가장 예뻐요. 연출에서도 이 로고를 써요.</p>'}
-// 이 연출에 필요한 재료. 없으면 그 자리에서 넣는다
-const matName={photo:'대표 사진',gallery:'갤러리',logo:'로고'}
+// 이 연출에 나오는 사진. 누르면 그 자리에서 바뀐다. 사진이 원래 있던 곳(대표 사진, 갤러리, 블록)을 찾아 거기에 넣는다
+const shotFile=make('<input type="file" id="shotFile" accept="image/png,image/webp,image/jpeg" hidden>');stage.append(shotFile)
+const usesLogo=['slot','scoop','fridge','rest'],bgShot={lock:'배경',water:'배경',smash:'배경',globe:'유리 안',pet:'주인공'}
+let shotAt='',ring=''
+const shotFrom=v=>{
+ if(v===X.photo||v===lastDoc?.photo)return 'photo'
+ const g=X.gallery.indexOf(v);if(g>=0)return 'gallery|'+g
+ for(const b of X.blocks){if(b.data?.photo===v)return 'block|'+b.id;const i=(b.data?.items||[]).findIndex(t=>t.photo===v);if(i>=0)return 'block|'+b.id+'|'+i}
+ return ''
+}
+function paintShots(){
+ const now=st().look?.act,box=$('actShots');if(!now||!window.GP_ME_ACTS||!lastDoc)return box.innerHTML=''
+ const A=window.GP_ME_ACTS,list=A.shots(now,lastDoc),need=A.needs(now,lastDoc),miss=need.filter(n=>!n.ok&&['photo','gallery'].includes(n.add)),album=need.some(n=>n.add==='gallery')&&!list.some(v=>shotFrom(v).startsWith('block'))
+ const tile=(v,i)=>{const from=shotFrom(v);return from?'<div class="shot'+(ring===v?' ring':'')+'"><button type="button" data-shot="'+esc(from)+'" aria-label="사진 '+(i+1)+' 바꾸기"><img alt="" src="'+esc(v)+'"></button><span>'+(!i&&bgShot[now]||'사진 '+(i+1))+'</span>'+(from.startsWith('gallery')?'<button type="button" class="off" data-offshot="'+from.split('|')[1]+'" aria-label="사진 '+(i+1)+' 빼기">'+svg('M6 6l12 12M18 6L6 18')+'</button>':'')+'</div>':''}
+ const logo=st().extra?.logo,add=(k,t)=>'<div class="shot"><button type="button" class="add" data-shot="'+k+'" aria-label="'+t+'">'+svg(P.plus)+'</button><span>'+t+'</span></div>'
+ box.innerHTML='<div class="lab">사진<small>누르면 바뀌어요</small></div><div class="shots">'+list.map(tile).join('')+(!X.photo&&miss.some(n=>n.add==='photo')?add('photo','사진 넣기'):'')+(album&&X.gallery.length<6?add('gallery','사진 추가'):'')+(usesLogo.includes(now)?(logo?'<div class="shot'+(ring===logo?' ring':'')+'"><button type="button" class="lg" data-shot="logo" aria-label="로고 바꾸기"><img alt="" src="'+esc(logo)+'"></button><span>로고</span></div>':add('logo','로고')):'')+'</div>'+miss.map(n=>'<p class="miss">'+(n.must?'<em>꼭 필요</em>':'')+n.text+'</p>').join('')
+ if(!box.querySelector('.shot'))box.innerHTML=''
+}
+$('actShots').onclick=e=>{
+ const off=e.target.closest('[data-offshot]')?.dataset.offshot;if(off!==undefined){commit(()=>X.gallery.splice(+off,1));X.galleryView();return paintShots()}
+ const k=e.target.closest('[data-shot]')?.dataset.shot;if(!k)return
+ if(k==='logo')return logoFile.click()
+ if(k==='photo'){return $('cover').click()}
+ if(k==='gallery'){if(!X.blocks.some(b=>b.kind==='gallery'))X.blocks.push(X.unit('gallery'));return $('gallery').click()}
+ shotAt=k;shotFile.click()
+}
+shotFile.onchange=async()=>{
+ const f=shotFile.files[0],[kind,id,i]=shotAt.split('|');shotFile.value='';if(!f)return
+ try{
+  const v=await X.shrink(f,false)
+  commit(()=>{if(kind==='gallery')X.gallery[+id]=v;else{const b=X.blocks.find(b=>b.id===id);if(b)i===undefined?b.data.photo=v:b.data.items[+i].photo=v}})
+  if(kind==='gallery')X.galleryView();else X.deck();paintShots();showAct(true)
+ }catch{X.toast('15MB 이하 PNG, WebP, JPG 사진을 골라 주세요.')}
+}
+// 사진 말고 이 연출이 가져다 쓰는 블록들. 있으면 고치고 없으면 넣는다
+function editBlock(id){const b=X.blocks.find(b=>b.id===id);if(!b)return;showAct(false);select(b.id);X.toast('‘'+(b.label||X.names[b.kind])+'’ 내용을 고칠 수 있어요.')}
 function paintNeed(){
+ paintShots()
  const now=st().look?.act,box=$('actNeed');if(!now||!window.GP_ME_ACTS||!lastDoc)return box.innerHTML=''
- const a=window.GP_ME_ACTS.needs(now,lastDoc),left=a.filter(n=>!n.ok)
- box.innerHTML='<div class="lab">재료 '+(a.length-left.length)+'/'+a.length+'</div>'+(left.length?left.map(n=>'<button type="button" data-add="'+n.add+'"><span>'+(n.must?'<em>꼭 필요</em>':'')+n.text+'</span><i>'+(matName[n.add]&&n.add!=='gallery'?'넣기':X.blocks.some(b=>b.kind===n.add)?'채우기':'넣기')+'</i></button>').join(''):'<p class="ok">재료가 다 있어요.</p>')
+ const a=window.GP_ME_ACTS.needs(now,lastDoc).filter(n=>!['photo','gallery','logo'].includes(n.add))
+ box.innerHTML=a.length?'<div class="lab">연출에 나오는 내용</div>'+a.map(n=>{const have=X.blocks.some(b=>b.kind===n.add);return '<button type="button" data-add="'+n.add+'"><span><b>'+(n.must&&!n.ok?'<em>꼭 필요</em>':'')+esc(X.names[n.add])+'</b>'+n.text.replace(/ \([^)]*\)$/,'')+'</span><i>'+(n.ok?'고치기':have?'채우기':'넣기')+'</i></button>'}).join(''):''
 }
 $('actNeed').onclick=e=>{
- const k=e.target.closest('[data-add]')?.dataset.add;if(!k)return;showAct(false)
- if(k==='logo')return logoFile.click()
- if(k==='photo')return $('cover').click()
- if(k==='gallery'&&X.blocks.some(b=>b.kind==='gallery'))return $('gallery').click()
- const b=X.blocks.find(b=>b.kind===k);if(b){select(b.id);return X.toast('이 블록에 내용을 채워 주세요.')}
+ const k=e.target.closest('[data-add]')?.dataset.add;if(!k)return
+ // 비슷한 다른 블록이 이미 그 자리를 채우고 있으면 그 블록을 연다
+ const same={reservation:['reservation','inquiry','application'],inquiry:['inquiry','reservation','application'],application:['application','inquiry','reservation'],group:['group','link','imageLink','sns'],goods:['goods','digital','vod','menuList'],menuList:['menuList','goods']}[k]||[k]
+ const ok=window.GP_ME_ACTS.needs(st().look.act,lastDoc).find(n=>n.add===k)?.ok,b=X.blocks.find(b=>b.kind===k)||ok&&X.blocks.find(b=>same.includes(b.kind)&&!b.hidden)
+ if(b)return editBlock(b.id);showAct(false)
  if(X.blocks.length>=(X.premium?.level?60:30))return X.toast('블록 한도에 도달했어요. 무료 30개 · 유료 60개')
  const u=X.unit(k,{data:{}});X.insertPaletteBlock(u);select(u.id);X.toast('블록을 넣었어요. 내용을 채워 주세요.')
 }
-// 연출마다 바꿀 수 있는 것: me-acts.js의 표를 그대로 읽어 칸을 만든다
+// 연출마다 바꿀 수 있는 것: me-acts.js의 표를 그대로 읽어 칸을 만든다. 색은 눈으로 보고, 글자는 자주 바꾸는 것부터
 const actVal=(f)=>look().set?.[f.k]??(f.type==='t'?'':f.base)
+let moreText=false
+const fillOf=a=>a.length>1?'linear-gradient(135deg,'+a[0]+' 0 50%,'+a[1]+' 50%)':a[0]
 function paintSet(){
  const now=st().look?.act,box=$('actSet');if(!now||!window.GP_ME_ACTS)return box.innerHTML=''
- const F=window.GP_ME_ACTS.fields(now),me=esc($('name').value.trim()||'이름'),val=k=>actVal(F.find(f=>f.k===k))
+ const F=window.GP_ME_ACTS.fields(now),ink=window.GP_ME_ACTS.inks[now]||{},val=k=>actVal(F.find(f=>f.k===k))
+ const dot=(k,v,on,a,t,name)=>'<button type="button" class="sw" data-aset="'+k+'" data-v="'+v+'" aria-pressed="'+on+'" aria-label="'+esc(t)+'"><i style="background:'+fillOf(a)+'"></i>'+(name?'<span>'+t+'</span>':'')+'</button>'
+ const mine=(k,v,known)=>{const own=v&&!known;return '<label class="sw mine" data-on="'+!!own+'"><i style="'+(own?'background:'+v:'')+'">'+(own?'':svg(P.plus))+'</i><input type="color" data-tint="'+k+'" value="'+(v||'#2457ec')+'" aria-label="색 직접 고르기"></label>'}
  const one=f=>{
   const v=actVal(f)
+  if(f.type==='c'){
+   const t=typeof f.rule==='string'&&F.find(x=>x.k===f.rule),row=t?Object.entries(t.rule).map(([k,n])=>dot(t.k,k,!v&&actVal(t)===k,ink[t.k][k],n)):[dot(f.k,'',!v,ink[f.k],'처음 색'),...f.rule.map(c=>dot(f.k,c,v===c,[c],'추천 색 '+c))]
+   return '<div class="lab">'+f.label+'<small>+에서 원하는 색을 골라요</small></div><div class="sws">'+row.join('')+mine(f.k,v,!t&&f.rule.includes(v))+'</div>'
+  }
+  if(f.type==='p'&&F.some(x=>x.type==='c'&&x.rule===f.k))return ''
+  if(f.type==='p'&&ink[f.k])return '<div class="lab">'+f.label+'</div><div class="sws">'+Object.entries(f.rule).map(([k,t])=>dot(f.k,k,v===k,ink[f.k][k],t,true)).join('')+'</div>'
   if(f.type==='p')return '<div class="lab">'+f.label+'</div><div class="opts seg">'+Object.entries(f.rule).map(([k,t])=>'<button type="button" data-aset="'+f.k+'" data-v="'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>').join('')+'</div>'
   if(f.type==='n')return '<label class="rng">'+f.label+'<output>'+v+'</output><input type="range" data-num="'+f.k+'" min="'+f.rule[0]+'" max="'+f.rule[1]+'" value="'+v+'"></label>'
   if(f.type==='f')return '<label class="flag"><input type="checkbox" data-flag="'+f.k+'"'+(v?' checked':'')+'>'+f.label+'</label>'
   if(f.type==='i')return '<div class="lab">'+f.label+'</div><div class="cutIn">'+(v?'<img alt="" src="'+esc(v)+'">':'')+'<label class="btn ghost">'+(v?'바꾸기':'그림 넣기')+'<input type="file" data-file="'+f.k+'" accept="image/png,image/webp,image/jpeg" hidden></label>'+(v?'<button type="button" class="btn ghost" data-drop="'+f.k+'">빼기</button>':'')+'</div>'
   if(f.type==='d')return val('shape')!=='draw'?'':'<div class="lab">'+f.label+'</div><div class="pad"><canvas data-pad="'+f.k+'" width="520" height="520"></canvas><p>'+(v?'다시 그리면 바뀌어요':'한 번에 이어서 그려 주세요. 끝은 처음과 이어져요')+'</p></div>'
-  return '<label class="txt">'+f.label+'<input type="text" data-txt="'+f.k+'" maxlength="'+f.rule+'" value="'+esc(v)+'" placeholder="'+esc(String(f.base).replaceAll('{이름}',$('name').value.trim()||'이름').replaceAll('{초}',look().set?.sec||10))+'"></label>'
+  return '<label class="txt">'+f.label+'<input type="text" data-txt="'+f.k+'" maxlength="'+f.rule+'" value="'+esc(v)+'" placeholder="'+esc(String(f.base).replaceAll('{이름}',$('name').value.trim()||'이름').replaceAll('{초}',look().set?.sec||10)||'비우면 저절로 채워져요')+'"></label>'
  }
- const T=F.filter(f=>f.type==='t');box.innerHTML=F.filter(f=>f.type!=='t').map(one).join('')+(T.length?'<div class="lab">나오는 문구</div><p class="hint">비워 두면 흐린 글씨 그대로 나와요. {이름}을 쓰면 대표문구로 바뀌어요.</p>'+T.map(one).join(''):'')
+ const T=F.filter(f=>f.type==='t'),me=(id,t)=>'<label class="txt">'+t+'<input type="text" data-me="'+id+'" maxlength="'+($(id).maxLength>0?$(id).maxLength:40)+'" value="'+esc($(id).value)+'"></label>',rest=T.slice(2)
+ box.innerHTML=F.filter(f=>f.type==='c').map(one).join('')+
+  '<div class="lab">글자</div>'+me('name','이름')+me('job','한 줄 소개')+T.slice(0,2).map(one).join('')+(rest.length?'<details class="more"'+(moreText?' open':'')+'><summary>다른 글자 '+rest.length+'개'+svg(P.chev)+'</summary>'+rest.map(one).join('')+'</details>':'')+
+  F.filter(f=>f.type!=='t'&&f.type!=='c').map(one).join('')
+ const more=box.querySelector('.more');if(more)more.ontoggle=()=>{moreText=more.open}
  const pad=box.querySelector('[data-pad]');if(pad)drawPad(pad)
 }
 const setAct=(k,v,fn=commit)=>fn(()=>{const s=look().set||(look().set={});if(v===undefined||v==='')delete s[k];else s[k]=v;if(!Object.keys(s).length)delete look().set})
-$('actSet').onclick=e=>{const b=e.target.closest('[data-aset],[data-drop]');if(!b)return;if(b.dataset.drop)setAct(b.dataset.drop,'');else setAct(b.dataset.aset,b.dataset.v);paintSet();if(!actOn)showAct(true)}
-$('actSet').oninput=e=>{const d=e.target.dataset;e.stopPropagation();if(d.txt){actTyping=true;setAct(d.txt,e.target.value,live)}else if(d.num){e.target.previousElementSibling.textContent=e.target.value;setAct(d.num,+e.target.value,live)}if(!actOn&&(d.txt||d.num))showAct(true)}
+$('actSet').onclick=e=>{const b=e.target.closest('[data-aset],[data-drop]');if(!b)return;if(b.dataset.drop)setAct(b.dataset.drop,'');else{const k=b.dataset.aset,own=window.GP_ME_ACTS.fields(st().look.act).find(f=>f.type==='c'&&f.rule===k);if(own&&look().set)delete look().set[own.k];setAct(k,b.dataset.v)}paintSet();if(!actOn)showAct(true)}
+$('actSet').oninput=e=>{const d=e.target.dataset;e.stopPropagation();if(d.me){actTyping=true;$(d.me).value=e.target.value;$(d.me).dispatchEvent(new Event('input',{bubbles:true}));if(!actOn)showAct(true)}else if(d.tint){actTyping=true;setAct(d.tint,e.target.value,live);const i=e.target.parentElement.querySelector('i');i.style.background=e.target.value;i.innerHTML='';for(const n of e.target.closest('.sws').children)n.matches('.mine')?n.dataset.on='true':n.setAttribute('aria-pressed',false);if(!actOn)showAct(true)}else if(d.txt){actTyping=true;setAct(d.txt,e.target.value,live)}else if(d.num){e.target.previousElementSibling.textContent=e.target.value;setAct(d.num,+e.target.value,live)}if(!actOn&&(d.txt||d.num))showAct(true)}
 $('actSet').onchange=async e=>{
  const d=e.target.dataset;e.stopPropagation();actTyping=false
- if(d.txt||d.num)return X.pushUndo()
+ if(d.txt||d.num||d.tint||d.me)return X.pushUndo()
  if(d.flag){setAct(d.flag,e.target.checked);if(!actOn)showAct(true);return}
  if(d.file){const f=e.target.files[0];if(!f)return;try{const src=await X.dxLogo(f);setAct(d.file,src);paintSet();showAct(true)}catch{X.toast('15MB 이하 PNG, WebP, JPG 그림을 골라 주세요.')}}
 }
@@ -815,6 +874,38 @@ function drawPad(c){
 }
 $('actList').onclick=e=>{const b=e.target.closest('[data-act]');if(b)pickAct(b.dataset.act)}
 $('actNow').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='all'){actAll=!actAll;paintActs()}else if(k==='off')pickAct('')}
+/* 무대에서 글자나 사진을 바로 누르면 그것을 고치는 칸을 연다. 밀거나 흔든 것은 연출을 움직인 것으로 본다 */
+let from=null,skip=false
+actView.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY,Date.now()];skip=false},true)
+actView.addEventListener('click',e=>{
+ if(!e.target.closest('.acScreen')||!window.GP_ME_ACTS)return
+ if(from&&(Math.hypot(e.clientX-from[0],e.clientY-from[1])>8||Date.now()-from[2]>700)){skip=true;return}
+ const now=st().look?.act,path=e.composedPath(),end=path.findIndex(n=>n.classList?.contains('gpAct')),way=path.slice(0,end<0?0:end).filter(n=>n.nodeType===1),W=window.GP_ME_ACTS.words(now,lastDoc)
+ const known=[['me','name',lastDoc.name],['me','job',lastDoc.job],...window.GP_ME_ACTS.fields(now).filter(f=>f.type==='t').map(f=>['txt',f.k,W[f.k]])].filter(x=>x[2]?.trim()).sort((a,b)=>b[2].length-a[2].length)
+ let hit=null,shot=''
+ // 무대에는 투명한 글이나 눌리지 않는 글이 겹쳐 있어, 눈에 보이는 글자의 자리로 찾는다
+ const stageEl=path[end],seen=stageEl&&document.createTreeWalker(stageEl,NodeFilter.SHOW_TEXT),near=[]
+ for(let n;seen&&(n=seen.nextNode());){
+  const t=n.data.replace(/\s+/g,' ').trim(),el=n.parentElement;if(!t||el.closest('style,.made')||el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true,checkOpacity:true,checkVisibilityCSS:true}))continue
+  const q=document.createRange();q.selectNodeContents(n);const b=q.getBoundingClientRect();if(e.clientX<b.left-10||e.clientX>b.right+10||e.clientY<b.top-8||e.clientY>b.bottom+8)continue
+  const x=known.find(x=>t===x[2].trim())||known.find(x=>x[2].trim().length>1&&t.includes(x[2].trim()))||known.find(x=>t.length>3&&x[2].includes(t));if(x)near.push([Math.hypot(Math.max(b.left-e.clientX,0,e.clientX-b.right),Math.max(b.top-e.clientY,0,e.clientY-b.bottom))*1e4+b.width*b.height/1e3,x])
+ }
+ hit=near.sort((a,b)=>a[0]-b[0])[0]?.[1]||null
+ if(!hit){const n=way.find(n=>n.getAttribute?.('aria-label'));if(n)hit=known.find(x=>x[2].trim()===n.getAttribute('aria-label'))||null;if(hit&&n.classList.contains('lg')){ring=st().extra?.logo||'';hit=null;shot=ring}}
+ if(!hit&&!shot&&!way.some(n=>n.dataset?.go)){
+  const n=way[0];if(now==='type'&&n?.tagName==='CANVAS')hit=['txt','word']
+  else shot=(n?.tagName==='IMG'?n:n?.parentElement?.querySelector(':scope>img'))?.getAttribute('src')||''
+ }
+ if(!hit&&!(shot&&(shotFrom(shot)||shot===st().extra?.logo)))return
+ skip=true;ring=hit?'':shot;if(current!=='act')tool('act');else if(!hit)paintShots()
+ requestAnimationFrame(()=>{
+  if(!hit){const t=$('actShots').querySelector('.ring');t?.scrollIntoView({block:'center',inline:'center'});return}
+  const t=$('actSet').querySelector('[data-'+hit[0]+'="'+hit[1]+'"]');if(!t)return
+  const more=t.closest('details');if(more)more.open=true
+  if(!t.value)t.value=(hit[2]||'').slice(0,t.maxLength>0?t.maxLength:60) // 기본 문구도 지우지 않고 이어서 고칠 수 있게 넣어 준다
+  t.focus({preventScroll:true});t.scrollIntoView({block:'center'});t.select()
+ })
+},true)
 actView.querySelector('.acBack').onclick=()=>showAct(false);actView.querySelector('.acSet').onclick=()=>tool('act');actPill.onclick=()=>showAct(true)
 
 function full(on){if(on)showAct(false);if(typing)finish();if(on){setMode(false);if(!told){told=true;X.toast('고치고 싶은 곳을 누르면 바로 고칠 수 있어요.')}}}
@@ -945,6 +1036,7 @@ function tool(k){
  const kept=k&&small.matches&&has()?aimId():''
  if(kept){aim=kept;profile=false;X.opened='';X.deck();X.refresh()}
  if(!k)aim='';if(k!==current)wide=false
+ if(k!=='act')ring=''
  current=k;body.dataset.tool=k
  if(k==='act')paintActs();else if(k&&actOn)showAct(false)
  if(k==='brand'){const c=$('dz').querySelector(':scope>[data-tool=brand] h3');if(c&&!logoBox.isConnected)c.after(logoBox);paintLogo()}
@@ -953,7 +1045,7 @@ function tool(k){
  if(k==='add')listBlocks();else if(k&&k!=='plan'){buildDesign();paintDesign()}
  if(k&&k!=='sticker'&&picked>=0){picked=-1;box()}
  if(small.matches){site()?.querySelector('.now')?.classList.remove('now');const n=aim&&aimNode();if(n){n.classList.add('now');const r=n.getBoundingClientRect(),s=screen.getBoundingClientRect();screen.scrollTop+=r.top-s.top-Math.max(16,(s.height*.42-r.height)/2)}}
- fly.scrollTop=0
+ fly.scrollTop=0;fitAct()
 }
 function palette(at){
  if(X.blocks.length>=(X.premium?.level?60:30))return X.toast('블록 한도에 도달했어요. 무료 30개 · 유료 60개')
@@ -967,7 +1059,7 @@ function sayWhere(){
  const at=spot(),prev=X.blocks[at-1]
  p.innerHTML=(at>=X.blocks.length?'맨 아래에 들어가요.':at===0?'맨 위에 들어가요.':'<b>'+esc(X.names[prev.kind])+'</b> 아래에 들어가요.')+(small.matches?'':' 휴대폰으로 끌어도 돼요.')
 }
-const paidKinds=['membership','globalShop','sponsor']
+const paidKinds=['sponsor']
 function listBlocks(){
  flyBox.innerHTML='<h3>블록 넣기</h3><p class="where"></p><div class="libFind">'+svg(P.find)+'<input aria-label="블록 찾기" placeholder="예약, 지도, 음악" id="findBlock"></div><div id="options"></div>'
  const show=()=>{
@@ -1065,7 +1157,7 @@ const kinds=['inquiry','reservation','goods','application','subscribe','digital'
 const hub=[
  ['자동 발송',[['인스타그램 댓글 자동 DM','talk','cam','댓글이 달리면 준비한 DM을 보내요'],['새 접수 알림','talk','bell','문의, 예약, 주문이 오면 휴대폰으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
  ['주소와 연결',[['내 구조픽 주소','link','link','공개한 주소를 복사하고 열어봐요'],['개인 도메인 연결','link','globe','가지고 있는 도메인을 붙여요'],['Google Sheets','file','sheet','접수 현황을 시트로 자동 정리해요'],['상품 연동','file','shop','스마트스토어, 쿠팡 상품을 가져와요'],['광고 측정 ID','file','chart','구글, 메타, 틱톡 측정을 연결해요']]],
- ['판매와 정산',[['카드 결제와 정산','sell','money','카드 결제를 준비하고 있어요'],['멤버십 정기결제','sell','crown','자동 정기결제를 준비하고 있어요'],['해외 결제 확인','sell','globe','달러, 엔화 결제를 따로 집계해요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
+ ['판매와 정산',[['카드 결제와 정산','sell','money','카드 결제를 준비하고 있어요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
  ['구조픽 ME',[['내 요금제','basic','card','만지는 연출 이용 상태를 확인해요']]]
 ]
 const order=new Map(hub.flatMap(([g,a],i)=>a.map((r,j)=>[r[0],[i*20+j+1,...r.slice(1)]])))
@@ -1193,8 +1285,8 @@ function start(){
   '<div class="cols"><label>지역 (선택)<input id="pkCity" maxlength="35" placeholder="예) 서울 연남동"></label><label>인스타그램 (선택)<input id="pkIg" maxlength="30" placeholder="아이디"></label></div>'+
   '<label class="pkPhoto"><input type="file" id="pkFile" accept="image/jpeg,image/png,image/webp"><i></i><span><b>내 사진 넣기</b><small>없으면 예시 사진으로 보여 드려요</small></span></label>'+
   '<div class="swRow" id="pkDeal"><span><b>협업 제안 받기</b><small>이름 아래에 단추가 생겨요</small></span><button type="button" class="meToggle" role="switch" aria-label="협업 제안 받기"><i></i></button></div>'+
-  '<div class="pkOther"><a href="/me/cases">템플릿 36종 보기</a><button type="button" data-o="blank">'+(fresh?'빈 페이지로 시작':'지금 페이지로 돌아가기')+'</button></div></div>'+
-  '<div class="pkStage"><div class="pkPair">'+[0,1].map(i=>'<article data-i="'+i+'"><div class="pkPhone"><div class="pkScreen" tabindex="0" aria-label="시안 '+'AB'[i]+' 미리보기"></div></div><div class="pkInfo"><b><em>'+'AB'[i]+'</em><span></span></b><ol></ol><button type="button" class="btn" data-take="'+i+'">이 시안으로 만들기</button></div></article>').join('')+'</div><button type="button" id="pkMore">'+svg(P.spin)+'다른 시안 2개 보기</button></div></section>')
+  '<div class="pkOther"><a href="/me/cases">템플릿 36종 보기</a></div></div>'+
+  '<div class="pkStage"><div class="pkPair">'+[0,1].map(i=>'<article data-i="'+i+'"><div class="pkPhone"><div class="pkScreen" tabindex="0" aria-label="시안 '+'AB'[i]+' 미리보기"></div></div><div class="pkInfo"><b><em>'+'AB'[i]+'</em><span></span></b><ol></ol><button type="button" class="btn" data-take="'+i+'">이 시안으로 만들기</button></div></article>').join('')+'</div><div class="pkBtns"><button type="button" id="pkMore">'+svg(P.spin)+'다른 시안 2개 보기</button><button type="button" id="pkBlank" data-o="'+(fresh?'blank':'back')+'">'+svg(fresh?P.edit:P.turn)+(fresh?'시안 없이 처음부터 만들기':'지금 페이지로 돌아가기')+'</button></div></div></section>')
  body.append(pick);body.classList.add('picking')
  const q=s=>pick.querySelector(s)
  q('#pkName').value=$('name').value||(new URLSearchParams(location.search).get('name')||'').trim().slice(0,25);q('#pkJob').value=$('job').value;q('#pkCity').value=$('city').value;q('#pkIg').value=$('ig').value
@@ -1203,7 +1295,7 @@ function start(){
  q('#pkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{mineShot=await X.shrink(f,true);emblem=await readLogo(mineShot);show()}catch{X.toast('15MB 이하 JPG, PNG, WebP 사진을 골라 주세요.')}}
  pick.onclick=e=>{
   const k=e.target.closest('[data-k]')?.dataset.k;if(k){kindNow=kindTap=k;q('#pkJob').value=D.packs[k].job;return show()}
-  const o=e.target.closest('[data-o]')?.dataset.o;if(o){close();return}
+  const o=e.target.closest('[data-o]')?.dataset.o;if(o==='blank')return blank();if(o)return close()
   const t=e.target.closest('[data-take]')?.dataset.take;if(t){if(wait){clearTimeout(wait);wait=0;show()}return take(+t)}
   if(e.target.closest('#pkDeal')){dealPick=pick.querySelector('#pkDeal .meToggle').getAttribute('aria-checked')!=='true';return show()}
   if(e.target.closest('#pkMore')){turn++;show()}
@@ -1263,6 +1355,14 @@ function show(){
    a.querySelector('ol').innerHTML=d.flow.map(t=>'<li>'+esc(t)+'</li>').join('')
   })
  }finally{X.style=keep;drawing=false;X.refresh()}
+}
+// 시안을 고르지 않고 빈 첫 화면부터 만든다. 위에 적어 둔 이름, 사진, 지역은 그대로 가져간다
+function blank(){
+ const v=id=>pick.querySelector(id).value.trim(),had={name:v('#pkName'),job:v('#pkJob'),city:v('#pkCity'),ig:v('#pkIg')},shot=mineShot
+ X.pushUndo();for(const [k,t] of Object.entries(had))$(k).value=t
+ if(shot)X.photo=shot;else if(!X.photo)look().hero='text' // 남의 얼굴이 든 예시 사진 대신 글자만으로 시작한다. 사진을 올리면 큰 사진으로 바뀐다
+ close();X.deck();X.refresh();X.pushUndo();select('me','name');screen.scrollTop=0
+ X.toast('이름과 사진부터 넣어 보세요.')
 }
 async function take(i){
  const d=pair[i],b=pick.querySelector('[data-take="'+i+'"]');if(!d||b.disabled)return
