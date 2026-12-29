@@ -7,6 +7,7 @@ import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
 import {liveDoc,short,siteOn} from './site/store.mjs'
 import {sealed} from './site/pay-clean.mjs'
+import {memBar} from './site/member-bar.mjs'
 import {styles as sheets,media} from '../templates/registry.mjs'
 import {isOrig,sampleCount} from './site/orig-model.mjs'
 import {render as renderOriginal,csp} from './site/orig-render.mjs'
@@ -84,17 +85,18 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const payBase=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
  // 남은 시간은 서버가 정한다. 화면을 열어 둔 채 시간이 다 되면 본문을 가리고 다시 불러와 종료 화면을 보인다.
  const timer=paid?'':`<script nonce="${nonce}">(()=>{const end=performance.now()+${Math.max(0,left)},tick=()=>{const ms=end-performance.now();if(ms<=0){document.body.hidden=true;location.reload();return}const m=Math.ceil(ms/60000);document.querySelectorAll('[data-left]').forEach(x=>x.textContent=[m>59?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '));setTimeout(tick,Math.min(15000,ms))};tick();onpageshow=e=>{if(e.persisted)location.reload()}})()</script>`
+ const bar=doc.mem?.on===true?memBar(o.publicKey||key||o.trial.key,payBase,nonce):''
  const free=paid?'':`<p class="trial" style="margin:0;padding:9px 16px;background:#191f28;color:#fff;font:600 14px/1.5 system-ui,sans-serif;text-align:center;position:relative;z-index:2147483000">구조픽 무료 공개 중 · 남은 시간 <b data-left>${span(left)}</b></p>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
   res.setHeader('Content-Security-Policy',allow(csp(tpl,nonce,host?'https://gujo.me':'')))
   const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
-  return res.send(renderOriginal(tpl,doc,{pay,film,nonce,canonical,powered,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
+  return res.send(renderOriginal(tpl,doc,{pay,film,nonce,canonical,powered,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+bar+timer}))
  }
  res.setHeader('Content-Security-Policy',allow(`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`))
  const pay=payFor(null,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
  const page=renderPage(pay?.doc||doc,{pay,css:sheets[doc.tpl.style]||'',media,film,paid,nonce,canonical,powered,trial:!paid,free,lead,image:shot})
- return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer+'</body>'))
+ return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+bar+timer+'</body>'))
 }
 // 공개하지 않는 주소에서 보이는 안내. 고객의 본문, 상호, 사진은 넣지 않는다.
 const notice=(t,d,to)=>`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${t}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fa;color:#191f28;font:16px/1.65 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}main{max-width:380px;padding:32px 24px;text-align:center}h1{font-size:24px;line-height:1.4;margin:0 0 10px;letter-spacing:-.03em}p{margin:0;color:#4e5968}a{display:inline-block;margin-top:24px;padding:13px 22px;border-radius:14px;background:#2264e6;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main><h1>${t}</h1><p>${d}</p>${to?`<a href="https://gujopick.com${to}">홈페이지 주인이에요</a>`:''}</main></body></html>`
