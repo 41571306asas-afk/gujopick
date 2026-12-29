@@ -22,6 +22,8 @@ const look=r=>api('guest',{op:'view',id:r.id,token:r.token})
 {let n=0;for(const id of Object.keys(SPEC)){const t=original(id),d=tryDoc(t),code=t.parts.filter(p=>typeof p==='string').join('');assert(t,id);assert.deepEqual(tieIn(code,id).miss,[],id+' 결제 연결 자리');const P=policy(t,d,null);assert(P.can&&P.on,id+' '+P.why);const p=payFor(t,d,null,{key:'x',base:'https://gujo.me'}),html=render(t,d,{pay:p,nonce:'n'});assert(html.includes('$gpPay={'),id);assert(!/<script(?![^>]*nonce)/.test(html.slice(0,html.indexOf('</head>'))),id);const g=goods(t,d);assert(g.length&&g.every(x=>x.n&&x.p>0),id);
   // 온라인 결제를 끄면 원래 화면 그대로다
   assert.equal(payFor(t,{...d,pay:{on:false}},null,{}),null);n++}
+ // 이름과 주소는 결제 화면에서 한 번만 받는다: 의류는 견본 주문서를 거치지 않는다
+ for(const id of Object.keys(SPEC).filter(x=>/^(fashion|wear-)/.test(x))){const t=original(id),code=tieIn(t.parts.filter(p=>typeof p==='string').join(''),id).html;assert(!/[^|]nav\('#\/order'\)/.test(code)&&code.includes("||nav('#/order'))"),id+' 주문서를 건너뛰지 않음')}
  console.log('PASS 결제 연결 '+n+'종')}
 // 2. 금액: 화면이 보낸 값은 믿지 않는다
 {const t=original('grocer'),d=tryDoc(t),g=goods(t,d),x=g[0];const q=price(t,d,null,{g:[[x.n,'',2,x.p]]});assert.equal(q.sum,x.p*2);assert.equal(q.total,q.sum+(q.sum>=30000?0:3000));assert.throws(()=>price(t,d,null,{g:[[x.n,'',1,100]]}),/가격이 바뀌었습니다/);assert.throws(()=>price(t,d,null,{g:[['없는 상품','',1,x.p]]}),/찾을 수 없습니다/);assert.throws(()=>price(t,d,null,{g:[[x.n,'',-1,x.p]]}),/수량/);assert.throws(()=>price(t,d,null,{g:[[x.n,'',1.5,x.p]]}),/수량/)
