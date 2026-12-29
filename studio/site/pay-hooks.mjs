@@ -9,13 +9,15 @@ const cart=(items,who)=>'if(window.$gpPay?.cart('+items+','+who+'))return;'
 const send=(re,items,who='{}')=>[[re,m=>cart(items,who)+m]]
 const bag=send(/SEND\(\{name:\$\('on'\)/,"[...bag].map(([i,n])=>[ITEMS[i].n,'',n,ITEMS[i].p,ITEMS[i].k])","{n:$('on').value,p:$('op').value,a:$('oa').value}")
 const wear=[
+ // 견본에 딸린 주문서를 건너뛰고 장바구니에서 바로 결제 화면으로 간다. 이름과 주소를 두 번 적지 않는다. 금액이 없는 상품이면 원래 주문서로 문의를 받는다.
+ [/nav\('#\/order'\)/g,m=>'(window.$gpPay?.cart(cart.map(x=>[x.n,x.o,x.q,x.p,src(x.k)]),{})||'+m+')'],
  [/(O\.querySelector\('form'\)\.onsubmit=e=>\{e\.preventDefault\(\);)/,m=>m+"{const f=e.target,v=[...f.querySelectorAll('input')].map(x=>x.value.trim());if(window.$gpPay?.cart(cart.map(x=>[x.n,x.o,x.q,x.p,src(x.k)]),{n:v[0],p:v[1],a:v[2],m:f.querySelector('[name=py]:checked')?.dataset.m}))return;}"],
  [/(\|\|!cart\.length\?0:)3000/,(m,a)=>a+'(window.$gpPay?.fee??3000)'],
  [new RegExp('<h3>'+T('주문 상품')+'</h3>'),m=>"${window.$gpPay?$gpPay.ways():''}"+m,1],
  [new RegExp('<button class="cta">\\$\\{\\$gp\\.t\\("j\\d+","주문 문의 보내기"\\)\\}</button>'),()=>'<button class="cta">${window.$gpPay?$gpPay.btn(sum()+fee()):$gp.t("pay","주문 문의 보내기")}</button>',1],
  [/<label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" required/,()=>'<label style="display:${window.$gpPay?"none":"flex"};gap:10px;align-items:center;margin:14px 0"><input type="checkbox" ${window.$gpPay?"":"required"}',1]
 ]
-const roomOnly=(at,n)=>[[/SEND\(\{name:\$\('nm'\)/,m=>back+"{r:ROOM["+at+"].n,a:'',b:"+n+",o:[],n:$('nm').value,p:$('ph').value,m:$('mm').value,rooms:ROOM.map(r=>[r.n,r.p])}))return;"+m]]
+const roomOnly=(at,n)=>[[/SEND\(\{name:\$\('nm'\)/,m=>back+"{r:(ROOM["+at+"]||ROOM[0]).n,a:'',b:"+n+",o:[],n:$('nm').value,p:$('ph').value,m:$('mm').value,rooms:ROOM.map(r=>[r.n,r.p])}))return;"+m]]
 const HOOK={
  curtain:roomOnly('at',1),keyrack:roomOnly('at',1),lightup:roomOnly('pick','nights'),
  table:bag,grocer:bag,closet:bag,scene:bag,fashion:wear,'wear-hood':wear,'wear-knit':wear,'wear-tailor':wear,'wear-used':wear,'wear-denim':wear,
@@ -23,7 +25,7 @@ const HOOK={
  engrave:send(/SEND\(\{name:\$\('who'\)/,"[[ITEMS[now].n,'새길 말 '+word()+', '+FONTS[font].n,+$('qn').value,ITEMS[now].p,ITEMS[now].k]]","{n:$('who').value,p:$('tel').value}"),
  classes:send(/SEND\(\{name:\$\('nm'\)/,"[[ITEMS[open_].n,'',1,ITEMS[open_].p,ITEMS[open_].k]]","{n:$('nm').value,p:$('ph').value}"),
  night:send(/SEND\(\{name:\$\('nm'\)/,"[...pick].map(i=>[ITEMS[i].n,'',1,ITEMS[i].p,ITEMS[i].k])","{n:$('nm').value,p:$('ph').value}"),
- 'pension-01':[[/showToast\(name\+/,m=>back+"{r:res.room.name,a:ci.value,b:co.value,g:res.guests,o:$$('.opt').map(function(x){return x.checked}),n:name,p:phone,won:res.total}))return;"+m]],
+ 'pension-01':[[/if\(!name\|\|phone\./,m=>back+"{r:res.room.name,a:ci.value,b:co.value,g:res.guests,o:$$('.opt').map(function(x){return x.checked}),n:name,p:phone,won:res.total}))return;"+m]],
  'pension-02':[[/m\.textContent=u\.r\.name/,m=>back+"{r:u.r.name,a:state.checkin,b:state.checkout,g:+state.guests,o:OPTIONS.map(function(o){return !!state.options[o.id]}),won:u.total}))return;"+m]],
  'pension-03':[[/getElementById\('sumTotal'\)\.textContent==='—'\)\{[^}]*return;\}/,m=>m+back+"{r:ROOMS[+roomSel.value].name,a:checkin.value,b:checkout.value,g:guests,o:"+checked(['optBreakfast','optBbq','optTea'])+",won:document.getElementById('sumTotal').textContent}))return;"]],
  'pension-04':[[/if\(total==='—'\)\{[^}]*return;\}/,m=>m+back+"{r:ROOMS[state.room].name,a:checkin.value,b:+nightsSel.value,o:Object.keys(OPTS).map(function(k){return !!state.opts[k]}),won:total}))return;"]],
@@ -37,10 +39,10 @@ const HOOK={
 }
 // 화면에 그려진 뒤 손보는 곳. btn: [단추, 금액이 적힌 곳], card: 이용권 카드마다 결제 단추를 붙인다.
 const VIEW={
- table:{btn:['#of [type=submit]','#cs']},grocer:{btn:['#of [type=submit]','#cs']},closet:{btn:['#of [type=submit]','#cs']},scene:{btn:['#of [type=submit]','#cs']},
- flower:{btn:['#form [type=submit]','#sum']},engrave:{btn:['#form [type=submit]','#st']},classes:{btn:['#db','#db']},night:{btn:['#tf [type=submit]','#ts']},
+ table:{skip:'#of .two:has(#on),#of #oa',btn:['#of [type=submit]','#cs']},grocer:{skip:'#of .two:has(#on),#of #oa',btn:['#of [type=submit]','#cs']},closet:{skip:'#of .two:has(#on),#of #oa',btn:['#of [type=submit]','#cs']},scene:{skip:'#of .two:has(#on),#of #oa',btn:['#of [type=submit]','#cs']},
+ flower:{skip:'.row.two:has(#nm)',btn:['#form [type=submit]','#sum']},engrave:{skip:'.row.two:has(#who)',btn:['#form [type=submit]','#st']},classes:{skip:'#df .two:has(#nm)',btn:['#db','#db']},night:{skip:'#tf .two:has(#nm)',btn:['#tf [type=submit]','#ts']},
  ember:{card:'#pg>div'},plates:{card:'#pg>div'},reps:{card:'#pg>div'},onair:{card:'#pg>div'},floors:{card:'#pg>div',term:'#sw [aria-pressed=true]'},
- ...Object.fromEntries(Object.entries({'pension-01':'#bookForm [type=submit]','pension-02':'#reserveBtn,#mBtn','pension-03':'#calcForm [type=submit]','pension-04':'#bookBtn','pension-05':'#reserveBtn','pension-06':'#bbBtn','pension-07':'#bookForm [type=submit]','pension-08':'#bookForm [type=submit]','pension-09':'#bookSubmit','pension-10':'#sheetSubmit',stay:'#send',curtain:'#tf [type=submit]',keyrack:'#tf [type=submit]',lightup:'#tf [type=submit]'}).map(([k,go])=>[k,{go}]))
+ ...Object.fromEntries(Object.entries({'pension-01':'#bookForm [type=submit]','pension-02':'#reserveBtn,#mBtn','pension-03':'#calcForm [type=submit]','pension-04':'#bookBtn','pension-05':'#reserveBtn','pension-06':'#bbBtn','pension-07':'#bookForm [type=submit]','pension-08':'#bookForm [type=submit]','pension-09':'#bookSubmit','pension-10':'#sheetSubmit',stay:'#send',curtain:'#tf [type=submit]',keyrack:'#tf [type=submit]',lightup:'#tf [type=submit]'}).map(([k,go])=>[k,{go,...(k==='pension-01'?{skip:'.field:has(#guestName),.field:has(#guestPhone)'}:/^#tf/.test(go)?{skip:'#tf .fld'}:{})}]))
 }
 // 업종을 바꾸면 '문의' 말로 바뀌는 자리. 결제를 켜면 견본에 있던 주문 말로 되돌린다.
 const WORDS=new Set(['장바구니','장바구니,','주문하기','받는 주소','더 담으면 배송비가 없어요','배송비 없이 보내 드려요','주문','배송비','더 담으면 무료 배송','무료 배송이 적용됐어요','무료','바로 구매','부터 무료 배송','부터 무료 배송이고,','그 아래 금액은 배송비 3,000원이 붙습니다.','주문서','주문 상품','상품 금액','결제 금액','받는 분','이대로\n새겨 주세요','묶음 할인','% 할인','묶어서 신청하기','수강 신청하기'])
@@ -62,7 +64,7 @@ export function payFor(tpl,doc,pack,o){
   if(P.keys.fee)d.n[P.keys.fee]=P.ship?P.fee:0;if(P.keys.free)d.n[P.keys.free]=P.ship&&P.fee?P.free||1e9:0
  }
  if(orig&&(P.type!=='cart'||P.ship)){if(d===doc)d={...doc,t:{...doc.t}};for(const [k,s] of Object.entries(tpl.t))if(WORDS.has(String(s.v).trim())&&(doc.t[k]===undefined||autoWord(tpl,pack,doc.ind?.label,k)?.includes(doc.t[k])))delete d.t[k]}
- const css=!orig||P.type!=='cart'?'':(P.ship&&/^(fashion|wear-)/.test(id)&&doc.auto?SHOWN:'')+(P.ship&&P.fee&&P.free?'':'#sh-k .sh-sm small,#sh-k .sh-sm .sh-ba,#sh-gd dl>div:nth-child(2),#fr{display:none!important}'),boot={...o,type:P.type,fee:P.ship?P.fee:0,free:P.ship?P.free:0,ship:P.ship,...(VIEW[id]||{}),...(S.block?{shelf:shelf(doc)}:{})}
+ const css=(VIEW[id]?.skip?VIEW[id].skip+'{display:none!important}':'')+(!orig||P.type!=='cart'?'':(P.ship&&/^(fashion|wear-)/.test(id)&&doc.auto?SHOWN:'')+(P.ship&&P.fee&&P.free?'':'#sh-k .sh-sm small,#sh-k .sh-sm .sh-ba,#sh-gd dl>div:nth-child(2),#fr{display:none!important}')),boot={...o,type:P.type,fee:P.ship?P.fee:0,free:P.ship?P.free:0,ship:P.ship,...(VIEW[id]||{}),...(S.block?{shelf:shelf(doc)}:{})}
  // tie: 견본 코드에 끼워 넣기, head: 견본 코드보다 먼저 도는 결제 연결
  const fix=x=>orig?tieIn(P.ship&&P.fee&&P.fee!==3000?x.replaceAll('배송비 3,000원','배송비 '+P.fee.toLocaleString('ko-KR')+'원'):x,id).html:x
  return {doc:d,policy:P,tie:fix,head:nonce=>(css?'<style>'+css+'</style>':'')+payScript(boot,nonce)}
@@ -103,6 +105,8 @@ export function payBoot(P){
   say
  }
  const ready=()=>{
+  // 이름, 연락처, 주소는 결제 화면에서 한 번만 받는다. 가린 칸이 비어 있어도 넘어가게 필수 표시를 뗀다.
+  if(P.skip)for(const x of d.querySelectorAll(P.skip))for(const e of [x,...x.querySelectorAll('input,textarea')])e.required=false
   if(P.btn){const b=d.querySelector(P.btn[0]),s=d.querySelector(P.btn[1]);if(b&&s){const set=()=>{const n=num(s.textContent),t=n?won(n)+' 결제하기':'결제하기';if(b.textContent!==t)b.textContent=t};set();new MutationObserver(set).observe(s,{childList:true,characterData:true,subtree:true})}}
   if(P.go)for(const b of d.querySelectorAll(P.go)){const set=()=>{if(b.textContent!=='예약하고 결제하기')b.textContent='예약하고 결제하기'};set();new MutationObserver(set).observe(b,{childList:true,characterData:true,subtree:true})}
   if(P.edit)return

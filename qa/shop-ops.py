@@ -13,8 +13,8 @@ async def ctx(b,W,H,qa=None):
  g=await c.new_page();g.er=[];g.on('dialog',lambda d:asyncio.ensure_future(d.accept()));g.on('pageerror',lambda e:'serviceWorker' in str(e) or g.er.append(str(e)[:200]));return g
 async def buy(g,key,method='card',choice='결제하기'):
  await g.goto(B+'/site/'+key+'#/p/1');await g.wait_for_timeout(700);await g.locator('#sh-p [data-z]:not(:disabled)').first.click();await g.locator('#sh-p [data-n]').click();await g.wait_for_timeout(400)
- f=await g.locator('#sh-o form input[type=text],#sh-o form input[type=tel]').all();await f[0].fill('김손님');await f[1].fill('01012345678');await f[2].fill('서울 강남구 테헤란로 1');await g.locator(f'#sh-o [data-m={method}]').check();await g.locator('#sh-o form .cta').click()
- await g.wait_for_url('**/buy.html*');await g.wait_for_selector('[name=zip]');ok('고른 결제 수단이 이어짐',await g.locator('[name=m]:checked').get_attribute('value')==method)
+ # '바로 구매'는 견본 주문서를 거치지 않고 결제 화면으로 간다
+ await g.wait_for_url('**/buy.html*');await g.wait_for_selector('[name=zip]');await g.fill('[name=n]','김손님');await g.fill('[name=p]','01012345678');await g.fill('[name=a]','서울 강남구 테헤란로 1');await g.locator(f'[name=m][value={method}]').check()
  await g.locator('.go:visible').first.click();await g.wait_for_timeout(300);ok('우편번호 없이는 넘어가지 않음','buy.html' in g.url)
  await g.fill('[name=zip]','06236');await g.check('[name=agree]');await g.locator('.go:visible').first.click();await g.wait_for_selector('text=모의');await g.screenshot(path=f'{OUT}/o-window.png')
 async def main():
