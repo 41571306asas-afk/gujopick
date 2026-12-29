@@ -23,14 +23,14 @@ async function dueWindow(req,site,u,id){
 }
 const giveBack=(oid,won)=>phone.phoneOid(oid)?phone.giveBack(oid,won):engine.giveBack(oid,won)
 // 판매자 화면. 낼 수수료가 있으면 내는 방법도 함께 준다
-async function board(svc,m){
- const B=await shop.board(svc,m);if(!B.dues.some(d=>['unpaid','paying'].includes(d.state)))return B
+async function board(svc,m,u){
+ const B={...await shop.board(svc,m),...(u?.role==='owner'?{boss:true,allow:(await shop.shopDoc(svc.site)).phone?.allow===true}:{})};if(!B.dues.some(d=>['unpaid','paying'].includes(d.state)))return B
  const c=preview?{bank:'농협',account:'351-****-****-73',holder:'전자마켓'}:(await read('bank')).value;return {...B,pay:{card:payple.mode()!=='off',bank:c?.account?{bank:c.bank,no:c.account,name:c.holder}:null}}
 }
 function file(res,name,buf){res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(name));return res.status(200).send(buf)}
 // 결제를 확인하고 있던 주문은 볼 때마다 한 번 더 확인한다
 async function fresh(id){let o=await shop.get(id);if(o.paying&&Date.now()-Date.parse(o.paying.at)>4000){await engine.resolve(o.paying.oid).catch(()=>{});o=await shop.get(id)}return o}
-async function gateOf(o){try{const S=await shop.shopBy(o.key),D=await shop.shopDoc(o.site),g=shop.gate(S,D);return {...g,pays:shop.paysOf(S,D,g).filter(k=>k!=='bank')}}catch{return {mode:'off',why:'closed',pays:[]}}}
+async function gateOf(o){try{const S=await shop.shopBy(o.key),D=await shop.shopDoc(o.site),g=shop.gate(S,D);S.cell=await shop.phoneOpen(D);return {...g,pays:shop.paysOf(S,D,g).filter(k=>k!=='bank')}}catch{return {mode:'off',why:'closed',pays:[]}}}
 async function open(b){const o=await fresh(String(b.id||''));check(shop.allowed(o,b.token),'주문을 확인할 수 없습니다. 주문 번호와 휴대폰 번호로 다시 찾아 주세요.',403);return o}
 const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:'',why:'',pays:[]};return {...v,mode:g.mode,why:g.why,pays:g.pays}}
 // 돈 받는 계좌가 바뀌면 주인에게 알린다. 남이 계정에 들어와 계좌만 바꿔 두는 일을 바로 알아차리게 한다
@@ -43,6 +43,7 @@ export default async function handler(req,res){
  try{
   check(req.method==='POST'&&req.headers.origin===host(req)&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
   const b=req.body||{};check(JSON.stringify(b).length<30000,'요청이 너무 큽니다.',400)
+  if(b.op==='ways')return res.json({phone:(await shop.config()).phone===true}) // 견본 결제 화면에서 보일 수단
   if(b.op==='quote')return res.json(await shop.quote(b))
   if(b.op==='place'){
    const r=await shop.place(b);if(r.mode==='phone'){const o=await shop.get(r.id);try{return res.json({...r,pay:await phone.begin(o,r.token,host(req))})}catch(e){await shop.buyerAct(o,'drop',{}).catch(()=>{});throw e}}
@@ -64,10 +65,11 @@ export default async function handler(req,res){
   if(!svc||expired(svc)){ // 아직 공개하지 않은 홈페이지도 계좌는 미리 넣을 수 있다
    if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit});const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x)})
   }
-  if(b.op==='setup'){await save(site,b);return res.json(await board(svc,b.month))}
-  if(b.op==='board')return res.json(await board(svc,b.month))
-  if(b.op==='phone'){ // 페이앱 연결. 주인만 한다
-   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)});return res.json(await board(svc,b.month))
+  if(b.op==='setup'){await save(site,b);return res.json(await board(svc,b.month,u))}
+  if(b.op==='board')return res.json(await board(svc,b.month,u))
+  if(b.op==='allow'){check(u.role==='owner','대표 전용입니다.',403);await shop.phoneState(site.receipt,p=>{p.allow=b.on===true});return res.json(await board(svc,b.month,u))}
+  if(b.op==='phone'){ // 페이앱 연결. 운영자가 열어 준 홈페이지에서 주인만 한다
+   check(await shop.phoneOpen(await shop.shopDoc(site.receipt)),'지금은 쓸 수 없는 기능입니다.',409);   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)});return res.json(await board(svc,b.month,u))
   }
   if(b.op==='payDue')return res.json({pay:await dueWindow(req,site,u,String(b.id||''))})
   if(b.op==='sheet'){const m=String(b.month||'');return file(res,'판매 내역 '+m+'.xlsx',await sheet(m,site.receipt))}

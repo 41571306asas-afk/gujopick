@@ -20,11 +20,13 @@ const sellerBox=(s,rule)=>`<section class="sell"><h2 style="color:var(--ink)">�
 // ---- 주문서
 let C,Q
 const demo=()=>!!C.demo
+let cell // 휴대폰결제를 열었는지. 구조픽 운영자가 열기 전에는 견본에도 보이지 않는다
 async function ask(extra={}){
  if(!demo())return api({op:'quote',key:C.k,g:C.g,s:C.s,how:C.how,...extra})
+ cell??=await api({op:'ways'}).then(v=>v.phone===true,()=>false)
  // 견본: 서버에 물어볼 홈페이지가 없으므로 화면에서 받은 금액으로 보여 준다
  const lines=C.g?C.g.map(([n,o,q,p,k])=>({n,o:o||'',q,p,k:/^https?:\/\//.test(k||'')?k:''})):[{n:C.s.r||'독채',o:Math.round((Date.parse(C.s.b)-Date.parse(C.s.a))/864e5)+'박',q:1,p:C.won,k:''}],sum=lines.reduce((n,l)=>n+l.p*l.q,0),how=C.s||!C.ship?'none':C.how||'ship',cut=C.g&&C.won&&C.won<sum?C.won-sum:0,ship=how!=='ship'||C.free&&sum>=C.free?0:C.fee
- return {lines,deals:cut?[{label:'묶음 할인',won:cut}]:[],sum:sum+cut,how,ship,far:0,total:sum+cut+ship,mode:'demo',why:'',sold:'',pays:WAY.map(w=>w[0]),ways:{ship:how!=='none',pickup:false},stay:C.s?{room:C.s.r,a:C.s.a,b:C.s.b,guests:C.s.g}:null,seller:{name:C.shop||'견본 매장',owner:'홍길동',reg:'000-00-00000',address:'서울시 예시구 견본로 1',phone:'02-000-0000'},rule:'받은 날부터 7일 안에 교환하거나 반품할 수 있습니다.',url:C.back||''}
+ return {lines,deals:cut?[{label:'묶음 할인',won:cut}]:[],sum:sum+cut,how,ship,far:0,total:sum+cut+ship,mode:'demo',why:'',sold:'',pays:WAY.map(w=>w[0]).filter(k=>k!=='phone'||cell),ways:{ship:how!=='none',pickup:false},stay:C.s?{room:C.s.r,a:C.s.a,b:C.s.b,guests:C.s.g}:null,seller:{name:C.shop||'견본 매장',owner:'홍길동',reg:'000-00-00000',address:'서울시 예시구 견본로 1',phone:'02-000-0000'},rule:'받은 날부터 7일 안에 교환하거나 반품할 수 있습니다.',url:C.back||''}
 }
 // 숙소 날짜 고르기: 홈페이지에서 날짜를 고르지 않았거나 날짜를 바꾸려는 손님
 const ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),shift=(v,n)=>{const d=new Date(v+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
