@@ -1,3 +1,4 @@
+import {poweredBy} from './powered.mjs'
 import {nativeHooks} from './native-hooks.mjs'
 // 편집 묶음 + 고객 문서 → 완성된 HTML. 서버와 편집기가 같은 함수를 쓴다.
 import {boot} from './orig-runtime.mjs'
@@ -62,7 +63,7 @@ const FOOT='#gp-law{all:revert;position:relative;z-index:1;box-sizing:border-box
 function foot(tpl,doc,o){
  const i=doc.info,links=[i.phone&&['tel:'+words(i).tel,'전화하기'],i.kakao&&[i.kakao,'카카오톡'],i.place&&[i.place,'네이버 플레이스'],i.booking&&[i.booking,'예약 페이지'],i.instagram&&[i.instagram,'인스타그램'],i.youtube&&[i.youtube,'유튜브'],i.blog&&[i.blog,'블로그'],i.store&&[i.store,'구매 페이지']].filter(Boolean)
  const shop=o.sample?' · 일부 사진은 예시 이미지입니다':''
- return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p></div>`
+ return `<div id="gp-law"${tpl.foot?` data-to="${esc(tpl.foot)}"`:''}${tpl.pad?` style="padding-bottom:${tpl.pad}px"`:''}><nav aria-label="문의와 바로가기"><button type="button" data-gp-ask>문의 남기기</button>${links.map(([u,l])=>`<a href="${esc(u)}"${/^https/.test(u)?' target="_blank" rel="noopener noreferrer"':''}>${l}</a>`).join('')}</nav><p>${law(i).map(esc).join(' · ')}${shop}</p>${o.powered?poweredBy():''}</div>`
 }
 export function render(tpl,doc,o={}){
  const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
@@ -81,7 +82,7 @@ export function render(tpl,doc,o={}){
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
   else if(p.nonce)out.push(nonce)
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
-  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?'':foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${spots(doc,o)}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${spots(doc,o)}</style>${o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 체험 중인 홈페이지입니다</p>':''}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
  }
  return !o.edit&&o.tail?nativeHooks(out.join(''),tpl.id):out.join('')
 }

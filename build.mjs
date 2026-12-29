@@ -525,6 +525,7 @@ write('public/maker/photo-process.mjs',photoModule())
 // 등록된 모든 견본에 편집 기능이 있는지 확인한다. 없거나 원본과 어긋나면 여기서 멈춘다.
 execFileSync('node',['--no-warnings','originals/pack.mjs','--check'],{stdio:'inherit'})
 {const {covered}=await import('./originals/covered.mjs');console.log('PASS 편집할 수 있는 견본 '+covered(directSamples)+'종')}
+import {buildPublicDemo} from "./studio/public-demo-pages.mjs";buildPublicDemo()
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})

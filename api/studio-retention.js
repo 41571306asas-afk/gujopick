@@ -1,3 +1,4 @@
+import {purgePublicDemo} from '../studio/public-demo.mjs'
 import {health,updateHealth} from '../studio/health.mjs'
 import {broadcast,reminders} from '../studio/notices.mjs'
 import {cleanup,change,read,preview} from '../studio/database.mjs'
@@ -13,6 +14,7 @@ export default async function handler(req,res){
  }
  await purgeLeads()
  await purgeBookingContacts()
+ await purgePublicDemo()
  const result=await cleanup()
  const {ids}=await change(s=>reminders(s))
  if(!preview&&ids.length){

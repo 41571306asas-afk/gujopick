@@ -1,4 +1,5 @@
-import {bookingPage} from './booking.js?v=commerce2'
+import {DEMO_SHOP,demoToken,demoNav} from './demo-commerce-client.js'
+import {bookingPage} from './booking.js?v=demo1'
 const $=s=>document.querySelector(s),app=$('#app'),error=$('#err')
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const won=n=>Number(n).toLocaleString('ko-KR')+'원'
@@ -15,6 +16,7 @@ const button=(label,fn,main=false)=>{
  return b
 }
 async function api(p){
+ if(p.source===DEMO_SHOP)p={...p,demoToken:demoToken()}
  const res=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
  const d=await res.json()
  if(d.login){
@@ -55,7 +57,7 @@ function freight(section,d,channel,source){
  section.append(form)
 }
 async function store(source,channel){
- const base={cart:'v3',channel,source},s=await api({...base,op:'store'})
+ const demo=source===DEMO_SHOP,base={cart:'v3',channel,source},s=await api({...base,op:'store'})
  if(!s)return
  const key='gp-cart/3/'+channel+'/'+source
  const fee=sum=>s.threshold>0&&sum>=s.threshold?0:s.fee
@@ -64,14 +66,15 @@ async function store(source,channel){
  try{cart=JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>s.items.some(i=>i.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0)}catch{}
  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify(cart))}catch{}}
  const product=x=>s.items.find(i=>i.id===x.id)
- const title=channel==='me'?'구조픽 ME':'쇼핑몰'
- const image=i=>/^(https:\/\/|\/assets\/|data:image\/(jpeg|png|webp);base64,)/i.test(i.photo||'')?'<img class="cover" alt="'+esc(i.label)+'" referrerpolicy="no-referrer" src="'+esc(i.photo)+'">':'<div class="cover empty">상품 이미지 준비 중</div>'
+ const title=demo?'모노 옷장 · 체험':channel==='me'?'구조픽 ME':'쇼핑몰'
+ const image=i=>/^(https:\/\/|\/assets\/|\/wear\/p\/|data:image\/(jpeg|png|webp);base64,)/i.test(i.photo||'')?'<img class="cover" alt="'+esc(i.label)+'" referrerpolicy="no-referrer" src="'+esc(i.photo)+'">':'<div class="cover empty">상품 이미지 준비 중</div>'
  function screen(name,markup,back){
   error.textContent=''
   view(name,markup)
   const nav=document.createElement('nav')
   nav.append(button(back?'‹ 이전':'상품 목록',back||browse),button('장바구니 ('+cart.reduce((n,x)=>n+x.qty,0)+')',basket))
   app.prepend(nav)
+  if(demo)app.insertAdjacentHTML("afterbegin",demoNav)
  }
  function browse(){
   screen(title,'<p class="muted">'+esc(terms)+'</p><div id="cards"></div>')
@@ -125,7 +128,7 @@ async function store(source,channel){
    $('#goods').append(el)
   }
   bill()
-  app.append(button('계속 쇼핑하기',browse),button('배송지 입력',async()=>{
+  app.append(button('계속 쇼핑하기',browse),button(demo?'주문서 확인':'배송지 입력',async()=>{
    if(cart.some(x=>x.qty>product(x).available))throw Error('재고가 부족합니다. 수량을 확인해 주세요.')
    if(s.fee==null)throw Error('판매자가 배송비를 설정한 후 주문할 수 있습니다.')
    const input={...base,items:cart.map(x=>({...x}))}
@@ -133,7 +136,7 @@ async function store(source,channel){
    if(!q)return
    if(JSON.stringify(cart)!==JSON.stringify(input.items))return basket()
    if(cart.some(x=>!q.lines.some(l=>l.id===x.id&&l.rev===product(x).rev))||q.lines.at(-1).price!==fee(q.amount-q.lines.at(-1).price))throw Error('상품 또는 배송비가 변경됐습니다. 새로고침해 주세요.')
-   address(q,input)
+   if(demo)review(q,input);else address(q,input)
   },true))
  }
  function address(q,input){
@@ -150,15 +153,15 @@ async function store(source,channel){
   }
  }
  function review(q,input){
-  screen('주문서',box(title,lines(q))+box('배송지',destination(delivery)+'<label><input type="checkbox" id="agree"> 주문 요청 및 배송을 위해 판매자에게 이름·전화번호·주소를 제공합니다. 동의하지 않으면 주문할 수 없습니다. 구조픽은 취소 시 즉시, 접수 후 30일이 지나면 자동 삭제합니다.</label>')+'<small>결제와 재고 확보는 진행되지 않습니다.</small>',()=>address(q,input))
+  screen('주문서',box(title,lines(q))+(demo?box('체험 주문','<p>실제 결제·배송 없이 접수번호를 발급합니다.</p><label><input type="checkbox" id="agree"> 체험 주문 접수에 동의합니다.</label>'):box('배송지',destination(delivery)+'<label><input type="checkbox" id="agree"> 주문 요청 및 배송을 위해 판매자에게 이름·전화번호·주소를 제공합니다. 동의하지 않으면 주문할 수 없습니다. 구조픽은 취소 시 즉시, 접수 후 30일이 지나면 자동 삭제합니다.</label>'))+'<small>결제와 재고 확보는 진행되지 않습니다.</small>',()=>demo?basket():address(q,input))
   const id=crypto.randomUUID()
   app.append(button('주문 요청 보내기',async()=>{
-   if(!$('#agree').checked)throw Error('배송 정보 제공에 동의해 주세요.')
+   if(!$('#agree').checked)throw Error(demo?'체험 주문에 동의해 주세요.':'배송 정보 제공에 동의해 주세요.')
    const r=await api({...input,op:'request',key:id,delivery,amount:q.amount,expected:q.lines,consent:true})
    if(!r)return
    cart=[];save();delivery={}
-   history.replaceState(null,'','/checkout.html')
-   view('주문 요청을 접수했어요',box('결제 전',lines(q))+link('내 주문 확인','/checkout.html'))
+   history.replaceState(null,'',demo?'/checkout.html?demoHistory=1':'/checkout.html')
+   view('주문 요청을 접수했어요',box(demo?'체험 접수 완료 · 결제 없음':'결제 전',lines(q)+'<small>주문 번호 '+esc(r.id)+'</small>')+link(demo?'체험 접수 내역':'내 주문 확인',demo?'/checkout.html?demoHistory=1':'/checkout.html')+(demo?demoNav:''))
   },true))
  }
  const first=s.items.find(x=>x.id===params.get('item'))
@@ -253,7 +256,12 @@ async function list(){
   app.append(section)
  }
 }
+async function demoHistory(){
+ const r=await api({op:'demoList',source:DEMO_SHOP,channel:'shop'});if(!r)return
+ view('내 체험 접수 내역',demoNav+box('주문',r.orders.length?r.orders.map(x=>'<section>'+lines(x)+'<small>접수번호 '+esc(x.id)+'</small></section>').join(''):'접수된 주문이 없습니다.')+box('예약',r.bookings.length?r.bookings.map(x=>'<section>'+row(esc(x.label),won(x.amount))+'<p>'+esc(x.date)+' ~ '+esc(x.checkout)+'</p><small>접수번호 '+esc(x.id)+'</small></section>').join(''):'접수된 예약이 없습니다.'))
+}
 async function init(){
+ if(params.has('demoHistory'))return demoHistory()
  if(params.has('booking')||params.has('manageBooking'))return bookingPage(params.get('booking')||params.get('manageBooking'),params.has('manageBooking'))
  if(receipt)return checkout('me',receipt)
  if(params.has('main'))return checkout('main',params.get('main'))

@@ -1,3 +1,4 @@
+import {DEMO_STAY,demoToken,demoNav} from './demo-commerce-client.js'
 // Shared calendar for every published customer template. Payment stays explicitly off.
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const money=n=>Number(n).toLocaleString('ko-KR')+'원'
@@ -5,9 +6,10 @@ const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10)
 const clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 const label={requested:'예약 요청',confirmed:'확정',cancelled:'취소',completed:'완료'}
 export async function bookingPage(project,manage){
+ const demo=project===DEMO_STAY
  const app=document.querySelector('#app'),error=document.querySelector('#err')
  const call=async(action,b={})=>{
-  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'booking.'+action,project,...b})})
+  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'booking.'+action,project,...b,...(demo?{demoToken:demoToken()}:{} )})})
   const d=await r.json()
   if(!r.ok||d.error)throw Error(d.error||'예약 정보를 확인할 수 없습니다.')
   return d
@@ -23,6 +25,7 @@ export async function bookingPage(project,manage){
  function render(){
   error.textContent=''
   app.innerHTML='<nav><a href="/checkout.html">내 주문 · 관리</a><a href="/#/login" target="_blank" rel="noopener">로그인</a></nav><h1>'+esc(state.shop)+(manage?' 예약 관리':' 예약하기')+'</h1><p class="muted">예약 요청 후 업체가 확정합니다. 카드 결제·예약금 결제는 아직 제공하지 않습니다.</p>'
+  if(demo){app.querySelector('nav').outerHTML=demoNav;app.querySelector('h1').nextElementSibling.textContent='체험용 예약만 접수됩니다. 실제 숙박 및 결제는 발생하지 않습니다.'}
   if(manage&&!state.owner){app.insertAdjacentHTML('beforeend','<article><p>사이트 소유자만 설정할 수 있습니다. 로그인 후 다시 열어 주세요.</p></article>');return}
   if(manage){
    const summary=document.createElement('article')
@@ -47,9 +50,9 @@ export async function bookingPage(project,manage){
     a.innerHTML='<b>'+esc(r.label)+' · '+esc(label[r.status])+'</b><p>'+esc(r.date)+(r.checkout?' ~ '+esc(r.checkout):' '+esc(r.time))+' · '+money(r.amount)+'</p><small>예약번호 '+esc(r.id)+'</small>'+(manage&&r.contact?'<p>연락처 '+esc(r.contact)+'</p>':'')
     const action=(op,message)=>async()=>{if(!confirm(message))return;await call(op,{id:r.id,version:state.version});await load()}
     if(manage&&state.open&&r.status==='requested')a.append(btn('확정',action('confirm','예약을 확정할까요?')))
-    if(['requested','confirmed'].includes(r.status)&&(manage||r.start>Date.now()))a.append(btn('취소',action('cancel','예약을 취소할까요? 결제는 진행되지 않았습니다.')))
+    if(!demo&&['requested','confirmed'].includes(r.status)&&(manage||r.start>Date.now()))a.append(btn('취소',action('cancel','예약을 취소할까요? 결제는 진행되지 않았습니다.')))
     if(manage&&r.status==='confirmed'&&r.end<=Date.now())a.append(btn('완료',action('complete','이용 완료 처리할까요?')))
-    if(!manage&&r.amount>0&&['requested','confirmed'].includes(r.status)&&r.start>Date.now())a.append(btn('결제 예정 내역 확인',async()=>{const x=await call('payment',{id:r.id});a.querySelector('[data-payment-info]')?.remove();const p=document.createElement('p');p.dataset.paymentInfo='';p.textContent=x.label+' · '+x.date+(x.checkout?' ~ '+x.checkout:x.time?' '+x.time:'')+' · '+money(x.amount)+' · 카드 결제 준비 중';a.append(p)}))
+    if(!demo&&!manage&&r.amount>0&&['requested','confirmed'].includes(r.status)&&r.start>Date.now())a.append(btn('결제 예정 내역 확인',async()=>{const x=await call('payment',{id:r.id});a.querySelector('[data-payment-info]')?.remove();const p=document.createElement('p');p.dataset.paymentInfo='';p.textContent=x.label+' · '+x.date+(x.checkout?' ~ '+x.checkout:x.time?' '+x.time:'')+' · '+money(x.amount)+' · 카드 결제 준비 중';a.append(p)}))
     rows.append(a)
    }
   }
@@ -68,7 +71,7 @@ export async function bookingPage(project,manage){
  }
  function choose(s,initial){
   const a=document.createElement('article')
-  a.innerHTML='<h2>'+esc(s.label)+'</h2><form><label>'+(s.kind==='stay'?'체크인 날짜':'예약 날짜')+'<input name="date" type="date" min="'+today()+'" value="'+today()+'" required></label>'+(s.kind==='stay'?'<label>체크아웃 날짜<input name="end" type="date" min="'+today()+'" required></label>':'<label>예약 시간<select name="time" required><option value="">날짜를 선택하세요</option></select></label>')+'<p id="bk-quote"></p><label>연락 가능한 전화번호 또는 이메일<input required name="contact" maxlength="100" autocomplete="tel"></label><label><input name="consent" type="checkbox" required> 예약 처리를 위해 연락처가 업체에 제공되는 데 동의합니다. 예약 요금은 아직 결제하지 않습니다.</label><button class="primary" disabled>예약 요청</button></form>'
+  a.innerHTML='<h2>'+esc(s.label)+'</h2><form><label>'+(s.kind==='stay'?'체크인 날짜':'예약 날짜')+'<input name="date" type="date" min="'+today()+'" value="'+today()+'" required></label>'+(s.kind==='stay'?'<label>체크아웃 날짜<input name="end" type="date" min="'+today()+'" required></label>':'<label>예약 시간<select name="time" required><option value="">날짜를 선택하세요</option></select></label>')+'<p id="bk-quote"></p>'+(demo?'<label><input name="consent" type="checkbox" required> 체험 예약 접수에 동의합니다. 실제 숙박이나 결제는 없습니다.</label>':'<label>연락 가능한 전화번호 또는 이메일<input required name="contact" maxlength="100" autocomplete="tel"></label><label><input name="consent" type="checkbox" required> 예약 처리를 위해 연락처가 업체에 제공되는 데 동의합니다. 예약 요금은 아직 결제하지 않습니다.</label>')+'<button class="primary" disabled>예약 요청</button></form>'
   app.replaceChildren(a);a.prepend(btn('‹ 돌아가기',load));const f=a.querySelector('form'),b=f.querySelector('button'),q=a.querySelector('#bk-quote')
   if(initial){for(const k of ['date','end'])if(f[k]&&/^\d{4}-\d{2}-\d{2}$/.test(initial.get(k)||''))f[k].value=initial.get(k)}
   let amount=null,rev=0
@@ -91,7 +94,7 @@ export async function bookingPage(project,manage){
   f.date.onchange=()=>quote(true);(f.time||f.end).onchange=()=>quote(false);void quote(true)
   f.onsubmit=async e=>{
    e.preventDefault();if(amount===null)return;b.disabled=true
-   try{const r=await call('request',{...params(),amount,contact:f.contact.value,consent:f.consent.checked,key:requestKey});history.replaceState(null,'','/checkout.html?booking='+encodeURIComponent(project));await load();error.textContent='예약 요청을 접수했습니다. 업체 확정 대기 중입니다.'}
+   try{const r=await call('request',{...params(),amount,contact:demo?"":f.contact.value,consent:f.consent.checked,key:requestKey});history.replaceState(null,'','/checkout.html?booking='+encodeURIComponent(project));await load();error.textContent=demo?'체험 예약을 접수했습니다. 접수번호는 아래 내 예약에서 확인하세요.':'예약 요청을 접수했습니다. 업체 확정 대기 중입니다.'}
    catch(e){error.textContent=e.message;b.disabled=false}
   }
  }

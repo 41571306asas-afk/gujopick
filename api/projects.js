@@ -1,3 +1,4 @@
+import {demoBookingAction} from '../studio/public-demo.mjs'
 import {bookingAction} from '../studio/booking.mjs'
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {serveTrial} from '../studio/trial.mjs'
@@ -16,6 +17,7 @@ export default async function handler(req,res){
   if(req.query?.lead&&['POST','OPTIONS'].includes(req.method))return await receiveLead(req,res)
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
+  if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)
   if(typeof req.body?.action==='string'&&req.body.action.startsWith('booking.'))return res.json(await bookingAction(u,req.body))
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)

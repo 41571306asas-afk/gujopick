@@ -39,7 +39,7 @@ for(const t of templates){
  assert.equal((await bookingLink(o)),'')
  const saved=await b(seller,p,'save',{version:0,service})
  assert((await bookingLink(o)).includes('booking='+p))
- const html=await visit(o);assert.equal(html.status,200,t.id);assert(html.body.includes('data-gp-booking'),t.id);assert(html.body.includes('booking='+p),t.id);assert(html.body.includes('data-gp-service="'+saved.service.id+'"'),t.id);assert(html.body.includes('data-gp-date'),t.id)
+ const html=await visit(o);assert.equal(html.status,200,t.id);assert(html.body.includes('data-gp-powered'),t.id+' footer');assert(html.body.includes('data-gp-booking'),t.id);assert(html.body.includes('booking='+p),t.id);assert(html.body.includes('data-gp-service="'+saved.service.id+'"'),t.id);assert(html.body.includes('data-gp-date'),t.id)
  const spec={service:saved.service.id,date:day,...(stay?{end:nextDay}:{time:'10:00'})}
  const q=await b(null,p,'quote',spec);assert.equal(q.amount,30000,t.id);assert.equal(q.available,1)
  const x={...spec,key:randomUUID(),amount:q.amount,contact:'buyer@example.invalid',consent:true}

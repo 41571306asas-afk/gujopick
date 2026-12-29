@@ -135,13 +135,7 @@ export async function bookingAction(u,b){
   // or reconciliation is performed by this action; CAS booking remains separate.
   return {order:'BK-'+r.id,project:id,service:r.service,date:r.date,time:r.time,checkout:r.checkout,amount:r.amount,label:r.label,currency:'KRW',enabled:false}
  }
- if(op==='slots'||op==='quote'){
-  const row=(await read(key(id))).value||blank(),s=row.services.find(x=>x.id===b.service&&x.enabled)
-  fail(s,'예약 상품을 찾을 수 없습니다.',404)
-  if(op==='slots')return {slots:choices(row,s,b.date,now)}
-  const r=interval(s,b,now)
-  return {amount:s.price*r.units,available:Math.max(0,availability(row,s,r,now)),...r}
- }
+ if(op==='slots'||op==='quote')return quoteBooking((await read(key(id))).value||blank(),op,b,now)
  fail(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
  fail(JSON.stringify(b).length<=6000,'예약 요청이 너무 큽니다.',400)
  const result=await change(row=>mutate(row,op,b,u,now,asOwner),key(id))
@@ -164,4 +158,12 @@ export async function purgeBookingContacts(at=Date.now()){
   if(!doc?.reservations?.some(r=>r.contact&&r.end+90*dayMs<at||r.status==='requested'&&!active(r,at)))continue
   await change(row=>{for(const r of row.reservations){if(r.end+90*dayMs<at)delete r.contact;if(r.status==='requested'&&!active(r,at))r.status='cancelled'}row.version++;return {value:row}},key(o.receipt))
  }
+}
+
+export function quoteBooking(row,op,b,now=Date.now()){
+ const s=row.services.find(x=>x.id===b.service&&x.enabled)
+ fail(s,'예약 상품을 찾을 수 없습니다.',404)
+ if(op==='slots')return {slots:choices(row,s,b.date,now)}
+ const r=interval(s,b,now)
+ return {amount:s.price*r.units,available:Math.max(0,availability(row,s,r,now)),...r}
 }
