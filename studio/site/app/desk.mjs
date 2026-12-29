@@ -64,7 +64,8 @@ export async function openDesk(app,opt){
   if(!keys.includes(metric))metric=keys[0]
   const L=X.days.slice(-range),[name,unit]=METRIC[metric],sum=add(L,metric),before=range<90?last(metric,range,range):0
   box.innerHTML=`<div class="dk-ch"><div class="dk-seg" role="group" aria-label="볼 값">${keys.map(k=>`<button type="button" data-m="${k}" aria-pressed="${k===metric}">${METRIC[k][0]}</button>`).join('')}</div><div class="dk-seg" role="group" aria-label="기간">${[7,30,90].map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===range}">${r}일</button>`).join('')}</div></div><p class="dk-sum"><b>${num(sum)}${unit}</b><span>${range<90?change(sum,before,'그 전 '+range+'일'):'최근 90일'}</span></p><div class="dk-plot"></div><details class="dk-tb"><summary>숫자로 보기</summary><div><table><thead><tr><th>날짜</th><th>${name}</th></tr></thead><tbody>${L.slice().reverse().map(x=>`<tr><th>${D(x.d)}</th><td>${num(x[metric])}${unit}</td></tr>`).join('')}</tbody></table></div></details>`
-  const plot=$('.dk-plot',box),paint=()=>bars(plot,L,{key:metric,unit,tick:(x,full)=>full?D(x.d):S(x.d)});paint();let w=plot.clientWidth;new ResizeObserver(()=>{if(plot.isConnected&&Math.abs(plot.clientWidth-w)>8){w=plot.clientWidth;paint()}}).observe(plot)
+  if(!sum){$('.dk-plot',box).outerHTML=none(`${range}일 동안 ${name} 기록이 없습니다.`);$('.dk-tb',box).remove()}
+  const plot=$('.dk-plot',box),paint=()=>bars(plot,L,{key:metric,unit,tick:(x,full)=>full?D(x.d):S(x.d)});if(plot)paint();let w=plot?.clientWidth;if(plot)new ResizeObserver(()=>{if(plot.isConnected&&Math.abs(plot.clientWidth-w)>8){w=plot.clientWidth;paint()}}).observe(plot)
   $$('[data-m]',box).forEach(b=>b.onclick=()=>{metric=b.dataset.m;chart(box,keys)});$$('[data-r]',box).forEach(b=>b.onclick=()=>{range=+b.dataset.r;chart(box,keys)})
  }
  // ---- 할 일. 실제로 남은 일만 적고, 누르면 바로 그 자리로 간다.
