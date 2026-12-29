@@ -5,7 +5,7 @@ import {qa,expired} from '../ops.mjs'
 import {bookingRows} from '../booking.mjs'
 import {shopDoc,rows as orderRows,get as orderOf,forSeller,board} from '../../shop/orders.mjs'
 import {month} from '../../shop/fees.mjs'
-import {desk} from '../../shop/desk.mjs'
+import {desk,dueWays} from '../../shop/desk.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {siteAction,card,docId} from './store.mjs'
@@ -108,7 +108,7 @@ export async function peopleAction(u,b){
  if(act==='board'||act==='sale'||act==='desk'){
   const o=act==='sale'?await orderOf(b.order):null,site=all(s).find(x=>x.receipt===b.id&&(!o||o.site===x.receipt));must(site,'홈페이지를 찾을 수 없습니다.');must(!left(s,site),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);await note(s,u,key(site.uid),'trade')
   if(o)return forSeller(o)
-  if(act==='desk')return {...await desk(s,site),who:key(site.uid),email:site.email||''}
+  if(act==='desk'){const x=await desk(s,site),pay=await dueWays(x.dues);return {...x,...(pay?{pay}:{}),allow:(await shopDoc(site.receipt)).phone?.allow===true,who:key(site.uid),email:site.email||''}}
   const svc=service(s,site),who={who:key(site.uid),email:site.email||''};return !svc||expired(svc)?{none:true,shop:site.shop||'',...who}:{...await board(svc,b.month),...who}
  }
  if(act==='see'){

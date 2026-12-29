@@ -1,12 +1,18 @@
 // 사장님 관리페이지 한 화면에 필요한 자료를 한 번에 모은다. 읽기만 한다.
 // 날짜별 매출은 주문한 날에 결제 금액에서 환불을 뺀 값으로 적는다. 결제 전 주문은 매출에 넣지 않는다.
-import {read} from '../studio/database.mjs'
+import {read,preview} from '../studio/database.mjs'
+import {mode as payMode} from '../pay/payple.mjs'
 import {expired} from '../studio/ops.mjs'
 import {card,docId} from '../studio/site/store.mjs'
 import {bells} from '../studio/site/alerts.mjs'
 import {goods} from '../studio/site/pay-offers.mjs'
 import {board,rows,shopDoc,load,picture,stockOf,shown,hide} from './orders.mjs'
 import {month,kday,plus} from './fees.mjs'
+// 낼 수수료가 있을 때 내는 방법: 카드가 열려 있는지, 구조픽 계좌
+export async function dueWays(dues){
+ if(!dues?.some(d=>['unpaid','paying'].includes(d.state)))return null
+ const c=preview?{bank:'농협',account:'351-****-****-73',holder:'전자마켓'}:(await read('bank')).value;return {card:payMode()!=='off',bank:c?.account?{bank:c.bank,no:c.account,name:c.holder}:null}
+}
 const DAYS=90,LIVE=['asked','bank','paid','ready','sent','done']
 export async function desk(s,site,now=Date.now()){
  const svc=site.order?s.orders.find(x=>x.kind==='service'&&x.receipt===site.order):null,base={id:site.receipt,shop:site.shop||'',industry:site.industry,card:card(s,site),bells:await bells(site.uid)}
@@ -26,8 +32,8 @@ export async function desk(s,site,now=Date.now()){
  const months={};for(const r of L)if(r.paid){const x=months[month(r.at)]??={m:month(r.at),n:0,gross:0,refunds:0,cut:0,due:0};x.n++;x.gross+=r.total;x.refunds+=r.refunded||0;x.cut+=r.fee.fee+r.fee.vat+r.fee.pg;x.due+=r.b?net(r)+r.fee.due:r.fee.due}
  const stage=Object.fromEntries([...LIVE,'closed','cancelled'].map(k=>[k,L.filter(r=>r.state===k&&!(r.claim&&LIVE.includes(k))&&(LIVE.includes(k)||kday(r.at)>=from)).length]));stage.claim=L.filter(r=>r.claim).length
  return {...base,url:'/site/'+(svc.publicKey||svc.trial?.key||''),today,days:[...days.values()],came,stage,months:Object.values(months).sort((a,b)=>b.m.localeCompare(a.m)),
-  orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
+  orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,back,bill,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
   top:Object.values(sold).sort((a,b)=>b.won-a.won).slice(0,6).map(x=>({...x,k:G.get(x.n)?.k||''})),goods:[...G.values()],
   leads:{fresh:leads.filter(x=>x.status==='신규').length,called:leads.filter(x=>x.status==='연락함').length,done:leads.filter(x=>x.status==='완료').length,rows:leads.slice(0,6).map(({id,at,name,phone,item,message,status})=>({id,at,name,phone,item,message:String(message||'').slice(0,90),status}))},
-  policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,pays:B.pays,bankFee:B.bankFee,rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
+  policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,pays:B.pays,bankFee:B.bankFee,phoneOpen:B.phoneOpen,phone:B.phone,dues:B.dues,late:B.late,tel:B.tel,sheets:[...new Set([B.thisMonth,...B.months])],rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
 }

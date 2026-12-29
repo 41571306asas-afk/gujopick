@@ -14,6 +14,7 @@ import {mode as payMode} from '../pay/payple.mjs'
 import {policy,price,goods,norm,today,isFar} from '../studio/site/pay-offers.mjs'
 import {sealed} from '../studio/site/pay-clean.mjs'
 import {split,direct,month,kday,plus,isFriday} from './fees.mjs'
+import {KIND} from '../pay/payapp.mjs'
 const now=()=>new Date().toISOString(),won=n=>Number(n).toLocaleString('ko-KR')+'원'
 const id_=(k,v)=>'doc-'+digest(k+'|'+v),orderKey=id=>id_('order',id),shopKey=site=>id_('shop',site),monthKey=(site,m)=>id_('orders',site+'|'+m),SHOPS=id_('shops','all'),OPEN=id_('shop-open','all'),CONF=id_('shop-config','all')
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),digits=v=>String(v??'').replace(/\D/g,'')
@@ -43,10 +44,15 @@ export function gate(S,shop){
  if(m==='live'&&!shop.account?.no)return {mode:'off',why:'account'}
  return {mode:m,why:''}
 }
-// 손님에게 보일 결제 수단. 새 수단(예: 휴대폰 결제)을 붙이면 여기에 더한다. 휴대폰 결제는 페이플에 없어 다른 결제사와 계약해야 한다.
-// 무통장입금은 판매자 계좌로 바로 들어가므로 누구나 하루 열 수 있는 무료 공개 홈페이지에서는 받지 않는다.
-const cashOk=(S,shop)=>!!(shop.deposit?.on&&shop.deposit.no&&(preview||S.o.paid&&!S.o.test))
-const paysOf=(S,shop,g=gate(S,shop))=>[...(g.mode==='off'?[]:['card','kakao','naver']),...(cashOk(S,shop)?['bank']:[])]
+// 손님에게 보일 결제 수단. 새 수단을 붙이면 여기에 더한다.
+// 무통장입금과 휴대폰결제는 돈이 판매자에게 바로 들어가므로 누구나 하루 열 수 있는 무료 공개 홈페이지에서는 받지 않고, 구조픽 수수료가 밀리면 잠근다.
+const settled=S=>!!(preview||S.o.paid&&!S.o.test)
+export const late=(shop,d=kday())=>(shop.dues||[]).some(x=>x.state==='unpaid'&&x.until<d)
+export const cashOk=(S,shop)=>!!(shop.deposit?.on&&shop.deposit.no&&settled(S)&&!late(shop))
+// 휴대폰결제는 구조픽 운영자가 열어 준 곳에서만 쓴다. 모두에게 열거나(설정의 phone) 홈페이지 하나만 연다(allow). 닫혀 있으면 손님과 판매자 화면 어디에도 보이지 않는다
+export const phoneOpen=async shop=>shop.phone?.allow===true||(await config()).phone===true
+export const phoneOk=(S,shop)=>!!(S.cell&&shop.phone?.on&&shop.phone.ok&&settled(S)&&!late(shop))
+export const paysOf=(S,shop,g=gate(S,shop))=>[...(g.mode==='off'?[]:['card','kakao','naver']),...(phoneOk(S,shop)?['phone']:[]),...(cashOk(S,shop)?['bank']:[])]
 export const picture=(S,k)=>{const v=k&&typeof k==='object'?k.src:k;if(typeof v!=='string')return '';if(/^img-/.test(v)){const s=v.slice(4,24);return S.o.images?.[s]?'/api/projects?trial='+S.key+'&asset='+s:''}if(/^media:/.test(v))return '/tpl/media/'+v.slice(6)+'.webp';return /^https:\/\/images\.(unsplash|pexels)\.com\//.test(v)||/^\/(?!\/)/.test(v)?v:''}
 const seller=S=>{const i=S.doc.info;return {name:i.shop||'',owner:i.owner||'',reg:i.registration||'',mail:i.mailorder||'',phone:i.phone||'',address:i.address||'',email:i.email||''}}
 
@@ -69,11 +75,16 @@ const free=(shop,P,o)=>reserve(structuredClone(shop),P,o)
 
 // ---- 주문서
 export async function quote(b){
- const S=await shopBy(b.key),shop=await shopDoc(S.o.site),q=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip:text(b.zip,5)}),g=gate(S,shop)
+ const S=await shopBy(b.key),shop=await shopDoc(S.o.site),q=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip:text(b.zip,5)}),g=gate(S,shop);S.cell=await phoneOpen(shop)
  let sold='';try{free(shop,S.policy,{...q,id:''})}catch(e){if(!e.status)throw e;sold=e.message}
  return {...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),sold,mode:g.mode,why:g.why,pays:paysOf(S,shop,g),seller:seller(S),rule:S.policy.rule,ways:{ship:S.policy.ship,pickup:S.policy.pickup},far:q.far,farFee:S.policy.far,free:S.policy.free,url:'/site/'+S.key}
 }
-const METHOD={card:'신용카드',kakao:'카카오페이',naver:'네이버페이',bank:'무통장입금'}
+const METHOD={card:'신용카드',kakao:'카카오페이',naver:'네이버페이',bank:'무통장입금',phone:'휴대폰결제'}
+const wayName=p=>p.kind&&p.kind!==2?KIND[p.kind]||'페이앱 결제':METHOD[p.method]||'카드'
+// 휴대폰결제는 통신사 요금에 합쳐지므로 결제한 달이 지나면 취소할 수 없다
+export const stale=o=>o.pay?.method==='phone'&&(o.pay.kind||2)===2&&month(o.pay.at)!==month(now())
+export const STALE='휴대폰결제는 결제한 달이 지나면 취소할 수 없습니다. 손님 계좌로 돌려준 뒤 ‘이미 돌려줬습니다’로 적어 주세요.'
+const backTo=o=>o.pay?.method==='bank'||stale(o)
 export async function place(b){
  check(b.agree===true,'주문 내용과 개인정보 전달에 동의해 주세요.',400)
  const S=await shopBy(b.key),zip=text(b.to?.zip,5),q=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip}),site=S.o.site
@@ -84,30 +95,32 @@ export async function place(b){
  const shop=await shopDoc(site),g=gate(S,shop),at=now(),m=month(at),rows=Object.values((await read(monthKey(site,m))).value?.rows||{})
  check(rows.filter(r=>Date.now()-Date.parse(r.at)<3600000&&['wait','asked','bank'].includes(r.state)).length<60,'주문이 몰리고 있습니다. 잠시 후 다시 시도해 주세요.',429)
  const bank=b.method==='bank';if(bank)check(cashOk(S,shop),'지금은 무통장입금을 받지 않습니다. 다른 결제 수단을 골라 주세요.',409)
+ const phone=b.method==='phone';if(phone){S.cell=await phoneOpen(shop);check(phoneOk(S,shop),'지금은 휴대폰결제를 받지 않습니다. 다른 결제 수단을 골라 주세요.',409);check(/^01/.test(buyer.p)&&q.total>=1000,'휴대폰결제는 010으로 시작하는 번호로, 1,000원부터 됩니다. 다른 결제 수단을 골라 주세요.',409)}
  const cash=bank?digits(b.cash).slice(0,14):'';check(!cash||/^\d{10,11}$/.test(cash),'현금영수증 번호는 휴대폰 번호나 사업자등록번호로 적어 주세요.',400)
- const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
+ const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':phone?'wait':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':phone?'주문서 작성 (휴대폰결제)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
  free(shop,S.policy,o)
  if(bank)await setShop(site,s=>{reserve(s,S.policy,o)}) // 입금을 기다리는 동안 다른 손님에게 팔리지 않게 잡아 둔다
  try{await change(v=>{check(!v,'다시 시도해 주세요.',409);return {value:o}},orderKey(o.id))}catch(e){if(bank)await setShop(site,s=>release(s,o));throw e}
  await index(o)
- await change(v=>{v=v||{sites:{}};v.sites[site]={uid:o.uid,shop:o.seller.name,at};return {value:v}},SHOPS)
+ await change(v=>{v=v||{sites:{}};v.sites[site]={uid:o.uid,shop:o.seller.name,owner:o.seller.owner,reg:o.seller.reg,at};return {value:v}},SHOPS)
  if(o.state==='asked')await alert(o,'새 주문이 들어왔습니다',o.seller.name+' · '+won(o.total)+' · 결제 전')
  if(bank)await alert(o,'무통장입금 주문이 들어왔습니다',o.bank.payer+' · '+won(o.total)+' · 통장을 확인하고 입금 확인을 눌러 주세요')
- return {id:o.id,token,mode:bank?'bank':g.mode,why:g.why}
+ return {id:o.id,token,mode:bank?'bank':phone?'phone':g.mode,why:g.why}
 }
 export async function get(id){check(orderId(id),'주문 번호를 확인해 주세요.',404);const v=(await read(orderKey(id))).value;check(v?.id,'주문을 찾을 수 없습니다.',404);return v}
+export const touch=(id,fn)=>edit(id,v=>{fn(v);return {value:v}})
 const edit=(id,fn)=>change(v=>{check(v?.id,'주문을 찾을 수 없습니다.',404);return fn(v)||{}},orderKey(id))
 const note=(o,by,t)=>{o.log.push({at:now(),by,t});if(o.log.length>120)o.log.splice(1,o.log.length-120)}
 // 판매자 목록과 정산에 쓰는 한 줄. 언제든 주문 문서에서 다시 만들 수 있다.
-const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,g:o.lines.slice(0,12).map(l=>[l.n,l.q,l.p*l.q]),who:o.buyer?.n||'',...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||''}:{}),...(o.state==='bank'?{until:o.bank.until}:{}),...(o.pay?.method==='bank'?{b:1}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
+const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,g:o.lines.slice(0,12).map(l=>[l.n,l.q,l.p*l.q]),who:o.buyer?.n||'',...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||'',w:o.pay.method}:{}),...(o.refunds?.length?{back:o.refunds.map(({at,amount,fee=0,vat=0,pg=0})=>({at,won:amount,fee,vat,pg}))}:{}),...(o.bills?.length?{bill:o.bills.at(-1)}:{}),...(o.state==='bank'?{until:o.bank.until}:{}),...(['bank','phone'].includes(o.pay?.method)?{b:1}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
 async function index(o){const m=month(o.at);await change(v=>{v=v?.rows?v:{rows:{}};v.rows[o.id]=rowOf(o);return {value:v}},monthKey(o.site,m));await setShop(o.site,s=>{if(!(s.months??=[]).includes(m))s.months=[...s.months,m].sort()})}
 export async function rows(site,m){return Object.values((await read(monthKey(site,m))).value?.rows||{})}
 const alert=(o,title,body)=>Promise.race([tell(o.uid,{title,body,url:'/maker.html#/desk/'+o.site+'/orders'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 // 손님에게 보이는 주문. 다른 손님의 정보와 판매자 정산은 싣지 않는다.
 export function forBuyer(o){
- const g=o.state==='wait'||o.state==='asked'
- return {id:o.id,at:o.at,state:o.state,label:label(o),type:o.type,how:o.how,lines:o.lines,deals:o.deals,sum:o.sum,ship:o.ship,far:o.far,total:o.total,refunded:o.refunded||0,stay:o.stay||null,when:o.when||'',ask:o.ask||'',buyer:o.buyer,to:o.to,seller:o.seller,rule:o.rule,paying:!!o.paying,bank:o.state==='bank'?o.bank:null,lapsed:!!o.lapsed,cash:o.cash||'',pay:o.pay?{name:o.pay.name,num:o.pay.num,method:METHOD[o.pay.method]||'카드',at:o.pay.at,receipt:o.pay.receipt}:null,track:o.track||null,claim:o.claim?{at:o.claim.at,reason:o.claim.reason}:null,refunds:o.refunds.map(r=>({at:r.at,amount:r.amount})),
-  can:{pay:g&&!o.paying,cancel:!g&&!o.claim&&['paid','ready','sent','done'].includes(o.state),drop:(g||o.state==='bank')&&!o.paying,back:!g&&o.pay?.method==='bank',confirm:['sent','done'].includes(o.state)&&!o.claim},closeAt:o.closeAt||'',fail:o.fail||'',url:'/site/'+o.key,test:o.test}
+ const g=o.state==='wait'||o.state==='asked',seen=g&&!!o.phone?.back&&Date.now()-Date.parse(o.phone.back)<600000,busy=!!o.paying||seen // seen: 휴대폰결제를 마치고 돌아왔고 페이앱 알림을 기다린다
+ return {id:o.id,at:o.at,state:o.state,label:label(o),type:o.type,how:o.how,lines:o.lines,deals:o.deals,sum:o.sum,ship:o.ship,far:o.far,total:o.total,refunded:o.refunded||0,stay:o.stay||null,when:o.when||'',ask:o.ask||'',buyer:o.buyer,to:o.to,seller:o.seller,rule:o.rule,paying:busy,bank:o.state==='bank'?o.bank:null,lapsed:!!o.lapsed,cash:o.cash||'',pay:o.pay?{name:o.pay.name,num:o.pay.num,method:wayName(o.pay),way:o.pay.method,at:o.pay.at,receipt:o.pay.receipt}:null,track:o.track||null,claim:o.claim?{at:o.claim.at,reason:o.claim.reason}:null,refunds:o.refunds.map(r=>({at:r.at,amount:r.amount})),
+  can:{pay:g&&!busy,cancel:!g&&!o.claim&&['paid','ready','sent','done'].includes(o.state),drop:(g||o.state==='bank')&&!busy,back:!g&&backTo(o),confirm:['sent','done'].includes(o.state)&&!o.claim},closeAt:o.closeAt||'',fail:o.fail||'',url:'/site/'+o.key,test:o.test}
 }
 export const opens=(o,token)=>typeof token==='string'&&token.length<80&&digest(token)===o.hash
 export async function find(id,phone){const o=await get(id).catch(()=>null);check(o&&digits(phone).length>8&&[o.buyer.p,o.to?.p].includes(digits(phone)),'주문 번호와 휴대폰 번호가 맞지 않습니다. 다시 확인해 주세요.',404);const token=randomBytes(18).toString('base64url');await edit(id,v=>{v.also=[...(v.also||[]).slice(-4),digest(token)]});return {id,token}}
@@ -126,17 +139,20 @@ export function book(p){return {
  async settle(){
   const o=await get(p.order);if(o.pay?.oid===p.oid){await openList(p.oid,false);return}
   check(['wait','asked'].includes(o.state)&&o.total===p.amount,'주문 상태가 바뀌었습니다.',409)
-  const at=p.paid.paidAt||now(),base=await baseOf(o),pg=(await config()).pg||0
-  const {value}=await edit(o.id,v=>{check(['wait','asked'].includes(v.state),'주문 상태가 바뀌었습니다.',409);v.pay={oid:p.oid,method:p.method||'card',name:p.paid.card,num:p.paid.num,no:p.paid.no,receipt:p.paid.receipt,at};v.state='paid';delete v.paying;delete v.fail;v.fee=cut({base,rate:pg},v.total);v.out=0;endOf(v,at);note(v,'자동','결제 완료 · '+won(v.total));return {value:v}})
+  const at=p.paid.paidAt||now(),base=await baseOf(o),C=await config(),own=p.method==='phone'?{rate:0,direct:1,free:C.direct===false}:{rate:C.pg||0}
+  const {value}=await edit(o.id,v=>{check(['wait','asked'].includes(v.state),'주문 상태가 바뀌었습니다.',409);v.pay={oid:p.oid,method:p.method||'card',name:p.paid.card,num:p.paid.num,no:p.paid.no,receipt:p.paid.receipt,at,...(p.paid.kind?{kind:p.paid.kind}:{})};v.state='paid';delete v.paying;delete v.fail;v.fee=cut({base,...own},v.total);v.out=0;endOf(v,at);note(v,'자동','결제 완료 · '+(p.method==='phone'?wayName(v.pay)+' · ':'')+won(v.total));return {value:v}})
   await setShop(o.site,s=>{if(s.held)delete s.held[p.oid]});await index(value);await openList(p.oid,false)
   await alert(value,value.type==='stay'?'새 예약이 결제됐습니다':'새 주문이 결제됐습니다',value.seller.name+' · '+(value.lines[0]?.n||'')+(value.lines.length>1?' 외 '+(value.lines.length-1)+'건':'')+' · '+won(value.total))
  },
- async refund(r){await applyRefund(p.order,r)},
+ async refund(r){await applyRefund(p.order,r,p.method==='phone'?'휴대폰결제 취소':'카드 취소')},
  async warn(msg){const {value}=await edit(p.order,v=>{if(!v.log.some(l=>l.t===msg))note(v,'자동',msg);v.warn=msg;return {value:v}});await alert(value,'주문 확인이 필요합니다',msg)}
 }}
-// 돌려준 금액을 적는다. 카드는 페이플 취소가 끝난 뒤, 무통장입금은 판매자가 손님 계좌로 보낸 뒤에 부른다
-async function applyRefund(id,r,how='카드 취소'){
- const {value,full}=await edit(id,v=>{if(v.refunds.some(x=>x.ref===r.ref))return {value:v};v.refunds.push({ref:r.ref,amount:r.amount,at:r.at});v.refunded=v.refunds.reduce((n,x)=>n+x.amount,0);const all=v.refunded>=v.total,back=all&&!['sent','done','closed'].includes(v.state);v.fee=cut(v.fee,v.total-v.refunded);if(all){v.state='cancelled';delete v.closeAt}delete v.claim;note(v,how==='카드 취소'?'자동':'판매자',how+' · '+won(r.amount));return {value:v,full:back}})
+// 돌려준 금액을 적는다. 카드는 페이플, 휴대폰결제는 페이앱 취소가 끝난 뒤, 무통장입금은 판매자가 손님 계좌로 보낸 뒤에 부른다. 줄어든 수수료도 함께 적어 세무 자료에 쓴다
+async function applyRefund(id,r,how='카드 취소',by='자동'){
+ const {value,full}=await edit(id,v=>{
+  const amount=Math.min(r.amount,v.total-(v.refunded||0));if(v.refunds.some(x=>x.ref===r.ref)||amount<=0)return {value:v}
+  const was=v.fee;v.refunded=(v.refunded||0)+amount;v.fee=cut(was,v.total-v.refunded);v.refunds.push({ref:r.ref,amount,at:r.at,fee:was.fee-v.fee.fee,vat:was.vat-v.fee.vat,pg:was.pg-v.fee.pg})
+  const all=v.refunded>=v.total,back=all&&!['sent','done','closed'].includes(v.state);if(all){v.state='cancelled';delete v.closeAt}delete v.claim;note(v,by,how+' · '+won(amount));return {value:v,full:back}})
  if(full)await setShop(value.site,s=>release(s,value));await index(value)
 }
 const cut=({base,rate,direct:d,free:f},net)=>({base,rate,...(d?{direct:1}:{}),...(f?{free:1}:{}),...(f?{fee:0,vat:0,pg:0,due:0}:d?direct(base,net):split(base,net,rate))})
@@ -152,10 +168,10 @@ export async function buyerAct(o,act,b,refund){
  if(act==='cancel'){
   const reason=text(b.reason,200);check(reason,'취소하는 이유를 적어 주세요.',400)
   // 판매자가 준비를 시작하기 전에는 바로 카드 취소까지 한다. 숙소는 취소 규정이 있어 판매자가 확인한다.
-  const cash=o.pay?.method==='bank',back=cash?{bank:text(b.back?.bank,20),no:digits(b.back?.no).slice(0,20),name:text(b.back?.name,30)}:null;if(cash)check(back.bank&&back.no.length>=8&&back.name,'돌려받을 계좌의 은행, 계좌번호, 예금주를 적어 주세요.',400)
-  if(o.state==='paid'&&o.type==='cart'&&!cash){await edit(o.id,v=>{check(v.state==='paid'&&!v.claim,'주문 상태가 바뀌었습니다. 새로고침해 주세요.',409);note(v,'손님','취소 · '+reason)});await refund(o.pay.oid,o.total-(o.refunded||0));await alert(o,'주문이 취소됐습니다',o.id+' · '+won(o.total));return}
-  const {value}=await edit(o.id,v=>{check(['paid','ready','sent','done'].includes(v.state)&&!v.claim,'지금은 취소를 요청할 수 없습니다. 판매자에게 연락해 주세요.',409);v.claim={at:now(),reason,...(back?{back}:{})};note(v,'손님',(['sent','done'].includes(v.state)?'반품 요청 · ':'취소 요청 · ')+reason);return {value:v}})
-  await index(value);return alert(value,'취소 요청이 들어왔습니다',o.id+' · '+reason.slice(0,40))
+  const cash=backTo(o),back=cash?{bank:text(b.back?.bank,20),no:digits(b.back?.no).slice(0,20),name:text(b.back?.name,30)}:null;if(cash)check(back.bank&&back.no.length>=8&&back.name,'돌려받을 계좌의 은행, 계좌번호, 예금주를 적어 주세요.',400)
+  if(o.state==='paid'&&o.type==='cart'&&!cash){await edit(o.id,v=>{check(v.state==='paid'&&!v.claim,'주문 상태가 바뀌었습니다. 새로고침해 주세요.',409);note(v,'손님','취소 · '+reason)});try{await refund(o.pay.oid,o.total-(o.refunded||0));await alert(o,'주문이 취소됐습니다',o.id+' · '+won(o.total));return}catch(e){if(o.pay.method!=='phone'||!e.status)throw e}} // 페이앱에서 바로 취소되지 않으면 판매자에게 넘긴다
+  const {value,off}=await edit(o.id,v=>{if(v.state==='cancelled'&&o.pay?.method==='phone')return {value:v,off:true};check(['paid','ready','sent','done'].includes(v.state)&&!v.claim,'지금은 취소를 요청할 수 없습니다. 판매자에게 연락해 주세요.',409);v.claim={at:now(),reason,...(back?{back}:{})};note(v,'손님',(['sent','done'].includes(v.state)?'반품 요청 · ':'취소 요청 · ')+reason);return {value:v}})
+  if(off)return;await index(value);return alert(value,'취소 요청이 들어왔습니다',o.id+' · '+reason.slice(0,40))
  }
  check(false,'지원하지 않는 요청입니다.',400)
 }
@@ -179,13 +195,14 @@ export async function sellerAct(o,act,b,refund){
  if(act==='keep')return step(['paid','ready','sent','done'],v=>{check(v.claim,'처리할 요청이 없습니다.',409);const why=text(b.reason,200);check(why,'손님에게 보일 이유를 적어 주세요.',400);delete v.claim;note(v,'판매자','요청을 받지 않음 · '+why)})
  if(act==='refund'){
   const left=o.total-(o.refunded||0),amount=Number(b.amount);check(o.pay&&!['closed','cancelled'].includes(o.state),o.state==='closed'?'구매가 확정된 주문입니다. 환불이 필요하면 구조픽에 문의해 주세요.':'결제한 주문이 아닙니다.',409);check(Number.isSafeInteger(amount)&&amount>0&&amount<=left,'환불할 금액을 확인해 주세요. '+won(left)+'까지 돌려줄 수 있습니다.',400)
-  if(o.pay.method==='bank')return applyRefund(o.id,{ref:'D'+randomUUID(),amount,at:now()},'계좌로 환불'+(b.reason?' ('+text(b.reason,120)+')':''))
+  if(o.pay.method==='bank'||o.pay.method==='phone'&&b.sent===true)return applyRefund(o.id,{ref:'D'+randomUUID(),amount,at:now()},(o.pay.method==='bank'?'계좌로 환불':'직접 환불')+(b.reason?' ('+text(b.reason,120)+')':''),'판매자')
   await edit(o.id,v=>note(v,'판매자','환불 '+won(amount)+(b.reason?' · '+text(b.reason,120):'')));return refund(o.pay.oid,amount)
  }
  if(act==='drop'){await step(['asked','wait','bank'],v=>{check(!v.paying,'결제를 확인하고 있습니다.',409);v.state='cancelled';note(v,'판매자','주문 취소')});if(o.state==='bank')await setShop(o.site,s=>release(s,o));return}
  check(false,'지원하지 않는 작업입니다.',400)
 }
-export const forSeller=o=>({...forBuyer(o),payer:o.bank?.payer||'',...(o.claim?.back?{claim:{at:o.claim.at,reason:o.claim.reason,back:o.claim.back}}:{}),fee:o.fee||null,out:o.out||0,log:o.log,warn:o.warn||'',shippers:SHIPPERS})
+export const forSeller=o=>({...forBuyer(o),way:o.pay?.method||'',stale:stale(o)?STALE:'',payer:o.bank?.payer||'',...(o.claim?.back?{claim:{at:o.claim.at,reason:o.claim.reason,back:o.claim.back}}:{}),fee:o.fee||null,out:o.out||0,log:o.log,warn:o.warn||'',shippers:SHIPPERS})
+export const phoneState=(site,fn)=>setShop(site,s=>{fn(s.phone??={})})
 // 판매자 설정: 정산 계좌, 재고, 막아 둔 날짜
 export async function setup(site,b){
  if(b.account){const a={bank:text(b.account.bank,20),no:digits(b.account.no).slice(0,20),name:text(b.account.name,30)};check(a.bank&&a.no.length>=8&&a.name,'은행, 계좌번호, 예금주를 확인해 주세요.',400);await setShop(site,s=>{s.account={...a,at:now()}})}
@@ -193,18 +210,21 @@ export async function setup(site,b){
   const d={on:b.deposit.on!==false,bank:text(b.deposit.bank,20),no:digits(b.deposit.no).slice(0,20),name:text(b.deposit.name,30)},fresh=!!(d.bank||d.no||d.name);if(fresh)check(d.bank&&d.no.length>=8&&d.name,'은행, 계좌번호, 예금주를 확인해 주세요.',400)
   await setShop(site,s=>{check(fresh||s.deposit?.no,'입금 받을 계좌를 먼저 넣어 주세요.',400);s.deposit={...(fresh?d:s.deposit),on:d.on,at:now()}})
  }
+ if(b.phone){check(await phoneOpen(await shopDoc(site)),'지금은 쓸 수 없는 기능입니다.',409);await setShop(site,s=>{check(s.phone?.ok,'페이앱을 먼저 연결해 주세요.',400);s.phone.on=b.phone.on===true})}
  if(b.stock)await setShop(site,s=>{const n=norm(b.stock.n).slice(0,120),q=b.stock.q;check(n,'상품을 확인해 주세요.',400);if(q===null)delete (s.stock??={})[n];else{check(Number.isInteger(q)&&q>=0&&q<=99999,'재고 수량을 확인해 주세요.',400);(s.stock??={})[n]=q}})
  if(b.block){const {room,a,b:e}=b.block;check(/^\d{4}-\d\d-\d\d$/.test(a)&&/^\d{4}-\d\d-\d\d$/.test(e)&&e>a,'막을 날짜를 확인해 주세요.',400);await setShop(site,s=>{const L=s.blocks||[];check(L.length<400,'막아 둔 날짜가 너무 많습니다.',409);check(!L.some(x=>x.id?.[0]==='S'&&(!room||x.room===room)&&x.a<e&&x.b>a),'이미 예약이 있는 날짜입니다.',409);s.blocks=[...L,{room:text(room,60),a,b:e,id:'B'+randomUUID().slice(0,8)}]})}
  if(b.unblock)await setShop(site,s=>{s.blocks=(s.blocks||[]).filter(x=>x.id!==b.unblock||x.id[0]!=='B')})
  return {}
 }
 export const shown=shop=>shop.deposit?.no?{on:shop.deposit.on,...hide(shop.deposit)}:null
+// 연동 값은 싣지 않는다. id 는 페이앱 아이디 앞 세 글자만
+export const phoneShown=(shop,open)=>{const p=shop.phone;if(!open||!p?.ok&&!p?.next)return null;const m=v=>v?v.slice(0,3)+'***':'';return {on:!!p.on,ok:!!p.ok,id:m(p.id),wait:p.next?{id:m(p.next.id),at:p.next.at}:null}}
 export const hide=a=>a?.no?{bank:a.bank,name:a.name,no:'*'.repeat(Math.max(0,a.no.length-4))+a.no.slice(-4)}:null
 export async function board(o,m){
  const S=await load(o).catch(()=>null),shop=await shopDoc(o.site),months=(shop.months||[]).slice().reverse(),cur=months.includes(m)?m:months[0]||month(now()),L=(await rows(o.site,cur)).filter(r=>r.state!=='wait').sort((a,b)=>b.at.localeCompare(a.at))
  const all=[];for(const k of months.slice(0,14))all.push(...(k===cur?L:await rows(o.site,k)))
- const g=S?gate(S,shop):{mode:'off',why:'soon'},P=S?.policy||{}
- return {shop:o.shop,months,month:cur,rows:L,todo:all.filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length,mode:g.mode,why:g.why,policy:P,account:hide(shop.account),deposit:shown(shop),pays:S?paysOf(S,shop,g):[],bankFee:(await config()).direct!==false,stock:P.type==='cart'?[...new Set(goods(S.tpl,S.doc).map(x=>x.n))].map(n=>({n,q:stockOf(shop,P,n)})):[],rooms:P.type==='stay'?goods(S.tpl,S.doc).map(x=>x.n):[],blocks:(shop.blocks||[]).filter(b=>b.b>=today()).sort((a,b)=>a.a.localeCompare(b.a)),money:money(all),bills:(await bills()).filter(x=>x.site===o.site).slice(0,20),pg:(await config()).pg||0}
+ const g=S?gate(S,shop):{mode:'off',why:'soon'},P=S?.policy||{},open=await phoneOpen(shop);if(S)S.cell=open
+ return {shop:o.shop,months,thisMonth:month(now()),month:cur,rows:L,todo:all.filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length,mode:g.mode,why:g.why,policy:P,account:hide(shop.account),deposit:shown(shop),phoneOpen:open,phone:phoneShown(shop,open),dues:duesShown(shop),late:late(shop),tel:/^01/.test(digits(S?.doc.info.phone))?digits(S.doc.info.phone):'',pays:S?paysOf(S,shop,g):[],bankFee:(await config()).direct!==false,stock:P.type==='cart'?[...new Set(goods(S.tpl,S.doc).map(x=>x.n))].map(n=>({n,q:stockOf(shop,P,n)})):[],rooms:P.type==='stay'?goods(S.tpl,S.doc).map(x=>x.n):[],blocks:(shop.blocks||[]).filter(b=>b.b>=today()).sort((a,b)=>a.a.localeCompare(b.a)),money:{...money(all),paid:all.reduce((n,r)=>n+(r.out||0),0)+(shop.dues||[]).reduce((n,x)=>n+(x.state==='cut'?0:x.won),0)},bills:(await bills()).filter(x=>x.site===o.site).slice(0,20),pg:(await config()).pg||0}
 }
 // 내 홈페이지 목록에 보일 할 일 수. 결제를 켰거나 주문이 있던 홈페이지만 돌려준다
 export async function counts(uid){
@@ -216,34 +236,74 @@ export async function counts(uid){
  return out
 }
 // 정산 예정: 구매 확정 전, 이번 금요일에 받을 금액, 이미 받은 금액
-const due=r=>r.paid?r.fee.due-(r.out||0):0,ripe=r=>r.paid&&(r.state==='closed'||(r.out||0)!==0)&&due(r)!==0
-const money=L=>({gross:L.filter(r=>r.paid).reduce((n,r)=>n+r.total-r.refunded,0),bank:L.filter(r=>r.paid&&r.b).reduce((n,r)=>n+r.total-r.refunded,0),hold:L.filter(r=>r.paid&&!r.b&&!ripe(r)&&r.state!=='cancelled'&&!(r.out||0)).reduce((n,r)=>n+r.fee.due,0),ready:L.filter(ripe).reduce((n,r)=>n+due(r),0),paid:L.reduce((n,r)=>n+(r.out||0),0)})
+// 돈을 바로 받은 주문은 판매자가 배송을 적지 않아도 두 주가 지나면 수수료를 매긴다
+const old=(r,t)=>r.b&&r.type==='cart'&&r.state!=='cancelled'&&!r.claim&&t-Date.parse(r.paid)>14*86400000
+const due=r=>r.paid?r.fee.due-(r.out||0):0,ripe=(r,t=Date.now())=>r.paid&&(r.state==='closed'||(r.out||0)!==0||old(r,t))&&due(r)!==0
+const money=L=>({gross:L.filter(r=>r.paid).reduce((n,r)=>n+r.total-r.refunded,0),bank:L.filter(r=>r.paid&&r.b).reduce((n,r)=>n+r.total-r.refunded,0),hold:L.filter(r=>r.paid&&!r.b&&!ripe(r)&&r.state!=='cancelled'&&!(r.out||0)).reduce((n,r)=>n+r.fee.due,0),ready:L.filter(r=>ripe(r)).reduce((n,r)=>n+due(r),0)})
 
 // ---- 정산. 매주 금요일 구매가 확정된 주문을 판매자별로 모은다. 송금은 대표가 하고 '지급 완료'를 누른다.
 const SETTLES=id_('settles','all'),batchKey=d=>id_('settle',d)
 export const config=async()=>(await read(CONF)).value||{}
-// pg: 카드사 요율, direct: 무통장입금 주문에도 구조픽 수수료를 받을지. 바꾼 뒤의 주문부터 적용한다
-export async function setConfig(b){const pg=Number(b.pg);if(b.pg!==undefined)check(Number.isInteger(pg)&&pg>=0&&pg<=1000,'PG 수수료율을 확인해 주세요.',400);await change(v=>({value:{...(v||{}),...(b.pg===undefined?{}:{pg}),...(typeof b.direct==='boolean'?{direct:b.direct}:{}),at:now()}}),CONF);return config()}
+// phone: 휴대폰결제를 모든 홈페이지에 열지, pg: 카드사 요율, direct: 무통장입금 주문에도 구조픽 수수료를 받을지. 바꾼 뒤의 주문부터 적용한다
+export async function setConfig(b){const pg=Number(b.pg);if(b.pg!==undefined)check(Number.isInteger(pg)&&pg>=0&&pg<=1000,'PG 수수료율을 확인해 주세요.',400);await change(v=>({value:{...(v||{}),...(b.pg===undefined?{}:{pg}),...(typeof b.direct==='boolean'?{direct:b.direct}:{}),...(typeof b.phone==='boolean'?{phone:b.phone}:{}),at:now()}}),CONF);return config()}
 async function bills(){const out=[];for(const d of ((await read(SETTLES)).value?.dates||[]).slice(-26).reverse())for(const r of (await read(batchKey(d))).value?.rows||[])out.push({date:d,...r,account:hide(r.account)});return out}
-async function ripeRows(){
+const soon=(m,uid)=>Promise.race([tell(uid,m),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+const setDue=(site,id,fn)=>setShop(site,s=>{const x=(s.dues||[]).find(x=>x.id===id);check(x,'청구한 수수료를 찾을 수 없습니다.',404);fn(x)})
+// 판매자마다 이번에 정산할 주문을 모은다. 밀린 수수료 청구서가 있고 보낼 돈이 더 많으면 청구서째로 뺀다
+async function ripeRows({t=Date.now(),date=''}={}){
  const sites=(await read(SHOPS)).value?.sites||{},out=[]
- for(const [site,x] of Object.entries(sites)){const shop=await shopDoc(site),L=[];for(const m of (shop.months||[]).slice(-14))L.push(...(await rows(site,m)).filter(ripe));if(!L.length)continue
-  const s=k=>L.reduce((n,r)=>n+(r.out?0:r.fee[k]),0),net=L.reduce((n,r)=>n+due(r),0);out.push({site,uid:x.uid,shop:x.shop,account:shop.account||null,orders:L.map(r=>({id:r.id,won:due(r)})),gross:L.reduce((n,r)=>n+(r.out||r.b?0:r.total-r.refunded),0),bank:L.reduce((n,r)=>n+(r.b&&!r.out?r.total-r.refunded:0),0),fee:s('fee'),vat:s('vat'),pg:s('pg'),net})}
+ for(const [site,x] of Object.entries(sites)){const shop=await shopDoc(site),L=[];for(const m of (shop.months||[]).slice(-14))L.push(...(await rows(site,m)).filter(r=>ripe(r,t)));if(!L.length)continue
+  const s=k=>L.reduce((n,r)=>n+(r.out?0:r.fee[k]),0);let net=L.reduce((n,r)=>n+due(r),0);const cuts=[];for(const d of shop.dues||[])if((d.state==='unpaid'||d.state==='cut'&&date&&d.batch===date)&&net-d.won>0){net-=d.won;cuts.push({id:d.id,won:d.won})}
+  out.push({site,seq:shop.billSeq||0,uid:x.uid,shop:x.shop,account:shop.account||null,orders:L.map(r=>({id:r.id,won:due(r)})),own:-L.filter(r=>r.b).reduce((n,r)=>n+due(r),0),gross:L.reduce((n,r)=>n+(r.out||r.b?0:r.total-r.refunded),0),bank:L.reduce((n,r)=>n+(r.b&&!r.out?r.total-r.refunded:0),0),fee:s('fee'),vat:s('vat'),pg:s('pg'),...(cuts.length?{cuts}:{}),net})}
  return out
 }
-export async function closeWeek(date=kday()){
+// 주문마다 정산했거나 청구한 금액을 적는다. 중간에 멈췄더라도 다시 부르면 남은 주문만 이어서 적는다
+async function stampOrders(L,tag,t){for(const x of L){const o=await get(x.id).catch(()=>null);if(!o||o.bills?.includes(tag))continue;const {value}=await edit(x.id,v=>{if(v.bills?.includes(tag))return {value:v};(v.bills??=[]).push(tag);v.out=(v.out||0)+x.won;note(v,'자동',t(x.won));return {value:v}});await index(value)}}
+export async function closeWeek(date=kday(),t=Date.now()){
  const old=(await read(batchKey(date))).value
- if(!old){const L=(await ripeRows()).filter(r=>r.net>0);if(!L.length)return {date,rows:0};await change(v=>v?{value:v}:{value:{date,at:now(),rows:L.map(r=>({...r,state:r.account?'지급 대기':'계좌 없음'}))}},batchKey(date));await change(v=>{v=v||{dates:[]};if(!v.dates.includes(date))v.dates=[...v.dates,date].sort();return {value:v}},SETTLES)}
- // 중간에 멈췄더라도 다시 부르면 남은 주문만 이어서 표시한다
- const B=(await read(batchKey(date))).value
- for(const r of B.rows)for(const x of r.orders){const o=await get(x.id).catch(()=>null);if(!o||o.bills?.includes(date))continue;const {value}=await edit(x.id,v=>{if(v.bills?.includes(date))return {value:v};(v.bills??=[]).push(date);v.out=(v.out||0)+x.won;note(v,'자동','정산 '+won(x.won)+' · '+date);return {value:v}});await index(value)}
+ if(!old){
+  const L=(await ripeRows({t,date})).filter(r=>r.net>0);if(!L.length)return {date,rows:0}
+  for(const r of L)for(const c of [...(r.cuts||[])])try{await setDue(r.site,c.id,x=>{check(x.state==='unpaid'||x.state==='cut'&&x.batch===date,'이미 낸 수수료입니다.',409);x.state='cut';x.batch=date;x.paidAt=now()})}catch(e){if(!e.status)throw e;r.net+=c.won;r.cuts=r.cuts.filter(y=>y!==c)} // 방금 카드로 냈으면 빼지 않는다
+  await change(v=>v?{value:v}:{value:{date,at:now(),rows:L.map(r=>({...r,state:r.account?'지급 대기':'계좌 없음'}))}},batchKey(date));await change(v=>{v=v||{dates:[]};if(!v.dates.includes(date))v.dates=[...v.dates,date].sort();return {value:v}},SETTLES)}
+ const B=(await read(batchKey(date))).value;for(const r of B.rows)await stampOrders(r.orders,date,w=>'정산 '+won(w)+' · '+date)
  return {date,rows:B.rows.length,net:B.rows.reduce((n,r)=>n+r.net,0)}
 }
+
+// ---- 수수료 청구. over 는 정산해 보낸 뒤 카드가 취소돼 돌려받을 금액이다. 무통장입금과 휴대폰결제는 돈이 판매자에게 바로 들어가 뺄 데가 없을 수 있다. 매달 1일에 못 뺀 수수료를 청구하고, 열흘 안에 내지 않으면 두 결제 수단을 잠근다.
+export const DUE_MIN=1000 // 이보다 적으면 다음 달로 넘긴다
+export async function billDues(d=kday(),t=Date.now()){
+ const out={billed:0,won:0},sites=(await read(SHOPS)).value?.sites||{}
+ for(const r of (await ripeRows({t})).filter(r=>-r.net>=DUE_MIN)){
+  const id='F'+d.slice(2).replaceAll('-','')+'-'+digest(r.site+'|'+d+'|'+r.seq).slice(0,5).toUpperCase(),w=-r.net,vat=Math.round(r.own/11),x={id,upto:plus(d,-1),won:w,fee:r.own-vat,vat,...(w!==r.own?{over:w-r.own}:{}),n:r.orders.length,at:now(),until:plus(d,9),state:'unpaid',mark:r.orders};let fresh=false
+  await setShop(r.site,s=>{fresh=(s.billSeq||0)===r.seq&&!(s.dues||[]).some(y=>y.mark);if(!fresh)return;s.billSeq=r.seq+1;s.dues=[...(s.dues||[]).slice(-35),x]});if(!fresh)continue
+  out.billed++;out.won+=w;await soon({title:'이번 달에 낼 수수료가 있습니다',body:(r.shop||'홈페이지')+' · '+won(w)+' · '+Number(x.until.slice(5,7))+'월 '+Number(x.until.slice(8))+'일까지',url:'/maker.html#/desk/'+r.site+'/money'},r.uid)
+ }
+ for(const site of Object.keys(sites))for(const x of (await shopDoc(site)).dues||[])if(x.mark){await stampOrders(x.mark,x.id,w=>'수수료 '+won(-w)+' 청구 · '+x.id);await setDue(site,x.id,y=>{delete y.mark})}
+ return out
+}
+async function remind(d){
+ for(const [site,x] of Object.entries((await read(SHOPS)).value?.sites||{})){const doc=await shopDoc(site);if(!(doc.dues||[]).some(y=>y.state==='unpaid'))continue;const what=await phoneOpen(doc)?'무통장입금과 휴대폰결제':'무통장입금',is=what.endsWith('제')?'가':'이';for(const y of doc.dues)if(y.state==='unpaid'){
+  const say=(title,body)=>soon({title,body:(x.shop||'홈페이지')+' · '+won(y.won)+' · '+body,url:'/maker.html#/desk/'+site+'/money'},x.uid)
+  if(y.until===plus(d,2))await say('수수료 내는 날이 이틀 남았습니다','지나면 '+what+is+' 잠깁니다');if(y.until===plus(d,-1))await say(what+is+' 잠겼습니다','밀린 수수료를 내면 바로 풀립니다')
+ }}
+}
+export const duesShown=shop=>(shop.dues||[]).slice(-12).reverse().map(({id,upto,won,fee,vat,over=0,n,until,state,paidAt,how,batch,fail})=>({id,upto,won,fee,vat,over,n,until,state,paidAt:paidAt||'',how:how||'',batch:batch||'',fail:state==='unpaid'&&fail||''}))
+export async function dueOf(site,id){const x=((await shopDoc(site)).dues||[]).find(x=>x.id===id);check(x,'청구한 수수료를 찾을 수 없습니다.',404);return x}
+// 대표가 계좌로 받은 것을 확인하거나 받지 않기로 한다
+export async function dueAct(b){const how={paid:'계좌이체',waive:'받지 않음'}[b.act];check(how,'지원하지 않는 작업입니다.',400);await setDue(String(b.site||''),String(b.id||''),x=>{check(x.state==='unpaid','이미 처리했거나 결제를 확인하고 있습니다.',409);x.state=b.act==='paid'?'paid':'waived';x.how=how;x.paidAt=now();delete x.fail})}
+// 판매자가 카드로 낼 때 결제 기록(pay/engine.mjs)이 부르는 자리
+export function dueBook(p){const at=(fn)=>setDue(p.site,p.order,fn);return {
+ async lock(){await openList(p.oid,true);try{await at(x=>{check(x.won===p.amount&&(x.state==='unpaid'||x.state==='paying'&&x.oid===p.oid),'이미 냈거나 금액이 바뀌었습니다. 결제하지 않았습니다.',409);x.state='paying';x.oid=p.oid;delete x.fail})}catch(e){await openList(p.oid,false);throw e}},
+ async unlock(r){await at(x=>{if(x.state==='paying'&&x.oid===p.oid){x.state='unpaid';delete x.oid;if(r?.msg)x.fail=text(r.msg,120)}});await openList(p.oid,false)},
+ async settle(){await at(x=>{if(x.state==='paid'&&x.oid===p.oid)return;check(x.state==='unpaid'||x.state==='paying'&&x.oid===p.oid,'이미 낸 수수료입니다.',409);x.state='paid';x.oid=p.oid;x.how='카드';x.paidAt=p.paid.paidAt||now()});await openList(p.oid,false)},
+ async refund(r){await at(x=>{if(x.oid!==p.oid||(x.backs||[]).includes(r.ref))return;(x.backs??=[]).push(r.ref);x.back=(x.back||0)+r.amount;if(x.back>=x.won&&x.state==='paid'){x.state='unpaid';x.until=plus(kday(),9);delete x.paidAt;delete x.how;delete x.back;delete x.oid}})},
+ async warn(m){console.error('due',p.oid,m)}
+}}
 export async function office(){
  const L=[];for(const d of ((await read(SETTLES)).value?.dates||[]).slice(-26).reverse())L.push((await read(batchKey(d))).value)
- const next=await ripeRows(),sites=(await read(SHOPS)).value?.sites||{},totals=[]
- for(const [site,x] of Object.entries(sites)){const shop=await shopDoc(site);let g=0,c=0,f=0,n=0;for(const m of (shop.months||[]).slice(-14))for(const r of await rows(site,m))if(r.paid){g+=r.total-r.refunded;if(r.b)c+=r.total-r.refunded;f+=r.fee.fee;n++}totals.push({site,shop:x.shop,orders:n,gross:g,bank:c,fee:f,account:!!shop.account,at:x.at})}
- return {batches:L,next,totals:totals.sort((a,b)=>b.gross-a.gross),config:await config(),mode:payMode()}
+ const next=await ripeRows(),sites=(await read(SHOPS)).value?.sites||{},totals=[],dues=[]
+ for(const [site,x] of Object.entries(sites)){const shop=await shopDoc(site);let g=0,c=0,f=0,n=0;for(const m of (shop.months||[]).slice(-14))for(const r of await rows(site,m))if(r.paid){g+=r.total-r.refunded;if(r.b)c+=r.total-r.refunded;f+=r.fee.fee;n++}totals.push({site,shop:x.shop,orders:n,gross:g,bank:c,fee:f,account:!!shop.account,at:x.at});for(const d of duesShown(shop))dues.push({site,shop:x.shop,...d,late:d.state==='unpaid'&&d.until<kday()})}
+ return {batches:L,next,dues:dues.sort((a,b)=>b.until.localeCompare(a.until)),totals:totals.sort((a,b)=>b.gross-a.gross),config:await config(),mode:payMode()}
 }
 export async function payout(b){
  await change(v=>{const r=v?.rows.find(r=>r.site===b.site);check(r,'정산 내역을 찾을 수 없습니다.',404);check(r.state!=='지급 완료','이미 지급 완료로 표시했습니다.',409);if(b.account===true)return {value:v};check(r.account?.no,'정산 계좌가 없습니다.',409);r.state='지급 완료';r.paidAt=now();r.memo=text(b.memo,60);return {value:v}},batchKey(text(b.date,10)));return office()
@@ -262,7 +322,10 @@ export async function daily(at=Date.now()){
   }
  }
  const dates=(await read(SETTLES)).value?.dates||[];for(const x of dates.slice(-3))await refreshAccounts(x)
- if(isFriday(d))out.settle=await closeWeek(d)
+ if(isFriday(d))out.settle=await closeWeek(d,at)
+ const m=d.slice(0,7),C=await config();if(C.billed!==m){if(C.billed)out.dues=await billDues(d,at);await change(v=>({value:{...(v||{}),billed:m}}),CONF)}
+ await remind(d)
  return out
 }
+export const sellers=async()=>Object.entries((await read(SHOPS)).value?.sites||{}).map(([site,x])=>({site,...x}))
 export {isFar,METHOD}

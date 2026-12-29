@@ -6,7 +6,7 @@ import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {blocks} from '../blocks.mjs'
 import {openEditor} from './edit.mjs'
-import {openSettle,shopApi} from './shop.mjs'
+import {openSettle,shopApi,sheet} from './shop.mjs'
 import {openDesk} from './desk.mjs'
 import {FREE,WAYS,span,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
@@ -57,7 +57,7 @@ async function route(){
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
- if(page==='shop'&&id){history.replaceState(null,'','#/desk/'+id+'/orders');return desk(id,'orders')} // 예전 주소와 주문 알림
+ if(page==='shop'&&id){const v=more[0]==='money'?'money':'orders';history.replaceState(null,'','#/desk/'+id+'/'+v);return desk(id,v)} // 예전 주소와 주문 알림
  if(page==='desk'&&id)return desk(id,more[0])
  if(page==='sites')return home()
  if(page==='settle')return openSettle(app,{bar})
@@ -161,7 +161,7 @@ async function desk(id,view){
  if(sites.some(s=>s.id===id)){try{localStorage.setItem(LAST,id)}catch{}return openDesk(app,{site:id,view,sites,owner:me.role==='owner'})}
  if(me.role!=='owner')return home(sites)
  // 대표가 고객의 주문을 직접 처리할 때(정산 화면, 고객별 홈페이지에서 들어온다). 연 기록이 남는다.
- return openDesk(app,{site:id,view,sites:[{id}],owner:true,see:{no:NOSEE,back:'/maker-admin.html#/people',note:'<div class="trying seeing on"><p><b>고객의 주문을 직접 처리하는 화면입니다.</b> 누르면 손님과 고객에게 바로 반영됩니다.</p></div>',call:(op,d)=>op==='desk'?api('own.desk',{id}):op==='leads'?api('own.leads',{id}):op==='lead'?Promise.reject(Error(NOSEE)):shopApi(op,{site:id,...d})}}).catch(e=>{app.innerHTML=bar('주문 관리','/maker-admin.html#/people')+`<main class="page box"><h1>열 수 없습니다</h1><p>${h(e.message)}</p></main>`})
+ return openDesk(app,{site:id,view,sites:[{id}],owner:true,see:{no:NOSEE,back:'/maker-admin.html#/people',note:'<div class="trying seeing on"><p><b>고객의 주문을 직접 처리하는 화면입니다.</b> 누르면 손님과 고객에게 바로 반영됩니다.</p></div>',call:(op,d)=>op==='desk'?api('own.desk',{id}).then(x=>({...x,boss:true})):op==='sheet'?sheet('sheet',{site:id,...d}):op==='leads'?api('own.leads',{id}):op==='lead'?Promise.reject(Error(NOSEE)):shopApi(op,{site:id,...d})}}).catch(e=>{app.innerHTML=bar('주문 관리','/maker-admin.html#/people')+`<main class="page box"><h1>열 수 없습니다</h1><p>${h(e.message)}</p></main>`})
 }
 // ---- 단계별 입력
 let at=''
