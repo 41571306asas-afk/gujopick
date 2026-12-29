@@ -345,7 +345,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(true)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
+   e.preventDefault();r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(r)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
     const x=await send('site.publish',r);d.close();show()
     const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
@@ -362,12 +362,12 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  // 결제: 지금 시안을 저장해 두고, 서버가 그 시안으로 다시 구한 금액에 동의를 받는다. 입금 확인은 관리자가 한다.
  async function pay(agreed){
   endText();X?.closePop()
-  const r=X?X.review():review(E.doc,pack()),o=E.site.order;if(o?.status==='입금 대기')return bank(o)
-  if(r.block.length)return needInfo(r,()=>pay(agreed))
-  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
+  const r=agreed||(X?X.review():review(E.doc,pack())),o=E.site.order;if(o?.status==='입금 대기')return bank(o) // agreed: 바로 앞 창에서 확인하고 동의한 내용. 같은 확인을 두 번 받지 않는다
+  if(r.block.length)return needInfo(r,()=>pay())
+  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${agreed?'':checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
   fixes(d,r)
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
+   e.preventDefault();if(!agreed)r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
    try{const x=await send('site.order',r);if(x.order.price!==P.price)throw Error('금액이 바뀌었습니다. 다시 확인해 주세요.');await api('accept',{token:crypto.randomUUID(),id:x.order.receipt,version:x.order.version,price:x.order.price,signer:e.target.signer.value,consent:true});seen({...x.order,status:'입금 대기'});d.close();bank(x.order)}
    catch(x){toast(x.message);b.disabled=false;b.textContent=was}
   }

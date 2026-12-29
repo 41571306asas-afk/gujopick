@@ -29,7 +29,7 @@ async def run(br,W,H,tag):
  r=await v.goto(u);ok(tag+' 같은 주소로 바로 열림',r.status==200 and await v.locator('.trial').count()==0);await shot(v,tag+'-5-live')
  await pg.click('.pay .go.sub:has-text("홈페이지 이어서 고치기")');await pg.wait_for_selector('.ed');await pg.wait_for_timeout(1200);ok(tag+' 편집 화면으로 돌아옴',sid in pg.url and await pg.locator('.todo:not([hidden])').count()==0 and await pg.locator('.left:visible').count()==0);await pg.click('.bar .go');await pg.wait_for_selector('dialog');ok(tag+' 이제는 바로 반영','정식 운영 중' in await pg.inner_text('dialog'));await pg.keyboard.press('Escape')
  # 2. 공개하지 않고 바로 결제
- g=await page(br,W,H);s2=await make(g,'바로카페','카페','cafe');await g.evaluate("document.querySelector('.panel').classList.remove('open')");await g.click('.bar .go');await g.wait_for_selector('dialog .plans');await g.check('[name=how][value=pay]');await ticks(g);await g.click('dialog form .go');await to_pay(g)
+ g=await page(br,W,H);s2=await make(g,'바로카페','카페','cafe');await g.evaluate("document.querySelector('.panel').classList.remove('open')");await g.click('.bar .go');await g.wait_for_selector('dialog .plans');await g.check('[name=how][value=pay]');await ticks(g);await g.click('dialog form .go');await g.wait_for_selector('dialog [name=signer]');ok(tag+' 같은 확인을 두 번 묻지 않음',await g.locator('dialog input[type=checkbox]').count()==1);await to_pay(g)
  # 결제 직전에 돌아갔다가 다시
  await g.click('.pay .quiet');await g.wait_for_selector('.ed');await g.wait_for_timeout(900);await g.click('.bar .go');await g.wait_for_selector('dialog .plans, .pay [data-pay]',timeout=15000)
  if await g.locator('dialog .plans').count():await g.check('[name=how][value=pay]');await ticks(g);await g.click('dialog form .go');await g.wait_for_selector('.pay [data-pay]',timeout=15000)
