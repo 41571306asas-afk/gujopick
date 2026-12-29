@@ -1127,11 +1127,15 @@
         {
           "key": "Cache-Control",
           "value": "private, no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     },
     {
-      "source": "/(assets|originals|dealer|wear|bike|stay|pension|velora)/(.*)",
+      "source": "/(assets|originals|dealer|wear|bike|stay|samples|pension|velora)/(.*)",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
@@ -1172,6 +1176,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     },
@@ -1181,6 +1189,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     },
@@ -1221,6 +1233,15 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(sales|tm|projects|me-admin|maker-admin).html",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     }
@@ -3169,6 +3190,11 @@
     {
       "source": "/menu-photo/:slug.html",
       "destination": "/menu-photo/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/samples/:id([a-z][a-z0-9-]*)",
+      "destination": "/samples/:id/",
       "permanent": true
     },
     {

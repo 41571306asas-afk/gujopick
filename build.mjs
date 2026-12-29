@@ -293,6 +293,7 @@ addContact(order,'children:e.layout==="pension"?s("iframe",{src:e.src','children
 // 33~41번 전자제품·애견·헤어 견본: templates/ 를 바탕으로 /sites/ 아래에 만든다.
 const {siteSamples,writeSites}=await import('./studio/site/samples.mjs');
 // 26번 구조픽 바이크, 27번 물낯: /bike/, /stay/ 아래 실제 시안을 iframe 미리보기로 연다.
+const {MADE}=await import('./studio/site/made.mjs');
 const framed=[
  {id:'bike',name:'구조픽 바이크',category:'중고 오토바이 매장',headline:'시동부터 걸어 보세요',sub:'매물, 검수표, 시승 예약까지 한 번에',desc:'오토바이가 달려 나오는 오프닝으로 시작해 매물과 검수표를 살펴보고, 약도 위 길 안내와 시승 예약까지 이어서 확인해 보세요.',accent:'#c4281a',photo:'/bike/card.webp',photoAlt:'벌집 모양 조명 아래 서 있는 검은 오토바이',structureLabel:'주행 오프닝형 구조',layout:'bike',src:'/bike/index.html'},
  {id:'stay',name:'물낯',category:'펜션 · 풀빌라',headline:'물가에 집 한 채',sub:'천천히 내리면 해가 집니다',desc:'화면을 채운 사진이 스크롤에 따라 작아지며 낮에서 저녁으로 바뀝니다. 방 소개와 하루 일정, 날짜별 요금 달력까지 살펴보세요.',accent:'#a5622f',photo:'/stay/card.webp',photoAlt:'해가 진 뒤 불이 켜진 물가의 단층집',structureLabel:'낮밤 전환 스크롤형 구조',layout:'stay',src:'/stay/index.html'},
@@ -301,14 +302,15 @@ const framed=[
  {id:'wear-tailor',name:'가위집',category:'바지 쇼핑몰',headline:'내 키에 맞춰 자른 바지',sub:'기장을 맞춰 담는 쇼핑몰',desc:'키를 움직이면 알맞은 기장에 자르는 선이 그어집니다. 그 길이 그대로 장바구니에 담깁니다.',accent:'#d62d20',photo:'/wear/card-tailor.webp',photoAlt:'베이지 치노 밑단에 그어진 빨간 재단선',structureLabel:'기장 맞춤 주문형 구조',layout:'wear',src:'/wear/tailor.html'},
  {id:'wear-used',name:'하나뿐인 옷',category:'구제 의류 쇼핑몰',headline:'같은 옷은 두 벌 없습니다',sub:'한 벌씩 넘겨 보는 구제 옷',desc:'카드를 넘기며 마음에 드는 옷만 찜합니다. 남아 있는 옷 목록과 상태, 치수까지 확인해 보세요.',accent:'#d9a400',photo:'/wear/card-used.webp',photoAlt:'노란 바탕 위 찢어진 와이드 데님 카드',structureLabel:'한 벌씩 넘겨 찜하는 구조',layout:'wear',src:'/wear/used.html'},
  {id:'wear-denim',name:'물빠짐',category:'청바지 쇼핑몰',headline:'삼 년 뒤의 색까지',sub:'입을수록 바뀌는 청바지',desc:'눈금을 밀면 새 바지가 몇 해 입은 색으로 바뀝니다. 세탁 습관에 따라 달라지는 색을 비교하고 사이즈를 골라 보세요.',accent:'#1f3b73',photo:'/wear/card-denim.webp',photoAlt:'흰 티셔츠와 청바지를 입은 사람 아래 놓인 연도 눈금',structureLabel:'시간 눈금 변화형 구조',layout:'wear',src:'/wear/denim.html'},
+ ...MADE.map(({home,groups,...x})=>({...x,layout:'made',photo:'/samples/'+x.id+'/card.webp',src:'/samples/'+x.id+'/index.html'})),
  ...siteSamples
 ];
 addContact(order,');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){',');Ce.push(...'+JSON.stringify(framed)+');[Ce[1],Ce[12]]=[Ce[12],Ce[1]];function Rp(e){');
-addContact(order,'case"dealer":case"pension":case"fashion"','case"site":case"wear":case"bike":case"stay":case"dealer":case"pension":case"fashion"');
-addContact(order,'children:e.layout==="dealer"?s("iframe",{src:e.src','children:e.layout==="site"||e.layout==="wear"||e.layout==="bike"||e.layout==="stay"?s("iframe",{src:e.src,title:e.name+" 견본",allow:"autoplay; clipboard-write",className:"block h-full w-full border-0"}):e.layout==="dealer"?s("iframe",{src:e.src');
+addContact(order,'case"dealer":case"pension":case"fashion"','case"made":case"site":case"wear":case"bike":case"stay":case"dealer":case"pension":case"fashion"');
+addContact(order,'children:e.layout==="dealer"?s("iframe",{src:e.src','children:e.layout==="made"||e.layout==="site"||e.layout==="wear"||e.layout==="bike"||e.layout==="stay"?s("iframe",{src:e.src,title:e.name+" 견본",allow:"autoplay; clipboard-write",className:"block h-full w-full border-0"}):e.layout==="dealer"?s("iframe",{src:e.src');
 // '지금 뜨는 HOT' 다섯 자리와 견본 카테고리. 카테고리 표는 studio/showcase.mjs, 화면은 experience/hot.js 에 있다.
 const {GROUPS,HOT,SAMPLES}=await import('./studio/showcase.mjs');
-const TOTAL=SAMPLES.length,TOTAL_KO=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][TOTAL%10],TENS_KO=['','열','스물','서른','마흔','쉰','예순'][TOTAL/10|0];
+const TOTAL=SAMPLES.length,TOTAL_KO=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][TOTAL%10],TENS_KO=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'][TOTAL/10|0];
 const ALL_KO=(TOTAL===20?'스무':TENS_KO+TOTAL_KO)+' 가지';
 {let js=read(order);const one=(a,b)=>{if(js.split(a).length!==2)throw Error('Order anchor '+a.slice(0,70));js=js.replace(a,()=>b)};
 const from=js.indexOf('c("section",{id:"structures"'),to=js.indexOf(',s("section",{id:"samples"',from);
@@ -343,7 +345,7 @@ write('public/index.html',read('public/index.html').replace('</head>','<script d
 
 fs.mkdirSync('public/pension',{recursive:true});
 for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hanok-stay.html','04-couple-spa.html','05-family-kids.html','06-laonhaje-poolvilla.html','07-moonlit-garden.html','08-soyo-stay.html','09-sea-forest-resort.html','10-cheongunjae-private-villa.html'])fs.copyFileSync('pension/'+f,'public/pension/'+f);
-for(const dir of ['dealer','bike','stay','wear'])fs.cpSync(dir,'public/'+dir,{recursive:true});
+for(const dir of ['dealer','bike','stay','wear','samples'])fs.cpSync(dir,'public/'+dir,{recursive:true});
 execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'});
 writeSites('public');
 fs.copyFileSync('site-visits.js','public/site-visits.js')
@@ -507,7 +509,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
- for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','menu-photo.html']){
+ for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','me-admin.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
  }
