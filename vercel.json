@@ -1135,7 +1135,7 @@
       ]
     },
     {
-      "source": "/(assets|originals|dealer|wear|bike|stay|pension|velora)/(.*)",
+      "source": "/(assets|originals|dealer|wear|bike|stay|samples|pension|velora)/(.*)",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
@@ -3190,6 +3190,11 @@
     {
       "source": "/menu-photo/:slug.html",
       "destination": "/menu-photo/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/samples/:id([a-z][a-z0-9-]*)",
+      "destination": "/samples/:id/",
       "permanent": true
     },
     {
