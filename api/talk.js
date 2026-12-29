@@ -24,6 +24,6 @@ export default async function handler(req,res){
   return res.json(await guest(req,b,()=>meRoom(b.me)))
  }catch(e){
   const ok=e.status>=400&&e.status<500;if(!ok)console.error('talk',String(e.message).slice(0,100))
-  return res.status(ok?e.status:503).json({error:ok?e.message:'지금은 상담을 이어 갈 수 없습니다. 잠시 뒤 다시 해 주세요.'})
+  return res.status(ok?e.status:503).json({error:ok?e.message:'지금은 상담을 이어갈 수 없어요. 잠시 뒤 다시 해주세요.'})
  }
 }

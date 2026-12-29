@@ -5,7 +5,7 @@ import {values} from './orig-render.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,''),code=f=>f.toString().replace(/<\//g,'<\\/')
 import {botBrain,botRun} from './bot-view.mjs'
-import {timeText} from '../talk-facts.mjs'
+import {timeText,mergeItems} from '../talk-facts.mjs'
 export {cleanBot,QAS} from './extra.mjs'
 export {botBrain,botRun}
 // 고객이 정하지 않은 예시 금액은 공개할 때 '문의'로 바뀌어 온다(honest.mjs). 숫자가 없는 금액은 모르는 것으로 본다
@@ -21,10 +21,10 @@ function priced(tpl,doc){
  return out
 }
 // 답에 쓰는 사실. 손님 화면에 이미 보이는 값만 싣는다(이메일과 사업자등록번호는 뺀다)
-export function botFacts(tpl,doc){
+export function botFacts(tpl,doc,plain){
  const i=doc.info||{},t=(k,n=160)=>clean(i[k],n);let items=[]
  try{items=doc.kind==='orig'?(L=>L.length?L.map(x=>({n:x.n,p:x.p,o:x.o})):priced(tpl,doc))(goods(tpl,doc)):(doc.data?.items||[]).map(x=>({n:x.name,p:x.price,d:x.desc}))}catch{}
- const seen=new Set();items=items.map(x=>({n:clean(x.n,40),p:won(x.p),...(x.d?{d:clean(x.d,90)}:x.o?{d:clean(x.o,40)}:{})})).filter(x=>x.n&&!seen.has(x.n)&&seen.add(x.n)).slice(0,40)
+ const seen=new Set();items=items.map(x=>({n:clean(x.n,40),p:won(x.p),...(x.d?{d:clean(x.d,90)}:x.o?{d:clean(x.o,40)}:{})})).filter(x=>x.n&&!seen.has(x.n)&&seen.add(x.n)).slice(0,40);items=plain?items:mergeItems(items,doc.bot?.items,doc.bot?.only)
  const faq=doc.kind==='orig'?[]:(doc.data?.faq||[]).map(x=>({q:clean(x.title,80),a:clean(x.body,400)})).filter(x=>x.q&&x.a)
  return {shop:t('shop',40),phone:t('phone',18),address:t('address'),hours:t('hours'),closed:t('closed'),kakao:t('kakao',300),place:t('place',350),booking:t('booking',350),items,qa:[...(doc.bot?.qa||[]).filter(x=>x.q&&x.a),...faq],hi:clean(doc.bot?.hi,120),...(doc.bot?.time?{when:timeText(doc.bot.time)}:{}),...(doc.bot?.staff?{staff:doc.bot.staff}:{})}
 }

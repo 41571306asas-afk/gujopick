@@ -4,7 +4,7 @@
 begin;
 -- 상담창이 붙은 곳. kind me 는 구조픽 ME 페이지(site), site 는 홈페이지(접수 번호)
 create table gp.talk_rooms(id uuid primary key default gen_random_uuid(),kind text not null check(kind in('me','site')),ref text not null,owner uuid not null references gp.members(id) on delete cascade,
- name text not null default '',conf jsonb not null default '{}',facts jsonb not null default '{}',created timestamptz not null default now(),unique(kind,ref));
+ name text not null default '',conf jsonb not null default '{}',facts jsonb not null default '{}',fresh timestamptz,created timestamptz not null default now(),unique(kind,ref));
 create index talk_rooms_owner on gp.talk_rooms(owner);
 create table gp.talks(id uuid primary key default gen_random_uuid(),room uuid not null references gp.talk_rooms(id) on delete cascade,key bytea not null unique,visitor bytea not null,
  mode text not null default 'auto' check(mode in('auto','wait','staff','end')),who text not null default '',tel text not null default '',want jsonb,src jsonb not null default '{}',memo text not null default '',
@@ -81,15 +81,15 @@ begin
  end if;
 
  -- ── 손님. 브라우저가 만든 64자리 열쇠를 가진 사람만 그 대화를 본다
- if op in('start','say','auto','poll','call','want','bye','photo') then
-  if coalesce(d->>'key','') !~ '^[a-f0-9]{64}$' then return '{"error":"상담창을 다시 열어 주세요."}';end if;
+ if op in('start','say','auto','facts','poll','call','want','bye','photo') then
+  if coalesce(d->>'key','') !~ '^[a-f0-9]{64}$' then return '{"error":"상담창을 닫았다가 다시 열어주세요."}';end if;
   k:=extensions.digest(d->>'key','sha256');
   if op='start' then
    v:=extensions.digest(coalesce(d->>'visitor',''),'sha256');
-   insert into gp.talk_rooms as z(kind,ref,owner,name,facts,conf) values(d->>'kind',d->>'ref',(d->>'owner')::uuid,left(coalesce(d->>'name',''),60),coalesce(d->'facts','{}'),coalesce(d->'conf','{}'))
-    on conflict(kind,ref) do update set owner=excluded.owner,name=excluded.name,facts=excluded.facts,conf=case when excluded.kind='site' then excluded.conf else z.conf end returning * into r;
-   if exists(select 1 from gp.talk_blocks z where z.room=r.id and z.visitor=v and z.until>now()) then return '{"error":"지금은 상담을 할 수 없습니다. 전화로 문의해 주세요."}';end if;
-   if (select count(*) from gp.talks z where z.room=r.id and z.visitor=v and z.created>now()-interval '1 hour')>=8 or gp.talk_busy('room:'||r.id,300,interval '1 day') then return '{"error":"상담이 많아 잠시 멈췄습니다. 전화로 문의해 주세요."}';end if;
+   insert into gp.talk_rooms as z(kind,ref,owner,name,fresh,facts,conf) values(d->>'kind',d->>'ref',(d->>'owner')::uuid,left(coalesce(d->>'name',''),60),now(),coalesce(d->'facts','{}'),coalesce(d->'conf','{}'))
+    on conflict(kind,ref) do update set owner=excluded.owner,name=excluded.name,facts=excluded.facts,fresh=now(),conf=case when excluded.kind='site' then excluded.conf else z.conf end returning * into r;
+   if exists(select 1 from gp.talk_blocks z where z.room=r.id and z.visitor=v and z.until>now()) then return '{"error":"지금은 상담을 할 수 없어요. 전화로 문의해 주세요."}';end if;
+   if (select count(*) from gp.talks z where z.room=r.id and z.visitor=v and z.created>now()-interval '1 hour')>=8 or gp.talk_busy('room:'||r.id,300,interval '1 day') then return '{"error":"상담이 많아서 잠깐 멈췄어요. 전화로 문의해 주세요."}';end if;
    insert into gp.talks(room,key,visitor,src) values(r.id,k,v,coalesce(d->'src','{}')) on conflict(key) do nothing;
    return '{"ok":true}';
   end if;
@@ -99,26 +99,27 @@ begin
   select z.conf,z.seen into ow,o_seen from gp.talk_owners z where z.member=r.owner;ow:=coalesce(ow,'{}');
   opened:=gp.talk_open(r.conf);i:=coalesce((d->>'after')::bigint,0);
   if op='photo' then return jsonb_build_object('path',(select z.key from gp.talk_photos z where z.id=(d->>'id')::uuid and z.talk=c.id));end if;
+  if op='facts' then update gp.talk_rooms z set facts=coalesce(d->'facts',z.facts),name=left(coalesce(d->>'name',z.name),60),fresh=now(),conf=case when z.kind='site' then coalesce(d->'conf','{}') else z.conf end where z.id=r.id;return '{"ok":true}';end if;
   if op='poll' then
    update gp.talks z set seen_guest=now() where z.id=c.id;
    return jsonb_build_object('mode',c.mode,'wait',c.wait_at,'want',c.want is not null,'msgs',gp.talk_new(c.id,i));
   end if;
-  if exists(select 1 from gp.talk_blocks z where z.room=c.room and z.visitor=c.visitor and z.until>now()) then return '{"error":"지금은 상담을 할 수 없습니다. 전화로 문의해 주세요."}';end if;
+  if exists(select 1 from gp.talk_blocks z where z.room=c.room and z.visitor=c.visitor and z.until>now()) then return '{"error":"지금은 상담을 할 수 없어요. 전화로 문의해 주세요."}';end if;
   if op='auto' then
    if c.mode in('auto','wait') then perform gp.talk_add(c,'a',d->>'t',coalesce(d->'x','{}'));end if;
    return jsonb_build_object('mode',c.mode,'wait',c.wait_at,'want',c.want is not null,'msgs',gp.talk_new(c.id,i));
   end if;
-  if gp.talk_busy('say:'||c.id,25,interval '1 minute') or c.n>=600 then return '{"error":"너무 빠르게 보내고 있습니다. 잠시 뒤 다시 보내 주세요."}';end if;
+  if gp.talk_busy('say:'||c.id,25,interval '1 minute') or c.n>=600 then return '{"error":"조금 천천히 보내주세요. 잠시 뒤에 다시 보낼 수 있어요."}';end if;
   if op='bye' then
-   if c.mode<>'end' then update gp.talks z set mode='end',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','손님이 상담을 끝냈습니다.','{}');end if;
+   if c.mode<>'end' then update gp.talks z set mode='end',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','손님이 상담을 끝냈어요','{}');end if;
    return jsonb_build_object('mode','end','msgs',gp.talk_new(c.id,i));
   end if;
   -- 사장님이 끝냈거나 반나절 넘게 조용했던 상담에 다시 말을 걸면 자동 안내부터 다시 한다
   if c.mode='end' or c.mode in('staff','wait') and c.updated<now()-interval '12 hours' then update gp.talks z set mode='auto',wait_at=null where z.id=c.id returning * into c;end if;
   if op='say' then
    L:=coalesce(d->'photos','[]');
-   if coalesce(d->>'t','')='' and jsonb_array_length(L)=0 then return '{"error":"내용을 적어 주세요."}';end if;
-   if jsonb_array_length(L)>5 or (select count(*) from gp.talk_photos z where z.talk=c.id)+jsonb_array_length(L)>40 then return '{"error":"사진은 한 번에 5장, 상담 하나에 40장까지 보낼 수 있습니다."}';end if;
+   if coalesce(d->>'t','')='' and jsonb_array_length(L)=0 then return '{"error":"내용을 적어주세요."}';end if;
+   if jsonb_array_length(L)>5 or (select count(*) from gp.talk_photos z where z.talk=c.id)+jsonb_array_length(L)>40 then return '{"error":"사진은 한 번에 5장, 상담 하나에 40장까지 보낼 수 있어요."}';end if;
    p:='[]';for q in select x->>'id' from jsonb_array_elements(L) x loop p:=p||to_jsonb(q);end loop;
    insert into gp.talk_photos(id,talk,key,size) select (x->>'id')::uuid,c.id,x->>'key',(x->>'size')::int from jsonb_array_elements(L) x;
    perform gp.talk_add(c,'u',d->>'t',case when jsonb_array_length(p)>0 then jsonb_build_object('ph',p) else '{}' end);
@@ -126,19 +127,19 @@ begin
   elsif op='call' then
    if c.mode in('auto') then
     update gp.talks z set mode='wait',wait_at=now() where z.id=c.id returning * into c;
-    perform gp.talk_add(c,'n','상담을 요청했습니다.','{}');
+    perform gp.talk_add(c,'n','상담을 요청했어요','{}');
    end if;
    ring:=true;
   elsif op='want' then
-   if coalesce(d->>'who','')='' or coalesce(d->>'tel','') !~ '^[0-9 +()-]{8,20}$' or d->'consent' is distinct from 'true'::jsonb then return '{"error":"성함과 연락처, 동의를 확인해 주세요."}';end if;
+   if coalesce(d->>'who','')='' or coalesce(d->>'tel','') !~ '^[0-9 +()-]{8,20}$' or d->'consent' is distinct from 'true'::jsonb then return '{"error":"이름과 연락처, 동의를 확인해 주세요."}';end if;
    update gp.talks z set who=left(d->>'who',30),tel=left(d->>'tel',20),want=jsonb_build_object('t',left(coalesce(d->>'t',''),400),'at',now()),unread=z.unread+1 where z.id=c.id returning * into c;
-   perform gp.talk_add(c,'n','연락처를 남겼습니다. 확인하고 연락드리겠습니다.','{}');ring:=true;
+   perform gp.talk_add(c,'n','연락처를 남겼어요. 확인하고 연락드릴게요!','{}');ring:=true;
   end if;
   select * into c from gp.talks z where z.id=c.id;
   -- 상담함을 보고 있거나 방금 알렸으면 다시 울리지 않는다
   if ring and (o_seen>now()-interval '25 seconds' or op in('say','call') and c.rung>now()-interval '60 seconds') then ring:=false;end if;
   if ring then update gp.talks z set rung=now() where z.id=c.id;end if;
-  return jsonb_build_object('id',c.id,'mode',c.mode,'wait',c.wait_at,'want',c.want is not null,'open',opened,'facts',case when op='say' and c.mode in('auto','wait') then r.facts end,'turn',c.n,'msgs',gp.talk_new(c.id,i))
+  return jsonb_build_object('id',c.id,'mode',c.mode,'wait',c.wait_at,'want',c.want is not null,'open',opened,'facts',case when op='say' and c.mode in('auto','wait') then r.facts end,'old',coalesce(r.fresh,'-infinity')<now()-interval '1 minute','turn',c.n,'msgs',gp.talk_new(c.id,i))
    ||case when ring then jsonb_build_object('ring',jsonb_build_object('id',c.id,'member',r.owner,'kind',r.kind,'name',r.name,'why',case op when 'say' then 'say' else op end)) else '{}' end;
  end if;
 
@@ -158,32 +159,35 @@ begin
   p:=jsonb_strip_nulls(jsonb_build_object('quick',(select jsonb_agg(left(x,300)) from (select x from jsonb_array_elements_text(case when jsonb_typeof(d->'quick')='array' then d->'quick' else '[]' end) x where btrim(x)<>'' limit 20) y),'ring',case when d->>'ring'='all' then 'all' else 'call' end,'plain',case when d->'plain'='true'::jsonb then true end));
   insert into gp.talk_owners as z(member,conf) values(actor,p) on conflict(member) do update set conf=excluded.conf;
   return jsonb_build_object('conf',p);
+ elsif op='page' then -- 설정 화면에서 페이지에 적힌 가격을 보여 줄 때
+  select a.* into s from gp.me_sites a where a.handle=d->>'handle' and (a.owner=actor or exists(select 1 from gp.me_team t where t.site=a.site and t.member=actor and t.level='editor') and gp.pick_level(a.owner)=2);
+  if not found then return '{"error":"페이지를 찾을 수 없어요."}';end if;return jsonb_build_object('doc',s.doc);
  elsif op='conf' then -- ME 페이지의 상담창 설정. 홈페이지는 편집기에서 고친다. 값은 운영 서버가 먼저 정리해서 준다
   select a.* into s from gp.me_sites a where a.handle=d->>'handle' and (a.owner=actor or exists(select 1 from gp.me_team t where t.site=a.site and t.member=actor and t.level='editor') and gp.pick_level(a.owner)=2);
   if not found then return '{"error":"페이지를 먼저 공개해 주세요."}';end if;
-  if jsonb_typeof(d->'conf')<>'object' or pg_column_size(d->'conf')>60000 then return '{"error":"내용이 너무 깁니다."}';end if;
-  insert into gp.talk_rooms as z(kind,ref,owner,name,conf) values('me',s.site::text,s.owner,left(coalesce(s.doc->>'name',s.handle),60),d->'conf') on conflict(kind,ref) do update set conf=excluded.conf,owner=excluded.owner,name=excluded.name returning * into r;
+  if jsonb_typeof(d->'conf')<>'object' or pg_column_size(d->'conf')>60000 then return '{"error":"내용이 너무 길어요."}';end if;
+  insert into gp.talk_rooms as z(kind,ref,owner,name,conf) values('me',s.site::text,s.owner,left(coalesce(s.doc->>'name',s.handle),60),d->'conf') on conflict(kind,ref) do update set conf=excluded.conf,owner=excluded.owner,name=excluded.name,fresh=null returning * into r;
   return jsonb_build_object('id',r.id,'conf',r.conf);
  end if;
  -- 아래는 상담 한 건을 다룬다
- if coalesce(d->>'id','') !~ '^[0-9a-f-]{36}$' then return '{"error":"상담을 찾을 수 없습니다."}';end if;
+ if coalesce(d->>'id','') !~ '^[0-9a-f-]{36}$' then return '{"error":"상담을 찾을 수 없어요."}';end if;
  select t.* into c from gp.talks t join gp.talk_rooms b on b.id=t.room where t.id=(d->>'id')::uuid and gp.talk_may(b,actor) for update of t;
- if not found then return '{"error":"상담을 찾을 수 없습니다."}';end if;
+ if not found then return '{"error":"상담을 찾을 수 없어요."}';end if;
  i:=coalesce((d->>'after')::bigint,0);
  if op='view' then return jsonb_build_object('path',(select z.key from gp.talk_photos z where z.id=(d->>'photo')::uuid and z.talk=c.id));
  elsif op='open' then
   if d->'look'='true'::jsonb and c.unread>0 then update gp.talks z set unread=0 where z.id=c.id;end if;
  elsif op='take' then
-  if c.mode<>'staff' then update gp.talks z set mode='staff',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','상담이 연결되었습니다.','{}');end if;
+  if c.mode<>'staff' then update gp.talks z set mode='staff',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','상담이 연결됐어요','{}');end if;
  elsif op='reply' then
-  if btrim(coalesce(d->>'t',''))='' then return '{"error":"답장을 적어 주세요."}';end if;
-  if gp.talk_busy('reply:'||c.id,40,interval '1 minute') then return '{"error":"너무 빠르게 보내고 있습니다."}';end if;
-  if c.mode<>'staff' then update gp.talks z set mode='staff',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','상담이 연결되었습니다.','{}');end if;
+  if btrim(coalesce(d->>'t',''))='' then return '{"error":"답장을 적어주세요."}';end if;
+  if gp.talk_busy('reply:'||c.id,40,interval '1 minute') then return '{"error":"조금 천천히 보내주세요."}';end if;
+  if c.mode<>'staff' then update gp.talks z set mode='staff',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','상담이 연결됐어요','{}');end if;
   perform gp.talk_add(c,'s',d->>'t',case when d->>'ask'='contact' then '{"ask":"contact"}' else '{}' end::jsonb);
  elsif op='auto_on' then
-  if c.mode in('staff','wait') then update gp.talks z set mode='auto',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','자동 안내로 바뀌었습니다.','{}');end if;
+  if c.mode in('staff','wait') then update gp.talks z set mode='auto',wait_at=null where z.id=c.id;perform gp.talk_add(c,'n','지금부터는 자동으로 답해드려요','{}');end if;
  elsif op='end' then
-  if c.mode<>'end' then update gp.talks z set mode='end',wait_at=null,unread=0 where z.id=c.id;perform gp.talk_add(c,'n','상담이 끝났습니다. 다시 말을 걸면 이어집니다.','{}');end if;
+  if c.mode<>'end' then update gp.talks z set mode='end',wait_at=null,unread=0 where z.id=c.id;perform gp.talk_add(c,'n','상담이 끝났어요. 다시 말 걸면 이어져요','{}');end if;
  elsif op='memo' then update gp.talks z set memo=left(coalesce(d->>'t',''),600) where z.id=c.id;
  elsif op='who' then
   if coalesce(d->>'tel','')<>'' and d->>'tel' !~ '^[0-9 +()-]{8,20}$' then return '{"error":"연락처를 확인해 주세요."}';end if;
@@ -193,7 +197,7 @@ begin
   insert into gp.talk_blocks(room,visitor,until) values(c.room,c.visitor,now()+interval '30 days') on conflict(room,visitor) do update set until=excluded.until;
   update gp.talks z set mode='end',wait_at=null,unread=0 where z.id=c.id;
  elsif op='drop' then delete from gp.talks z where z.id=c.id;return '{"ok":true}';
- else return '{"error":"지원하지 않는 작업입니다."}';end if;
+ else return '{"error":"지원하지 않는 작업이에요."}';end if;
  select * into c from gp.talks z where z.id=c.id;
  return jsonb_build_object('talk',jsonb_build_object('id',c.id,'room',c.room,'mode',c.mode,'who',c.who,'tel',c.tel,'want',c.want,'src',c.src,'memo',c.memo,'wait',c.wait_at,'created',c.created,'updated',c.updated,'seen',c.seen_guest,'unread',c.unread,'blocked',exists(select 1 from gp.talk_blocks z where z.room=c.room and z.visitor=c.visitor and z.until>now())),'msgs',gp.talk_new(c.id,i));
 end $function$;

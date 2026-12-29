@@ -1,7 +1,7 @@
 // 게시한 뒤에 쓰는 기능: 휴무·이벤트 알림창(pop), 글꼴(theme.f), 구역 순서(ord), 방문과 전화 횟수(hit).
 // 고객 문서에는 정해진 값만 남기고, 화면에는 견본 코드 뒤에 덧붙이는 방식으로만 적용한다. 쓰지 않은 홈페이지는 한 글자도 달라지지 않는다.
 import {SPOT} from './size.mjs'
-import {cleanTime,STAFF} from '../talk-facts.mjs'
+import {cleanTime,cleanItems,STAFF} from '../talk-facts.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,''),code=f=>f.toString().replace(/<\//g,'<\\/')
 export const today=(at=Date.now())=>new Date(at+32400000).toISOString().slice(0,10)
@@ -19,8 +19,8 @@ export const QAS=30
 export function cleanBot(raw){
  const b=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:null;if(!b)return {}
  const qa=(Array.isArray(b.qa)?b.qa:[]).slice(0,QAS).map(x=>({q:clean(x?.q,80),a:clean(x?.a,400)})).filter(x=>x.q||x.a),hi=clean(b.hi,120)
- const time=cleanTime(b.time),staff=STAFF.slice(1).includes(b.staff)?b.staff:'' // live 사장님이 상담함에서 이어서 답하기, time 답하는 시간, staff 답하는 사람 이름
- return b.on===true||qa.length||hi?{bot:{...(b.on===true?{on:true}:{}),...(b.live===true?{live:true}:{}),...(hi?{hi}:{}),...(time?{time}:{}),...(staff?{staff}:{}),qa}}:{}
+ const time=cleanTime(b.time),staff=STAFF.slice(1).includes(b.staff)?b.staff:'',items=cleanItems(b.items) // items 채팅에서만 쓰는 가격, only 그 가격만 쓰기, live 사장님이 상담함에서 이어서 답하기, time 답하는 시간, staff 답하는 사람 이름
+ return b.on===true||qa.length||hi||items.length?{bot:{...(b.on===true?{on:true}:{}),...(b.live===true?{live:true}:{}),...(hi?{hi}:{}),...(time?{time}:{}),...(staff?{staff}:{}),...(items.length?{items}:{}),...(b.only===true?{only:true}:{}),qa}}:{}
 }
 // 화면 안에서 실행한다. 견본 모양이 섞이지 않게 따로 떼어 그리고, 글은 글자로만 넣는다.
 export function popRun(d,L,o){
