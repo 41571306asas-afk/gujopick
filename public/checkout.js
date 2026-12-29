@@ -1,4 +1,4 @@
-import {bookingPage} from './booking.js?v=commerce1'
+import {bookingPage} from './booking.js?v=commerce2'
 const $=s=>document.querySelector(s),app=$('#app'),error=$('#err')
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const won=n=>Number(n).toLocaleString('ko-KR')+'원'
@@ -100,7 +100,8 @@ async function store(source,channel){
   screen('상품 상세','<article class="product">'+image(i)+'<div><h2>'+esc(i.label)+'</h2><p class="price">'+won(i.price)+'</p><p class="desc">'+esc(i.description||'')+'</p><small>'+esc(terms)+'</small>'+(opts.length?'<label>옵션<select id="choice">'+opts.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label>':'')+'<div id="qty"></div><strong id="sum"></strong></div></article>',browse)
   if(!i.available){$('#qty').textContent='품절';return}
   if(prev?.choice&&$('#choice'))$('#choice').value=prev.choice
-  let n=Math.min(prev?.qty||1,i.available)
+  const picked=!prev&&first===i&&/^[1-9][0-9]?$/.test(params.get('qty')||'')?Number(params.get('qty')):null
+  let n=Math.min(picked||prev?.qty||1,i.available)
   const price=v=>{n=v;$('#sum').textContent='상품 금액 '+won(v*i.price)}
   $('#qty').append(step(i,n,price));price(n)
   app.append(button(prev?'장바구니 수정':'장바구니 담기',()=>{
@@ -195,8 +196,9 @@ async function list(){
   app.append(section)
  }
  if(d.projects.length||d.requests.some(r=>r.selling)){
-  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 매월 초기화하지 않습니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
+  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 채널별 한국 시간 기준 월 누적 금액으로 수수료를 계산합니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
  }
+ if(d.settlement?.length)app.insertAdjacentHTML('beforeend',box('월별 정산 내역',d.settlement.map(x=>'<div style="border-top:1px solid #ddd;padding:12px 0"><b>'+esc(x.month)+' · '+(x.channel==='me'?'ME':'쇼핑몰')+'</b>'+row('승인 금액',won(x.gross))+row('환불 금액',won(x.refunds))+row('플랫폼 수수료',won(x.platform))+row('PG 수수료·세금 차감 전 금액',won(x.before_pg))+'</div>').join('')+'<small>실제 지급액이 아닙니다. 페이플 실제 정산 자료와 대사한 후 송금합니다.</small>'))
  app.insertAdjacentHTML('beforeend','<h2>최근 주문 요청</h2>')
  if(!d.requests.length)app.insertAdjacentHTML('beforeend','<small>주문 요청이 없습니다.</small>')
  for(const q of d.requests){
@@ -210,8 +212,8 @@ async function list(){
    const update=async(op,extra={})=>{if(await api({op,id:q.id,rev:q.fulfillmentRev,...extra}))await list()}
    if(q.selling&&q.state==='requested'){
     if(q.fulfillment==='new')section.append(button('주문 접수',()=>update('sellerAccept')))
-    if(!q.captured&&['new','accepted'].includes(q.fulfillment))section.append(button('주문 거절',async()=>{if(confirm('미결제 주문을 거절할까요?'))await update('sellerReject')}))
-    if(q.captured&&q.paid===q.amount&&q.fulfillment==='accepted'){
+    if(!q.captured&&!q.stockHeld&&['new','accepted'].includes(q.fulfillment))section.append(button('주문 거절',async()=>{if(confirm('미결제 주문을 거절할까요?'))await update('sellerReject')}))
+    if(q.captured&&q.paid===q.amount&&q.fulfillment==='accepted'&&!(q.refunds||[]).some(r=>['requested','approved'].includes(r.state))){
      const f=document.createElement('form');f.innerHTML='<label>택배사<input name="carrier" required maxlength="40"></label><label>송장 번호<input name="tracking" required maxlength="60"></label><button type="submit">배송 등록</button>'
      f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await update('sellerShip',{carrier:f.carrier.value,tracking:f.tracking.value})}catch(e){error.textContent=e.message}finally{btn.disabled=false}}
      section.append(f)
@@ -220,7 +222,18 @@ async function list(){
    }
   }
 
-  if(q.mine&&q.state==='requested'&&(q.channel==='shop'||q.cart_source))section.append(button('요청 취소',async()=>{if(confirm('이 주문 요청을 취소할까요?')&&await api({op:'cancel',id:q.id}))await list()}))
+  if(q.mine&&!q.captured&&!q.stockHeld&&q.state==='requested'&&(q.channel==='shop'||q.cart_source))section.append(button('요청 취소',async()=>{if(confirm('이 주문 요청을 취소할까요?')&&await api({op:'cancel',id:q.id}))await list()}))
+  if(q.stockAttention&&q.selling)section.insertAdjacentHTML('beforeend','<p>재고 복원 수동 확인 필요 · 상품 관리에서 재고를 확인해 주세요.</p>')
+  if(q.stockHeld)section.insertAdjacentHTML('beforeend','<p>재고 확보 · 결제 승인 확인 중</p>')
+  const refunds=q.refunds||[]
+  for(const r of refunds){
+   section.insertAdjacentHTML('beforeend','<p>환불 '+won(r.amount)+' · '+esc(({requested:'요청',approved:'승인 대기 (송금 전)',rejected:'거절',completed:'PG 확인 완료'})[r.state])+'<small>'+esc(r.reason)+'</small></p>')
+   if(q.selling&&r.state==='requested')for(const approve of [true,false])section.append(button(approve?'환불 요청 승인':'환불 요청 거절',async()=>{if(confirm(approve?'환불 요청만 승인합니다. 실제 송금은 하지 않습니다.':'환불 요청을 거절할까요?')&&await api({op:'refundDecision',id:r.id,approve}))await list()}))
+  }
+  if((q.mine||q.selling)&&q.paid>0&&!refunds.some(r=>['requested','approved'].includes(r.state))){
+   const f=document.createElement('form');f.innerHTML='<label>환불 요청 금액<input type="number" name="amount" min="1" max="'+q.paid+'" required value="'+q.paid+'"></label><label>환불 사유<input name="reason" required maxlength="200"></label><button>환불 요청</button><small>실제 결제 취소 또는 송금이 아닙니다.</small>'
+   f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{if(await api({op:'refundRequest',id:q.id,amount:+f.amount.value,reason:f.reason.value.trim()}))await list()}catch(e){error.textContent=e.message}finally{b.disabled=false}};section.append(f)
+  }
   app.append(section)
  }
 }

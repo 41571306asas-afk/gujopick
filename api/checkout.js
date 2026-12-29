@@ -7,7 +7,7 @@ export default async function handler(req,res){
  const fail=(code,error)=>res.status(code).json({error})
  if(req.method!=='POST'||!sameOrOfficial(req,'checkout')||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'접근할 수 없습니다.')
  const p=req.body
- if(!p||!['store','quote','request','list','save','cancel','sellerAccept','sellerReject','sellerShip','sellerComplete'].includes(p.op)||JSON.stringify(p).length>15000)return fail(400,'지원하지 않는 요청입니다.')
+ if(!p||!['store','quote','request','list','save','cancel','sellerAccept','sellerReject','sellerShip','sellerComplete','refundRequest','refundDecision'].includes(p.op)||JSON.stringify(p).length>15000)return fail(400,'지원하지 않는 요청입니다.')
  if(process.env.VERCEL_ENV!=='production')return res.json({preview:true})
  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
  if(!sid&&p.op!=='store')return res.json({login:true})

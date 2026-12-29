@@ -39,13 +39,13 @@ for(const t of templates){
  assert.equal((await bookingLink(o)),'')
  const saved=await b(seller,p,'save',{version:0,service})
  assert((await bookingLink(o)).includes('booking='+p))
- const html=await visit(o);assert.equal(html.status,200,t.id);assert(html.body.includes('data-gp-booking'),t.id);assert(html.body.includes('booking='+p),t.id)
+ const html=await visit(o);assert.equal(html.status,200,t.id);assert(html.body.includes('data-gp-booking'),t.id);assert(html.body.includes('booking='+p),t.id);assert(html.body.includes('data-gp-service="'+saved.service.id+'"'),t.id);assert(html.body.includes('data-gp-date'),t.id)
  const spec={service:saved.service.id,date:day,...(stay?{end:nextDay}:{time:'10:00'})}
  const q=await b(null,p,'quote',spec);assert.equal(q.amount,30000,t.id);assert.equal(q.available,1)
  const x={...spec,key:randomUUID(),amount:q.amount,contact:'buyer@example.invalid',consent:true}
  await assert.rejects(b(buyer,p,'request',{...x,amount:1}))
  const result=await b(buyer,p,'request',x)
- assert.equal(result.reservation.status,'requested')
+ assert.equal(result.reservation.status,'requested');const intent=await b(buyer,p,'payment',{id:result.reservation.id});assert.equal(intent.amount,q.amount);assert.equal(intent.date,spec.date);assert.equal(intent.enabled,false);await assert.rejects(b(buyer2,p,'payment',{id:result.reservation.id}));
  assert.equal((await b(buyer,p,'request',x)).reservation.id,result.reservation.id)
  assert.equal((await b(null,p,'list')).reservations.length,0)
  assert.equal((await b(buyer2,p,'list')).reservations.length,0)

@@ -1,3 +1,4 @@
+import {picker} from './site-commerce-picker.mjs'
 // Booking module for published customer sites. No payment is accepted here.
 // The storage adapter's compare-and-swap serializes every mutation per site.
 import {randomUUID} from 'node:crypto'
@@ -126,6 +127,14 @@ export async function bookingAction(u,b){
   if(!live&&!asOwner)data.services=[]
   return {...data,shop:o.shop,open:live}
  }
+ if(op==='payment'){
+  fail(u?.role==='customer'&&!asOwner,'고객 계정으로 이용하세요.',403)
+  const row=(await read(key(id))).value||blank(),r=row.reservations.find(x=>x.buyer===u.id&&x.id===b.id)
+  fail(r&&active(r,now)&&r.start>now&&r.amount>0,'결제 준비 가능한 예약을 찾을 수 없습니다.',404)
+  // Immutable reservation snapshot for a future certified PG adapter. No payment
+  // or reconciliation is performed by this action; CAS booking remains separate.
+  return {order:'BK-'+r.id,project:id,service:r.service,date:r.date,time:r.time,checkout:r.checkout,amount:r.amount,label:r.label,currency:'KRW',enabled:false}
+ }
  if(op==='slots'||op==='quote'){
   const row=(await read(key(id))).value||blank(),s=row.services.find(x=>x.id===b.service&&x.enabled)
   fail(s,'예약 상품을 찾을 수 없습니다.',404)
@@ -144,7 +153,7 @@ export async function bookingLink(o){
  try {
   const row=(await read(key(o.receipt))).value
   if(!row?.services.some(s=>s.enabled))return ''
-  return '<a href="'+(preview?'':'https://gujo.me')+'/checkout.html?booking='+o.receipt+'" data-gp-booking rel="noreferrer" style="display:block;position:fixed;right:18px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:2147483600;padding:13px 19px;border-radius:24px;text-decoration:none;background:#1955dd;color:white;font:700 15px system-ui">예약하기</a>'
+  return picker('booking',o.receipt,row.services,preview?'':'https://gujo.me')
  }catch{return ''}
 }
 

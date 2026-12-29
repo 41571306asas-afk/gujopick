@@ -18,7 +18,8 @@ export async function bookingPage(project,manage){
   return x
  }
  let state,requestKey
- const load=async()=>{state=await call('list');render()}
+ const incoming=new URLSearchParams(location.search);let auto=true
+ const load=async()=>{state=await call('list');render();if(auto){auto=false;const s=state.services.find(x=>x.id===incoming.get('service'));if(!manage&&state.open&&s)choose(s,incoming)}}
  function render(){
   error.textContent=''
   app.innerHTML='<nav><a href="/checkout.html">내 주문 · 관리</a><a href="/#/login" target="_blank" rel="noopener">로그인</a></nav><h1>'+esc(state.shop)+(manage?' 예약 관리':' 예약하기')+'</h1><p class="muted">예약 요청 후 업체가 확정합니다. 카드 결제·예약금 결제는 아직 제공하지 않습니다.</p>'
@@ -48,6 +49,7 @@ export async function bookingPage(project,manage){
     if(manage&&state.open&&r.status==='requested')a.append(btn('확정',action('confirm','예약을 확정할까요?')))
     if(['requested','confirmed'].includes(r.status)&&(manage||r.start>Date.now()))a.append(btn('취소',action('cancel','예약을 취소할까요? 결제는 진행되지 않았습니다.')))
     if(manage&&r.status==='confirmed'&&r.end<=Date.now())a.append(btn('완료',action('complete','이용 완료 처리할까요?')))
+    if(!manage&&r.amount>0&&['requested','confirmed'].includes(r.status)&&r.start>Date.now())a.append(btn('결제 예정 내역 확인',async()=>{const x=await call('payment',{id:r.id});a.querySelector('[data-payment-info]')?.remove();const p=document.createElement('p');p.dataset.paymentInfo='';p.textContent=x.label+' · '+x.date+(x.checkout?' ~ '+x.checkout:x.time?' '+x.time:'')+' · '+money(x.amount)+' · 카드 결제 준비 중';a.append(p)}))
     rows.append(a)
    }
   }
@@ -64,10 +66,11 @@ export async function bookingPage(project,manage){
    try{await call('save',{version:state.version,service:{id:s.id,label:f.label.value,kind:f.kind.value,price:+f.price.value,capacity:+f.capacity.value,open:f.open.value,close:f.close.value,duration:+f.duration.value,days:[...f.querySelectorAll('[name=day]:checked')].map(x=>+x.value),minNights:+f.minNights.value,enabled:f.enabled.checked}});await load()}catch(e){error.textContent=e.message}finally{b.disabled=false}
   }
  }
- function choose(s){
+ function choose(s,initial){
   const a=document.createElement('article')
   a.innerHTML='<h2>'+esc(s.label)+'</h2><form><label>'+(s.kind==='stay'?'체크인 날짜':'예약 날짜')+'<input name="date" type="date" min="'+today()+'" value="'+today()+'" required></label>'+(s.kind==='stay'?'<label>체크아웃 날짜<input name="end" type="date" min="'+today()+'" required></label>':'<label>예약 시간<select name="time" required><option value="">날짜를 선택하세요</option></select></label>')+'<p id="bk-quote"></p><label>연락 가능한 전화번호 또는 이메일<input required name="contact" maxlength="100" autocomplete="tel"></label><label><input name="consent" type="checkbox" required> 예약 처리를 위해 연락처가 업체에 제공되는 데 동의합니다. 예약 요금은 아직 결제하지 않습니다.</label><button class="primary" disabled>예약 요청</button></form>'
   app.replaceChildren(a);a.prepend(btn('‹ 돌아가기',load));const f=a.querySelector('form'),b=f.querySelector('button'),q=a.querySelector('#bk-quote')
+  if(initial){for(const k of ['date','end'])if(f[k]&&/^\d{4}-\d{2}-\d{2}$/.test(initial.get(k)||''))f[k].value=initial.get(k)}
   let amount=null,rev=0
   requestKey=crypto.randomUUID()
   const params=()=>({service:s.id,date:f.date.value,...(s.kind==='stay'?{end:f.end.value}:{time:f.time.value})})
@@ -77,6 +80,7 @@ export async function bookingPage(project,manage){
     if(s.kind==='slot'&&slots){
      const r=await call('slots',{service:s.id,date:f.date.value});if(v!==rev)return
      f.time.innerHTML='<option value="">시간 선택</option>'+r.slots.map(x=>'<option '+(!x.available?'disabled':'')+' value="'+esc(x.time)+'">'+esc(x.time)+(x.available?'':' · 마감')+'</option>').join('')
+     if(initial?.get('time')&&r.slots.some(x=>x.available&&x.time===initial.get('time')))f.time.value=initial.get('time');initial=null
     }
     if(!(f.time||f.end).value)return
     const r=await call('quote',params());if(v!==rev)return
@@ -87,7 +91,7 @@ export async function bookingPage(project,manage){
   f.date.onchange=()=>quote(true);(f.time||f.end).onchange=()=>quote(false);void quote(true)
   f.onsubmit=async e=>{
    e.preventDefault();if(amount===null)return;b.disabled=true
-   try{const r=await call('request',{...params(),amount,contact:f.contact.value,consent:f.consent.checked,key:requestKey});await load();error.textContent='예약 요청을 접수했습니다. 업체 확정 대기 중입니다.'}
+   try{const r=await call('request',{...params(),amount,contact:f.contact.value,consent:f.consent.checked,key:requestKey});history.replaceState(null,'','/checkout.html?booking='+encodeURIComponent(project));await load();error.textContent='예약 요청을 접수했습니다. 업체 확정 대기 중입니다.'}
    catch(e){error.textContent=e.message;b.disabled=false}
   }
  }

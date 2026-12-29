@@ -59,7 +59,26 @@ export function boot(D){
    s.querySelector('p').textContent=(D.info.shop||'업체')+'에 바로 전달됩니다.';s.querySelector('.c span').textContent='상담을 위해 이름과 연락처를 '+(D.info.shop||'업체')+'에 전달하는 데 동의합니다. 90일 뒤 지워집니다.';f.message.value=sel;f.name.value=who.name||'';f.phone.value=who.phone||''
    for(const [selector,label] of [['[data-gp-shop]','실제 상품 주문'],['[data-gp-booking]','실제 예약 일정']]){
     const entry=d.querySelector(selector);if(!entry)continue
-    const a=d.createElement('a');a.href=entry.href;a.className='k';a.textContent=label;a.rel='noreferrer';f.insertBefore(a,f.querySelector('.b'))
+    const a=d.createElement('a');a.href=entry.href;a.className='k';a.textContent=label;a.rel='noreferrer'
+    // Use a single exact seller-catalog match, never sample prices or guessed IDs.
+    const norm=x=>String(x||'').replace(/\s+/g,' ').trim()
+    const card=from?.closest?.('[data-gpr],article,li,[role=dialog],form'),region=from?.closest?.('form,dialog,[role=dialog],article,section')
+    const values=[...sel.split('\n'),...sel.split('\n').map(x=>x.replace(/^[^:]{1,24}: /,'')),...Array.from(card?.querySelectorAll('h1,h2,h3,h4,[aria-selected=true],[aria-pressed=true]')||[],x=>x.innerText),from?.innerText].map(norm)
+    const matches=[...d.querySelectorAll(selector==='[data-gp-shop]'?'[data-gp-product]':'[data-gp-service]')].filter(x=>values.includes(norm(x.dataset.label)))
+    if(matches.length===1){
+     const u=new URL(matches[0].dataset.base,location.href)
+     if(selector==='[data-gp-shop]'){
+      const qty=[...region?.querySelectorAll('input[type=number]')||[]].filter(x=>/수량|quantity|qty/i.test((x.name||'')+' '+(x.getAttribute('aria-label')||'')+' '+(x.labels?.[0]?.textContent||'')))
+      if(qty.length===1&&/^[1-9][0-9]?$/.test(qty[0].value))u.searchParams.set('qty',qty[0].value)
+     }else{
+      const dates=[...region?.querySelectorAll('input[type=date]')||[]].map(x=>x.value).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))
+      const times=[...region?.querySelectorAll('input[type=time]')||[]].map(x=>x.value).filter(Boolean)
+      if(dates.length===1||dates.length===2&&dates[0]<dates[1]){u.searchParams.set('date',dates[0]);if(dates.length===2)u.searchParams.set('end',dates[1])}
+      if(times.length===1)u.searchParams.set('time',times[0])
+     }
+     a.href=u.href;a.textContent=label+' · '+matches[0].dataset.label
+    }
+    f.insertBefore(a,f.querySelector('.b'))
    }
    if(D.info.tel){const a=d.createElement('a');a.className='k';a.href='tel:'+D.info.tel;a.textContent='전화';s.querySelector('.b').insertBefore(a,s.querySelector('.g'))}
    const end=()=>{g.close();host.remove();box=null};s.querySelector('[data-x]').onclick=end;g.addEventListener('close',()=>{host.remove();box=null})
