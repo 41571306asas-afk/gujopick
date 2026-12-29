@@ -17,7 +17,8 @@
 | `shop/payout.mjs` | 금요일 정산을 페이플 정산지급대행으로 보내기 |
 | `shop/samples.mjs` | 빌드할 때 견본 보기 화면에도 결제 화면을 잇는다(보기용, 저장하지 않음) |
 | `api/shop.js`, `public/buy.html`, `public/buy.js` | 요청 처리와 손님 화면 |
-| `studio/site/app/shop.mjs` | 판매자 주문 관리 `#/shop/홈페이지`, 대표 정산 `#/settle`, 수정 화면의 결제 설정 |
+| `studio/site/app/desk.mjs` | 사장님 관리페이지 `#/desk/홈페이지`(홈, 주문, 상품과 재고, 예약 달력, 문의, 매출과 정산, 방문, 설정). 예전 주소 `#/shop/홈페이지`도 열린다. 숫자는 `shop/desk.mjs`가 한 번에 모은다 |
+| `studio/site/app/shop.mjs` | 대표 정산 `#/settle`, 수정 화면의 결제 설정 |
 
 카드 승인과 취소는 `pay/engine.mjs` 를 함께 쓴다. 켜는 방법은 `pay/README.md` 와 같다.
 

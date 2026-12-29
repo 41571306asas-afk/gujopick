@@ -18,7 +18,7 @@ for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public'])
  write(file,code.replace(old,'cafe-vanilla-9qa5cbdj.jpg').replaceAll(alt,'alt:"나무 받침에 놓인 바닐라 라떼"').replace('caption:"만드는 과정",alt:"나무','caption:"신메뉴 소개",alt:"나무'))
  fs.rmSync('public/assets/'+old)
 }
-const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
+const scripts='<script defer src="/gp-kakao.js"></script><script defer src="/gp-sites.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
@@ -529,7 +529,7 @@ const target='public/assets/index-vf1xhrg0.js'
 const anchor='n(Zi,{title:"내 신청과 진행 상태"'
 const main=read(target)
 if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
-const mainNew=main.replace(anchor,'s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
+const mainNew=main.replace(anchor,'s("gp-sites",{}),s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
 .replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
