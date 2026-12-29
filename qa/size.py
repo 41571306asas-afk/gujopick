@@ -18,7 +18,7 @@ res={};fail=0
 with sync_playwright() as p:
     b=p.chromium.launch()
     for i in ids:
-        c=b.new_context(viewport={'width':w,'height':h},is_mobile=m,has_touch=m);g=c.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)[:200]));bad=[];none=[];cnt=dict(text=0,photo=0,zone=0,nophoto=0,film=0,none=0);want={}
+        c=b.new_context(viewport={'width':w,'height':h},is_mobile=m,has_touch=m);c.route('**://images.unsplash.com/**',lambda r:r.fulfill(path='samples/snap/img/hanbok1.webp',content_type='image/webp'));g=c.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)[:200]));bad=[];none=[];cnt=dict(text=0,photo=0,zone=0,nophoto=0,film=0,none=0);want={}
         try:
             g.goto('http://localhost:4173/maker.html#/try/'+i);g.wait_for_selector('.ed.try .frame',timeout=30000);g.wait_for_timeout(2600);g.locator('[data-xmode=size]').click();g.wait_for_timeout(300)
             f=[x for x in g.frames if x!=g.main_frame][-1];HH=f.evaluate('document.documentElement.scrollHeight');V=f.evaluate('innerHeight');seen=set();y=0;step=max(V*.75,HH/14)

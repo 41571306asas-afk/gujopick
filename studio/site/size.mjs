@@ -242,7 +242,7 @@ export function sizer(w,say,o){
  let wt=0;w.addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>{cur?again():tell(true)},120)})
  return {
   host,at,grab:e=>!!e.composedPath().includes?.(host),
-  pick(x,y){const t=at(x,y);choose(t);wake()},
+  pick(x,y){const t=at(x,y);D.hidden=true;over=null;choose(t);wake()},
   on(m){
    if(m.gp==='size-data'){if(!m.fresh&&!m.keep&&JSON.stringify(m.sz||{})===JSON.stringify(sz))return;sz=m.sz?JSON.parse(JSON.stringify(m.sz)):{};still(paint);if(m.keep){const e=all(m.keep.q)[0];if(e)choose({kind:m.keep.kind,el:m.keep.kind==='zone'?zone(e)||e:e,name:m.keep.name},true)}else if(cur&&!drag)again();if(cur)wake()}
    if(m.gp==='size-mode'){mode=m.mode;D.hidden=true;if(mode!=='size'){drop(1);calm.remove()}else d.documentElement.append(calm);tell(true)}
