@@ -1,6 +1,12 @@
 // 고객 홈페이지 저장·게시·버전·문의. 체험, 입금 확인, 연장, 도메인은 기존 projects 흐름을 그대로 쓴다.
 import {randomUUID} from 'node:crypto'
-import {read,change,saveImage,preview} from '../database.mjs'
+import {read,readSite,change,saveImage,preview} from '../database.mjs'
+import {kick} from '../r2-photos.mjs'
+import {room as roomFor,planOf,size as bytes} from './plans.mjs'
+import {films,filmId,filmFile,FILM_MAX,FILM_KEY} from './film.mjs'
+import {on as r2,base as r2Base,presign,peek} from '../r2.mjs'
+// 영상은 저장소(R2)가 열려 있을 때만 편집기에 나온다
+const room=(s,site,o)=>({...roomFor(s,site,o),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{})})
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
@@ -20,7 +26,7 @@ import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
-import {HITS,today} from './extra.mjs'
+import {HITS,FROM,today} from './extra.mjs'
 import {tell,alertAction} from './alerts.mjs'
 import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
@@ -59,14 +65,17 @@ const service=(s,site)=>site.order?s.orders.find(x=>x.kind==='service'&&x.receip
 function checkPhotos(s,u,doc){
  const shared=new Set(s.orders.filter(o=>o.kind==='tpl').flatMap(o=>o.photos.map(p=>p.dataUrl))),mine=new Set(s.files.filter(f=>f.uid===u.id&&!f.deleted&&!f.removing).map(f=>f.id))
  const list=images(doc);must(list.every(k=>mine.has(k)||shared.has(k)),'직접 올린 사진만 사용할 수 있습니다. 사진을 다시 올려 주세요.')
+ must(films(doc).every(k=>mine.has(k)&&!s.files.find(f=>f.id===k).wait),'직접 올린 영상만 사용할 수 있습니다. 영상을 다시 올려 주세요.')
  return list.filter(k=>mine.has(k))
 }
-const keepPhotos=row=>[...new Set([row.draft,row.live?.doc,row.base,...row.history.map(h=>h.doc)].filter(Boolean).flatMap(images))]
+const media=doc=>[...images(doc),...films(doc)]
+const nowPhotos=row=>new Set([row.draft,row.live?.doc].filter(Boolean).flatMap(media)) // 지금 쓰는 사진
+const keepPhotos=row=>[...new Set([row.draft,row.live?.doc,row.base,...row.history.map(h=>h.doc)].filter(Boolean).flatMap(media))]
 async function linkPhotos(u,id,row){
- const want=keepPhotos(row).sort()
- const s=(await read()).value,o=own(s,u,id),has=o.photos.filter(p=>!p.lead).map(p=>p.dataUrl).sort()
- if(want.join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
- await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:''}))];o.touched=new Date().toISOString();return {}})
+ const using=nowPhotos(row),tag=(k,old)=>k+(old?'|old':''),want=keepPhotos(row).sort()
+ const s=(await read()).value,o=own(s,u,id),has=o.photos.filter(p=>!p.lead).map(p=>tag(p.dataUrl,p.old)).sort()
+ if(want.map(k=>tag(k,!using.has(k))).sort().join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
+ await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:'',...(using.has(dataUrl)?{}:{old:true})}))];o.touched=new Date().toISOString();return {}})
 }
 const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
 export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
@@ -134,9 +143,29 @@ export async function siteAction(u,b){
  const update=fn=>change(row=>{must(row?.uid===u.id&&row.draft,'홈페이지 내용을 찾을 수 없습니다.',404);if(b.rev!==undefined)must(row.rev===b.rev,'다른 기기나 창에서 먼저 저장했습니다. 새로고침한 뒤 이어서 수정해 주세요.');fn(row);row.rev++;row.at=now;return {value:row,rev:row.rev,draft:row.draft}},rowId(id))
  // 지난 버전으로 되돌리면 그 시안의 제작 방식을 다시 적는다.
  const sameWay=async d=>{const way=wayOf(d,isRefer(d)?'':site.way==='trade'?'trade':'sample');if(way!==(site.way||'sample')||d.tpl.id!==site.tpl.id)await change(s=>{const o=own(s,u,id);o.way=way;o.tpl={id:d.tpl.id,version:d.tpl.version,title:d.tpl.title};return {}})}
+ // 영상 올리기: 자리를 잡고(start) 고객 기기에서 R2로 바로 올린 뒤 확인한다(done). 실패하면 자리를 비운다(stop)
+ if(act==='film'){
+  const o=service(state,site),k=String(b.k||''),fid=filmId(k),slot=()=>state.files.find(f=>f.id===fid&&f.uid===u.id&&f.site===id&&!f.deleted&&!f.removing)
+  must(r2(),'영상 올리기를 준비하고 있습니다.',409)
+  if(b.step==='start'){
+   must(planOf(o).video,'영상은 월 9,900원 플랜부터 올릴 수 있습니다.',403);must(Number.isSafeInteger(b.size)&&b.size>1000&&b.size<=FILM_MAX,'영상은 한 편에 '+bytes(FILM_MAX)+'까지 올릴 수 있습니다.')
+   const r=room(state,site,o);must(r.used+b.size<=r.cap,'남은 용량보다 큰 영상입니다. 쓰지 않는 사진을 빼거나 용량을 늘려 주세요.',413)
+   const key=(randomUUID()+randomUUID()).replaceAll('-','').slice(0,40)
+   await change(s=>{const L=s.files.filter(f=>f.site===id&&f.wait);must(L.length<5,'올리던 영상이 남아 있습니다. 잠시 뒤 다시 시도해 주세요.',429);s.files.push({uid:u.id,id:filmId(key),date:now,size:b.size,site:id,wait:true});return {}})
+   return {k:key,put:presign(filmFile(key),{size:b.size,type:'video/mp4'})}
+  }
+  must(FILM_KEY.test(k)&&slot(),'올리던 영상을 찾을 수 없습니다. 다시 올려 주세요.',404)
+  const end=patch=>change(s=>{const f=s.files.find(f=>f.id===fid&&f.uid===u.id);if(f)patch(f);return {}})
+  if(b.step==='stop'){if(slot().wait)await end(f=>{f.removing=true;delete f.wait});return {ok:true}}
+  const x=await peek(filmFile(k)).catch(()=>null)
+  // MP4와 MOV는 다섯째 글자부터 ftyp 이 적혀 있다
+  if(!x||x.size!==slot().size||x.head.toString('latin1',4,8)!=='ftyp'){await end(f=>{f.removing=true;delete f.wait});must(false,'영상이 끝까지 올라오지 않았거나 재생할 수 없는 파일입니다. 다시 올려 주세요.',409)}
+  await end(f=>{delete f.wait});return {k,room:room((await read()).value,site,o)}
+ }
+ if(act==='room')return {room:room(state,site,service(state,site)),card:payMode()!=='off'}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
@@ -155,6 +184,7 @@ export async function siteAction(u,b){
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
+  kick(o)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
@@ -212,11 +242,11 @@ export async function receiveLead(req,res){
  const no=(m,c=400)=>res.status(c).json({error:m})
  if(req.method!=='POST'||!siteOn())return no('접수할 수 없습니다.',404)
  const key=req.query.lead,host=req.query.website
- const s=(await read()).value,o=s.orders.find(x=>x.kind==='service'&&x.site&&(host?x.custom?.active&&x.custom.host===host:typeof key==='string'&&key.length===36&&(x.trial?.key===key||x.publicKey===key)))
- if(!o||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
+ const o=host||typeof key==='string'&&key.length===36?await readSite({key,host}):null
+ if(!o?.site||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
  let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{}
  if(!b||typeof b!=='object')return no('입력 내용을 확인해 주세요.')
- if(b.hit){if(Object.hasOwn(HITS,b.hit))await count(o.site,b.hit).catch(()=>{});return res.status(204).end()}
+ if(b.hit){if(Object.hasOwn(HITS,b.hit))await count(o.site,b.hit,b.hit==='v'&&Object.hasOwn(FROM,b.from||'')?b.from:'').catch(()=>{});return res.status(204).end()}
  if(b.website)return res.json({ok:true,no:'0000'}) // 자동 입력 프로그램용 빈칸
  const name=text(b.name,30),phone=text(b.phone,18)
  if(!name||!/^[0-9 ()+-]+$/.test(phone)||!/^\d{8,12}$/.test(phone.replace(/\D/g,'')))return no('성함과 연락처를 확인해 주세요.')
@@ -247,7 +277,7 @@ export async function receiveLead(req,res){
  return res.json({ok:true,no:id})
 }
 // 날짜별 횟수만 더한다. 90일이 지난 날은 지운다.
-const count=(site,k)=>change(r=>{const days=r?.days||{},d=today(),old=today(Date.now()-LEAD_DAYS*86400000);for(const x in days)if(x<old)delete days[x];const t=days[d]??={};t[k]=Math.min(1e6,(t[k]||0)+1);return {value:{days}}},hitId(site))
+const count=(site,k,f)=>change(r=>{const days=r?.days||{},d=today(),old=today(Date.now()-LEAD_DAYS*86400000);for(const x in days)if(x<old)delete days[x];const t=days[d]??={};t[k]=Math.min(1e6,(t[k]||0)+1);if(f){const m=t.from??={};m[f]=Math.min(1e6,(m[f]||0)+1)}return {value:{days}}},hitId(site))
 // 게시 화면에 필요한 문서. 게시본만 읽고, 작성 중인 내용은 내보내지 않는다.
 export async function liveDoc(id){return (await read(rowId(id))).value?.live?.doc||null}
 export {samples,INFO}

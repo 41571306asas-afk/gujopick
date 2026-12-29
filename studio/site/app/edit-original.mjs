@@ -8,6 +8,7 @@ import {naming} from '../orig-names.mjs'
 import {tradeOf} from '../trade.mjs'
 import {payFor} from '../pay-hooks.mjs'
 import {FACES,faceCss,ordCss} from '../extra.mjs'
+import {film} from './film.mjs'
 import {render,textOf,rowsOf,say,words,hideCss,colors} from '../orig-render.mjs'
 const clone=v=>structuredClone(v),PIC=v=>v&&typeof v==='object'&&typeof v.src==='string',J=a=>h(JSON.stringify(a)),flatText=v=>String(v||'').replace(/\s+/g,' ').trim()
 const INFO_ONLY=/^\s*\{(shop|phone|address|hours|closed|registration|owner|email)\}\s*$/
@@ -22,10 +23,10 @@ export function originalEditor(E,tpl,T){
  const post=m=>win?.contentWindow?.postMessage(m,'*'),W=()=>words(E.doc.info)
  X.fit=d=>fit(d,tpl);X.post=post
  // ---- 화면 그리기: 새 창을 뒤에서 다 그린 뒤 바꿔 끼워 깜빡임을 줄인다.
- const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l]).match(/img-[a-f0-9]{64}/g)||[])]
+ const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l,doc.clip]).match(/img-[a-f0-9]{64}/g)||[])]
  X.data={}
  const load=async doc=>{await Promise.all(pics(doc).map(async k=>{X.data[k]??=await photoData(k).catch(()=>'')}));return k=>X.data[k]||''}
- X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{image:await load(doc),pay:payFor(o.tpl||tpl,doc,tradeOf(doc.ind),{edit:1,base:location.origin}),...o})
+ X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{film,image:await load(doc),pay:payFor(o.tpl||tpl,doc,tradeOf(doc.ind),{edit:1,base:location.origin}),...o})
  X.paint=async()=>{
   clearTimeout(late);const me=++seq,keep=T.size.keep(),html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
   const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.fit(f)
@@ -115,7 +116,7 @@ export function originalEditor(E,tpl,T){
   },
   photos(){
    const out=X.slots()
-   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p>${out.length>1?T.many():''}<div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
+   return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p>${T.room()}${out.length>1?T.many():''}<div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
    const C=Object.entries(tpl.c),now=colors(tpl,E.doc);return `<h2>디자인</h2>${T.paper()}<hr class="sep">${T.again()}${T.sizeBox()}<hr class="sep"><h3>글꼴</h3><div class="opt">${[['','원래 글꼴'],...Object.entries(FACES).map(([k,f])=>[k,f.label])].map(([k,l])=>`<button type="button" data-face="${k}" aria-pressed="${(E.doc.theme.f||'')===k}">${l}</button>`).join('')}</div><hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(now[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`

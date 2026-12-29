@@ -37,7 +37,7 @@ export function apply(s,u,b){
   return action(s,u,b)
  }
  if(op==='file'){
-  if(!s.files.some(f=>f.id===b.key))s.files.push({uid,id:b.key,date})
+  if(!s.files.some(f=>f.id===b.key))s.files.push({uid,id:b.key,date,...(Number.isSafeInteger(b.size)&&b.size>0?{size:b.size}:{}),...(typeof b.site==='string'&&b.site?{site:b.site}:{})})
   return {key:b.key}
  }
  if(['order','buy'].includes(op)){

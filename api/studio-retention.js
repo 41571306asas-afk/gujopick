@@ -4,6 +4,7 @@ import {broadcast,reminders} from '../studio/notices.mjs'
 import {cleanup,change,read,preview} from '../studio/database.mjs'
 import {purgeBookingContacts} from '../studio/booking.mjs'
 import {purgeLeads} from '../studio/site/store.mjs'
+import {clean} from '../studio/r2-photos.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  if(req.method!=='GET'||!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
@@ -16,6 +17,7 @@ export default async function handler(req,res){
  await purgeBookingContacts()
  await purgePublicDemo()
  const result=await cleanup()
+ await clean().catch(()=>console.warn('r2 clean'))
  const {ids}=await change(s=>reminders(s))
  if(!preview&&ids.length){
   const state=(await read()).value

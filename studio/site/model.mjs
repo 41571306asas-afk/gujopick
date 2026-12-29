@@ -2,6 +2,7 @@
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
 import {cleanSize} from './size.mjs'
 import {cleanPop} from './extra.mjs'
+import {cleanClip} from './film.mjs'
 import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
@@ -131,7 +132,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanPay(raw.pay),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanClip(raw.clip,image),...cleanPay(raw.pay),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.
@@ -217,7 +218,7 @@ export function switchTemplate(doc,pkg,pack){
 export function images(doc){
  if(isOrig(doc))return imagesOrig(doc)
  const out=new Set(),add=v=>{if(v)for(const k of [v.src,v.orig])if(/^img-/.test(k||''))out.add(k)}
- add(doc.logo);for(const s of doc.sections)for(const v of Object.values(s.d))if(v&&typeof v==='object')add(v)
+ add(doc.logo);add(doc.clip?.p);for(const s of doc.sections)for(const v of Object.values(s.d))if(v&&typeof v==='object')add(v)
  for(const rows of Object.values(doc.data))for(const r of rows)for(const v of Object.values(r))if(v&&typeof v==='object')add(v)
  return [...out]
 }

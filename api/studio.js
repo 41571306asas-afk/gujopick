@@ -6,6 +6,7 @@ import {identity,qaAuth} from '../studio/identity.mjs'
 import {read,change,saveImage,preview} from '../studio/database.mjs'
 import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import sharp from 'sharp'
+import {room,size} from '../studio/site/plans.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
 export default async function handler(req,res){
  if(serviceCors(req,res,'studio'))return
@@ -81,9 +82,16 @@ export default async function handler(req,res){
    const data=await (png?pic.png():pic.jpeg({quality:94})).toBuffer().catch(invalid)
    check(data.length<2500000,'파일이 큽니다. 2.5MB 미만으로 저장해 주세요.')
    const src='data:image/'+(png?'png':'jpeg')+';base64,'+data.toString('base64')
+   // 홈페이지 편집기에서 올리는 사진은 그 홈페이지의 용량 안에서만 받는다
+   let site=''
+   if(b.site!==undefined){
+    const s=(await read()).value,row=s.orders.find(o=>o.kind==='site'&&o.receipt===b.site&&o.uid===user.id&&!o.expired);check(row,'홈페이지를 확인해 주세요.',404)
+    const r=room(s,row,s.orders.find(o=>o.kind==='service'&&o.receipt===row.order));if(r.used+data.length>r.cap)throw Object.assign(Error('사진 용량 '+size(r.cap)+'를 다 썼습니다. 쓰지 않는 사진을 빼거나 용량을 늘려 주세요.'),{status:413})
+    site=row.receipt
+   }
    const key='img-'+digest(user.id+'|'+randomUUID())
    await saveImage(key,src)
-   cmd={op,key}
+   cmd={op,key,size:data.length,site}
   }else{
    check(['adjust','refund','refunded','denyRefund','voidBuy','seen','order','buy','paid','cancel','status','revision','result'].includes(op),'지원하지 않는 작업입니다.',403)
    if(op==='paid')cmd={op,id:b.id,method:'입금 확인'}
