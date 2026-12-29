@@ -70,7 +70,7 @@ const LIST={
   set:{'견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.':'주문을 받았어요. 확인한 뒤 연락드리겠습니다.'},names:{'BASE.n':'기본 다발 이름'},nums:{'BASE.p':'기본 다발 가격','BASE.s':'배달비'},force:['BASE.n','BASE.p','BASE.s'],
   lists:{FLOWERS:{label:'꽃',main:'n',max:16,cols:{n:'꽃 이름',p:{label:'한 송이 가격',unit:'원'},d:'설명',k:{label:'배경을 뺀 꽃 사진',t:'img'},c:'카드 바탕색'}},MADE:{label:'완성 다발',main:'n',cols:{n:'다발 이름',p:{label:'가격',unit:'원'},d:'설명',k:{label:'사진',t:'img'}}}}},
  engrave:{file:'samples/engrave/index.html',title:'새겨드림',category:'각인 · 주문제작',schema:'Store',brand:{shop:['새겨드림'],address:['서울시 예시구 공방길 7']},patch:[SEND_LIVE,WON_LIVE],
-  set:{'견본이라 실제로 접수되지는 않아요. 공방에 맞춰 만들면 주문이 바로 들어옵니다.':'주문을 받았어요. 시안을 만들어 연락드리겠습니다.'},
+  set:{'견본이라 실제로 접수되지는 않아요. 공방에 맞춰 만들면 주문이 바로 들어옵니다.':'주문을 받았어요. 시안을 만들어 연락드리겠습니다.','시안 받아 보기':'주문하기'},
   lists:{ITEMS:{label:'제품',main:'n',max:12,cols:{n:'제품 이름',p:{label:'가격',unit:'원'},d:'설명',k:{label:'배경을 뺀 제품 사진',t:'img'},m:{label:'새기는 방법',t:'text',opts:[['leather','가죽 (눌러 새김)'],['wood','나무 (레이저)'],['metal','색 있는 금속'],['dark','밝은 금속']]},c:'바탕색',i:'글자색',x:false,y:{label:'새기는 높이 (0 위 ~ 1 아래)'},w:false,s:{label:'글자 크기 (0.1 ~ 0.3)'},v:false,h:false,t:false}},SAMPLES:{label:'예시로 새겨 보일 말'},FONTS:{label:'글씨체',fix:1,cols:{n:'이름',f:false,w:false,z:false}}}},
  snap:{file:'samples/snap/index.html',title:'긴오후',category:'스냅 · 웨딩 사진관',schema:'ProfessionalService',brand:{shop:['긴오후'],address:['서울시 예시구 오후길 3, 2층']},patch:[SEND_LIVE,WON_LIVE,['gone=d<=N||FULL.includes((i+M*5)%27)','gone=d<=N||$gp.closed(d)']],
   set:{'견본이라 실제로 접수되지는 않아요. 사진관에 맞춰 만들면 문의가 바로 들어옵니다.':'문의를 받았어요. 확인한 뒤 연락드리겠습니다.'},drop:['FULL'],extra:{CLOSED:{label:'예약이 찬 날짜',hint:'달력에서 고를 수 없게 됩니다.',f:[[0,'날짜',{t:'date'}]]}},

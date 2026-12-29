@@ -1,0 +1,54 @@
+// 고객 홈페이지의 주문과 결제. 손님은 로그인하지 않고 주문 열쇠로, 판매자와 대표는 로그인으로 확인한다. 금액은 언제나 서버가 공개된 홈페이지에서 다시 구한다.
+import {identity} from '../studio/identity.mjs'
+import {read} from '../studio/database.mjs'
+import {check} from '../studio/workflow.mjs'
+import * as payple from '../pay/payple.mjs'
+import * as engine from '../pay/engine.mjs'
+import * as shop from '../shop/orders.mjs'
+import {expired} from '../studio/ops.mjs'
+const host=req=>'https://'+req.headers.host
+async function window_(req,o,method,token){
+ check(['card','kakao','naver'].includes(method),'결제 수단을 골라 주세요.',400)
+ const p=await engine.beginShop(o,method,token)
+ if(payple.mode()==='mock')return {mock:'/api/pay?window='+p.oid}
+ return {script:payple.script(),form:{clientKey:payple.clientKey(),PCD_PAY_TYPE:'card',PCD_PAY_WORK:'CERT',PCD_CARD_VER:'02',PCD_PAY_METHOD:{card:'appCard',kakao:'kakaoPay',naver:'naverPay'}[method],PCD_PAY_GOODS:p.goods,PCD_PAY_TOTAL:p.amount,PCD_PAY_OID:p.oid,PCD_PAYER_NO:engine.memberNo(p.payer),PCD_PAYER_NAME:o.buyer.n,PCD_PAYER_HP:o.buyer.p,PCD_PAY_ISTAX:'Y',PCD_RST_URL:host(req)+'/api/pay?back='+p.oid}}
+}
+// 결제를 확인하고 있던 주문은 볼 때마다 한 번 더 확인한다
+async function fresh(id){let o=await shop.get(id);if(o.paying&&Date.now()-Date.parse(o.paying.at)>4000){await engine.resolve(o.paying.oid).catch(()=>{});o=await shop.get(id)}return o}
+async function gateOf(o){try{const S=await shop.shopBy(o.key);return shop.gate(S,await shop.shopDoc(o.site))}catch{return {mode:'off',why:'closed'}}}
+async function open(b){const o=await fresh(String(b.id||''));check(shop.allowed(o,b.token),'주문을 확인할 수 없습니다. 주문 번호와 휴대폰 번호로 다시 찾아 주세요.',403);return o}
+const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:'',why:''};return {...v,mode:g.mode,why:g.why}}
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
+ try{
+  check(req.method==='POST'&&req.headers.origin===host(req)&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
+  const b=req.body||{};check(JSON.stringify(b).length<30000,'요청이 너무 큽니다.',400)
+  if(b.op==='quote')return res.json(await shop.quote(b))
+  if(b.op==='place'){const r=await shop.place(b);if(r.mode==='off')return res.json(r);return res.json({...r,pay:await window_(req,await shop.get(r.id),b.method,r.token)})}
+  if(b.op==='view')return res.json(await show(await open(b)))
+  if(b.op==='find')return res.json(await shop.find(String(b.id||'').trim().toUpperCase(),b.phone))
+  if(b.op==='pay'){const o=await open(b),g=await gateOf(o);check(g.mode!=='off','아직 카드로 결제할 수 없습니다. 판매자가 연락드립니다.',409);return res.json({pay:await window_(req,o,b.method,b.token)})}
+  if(b.op==='act'){const o=await open(b);await shop.buyerAct(o,b.act,b,engine.giveBack);return res.json(await show(await shop.get(o.id)))}
+  // 여기부터 로그인
+  const u=await identity(req);check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
+  if(['office','close','payout','config'].includes(b.op)){
+   check(u.role==='owner','대표 전용입니다.',403)
+   if(b.op==='close')await shop.closeWeek();if(b.op==='config')await shop.setConfig(b);if(b.op==='payout')return res.json(await shop.payout(b))
+   return res.json(await shop.office())
+  }
+  const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
+  const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
+  if(!svc||expired(svc))return res.json({none:true,shop:site.shop||''})
+  if(b.op==='setup'){await shop.setup(site.receipt,b);return res.json(await shop.board(svc,b.month))}
+  if(b.op==='board')return res.json(await shop.board(svc,b.month))
+  if(b.op==='order'||b.op==='do'){
+   let o=await fresh(String(b.id||''));check(o.site===site.receipt,'주문을 찾을 수 없습니다.',404)
+   if(b.op==='do'){await shop.sellerAct(o,b.act,b,engine.giveBack);o=await shop.get(o.id)}
+   return res.json(shop.forSeller(o))
+  }
+  check(false,'지원하지 않는 요청입니다.',400)
+ }catch(e){
+  const ok=e.status>=400&&e.status<500;if(!ok)console.error('shop',String(e.message).slice(0,90))
+  return res.status(ok?e.status:503).json({error:ok?e.message:'처리 결과를 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.'})
+ }
+}

@@ -14,7 +14,7 @@ if(process.env.GP_REF){
  https.default.request=fake
 }
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
-const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default}
+const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
 const server=http.createServer(async(q,r)=>{
@@ -30,6 +30,16 @@ const server=http.createServer(async(q,r)=>{
    r.setHeader('Set-Cookie','qa='+cookie.split('=')[1]+'; Path=/; HttpOnly');return r.json({ok:true})
   }
   if(path==='/qa/expire'){await change(s=>{for(const o of s.orders)if(o.trial&&!o.paid)o.trial.end=new Date(Date.now()-1000).toISOString();return {}});return r.json({ok:true})}
+  if(path==='/qa/shops'){ // 결제 디자인을 모두 공개해 주소를 돌려준다
+   const {SPEC}=await mod('studio/site/pay-offers.mjs'),base=Math.floor(Math.random()*8e6)*100,out={},own=x=>({table:'반찬가게',grocer:'과일가게',closet:'의류 쇼핑몰',scene:'소품샵',flower:'꽃집',engrave:'각인 공방',classes:'온라인 강의',night:'온라인 강의',ember:'요가원',plates:'헬스장',reps:'헬스장',onair:'필라테스',floors:'공유오피스'})[x]||(/^pension|^stay/.test(x)?'펜션':'의류 쇼핑몰');let k=0
+   for(const id of [...Object.keys(SPEC),...(query.more||'').split(',').filter(Boolean)]){
+    let cookie='';const api=async(fn,body)=>{let v,c=200;const res={setHeader(k,x){if(/set-cookie/i.test(k))cookie=x.split(';')[0]},status(n){c=n;return this},json(x){v=x;return this},send(x){v=x;return this},end(){return this}};await fns[fn]({method:'POST',query:{},headers:{origin:'https://qa.local',host:'qa.local','content-type':'application/json',cookie},body},res);if(c!==200)throw Error(id+' '+body.action+' '+JSON.stringify(v));return v}
+    await api('/api/account',{op:'register',p:{email:'shop'+(++k)+'-'+randomUUID().slice(0,6)+'@example.invalid',password:randomUUID()}});const [tpl,label]=id.split(':'),orig=!label||label[0]!=='@'
+    const info={shop:'결제시험'+k,owner:'김판매',phone:'010'+String(1e7+base%9e7+k).slice(-8),registration:String(1000000000+base+k)},s=await api('/api/projects',orig?{action:'site.create',way:'sample',template:tpl,asis:!label,industry:label||own(tpl),info}:{action:'site.create',way:'sample',template:tpl,industry:label.slice(1),info});let o=await api('/api/projects',{action:'site.open',id:s.id});await api('/api/projects',{action:'site.save',id:s.id,rev:o.rev,doc:o.draft});o=await api('/api/projects',{action:'site.open',id:s.id})
+    out[id]={id:s.id,key:(await api('/api/projects',{action:'site.publish',id:s.id,rev:o.rev,consent:true,facts:true,prices:true})).order.key,qa:cookie.split('=')[1]}
+   }
+   return r.json(out)
+  }
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
@@ -41,7 +51,8 @@ const server=http.createServer(async(q,r)=>{
   if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
   const login={'menu-photo':'menu-photo.html','studio-photo.js':'studio/photo.js','studio-session.js':'studio/session.js','members.js':'members.js'}[f]
   // 원본 견본에 딸린 사진과 영상. 빌드로 풀리는 묶음 자산은 GP_PUBLIC 폴더에서 찾는다.
-  const site=/^(bike|stay|samples|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null
+  const built=process.env.GP_PUBLIC&&/^(stay|samples|wear|pension)\/[\w./-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)&&fs.statSync(process.env.GP_PUBLIC+'/'+f).isFile()?process.env.GP_PUBLIC+'/'+f:null // 결제를 이어 붙인 빌드본이 있으면 그것을 쓴다
+  const site=built||(/^(bike|stay|samples|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null)
   const src=list[f]||login||site||(f==='projects.html'?'studio/projects.html':null)
   r.setHeader('Access-Control-Allow-Origin','*')
   if(!src&&process.env.GP_PUBLIC&&!path.includes('..')){const R=process.env.GP_PUBLIC,g=[path,path+'.html',path+'/index.html'].map(x=>R+x).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(g){r.setHeader('Content-Type',type[g.split('.').at(-1)]||'application/octet-stream');return r.end(fs.readFileSync(g))}} // 빌드한 화면(제작, 견본 목록)까지 이어서 본다

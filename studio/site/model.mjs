@@ -6,6 +6,7 @@ import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
 import {REFER} from './price.mjs'
+import {cleanPay} from './pay-clean.mjs'
 import {cleanRef,cleanX} from './refer.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
@@ -16,7 +17,7 @@ const uid=()=>'s'+Math.random().toString(36).slice(2,8)
 
 // 업체 정보. ask 값은 업종 팩과 견본이 고른 항목만 단계별로 보여줄 때 쓴다.
 export const INFO={
- shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true,hint:'개인은 본인 이름'},registration:{label:'사업자등록번호',max:12,hint:'사업자만 숫자 10자리, 개인은 비워 두세요'},
+ shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true,hint:'개인은 본인 이름'},registration:{label:'사업자등록번호',max:12,hint:'사업자만 숫자 10자리, 개인은 비워 두세요'},mailorder:{label:'통신판매업신고번호',max:40,hint:'온라인으로 파는 분만. 예: 제2026-서울강남-0000호'},
  phone:{label:'대표 연락처',max:18,must:true,kind:'tel'},email:{label:'이메일',max:100,kind:'email'},address:{label:'사업장 주소',max:120},
  hours:{label:'영업시간',max:80,hint:'예: 평일 10:00–19:00'},closed:{label:'휴무일',max:60},slogan:{label:'대표 슬로건',max:60},intro:{label:'업체 소개',max:400,kind:'long'},
  place:{label:'네이버 플레이스',max:350,kind:'url',hosts:['naver.com','naver.me']},kakao:{label:'카카오톡 채널',max:300,kind:'url',hosts:['kakao.com']},
@@ -130,7 +131,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanPay(raw.pay),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.

@@ -5,12 +5,15 @@ import {check,digest} from '../studio/workflow.mjs'
 import {day} from '../studio/cycles.mjs'
 import * as payple from './payple.mjs'
 import * as ledger from './ledger.mjs'
-export const oidOk=v=>/^GP[CM][A-Z0-9]{20,30}$/.test(String(v||''))
+import * as shop from '../shop/orders.mjs'
+export const oidOk=v=>/^GP[CMS][A-Z0-9]{20,30}$/.test(String(v||''))
 const key=oid=>'doc-'+digest('pay|'+oid),cardKey=order=>'doc-'+digest('paycard|'+order)
 const now=()=>new Date().toISOString(),state=async()=>(await read()).value
 export const attempt=async oid=>{const v=(await read(key(oid))).value;return v?.oid?v:null}
 const mark=(oid,fn)=>change(v=>{check(v,'결제 기록이 없습니다.',404);return fn(v)||{}},key(oid))
 export const memberNo=uid=>BigInt('0x'+digest('payer|'+uid).slice(0,14)).toString()
+// 결과를 적는 곳. 구조픽 주문은 ledger.mjs, 고객 홈페이지에서 들어온 주문(GPS)은 shop/orders.mjs 이다.
+const book=p=>p.type==='shop'?shop.book(p):{lock:()=>change(s=>ledger.lock(s,p)),unlock:()=>change(s=>ledger.unlock(s,p)),settle:()=>change(s=>ledger.settle(s,p)),refund:r=>change(s=>ledger.refund(s,p,r)),warn:m=>change(s=>ledger.warn(s,p,m))}
 const log=(what,e)=>console.warn('pay',what,String(e?.message||e).slice(0,80))
 
 export async function begin(u,id,what){
@@ -31,6 +34,14 @@ export async function begin(u,id,what){
  await change(v=>{check(!v);return {value:p}},key(p.oid))
  return p
 }
+// 고객 홈페이지 주문. 손님은 로그인하지 않으므로 주문 문서와 주문 열쇠로 확인한 뒤에 부른다(api/shop.js).
+export async function beginShop(o,method,token){
+ check(payple.mode()!=='off','카드 결제는 아직 준비 중입니다.',409)
+ if(o.paying){await resolve(o.paying.oid).catch(e=>log('resolve',e));o=await shop.get(o.id);check(!o.paying,'앞서 진행한 결제를 확인하고 있습니다. 잠시 후 다시 확인하세요.',409)}
+ check(['wait','asked'].includes(o.state),'결제할 수 있는 상태가 아닙니다. 새로고침 후 확인하세요.',409)
+ const p={oid:'GPS'+randomUUID().replaceAll('-','').slice(0,26).toUpperCase(),order:o.id,uid:o.uid,at:now(),state:'ready',type:'shop',amount:o.total,method,token,payer:'shop|'+o.buyer.p,goods:(o.seller.name+' '+(o.lines[0]?.n||'')+(o.lines.length>1?' 외 '+(o.lines.length-1)+'건':'')).replace(/[^0-9A-Za-z가-힣 ]/g,' ').replace(/\s+/g,' ').trim().slice(0,40)}
+ await change(v=>{check(!v);return {value:p}},key(p.oid));return p
+}
 // 결제창이 돌려준 값. 금액과 주문을 서버 기록과 대조하고, 잠근 뒤에만 승인을 요청한다.
 export async function back(oid,f){
  const p=await attempt(oid);check(p,'결제 기록이 없습니다.',404)
@@ -42,7 +53,7 @@ export async function back(oid,f){
   check(f.PCD_PAY_OID===oid&&Number(f.PCD_PAY_TOTAL)===v.amount&&f.PCD_AUTH_KEY&&f.PCD_PAY_REQKEY,'결제 금액이 주문과 다릅니다. 결제하지 않았습니다.',409)
   v.state='approving';v.tried=now()
  })
- try{await change(s=>ledger.lock(s,p))}catch(e){await fail(oid,{code:'LOCK',msg:e.status?e.message:'주문을 확인하지 못했습니다.'});throw e}
+ try{await book(p).lock()}catch(e){await fail(oid,{code:'LOCK',msg:e.status?e.message:'주문을 확인하지 못했습니다.'});throw e}
  return approve(oid,()=>payple.confirm(String(f.PCD_AUTH_KEY),String(f.PCD_PAY_REQKEY)))
 }
 async function approve(oid,call){
@@ -57,7 +68,7 @@ async function fail(oid,r){
  const b=await attempt(oid);if(b?.type==='bill'&&/^AUTH/.test(r.code)){await change(()=>({value:{gone:now()}}),key(oid));await change(s=>ledger.unlock(s,b));return {...b,state:'failed',msg:r.msg}}
  await mark(oid,v=>{if(['ready','approving','unknown'].includes(v.state)){v.state='failed';v.code=r.code;v.msg=r.msg}})
  const p=await attempt(oid)
- if(p.state==='failed')await change(s=>p.type==='bill'?ledger.failed(s,p,r):ledger.unlock(s,p))
+ if(p.state==='failed')await (p.type==='bill'?change(s=>ledger.failed(s,p,r)):book(p).unlock(r))
  return p
 }
 // 돈이 빠져나간 것이 확인된 뒤. 주문에 적지 못하면(그사이 취소 등) 받은 돈을 바로 돌려준다.
@@ -65,16 +76,16 @@ async function finish(oid,r){
  await mark(oid,v=>{if(v.state!=='paid'){v.state='paid';v.paid={paidAt:r.paidAt,card:r.card,num:r.num,no:r.no,receipt:r.receipt};v.refunded=0;v.refunds=[]}})
  const p=await attempt(oid)
  if(p.applied)return p
- try{await change(s=>ledger.settle(s,p))}catch(e){
+ try{await book(p).settle()}catch(e){
   if(!e.status)throw e // 저장소 장애: 결제 기록은 남아 있고 다음 확인 때 다시 적는다
-  log('give back',e);await mark(oid,v=>{v.orphan=e.message});await change(s=>ledger.unlock(s,p))
+  log('give back',e);await mark(oid,v=>{v.orphan=e.message});await book(p).unlock()
   await orphan(oid);return attempt(oid)
  }
  await mark(oid,v=>{v.applied=true});return attempt(oid)
 }
 async function orphan(oid){
  const p=await attempt(oid),left=p.amount-(p.refunded||0)
- try{if(left>0)await giveBack(oid,left)}catch(e){log('give back failed',e);await change(s=>ledger.warn(s,p,'결제됐지만 주문에 반영하지 못했고 자동 취소도 되지 않았습니다. 페이플 관리자에서 취소해 주세요. '+oid))}
+ try{if(left>0)await giveBack(oid,left)}catch(e){log('give back failed',e);await book(p).warn('결제됐지만 주문에 반영하지 못했고 자동 취소도 되지 않았습니다. 페이플 관리자에서 취소해 주세요. '+oid)}
 }
 // 확실하지 않은 결제를 페이플 거래내역으로 확인한다. 알림, 화면 새로고침, 매일 아침 확인이 모두 여기로 온다.
 export async function resolve(oid){
@@ -102,7 +113,7 @@ async function sync(oid,seen){
   })
  }
  p=await attempt(oid)
- if(p.state==='paid'&&p.applied)for(const r of p.refunds.filter(r=>!r.applied)){await change(s=>ledger.refund(s,p,r));await mark(oid,v=>{const q=v.refunds.find(q=>q.ref===r.ref);if(q)q.applied=true})}
+ if(p.state==='paid'&&p.applied)for(const r of p.refunds.filter(r=>!r.applied)){await book(p).refund(r);await mark(oid,v=>{const q=v.refunds.find(q=>q.ref===r.ref);if(q)q.applied=true})}
  return attempt(oid)
 }
 export async function giveBack(oid,amount){
@@ -115,7 +126,7 @@ export async function giveBack(oid,amount){
  if(!r||!r.ok){const q=await sync(oid);check(!q.refunding,'취소 결과를 확인하고 있습니다. 잠시 후 새로고침하세요.',409);return q}
  await mark(oid,v=>{if(v.refunding){v.refunds.push({ref:'취소 '+oid+'-'+(v.refunds.length+1),amount,at:now(),by:'refund'});v.refunded=(v.refunded||0)+amount;delete v.refunding}})
  const q=await attempt(oid)
- if(q.applied)for(const x of q.refunds.filter(x=>!x.applied)){await change(s=>ledger.refund(s,q,x));await mark(oid,v=>{const y=v.refunds.find(y=>y.ref===x.ref);if(y)y.applied=true})}
+ if(q.applied)for(const x of q.refunds.filter(x=>!x.applied)){await book(q).refund(x);await mark(oid,v=>{const y=v.refunds.find(y=>y.ref===x.ref);if(y)y.applied=true})}
  return attempt(oid)
 }
 // 자동결제 카드. 빌링키는 이 문서에만 두고 주문이나 화면에는 카드사와 가린 번호만 적는다.
@@ -157,6 +168,7 @@ export async function daily(){
  if(payple.mode()==='off')return out
  let s=await state()
  for(const o of [...s.orders,...s.creditOrders])if(o.paying&&Date.now()<until){await resolve(o.paying.oid).catch(e=>log('resolve',e));out.checked++}
+ for(const oid of await shop.pending().catch(()=>[]))if(Date.now()<until){await resolve(oid).catch(e=>log('resolve',e));out.checked++}
  s=await state()
  for(const o of s.orders){
   if(o.plan?.auto?.on&&(o.plan.stop||o.status==='취소됨')){await change(s=>ledger.quit(s,o.receipt,'','갱신 중단'));await forget(o.receipt);continue}
