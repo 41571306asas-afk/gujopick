@@ -38,7 +38,7 @@ with sync_playwright() as p:
             if shots:g.screenshot(path=f'{shots}/see-{mode}-{shop}.png')
             tabs=g.locator('[data-tab]').evaluate_all('e=>e.map(x=>x.dataset.tab)');ok(N+'고객과 같은 메뉴',{'ops','leads','history'}<=set(tabs),tabs)
             for x in tabs:g.locator(f'[data-tab={x}]').click();g.wait_for_timeout(350);(shots and i==made[0]) and x in('ops','leads','history','info') and g.wait_for_timeout(500) is None and g.screenshot(path=f'{shots}/tab-{mode}-{x}.png')
-            g.locator('[data-tab=leads]').click();g.wait_for_timeout(500);t=g.inner_text('.panel');ok(N+'문의함은 건수만',('새 문의 1건' if shop=='한강식당' else '새 문의 0건') in t and '비밀' not in t,t)
+            g.locator('[data-tab=leads]').click();g.wait_for_timeout(500);t=g.inner_text('.panel');ok(N+'문의함은 건수만',('새 문의 1건' if shop=='한강식당' else '새 문의는 없습니다') in t and '비밀' not in t,t)
             g.locator('[data-tab=ops]').click();g.wait_for_timeout(700);t=g.inner_text('.panel');ok(N+'운영에 방문 횟수','방문' in t and '오늘' in t and '아직 알림을 켜지' in t,t)
             # 이것저것 고쳐 본다
             g.locator('[data-tab=info]').click();g.wait_for_timeout(300);f=g.locator('.panel [name=shop]').first;f.fill('바꾼이름');f.blur();g.wait_for_timeout(300)

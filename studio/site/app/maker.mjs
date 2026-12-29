@@ -1,5 +1,6 @@
 // 고객 시작 화면: 내 홈페이지 목록 → 업종 적기 → 디자인 고르기 → 가게 이름 넣고 바로 보기 → 편집. 첫 화면은 start.mjs 에 있다. 사진은 원하는 고객만 먼저 넣는다.
-import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos,LOGIN,JOIN} from './kit.mjs'
+import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos,LOGIN,JOIN,TRYHOST} from './kit.mjs'
+import {DEMO,Q,sample} from './people-sample.mjs'
 import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
 import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
@@ -23,7 +24,7 @@ const packages=new Map()
 async function pkgOf(id){if(!packages.has(id))packages.set(id,(await api('site.template',{template:id})).pkg);return packages.get(id)}
 const bar=(title,back)=>`<header class="bar">${back?`<a class="ic" href="${back}" aria-label="뒤로">${ic('back','').match(/<svg.*svg>/)[0]}</a>`:''}<b>${h(title)}</b><span class="sp"></span><a href="/projects.html">내 프로젝트</a></header>`
 const flags={new:'신규',popular:'인기',recommended:'추천'}
-const guest=()=>me?.role==='guest',TRY=/\.vercel\.app$|^localhost$|^127\./.test(location.hostname)
+const guest=()=>me?.role==='guest',TRY=TRYHOST
 async function boot(){
  if(me)return true
  try{const r=await api('site.catalog');me=r.user;templates=r.templates;return true}catch(e){
@@ -65,17 +66,17 @@ async function route(){
 }
 // ---- 총관리자가 고객의 관리 화면을 그대로 보기. 서버에는 읽기만 부탁하므로 무엇을 눌러도 고객 홈페이지는 바뀌지 않는다.
 async function see(id){
- let got;try{got=await api('own.see',{id,do:'open'})}catch(e){app.innerHTML=bar('고객 화면 보기')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`;return}
+ const ask1=DEMO?sample:api;let got;try{got=await ask1('own.see',{id,do:'open'})}catch(e){app.innerHTML=bar('고객 화면 보기')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`;return}
  holdPhotos(true)
- const NO='보기 전용이라 바꿀 수 없습니다.',look=(d,b)=>api('own.see',{id,do:d,...(b?.v!==undefined?{v:b.v}:{})})
- const trial={view:true,tpl:'',hash:'#/see/'+id,back:h('/maker-admin.html#/person/'+got.who),backLabel:'고객 정보로',saved:'보기 전용',bells:got.bells,
-  note:`<div class="trying seeing"><p><b>${h(got.email||'고객')} 님의 관리 화면입니다.</b> 눌러 보셔도 고객 홈페이지에는 저장되지 않습니다.</p>${ic('x','안내 닫기','data-note')}</div>`,
+ const NO='보기 전용이라 바꿀 수 없습니다.',look=(d,b)=>ask1('own.see',{id,do:d,...(b?.v!==undefined?{v:b.v}:{})})
+ const trial={view:true,tpl:'',hash:'#/see/'+id,back:h('/maker-admin.html'+Q+'#/person/'+got.who),backLabel:'고객 정보로',saved:'보기 전용',bells:got.bells,
+  note:`<div class="trying seeing"><p><b>${h(got.email||'고객')} 님의 관리 화면입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'눌러 보셔도 고객 홈페이지에는 저장되지 않습니다.'}</p>${ic('x','안내 닫기','data-note')}</div>`,
   save(){toast('보기 전용이라 게시할 수 없습니다.')},
   async api(act,b={}){
    if(act==='site.open')return structuredClone(got)
    if(act==='site.save')return {rev:b.rev+1}
    if(['site.version','site.stats','site.qr'].includes(act))return look(act.slice(5),b)
-   if(act==='site.leads')throw Error('새 문의 '+got.leads+'건이 있습니다. 손님의 이름과 연락처가 들어 있어 여기서는 내용을 보여 드리지 않습니다.')
+   if(act==='site.leads')throw Error((got.leads?'새 문의 '+got.leads+'건이 있습니다.':'새 문의는 없습니다.')+' 손님의 이름과 연락처가 들어 있어 여기서는 내용을 보여 드리지 않습니다.')
    if(['site.catalog','site.template'].includes(act))return api(act,b)
    throw Error(NO)
   }}
