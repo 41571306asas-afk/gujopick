@@ -1,5 +1,5 @@
 // 고객 시작 화면: 내 홈페이지 목록 → 견본 → 업종 → 완성된 모습 확인 → 업체명과 연락처 → 편집. 사진은 원하는 고객만 먼저 넣는다.
-import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField} from './kit.mjs'
+import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,holdPhotos,heldPhotos,sendPhotos,dropPhotos} from './kit.mjs'
 import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
 import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
@@ -7,6 +7,7 @@ import {blocks} from '../blocks.mjs'
 import {openEditor} from './edit.mjs'
 import {WAYS,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
+import {tryDoc,homeOf,ownInfo} from '../try.mjs'
 const app=$('#app');let me,templates,W=null,editor=null
 // step: way 방법, trade 업종, tpl 견본, url 참고 주소, name 업체, photos 사진, see 확인
 const blank=()=>({step:'way',way:'',tpl:null,pkg:null,industry:'',choice:'',url:'',refer:null,fail:null,turn:0,info:{},photos:{},logoColor:true,color:null})
@@ -28,7 +29,7 @@ async function boot(){
 async function enter(btn){btn.disabled=true;btn.textContent='들어가는 중입니다';const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).catch(()=>null);if(r?.ok){me=null;return boot()}btn.disabled=false;btn.textContent='바로 시험해 보기';toast('들어가지 못했습니다. 잠시 뒤 다시 눌러 주세요.');return false}
 const LOGIN='/menu-photo?next=maker#/auth',saveNext=()=>{keepW();try{sessionStorage.setItem('gp-maker-next',location.hash||'#/new')}catch{}}
 function login(why,then){
- saveNext();const d=dialog(`<div class="dlg"><h2>로그인하고 이어서 할게요</h2><p>${h(why)} 지금까지 고른 내용은 그대로 남아 있습니다.</p><div class="acts" style="justify-content:flex-start"><a class="btnlike" href="${LOGIN}">로그인 · 회원가입</a><button type="button" data-close>나중에</button></div>${TRY?'<hr class="sep"><p class="hint">시험용 화면이라 아이디 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><button type="button" class="ghost" data-guest>바로 시험해 보기</button>':''}</div>`)
+ saveNext();const d=dialog(`<div class="dlg"><h2>로그인하고 이어서 할게요</h2><p>${h(why)} 지금까지 한 내용은 그대로 남아 있습니다.</p><div class="acts" style="justify-content:flex-start"><a class="btnlike" href="${LOGIN}">로그인 · 회원가입</a><button type="button" data-close>나중에</button></div>${TRY?'<hr class="sep"><p class="hint">시험용 화면이라 아이디 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><button type="button" class="ghost" data-guest>바로 시험해 보기</button>':''}</div>`)
  $('[data-guest]',d)?.addEventListener('click',async e=>{if(await enter(e.target)){d.close();then()}})
 }
 function loginPage(){
@@ -38,8 +39,10 @@ function loginPage(){
 async function route(){
  $('.toast')?.remove()
  if(editor){const ok=await editor.close();editor=null;if(!ok)return}
+ holdPhotos(false)
  if(!await boot())return
  const [,page,id,...more]=location.hash.split('/')
+ if(page==='try'&&id)return tryOut(id)
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb});if(!editor)location.hash='#/';return}
  if(page==='new'){
@@ -52,6 +55,45 @@ async function route(){
   }else if(!W){find=cat='';W=await backW()||blank()}
   return wizard()}
  return home()
+}
+// ---- 견본 바로 고쳐 보기: 로그인 전에도 견본 그대로 열어 고친다. 고친 내용과 사진은 이 기기에만 두고, 저장하기를 누르면 내 홈페이지로 옮긴다.
+const tryKey=id=>'gp-try-'+id,WANT='gp-try-want'
+const held=id=>{try{const d=JSON.parse(localStorage.getItem(tryKey(id))||'null');return d&&Date.now()-d.at<604800000&&d.doc?.tpl?.id===id?d.doc:null}catch{return null}}
+async function tryOut(id){
+ let pkg,base;try{if(!templates.some(t=>t.id===id&&t.engine===2))throw Error('견본을 찾지 못했습니다. 다른 견본을 골라 주세요.');pkg=await pkgOf(id);base=tryDoc(pkg)}catch(e){toast(e.message);return location.replace('#/new/sample')}
+ const O=pkg.kind==='orig'?{tpl:pkg}:{},was=held(id),first=was?{...was,tpl:base.tpl}:base;let done=false
+ holdPhotos(true);if(was)await heldPhotos(was)
+ const from=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(maker|menu-photo)/.test(u.pathname)?u.pathname+u.search:''}catch{return ''}})()
+ const trial={tpl:id,back:h(from||'/order.html#samples'),
+  note:`<div class="trying"><p><b>견본을 직접 고쳐보는 중이에요.</b> 글자나 사진을 눌러 바꿔 보세요.</p><a href="#/new/${h(id)}">내 업종 내용으로 채우기</a>${ic('x','안내 닫기','data-note')}</div>`,
+  save:get=>keepTry(id,pkg,get,()=>{done=true}),
+  async api(act,b={}){
+   if(act==='site.open')return {...O,site:{way:'sample',price:WAYS.sample.price,order:null},rev:1,draft:structuredClone(first),schema:pkg.schema||null,live:null,history:[],leads:0,same:false}
+   if(act==='site.save'){if(!done)try{localStorage.setItem(tryKey(id),JSON.stringify({at:Date.now(),doc:b.doc}))}catch{throw Object.assign(Error('이 기기에 보관할 공간이 모자랍니다. 저장하기를 눌러 주세요.'),{status:413})}return {rev:b.rev+1}}
+   if(act==='site.version')return {...O,doc:structuredClone(base)}
+   if(act==='site.reset')return {rev:b.rev+1,draft:structuredClone(base)}
+   return api(act,b)
+  }}
+ editor=await openEditor(app,'try-'+id,{templates,thumb,trial});if(!editor)return location.replace('#/new/sample')
+ $('[data-note]')?.addEventListener('click',()=>$('.trying').remove())
+ let want='';try{want=sessionStorage.getItem(WANT);sessionStorage.removeItem(WANT)}catch{}
+ if(want===id&&!guest())$('.bar .go').click()
+ else if(was)toast('지난번에 고치던 내용을 이어서 엽니다.')
+}
+async function keepTry(id,pkg,get,close){
+ if(guest()){try{sessionStorage.setItem(WANT,id)}catch{}return login('고친 견본을 내 홈페이지로 저장하려면 로그인이 필요합니다.',()=>keepTry(id,pkg,get,close))}
+ const mine=ownInfo(get().info,pkg),d=dialog(`<form class="dlg"><h2>내 홈페이지로 저장할게요</h2><p>고친 내용을 그대로 옮깁니다. 저장은 무료이고, 공개하기 전에는 손님에게 보이지 않습니다.</p>${infoField('shop',mine.shop||me.shop)}${infoField('phone',mine.phone||'')}<div class="acts"><button type="button" data-close>취소</button><button class="go">저장하기</button></div></form>`)
+ let made='';$('form',d).onsubmit=async e=>{
+  e.preventDefault();const f=e.target,b=$('.go',f),shop=f.shop.value.trim(),phone=f.phone.value.trim()
+  if(!shop||!cleanInfo({shop}).shop)return toast('업체 이름을 입력해 주세요.');if(!/^\d{8,12}$/.test(phone.replace(/\D/g,''))||!cleanInfo({phone}).phone)return toast('대표 연락처를 확인해 주세요.')
+  b.disabled=true;b.textContent='저장하는 중'
+  try{
+   const info={...mine,shop,phone},doc=await sendPhotos({...get(),info},(n,all)=>b.textContent=`사진 올리는 중 ${n}/${all}`)
+   made||=(await api('site.create',{way:'sample',asis:true,template:id,industry:homeOf(id),info})).id
+   const o=await api('site.open',{id:made});await api('site.save',{id:made,rev:o.rev,doc:{...doc,tpl:o.draft.tpl}})
+   close();try{localStorage.removeItem(tryKey(id))}catch{}dropPhotos();d.close();location.hash='#/edit/'+made;toast('내 홈페이지에 저장했습니다. 이어서 고치고, 준비되면 게시해 주세요.','',null,7000)
+  }catch(x){if(x.status===401){me=null;d.close();await boot();return keepTry(id,pkg,get,close)}toast(x.message);b.disabled=false;b.textContent='저장하기'}
+ }
 }
 async function home(){
  W=null;dropW()

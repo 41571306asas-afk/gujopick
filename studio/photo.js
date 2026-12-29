@@ -33,7 +33,9 @@ window.buyPlan=id=>run(async()=>{
 })
 // 홈페이지 편집기에서 로그인하러 온 경우 원래 화면으로 돌려보낸다. 이동할 곳은 편집기 한 곳으로 고정한다.
 function toMaker(){
- if(new URLSearchParams(location.search).get('next')!=='maker')return false
+ const next=new URLSearchParams(location.search).get('next')
+ if(next==='hot'){if(user?.role!=='owner')return false;location.replace('/order.html?hot=1#structures');return true} // '지금 뜨는 HOT' 바꾸러 온 관리자
+ if(next!=='maker')return false
  let back='';try{back=sessionStorage.getItem('gp-maker-next')||'';sessionStorage.removeItem('gp-maker-next')}catch{}
  location.replace('/maker.html'+(/^#\/[a-zA-Z0-9\/-]{0,80}$/.test(back)?back:''));return true
 }

@@ -20,10 +20,13 @@ async def one(br,id):
   if 'unsplash' in u:return await r.fulfill(status=200,content_type='image/webp',body=PH,headers={'Access-Control-Allow-Origin':'*'})
   await r.abort()
  await cx.route('**/*',rt);pg.on('pageerror',lambda e:err.append(str(e)[:200]));pg.on('console',lambda m:err.append(m.text[:200]) if m.type=='error' and 'ERR_FAILED' not in m.text else None)
- await pg.goto(B+'/qa/login');await pg.goto(B+'/maker.html#/new/'+id);await pg.wait_for_selector('form [name=shop]')
+ await pg.goto(B+'/qa/login');await pg.goto(B+'/maker.html#/try/'+id);await pg.wait_for_selector('.ed.try .frame');await pg.click('.bar .go');await pg.wait_for_selector('dialog form [name=shop]')
  info=dict(shop='바람결상회',phone='010-2222-3333',address='강원 양양군 현남면 1',hours='매일 09:00–21:00')
- for k,v in info.items():await pg.fill(f'form [name={k}]',v)
- await pg.click('[data-next]');await pg.wait_for_selector('.ed .frame');await pg.wait_for_timeout(1500)
+ for k in ('shop','phone'):await pg.fill(f'dialog form [name={k}]',info[k])
+ await pg.click('dialog form .go');await pg.wait_for_selector('.ed:not(.try) .frame');await pg.wait_for_timeout(1500)
+ await pg.click('[data-tab=info]')
+ for k in ('address','hours'):await pg.fill(f'[data-info] [name={k}]',info[k]);await pg.press(f'[data-info] [name={k}]','Tab')
+ await pg.wait_for_timeout(1500);await pg.click('[data-tab=text]')
  fr=lambda:[f for f in pg.frames if f.parent_frame==pg.main_frame][-1]
  body=lambda:fr().evaluate('document.body.innerText')
  save=lambda:pg.wait_for_function("document.querySelector('.st').textContent==='저장됨'",timeout=9000)
@@ -56,7 +59,7 @@ async def one(br,id):
  before=await pg.evaluate("document.querySelector('[data-a=undo]').disabled");check(id,'되돌리기 켜짐',not before)
  # 게시
  for n in range(3):
-  await pg.click('[data-a=publish]');await pg.wait_for_selector('dialog[open]')
+  await pg.click('.go[data-a=publish]');await pg.wait_for_selector('dialog[open]')
   if await pg.locator('dialog [name=owner]').count():
    await pg.fill('dialog [name=owner]','김하늘');await pg.fill('dialog [name=registration]',REG);await pg.click('dialog .go');await pg.wait_for_timeout(500)
   if await pg.locator('dialog [name=owner]').count()==0:break

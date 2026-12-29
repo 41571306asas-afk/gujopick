@@ -111,6 +111,8 @@ o=await api('a',{action:'site.open',id});o.draft.sections[0].d.title='정식 운
 await change(s=>{s.orders.find(o=>o.site===id).test=false;return {}});v=await visit({trial:pub});assert(v.body.includes('rel="canonical" href="https://gujo.me/site/'+pub));assert.match(v.head['x-robots-tag'],/index, follow/);assert((await visit({trial:pub,map:'1'})).body.includes('<urlset'))
 await act('a','requestDomain',{domain:'store.example.com'})
 await change(s=>{s.orders.find(o=>o.site===id).custom.active=true;return {}});v=await visit({website:'store.example.com'});assert(v.body.includes('https://store.example.com/')&&v.body.includes('data-lead="/lead"')&&v.body.includes('/image/'));assert.equal((await lead({lead:'host',website:'store.example.com'},{...q,message:'도메인 문의'})).status,200)
+// 견본을 그대로 고쳐 보다가 저장한 경우: 업종 글로 갈아 끼우지 않은 견본에서 시작한다.
+for(const [template,industry] of [['cinematic','주막'],['class','애견미용실']]){const x=await api('a',{action:'site.create',way:'sample',asis:true,template,industry,info:{shop:'바람결상회',phone:'032-555-0101'}}),o=await api('a',{action:'site.open',id:x.id});assert.equal(o.draft.tpl.id,template);assert(!o.draft.auto);assert.equal(o.draft.info.shop,'바람결상회');assert.equal(o.site.price,99000);assert.deepEqual((await api('a',{action:'site.version',id:x.id,v:'base'})).doc,o.draft);await api('a',{action:'site.remove',id:x.id})}
 const dup=await api('b',{action:'site.create',template:'mall',industry:'카페',info});const dd=await api('b',{action:'site.open',id:dup.id});await api('b',{action:'site.publish',id:dup.id,rev:dd.rev,consent:true},409) // 같은 사업자번호
 console.log('PASS trial end, extension, deposit, approval, live edit, indexing, domain')
 

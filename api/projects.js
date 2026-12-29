@@ -19,6 +19,8 @@ export default async function handler(req,res){
   if(req.method==='GET'&&(req.query?.trial||req.query?.website))return await serveTrial(req,res,read)
   // 지금 뜨는 HOT 다섯 개. 누구나 보는 목록이라 1분 동안 서버 앞단에 담아 두고 나눠 준다.
   if(req.method==='GET'&&req.query?.hot==='1'){const ids=await hotList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json({ids})}
+  // 관리자에게만 '노출 교체' 단추를 보이려고 묻는다. 로그인하지 않은 손님은 바로 아니라고 답하고, 저장 권한은 hot.save 에서 다시 확인한다.
+  if(req.method==='GET'&&req.query?.hot==='me'){const u=await identity(req);return res.json(u?.role==='owner'?{admin:true,ids:await hotList()}:{admin:false,user:!!u})}
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)

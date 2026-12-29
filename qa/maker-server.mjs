@@ -44,6 +44,7 @@ const server=http.createServer(async(q,r)=>{
   const site=/^(bike|stay|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null
   const src=list[f]||login||site||(f==='projects.html'?'studio/projects.html':null)
   r.setHeader('Access-Control-Allow-Origin','*')
+  if(!src&&process.env.GP_PUBLIC&&!path.includes('..')){const R=process.env.GP_PUBLIC,g=[path,path+'.html',path+'/index.html'].map(x=>R+x).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(g){r.setHeader('Content-Type',type[g.split('.').at(-1)]||'application/octet-stream');return r.end(fs.readFileSync(g))}} // 빌드한 화면(제작, 견본 목록)까지 이어서 본다
   if(!src)return r.status(404).end('not found')
   r.setHeader('Content-Type',type[src.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
  }catch(e){console.error(e);if(!r.headersSent)r.status(500).json({error:String(e.message)})}

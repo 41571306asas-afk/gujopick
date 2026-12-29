@@ -20,7 +20,25 @@ export const ask=(title,body,ok)=>new Promise(res=>{const d=dialog(`<div class="
 // ---- 사진: 원본은 따로 올려 두고, 보정본을 화면에 쓴다.
 const cache=new Map()
 export const url=src=>/^media:/.test(src)?stockUrl(src.slice(6),false)||'/tpl/media/'+src.slice(6)+'-s.webp':src?cache.get(src)||'/api/studio?id='+src:''
-export async function putPhoto(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
+// 로그인 전 고쳐 보기: 사진을 서버에 올리지 않고 이 기기에만 둔다. 저장할 때 한꺼번에 올린다.
+let held=null
+const box=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('gp-try',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>{q.result.close();ok(r?.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}})
+const keysIn=doc=>[...new Set(JSON.stringify(doc).match(/img-[a-f0-9]{64}/g)||[])]
+export const holdPhotos=on=>{held=on?new Map():null}
+export async function heldPhotos(doc){for(const k of keysIn(doc)){const v=await box('readonly',s=>s.get(k)).catch(()=>null);if(v){held?.set(k,v);cache.set(k,v)}}}
+// 이 기기에 둔 사진을 내 계정으로 올리고 문서 안의 사진 번호를 새 번호로 바꾼다.
+export async function sendPhotos(doc,say=()=>{}){
+ const keys=keysIn(doc);let text=JSON.stringify(doc),n=0
+ for(const k of keys){const src=held?.get(k)||await box('readonly',s=>s.get(k)).catch(()=>null);if(!src)throw Error('이 기기에 둔 사진을 찾지 못했습니다. 사진을 다시 넣어 주세요.');say(++n,keys.length);const to=await upload(src);text=text.split(k).join(to)}
+ return JSON.parse(text)
+}
+export const dropPhotos=()=>box('readwrite',s=>s.clear()).catch(()=>{})
+export async function putPhoto(src){
+ if(!held)return upload(src)
+ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src)),k='img-'+[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')
+ held.set(k,src);cache.set(k,src);await box('readwrite',s=>s.put(src,k)).catch(()=>{});return k
+}
+async function upload(src){const r=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'file',src})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)throw Error(j.error||'사진을 올리지 못했습니다.');cache.set(j.key,src);return j.key}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 읽지 못했습니다. JPG, PNG, WebP 파일을 골라 주세요.'));i.src=src})
 // 해상도, 흐림, 밝기 검사와 자동 초점. 초점은 윤곽이 많이 모인 곳으로 잡는다.
 export function inspect(img,spec){

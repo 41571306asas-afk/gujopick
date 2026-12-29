@@ -10,17 +10,24 @@ export function bridge(){
  const keyOf=n=>{for(let p=n.previousSibling;p;p=p.previousSibling)if(p.nodeType===8){if(p.data==='/gp')return null;const m=/^gp:(.+)$/.exec(p.data);if(m)return m[1]}return null}
  const zoneOf=e=>{for(let p=e;p&&p!==d.body;p=p.parentElement){if(p.dataset?.gps!==undefined)return +p.dataset.gps;for(let i=0;i<Z.length;i++)if(Z[i]&&p.matches(Z[i]))return i}return -1}
  const back=e=>{const m=/url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage||'');return m?m[1]:null}
- const look=(x,y)=>{
-  const stack=d.elementsFromPoint(x,y).filter(e=>!e.closest('#gp-hint')),n=textAt(x,y,stack),pic=stack.find(e=>e.tagName==='IMG'||e.tagName==='VIDEO'||e!==d.body&&e!==d.documentElement&&back(e)),top=n?n.parentElement:pic||stack[0];if(!top)return null
+ // 영상이나 3D 위에 얹은 제목은 누르면 아래로 통과하게 만들어져 있다(pointer-events:none). 찾는 동안만 잡히게 하고, 투명해서 안 보이는 것은 뺀다.
+ const lift=d.createElement('style');lift.textContent='[data-gpn]{pointer-events:auto!important}';d.head.append(lift);const off=v=>{if(lift.sheet)lift.sheet.disabled=v};off(true)
+ let marked=0;const mark=now=>{if(!now&&Date.now()-marked<900)return;for(const e of d.body.getElementsByTagName('*')){const no=getComputedStyle(e).pointerEvents==='none';if(no!==e.hasAttribute('data-gpn'))e.toggleAttribute('data-gpn',no)}marked=Date.now()}
+ const clear=e=>{let o=1;for(let p=e;p&&p!==d.documentElement;p=p.parentElement)o*=+getComputedStyle(p).opacity;return o>.05}
+ const under=(x,y,now)=>{mark(now);off(false);const L=d.elementsFromPoint(x,y);off(true);return L.filter(e=>!e.closest('#gp-hint')&&(!e.closest('[data-gpn]')||clear(e)))}
+ // 낱말마다 쪼개 움직이는 글이나 계산된 금액은 감싼 글로 찾는다.
+ const around=n=>{const out=[];for(let p=n.parentElement,i=0;p&&p!==d.body&&i<8;p=p.parentElement,i++){const t=(p.textContent||'').replace(/\s+/g,' ').trim();if(t.length>500)break;if(t!==out.at(-1))out.push(t)}return out}
+ const look=(x,y,now)=>{
+  const stack=under(x,y,now),n=textAt(x,y,stack),pic=stack.find(e=>e.tagName==='IMG'||e.tagName==='VIDEO'||e!==d.body&&e!==d.documentElement&&back(e)),top=n?n.parentElement:pic||stack[0];if(!top)return null
   const card=top.closest('[data-gpr]'),law=top.closest('#gp-law'),r=(n?(()=>{const g=d.createRange();g.selectNodeContents(n.parentElement);return g})():top).getBoundingClientRect()
-  return {el:top,data:{x,y,law:!!law,text:n?n.data.replace(/\s+/g,' ').trim():'',full:n?(n.parentElement.innerText||'').trim().slice(0,400):'',key:n?keyOf(n):null,img:!n&&pic?{tag:pic.tagName,key:pic.dataset.gpi||null,src:pic.tagName==='IMG'?pic.getAttribute('src'):pic.tagName==='VIDEO'?'':back(pic)}:null,under:n&&pic&&pic.tagName==='IMG'?{key:pic.dataset.gpi||null,src:pic.getAttribute('src')}:null,zone:zoneOf(top),card:card?{g:card.dataset.gpr.split('.')[0],i:[...card.parentElement.children].filter(z=>z.dataset?.gpr).indexOf(card)}:null,rect:{l:r.left,t:r.top,w:r.width,h:r.height}}}
+  return {el:top,data:{x,y,law:!!law,text:n?n.data.replace(/\s+/g,' ').trim():'',full:n?(n.parentElement.innerText||'').trim().slice(0,400):'',up:n&&now?around(n):[],key:n?keyOf(n):null,img:!n&&pic?{tag:pic.tagName,key:pic.dataset.gpi||null,src:pic.tagName==='IMG'?pic.getAttribute('src'):pic.tagName==='VIDEO'?'':back(pic)}:null,under:n&&pic&&pic.tagName==='IMG'?{key:pic.dataset.gpi||null,src:pic.getAttribute('src')}:null,zone:zoneOf(top),card:card?{g:card.dataset.gpr.split('.')[0],i:[...card.parentElement.children].filter(z=>z.dataset?.gpr).indexOf(card)}:null,rect:{l:r.left,t:r.top,w:r.width,h:r.height}}}
  }
  const hint=d.createElement('div');hint.id='gp-hint';hint.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;border:2px dashed #2563eb;border-radius:4px;display:none';d.documentElement.append(hint)
  const frame=r=>{hint.style.display=r?'block':'none';if(r)Object.assign(hint.style,{left:r.l-4+'px',top:r.t-4+'px',width:r.w+8+'px',height:r.h+8+'px'})}
  w.addEventListener('mousemove',e=>{if(mode!=='edit')return;const l=look(e.clientX,e.clientY);frame(l&&(l.data.text||l.data.img)?l.data.rect:null)},true)
  w.addEventListener('scroll',()=>frame(null),true)
  w.addEventListener('click',e=>{
-  if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation();const l=look(e.clientX,e.clientY);if(l)send('pick',{...l.data,W:innerWidth,H:innerHeight});return}
+  if(mode==='edit'){e.preventDefault();e.stopImmediatePropagation();const l=look(e.clientX,e.clientY,1);if(l)send('pick',{...l.data,W:innerWidth,H:innerHeight});return}
   const a=e.target.closest?.('a[href]');if(!a)return;const u=a.getAttribute('href')
   if(/^#[^/]/.test(u)&&!e.defaultPrevented){setTimeout(()=>{if(e.defaultPrevented)return;d.getElementById(decodeURIComponent(u.slice(1)))?.scrollIntoView({behavior:'smooth'})});e.preventDefault()}else if(!/^#/.test(u))e.preventDefault()
  },true)

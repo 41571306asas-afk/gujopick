@@ -22,7 +22,7 @@ export function naming(tpl,doc){
   list(k){const me=N.kind(k);if(!auto)return me;const same=Object.keys(tpl.l).filter(x=>N.listOn(x)&&off.has(tpl.l[x].s)===false&&N.kind(x)===me);if(same.length<2)return me
    const z=heads[tpl.l[k].s],twin=same.filter(x=>heads[tpl.l[x].s]===z);return z&&twin.length<2?me+' · '+z:me+' '+(same.indexOf(k)+1)},
   // 칸 이름. null 이면 이 업종에서 쓰지 않는 칸이다.
-  field(k,rule,name,s,v){if(!auto)return name;if(rule===undefined&&v===undefined)return null
+  field(k,rule,name,s,v){if(!auto)return name||TYPE[s.t]||([...String(v??'')].length>14?'설명':'제목');if(rule===undefined&&v===undefined)return null
    const src=R.l?.[k]?.[0],hit=typeof rule==='string'&&FIELD.find(([re])=>re.test(rule))?.[1]
    if(/수량/.test(hit)&&!doc.auto.one)return hit.replace('기본 수량','기준 인원').replace('수량','인원')
    if(hit)return s.t==='strs'?TYPE.strs:s.t==='num'&&!/가격|수량/.test(hit)?TYPE.num:src==='faq'&&hit==='이름'?'질문':src==='faq'&&hit==='설명'?'답변':hit==='이름'&&!/^(items|opts|gallery|groups)$/.test(src)?(src==='points'?'문구':'제목'):hit
