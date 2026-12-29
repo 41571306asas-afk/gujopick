@@ -1,3 +1,4 @@
+import {bookingPage} from './booking.js?v=commerce1'
 const $=s=>document.querySelector(s),app=$('#app'),error=$('#err')
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const won=n=>Number(n).toLocaleString('ko-KR')+'원'
@@ -5,7 +6,7 @@ const link=(label,url)=>'<a class="btn" href="'+esc(url)+'">'+esc(label)+'</a>'
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 const box=(h,b)=>'<article><h2>'+esc(h)+'</h2>'+b+'</article>'
 const view=(h,b)=>{app.innerHTML='<h1>'+esc(h)+'</h1>'+b;scrollTo(0,0)}
-const note='<p class="muted">카드·해외 결제와 자동 청구는 아직 이용할 수 없습니다.</p>'
+const note='<p class="muted">카드·간편결제는 페이플 가맹점 승인 및 연동 검증 후 제공됩니다. 현재 카드 정보를 수집하거나 결제하지 않습니다.</p>'
 const shopURL=id=>(['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/checkout.html?shop='+encodeURIComponent(id)
 const params=new URLSearchParams(location.search),receipt=new URLSearchParams(location.hash.slice(1)).get('receipt')
 const button=(label,fn,main=false)=>{
@@ -32,7 +33,7 @@ async function checkout(channel,source,items){
  const bank=q.deposit
  let info=channel==='main'?box('입금 대기',bank?.account?row('입금 계좌',esc(bank.bank)+' '+esc(bank.account))+row('예금주',esc(bank.holder))+(bank.code?row('입금자 코드',esc(bank.code)):'')+'<small>기존 신청 내역입니다. 이미 송금했다면 다시 입금하지 마세요. 담당자 확인 후 반영됩니다.</small>':'담당자와 협의한 입금 방법을 확인해 주세요. 이미 신청한 주문은 다시 접수할 필요가 없습니다.'):box('결제 전 안내','<p>판매자에게 주문 요청만 전달됩니다. 상품 가격과 수량을 확인해 주세요. 결제, 배송 및 재고 확보는 이루어지지 않습니다.</p>'+(channel==='me'?'<small>기존 ME 접수증을 계정에 연결합니다. 접수 취소는 판매자에게 요청하세요.</small>':'<small>배송지와 배송 비용은 판매자와 별도로 협의해 주세요.</small>')+'<label><input type="checkbox" id="agree"> 결제 전 주문 요청에 동의합니다.</label>')
  view('주문서',box(channel==='me'?'구조픽 ME':channel==='main'?'구조픽 서비스':'쇼핑몰 상품',lines(q))+note+info)
- if(channel==='main'){app.insertAdjacentHTML('beforeend',link('내 프로젝트','/projects.html'));return}
+ if(channel==='main'){app.insertAdjacentHTML('beforeend',box('결제 수단','<div class="row"><span>무통장입금</span><b>이용 가능</b></div><div class="row"><span>카드 · 간편결제</span><button disabled type="button">준비 중</button></div>')+link('내 프로젝트','/projects.html'));return}
  const key=crypto.randomUUID()
  app.append(button(channel==='me'?'내 주문에 연결':'주문 요청 보내기',async()=>{
   if(!$('#agree').checked)throw Error('주문 요청에 동의해 주세요.')
@@ -185,6 +186,7 @@ async function list(){
   const section=document.createElement('article')
   section.innerHTML='<h2>'+esc(p.label)+' 쇼핑몰</h2>'+link('상점 보기',shopURL(p.id))
   freight(section,d,'shop',p.id)
+  section.insertAdjacentHTML('beforeend',link('예약 관리','/checkout.html?manageBooking='+encodeURIComponent(p.id)))
   section.append(button('상점 주소 복사',async()=>{await navigator.clipboard.writeText(shopURL(p.id));error.textContent='주소를 복사했습니다.'}),button('상품 등록',()=>edit(p.id)))
   for(const x of d.catalog.filter(x=>x.project===p.id)){
    const r=document.createElement('div');r.className='row';r.innerHTML='<span>'+esc(x.label)+'<small>'+won(x.price)+' · 재고 '+x.available+' · '+(x.visible?'공개':'비공개')+'</small></span>'
@@ -201,11 +203,29 @@ async function list(){
   const section=document.createElement('article')
   section.innerHTML='<small>'+esc(q.created.slice(0,10))+' · '+(q.selling?'판매':q.mine?'구매':'관리')+' · '+(q.channel==='me'?'ME':'쇼핑몰')+' · '+(q.state==='cancelled'?'요청 취소':'결제 전')+'</small>'+lines(q)+'<small>'+esc(q.id)+'</small>'
   if(q.delivery)section.insertAdjacentHTML('beforeend',destination(q.delivery))
+  if(q.channel==='shop'&&q.fulfillment){
+   const stage={new:'신규 주문',accepted:'접수 완료',shipped:'배송 중',completed:'거래 완료'}[q.fulfillment]
+   section.insertAdjacentHTML('beforeend','<div class="row"><span>'+esc(stage)+'</span><b>'+(!q.captured?'미결제':q.paid===q.amount?'결제 확인':q.paid===0?'환불 완료':'부분 환불')+'</b></div>')
+   if(q.tracking)section.insertAdjacentHTML('beforeend','<small>'+esc(q.carrier)+' · '+esc(q.tracking)+'</small>')
+   const update=async(op,extra={})=>{if(await api({op,id:q.id,rev:q.fulfillmentRev,...extra}))await list()}
+   if(q.selling&&q.state==='requested'){
+    if(q.fulfillment==='new')section.append(button('주문 접수',()=>update('sellerAccept')))
+    if(!q.captured&&['new','accepted'].includes(q.fulfillment))section.append(button('주문 거절',async()=>{if(confirm('미결제 주문을 거절할까요?'))await update('sellerReject')}))
+    if(q.captured&&q.paid===q.amount&&q.fulfillment==='accepted'){
+     const f=document.createElement('form');f.innerHTML='<label>택배사<input name="carrier" required maxlength="40"></label><label>송장 번호<input name="tracking" required maxlength="60"></label><button type="submit">배송 등록</button>'
+     f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await update('sellerShip',{carrier:f.carrier.value,tracking:f.tracking.value})}catch(e){error.textContent=e.message}finally{btn.disabled=false}}
+     section.append(f)
+    }
+    if(q.fulfillment==='shipped'&&q.paid===q.amount)section.append(button('배송 완료',()=>update('sellerComplete')))
+   }
+  }
+
   if(q.mine&&q.state==='requested'&&(q.channel==='shop'||q.cart_source))section.append(button('요청 취소',async()=>{if(confirm('이 주문 요청을 취소할까요?')&&await api({op:'cancel',id:q.id}))await list()}))
   app.append(section)
  }
 }
 async function init(){
+ if(params.has('booking')||params.has('manageBooking'))return bookingPage(params.get('booking')||params.get('manageBooking'),params.has('manageBooking'))
  if(receipt)return checkout('me',receipt)
  if(params.has('main'))return checkout('main',params.get('main'))
  if(params.has('shop'))return store(params.get('shop'),'shop')
