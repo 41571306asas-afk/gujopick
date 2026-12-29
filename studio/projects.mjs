@@ -1,6 +1,6 @@
 import {editBusiness,startBusiness,domainRequest} from './self-orders.mjs'
 import {live} from './trial.mjs'
-import {priceOf} from './site/price.mjs'
+import {FREE,FREE_MS,priceOf} from './site/price.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
@@ -20,10 +20,12 @@ function link(v){
  return url.href
 }
 function visible(o,admin){
- const {draft:work,production,plan,reward,staff,photos,key,uid,deposit,transfer,log,...rest}=o
+ const {draft:work,production,plan,reward,staff,photos,key,uid,deposit,transfer,log,tries,paying,...rest}=o
+ if(paying)rest.paying=true
+ if(rest.card)rest.card={name:o.card.name,num:o.card.num,at:o.card.at,receipt:o.card.receipt}
  if(o.trial&&!admin&&!live(o))delete rest.design
  if(expired(o)){delete rest.profile;delete rest.images;delete rest.delivery;delete rest.samples;delete rest.design}
- return {...rest,automatic:reward?.won,cycle:plan?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
+ return {...rest,automatic:reward?.won,cycle:plan&&cycle(o)?{...cycle(o),requested:!!plan.request,stopped:!!plan.stop,auto:plan.auto?{on:plan.auto.on,name:plan.auto.name,num:plan.auto.num,why:plan.auto.why,fail:plan.auto.fail&&{msg:plan.auto.fail.msg,next:plan.auto.fail.next}}:null,cards:plan.bills.filter(b=>b.card&&!b.refunds?.length).slice(-1).map(b=>({reference:admin?b.reference:'',price:b.price,date:b.date}))}:null,version:log.length,log:log.filter(e=>admin||!e.internal).map(({token,actor,...x})=>admin?{...x,actor}:x),...(admin?{production,draft:expired(o)?null:work||generate(o),staff,deposit,transfer,uid}:{})}
 }
 export function dashboard(s,user,test,month){
  const admin=user.role==='owner'
@@ -63,7 +65,7 @@ export function project(s,u,b,test=false){
  const at=(...statuses)=>must(statuses.includes(o.status))
  const next=v=>{o.status=v;label=v}
  if(action==='selfPublish'){
-  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 1시간 무료 공개'
+  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 '+FREE+' 무료 공개'
  }else if(action==='create'){
   customer()
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
@@ -122,19 +124,19 @@ export function project(s,u,b,test=false){
     must(b.consent===true&&b.price===towon(o))
     validateReward(s,o);o.contract=snapshot(o,b.signer,now);o.accepted=now;next('입금 대기');break
    case 'paid':
-    owner();at('입금 대기');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
+    owner();at('입금 대기');must(!o.paying,'고객이 카드로 결제하는 중입니다. 잠시 후 확인하세요.');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
     if(o.site)must(towon(o)===priceOf(o.way),'시안과 견적 금액이 다릅니다. 고객에게 결제 신청을 다시 요청하세요.')
     o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=o.site?o.trial.key:randomUUID() /* 새 편집기 홈페이지는 무료로 공개했던 주소를 그대로 쓴다 */;next(o.profile?'정식 운영':'제작 중');break
    case 'reopen': // 입금 전에 마음이 바뀌면 신청을 되돌려 제작 방식이나 내용을 다시 고른다
-    customer();at('입금 대기');must(o.profile&&!o.paid);delete o.contract;delete o.accepted;next('견적 제안');label='입금 신청 되돌리기';note='';break
+    customer();at('입금 대기');must(!o.paying,'카드 결제를 확인하는 중입니다. 잠시 후 다시 확인하세요.');must(o.profile&&!o.paid);delete o.contract;delete o.accepted;next('견적 제안');label='입금 신청 되돌리기';note='';break
    case 'samples':
     owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
     delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
    case 'publishTrial':
     customer();at('견적 제안','입금 대기')
     must(b.consent===true&&o.service==='홈페이지'&&o.design&&Number.isInteger(o.choice)&&!o.trial&&!o.paid)
-    o.trial={key:randomUUID(),start:now,end:new Date(Date.parse(now)+3600000).toISOString()}
-    label='홈페이지 1시간 무료 게시';note='';break
+    o.trial={key:randomUUID(),start:now,end:new Date(Date.parse(now)+FREE_MS).toISOString()}
+    label='홈페이지 '+FREE+' 무료 게시';note='';break
    case 'extendTrial':{
     owner();at('견적 제안','입금 대기','시안 선택')
     must(o.trial&&o.design&&!o.paid&&Number.isInteger(b.hours)&&b.hours>0&&b.hours<=8760,'연장할 시간을 1~8760 사이의 정수로 입력하세요.')
@@ -156,7 +158,7 @@ export function project(s,u,b,test=false){
     customer();at('완료');must(!o.review&&note&&Number.isInteger(b.rating)&&b.rating>=1&&b.rating<=5)
     o.review={rating:b.rating,body:note,permission:b.consent===true};label='후기 등록';break
    case 'cancel':
-    at('신청 접수','견적 제안','입금 대기','시안 선택');must(!o.paid&&note);next('취소됨');break
+    at('신청 접수','견적 제안','입금 대기','시안 선택');must(!o.paid&&note);must(!o.paying,'결제를 확인하고 있습니다. 잠시 후 다시 시도하세요.');next('취소됨');break
    case 'dispute':
     customer();must(o.paid);at('제작 중','시안 선택','시안 확정','수정 요청','납품 확인','완료','정식 운영')
     must(note&&amount(b.price)&&b.price>0&&b.price<=towon(o)-(o.refund||0))
@@ -174,6 +176,7 @@ export function project(s,u,b,test=false){
     owner();must(o.staff.previous,'복원할 이전 기록이 없습니다.')
     o.staff=o.staff.previous;internal=true;label='상담 기록 복원';note='';break
    case 'plan':case 'requestPlan':case 'stopPlan':case 'payPlan':
+    must(action!=='payPlan'||!o.paying,'자동결제를 확인하고 있습니다. 잠시 후 다시 시도하세요.')
     label=subscription(s,o,b,admin);note=o.plan.end+' · '+o.plan.price+'원';break
    case 'renew':
     customer();must(o.until&&o.paid&&!o.renewal&&o.status!=='취소됨')

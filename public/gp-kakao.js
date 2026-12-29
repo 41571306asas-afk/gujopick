@@ -56,13 +56,16 @@
   async connectedCallback(){
    const link=this.hasAttribute('link')
    const {enabled,pending}=await config()
+   const top=this.hasAttribute('top')
+   if(!enabled&&top)this.style.display='none'
    if(!enabled||!this.isConnected||this.shadowRoot)return
    const root=this.attachShadow({mode:'open'})
-   root.innerHTML=`<style>:host{display:block;margin:16px 0}button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fee500;color:rgba(0,0,0,.85);border:0;border-radius:12px;min-height:52px;line-height:1.4;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}p{font-size:14px;line-height:1.5;color:#4e5968}p:empty{display:none}</style>
-    <button type="button"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path fill="#000" d="M12 2.5c-6.1 0-11 3.8-11 8.5 0 3 2 5.6 5.1 7.1l-1.2 4c-.1.4.3.6.6.4l4.8-3.2 1.7.2c6.1 0 11-3.8 11-8.5S18.1 2.5 12 2.5Z"/></svg><span></span></button><p role="status"></p>`
+   root.innerHTML=`<style>:host{display:block;margin:16px 0}button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fee500;color:rgba(0,0,0,.85);border:0;border-radius:12px;min-height:52px;line-height:1.4;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}p{font-size:14px;line-height:1.5;color:#4e5968}p:empty{display:none}:host([top]) p{margin:8px 0 0;text-align:center}div{display:flex;align-items:center;gap:12px;margin-top:22px;color:#6b7684;font-size:14px}div::before,div::after{content:'';flex:1;height:1px;background:#e5e8ec}</style>
+    <button type="button"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path fill="#000" d="M12 2.5c-6.1 0-11 3.8-11 8.5 0 3 2 5.6 5.1 7.1l-1.2 4c-.1.4.3.6.6.4l4.8-3.2 1.7.2c6.1 0 11-3.8 11-8.5S18.1 2.5 12 2.5Z"/></svg><span></span></button><p role="status"></p>${top?'<div>또는 이메일로 '+(this.getAttribute('word')==='회원가입'?'가입':'로그인')+'</div>':''}`
    const button=root.querySelector('button'),hint=root.querySelector('p')
    root.querySelector('span').textContent=link?'카카오 계정 연결':'카카오 로그인'
    if(Object.hasOwn(messages,result))hint.textContent=messages[result]
+   else if(top)hint.textContent='처음이어도 이 버튼으로 바로 가입할 수 있어요.'
    if(!link&&pending&&result==='signup'&&!opened){opened=true;signup()}
    button.onclick=async()=>{
     if(link&&!confirm('현재 구조픽 계정에 다음 화면에서 인증하는 카카오 계정을 연결할까요?'))return

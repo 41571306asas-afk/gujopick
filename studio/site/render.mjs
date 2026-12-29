@@ -4,6 +4,8 @@ import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
 import {stockUrl,stockAlt,creditHtml,CREDIT_CSS} from './photos.mjs'
+import {sizeCss,grow,hemRun} from './size.mjs'
+import {tail} from './extra.mjs'
 import {referVars,referTags,referFrame} from './refer.mjs'
 import {fitPaper,pageCss,paperRef} from './paper.mjs'
 const FONT_CSS={
@@ -11,7 +13,10 @@ const FONT_CSS={
  pretendard:'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
  serif:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700;900&display=swap',
  jua:'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap',
- round:'https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500;600&display=swap'
+ round:'https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500;600&display=swap',
+ dohyeon:'https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
+ black:'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
+ pen:'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Pen+Script&display=swap'
 }
 // 사진 초점은 모든 스타일이 같은 규칙을 쓴다. 모바일 초점(--mx,--my)이 있으면 좁은 화면에서 바꿔 적용한다.
 export const BASE_CSS=CREDIT_CSS+'.pic img{object-position:var(--fx,50%) var(--fy,50%);transform:scale(var(--z,1));transform-origin:var(--fx,50%) var(--fy,50%)}@media(max-width:900px){.pic img{object-position:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%));transform:scale(var(--mz,var(--z,1)));transform-origin:var(--mx,var(--fx,50%)) var(--my,var(--fy,50%))}}'
@@ -123,8 +128,8 @@ export function renderPage(raw,o={}){
 ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${esc(doc.info.shop||'')}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}"><meta name="twitter:card" content="summary_large_image">`:''}
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
-<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>${themeCss(doc)}${BASE_CSS}${o.css||''}</style></head>
+<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>${themeCss(doc)}${BASE_CSS}${o.css||''}</style>${doc.sz?`<style id="gp-size">${sizeCss(doc.sz)}</style>`:''}</head>
 <body data-tpl="${esc(doc.tpl.id)}"${doc.ref?` data-ref="${referTags(doc.ref)}"`:''}${doc.theme.motion?' data-motion':''}>${o.free?o.free:o.trial?'<p class="trial">무료 공개 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
-${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}</body></html>`
+${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${o.edit?'':hemRun(doc.sz,nonce)}${tail(doc,o)}</body></html>`
 }
 export {FONT_CSS,blocks}

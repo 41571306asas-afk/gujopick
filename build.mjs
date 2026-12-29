@@ -134,9 +134,14 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 운영자가 결제를 연결한 페이지에서 주문하면 상품명, 금액, 연락처를 결제사 페이앱에 전달합니다. 정기 구독은 이름과 휴대폰 번호를 구독을 관리하는 동안 보관하고 해지 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 솔라피를 통해 문자로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 솔라피를 통해 문자로, 휴대폰 번호가 없으면 Resend를 통해 이메일로 보냅니다. 소식 메일은 Resend를 통해 구독자의 이메일로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
+// 카드 결제 안내는 결제가 켜진 배포에만 넣는다. 켜지지 않은 운영 화면에 없는 기능을 약속하지 않는다.
+if ((await import('./pay/payple.mjs')).mode() !== 'off') {
+  addContact(file, '["자료 제공과 검수",', '["카드 결제와 자동결제","카드 결제는 전자결제대행사 페이플을 통해 처리합니다. 결제 화면에 표시한 금액이 한 번 결제됩니다. 월 관리 자동결제는 동의하신 금액이 이용 종료일마다 등록한 카드로 결제되고, 결제하지 못하면 1일 뒤와 3일 뒤에 다시 시도합니다. 자동결제는 주문 화면에서 언제든 해지할 수 있으며, 해지하면 다음 결제일부터 청구하지 않습니다. 환불이 확정되면 결제한 카드로 취소합니다."],["자료 제공과 검수",');
+  addContact(file, '["보관과 삭제",', '["카드 결제","카드로 결제하면 주문번호, 상품명, 금액, 이메일을 전자결제대행사 페이플에 전달합니다. 카드번호와 비밀번호는 페이플 결제창에만 입력하며 구조픽은 저장하지 않습니다. 구조픽은 카드사 이름, 가린 카드번호, 승인번호를 보관하고, 자동결제를 등록하면 결제에 쓰는 카드 식별값을 해지할 때까지 보관합니다. 대금 결제 기록은 전자상거래법에 따라 5년간 보관합니다."],["보관과 삭제",');
+}
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
 
 // Use the existing account mutation and return routes for the six-step signup.
@@ -176,6 +181,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
     s('style',{children:JOIN_CSS}),
     n('div',{className:'gj-line',children:[s('strong',{children:action}),n('span',{children:[s('b',{children:step+1}),' / ',total]})]}),
     s('div',{role:'progressbar','aria-label':action+' 진행 단계','aria-valuenow':step+1,'aria-valuemin':0,'aria-valuemax':total,children:s('div',{style:{width:(step+1)*100/total+'%'}})}),
+    !step&&s('gp-kakao',{top:'',word:action}),
     s('h1',{'aria-live':'polite',children:login&&step?"비밀번호를 입력해 주세요":title}),
     s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 사용한 이메일이에요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
     last?n('div',{children:[
@@ -193,7 +199,6 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       step>0&&s('button',{type:'button',disabled:pending,onClick:()=>move(step-1),children:'이전'}),
       s('button',{type:'submit',disabled:pending,children:pending?action+' 중…':login&&step?'로그인':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
     ]}),
-    !step&&s('gp-kakao',{}),
     login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'/reset.html',children:'다시 정하기'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
   ]});
 }
@@ -204,6 +209,7 @@ const JOIN_CSS=`
 .gj-line b,.gj-login a,.gj-box button{color:#2264e6;font-weight:700}
 .gp-join [role=progressbar]{height:5px;margin:14px 0 42px;background:#edf1f6;border-radius:9px;overflow:hidden}
 .gp-join [role=progressbar] div{background:#2975f9;height:100%;border-radius:9px;transition:width .25s}
+gp-kakao[top]{display:block;min-height:134px;margin-bottom:28px!important}
 .gp-join h1{font-size:clamp(25px,6.7vw,33px);font-weight:750;line-height:1.32;letter-spacing:-.05em}
 .gj-sub{overflow-wrap:anywhere;margin:12px 0 36px;color:#626c79;font-size:16px;line-height:1.6}
 .gj-label{font-weight:600;font-size:14px;color:#4e5968}
@@ -223,10 +229,12 @@ const JOIN_CSS=`
 .gj-login{margin-top:24px;color:#6b7684;text-align:center;font-size:15px}
 @media(max-width:800px){button[aria-label="AI 채팅 상담 열기"]{display:none!important}.gp-join input:is([type=radio],[type=checkbox]){min-width:20px;min-height:20px}.gp-join{padding-top:36px}.gp-join [role=progressbar]{margin-bottom:30px}.gj-sub{margin-bottom:24px}}
 @media(max-height:760px){.gp-join{padding-top:24px}.gp-join [role=progressbar]{margin-bottom:22px}.gj-sub,.gj-buttons{margin:16px 0}.gj-options label{min-height:43px}}
+/* 위에 떠 있는 공통 머리글(experience/bar.js)에 첫 줄과 안내가 가리지 않게 한다 */
+.gp-join{padding-top:clamp(100px,12vh,132px)!important}
 @media(prefers-reduced-motion:reduce){.gp-join [role=progressbar] div{transition:none}}
 `;
 const joinAnchor='B=r?.user;return s("div",{className:"bg-white"';
-const joinBody='B=r?.user,[source,choose]=y("");if(!B)return t.isLoading?s("div",{className:"gp-join",children:"확인 중…"}):s(StepJoin,{login:!N,fields:[[c,l],[d,o],[q,p],[f,G],[F,g]],source,choose,agree:u,consent:m,pending:h.isPending,error:R,report:O,finish:()=>h.mutate()});return s("div",{className:"bg-white"';
+const joinBody='B=r?.user,[source,choose]=y("");if(!B)return t.isLoading?s("div",{className:"gp-join",style:{padding:"140px 24px",textAlign:"center",minHeight:"70vh"},children:"확인 중…"}):s(StepJoin,{login:!N,fields:[[c,l],[d,o],[q,p],[f,G],[F,g]],source,choose,agree:u,consent:m,pending:h.isPending,error:R,report:O,finish:()=>h.mutate()});return s("div",{className:"bg-white"';
 addContact(file,'function E8({mode:e}){',StepJoin.toString().replace('JOIN_CSS',JSON.stringify(JOIN_CSS))+'\nfunction E8({mode:e}){');
 addContact(file,'discoverySource:document.getElementById("auth-source")?.value||""','discoverySource:source');
 addContact(file,joinAnchor,joinBody);
@@ -518,11 +526,13 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 if(process.env.VERCEL_ENV==='preview'){
  // No credentials or remote database in synthetic API tests.
- for(const suite of ['studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
-  execFileSync(process.execPath,[suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ for(const suite of ['pay/test.mjs','studio/ops-test.mjs','studio/ops-local-test.mjs','studio/restore-test.mjs','studio/launch-test.mjs']){
+  execFileSync(process.execPath,['--no-warnings',suite],{env:{PATH:process.env.PATH},stdio:'inherit'})
  }
 }
 fs.copyFileSync('studio/alerts-sw.js','public/alerts-sw.js')
+fs.copyFileSync('studio/maker-sw.js','public/maker-sw.js') // 새 문의 알림(studio/site/alerts.mjs)
+fs.copyFileSync('studio/maker.webmanifest','public/maker.webmanifest')
 // 고객 홈페이지 편집기, 견본 관리, 견본 사진. 목록은 studio/site/assets.mjs 한 곳에서 관리한다.
 import {assets as makerAssets,photoModule} from './studio/site/assets.mjs'
 execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'})

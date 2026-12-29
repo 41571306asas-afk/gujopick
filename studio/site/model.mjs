@@ -1,5 +1,7 @@
 // 고객 홈페이지 문서 모델. 서버와 브라우저가 같은 파일을 쓴다. 외부 의존성 없음.
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
+import {cleanSize} from './size.mjs'
+import {cleanPop} from './extra.mjs'
 import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
@@ -14,7 +16,7 @@ const uid=()=>'s'+Math.random().toString(36).slice(2,8)
 
 // 업체 정보. ask 값은 업종 팩과 견본이 고른 항목만 단계별로 보여줄 때 쓴다.
 export const INFO={
- shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true},registration:{label:'사업자등록번호',max:12,must:true,hint:'숫자 10자리'},
+ shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true,hint:'개인은 본인 이름'},registration:{label:'사업자등록번호',max:12,hint:'사업자만 숫자 10자리, 개인은 비워 두세요'},
  phone:{label:'대표 연락처',max:18,must:true,kind:'tel'},email:{label:'이메일',max:100,kind:'email'},address:{label:'사업장 주소',max:120},
  hours:{label:'영업시간',max:80,hint:'예: 평일 10:00–19:00'},closed:{label:'휴무일',max:60},slogan:{label:'대표 슬로건',max:60},intro:{label:'업체 소개',max:400,kind:'long'},
  place:{label:'네이버 플레이스',max:350,kind:'url',hosts:['naver.com','naver.me']},kakao:{label:'카카오톡 채널',max:300,kind:'url',hosts:['kakao.com']},
@@ -41,7 +43,10 @@ export const FONTS={
  pretendard:{label:'프리텐다드',css:"'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
  serif:{label:'명조',css:"'Noto Serif KR','Noto Serif CJK KR',serif"},
  jua:{label:'주아',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"Jua,'IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
- round:{label:'고운돋움',css:"'Gowun Dodum','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"}
+ round:{label:'고운돋움',css:"'Gowun Dodum','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
+ dohyeon:{label:'도현',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Do Hyeon','IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
+ black:{label:'굵은 고딕',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Black Han Sans','IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
+ pen:{label:'손글씨',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Nanum Pen Script','IBM Plex Sans KR',cursive"}
 }
 export function link(v,hosts){
  v=clean(v,400);if(!v)return ''
@@ -125,7 +130,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.
@@ -140,7 +145,8 @@ function withJosa(word,p){
 }
 export function words(doc){return {...doc.vocab,...doc.info,label:doc.ind.label}}
 export function fill(text,w,depth=0){
- return String(text??'').replace(/\{([a-zA-Z][a-zA-Z0-9]*)(?:\|([가-힣]{1,2}))?\}/g,(_,k,p)=>{
+ // 사업자등록번호는 선택이다. 번호가 없으면 앞에 붙은 이름표도 함께 뺀다.
+ return String(w.registration?text??'':String(text??'').replace(/사업자(?:등록)?\s?번호\s*:?\s*(?=\{registration\})/g,'')).replace(/\{([a-zA-Z][a-zA-Z0-9]*)(?:\|([가-힣]{1,2}))?\}/g,(_,k,p)=>{
   let v=w[k]??'';if(depth<3&&/\{/.test(v))v=fill(v,w,depth+1)
   return p&&v?withJosa(v,p):v
  })

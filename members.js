@@ -2,7 +2,7 @@
 // 돌아갈 수 있는 곳은 아래 네 화면뿐이고, 30분이 지나면 잊는다. 이메일은 로그인하자마자, 카카오는 인증하고 돌아온 화면에서 옮긴다.
 const gpBack=(()=>{
  const KEY='gp-login-back',drop=()=>{try{sessionStorage.removeItem(KEY)}catch{}}
- const to=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY)||'null');return d&&Date.now()-d.at<1800000&&/^\/(maker|maker-admin|projects|order)\.html([?#]|$)/.test(d.to)?d.to:''}catch{return ''}}
+ const to=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY)||'null');return d&&Date.now()-d.at<1800000&&/^\/(maker|maker-admin|projects|order|checkout)\.html([?#]|$)/.test(d.to)?d.to:''}catch{return ''}}
  const go=()=>{const u=to();drop();if(!u)return false;location.replace(u);return true}
  if(location.pathname==='/'){
   const sign=()=>/^#\/(login|signup)/.test(location.hash),here=()=>sign()||/^#\/(mypage|admin)/.test(location.hash)

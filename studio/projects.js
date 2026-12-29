@@ -42,9 +42,13 @@ function subscriptions(o,a){
  if(!z)return a&&o.paid&&o.status!=='취소됨'?fold('월 관리 등록',form('plan','갱신 조건 저장',text('price','다음 한 달 요금 (원)','','number')+text('until','현재 이용 종료일','','date'))):''
  const hidden='<input type="hidden" name="end" value="'+h(z.end)+'">'
  let ui='<p><b>'+h(z.phase)+'</b> · '+h(z.end)+'까지 · 월 '+won(z.price)+'</p>'
+ if(z.auto?.on)ui+='<p><b>카드 자동결제</b> · '+h(z.auto.name)+' '+h(z.auto.num)+(z.auto.fail?.next?'<br>지난 결제 실패 · '+h(z.auto.fail.msg)+' · '+h(z.auto.fail.next)+'에 다시 결제':'')+'</p>'
+ else if(z.auto?.why)ui+='<p>자동결제 멈춤 · '+h(z.auto.why)+'</p>'
+ if(!a&&db.pay&&o.paid&&o.status!=='취소됨')ui+='<p><a href="/checkout.html?plan='+encodeURIComponent(o.receipt)+'">'+(z.auto?.on?'자동결제 관리 →':'카드 자동결제 등록 →')+'</a></p>'
+ if(a&&z.cards?.length)ui+=z.cards.map(b=>'<p><button type="button" data-cardback="'+b.price+'" data-bill="'+h(b.reference)+'">'+h(b.date)+' 월 관리 '+won(b.price)+' 카드 취소</button></p>').join('')
  if(z.requested)ui+='<p>갱신 신청 · 입금 확인 대기</p>'
  if(a&&z.requested)ui+=form('payPlan','입금 확인 후 한 달 연장',hidden+text('price','확인한 금액','','number')+text('reference','입금 확인번호'))
- if(!a&&z.left<=7&&!z.requested)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
+ if(!a&&z.left<=7&&!z.requested&&!z.auto?.on)ui+=form('requestPlan','한 달 갱신 신청',hidden+'<input type="hidden" name="price" value="'+z.price+'">')
  if(!a&&!z.stopped&&!z.requested)ui+=form('stopPlan','다음 갱신 중단',hidden)
  return ui+z.paid.map(t=>'<small>'+t.date+' · '+won(t.price)+' · '+t.end+'까지</small><br>').join('')
 }
@@ -62,6 +66,7 @@ function card(o,i){
   if(s==='입금 대기')x+=form('paid',o.profile?'입금 확인 후 정식 게시':'입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
   if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'))x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
+  if(o.claim&&o.card)x+='<p><button type="button" class="blue" data-cardback="'+o.claim.price+'">카드 '+won(o.claim.price)+' 취소</button> <small>'+h(o.card.name)+' '+h(o.card.num)+'으로 돌아갑니다. 송금할 필요가 없습니다.</small></p>'
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
   if(o.paid&&s!=='취소됨')x+=fold('성과 보고 · 구독 기한',form('report','보고서 전달',text('until','관리 만료일',o.until,'date',false)+memo('측정 기간 · 자료 출처 · 검색 및 광고 성과',o.report)))
   if(o.privacy)x+='<p>처리 전 확인 · '+h(o.blockers?.join(', ')||'별도 확인 필요')+'<br>회원 삭제 전 ME 사이트, 팀, 결제 기록과 기존 신청을 추가로 확인하세요.</p>'
@@ -72,9 +77,9 @@ function card(o,i){
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
   if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
   else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
-  if(s==='입금 대기'&&!db.test&&o.contract)x+='<p><a href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">주문서와 입금 안내 확인 →</a></p>'
+  if(s==='입금 대기'&&o.contract&&(db.pay||!db.test))x+='<p><a class="blue" href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">'+(!db.pay?'주문서와 입금 안내 확인 →':o.paying?'결제 확인하기':'카드로 결제하기')+'</a></p>'
   if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · '+won(q.price)+'<br>입금을 확인하면 같은 주소로 바로 운영을 시작합니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
-  if(s==='입금 대기'&&o.profile)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))
+  if(s==='입금 대기'&&o.profile&&!o.paying)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))
   if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
   if(s==='완료'&&!o.review)x+=fold('구매 후기 작성',form('review','후기 저장','<select name="rating">'+[5,4,3,2,1].map(x=>'<option value="'+x+'">'+x+'점</option>').join('')+'</select>'+memo('이용 후기')+'<label><input type="checkbox" name="consent"> 후기 공개 허용 (선택)</label>'))
@@ -118,7 +123,7 @@ function render(){
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
  ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
  <p>연락 예정일 도래 ${db.rows.filter(o=>o.staff.follow&&o.staff.follow<=today()).length}건</p><button id="export">내역 CSV</button></section>`:
- (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 1시간 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
+ (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 하루 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <p><a href="/checkout.html">주문·결제 내역 및 쇼핑몰 상품 관리 →</a></p>
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
  if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){
@@ -216,6 +221,14 @@ root.onclick=async e=>{
     await api({action:'opened',token:crypto.randomUUID(),id:o.receipt,version:o.version});o.version++
    }
   }catch(err){msg.textContent=err.message}
+  return
+ }
+ if(t.dataset.cardback){
+  const amount=Number(t.dataset.cardback)
+  if(busy||!confirm(o.shop+' · 카드 결제 '+won(amount)+'을 취소할까요? 취소하면 되돌릴 수 없고, 담당 직원의 인센티브도 차감됩니다.'))return
+  busy=true;t.disabled=true;msg.textContent=''
+  try{const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'refund',id:o.receipt,amount,bill:t.dataset.bill})}),d=await r.json();if(!r.ok||d.error)throw Error(d.error||'카드 취소를 확인하지 못했습니다.');await load();msg.textContent='카드 결제를 취소했습니다.'}
+  catch(err){msg.textContent=err.message;t.disabled=false}finally{busy=false}
   return
  }
  if(e.target.matches('[data-pdf]'))return download(o).catch(err=>msg.textContent=err.message)

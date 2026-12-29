@@ -3,6 +3,8 @@ import {nativeHooks} from './native-hooks.mjs'
 // 편집 묶음 + 고객 문서 → 완성된 HTML. 서버와 편집기가 같은 함수를 쓴다.
 import {boot} from './orig-runtime.mjs'
 import {bridge} from './orig-bridge.mjs'
+import {sizeCss,grow,sizer,hemRun} from './size.mjs'
+import {extraCss,tail,ordCss} from './extra.mjs'
 import {fill} from './model.mjs'
 import {stockUrl,stockAlt,creditHtml,CREDIT_CSS,HOST} from './photos.mjs'
 import {paperTokens,paperCss} from './paper.mjs'
@@ -40,10 +42,12 @@ const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
 // 고객이 하나씩 고른 색이 먼저, 그다음이 배경색 고르기로 정한 색
 export const colors=(tpl,doc)=>({...paperTokens(tpl,doc.theme?.bg),...doc.theme?.c})
+// 업체가 채우라고 적어 둔 안내는 편집할 때만 보이고 공개 화면에는 나오지 않는다.
+const TODO='통신판매업신고 번호를 적어 주세요'
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
  const w=words(doc.info),gap=gaps(doc),put=v=>flat(say(gap(v),w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.gap&&['address','hours','closed','registration','owner','email'].some(k=>!doc.info[k])?{gap:1}:{}),...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
- for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
+ for(const [k,s] of Object.entries(tpl.t))if(s.j){if(s.v===TODO&&!doc.t?.[k]&&!o.edit){D.t[k]='';continue}const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
  const C=colors(tpl,doc);for(const [k,s] of Object.entries(tpl.c))if(s.j&&C[k])(D.c??={})[k]=C[k]
  for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])
@@ -71,8 +75,8 @@ function spots(doc,o){const out=[],seen=new Set();(function go(v){if(PIC(v)){con
 export function hideCss(tpl,doc){return [...new Set([...(doc.hide||[]),...(doc.gap&&!doc.info?.address&&tpl.auto?.map||[])])].map(n=>{const s=tpl.s[n];if(!s)return '';return `${s.path||`[data-gps="${n}"]`}{display:none!important}`+(s.id?`a[href="#${s.id}"]{display:none!important}`:'')}).join('')}
 export function meta(tpl,doc,o={}){
  const i=doc.info,w=words(i),region=(i.address||'').split(' ').slice(0,2).map(x=>x.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')).join(' ').trim(),label=doc.ind?.label||tpl.category
- const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>fill(textOf(tpl,doc,k),w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
- const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||'',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
+ const lead=Object.entries(tpl.t).filter(([k,s])=>!s.j&&!s.a&&!s.off&&!(s.s>=0&&doc.hide?.includes(s.s))).map(([k])=>textOf(tpl,doc,k)).filter(v=>!/\{(registration|owner)\}/.test(v)).map(v=>fill(v,w).replace(/\s+/g,' ').trim()).filter(x=>x.length>18&&/[가-힣]/.test(x))
+ const title=[i.shop,[region,label].filter(Boolean).join(' ')].filter(Boolean).join(' | ').slice(0,60),desc=[i.intro||lead[0]||[i.shop,label].filter(Boolean).join(' ')+' 안내',i.address,i.hours].filter(Boolean).join(' · ').slice(0,155)
  const pic=Object.keys(tpl.i).map(k=>doc.i?.[k]).find(Boolean),image=pic&&o.image?.(pic.src),origin=o.canonical?new URL(o.canonical).origin:'https://gujo.me',abs=u=>/^https?:/.test(u)?u:/^data:/.test(u)?'':origin+u
  const main=Object.entries(tpl.l).find(([,s])=>s.main),names=main?rowsOf(tpl,doc,main[0]).map(r=>fill(r[main[1].main]||'',w)).filter(Boolean).slice(0,20):[]
  const prune=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v&&!(Array.isArray(v)&&!v.length)))
@@ -117,7 +121,7 @@ function page(tpl,doc,o={}){
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
   else if(p.nonce)out.push(nonce)
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
-  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${paperCss(tpl,doc.theme?.bg)}:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})()</script>`:''}${o.tail||''}`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${paperCss(tpl,doc.theme?.bg)}:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${extraCss(doc)}${tail(doc,o)}${doc.sz&&!o.edit?`<style id="gp-size">${sizeCss(doc.sz)}</style>`+(doc.sz.g?`<script${nonce}>(${grow.toString().replace(/<\//g,'<\\/')})(document)</script>`:'')+hemRun(doc.sz,nonce):''}${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})(${[sizer,sizeCss,grow].map(f=>f.toString().replace(/<\//g,'<\\/')).join(',')},${json(doc.sz||null)},${ordCss.toString()})</script>`:''}${o.tail||''}`)
  }
  const made=!o.edit&&o.tail?nativeHooks(out.join(''),tpl.id):out.join('')
  if(!doc.auto)return made
