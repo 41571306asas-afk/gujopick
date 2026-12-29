@@ -64,8 +64,10 @@ export function nailMaker({src,seats=[]}={}){return new Promise(done=>{
  $('[data-turn]',d).onclick=()=>{N.reverse();base.reverse();at=4-at;guide();paint()}
  $('[data-ok]',d).onclick=()=>{out=N.map(o=>o&&toSeat(o));d.close()}
  d.addEventListener('close',()=>{live=false;done(out)})
+ const lock=v=>$$('.nt button,.nr input,[data-fs] button,[data-ok]',d).forEach(b=>b.disabled=v);lock(true)
  ;(async()=>{
   try{img=await photo(src)}catch(e){return say(e.message)}
+  lock(false)
   const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));cv.width=Math.round(img.naturalWidth*Math.min(1,1200/img.naturalWidth));cv.height=Math.round(cv.width*img.naturalHeight/img.naturalWidth)
   big=document.createElement('canvas');big.width=Math.round(img.naturalWidth*k);big.height=Math.round(img.naturalHeight*k);big.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,big.width,big.height);paint()
   try{px=NAIL.load(big,900)}catch{} // 다른 곳에 있는 사진이라 색을 읽지 못하면 그은 대로만 쓴다

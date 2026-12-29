@@ -6,6 +6,7 @@ import {fit,reviewOrig} from '../orig-model.mjs'
 import {laptopMaker} from './laptop.mjs'
 import {nailMaker} from './nails.mjs'
 import {naming} from '../orig-names.mjs'
+import {stockUrl} from '../photos.mjs'
 import {tradeOf} from '../trade.mjs'
 import {payFor} from '../pay-hooks.mjs'
 import {FACES,faceCss,ordCss} from '../extra.mjs'
@@ -207,7 +208,7 @@ export function originalEditor(E,tpl,T){
  // 손 사진이 바뀌면 예전 손톱 자리는 버린다. 새 자리를 맞춰야 하면 그 목록 이름을 돌려준다.
  X.renail=(path,was)=>{const [t,key]=JSON.parse(path),k=t==='i'&&!E.doc.auto&&Object.keys(tpl.l).find(k=>tpl.l[k].nails===key);if(!k)return '';const now=E.doc.i[key];if(PIC(now)&&PIC(was)&&!now.cut&&!was.cut&&(now.src===was.src||now.orig&&now.orig===was.orig)&&seated(k))return '';delete E.doc.l[k];return PIC(now)?k:''}
  X.nails=async k=>{
-  const v=handOf(k);if(!v)return;closePop();const src=X.data[v.src]||await photoData(v.src).catch(()=>'')||url(v.src),q=await nailMaker({src,seats:(E.doc.l[k]||[]).map(r=>r.q)})
+  const v=handOf(k);if(!v)return;closePop();const m=/^media:(.+)/.exec(v.src)?.[1],src=m?stockUrl(m,1600)||'/tpl/media/'+m+'.webp':X.data[v.src]||await photoData(v.src).catch(()=>'')||url(v.src),q=await nailMaker({src,seats:(E.doc.l[k]||[]).map(r=>r.q)})
   if(!q){if(!seated(k)&&handOf(k))T.toast('손톱 자리를 맞추기 전까지는 견본 손 사진이 나옵니다. 사진 메뉴에서 다시 열 수 있습니다.');return}
   list(k,R=>R.forEach((r,i)=>{if(q[i])r.q=q[i];else delete r.q}));T.toast('손톱 자리를 맞췄습니다. 화면에서 디자인과 색을 눌러 보세요.')
  }
