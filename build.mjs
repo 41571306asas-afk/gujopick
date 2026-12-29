@@ -293,7 +293,7 @@ addContact(order,'children:e.layout==="pension"?s("iframe",{src:e.src','children
 // 33~41번 전자제품·애견·헤어 견본: templates/ 를 바탕으로 /sites/ 아래에 만든다.
 const {siteSamples,writeSites}=await import('./studio/site/samples.mjs');
 // 26번 구조픽 바이크, 27번 물낯: /bike/, /stay/ 아래 실제 시안을 iframe 미리보기로 연다.
-const {MADE}=await import('./studio/made.mjs');
+const {MADE}=await import('./studio/site/made.mjs');
 const framed=[
  {id:'bike',name:'구조픽 바이크',category:'중고 오토바이 매장',headline:'시동부터 걸어 보세요',sub:'매물, 검수표, 시승 예약까지 한 번에',desc:'오토바이가 달려 나오는 오프닝으로 시작해 매물과 검수표를 살펴보고, 약도 위 길 안내와 시승 예약까지 이어서 확인해 보세요.',accent:'#c4281a',photo:'/bike/card.webp',photoAlt:'벌집 모양 조명 아래 서 있는 검은 오토바이',structureLabel:'주행 오프닝형 구조',layout:'bike',src:'/bike/index.html'},
  {id:'stay',name:'물낯',category:'펜션 · 풀빌라',headline:'물가에 집 한 채',sub:'천천히 내리면 해가 집니다',desc:'화면을 채운 사진이 스크롤에 따라 작아지며 낮에서 저녁으로 바뀝니다. 방 소개와 하루 일정, 날짜별 요금 달력까지 살펴보세요.',accent:'#a5622f',photo:'/stay/card.webp',photoAlt:'해가 진 뒤 불이 켜진 물가의 단층집',structureLabel:'낮밤 전환 스크롤형 구조',layout:'stay',src:'/stay/index.html'},

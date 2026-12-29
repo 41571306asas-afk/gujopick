@@ -3,7 +3,7 @@ import {industries} from '../../templates/registry.mjs'
 import {compose,matchIndustry} from './model.mjs'
 import {composeOrig} from './orig-model.mjs'
 import {understand} from './trade.mjs'
-import {MADE} from '../made.mjs'
+import {MADE} from './made.mjs'
 // 견본마다 원래 업종. 새 견본을 등록하면 여기에도 한 줄 적는다. 빠지면 빌드 시험이 멈춘다.
 const HOME={...Object.fromEntries(MADE.map(x=>[x.id,x.home])),stay:'독채 숙소',bike:'중고 오토바이','dealer-3d':'중고차',supercar:'슈퍼카',detailing:'디테일링',fashion:'의류 쇼핑몰','wear-hood':'의류 쇼핑몰','wear-knit':'의류 쇼핑몰','wear-tailor':'의류 쇼핑몰','wear-used':'의류 쇼핑몰','wear-denim':'의류 쇼핑몰',bakery:'베이커리',bar:'술집',cafe:'카페',car:'중고차',cinematic:'주막',company:'기업',gym:'헬스장',hair:'미용실',nail:'네일샵',pilates:'필라테스',restaurant:'한식당',
  gauge:'중고폰 매입',fork:'중고폰 매입',mall:'중고폰 판매',slip:'중고폰 매입',class:'애견미용실',wave:'애견미용실',towns:'헤어샵',look:'헤어샵',margin:'헤어샵',panels:'헤어샵'}

@@ -1,6 +1,6 @@
 // 견본을 나누는 카테고리와 '지금 뜨는 HOT' 다섯 자리. 홈페이지 견본 화면 두 곳과 서버가 같은 표를 쓴다.
 // 견본을 새로 등록하면 GROUPS 에도 한 번은 넣는다. 빠지면 빌드가 멈춘다. 한 견본이 여러 카테고리에 들어가도 된다.
-import {MADE} from './made.mjs'
+import {MADE} from './site/made.mjs'
 const pensions=Array.from({length:10},(_,i)=>'pension-'+String(i+1).padStart(2,'0'))
 export const GROUPS=[
  ['car','🚗','자동차',['detailing','supercar','dealer-3d','car','bike']],
