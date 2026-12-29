@@ -10,6 +10,8 @@
 | `pay/mock.mjs` | 모의 페이플. 프리뷰에 테스트 키가 없을 때와 시험에서만 쓴다 |
 | `api/pay.js`, `public/pay.js` | 요청 처리와 화면 |
 
+고객 홈페이지에서 손님이 하는 결제는 `shop/README.md` 에 있다.
+
 ## 켜는 방법 (Vercel 환경변수)
 `PAYPLE_CST_ID`, `PAYPLE_CUST_KEY`, `PAYPLE_CLIENT_KEY`, `PAYPLE_REFUND_KEY`, `PAYPLE_REFERER`(페이플에 등록한 주소, 비우면 `https://gujo.me`)와 `PAYPLE_MODE`.
 - Preview: `PAYPLE_MODE=test` 와 테스트 키. 카드는 실제로 승인됐다가 24시간 안에 자동 취소되고 전액 취소만 된다. 키가 없으면 모의 결제창이 열린다.

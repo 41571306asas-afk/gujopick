@@ -5,7 +5,7 @@ import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
-import {FREE,isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
+import {FREE,isRefer,wayOf,priceOf,termsOf,WAYS as PLANS} from './price.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
@@ -15,6 +15,7 @@ import {pinned,pin} from './originals.mjs'
 import {clearPrices} from './honest.mjs'
 import {carry} from './renew.mjs'
 import {fitPaper} from './paper.mjs'
+import {policy} from './pay-offers.mjs'
 import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
@@ -92,6 +93,8 @@ function publishState(s,u,id,doc,now,{open=true}={}){
     else must(live(o),'무료 공개가 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
    }
    if(o.quote.price!==priceOf(way)||o.way!==way){o.quote=quoteOf(way,now);o.way=way;note('제작 방식 변경',PLANS[way].label+' · '+o.quote.price.toLocaleString('ko-KR')+'원')}
+   // 조건 문구가 바뀌었으면 아직 동의하지 않은 견적에 새 문구를 넣는다. 이미 동의한 견적은 그대로 둔다
+   else if(o.status!=='입금 대기'&&o.quote.terms!==termsOf(way))o.quote=quoteOf(way,now)
   }
   note(open?'홈페이지 수정 게시':'결제할 시안 저장');if(o.log.length>400)o.log.splice(1,o.log.length-400)
  }
@@ -147,6 +150,7 @@ export async function siteAction(u,b){
   const orig=isOrig(row.draft),tpl=orig?await tplOf(row.draft):null;let doc=normalize(row.draft,{strict:true});const r=orig?reviewOrig(doc,tpl,{paid:!!service(state,site)?.paid}):review(doc,packOf(doc));must(!r.block.length,r.block[0])
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
+  {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on}} // 온라인 결제를 켠 채 공개했는지 이때 정해 둔다
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})

@@ -6,6 +6,8 @@ import {studioPhoto} from '../photo-process.mjs'
 import {render as renderOriginal} from '../orig-render.mjs'
 import {stockUrl} from '../photos.mjs'
 import {paperOf,papers,fitPaper} from '../paper.mjs'
+import {tradeOf} from '../trade.mjs'
+import {payFor} from '../pay-hooks.mjs'
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 export const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export const icon={bell:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20a2 2 0 0 0 4 0',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M3 3l18 18M10 6c7-2 12 6 12 6s-1 2-3 4M6 7c-3 2-4 5-4 5s4 7 10 7c1 0 3 0 4-1',x:'M5 5l14 14M19 5L5 19',undo:'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12',copy:'M8 8h12v12H8zM4 16V4h12',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',pc:'M3 4h18v12H3zM8 20h8',ph:'M7 2h10v20H7zM11 18h2',list:'M4 6h16M4 12h16M4 18h16',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01',paint:'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9zM7 11h.01M10 7h.01M15 7h.01',shop:'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',menu:'M4 7h10M4 12h16M4 17h7',mail:'M3 5h18v14H3zM3 6l9 7 9-7',hist:'M3 12a9 9 0 1 0 3-7L3 8M3 3v5h5M12 7v5l4 2'}
@@ -83,16 +85,17 @@ function peek(){
  })
 }
 const GUARD='<script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href],area[href]");if(!a||e.defaultPrevented)return;var u=a.getAttribute("href")||"";if(/^javascript:/i.test(u))return;e.preventDefault();if(u==="#"||u===""){scrollTo({top:0,behavior:"smooth"});return}if(u[0]==="#"){if(u[1]==="/"){location.hash=u;return}var t=document.getElementById(decodeURIComponent(u.slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});return}parent.postMessage({gpPreview:/^tel:/.test(u)?"tel":/^sms:/.test(u)?"sms":"link"},"*")});window.open=function(){parent.postMessage({gpPreview:"link"},"*");return null}<\/script><script>('+peek+')()<\/script>'
-if(typeof addEventListener==='function')addEventListener('message',e=>{const k=e.data?.gpPreview;if(k)toast({tel:'게시하면 이 버튼으로 바로 전화가 걸립니다.',sms:'게시하면 이 버튼으로 문자가 보내집니다.',link:'게시하면 새 창으로 열리는 버튼입니다.'}[k]||'')})
+if(typeof addEventListener==='function')addEventListener('message',e=>{const k=e.data?.gpPreview;if(k==='buy'){if(typeof e.data.to==='string'&&e.data.to.startsWith(location.origin+'/buy.html#')&&!open(e.data.to,'_blank'))toast('새 창이 막혀 있습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.');return}if(k)toast({tel:'게시하면 이 버튼으로 바로 전화가 걸립니다.',sms:'게시하면 이 버튼으로 문자가 보내집니다.',link:'게시하면 새 창으로 열리는 버튼입니다.'}[k]||'')})
 export const fullscreen=el=>{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(document.fullscreenElement)return document.exitFullscreen();if(f)return Promise.resolve(f.call(el)).catch(()=>el.classList.toggle('fill'));el.classList.toggle('fill')}
 export async function pageOf(doc,o={}){const html=await pageRaw(doc,o);return html.includes('</body>')?html.replace(/<\/body>(?![\s\S]*<\/body>)/,()=>GUARD+'</body>'):html+GUARD}
 async function pageRaw(doc,{paid=false,tpl,pop}={}){
  const keys=[...new Set(JSON.stringify(doc).match(/img-[a-f0-9]{64}/g)||[])],m={};await Promise.all(keys.map(async k=>{m[k]=await photoData(k).catch(()=>'')}))
- if(doc.kind==='orig')return renderOriginal(tpl,doc,{pop,image:k=>m[k]||''})
- return renderPage(doc,{css:styles[doc.tpl.style]||'',media,paid,pop,image:k=>m[k]||''})
+ const pay=payFor(tpl,doc,tradeOf(doc.ind),{demo:1,frame:1,base:location.origin,shop:doc.info.shop||''})
+ if(doc.kind==='orig')return renderOriginal(tpl,doc,{pay,pop,image:k=>m[k]||''})
+ return renderPage(doc,{pay,css:styles[doc.tpl.style]||'',media,paid,pop,image:k=>m[k]||''})
 }
 export const thumb=t=>t.thumbs?.pc?`<img src="${h(/^img-/.test(t.thumbs.pc)?'/api/studio?id='+t.thumbs.pc:t.thumbs.pc)}" alt="" loading="lazy">${t.thumbs.mobile?`<img class="m" src="${h(/^img-/.test(t.thumbs.mobile)?'/api/studio?id='+t.thumbs.mobile:t.thumbs.mobile)}" alt="" loading="lazy">`:''}`:`<span class="none">${h(t.title)}</span>`
-export const infoField=(k,v='')=>{const f=INFO[k],a=`name="${k}" maxlength="${f.max}" value="${h(v)}" placeholder="${h(f.hint||(f.kind==='url'?'https://':''))}"`;return `<label>${f.label}${f.must?' <small>필수</small>':''}${f.kind==='long'?`<textarea name="${k}" maxlength="${f.max}">${h(v)}</textarea>`:`<input ${a} ${f.kind==='tel'?'inputmode="tel" autocomplete="tel"':f.kind==='url'?'inputmode="url"':f.kind==='email'?'inputmode="email"':''}>`}<small data-bad></small></label>`}
+export const infoField=(k,v='')=>{const f=INFO[k],a=`name="${k}" maxlength="${f.max}" value="${h(v)}" placeholder="${h(f.hint||(f.kind==='url'?'https://':''))}"`;return `<label>${f.label}${f.must?' <small>필수</small>':f.opt?' <small>선택</small>':''}${f.kind==='long'?`<textarea name="${k}" maxlength="${f.max}">${h(v)}</textarea>`:`<input ${a} ${f.kind==='tel'?'inputmode="tel" autocomplete="tel"':f.kind==='url'?'inputmode="url"':f.kind==='email'?'inputmode="email"':''}>`}<small data-bad></small></label>`}
 // 배경색 고르기. 3단계 화면과 편집 화면이 같은 것을 쓴다. 밝은 디자인에는 밝은 색, 어두운 디자인에는 어두운 색만 보여 준다.
 export function paperPick(x,now){
  const L=papers(x),p=paperOf(x),own=now&&!L.some(([,c])=>c===now)

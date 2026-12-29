@@ -9,12 +9,14 @@ async def make(pg,tpl,trade,shop):
  await pg.click(f'.tpl[data-t="{tpl}"] .use');await name(pg,shop);await pg.fill('[name=phone]','010-%04d-%04d'%(random.randrange(1000,9999),random.randrange(10000)));await pg.click('.s3 .send');await pg.wait_for_selector('.ed',timeout=25000);await pg.wait_for_timeout(1600)
 async def ticks(pg):
  for c in await pg.locator('dialog input[type=checkbox]').all():await c.check()
+ w=pg.locator('dialog [name=won][value=keep]') # 결제하는 디자인은 예시 금액을 그대로 팔지 직접 골라야 공개된다
+ if await w.count() and not await pg.locator('dialog [name=won]:checked').count():await w.check()
 async def run(br,W,H,tag):
  for tpl,trade,shop in (('wave','공방','김씨공방'),('table','꽃집','동네꽃집')):
   t=f'{tag} {tpl}';pg=await page(br,W,H);await make(pg,tpl,trade,shop)
   T=await pg.locator('.todo:not([hidden]) [data-do=info]').all_inner_texts();ok(t+' 할 일에 사업자번호가 없음',len(T)==1 and '대표자명' in T[0] and '사업자' not in T[0],T)
   # 할 일을 건너뛰고 바로 공개를 눌러도 대표자명만 묻는다
-  await pg.click('.bar .go');await pg.wait_for_selector('dialog [name=owner]');ok(t+' 공개할 때 번호를 묻지 않음',await pg.locator('dialog [name=registration]').count()==0);await shot(pg,f'{tag}-{tpl}-1-need')
+  await pg.click('.bar .go');await pg.wait_for_selector('dialog [name=owner]');ok(t+' 번호 칸은 선택으로 보임',await pg.locator('dialog [name=registration]').count()==1 and '선택' in await pg.locator('dialog label:has([name=registration])').inner_text());await shot(pg,f'{tag}-{tpl}-1-need')
   await pg.fill('dialog [name=owner]','김개인');await pg.click('dialog .go');await pg.wait_for_selector('dialog .plans');x=await pg.inner_text('dialog');ok(t+' 안내에도 번호 이야기 없음','사업자' not in x)
   await ticks(pg);await pg.click('dialog form .go');await pg.wait_for_selector('dialog [data-copy]');u=await pg.input_value('dialog input[readonly]')
   v=await page(br,W,H,False);await v.goto(u);await v.wait_for_timeout(1200);x=await v.evaluate('document.body.innerText');ok(t+' 손님 화면 하단',('김개인' in x) and ('사업자' not in x),[l for l in x.split('\n') if '김개인' in l][:2]);await v.evaluate('scrollTo(0,document.body.scrollHeight)');await v.wait_for_timeout(900);await shot(v,f'{tag}-{tpl}-2-foot');await v.context.close()

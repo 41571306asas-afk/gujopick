@@ -60,7 +60,7 @@ function body(raw,o={}){
  const main=doc.sections.find(s=>s.type==='hero')?.d.cta,call=target(c,'call'),ask=main&&target(c,main.to)||target(c,'inquiry')
  const name=esc(i.shop||'업체명')
  const social=[['instagram','인스타그램'],['youtube','유튜브'],['blog','블로그'],['kakao','카카오톡'],['place','네이버 플레이스'],['store','구매 페이지']].filter(([k])=>i[k])
- const law=[i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone,i.email].filter(Boolean)
+ const law=[i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.mailorder&&'통신판매업신고 '+i.mailorder,i.address,i.phone,i.email].filter(Boolean)
  const sections=doc.sections.map(s=>renderSection(c,s)).join('\n'),mark=`<a class="brand" href="#hero"${c.edit?' data-i="logo"':''}>${logo?`<img src="${esc(logo)}" alt="${name}">`:`<b>${name}</b>`}</a>`
  const nav=menu.length?`<nav class="menu" aria-label="주요 메뉴"${c.edit?' data-menu':''}>${menu.map(m=>`<a href="#${m.to}">${t(m.label)}</a>`).join('')}</nav><button class="burger" type="button" aria-expanded="false" aria-label="메뉴 열기"><i></i></button>`:''
  const F=doc.ref?referFrame(doc.ref):frameOf(doc.tpl.style)
@@ -130,6 +130,6 @@ ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robo
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
 <link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>${themeCss(doc)}${BASE_CSS}${o.css||''}</style>${doc.sz?`<style id="gp-size">${sizeCss(doc.sz)}</style>`:''}</head>
 <body data-tpl="${esc(doc.tpl.id)}"${doc.ref?` data-ref="${referTags(doc.ref)}"`:''}${doc.theme.motion?' data-motion':''}>${o.free?o.free:o.trial?'<p class="trial">무료 공개 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
-${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${o.edit?'':hemRun(doc.sz,nonce)}${tail(doc,o)}</body></html>`
+${o.pay?o.pay.head(o.nonce):''}${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${o.edit?'':hemRun(doc.sz,nonce)}${tail(doc,o)}</body></html>`
 }
 export {FONT_CSS,blocks}

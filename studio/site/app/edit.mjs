@@ -11,11 +11,13 @@ import {samplePrices} from '../honest.mjs'
 import {renew,PARTS} from '../renew.mjs'
 import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
-import {FREE,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
+import {FIXBACK,FREE,NOBACK,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
 import {pickMany,manyBox} from './many.mjs'
 import {todoBar} from './todo.mjs'
 import {sizeBar} from './size.mjs'
 import {opsPanel} from './ops.mjs'
+import {salesPanel,readSales} from './shop.mjs'
+import {policy} from '../pay-offers.mjs'
 import {sizer,sizeCss,grow,dropSize} from '../size.mjs'
 import {referTags,referPackage} from '../refer.mjs'
 import {paperOf,fitPaper} from '../paper.mjs'
@@ -258,10 +260,11 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   design(){const t=E.doc.theme;return `<h2>디자인</h2>${paperBox()}<hr class="sep">${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
   menu(){const w=words(E.doc);return `<h2>상단 메뉴</h2><p>누르면 이동할 섹션을 고르세요.</p><ul class="rows" data-sort="menu">${E.doc.menu.map((m,i)=>`<li data-i="${i}"><button type="button" class="grip" aria-label="메뉴 순서 바꾸기">⋮⋮</button><input data-ml="${i}" maxlength="14" aria-label="메뉴 이름" value="${h(fill(m.label,w))}" style="margin:0;flex:1;min-width:0"><select data-mt="${i}" aria-label="이동할 섹션" style="margin:0;flex:1;min-width:0">${E.doc.sections.filter(s=>s.type!=='hero').map(s=>`<option value="${s.id}" ${s.id===m.to?'selected':''}>${blocks[s.type].label}</option>`).join('')}</select>${ic('x','메뉴 삭제',`data-mx="${i}"`)}</li>`).join('')}</ul>${E.doc.menu.length<LIMITS.menu?'<button type="button" class="go" data-madd>메뉴 추가</button>':''}`},
-  ops(){return O.html()},
+  ops(){return O.html().replace(/<h3>/,()=>salesPanel(sales(),!trial&&E.live?id:'')+'<h3>')},
   leads(){setTimeout(loadLeads);return '<h2>문의함</h2><p>홈페이지 문의 양식으로 받은 내용입니다. 90일이 지나면 자동으로 지워집니다.</p>'+O.bell()+'<div data-leads>불러오는 중입니다.</div>'},
   history(){const f=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});return `<h2>게시 기록</h2><p>게시할 때마다 그때의 화면을 보관합니다. 최근 10개까지 남습니다.</p><ul class="rows">${E.live?`<li><span class="nm">지금 게시 중 · ${f(E.live.at)}</span><button type="button" data-ver="live">비교</button></li>`:'<li><span class="nm">아직 게시하지 않았습니다</span></li>'}${E.history.map(v=>`<li><span class="nm">${v.v}번째 게시 · ${f(v.at)}</span><button type="button" data-ver="${v.v}">비교</button></li>`).join('')}<li><span class="nm">처음 만든 상태</span><button type="button" data-ver="base">비교</button></li></ul>`}
  }
+ const sales=()=>policy(E.tpl||null,clone(E.doc),pack()) // 온라인 결제 설정(shop.mjs). 문서를 복사해 넘겨야 방금 고친 금액으로 다시 센다
  function show(){
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===E.tab));const n=$('.tabs .n');if(n){n.hidden=!E.leads;n.textContent=E.leads||''}
   const zones=$$('details[data-zone][open]',panel).map(d=>d.dataset.zone),open=$$('details[open]',panel).map(d=>d.closest('li')?.dataset.i),y=panel.scrollTop,at=document.activeElement?.dataset?.f
@@ -331,30 +334,32 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(k==='price'){if(X){const L=Object.entries(E.tpl.l).find(([q,L])=>L.main!==undefined&&L.f.some(([,,s])=>s.t==='num'));if(L)X.list=L[0]}else E.list='items';return tab('lists')}
   needInfo(X?X.review():review(E.doc,pack()),()=>{})
  }
+ let askedReg=false // 사업자등록번호 선택 칸은 공개할 때까지 한 번만 보인다
  function needInfo(r,next){
-  const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>공개하려면 필요한 정보가 있습니다</h2><p>홈페이지 하단에 표시됩니다. 사업자라면 업체 정보에서 사업자등록번호도 넣어 주세요.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`)
+  const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),reg=need.length&&!E.doc.info.registration,ask=reg?[...need,'registration'].sort((a,b)=>Object.keys(INFO).indexOf(a)-Object.keys(INFO).indexOf(b)):need;askedReg||=reg;const d=dialog(`<form class="dlg"><h2>공개하려면 필요한 정보가 있습니다</h2><p>홈페이지 하단에 표시됩니다. 사업자등록번호는 비워 두어도 공개할 수 있습니다.</p>${need.length?ask.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`)
   $('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));next()}
  }
  function publish(){
   endText();X?.closePop();if(trial)return trial.save(()=>clone(E.doc));clock();const r=X?X.review():review(E.doc,pack()),o=E.site.order
   if(o&&!o.paid&&o.tried&&!o.open)return pay()
   if(r.block.length)return needInfo(r,publish)
-  const first=!o||!o.paid&&!o.tried,P=plan()
+  const first=!o||!o.paid&&!o.tried,P=plan(),reg=first&&!E.doc.info.registration&&!askedReg
   const d=dialog(`<form class="dlg"><h2>${o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
   ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. ${E.doc.info.registration?'상호와 사업자등록번호는':'상호는'} 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
-  ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
+  ${reg?infoField('registration'):''}${sales().on?'<p class="hint" style="margin-top:14px">온라인 결제를 켠 채로 공개합니다. 끄거나 배송비를 바꾸려면 운영 메뉴를 열어 주세요.</p>':''}${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
-   e.preventDefault();r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(r)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
+   e.preventDefault();const no=e.target.registration?.value.trim();if(no){try{cleanInfo({...E.doc.info,registration:no},true)}catch(x){return toast(x.message)}commit(()=>E.doc.info.registration=no)}
+   r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(r)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
     const x=await send('site.publish',r);d.close();show()
-    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
+    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}${sales().on?`<p class="bellask"><span>손님이 결제한 주문과 정산은 주문 관리에서 봅니다.</span><a class="btnlike sm sub" href="#/shop/${h(id)}">주문 관리</a></p>`:''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
     copy(q,u);$('[data-bellgo]',q)?.addEventListener('click',()=>{q.close();tab('leads')});$('[data-pay]',q)?.addEventListener('click',()=>{q.close();pay()})
    }catch(x){toast(x.message);b.disabled=false;b.textContent=was}
   }
  }
  const copy=(q,u)=>{$('[data-copy]',q).onclick=()=>navigator.clipboard.writeText(u).then(()=>toast('주소를 복사했습니다.'),()=>{$('input',q).select();toast('주소를 길게 눌러 복사해 주세요.')})}
- const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}${(n=>n?`<fieldset class="won"><legend>예시 금액이 ${n}개 남아 있습니다</legend><label class="tog"><input type="radio" name="won" value="ask" checked> 금액 대신 ‘문의’로 표시하고 공개</label><label class="tog"><input type="radio" name="won" value="keep"> 우리 가격이 맞아 그대로 공개</label></fieldset>`:'')(samplePrices(E.doc,pack(),E.tpl))}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
+ const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}${(n=>n?`<fieldset class="won"><legend>예시 금액이 ${n}개 남아 있습니다</legend>${sales().on?'<label class="tog"><input type="radio" name="won" value="keep" required> 적힌 금액이 맞아 그대로 팔기</label><label class="tog"><input type="radio" name="won" value="ask"> 금액 대신 ‘문의’로 표시하기. 그 상품은 결제할 수 없습니다</label>':'<label class="tog"><input type="radio" name="won" value="ask" checked> 금액 대신 ‘문의’로 표시하고 공개</label><label class="tog"><input type="radio" name="won" value="keep"> 우리 가격이 맞아 그대로 공개</label>'}</fieldset>`:'')(samplePrices(E.doc,pack(),E.tpl))}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
  const fixes=(d,r)=>$$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
  async function send(act,r){
   await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{}),...(r.keep?{prices:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
@@ -364,7 +369,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   endText();X?.closePop()
   const r=agreed||(X?X.review():review(E.doc,pack())),o=E.site.order;if(o?.status==='입금 대기')return bank(o) // agreed: 바로 앞 창에서 확인하고 동의한 내용. 같은 확인을 두 번 받지 않는다
   if(r.block.length)return needInfo(r,()=>pay())
-  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p>${agreed?'':checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
+  const P=plan(),d=dialog(`<form class="dlg"><h2>${o?.tried&&!o.open?'무료 공개가 끝났습니다':'결제하고 운영하기'}</h2><p>${o?.tried&&!o.open?'만든 내용은 그대로 있습니다. 결제하면 같은 주소로 다시 열립니다.':got.card?'다음 화면에서 카드로 결제하면 바로 정식 운영을 시작합니다. 계좌이체도 고를 수 있습니다.':'입금을 확인하면 바로 정식 운영을 시작합니다.'}</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd>${won(P.price)}</dd></div><div class="sum"><dt>결제할 금액</dt><dd>${won(P.price)}</dd></div></dl><p class="hint">도메인과 호스팅은 필요할 때만 따로 고르는 선택 항목이라 이 금액에 들어 있지 않습니다. 자동으로 다시 결제되지 않습니다.</p><div class="back"><b>환불 안내</b><p>${NOBACK} 만들기, 고치기, 미리보기를 무료로 해 볼 수 있으니 완성된 화면을 확인한 뒤 결제해 주세요.</p><p>${FIXBACK}</p><a href="/terms" target="_blank" rel="noopener">환불 기준 전체 보기</a></div>${agreed?'':checks(r)}<label>신청하는 분 성함<input name="signer" maxlength="30" required autocomplete="name" value="${h(E.doc.info.owner||'')}"></label><label class="tog"><input type="checkbox" required> 제작 내용과 금액에 동의합니다</label><label class="tog"><input type="checkbox" name="noback" required> 완성된 화면을 확인했고, 결제 후 단순 변심은 환불되지 않는 것에 동의합니다</label><div class="acts"><button type="button" data-close>취소</button><button class="go">${won(P.price)} ${got.card?'결제하기':'입금 신청'}</button></div></form>`)
   fixes(d,r)
   $('form',d).onsubmit=async e=>{
    e.preventDefault();if(!agreed)r.keep=e.target.won?.value==='keep';const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='신청하는 중'
@@ -448,7 +453,8 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  panel.addEventListener('change',e=>{if('keep' in e.target.dataset)E.free=!e.target.checked})
  panel.addEventListener('input',input)
  panel.addEventListener('change',e=>{
-  const t=e.target,D=t.dataset;if(D.pop||X&&(D.x||'xlist' in D))return input(e);input(e)
+  const t=e.target,D=t.dataset;if(t.closest('[data-sales]')){commit(()=>{E.doc.pay=readSales(t,E.doc.pay)});if(t.type==='checkbox')show();return}
+  if(D.pop||X&&(D.x||'xlist' in D))return input(e);input(e)
   if(D.f){const q=D.f.split('.');if(q[0]==='d'&&q[3]===primary(q[1])){if(!t.value.trim()){t.value=fill(get(D.f)||'',words(E.doc));toast('이름은 비워 둘 수 없습니다.')}else{const s=t.closest('details')?.querySelector('summary span');if(s)s.textContent=t.value}}}
   if('list' in D){E.list=t.value;return show()}
   if('motion' in D)return commit(()=>E.doc.theme.motion=t.checked)
@@ -467,7 +473,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
  if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,paper:paperBox,size:Z,sizeBox,many:manyBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  if(!trial)todo=todoBar($('.todo'),{id,list:todos,go:doTodo})
- fit();paint();show();if(first==='leads')tab('leads')
+ fit();paint();show();if(['leads','ops'].includes(first))tab(first)
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){
   endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'',trial?'#/try/'+trial.tpl:'#/edit/'+id);return false}}
