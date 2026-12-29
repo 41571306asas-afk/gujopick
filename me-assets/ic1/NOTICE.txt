@@ -1,0 +1,4 @@
+3D icons: rendered for GUJOPICK.
+sns/: service logos, trademarks of their owners, shown only to link to or label that service.
+ Glyph files: Simple Icons (CC0 1.0), gilbarbara/logos (CC0 1.0).
+ Instagram gradient: SuperTinyIcons (MIT, Copyright 2017 Terence Eden).

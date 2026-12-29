@@ -34,8 +34,12 @@ const K={
  storefront:['file','shop','내 스토어로 연결','스마트스토어 주소를 넣어 주세요'],attachment:['file','clip','파일 주소 연결','파일 주소를 넣어 주세요'],pdfShare:['file','file','PDF 바로 받기','PDF를 올려 주세요'],fourFrame:['file','four','구조픽 네컷 사진','네컷 사진을 올려 주세요'],spinCard:['file','spin','360도 도는 내 캐릭터','미니 프로필 이름을 넣어 주세요']
 }
 const groups=[['자주 쓰는 블록','link group sns photo inquiry reservation'],['링크','link group sns social imageLink'],['글과 정리','about title text rich list quote line space'],['사진과 영상','photo gallery slider beforeAfter video clips tiktok vimeo movie musicList spotify soundcloud audio'],['문의와 소통','inquiry application subscribe poll guest notice faq contact mail kakao vcard copytext pageSearch'],['판매와 예약','goods digital vod reservation tip membership globalShop menuList affiliate sponsor'],['매장과 일정','location hours calendar countdown timeline steps statsBox profileCard'],['파일과 연결','storefront attachment pdfShare fourFrame spinCard']]
-const tile=(k,cls='')=>{const m=K[k]||['basic','plus'];return '<span class="bIcon t-'+m[0]+' '+cls+'">'+svg(P[m[1]])+'</span>'}
-const icon=(tone,key)=>'<span class="bIcon t-'+tone+'">'+svg(P[key])+'</span>'
+/* 그림: 3D로 뽑은 아이콘(assets/ic1)과 서비스별 진짜 로고(assets/ic1/sns). 위의 선 그림은 단추 안의 작은 표시에만 쓴다 */
+const sameAs={cam:'sns/instagram',short:'sns/tiktok',talk:'sns/kakaotalk',sheet:'sns/sheets',gift:'heart',num:'blocks',bar:'button'}
+const kindPic={imageLink:'imagego',video:'sns/youtube',vimeo:'sns/vimeo',spotify:'sns/spotify',soundcloud:'sns/soundcloud',clips:'clips',subscribe:'news',storefront:'sns/naver',statsBox:'trophy'}
+const pic3=n=>'<img src="/assets/ic1/'+n+(n.startsWith('sns/')?'.svg':'.webp')+'" width="144" height="144" alt="" loading="lazy" decoding="async" draggable="false">'
+const tile=(k,cls='')=>'<span class="bIcon '+cls+'">'+pic3(kindPic[k]||sameAs[K[k]?.[1]]||K[k]?.[1]||'plus')+'</span>'
+const icon=key=>'<span class="bIcon">'+pic3(sameAs[key]||key)+'</span>'
 
 /* ---------- 화면 틀: 왼쪽 도구 네모칸 · 가운데 휴대폰 · 오른쪽 편집창 ---------- */
 body.classList.add('meS2')
@@ -580,7 +584,7 @@ let lastDoc=null,actOn=false,actWait=0,actFile=null,actAll=false,actTyping=false
 const actKept={} // 다른 연출을 구경하고 돌아와도 적어 둔 문구가 남는다
 const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">연출 설정</button><button type="button" class="acBack">내용 고치기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
 stage.append(actView,actPill)
-const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=4';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
+const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=5';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
 const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,actTyping?650:260)}
 function drawAct(){
  const k=st().look?.act,box=actView.firstElementChild;if(!actOn||!k||!lastDoc)return
@@ -785,7 +789,7 @@ function deck(){
 
 /* ---------- 도구 ---------- */
 const tools=[['add','블록','plus'],['mood','분위기','spark'],['bg','배경','image'],['btn','버튼','bar'],['font','글꼴','title'],['act','연출','play'],['sticker','스티커','smile'],['shape','배치','num'],['brand','브랜드','tag']]
-dock.innerHTML='<div class="cells">'+tools.map(([k,t,i])=>'<button type="button" data-tool="'+k+'">'+svg(P[i])+t+'</button>').join('')+'</div><button type="button" id="redo2">'+svg(P.two)+'<span>시안 다시 고르기</span></button><button type="button" id="planBtn">'+svg(P.path)+'구조도</button>'
+dock.innerHTML='<div class="cells">'+tools.map(([k,t,i])=>'<button type="button" data-tool="'+k+'">'+pic3(sameAs[i]||i)+t+'</button>').join('')+'</div><button type="button" id="redo2">'+svg(P.two)+'<span>시안 다시 고르기</span></button><button type="button" id="planBtn">'+svg(P.path)+'구조도</button>'
 dock.onclick=e=>{const k=e.target.closest('.cells button')?.dataset.tool;if(k){insertAt=null;tool(small.matches&&current===k?'':k)}}
 $('redo2').onclick=()=>start()
 $('planBtn').onclick=()=>{select('');tool(current==='plan'?'':'plan')}
@@ -816,7 +820,7 @@ function listBlocks(){
  const show=()=>{
   const q=$('findBlock').value.toLowerCase().replace(/\s/g,'')
   const cell=k=>{const used=X.single(k)&&X.blocks.some(b=>b.kind===k);return '<button type="button" data-kind="'+k+'" title="'+esc(K[k]?.[2]||'')+'" '+(used?'disabled':'')+'>'+tile(k)+'<b>'+esc(X.names[k])+'</b></button>'}
-  const outer=[['smart','shop','스마트스토어 불러오기'],['coupang','tag','쿠팡 링크 바꾸기']].filter(a=>!q||a[2].replace(/\s/g,'').includes(q)).map(a=>'<button type="button" data-outer="'+a[0]+'">'+icon('file',a[1])+'<b>'+a[2]+'</b></button>').join('')
+  const outer=[['smart','shop','스마트스토어 불러오기'],['coupang','tag','쿠팡 링크 바꾸기']].filter(a=>!q||a[2].replace(/\s/g,'').includes(q)).map(a=>'<button type="button" data-outer="'+a[0]+'">'+icon(a[1])+'<b>'+a[2]+'</b></button>').join('')
   $('options').innerHTML=(q?groups.slice(1):groups).map(([t,ks],i,all)=>{
    const html=ks.split(' ').filter(k=>!q||[k,t,X.names[k],K[k]?.[2]].join('').toLowerCase().replace(/\s/g,'').includes(q)).map(cell).join('')+(i===all.length-1?outer:'')
    return html?'<div class="libGroup">'+t+'</div><div class="libGrid">'+html+'</div>':''
@@ -904,7 +908,7 @@ function panel(id){
 const guestBox=make('<div id="guestBox" hidden></div>');dash.append(guestBox)
 const kinds=['inquiry','reservation','goods','application','subscribe','digital','vod','tip','poll','guest']
 const hub=[
- ['자동 발송',[['인스타그램 댓글 자동 DM','talk','chat','댓글이 달리면 준비한 DM을 보내요'],['새 접수 알림톡','talk','bell','주문, 문의가 오면 내 카카오톡으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
+ ['자동 발송',[['인스타그램 댓글 자동 DM','talk','cam','댓글이 달리면 준비한 DM을 보내요'],['새 접수 알림톡','talk','bell','주문, 문의가 오면 내 카카오톡으로 알려줘요'],['발송 관리','talk','mail','구독자에게 메일을 예약해요']]],
  ['주소와 연결',[['내 구조픽 주소','link','link','공개한 주소를 복사하고 열어봐요'],['개인 도메인 연결','link','globe','가지고 있는 도메인을 붙여요'],['Google Sheets','file','sheet','접수 현황을 시트로 자동 정리해요'],['상품 연동','file','shop','스마트스토어, 쿠팡 상품을 가져와요'],['광고 측정 ID','file','chart','구글, 메타, 틱톡 측정을 연결해요']]],
  ['판매와 정산',[['결제 확인과 자료 전달','sell','money','결제가 되면 자료를 자동으로 열어줘요'],['멤버십 정기결제','sell','crown','매달 결제와 구독 상태를 봐요'],['해외 결제 확인','sell','globe','달러, 엔화 결제를 따로 집계해요'],['광고주 및 정산','sell','ad','광고 계약과 입금을 기록해요'],['광고 매칭','sell','horn','내 페이지와 맞는 광고 공고를 봐요'],['정산 확인 목록','sell','list','확인할 정산만 모아 봐요']]],
  ['구조픽 ME',[['내 요금제','basic','card','만지는 연출 이용 상태를 확인해요']]]
@@ -916,14 +920,14 @@ function guest(on=true){
  if(!on)return
  const v=X.dashView,go='<button type="button" class="btn" data-in>'+(X.logged?'페이지 만들러 가기':'로그인하고 시작하기')+'</button>'
  if(v==='stats')guestBox.innerHTML='<div class="kpiZero"><div>방문자<b>0</b></div><div>조회수<b>0</b></div><div>링크 클릭<b>0</b></div></div><div class="empty"><h3>누가, 어디서, 무엇을 눌렀는지</h3><p>페이지를 공개하면 방문자, 유입 경로, 많이 누른 링크를 날짜별로 볼 수 있어요.</p>'+go+'</div>'
- else guestBox.innerHTML='<div class="empty"><h3>손님이 남긴 내용을 한곳에서</h3><p>페이지를 공개하면 문의, 예약, 주문이 여기에 모여요.</p>'+go+'</div><div class="soon"><section><h4>받을 수 있는 접수</h4><div class="kinds">'+kinds.map(k=>'<div>'+tile(k)+esc(X.businessNames[k])+'</div>').join('')+'</div></section><section><h4>공개하면 켤 수 있어요</h4>'+hub.slice(0,3).flatMap(([,a])=>a).slice(0,6).map(r=>'<div class="foldHead off">'+icon(r[1],r[2])+'<span><b>'+r[0]+'</b><small>'+r[3]+'</small></span></div>').join('')+'</section></div>'
+ else guestBox.innerHTML='<div class="empty"><h3>손님이 남긴 내용을 한곳에서</h3><p>페이지를 공개하면 문의, 예약, 주문이 여기에 모여요.</p>'+go+'</div><div class="soon"><section><h4>받을 수 있는 접수</h4><div class="kinds">'+kinds.map(k=>'<div>'+tile(k)+esc(X.businessNames[k])+'</div>').join('')+'</div></section><section><h4>공개하면 켤 수 있어요</h4>'+hub.slice(0,3).flatMap(([,a])=>a).slice(0,6).map(r=>'<div class="foldHead off">'+icon(r[2])+'<span><b>'+r[0]+'</b><small>'+r[3]+'</small></span></div>').join('')+'</section></div>'
  guestBox.querySelector('[data-in]').onclick=()=>{if(X.logged){location.hash='edit';return}X.entered=true;X.login()}
 }
 function inbox(wrap,rows,type){
  const old=wrap.querySelector('.kinds')
  const grid=make('<div class="kinds" role="group" aria-label="접수 종류"></div>')
  const paint=()=>{
-  grid.innerHTML=['',...kinds].map(k=>{const a=k?rows.filter(r=>r.kind===k):rows,n=a.filter(r=>r.status==='new').length;return '<button type="button" data-k="'+k+'" aria-pressed="'+((type?.value||'')===k)+'">'+(k?tile(k):'<span class="bIcon t-basic">'+svg(P.list)+'</span>')+(k?esc(X.businessNames[k]):'전체')+'<b class="'+(a.length?'':'zero')+'">'+a.length+(n?'<sup aria-label="새 접수 '+n+'건"></sup>':'')+'</b></button>'}).join('')
+  grid.innerHTML=['',...kinds].map(k=>{const a=k?rows.filter(r=>r.kind===k):rows,n=a.filter(r=>r.status==='new').length;return '<button type="button" data-k="'+k+'" aria-pressed="'+((type?.value||'')===k)+'">'+(k?tile(k):icon('all')).replace(' loading="lazy" decoding="async"','')+(k?esc(X.businessNames[k]):'전체')+'<b class="'+(a.length?'':'zero')+'">'+a.length+(n?'<sup aria-label="새 접수 '+n+'건"></sup>':'')+'</b></button>'}).join('')
   const note=wrap.querySelector('.guestNote');if(note)note.hidden=type?.value!=='guest'
  }
  grid.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k===undefined||!type)return;type.value=k;type.onchange();paint()}
@@ -969,7 +973,7 @@ function folds(){
    const meta=order.get(name)||[79,'basic','gear',''],pill=sec.querySelector(':scope>.mePill')?.textContent||tag
    const on=/사용 중|연결됨|설정됨|발급됨|저장됨/.test(pill)
    sec.classList.add('pFold');sec.style.order=meta[0]
-   const head=make('<button type="button" class="foldHead" aria-expanded="false">'+icon(meta[1],meta[2])+'<span><b>'+esc(name)+'</b><small>'+esc(meta[3])+'</small></span>'+(pill&&!/구조픽 ME|USD|원화/.test(pill)?'<i class="'+(on?'on':'')+'">'+esc(pill)+'</i>':'')+svg(P.chev)+'</button>')
+   const head=make('<button type="button" class="foldHead" aria-expanded="false">'+icon(meta[2])+'<span><b>'+esc(name)+'</b><small>'+esc(meta[3])+'</small></span>'+(pill&&!/구조픽 ME|USD|원화/.test(pill)?'<i class="'+(on?'on':'')+'">'+esc(pill)+'</i>':'')+svg(P.chev)+'</button>')
    head.style.order=meta[0]
    h?.classList.add('dup');sec.prepend(head)
    if(sum){sum.hidden=true;sum.parentElement.open=true}
