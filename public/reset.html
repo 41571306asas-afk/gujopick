@@ -17,7 +17,7 @@ button,.go{display:flex;align-items:center;justify-content:center;width:100%;min
  const app=document.getElementById('app'),$=id=>document.getElementById(id)
  let email='',token='',wait=0,timer
  const call=async(op,p)=>{let r;try{r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,p})});r=await r.json()}catch{throw Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}if(r.error)throw Error(r.error);return r}
- const help='<div class="help"><b>문자가 안 오나요?</b>카카오로 가입했다면 <a href="/#/login">카카오 로그인</a>으로 바로 들어올 수 있어요. 가입할 때 휴대폰 번호를 적지 않았거나 번호가 바뀌었다면 <a href="mailto:hello@gujopick.com?subject='+encodeURIComponent('비밀번호 재설정 요청')+'">hello@gujopick.com</a>으로 알려 주세요.</div>'
+ const help='<div class="help"><b>문자가 안 오나요?</b>가입한 이메일로 갔을 수 있어요. 메일함과 스팸함도 봐 주세요. 카카오로 가입했다면 <a href="/#/login">카카오 로그인</a>으로 바로 들어올 수 있어요. 가입할 때 휴대폰 번호를 적지 않았거나 번호가 바뀌었다면 <a href="mailto:hello@gujopick.com?subject='+encodeURIComponent('비밀번호 재설정 요청')+'">hello@gujopick.com</a>으로 알려 주세요.</div>'
  // 단추를 누른 동안에는 다시 누르지 못하게 하고, 오류는 단추 바로 위에 보인다
  const wire=(fn,label)=>{const f=app.querySelector('form'),b=f.querySelector('button');f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='확인하는 중…';$('say').textContent='';try{await fn()}catch(err){if($('say'))$('say').textContent=err.message;b.disabled=false;b.textContent=label}}}
  function start(){

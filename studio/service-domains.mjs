@@ -34,6 +34,7 @@ export const corsApis={
  projects:['admin'],
  tm:['admin'],
  checkout:['admin'],
+ settle:['me','admin'],
  diagnosis:['ad','shop'],
  kakao:['admin','me','photo','ad','shop','dm'],
  apply:['ad','shop'],

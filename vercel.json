@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {"deploymentEnabled": {"feature/me-settlement": false}},
   "crons": [
     {
       "path": "/api/studio-retention",
@@ -8,6 +9,10 @@
     {
       "path": "/api/pay",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/settle",
+      "schedule": "10 1,4,8 * * *"
     }
   ],
   "framework": null,
@@ -1103,6 +1108,7 @@
   "functions": {
     "api/projects.js": {"maxDuration":30,"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"},
     "api/pay.js": {"maxDuration": 120},
+    "api/settle.js": {"maxDuration": 300},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"

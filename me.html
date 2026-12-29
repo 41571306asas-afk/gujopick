@@ -626,7 +626,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=7"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=16"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=18"><\/script>')</script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=16"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=19"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1011,6 +1011,12 @@ function bizDialog(b,slug){
       a.rel='noreferrer'
       $('dialogContent').append(a)
      }
+     cardPay(res.receipt,b.kind,res.amount,x.url).then(a=>{
+      const box=$('dialogContent'),call=box?.querySelector('.meCall');if(!a||!call)return
+      // 바로 결제할 수 있으면 '판매자와 따로 결제하라'는 안내를 바꾼다
+      box.querySelector('a[href*="/checkout.html#receipt="]')?.remove();for(const n of box.querySelectorAll(':scope>small,:scope>p:not(:first-child):not(.accent)'))n.remove()
+      const t=document.createElement('p');t.textContent='결제하면 주문이 확정돼요. 나중에 접수증에서 결제해도 돼요.';call.before(t,a)
+     })
      const link=receiptURL('receipt',res.receipt)
      $('dialogContent').insertAdjacentHTML('beforeend','<div class="meCall"><b>나만의 접수증</b><p>지금 주소를 저장해 두세요. 접수 후 최대 30일 동안 '+(sub?'구독을 해지할 수 있어요.':prod?'상태와 등록된 자료를 확인할 수 있어요.':'진행 상태를 확인할 수 있어요.')+'</p><button id="saveReceipt" class="btn ghost">접수증 주소 복사</button> <a href="'+esc(link)+'" rel="noopener noreferrer" target="_blank">열기 ↗</a></div>')
      $('saveReceipt').onclick=()=>copy(link)
@@ -2581,7 +2587,7 @@ const stripeNote='<p class="teamNote">Stripe는 아직 한국 사업자로 가�
 function sellerControls(s){
  const hook=s.stripe?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me?stripe='+s.stripe:''
  return '<section class="panel"><b class="mePill" data-pushpill>확인 중</b><h2>새 접수 알림</h2><div data-push><p>알림 상태를 확인하고 있어요.</p></div><details><summary>카카오 알림톡으로도 받기</summary><p>본인 SOLAPI 계정과 승인받은 템플릿이 있으면 카카오톡으로도 알려요. 발송 요금은 SOLAPI에 내요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림톡 중지 및 키 삭제</button>':'')+'</details></section>'+
- '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill">준비 중</b><h2>결제 확인과 자료 전달</h2><p>손님이 카드로 결제하면 접수가 자동으로 바뀌는 기능을 준비하고 있어요.</p><p>지금은 상품에 쓰고 있는 결제 링크를 넣고, 입금을 확인한 뒤 접수함에서 상태를 바꿔 주세요.</p><details><summary>해외 사업자라면 Stripe로 연결</summary>'+stripeNote+
+ '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill" data-settlepill>준비 중</b><h2>카드 결제와 정산</h2><div data-settle><p>손님이 카드로 결제하면 접수가 자동으로 바뀌는 기능을 준비하고 있어요.</p><p>지금은 상품에 쓰고 있는 결제 링크를 넣고, 입금을 확인한 뒤 접수함에서 상태를 바꿔 주세요.</p></div><details><summary>해외 사업자라면 Stripe로 연결</summary>'+stripeNote+
  (!hook?'<button id="stripeInit" class="btn ghost wide">내 웹훅 주소 만들기</button>':'<details open><summary>Stripe 설정 방법</summary><p>① Stripe에서 아래 주소에 checkout.session.completed 및 checkout.session.async_payment_succeeded 이벤트를 연결하세요.</p><small>'+esc(hook)+'</small><button class="accent" id="copyHook">주소 복사</button><p>② 운영 서명 키를 저장하고 상품별 Payment Link ID를 등록하세요. 원화 고정가, 수량 1개로 설정하세요. 테스트 결제와 금액이 다른 주문은 자동 처리하지 않아요.</p><button id="stripeSetup" class="btn ghost wide">서명 키 '+(s.stripeOn?'변경':'저장')+'</button></details>'+
  (s.stripeOn?'<p>③ 디지털 상품과 VOD는 자료 주소를 등록하면 결제 후 최대 7일 동안 접수증에 표시돼요. 환불 시 접수함에서 직접 취소하세요.</p>'+(s.products||[]).map((p,i)=>'<button class="btn ghost wide" data-pay="'+i+'">'+esc(p.label)+' · '+esc(p.ccy?p.ccy+' '+p.price:bizWon(+p.price))+'</button>').join('')+
  (!s.products?.length?'<a href="/me/editor">상품 블록부터 추가하기 ↗</a>':'')+
@@ -2735,9 +2741,19 @@ async function pushAsk(wrap){
 }
 
 /* 판매자 카드 결제와 정기결제는 페이플 계약 뒤에 연다. 그 전까지는 준비 중으로만 보인다 */
+async function settlePanel(root){
+ const box=root.querySelector('[data-settle]');if(!box)return
+ if(!window.GPSettle)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/me-settle.js?v=1';s.onload=ok;s.onerror=no;document.head.append(s)})
+ const on=await GPSettle.mount(box);if(!on)return
+ const sec=box.closest('.panel'),head=sec.querySelector('.foldHead'),pill=sec.querySelector('[data-settlepill]')
+ if(pill)pill.textContent='사용 중'
+ if(head){head.querySelector('small').textContent='카드로 팔고 매주 금요일에 입금받아요';const i=head.querySelector('i');if(i){i.textContent='사용 중';i.className='on'}
+  if(on.back&&head.getAttribute('aria-expanded')!=='true')head.click()}
+}
 async function sellerLive(root,h,call){
  const pushBox=root.querySelector('[data-push]'),joins=root.querySelector('[data-joins]')
  if(pushBox)pushPanel(pushBox,root.querySelector('[data-pushpill]'))
+ settlePanel(root).catch(()=>{})
  if(joins)joins.innerHTML='<p>매달 자동으로 결제받는 기능을 준비하고 있어요. 지금은 멤버십 블록에 쓰고 있는 정기결제 링크를 넣을 수 있어요.</p>'
  let s;try{s=await call('moreInfo')}catch{return}
  if(!root.isConnected)return
@@ -2885,6 +2901,17 @@ async function growth(root,h,channel=''){
  }catch(e){root.textContent=e.message}
 }
 function receiptURL(type,token){return (['gujopick.com','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me')+'/me/editor#'+type+'='+token}
+// 카드 결제가 열려 있는 상품이면 결제 단추를, 이미 결제했으면 결제와 환불을 보는 단추를 돌려준다
+async function cardPay(token,kind,amount,url){
+ if(url||!['goods','digital','vod','reservation'].includes(kind)||!(amount>0)||!/^[a-f0-9]{64}$/.test(token||''))return
+ const home=['127.0.0.1','localhost','gujo.me'].includes(location.hostname)?location.origin:'https://gujo.me'
+ try{
+  const r=await (await fetch((location.hostname==='me.gujo.me'?home:'')+'/api/settle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'order',receipt:token})})).json()
+  if(!r.open&&!r.paid&&!r.checking||r.off)return
+  const a=document.createElement('a');a.className='btn wide'+(r.paid?' ghost':'');a.href=home+'/me-order.html#receipt='+token
+  a.textContent=r.paid?'결제 내역과 환불':r.checking?'결제 확인하기':bizWon(r.amount)+' 카드로 결제';return a
+ }catch{}
+}
 async function receiptView(type,token){
  const holder=document.createElement('main')
  document.body.replaceChildren(holder)
@@ -2895,6 +2922,7 @@ async function receiptView(type,token){
   const st=r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizStatus
   holder.innerHTML='<a class="logo" href="/me"><img src="/brand/mark.webp?v=1" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;vertical-align:-6px;margin-right:6px">구조픽 ME</a><section class="panel"><span class="mePill">개인 전용</span><h1>'+esc(r.label||'자료 받기')+'</h1><p>'+esc(r.kind==='subscribe'?(r.status==='cancelled'?'구독 해지됨':'구독 중'):st[r.status]||'')+'</p><div id="privateOp"></div><small>주소를 아는 분은 누구나 볼 수 있어요. 공유에 유의하세요.</small></section>'
   const slot=$('privateOp')
+  if(type==='receipt')cardPay(token,r.kind,r.amount).then(a=>a&&slot.isConnected&&slot.before(a))
   if(type==='receipt'&&['goods','digital','vod','reservation'].includes(r.kind)){
    const info=document.createElement('p')
    info.textContent=[r.orderNo&&'주문번호 '+r.orderNo,r.date,r.choice,r.qty&&r.qty+(r.kind==='reservation'?'명':'개'),r.amount?'요청 금액 '+bizWon(r.amount):'',r.settled?'결제 확인':'',shippingText(r.shipping)].filter(Boolean).join(' · ')

@@ -887,6 +887,11 @@ Deno.serve(async req=>{
  const {op,sid,h='',d={},v=0,ticket}=await req.json()
  if(op==='domainWorker'&&typeof ticket==='string'&&/^[0-9a-f-]{36}$/.test(ticket))return await domainRun(ticket)
  if(op==='mailWorker'&&typeof ticket==='string'&&/^[0-9a-f-]{36}$/.test(ticket))return await mailRun(ticket)
+ // 정산 함수(gp-settle)가 돈 소식을 알릴 때만 쓴다. 서버끼리만 아는 키가 맞아야 한다
+ if(op==='notify'){
+  if(!req.headers.get('x-gp-inside')||req.headers.get('x-gp-inside')!==env('SUPABASE_SERVICE_ROLE_KEY'))return new Response(null,{status:403})
+  return answer(await pushSend(d.devices,{title:String(d.title||'').slice(0,60),body:String(d.body||'').slice(0,120),h:String(d.h||''),tab:d.tab==='growth'?'growth':'inbox',tag:'settle'}))
+ }
  if(op==='domainDemo'){
  const token=env('ME_VERCEL_TOKEN')
  const host='test-me.gujopick.com'
