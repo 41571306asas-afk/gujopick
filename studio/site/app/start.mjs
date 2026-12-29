@@ -3,7 +3,7 @@
 import {$,$$,h,api,toast,dialog} from './kit.mjs'
 import {CARDS,GROUPS,HOT,PHONES,PHONE_NAME,SWAPPED,makerId,arrange,phoneName} from '../showcase.mjs'
 import {homeOf} from '../try.mjs'
-import {WAYS,won} from '../price.mjs'
+import {FREE,WAYS,won} from '../price.mjs'
 const get=q=>fetch('/api/projects?hot='+q,{credentials:'same-origin',...(q==='edit'?{cache:'no-store'}:{})}).then(r=>r.ok?r.json():null).catch(()=>null)
 let first=null;export const early=()=>first??=get('start')
 // now 지금 화면, kept 서버에 저장된 값
@@ -88,7 +88,7 @@ export async function startPage({app,templates,me,W,keep,see,make,at,login}){
   <section class="s1-hot"><div class="hd1"><div><h2>지금 뜨는 HOT 🔥</h2><p>구조픽이 골라 둔 다섯 가지예요. 누르면 실제 화면이 열리고, 업종이 달라도 우리 가게 내용으로 바꿔 드려요.</p></div><button type="button" class="soft" data-to="designs">${n}종 모두 보기</button></div>${note('ids')}<div class="hot5"></div></section>
   <section class="s1-all" id="designs"><div class="in"><div class="hd1"><h2>아래 시안들도 사용이 가능해요,<br>우리 업체로 바꿔볼까요?</h2><p>화면을 누르면 진짜 홈페이지가 열려요. 셔터도 올려 보고, 옷도 맞춰 보고, 시동도 걸어 보세요. 우리 업종과 달라도 괜찮아요.</p></div>${note('order')}<div class="cats" role="group" aria-label="시안 종류"></div><div class="wrap"><div class="designs"></div><button type="button" class="more" data-all>나머지 ${n-10}종 더 보기</button>${admin()?'':`<div class="ask2"><p>업종만 적으면 이 디자인들이 우리 가게로 바뀝니다</p>${ask('trade2','바꿔 보기')}</div>`}</div></div></section>
   <section class="s1-how"><p class="eye">만드는 순서</p><h2>세 번이면 우리 가게<br>홈페이지가 나옵니다</h2><ol><li><b>1</b><h3>업종을 적습니다</h3><p>“부천에서 횟집 해요”처럼 말하듯 적으면 됩니다. 지역과 하는 일을 섞어 적어도 알아듣습니다.</p></li><li><b>2</b><h3>디자인을 고릅니다</h3><p>디자인이 우리 업종으로 바뀌어 나옵니다. 원본과 번갈아 보면서 고르면 됩니다.</p></li><li><b>3</b><h3>가게 이름을 넣고 고칩니다</h3><p>사진과 글, 메뉴와 색을 직접 바꿉니다. 공개할 때는 대표자명과 사업자등록번호가 필요합니다.</p></li></ol></section>
-  <section class="s1-pay" id="pay"><div class="in"><h2>직접 만들어도 되고,<br>통째로 맡겨도 됩니다</h2><div class="pay2"><article><header><h3>직접 만들기</h3><p>${price} <small>제작비 · 한 번</small></p></header><ul>${[`디자인 ${n}종 중에 고르기`,'사진, 글, 메뉴, 색을 직접 고치기','공개하고 1시간 무료로 열어 보기','계속 운영할 때만 결제'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button type="button" data-to="top">업종 적고 시작하기</button></article><article class="dark"><header><h3>맡기기</h3><p>별도 견적</p></header><ul>${['사진과 글, 가격표 정리부터 대신','원하는 디자인과 기능을 상담으로 정하기','다 만들어서 공개까지 마무리','범위와 일정을 확인한 뒤 견적 안내'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><a href="/contact">맡기기 상담</a></article></div><p class="fee">호스팅 연 39,000원, 도메인 연 29,000원은 필요할 때만 따로 고릅니다.</p></div></section></main></div>`
+  <section class="s1-pay" id="pay"><div class="in"><h2>직접 만들어도 되고,<br>통째로 맡겨도 됩니다</h2><div class="pay2"><article><header><h3>직접 만들기</h3><p>${price} <small>제작비 · 한 번</small></p></header><ul>${[`디자인 ${n}종 중에 고르기`,'사진, 글, 메뉴, 색을 직접 고치기',`공개하고 ${FREE} 무료로 열어 보기`,'계속 운영할 때만 결제'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button type="button" data-to="top">업종 적고 시작하기</button></article><article class="dark"><header><h3>맡기기</h3><p>별도 견적</p></header><ul>${['사진과 글, 가격표 정리부터 대신','원하는 디자인과 기능을 상담으로 정하기','다 만들어서 공개까지 마무리','범위와 일정을 확인한 뒤 견적 안내'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><a href="/contact">맡기기 상담</a></article></div><p class="fee">호스팅 연 39,000원, 도메인 연 29,000원은 필요할 때만 따로 고릅니다.</p></div></section></main></div>`
   DRAW.phones();DRAW.ids();DRAW.order();wire()
  }
  const type=(v,from)=>{W.industry=v;W.choice='';$$('[data-ask] input').forEach(x=>{if(x!==from)x.value=v});$$('[data-chip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chip===v.trim()));keep()}

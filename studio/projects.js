@@ -118,7 +118,7 @@ function render(){
  ${fold('담당자별 실적',metrics('manager'))}${fold('유입 경로별 전환',metrics('source'))}
  ${fold('관리 만료 및 미입금',db.rows.filter(o=>o.status==='입금 대기'||o.cycle?.requested||o.cycle?.left<=7||o.renewal||o.until&&o.until<=today()).map(o=>'<p>'+h(o.shop)+' · '+o.status+' '+h(o.until)+' '+(o.renewal?'갱신 문의':'')+'</p>').join(''))}
  <p>연락 예정일 도래 ${db.rows.filter(o=>o.staff.follow&&o.staff.follow<=today()).length}건</p><button id="export">내역 CSV</button></section>`:
- (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 1시간 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
+ (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 하루 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <p><a href="/checkout.html">주문·결제 내역 및 쇼핑몰 상품 관리 →</a></p>
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
  if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){

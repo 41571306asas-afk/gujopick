@@ -5,7 +5,7 @@ import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {blocks} from '../blocks.mjs'
 import {openEditor} from './edit.mjs'
-import {WAYS,won} from '../price.mjs'
+import {FREE,WAYS,span,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
 import {tryDoc,homeOf,ownInfo} from '../try.mjs'
 import {fitPaper} from '../paper.mjs'
@@ -104,9 +104,9 @@ async function keepTry(id,pkg,get,close){
 async function home(){
  W=null;dropW()
  const {sites}=await api('site.list').catch(e=>{toast(e.message);return {sites:[]}})
- const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open){const m=Math.max(1,Math.ceil((Date.parse(o.until)-Date.parse(o.now))/60000));return '무료 공개 중 · '+m+'분 남음'}return o.status==='입금 대기'?'입금 확인을 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
+ const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'입금 확인을 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&'/site/'+(o.publicKey||o.key)
- app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 1시간 동안 무료로 열립니다.</p>
+ app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
  <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
@@ -275,7 +275,7 @@ function nameStep(){
  const P=plan(),r=W.refer,L=W.photos.logo,n=Object.values(W.photos).flat().length-(L?1:0),miss=g.miss?`‘${h(g.miss)}’에 맞는 글과 사진은 시작한 뒤 바꿔 주세요.`:g.photo?`‘${h(g.photo)}’ 사진은 아직 없어 배경 사진으로 채웠습니다. 실제 사진으로 바꿔 주세요.`:''
  page(`<main class="s3"><div>${pill('3단계 · 가게 이름')}<h1>가게 이름을<br>넣어 보세요</h1><p class="lead">적는 대로 ${h(g.label)} 화면에 바로 들어갑니다. 사진과 글, 가격은 다음 화면에서 고칩니다.</p>${g.pack.notice?`<p class="note1" style="margin-top:18px">${h(g.pack.notice)}</p>`:''}${miss?`<p class="hint">${miss}</p>`:''}
  <form>${first.map(k=>infoField(k,W.info[k])).join('')}${orig()?'':`<div class="logo1"><span>로고 <small>선택</small></span>${L?`<img src="${h(url(L.value.src))}" alt="올린 로고">`:''}<label class="btnlike sm sub">${L?'바꾸기':'로고 올리기'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-logo></label></div>`}<details ${more.some(k=>k!=='address'&&W.info[k])?'open':''}><summary>주소, 영업시간 더 입력하기${W.info.address?` · ${h(W.info.address)}`:''}</summary>${more.map(k=>infoField(k,W.info[k])).join('')}</details><button class="send" data-next>${GO}</button></form>
- <p class="cost"><b>${h(P.label)} · ${W.way==='url'&&!r?.pkg?.ref?.shot?'총 ':''}${won(P.price)}</b><span>계속 운영할 때만 결제</span></p><p class="hint">${guest()?'저장할 때 로그인이 필요하고, 만든 화면은 그대로 이어집니다. ':''}공개하면 1시간은 무료입니다. 공개할 때는 대표자명과 사업자등록번호가 필요합니다.</p>
+ <p class="cost"><b>${h(P.label)} · ${W.way==='url'&&!r?.pkg?.ref?.shot?'총 ':''}${won(P.price)}</b><span>계속 운영할 때만 결제</span></p><p class="hint">${guest()?'저장할 때 로그인이 필요하고, 만든 화면은 그대로 이어집니다. ':''}공개하면 ${FREE}는 무료입니다. 공개할 때는 대표자명과 사업자등록번호가 필요합니다.</p>
  <div class="under"><button type="button" class="link" data-other>${W.way==='url'?'참고 사이트 바꾸기':'다른 디자인 고르기'}</button>${orig()||guest()?'':`<button type="button" class="link" data-photos>${n?`사진 ${n}장 넣음 · 바꾸기`:'사진 먼저 넣기'}</button>`}</div>${r?`<details class="feats"><summary>${r.pkg.ref.shot?'화면 사진에서':h(r.host)+'에서'} 참고한 디자인 특징 ${r.features.length}가지</summary>${table(r.features)}</details>`:''}</div>
  <div class="dv"><div class="dv-pc"><p aria-hidden="true"><i></i><i></i><i></i></p><div class="dv-p" data-w="1280"></div></div><div class="dv-m"><div class="dv-p" data-w="390"></div></div><div class="dv-b"><div class="bgp" data-bgp>${bgBox()}</div><button type="button" data-big>크게 보기</button></div></div></main>`)
  scrollTo(0,0);keepW();SHOW.html=SHOW.bg='';SHOW.io?.disconnect();SHOW.io=new ResizeObserver(()=>boxes().forEach(b=>$('iframe',b)?place(b):SHOW.html&&put(b)));$$('.dv-p').forEach(b=>SHOW.io.observe(b));show()

@@ -176,6 +176,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
     s('style',{children:JOIN_CSS}),
     n('div',{className:'gj-line',children:[s('strong',{children:action}),n('span',{children:[s('b',{children:step+1}),' / ',total]})]}),
     s('div',{role:'progressbar','aria-label':action+' 진행 단계','aria-valuenow':step+1,'aria-valuemin':0,'aria-valuemax':total,children:s('div',{style:{width:(step+1)*100/total+'%'}})}),
+    !step&&s('gp-kakao',{top:'',word:action}),
     s('h1',{'aria-live':'polite',children:login&&step?"비밀번호를 입력해 주세요":title}),
     s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 사용한 이메일이에요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
     last?n('div',{children:[
@@ -193,7 +194,6 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       step>0&&s('button',{type:'button',disabled:pending,onClick:()=>move(step-1),children:'이전'}),
       s('button',{type:'submit',disabled:pending,children:pending?action+' 중…':login&&step?'로그인':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
     ]}),
-    !step&&s('gp-kakao',{}),
     login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'/reset.html',children:'다시 정하기'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
   ]});
 }
@@ -204,6 +204,7 @@ const JOIN_CSS=`
 .gj-line b,.gj-login a,.gj-box button{color:#2264e6;font-weight:700}
 .gp-join [role=progressbar]{height:5px;margin:14px 0 42px;background:#edf1f6;border-radius:9px;overflow:hidden}
 .gp-join [role=progressbar] div{background:#2975f9;height:100%;border-radius:9px;transition:width .25s}
+gp-kakao[top]{display:block;min-height:134px;margin-bottom:28px!important}
 .gp-join h1{font-size:clamp(25px,6.7vw,33px);font-weight:750;line-height:1.32;letter-spacing:-.05em}
 .gj-sub{overflow-wrap:anywhere;margin:12px 0 36px;color:#626c79;font-size:16px;line-height:1.6}
 .gj-label{font-weight:600;font-size:14px;color:#4e5968}

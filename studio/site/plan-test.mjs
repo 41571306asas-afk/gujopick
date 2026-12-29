@@ -1,4 +1,4 @@
-// 제작 방식별 금액, 1시간 무료 공개, 결제와 복구, 참고 사이트 분석의 안전 규칙을 실제 API 처리기로 확인한다. 외부 통신은 하지 않는다.
+// 제작 방식별 금액, 하루 무료 공개, 결제와 복구, 참고 사이트 분석의 안전 규칙을 실제 API 처리기로 확인한다. 외부 통신은 하지 않는다.
 import assert from 'node:assert/strict'
 import dns from 'node:dns/promises'
 import https from 'node:https'
@@ -95,9 +95,9 @@ for(const way of [{way:'trade'},{way:'sample',template:'pension-05'},{way:'sampl
 console.log('PASS 예시 금액: 고객이 정하지 않은 금액은 공개 화면에서 문의로 표시, 고친 금액과 확인한 금액은 유지')
 console.log('PASS 방식 전환: 시안과 금액 복원, 입금 대기 중 변경 차단, 99,000원 결제 뒤 참고 디자인 게시 차단')
 
-// 5. 1시간 무료 공개: 서버 시각, 경계, 초기화 불가, 만료 뒤 결제와 같은 주소로 복구
-{const o=await order(T),k=o.trial.key,start=Date.parse(o.trial.start);assert.equal(Date.parse(o.trial.end)-start,3600000);assert.equal(live(o,start+3599000),true,'59분 59초');assert.equal(live(o,start+3599999),true);assert.equal(live(o,start+3600000),false,'60분')
- let v=await visit({trial:k});assert.equal(v.status,200);assert(v.body.includes('남은 시간'));assert.match(v.head['cache-control'],/no-store/);assert.match(v.head['x-robots-tag'],/noindex/)
+// 5. 하루 무료 공개: 서버 시각, 경계, 초기화 불가, 만료 뒤 결제와 같은 주소로 복구
+{const o=await order(T),k=o.trial.key,start=Date.parse(o.trial.start);assert.equal(Date.parse(o.trial.end)-start,86400000);assert.equal(live(o,start+3600001),true,'1시간이 지나도 열려 있음');assert.equal(live(o,start+86399000),true,'23시간 59분 59초');assert.equal(live(o,start+86399999),true);assert.equal(live(o,start+86400000),false,'24시간')
+ let v=await visit({trial:k});assert.equal(v.status,200);assert(v.body.includes('남은 시간'));assert.match(v.body,/data-left>(24시간|23시간 \d+분)</);assert.match(v.head['cache-control'],/no-store/);assert.match(v.head['x-robots-tag'],/noindex/)
  const end=o.trial.end;await push('a',T);assert.equal((await order(T)).trial.end,end,'다시 게시해도 시간이 늘지 않음')
  await shut(T);v=await visit({trial:k});assert.equal(v.status,410);assert(!v.body.includes(o.shop)&&!/중고노트북/.test(v.body),'만료된 본문을 내보내지 않음');assert.match(v.head['cache-control'],/no-store/);assert.match(v.head['x-robots-tag'],/noindex/)
  const d=await open('a',T);await api('a',{action:'site.save',id:T,rev:d.rev,doc:d.draft});await push('a',T,'publish',409)
@@ -107,12 +107,12 @@ console.log('PASS 방식 전환: 시안과 금액 복원, 입금 대기 중 변�
 // 만료 전에 결제하면 멈추지 않는다
 {const k=(await order(S)).trial.key;await act('a',S,'accept',{price:99000,signer:'시험 고객',consent:true});assert.equal((await visit({trial:k})).status,200);await act('owner',S,'paid',{price:99000,note:'n3'});await shut(S);assert.equal((await visit({trial:k})).status,200)}
 // 공개하지 않고 바로 결제
-{const id=await make('b',{way:'url',ref:two.key});p=await push('b',id,'order');assert.equal(p.order.price,199000);assert.equal(p.order.tried,false);assert.equal(p.order.until,null);const k=p.order.key;assert.equal((await visit({trial:k})).status,410);p=await push('b',id);assert(p.order.open&&p.order.tried,'결제 전이라도 처음 공개하면 1시간이 시작됨');await shut(id);await act('b',id,'accept',{price:199000,signer:'시험 고객',consent:true});await act('owner',id,'paid',{price:199000,note:'n4'});assert.equal((await visit({trial:k})).status,200)
+{const id=await make('b',{way:'url',ref:two.key});p=await push('b',id,'order');assert.equal(p.order.price,199000);assert.equal(p.order.tried,false);assert.equal(p.order.until,null);const k=p.order.key;assert.equal((await visit({trial:k})).status,410);p=await push('b',id);assert(p.order.open&&p.order.tried,'결제 전이라도 처음 공개하면 하루가 시작됨');await shut(id);await act('b',id,'accept',{price:199000,signer:'시험 고객',consent:true});await act('owner',id,'paid',{price:199000,note:'n4'});assert.equal((await visit({trial:k})).status,200)
  // 부분 환불과 전액 환불
  await act('b',id,'dispute',{price:50000,note:'사유'});await act('owner',id,'resolve',{approve:true,price:50000,note:'t1'});let o=await order(id);assert.equal(o.refund,50000);assert.equal(o.status,'정식 운영');await act('b',id,'dispute',{price:149001,note:'사유'},409);await act('b',id,'dispute',{price:149000,note:'사유'});await act('owner',id,'resolve',{approve:true,price:149000,note:'t2'});o=await order(id);assert.equal(o.status,'취소됨');assert.equal((await visit({trial:k})).status,404)}
 // 기존 방식 주문(방식 기록이 없는 고객)은 그대로 열린다
 await change(s=>{const o=s.orders.find(o=>o.site===S);delete o.way;delete s.orders.find(x=>x.receipt===S).way;o.publicKey=randomUUID();return {}});assert.equal((await visit({trial:(await order(S)).publicKey})).status,200);p=await push('a',S);assert(p.order.paid&&p.order.price===99000)
 assert.deepEqual(asked,[],'외부 AI나 다른 서비스를 부르지 않음');assert.equal(priceOf('이상한값'),99000)
 assert.equal(normalize({...(await open('a',S)).draft,ref:{c:{}}}).ref,undefined)
-console.log('PASS 1시간 공개: 59분 59초와 60분, 초기화 차단, 만료 화면, 결제 뒤 같은 주소 복구, 환불, 기존 고객')
+console.log('PASS 하루 공개: 23시간 59분 59초와 24시간, 초기화 차단, 만료 화면, 결제 뒤 같은 주소 복구, 환불, 기존 고객')
 process.exit(0)

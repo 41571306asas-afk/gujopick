@@ -15,7 +15,7 @@ export function editBusiness(s,u,o,b,now){
  }
  Object.assign(o,{shop:p.shop,profile:p,images,edited:now,design:{one:p.shop},request:p.tagline||'셀프 홈페이지',photos:Object.values(images).map(dataUrl=>({dataUrl,result:''}))})
 }
-// 무료 공개는 고객이 처음 외부에 공개한 시각부터 서버 시계로 딱 1시간이다. 다시 게시하거나 새로고침해도 늘어나지 않는다.
+// 무료 공개는 고객이 처음 외부에 공개한 시각부터 서버 시계로 딱 하루(24시간)다. 다시 게시하거나 새로고침해도 늘어나지 않는다.
 export const openTrial=now=>({start:now,end:new Date(Date.parse(now)+FREE_MS).toISOString()})
 // 주문의 공통 틀. 기존 셀프 제작과 새 편집기가 같은 공개 시간, 가격, 중복 확인을 쓴다. open 이 아니면 공개하지 않고 결제만 신청한 상태다.
 export function freshOrder(u,test,now,{way='sample',open=true}={}){

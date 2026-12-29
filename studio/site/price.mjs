@@ -1,5 +1,6 @@
 // 제작 방식과 금액. 화면, 서버, 견적서, 입금 확인이 모두 이 표만 쓴다. 금액은 고객 화면에서 받지 않고 저장된 시안에서 다시 구한다.
-export const FREE_MS=3600000
+// 처음 공개한 때부터 무료로 열어 두는 시간. 화면 문구는 모두 FREE 를 쓴다.
+export const FREE_MS=86400000,FREE='하루'
 export const WAYS={
  trade:{label:'업종만 적고 만들기',price:99000,terms:'업종 맞춤 홈페이지 제작 1회 99,000원'},
  sample:{label:'디자인 견본으로 만들기',price:99000,terms:'디자인 견본 홈페이지 제작 1회 99,000원'},
@@ -13,4 +14,6 @@ export const wayOf=(doc,way)=>isRefer(doc)?doc.ref?.shot?'shot':'url':way==='tra
 WAYS.shot={label:'화면 사진을 참고해 만들기',price:99000,terms:'화면 사진 참고 홈페이지 제작 1회 99,000원'}
 export const priceOf=way=>(WAYS[way]||WAYS.sample).price
 export const termsOf=way=>(WAYS[way]||WAYS.sample).terms+' · 직접 편집 포함 · 도메인 구매 별도 · 자동 결제 없음'
+// 남은 시간. 23시간 5분처럼 적는다.
+export const span=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),t=Math.floor(m/60);return [t?t+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' ')}
 export const won=n=>Number(n||0).toLocaleString('ko-KR')+'원'

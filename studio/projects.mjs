@@ -1,6 +1,6 @@
 import {editBusiness,startBusiness,domainRequest} from './self-orders.mjs'
 import {live} from './trial.mjs'
-import {priceOf} from './site/price.mjs'
+import {FREE,FREE_MS,priceOf} from './site/price.mjs'
 import {generate,configure,draft,cost,renewals,report} from './production.mjs'
 import {offers,reserve,validateReward} from './rewards.mjs'
 import {snapshot,subscription,cycle} from './cycles.mjs'
@@ -63,7 +63,7 @@ export function project(s,u,b,test=false){
  const at=(...statuses)=>must(statuses.includes(o.status))
  const next=v=>{o.status=v;label=v}
  if(action==='selfPublish'){
-  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 1시간 무료 공개'
+  customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 '+FREE+' 무료 공개'
  }else if(action==='create'){
   customer()
   must(services.includes(b.service)&&note&&clean(b.shop,80)&&b.consent===true,'업체명·서비스·요청 내용·동의를 확인해 주세요.')
@@ -133,8 +133,8 @@ export function project(s,u,b,test=false){
    case 'publishTrial':
     customer();at('견적 제안','입금 대기')
     must(b.consent===true&&o.service==='홈페이지'&&o.design&&Number.isInteger(o.choice)&&!o.trial&&!o.paid)
-    o.trial={key:randomUUID(),start:now,end:new Date(Date.parse(now)+3600000).toISOString()}
-    label='홈페이지 1시간 무료 게시';note='';break
+    o.trial={key:randomUUID(),start:now,end:new Date(Date.parse(now)+FREE_MS).toISOString()}
+    label='홈페이지 '+FREE+' 무료 게시';note='';break
    case 'extendTrial':{
     owner();at('견적 제안','입금 대기','시안 선택')
     must(o.trial&&o.design&&!o.paid&&Number.isInteger(b.hours)&&b.hours>0&&b.hours<=8760,'연장할 시간을 1~8760 사이의 정수로 입력하세요.')
