@@ -104,6 +104,8 @@ css.textContent=`
 /* 글을 왼쪽에 맞추면 사진과 이름도 왼쪽에 놓는다 */
 .site.phonePage:is(.lkH-round,.lkH-square)[style*="text-align: left"] .portraitCrop{width:21cqw;max-width:100px;margin:19cqw 0 4.4cqw 6cqw;box-shadow:0 6px 20px #0b12281f}
 .site.phonePage:is(.lkH-round,.lkH-square,.lkH-text)[style*="text-align: left"] .names{text-align:left;padding:0 6cqw 3cqw}
+.site.phonePage.lkH-text[style*="text-align: left"] .names{padding-top:23cqw}
+.site.lkCard [data-block]>.micro:first-child:has(+p){display:none}
 .site.lkCard .info :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;padding:0;min-height:0;overflow:hidden;text-align:start;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:clamp(14px,4.1cqw,19px);font-weight:650;letter-spacing:-.03em;line-height:1.35}
 .site.lkRad .info :is(.gpCols,.gpCards,.gpStrip)>a.go.custom:has(>img){border-radius:min(var(--rad),22px)!important}
 .site.lkCard :is(.gpCols,.gpCards,.gpStrip)>a.go.custom>img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:0}
@@ -380,12 +382,53 @@ const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')
 const shapes=['pill','soft','square','outline','line']
 const buttonsIn=n=>[...n.querySelectorAll('a.go,button.go,a.meCard,.share')]
 const blockIn=(root,id)=>id==='me'?root.querySelector('.hero'):/^b[a-f0-9]{12}$/.test(id)?root.querySelector('[data-block="'+id+'"]'):null
+// 블록 크기: w 너비, h 높이, z 글자(내용) 크기는 모두 처음 크기를 100으로 본 값이고, x는 좁아진 블록의 좌우 자리(0 왼쪽~100 오른쪽)다
+const sizes={w:[20,100],h:[40,300],z:[50,250],x:[0,100]}
+const pics='.bannerImg,.album:not(.gpMosaic) img,.cx .cxImage:not(.shCard *),.cx iframe,.info>iframe,.cx video,.shCard,a.meCard.large>img,a.meCard.medium>img,:is(.gpCols,.gpCards) a>img,.gpStrip>a>img'
+const tools='.plusHere,.gripHere,.rz,.rzSay'
+function fit(n,o,root){
+ const v=k=>Number.isFinite(o?.[k])?Math.max(sizes[k][0],Math.min(sizes[k][1],o[k])):k==='x'?null:100
+ const W=root.clientWidth;if(!W)return
+ if(n.matches('.hero')){
+  const p=n.querySelector('.portraitCrop');if(!p)return
+  const badge=['round','square','cover'].some(k=>root.classList.contains('lkH-'+k))
+  p.style.zoom=badge&&v('z')!==100?v('z')/100:'';p.style.aspectRatio=!badge&&v('z')!==100?String(100/v('z')):''
+  return
+ }
+ if(n.matches('.ghostBlock'))return
+ const show=n.querySelector('.cxShow'),kids=[...n.children].filter(c=>!c.matches(tools)),z=v('z'),h=v('h')/100
+ for(const c of kids)c.style.zoom=z===100||show?'':z/100
+ n.style.width=n.style.marginInline=n.style.paddingBlock=''
+ const cs=getComputedStyle(n),side=(parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight))/W*100,T=parseFloat(cs.paddingTop),B=parseFloat(cs.paddingBottom)
+ if(show)show.style.setProperty('--cw',v('w')/100)
+ else if(v('w')<100){
+  const wide=side+(100-side)*v('w')/100,x=v('x')??({left:0,right:100}[getComputedStyle(root).textAlign]??50)
+  n.style.width=wide.toFixed(2)+'cqw';n.style.marginInline=((100-wide)*x/100).toFixed(2)+'cqw 0'
+ }
+ // 높이: 사진과 영상은 비율을, 버튼은 안쪽 여백을, 나머지는 위아래 여백을 바꾼다
+ const album=n.querySelector('.gpMosaic');if(album)album.style.gridAutoRows=h===1?'':(26*h).toFixed(2)+'cqw'
+ const media=[...n.querySelectorAll(pics)]
+ for(const m of media){
+  m.style.aspectRatio=m.style.height='';if(h===1)continue
+  const set=()=>{m.style.aspectRatio=m.style.height='';const r=m.offsetWidth/m.offsetHeight;if(r>0&&r<50){m.style.aspectRatio=String(+(r/h).toFixed(4));m.style.height='auto';m.style.objectFit='cover'}}
+  if(m.matches('img')&&!m.complete)m.addEventListener('load',set,{once:true});else set()
+ }
+ if(media.length||album)return
+ const taps=[...n.querySelectorAll('a.go,a.meCard')].filter(b=>!b.closest('.bizCard'))
+ for(const b of taps){
+  b.style.paddingBlock=b.style.minHeight='';if(h===1)continue
+  const q=getComputedStyle(b),H=b.offsetHeight,inner=H-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)
+  b.style.minHeight='0';b.style.paddingBlock=(Math.max(3,(H*h-Math.min(inner,H-6))/2)/W*100).toFixed(2)+'cqw'
+ }
+ if(taps.length||h===1)return
+ const H=n.offsetHeight;n.style.paddingBlock=(Math.max(0,(H*h-(H-T-B))/2)/W*100).toFixed(2)+'cqw'
+}
 function one(root,id,o,style){
  const n=blockIn(root,id);if(!n||!o)return
  if(hex(o.ink)){n.style.setProperty('--ink',o.ink);n.style.color=o.ink}
  const fam=o.font==='base'?'"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif':o.font?fontCSS(o.font):''
  if(fam){n.style.fontFamily=fam;for(const t of n.querySelectorAll('.big,.subname'))t.style.setProperty('font-family',fam,'important')}
- if(id==='me')return
+ if(id==='me')return fit(n,o,root)
  for(const b of buttonsIn(n)){
   if(shapes.includes(o.shape)&&!b.matches('.meCard,.share')){b.classList.remove('custom',...shapes);if(o.shape!=='line'||b.closest('.bizCard'))b.classList.add('custom');if(o.shape!=='line')b.classList.add(o.shape)}
   if(o.shape==='outline')b.classList.add('outline')
@@ -400,6 +443,7 @@ function one(root,id,o,style){
   if(Object.hasOwn(shades,o.shade)&&!line){b.style.setProperty('--dep',String(Math.max(1,Math.min(12,o.depth||4))));b.classList.add('x1s-'+o.shade)}
   if(Object.hasOwn(fx,o.fx)){b.classList.remove('lkHot');if(o.fx!=='none')b.classList.add('x1f-'+o.fx)}
  }
+ if(['w','h','z'].some(k=>Number.isFinite(o[k])))fit(n,o,root)
 }
 // 협업 제안은 문의 블록 하나를 이름 아래 단추로 옮겨 보여 주는 것이다
 function putOffer(root,id){
@@ -455,5 +499,5 @@ function applyAll(root,style,x,scroller){
  if(Object.hasOwn(fx,x.fx)&&x.fx!=='none'){root.classList.add('lkFx-'+x.fx);first.forEach(b=>b.classList.add('lkHot'))}
  if(Object.hasOwn(scenes,x.scene)){root.classList.add('lkMove');if(!light(scenes[x.scene][1]))root.classList.add('lkDark');root.style.backgroundImage='none';scene(root,x.scene,scroller)}
 }
-window.GP_ME_LOOK={buttonsIn,blockIn,fonts,scenes,fx,shades,heroes,apply,thumb,fontCSS,light}
+window.GP_ME_LOOK={sizes,fit,buttonsIn,blockIn,fonts,scenes,fx,shades,heroes,apply,thumb,fontCSS,light}
 })()

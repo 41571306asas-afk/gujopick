@@ -71,7 +71,7 @@ const packs={
   steps:['예약은 이렇게',[['날짜 고르기','머무실 날짜와 인원을 적어 주세요.'],['확인 연락','가능한지 확인하고 안내해요.'],['편하게 오기','오시는 길을 보내 드려요.']]],
   faq:[['몇 명까지 머물 수 있나요?','인원을 적어 주시면 확인해 드려요.'],['반려동물도 되나요?','문의할 때 함께 적어 주세요.']],a:[7,2,6],b:[8,0,11]}
 }
-const words=[['nail','네일 손톱 패디'],['stay','펜션 숙소 스테이 민박 호텔 게스트하우스 파티룸 공간대여'],['food','식당 음식 맛집 한식 고기 분식 중식 일식 횟집 치킨 피자 술집 주점 포차 배달'],['car','자동차 정비 세차 카센터 랩핑 디테일링 중고차 렌트'],['photo','사진 포토 촬영 스튜디오 스냅 웨딩 영상'],['class','요가 필라테스 운동 헬스 트레이너 PT 강사 클래스 레슨 학원 교육 과외 공방'],['beauty','미용 헤어 살롱 메이크업 왁싱 속눈썹 피부 뷰티'],['cafe','카페 커피 베이커리 빵 디저트 케이크 바리스타'],['shop','쇼핑 판매 스토어 마켓 옷 의류 패션 공구 공동구매 소품 상점 전자제품'],['office','상담 세무 변호사 법무 노무 보험 부동산 컨설 회계 마케팅 대행 설계사 중개'],['creator','크리에이터 유튜버 인플루언서 블로거 작가 디자이너 일러스트 개발자 모델 배우 가수 프리랜서']]
+const words=[['nail','네일 손톱 패디'],['stay','펜션 숙소 스테이 민박 호텔 게스트하우스 파티룸 공간대여'],['food','식당 음식 맛집 한식 고기 분식 중식 일식 횟집 치킨 피자 술집 주점 포차 배달'],['car','자동차 정비 세차 카센터 랩핑 디테일링 중고차 렌트'],['photo','사진 포토 촬영 스튜디오 스냅 웨딩 영상'],['class','요가 필라테스 운동 헬스 트레이너 PT 강사 클래스 레슨 학원 교육 과외 공방'],['beauty','미용 헤어 살롱 메이크업 왁싱 속눈썹 피부 뷰티'],['cafe','카페 커피 베이커리 빵 디저트 케이크 바리스타'],['shop','쇼핑 판매 스토어 마켓 옷 의류 패션 공구 공동구매 소품 상점 전자제품'],['office','상담 세무 변호사 법무 노무 보험 부동산 컨설 회계 마케팅 대행 설계사 중개 소상공인 홈페이지 웹사이트 제작 디자인 광고 홍보 브랜딩 인테리어 시공 청소 이사 수리 설치 회사 기업 업체 서비스'],['creator','크리에이터 유튜버 인플루언서 블로거 작가 디자이너 일러스트 개발자 모델 배우 가수 프리랜서']]
 function find(job){const j=String(job||'').toLowerCase().replace(/\s/g,'');if(!j)return '';let best='',n=0;for(const [k,w] of words)for(const x of w.split(' '))if(j.includes(x.toLowerCase())&&x.length>n){best=k;n=x.length}return best}
 // 이름 아래 '협업 제안' 단추에 쓰는 문의 블록의 내용. 사업자만 받으면 회사 이름과 번호를 꼭 묻는다
 const offerData=who=>({description:'함께하고 싶은 작업을 알려 주세요.',question:'제안 내용과 일정을 적어 주세요.',thanks:'제안해 주셔서 고마워요. 확인하고 연락드릴게요.',options:[],extra:who==='biz'?['회사(브랜드) 이름','사업자등록번호']:[]})
@@ -89,7 +89,11 @@ function make(key,v,turn,me,unit){
  const ask=names[p.main[0]],n=turn%3,mine=me.photo,photo=mine||(v?p.hero2:p.photos[0])
  const gallery=(v?[...p.photos].reverse():p.photos.slice(mine?0:1)).filter(x=>x!==photo).slice(0,v?3:4)
  // 구조 여섯 가지. 다시 볼 때마다 색만이 아니라 순서와 얼굴 사진 자리도 바뀐다
- const plan=v?[
+ const emblem=[
+  [['로고와 인사말로 여는 구조','square','left','title about lead menu gallery'],['로고 아래 '+p.menu[0]+' 구조','square','center','about menu lead gallery'],['로고와 갤러리 구조','round','center','about gallery lead menu']],
+  [[ask+'부터 받는 구조','round','center','about lead menu steps faq'],['이름을 크게 쓴 구조','text','left','title menu lead faq about'],['순서를 알려 주는 구조','square','center','title steps lead menu faq']]
+ ][v][n]
+ const plan=me.logo?emblem:v?[
   ['정보가 먼저 보이는 구조','cover','left','title about lead menu steps gallery faq'],
   [p.menu[0]+'부터 보이는 구조','round','center','about menu lead faq gallery'],
   [ask+'부터 받는 구조','square','center','title lead steps menu faq about']
@@ -101,8 +105,8 @@ function make(key,v,turn,me,unit){
  const part={title:[()=>u('title',{label:p.head}),'인사말'],about:[()=>u('about'),'소개'],gallery:[()=>u('gallery'),'갤러리'],lead:[()=>lead,ask],menu:[()=>menu,p.menu[0]],steps:[()=>steps,'순서'],faq:[()=>faq,'질문']}
  const order=plan[3].split(' '),deal=me.offer?u('inquiry',{label:'협업 제안',data:offerData('all')}):null
  return {
-  key,title:plan[0],flow:[...(v?[]:[plan[1]==='full'?'큰 사진':'표지 사진']),...order.map(k=>part[k][1])].slice(0,5),
-  look:(v?p.b:p.a)[n],hero:plan[1],grid:v?'strip':['mosaic','2','stack'][n],align:plan[2],
+  key,title:plan[0],flow:[...(me.logo?[plan[1]==='text'?'이름':'로고']:v?[]:[plan[1]==='full'?'큰 사진':'표지 사진']),...order.map(k=>part[k][1])].slice(0,5),
+  look:(v?p.b:p.a)[n],emblem:me.logo?v*3+n:-1,hero:plan[1],grid:v?'strip':['mosaic','2','stack'][n],align:plan[2],
   doc:{theme:'mag',name:me.name||p.name,en:'',job,city:me.city||'',bio:p.bio,tags:p.tags,ig:me.ig||'',photo,gallery,links:[],blocks:[...order.map(k=>part[k][0]()),...map,...ig,...(deal?[deal]:[])],config:{}},deal:deal?.id
  }
 }

@@ -299,7 +299,7 @@ function cleanLook(x:any){
    const one:Record<string,unknown>={}
    for(const k of ['btn','btnText','ink'])if(typeof o[k]==='string'&&/^#[0-9a-f]{6}$/i.test(o[k]))one[k]=o[k]
    for(const [k,ok] of Object.entries({shape:['line','pill','soft','square','outline'],shade:lookChoice.shade,fx:lookChoice.fx,font:['base',...lookChoice.font]}))if(typeof o[k]==='string'&&ok.includes(o[k]))one[k]=o[k]
-   for(const [k,min,max] of [['radius',0,40],['depth',1,12]] as const)if(Number.isInteger(o[k])&&o[k]>=min&&o[k]<=max)one[k]=o[k]
+   for(const [k,min,max] of [['radius',0,40],['depth',1,12],['w',20,100],['h',40,300],['z',50,250],['x',0,100]] as const)if(Number.isInteger(o[k])&&o[k]>=min&&o[k]<=max)one[k]=o[k]
    if(Object.keys(one).length)only[id]=one
   }
   if(Object.keys(only).length)out.only=only
