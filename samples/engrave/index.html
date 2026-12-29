@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새겨드림 · 각인 주문제작 견본</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang:wght@700&family=Nanum+Pen+Script&family=Black+Han+Sans&display=swap">
+<style>
+:root{--bg:#ffffff;--ink:#15161a;--dim:#5c616d;--stage:#17493c;--on:#ffffff;--g:clamp(18px,4vw,56px)}
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{font:17px/1.65 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;letter-spacing:-.025em;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none}
+h1,h2{font-weight:850;letter-spacing:-.06em;text-wrap:balance}h2{font-size:clamp(38px,5.6vw,82px);line-height:1.14}h3{letter-spacing:-.045em}
+:focus-visible{outline:3px solid #ff6a3d;outline-offset:3px}
+.w{max-width:1300px;margin:auto;padding:0 var(--g)}
+
+/* 첫 화면: 적으면 새겨지는 무대 */
+#stage{position:relative;background:var(--stage);color:var(--on);transition:background .6s,color .4s;overflow:clip;min-height:max(720px,min(100svh,940px));display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:26px;height:76px;padding:0 var(--g);font-weight:650;font-size:16px;position:relative;z-index:4}header b{font-size:25px;font-weight:850;letter-spacing:-.07em;margin-right:auto}header a{padding:10px 0}
+.hw{flex:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:20px clamp(24px,4vw,70px);align-items:center;width:100%;max-width:1440px;margin:auto;padding:0 var(--g) 40px}
+#stage h1{font-size:clamp(46px,6.5vw,104px);line-height:1.12}
+#stage .ld{margin-top:20px;font-size:clamp(16px,1.4vw,20px);font-weight:500;opacity:.88}
+.ad{margin-top:32px;display:flex;align-items:center;background:#fff;color:#15161a;border-radius:27px;height:84px;padding:9px 9px 9px 28px;max-width:640px;box-shadow:0 1px 2px #0003,0 28px 54px #00000033}.ad:focus-within{box-shadow:0 0 0 4px #ff6a3d,0 28px 54px #00000033}
+.ad label{font-size:19px;font-weight:600;color:#6b7280;white-space:nowrap;margin-right:14px}.ad input{flex:1;border:0;outline:0;background:none;font-size:25px;font-weight:800;letter-spacing:-.04em;height:100%}.ad input::placeholder{color:#a6adba;font-weight:600}
+.ad a{flex:none;height:66px;padding:0 28px;border-radius:20px;background:#15161a;color:#fff;font-weight:750;font-size:18px;display:flex;align-items:center}
+.ks{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0 -4px}.ks button{font-weight:650;font-size:16.5px;padding:10px 15px;border-radius:14px;opacity:.74;transition:opacity .2s}.ks button:hover{opacity:1}.ks [aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.fs{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;align-items:center}.fs button{padding:8px 2px;font-size:23px;line-height:1.2;opacity:.62;border-bottom:3px solid transparent}.fs [aria-pressed=true]{opacity:1;border-color:currentColor}
+#obj{position:relative;height:clamp(420px,72svh,700px);perspective:1400px}
+#obj .pd{position:absolute;inset:0;display:grid;place-items:center;transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .35s;opacity:0;transform:translateY(46px) rotate(5deg) scale(.94);pointer-events:none}#obj .pd.on{opacity:1;transform:rotate(var(--t,0deg))}
+.pc{position:relative;filter:drop-shadow(0 3px 3px #0000004d) drop-shadow(0 34px 34px #00000052)}
+.pc img{width:100%;height:auto}.pc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pc text,#fonts text{text-anchor:middle;dominant-baseline:central}
+
+/* 여섯 가지 제품에 한꺼번에 */
+#all{padding-top:clamp(100px,10vw,160px)}
+.g6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 20px;margin-top:clamp(38px,4.6vw,64px)}
+.g6 button{text-align:left;padding:0}.g6 .tl{height:clamp(340px,33vw,440px);border-radius:42px;overflow:hidden;display:grid;place-items:center}.g6 .pc{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.g6 button:hover .pc{transform:scale(1.06) rotate(-2deg)}
+.g6 h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 6px 0;font-size:24px}.g6 h3 span{font-size:18px;font-weight:650;white-space:nowrap}.g6 p{margin:0 6px;color:var(--dim);font-size:16px}
+
+#line{margin-top:clamp(110px,11vw,180px);text-align:center}#line h2{font-size:clamp(42px,8.4vw,132px);line-height:1.13;letter-spacing:-.066em}#line h2 span{color:color-mix(in srgb,currentColor 38%,transparent)}
+.tk{margin-top:clamp(40px,5vw,72px);overflow:hidden;border-block:1.5px solid currentColor}.tk div{display:flex;width:max-content;animation:mq 46s linear infinite;font-size:clamp(28px,3.4vw,50px)}.tk span{padding:18px 34px;white-space:nowrap}@keyframes mq{to{transform:translateX(-50%)}}
+.nu{display:grid;grid-template-columns:repeat(4,1fr);text-align:left;margin-top:clamp(44px,5vw,80px)}.nu span{font-weight:600;color:var(--dim)}.nu strong{display:block;font-size:clamp(46px,6.4vw,96px);line-height:1.1;font-weight:800;letter-spacing:-.065em}.nu small{font-size:.36em;font-weight:700;margin-left:.12em;letter-spacing:-.03em}
+
+/* 순서: 글씨체, 가까이 보기, 확인 */
+#how{padding-top:clamp(110px,11vw,180px)}
+.rw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px clamp(34px,5vw,80px);align-items:center;margin-top:clamp(56px,7vw,104px)}.rw:nth-of-type(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.rw:nth-of-type(even)>:first-child{order:2}
+.rw h3{font-size:clamp(30px,3.4vw,48px);line-height:1.22;font-weight:800}.rw p{margin-top:14px;font-size:18.5px;color:var(--dim)}
+.sc{height:clamp(320px,37vw,480px);border-radius:42px;overflow:hidden;position:relative;display:grid;place-items:center}
+#zoom{grid-template-columns:repeat(3,minmax(0,1fr));place-items:stretch}#zoom>div{position:relative;overflow:hidden}#zoom .pc{position:absolute;filter:none}#zoom small{position:absolute;left:14px;bottom:14px;z-index:2;background:#fff;color:#15161a;border-radius:11px;padding:6px 12px;font-size:15px;font-weight:700}
+#fonts{place-items:stretch;grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);background:#c99a63 url(img/board_round.webp) 42% 62%/210%}#fonts button{position:relative;padding:10px;overflow:hidden;border:1px solid #3a1c0826}#fonts svg{width:100%;height:100%;overflow:visible}#fonts [aria-pressed=true]{background:#3a1c0824}#fonts small{position:absolute;left:14px;bottom:14px;background:#fff;color:#15161a;border-radius:11px;padding:6px 12px;font-size:15px;font-weight:700}#fonts [aria-pressed=true] small{background:#15161a;color:#fff}
+#proof{background:#eef0f3;color:#15161a}#proof>div{width:min(390px,82%);background:#fff;border-radius:28px;padding:18px;box-shadow:0 24px 50px #1f2a4426}#proof .ph{height:210px;border-radius:18px;display:grid;place-items:center;overflow:hidden}#proof dl{margin-top:14px;font-size:16px}#proof dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 2px}#proof dt{color:#6b7280}#proof dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+
+/* 주문 */
+#order{margin-top:clamp(110px,11vw,180px);background:var(--stage);color:var(--on);transition:background .6s,color .4s}
+#order .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:40px clamp(40px,7vw,110px);padding-block:clamp(80px,9vw,136px);align-items:center}
+#order h2{font-size:clamp(44px,6.4vw,96px);line-height:1.08}.row{display:grid;gap:10px;margin-top:24px}.row b{font-size:16px}
+.fld{width:100%;height:60px;border:0;border-radius:18px;background:#fff;color:#15161a;padding:0 20px;font-weight:650;font-size:17px}.fld::placeholder{color:#7a808c;font-weight:500}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{display:flex;align-items:center;gap:16px}.q input{flex:1;accent-color:currentColor;height:44px}.q output{font-size:34px;font-weight:850;letter-spacing:-.05em;min-width:3.2em;text-align:right}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:20px;border-top:2px solid currentColor;padding-top:16px;font-weight:650}.sum strong{font-size:clamp(36px,4.2vw,58px);line-height:1.1;letter-spacing:-.06em}
+.cta{width:100%;height:72px;border-radius:22px;background:var(--on);color:var(--stage);font-weight:800;font-size:20px;margin-top:22px;transition:transform .18s}.cta:hover{transform:translateY(-3px)}#say{margin-top:14px;font-weight:650;min-height:1.6em}
+#od{height:clamp(320px,42vw,540px);display:grid;place-items:center}
+
+#faq{padding-block:clamp(96px,10vw,160px)}#faq .w{display:grid;grid-template-columns:1fr 1.7fr;gap:36px 60px;align-items:start}#faq h2{font-size:clamp(36px,4.6vw,64px)}
+details{border-bottom:1.5px solid color-mix(in srgb,currentColor 16%,transparent)}details:first-child{border-top:1.5px solid color-mix(in srgb,currentColor 16%,transparent)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;padding:23px 2px;font-weight:700;font-size:19px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-weight:400;font-size:29px;line-height:1}details[open] summary::after{content:"−"}details p{padding:0 50px 25px 2px;color:var(--dim)}
+footer{border-top:1.5px solid color-mix(in srgb,currentColor 14%,transparent);padding:44px 0 130px;font-size:15.5px;color:var(--dim)}footer b{color:var(--ink);font-size:21px;font-weight:850;letter-spacing:-.06em}
+#pill{position:fixed;z-index:30;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:12px;height:62px;max-width:calc(100vw - 28px);padding:0 10px 0 24px;border-radius:21px;background:#0c0d10;color:#fff;font-weight:700;font-size:17px;white-space:nowrap;box-shadow:0 0 0 1px #ffffff24,0 18px 40px #0c0d1057;transition:opacity .25s,transform .25s}#pill span{overflow:hidden;text-overflow:ellipsis}#pill em{font-style:normal;background:#fff;color:#0c0d10;border-radius:13px;padding:9px 14px;font-size:15.5px}#pill.off{opacity:0;transform:translateY(90px);pointer-events:none}
+@media(max-width:900px){
+ header{height:62px}header a:not(:last-child){display:none}
+ #stage{min-height:max(640px,calc(100svh - 0px))}.hw{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:26px;align-content:space-between;text-align:center}#obj{order:-1;height:min(40svh,350px)}
+ #stage h1{font-size:12.4vw}#stage .ld{margin-top:10px;font-size:15.5px}.ad{margin-top:18px;height:66px;border-radius:21px;padding:7px 7px 7px 18px}.ad label{font-size:15.5px;margin-right:10px}.ad input{font-size:20px}.ad a{height:52px;border-radius:15px;padding:0 18px;font-size:16px}
+ .ks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px calc(var(--g)*-1) 0;padding:3px var(--g)}.ks::-webkit-scrollbar{display:none}.ks button{flex:none;font-size:15.5px;padding:9px 13px}.fs{justify-content:center;margin-top:6px}.fs button{font-size:20px}
+ .g6{grid-template-columns:1fr 1fr;gap:28px 10px}.g6 .tl{height:52vw;border-radius:28px}.g6 h3{display:block;font-size:18px;margin:12px 4px 0;line-height:1.4}.g6 h3 span{display:block;font-size:16px}.g6 p{display:none}
+ .nu{grid-template-columns:1fr 1fr;gap:26px 0}.rw,.rw:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.rw:nth-of-type(even)>:first-child{order:0}#order .w{grid-template-columns:minmax(0,1fr)}#od{order:-1;height:300px}#proof{height:auto;padding:36px 0}#faq .w{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-gp-sample="engrave">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="burn" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035 .5" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.62" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</defs></svg>
+<main>
+<section id="stage">
+<header><b>새겨드림</b><a href="#all">제품</a><a href="#how">각인 방법</a><a href="#faq">질문</a><a href="#order">주문하기</a></header>
+<div class="hw"><div><h1>이름만 적으세요.<br>벌써 새겨졌어요.</h1><p class="ld">지금 보이는 모습 그대로 새겨서 보내 드려요.</p>
+<div class="ad"><label for="nm">새길 말</label><input id="nm" maxlength="12" autocomplete="off" spellcheck="false" placeholder="이름, 날짜, 한마디"><a href="#order">주문하기</a></div>
+<div class="ks" id="ks" role="group" aria-label="제품 고르기"></div><div class="fs" id="fs" role="group" aria-label="글씨체 고르기"></div></div>
+<div id="obj" aria-live="polite"></div></div>
+</section>
+
+<section id="all" class="w"><h2>한 번만 적으면<br>여섯 가지에 새겨 보여요</h2><div class="g6" id="g6"></div></section>
+
+<section id="line"><h2><span>포장은 버려져도,</span><br>이름은 남습니다.</h2><div class="tk" aria-hidden="true"><div id="tk"></div></div>
+<div class="w"><div class="nu"><div><span>각인 비용</span><strong>0<small>원</small></strong></div><div><span>주문 수량</span><strong>1<small>개부터</small></strong></div><div><span>새기는 글자</span><strong>12<small>자까지</small></strong></div><div><span>만드는 기간</span><strong>3<small>일</small></strong></div></div></div></section>
+
+<section id="how" class="w"><h2>누르면 바뀌고<br>확인하면 새깁니다</h2>
+<div class="rw"><div><h3>글씨체는<br>직접 보고 고르세요</h3><p>나무에 새긴 모습 그대로 네 가지를 나란히 보여 드려요. 마음에 드는 글씨를 누르면 모든 제품에 바로 적용됩니다.</p></div><div class="sc" id="fonts"></div></div>
+<div class="rw"><div><h3>재료마다<br>새기는 방법이 달라요</h3><p>가죽은 눌러서 새기고, 나무는 레이저로 태우고, 금속은 표면을 벗겨 냅니다. 겉에 찍는 인쇄와 달리 재료 자체에 자국이 남습니다.</p></div><div class="sc" id="zoom"></div></div>
+<div class="rw"><div><h3>새기기 전에<br>한 번 더 여쭤봐요</h3><p>주문을 받으면 시안을 문자로 보내 드립니다. 오타와 위치를 확인해 주시면 그때 작업을 시작합니다.</p></div><div class="sc" id="proof"><div><div class="ph"></div><dl><div><dt>제품</dt><dd id="p1"></dd></div><div><dt>새길 말</dt><dd id="p2"></dd></div><div><dt>글씨체</dt><dd id="p3"></dd></div></dl></div></div></div></section>
+
+<section id="order"><div class="w"><form id="form"><h2>이대로<br>새겨 주세요</h2>
+<div class="row"><label for="qn"><b>수량</b></label><div class="q"><input type="range" id="qn" min="1" max="100" value="1"><output id="qo"></output></div></div>
+<div class="row two"><input class="fld" id="who" required maxlength="20" autocomplete="name" placeholder="이름" aria-label="주문하는 분 이름"><input class="fld" id="tel" type="tel" required maxlength="18" autocomplete="tel" placeholder="연락처" aria-label="연락처"></div>
+<div class="sum"><span id="sl"></span><strong id="st"></strong></div><button class="cta" type="submit">시안 받아 보기</button><p id="say" role="status"></p></form><div id="od"></div></div></section>
+
+<section id="faq"><div class="w"><h2>자주 묻는 질문</h2><div>
+<details open><summary>로고나 그림도 새길 수 있나요?</summary><p>네. 선이 또렷한 그림 파일을 보내 주시면 새길 수 있는지 먼저 확인해 드립니다. 단색 그림이 가장 깔끔하게 나옵니다.</p></details>
+<details><summary>단체 선물도 되나요?</summary><p>30개부터 할인이 적용됩니다. 이름이 모두 달라도 됩니다. 명단을 파일로 보내 주세요.</p></details>
+<details><summary>주문한 뒤에 글자를 바꿀 수 있나요?</summary><p>시안을 확인해 주시기 전까지는 몇 번이든 바꿀 수 있습니다. 새기기 시작한 뒤에는 바꾸거나 환불하기 어렵습니다.</p></details>
+<details><summary>선물 포장도 해 주나요?</summary><p>모든 제품은 상자에 담아 보냅니다. 받는 분께 바로 보낼 때는 가격표를 빼고 카드를 넣어 드립니다.</p></details>
+</div></div></section>
+</main>
+<footer><div class="w"><b>새겨드림</b><p>대표 홍길동 · 사업자등록번호 000-00-00000 · 통신판매업신고 제0000-서울-0000호 · 서울시 예시구 공방길 7 · 0000-0000</p><p>구조픽이 만든 각인 공방 견본입니다. 상호, 가격, 사업자 정보는 예시이고 주문은 접수되지 않습니다.</p></div></footer>
+<a id="pill" href="#order"><span id="ps"></span><em>주문하기</em></a>
+
+<script>
+{
+// n 이름, p 값, d 설명, k 사진, m 새기는 방법(leather 가죽, wood 나무, metal 금속, dark 밝은 금속), c 바탕색, i 글자색
+// x·y 새기는 자리(사진 가로세로의 비율), w 글자가 들어갈 폭, s 글자 크기, v 세로로 새기기, h 화면에서 차지할 높이, t 기울기
+const ITEMS=[
+ {n:'카드지갑',p:39000,d:'손바느질한 통가죽, 형압 각인',k:'img/wallet_tan.webp',m:'leather',c:'#17493c',i:'#ffffff',x:.5,y:.62,w:.66,s:.135,v:0,h:.68,t:-6},
+ {n:'명함지갑',p:46000,d:'오래 쓸수록 색이 깊어지는 가죽',k:'img/wallet_brown.webp',m:'leather',c:'#f3bcb4',i:'#3b1610',x:.5,y:.8,w:.66,s:.135,v:0,h:.94,t:5},
+ {n:'원형 플레이트',p:32000,d:'결이 고운 원목 한 판, 레이저 각인',k:'img/board_round.webp',m:'wood',c:'#a63a24',i:'#ffffff',x:.5,y:.67,w:.66,s:.15,v:0,h:1,t:8},
+ {n:'오크 도마',p:35000,d:'손잡이 구멍이 있는 긴 도마',k:'img/board_oak.webp',m:'wood',c:'#234f73',i:'#ffffff',x:.5,y:.6,w:.56,s:.25,v:1,h:1,t:-7},
+ {n:'빨간 보틀',p:28000,d:'500ml 스테인리스, 레이저 각인',k:'img/bottle_red.webp',m:'metal',c:'#f5c84c',i:'#2a1a05',x:.5,y:.62,w:.46,s:.27,v:1,h:1,t:6},
+ {n:'흰색 물병',p:24000,d:'고리가 달린 알루미늄 물병',k:'img/bottle_white.webp',m:'dark',c:'#7a2f4f',i:'#ffffff',x:.5,y:.62,w:.46,s:.25,v:1,h:1,t:-5}
+];
+const FONTS=[{n:'명조',f:'"Nanum Myeongjo","Noto Serif CJK KR",serif',w:800,z:1},{n:'고딕',f:'"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif',w:700,z:.96},{n:'손글씨',f:'"Nanum Pen Script","Noto Serif CJK KR",cursive',w:400,z:1.42},{n:'굵은 글씨',f:'"Black Han Sans","Noto Sans CJK KR",sans-serif',w:400,z:1.05}];
+const SAMPLES=['서하린','2027.05.01','우리집','도윤 ♥ 유나','김민준','수고했어요','첫 월급','엄마에게'];
+const SALE=[30,10]; // 30개부터 10% 할인
+const SEND=(v,ok)=>ok(); // 접수 연결 자리
+const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원',NS='http://www.w3.org/2000/svg',el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let now=0,font=0,typed='';const word=()=>typed.trim()||SAMPLES[0],live=[];
+
+// 재료에 맞춰 글자를 겹쳐 그린다: 가죽은 눌린 그림자와 밝은 모서리, 나무는 그을린 결, 금속은 벗겨 낸 면
+const LAY={leather:[[1.9,2.3,'#ffdcae','.72',.5],[-1.5,-1.7,'#1f0800','.9',.9],[0,0,'#381302','.68',0]],wood:[[0,0,'#7a3a10','.45',5],[1.1,1.3,'#ffe6bd','.5',.3],[0,0,'#2c1204','.92',0,'burn']],metal:[[1,1.2,'#5b0713','.55',.6],[0,0,'#eef1f4','.95',0]],dark:[[1.2,1.4,'#ffffff','.55',.4],[0,0,'#262a31','.94',0]]};
+const mc=document.createElement('canvas').getContext('2d');
+function carve(svg,W,H,it,txt,fi){const F=FONTS[fi],up=it.v&&/[가-힣]/.test(txt)&&txt.replace(/\s/g,'').length<=6,ch=[...txt.replace(/\s+/g,up?'':' ')],box=it.v&&!up?W*(it.l||1.75):W*it.w;let size=W*it.s*F.z;
+ mc.font=`${F.w} 100px ${F.f}`;const wide=up?Math.max(...ch.map(c=>mc.measureText(c).width)):mc.measureText(txt).width;size=Math.min(size,box/Math.max(1,wide)*100);if(up)size=Math.min(size,W*1.5/ch.length);
+ const X=W*it.x,Y=H*it.y,k=Math.max(.35,size/92),g=document.createElementNS(NS,'g');if(it.v&&!up)g.setAttribute('transform',`rotate(-90 ${X} ${Y})`);
+ for(const [dx,dy,c,o,b,f] of LAY[it.m]||LAY.wood){const G=document.createElementNS(NS,'g');G.setAttribute('fill',c);G.setAttribute('opacity',o);if(b)G.style.filter=`blur(${b*k}px)`;if(f)G.setAttribute('filter',`url(#${f})`);
+  (up?ch:[txt]).forEach((s,i)=>{const t=document.createElementNS(NS,'text');t.textContent=s;t.setAttribute('x',X+dx*k);t.setAttribute('y',Y+dy*k+(up?(i-(ch.length-1)/2)*size*1.12:0));t.style.cssText=`font:${F.w} ${size}px ${F.f};letter-spacing:${up?0:'.01em'}`;G.append(t)});g.append(G)}
+ svg.replaceChildren(g)}
+// 제품 한 개를 그 칸 크기에 맞춰 놓는다
+function piece(i,scale=1,near={}){const it={...ITEMS[i],...near},d=el('<div class="pc"><img alt="" draggable="false"></div>'),im=d.firstChild,s=document.createElementNS(NS,'svg');s.setAttribute('aria-hidden','true');d.append(s);im.alt=it.n;
+ const o={d,i,fit(){if(!im.naturalWidth||!d.parentNode)return;const b=d.parentNode,R=im.naturalWidth/im.naturalHeight,bw=b.clientWidth,bh=b.clientHeight*it.h*scale,w=Math.min(bh*R,bw*(R>1?.92:.9)*Math.min(1,scale*1.12));d.style.width=w+'px'},draw(){if(!im.naturalWidth)return;s.setAttribute('viewBox',`0 0 ${im.naturalWidth} ${im.naturalHeight}`);carve(s,im.naturalWidth,im.naturalHeight,it,word(),font)}};
+ im.onload=()=>{o.fit();o.draw()};im.src=it.k;live.push(o);return o}
+const refresh=()=>live.forEach(o=>o.draw()),refit=()=>live.forEach(o=>o.fit());
+
+const stage=ITEMS.map((it,i)=>{const p=el('<div class="pd"></div>');p.style.setProperty('--t',it.t+'deg');$('obj').append(p);p.append(piece(i).d);return p});
+$('ks').append(...ITEMS.map((it,i)=>{const b=el('<button type="button"></button>');b.textContent=it.n;b.onclick=()=>pick(i);return b}));
+$('fs').append(...FONTS.map((f,i)=>{const b=el('<button type="button"></button>');b.textContent=f.n;b.style.cssText=`font-family:${f.f};font-weight:${f.w};font-size:${23*f.z}px`;b.onclick=()=>type_(i);return b}));
+$('g6').append(...ITEMS.map((it,i)=>{const b=el('<button type="button"><div class="tl"></div><h3><b></b><span></span></h3><p></p></button>');b.firstChild.style.background=it.c;b.firstChild.append(piece(i,.8).d);b.querySelector('b').textContent=it.n;b.querySelector('span').textContent=won(it.p);b.querySelector('p').textContent=it.d;b.onclick=()=>{pick(i);$('order').scrollIntoView({behavior:calm?'auto':'smooth'})};return b}));
+const say=[...SAMPLES,...SAMPLES].map((s,i)=>{const x=el('<span></span>');x.textContent=s;x.style.cssText=`font-family:${FONTS[i%4].f};font-weight:${FONTS[i%4].w}`;return x});$('tk').append(...say);
+$('fonts').append(...FONTS.map((f,i)=>{const b=el('<button type="button"><small></small></button>'),s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 400 220');b.prepend(s);b.lastChild.textContent=f.n;b.onclick=()=>type_(i);live.push({fit(){},draw(){carve(s,400,220,{m:'wood',x:.5,y:.46,w:.76,s:.24,v:0},word(),i)}});return b}));
+const zoomAt=(i,name,near)=>{const it=ITEMS[i],b=el('<div><small></small></div>');b.style.background=it.c;b.firstChild.textContent=name;$('zoom').append(b);const o=piece(i,1,near);o.fit=function(){const im=o.d.firstChild;if(!im.naturalWidth)return;const R=im.naturalWidth/im.naturalHeight,w=b.clientWidth*(R>1?2.1:R>.6?1.75:1.12);o.d.style.cssText=`width:${w}px;left:${b.clientWidth/2-w*it.x}px;top:${b.clientHeight*.46-w/R*it.y}px`};b.append(o.d)};zoomAt(0,'가죽',{w:.4});zoomAt(2,'나무',{w:.45});zoomAt(4,'금속',{l:1.3});
+let po,oo;function swap(){const P=$('proof').querySelector('.ph'),O=$('od'),it=ITEMS[now];for(const o of [po,oo])if(o)live.splice(live.indexOf(o),1);
+ P.style.background=it.c;po=piece(now,.9);P.replaceChildren(po.d);oo=piece(now,.96);O.replaceChildren(oo.d);oo.d.style.rotate=it.t+'deg'}
+function pick(i){now=i;const it=ITEMS[i];stage.forEach((p,k)=>p.classList.toggle('on',k===i));[...$('ks').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const r=document.documentElement.style;r.setProperty('--stage',it.c);r.setProperty('--on',it.i);swap();paper()}
+function type_(i){font=i;for(const b of [$('fs'),$('fonts')])[...b.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));refresh();paper()}
+function paper(){const it=ITEMS[now],q=+$('qn').value,off=q>=SALE[0]?SALE[1]:0,t=Math.round(it.p*q*(1-off/100));$('p1').textContent=it.n;$('p2').textContent=word();$('p3').textContent=FONTS[font].n;$('qo').textContent=q+'개';$('sl').textContent=`${it.n} ${q}개${off?`, ${off}% 할인`:''}`;$('st').textContent=won(t);$('ps').textContent=`${it.n}에 ‘${word()}’`;$('say').textContent='';return t}
+$('nm').oninput=e=>{typed=e.target.value;refresh();paper()};$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('order').scrollIntoView({behavior:calm?'auto':'smooth'})};$('qn').oninput=paper;
+$('form').onsubmit=e=>{e.preventDefault();SEND({name:$('who').value,phone:$('tel').value,message:`각인 주문\n${ITEMS[now].n} ${$('qn').value}개\n새길 말: ${word()}\n글씨체: ${FONTS[font].n}\n합계 ${won(paper())}`},()=>{$('say').textContent='견본이라 실제로 접수되지는 않아요. 공방에 맞춰 만들면 주문이 바로 들어옵니다.'},m=>{$('say').textContent=m})};
+const obj=$('obj');if(matchMedia('(hover:hover)').matches&&!calm)$('stage').onpointermove=e=>{obj.style.transform=`translate(${(e.clientX/innerWidth-.5)*-18}px,${(e.clientY/innerHeight-.5)*-12}px)`};
+let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(refit,80)});document.fonts?.ready.then(refresh);document.fonts?.addEventListener?.('loadingdone',refresh);
+new IntersectionObserver(e=>$('pill').classList.toggle('off',e.some?e[0].isIntersecting:false),{rootMargin:'0px 0px -110px'}).observe($('order'));
+new IntersectionObserver(e=>{$('pill').style.display=e[0].isIntersecting?'none':''},{threshold:.4}).observe($('stage'));
+pick(0);type_(0);
+// 처음 들어오면 예시 이름이 한 번씩 새겨진다
+if(!calm){let k=0;const t=setInterval(()=>{if(typed||document.activeElement===$('nm')||++k>3){clearInterval(t);return}SAMPLES.push(SAMPLES.shift());refresh();paper()},2200)}
+}
+</script>
+<script src="/paint.js?v=2"></script>
+</body>
+</html>
