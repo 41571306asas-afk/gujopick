@@ -115,7 +115,7 @@ const cxDefs:Record<string,any[]>={
  spinCard:['회전 캐릭터','◉',[cxTitle,['slug','공개 프로필 주소의 이름',40,'text']]],
  pageSearch:['페이지 검색','⌕',[['label','검색창 안내',48,'text',true]]],
  storefront:['스마트스토어','▩',[cxLabel,['url','네이버 스마트스토어 주소',500,'store'],cxCaption]],
- membership:['정기 멤버십','✧',[cxLabel,['price','금액 및 청구 주기',60],['body','혜택 및 해지 방법',400],['url','판매자 정기결제 링크',500,'url'],['portal','구독 관리·해지 포털',500,'url',true]]],
+ membership:['정기 멤버십','✧',[cxLabel,['price','금액 및 청구 주기',60],['body','혜택 및 해지 방법',400],['url','정기결제 링크 (페이앱을 연결했다면 비워 두세요)',500,'url',true],['portal','구독 관리·해지 포털',500,'url',true]]],
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
@@ -346,6 +346,17 @@ async function instagram(req:Request,url:URL){
   const plain=JSON.parse(await protect(cfg.secret,cfg.uid+'/hook',true))
   signing=plain.secret;verify=plain.verify;limit=cfg.uid
  }else if(hook||!igReady)return new Response('Integration unavailable',{status:503})
+ if(!limit&&['deauthorize','delete'].includes(q.get('oauth')||'')){
+  // Meta 심사에 필요한 주소. 서명된 요청이 오면 그 계정의 연결과 규칙을 지운다
+  if(req.method!=='POST'||Number(req.headers.get('content-length'))>20000)return new Response(null,{status:405})
+  const [sig,body]=String(new URLSearchParams(await req.text()).get('signed_request')||'').split('.')
+  const mac=await crypto.subtle.importKey('raw',new TextEncoder().encode(igSecret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
+  if(!sig||!body||!await crypto.subtle.verify('HMAC',mac,unb64u(sig),new TextEncoder().encode(body)))return new Response(null,{status:403})
+  const uid=String(JSON.parse(new TextDecoder().decode(unb64u(body))).user_id||'');if(!/^\d{1,32}$/.test(uid))return new Response(null,{status:400})
+  await more('igForget',{uid})
+  const code=(await sign(igSecret,'delete:'+uid)).slice(0,16)
+  return Response.json({url:'https://gujo.me/privacy',confirmation_code:code})
+ }
  if(!limit&&req.method==='GET'&&q.get('oauth')==='instagram'){
   const {host,state}=instagramReturn(q.get('state')||''),code=q.get('code')||''
   const params=new URLSearchParams({state:/^[a-f0-9-]{36}$/.test(state)?state:'',code:code.length<=4096&&!q.has('error')?code:''})
@@ -656,16 +667,226 @@ async function sellerConfig(op:string,d:any,tool:any){
  return answer(await tool(op,{cipher:await protect(JSON.stringify(a),site+'/alert')}))
 }
 
+// ── 새로 연 기능(기기 알림, 페이앱, 서버 메일)이 쓰는 DB 함수
+async function more(op:string,d:any={},sid='',h=''){
+ const k=env('SUPABASE_SERVICE_ROLE_KEY')
+ return jsonCall(env('SUPABASE_URL')+'/rest/v1/rpc/gp_me_more',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({op,d,sid,h,v:0})})
+}
+const b64u=(a:Uint8Array)=>btoa(String.fromCharCode(...a)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+const unb64u=(t:string)=>Uint8Array.from(atob(t.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+const join=(...a:Uint8Array[])=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o}
+const bytes=(t:string)=>new TextEncoder().encode(t)
+const sha=async(t:string)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(t)))].map(n=>n.toString(16).padStart(2,'0')).join('')
+
+// ── 새 접수 기기 알림(Web Push). 열쇠는 처음 쓸 때 서버가 만들어 금고에 넣는다. 사람이 만지지 않는다
+let pushJwk:any
+async function pushKey(){
+ if(pushJwk)return pushJwk
+ let v=(await more('pushKey')).value
+ if(!v){
+  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']) as CryptoKeyPair
+  const {x,y,d}=await crypto.subtle.exportKey('jwk',pair.privateKey)
+  v=(await more('pushKey',{value:JSON.stringify({x,y,d})})).value
+ }
+ return pushJwk=JSON.parse(v)
+}
+const pushPublic=(k:any)=>b64u(join(Uint8Array.of(4),unb64u(k.x),unb64u(k.y)))
+function pushHost(raw:string){
+ const u=new URL(raw)
+ if(u.protocol!=='https:'||u.username||u.password||u.port||raw.length>1500||!(['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(u.hostname)||u.hostname.endsWith('.notify.windows.com')||u.hostname.endsWith('.push.apple.com')))throw Error()
+ return u
+}
+// RFC 8291: 받는 기기만 풀 수 있게 잠근다. 알림 회사도 내용을 볼 수 없다
+async function pushBody(dev:any,text:string){
+ const ua=unb64u(dev.p256dh),secret=unb64u(dev.auth),salt=crypto.getRandomValues(new Uint8Array(16))
+ const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']) as CryptoKeyPair
+ const own=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey))
+ const peer=await crypto.subtle.importKey('raw',ua,{name:'ECDH',namedCurve:'P-256'},false,[])
+ const shared=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:peer},pair.privateKey,256))
+ const hkdf=async(ikm:Uint8Array,salt:Uint8Array,info:Uint8Array,n:number)=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']),n*8))
+ const ikm=await hkdf(shared,secret,join(bytes('WebPush: info\0'),ua,own),32)
+ const cek=await hkdf(ikm,salt,bytes('Content-Encoding: aes128gcm\0'),16),nonce=await hkdf(ikm,salt,bytes('Content-Encoding: nonce\0'),12)
+ const sealed=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:nonce},await crypto.subtle.importKey('raw',cek,'AES-GCM',false,['encrypt']),join(bytes(text),Uint8Array.of(2))))
+ return join(salt,Uint8Array.of(0,0,16,0,65),own,sealed)
+}
+async function pushSend(devices:any[],message:any){
+ if(!devices?.length)return {ok:0,gone:0}
+ const jwk=await pushKey(),pub=pushPublic(jwk)
+ const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',...jwk},{name:'ECDSA',namedCurve:'P-256'},false,['sign'])
+ const gone:string[]=[];let ok=0
+ await Promise.all(devices.map(async dev=>{
+  try{
+   const u=pushHost(dev.endpoint),head=b64u(bytes('{"alg":"ES256","typ":"JWT"}'))+'.'+b64u(bytes(JSON.stringify({aud:u.origin,exp:Math.floor(Date.now()/1000)+43200,sub:'https://gujo.me/'})))
+   const jwt=head+'.'+b64u(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,bytes(head))))
+   const res=await fetch(u,{method:'POST',redirect:'error',headers:{TTL:'43200',Urgency:'high','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:'vapid t='+jwt+', k='+pub},body:await pushBody(dev,JSON.stringify(message)),signal:AbortSignal.timeout(6000)})
+   if(res.ok)ok++;else if([404,410].includes(res.status))gone.push(dev.id);else console.warn('push',res.status)
+   await res.body?.cancel()
+  }catch(e){console.warn('push',(e as Error).name)}
+ }))
+ if(gone.length)await more('pushGone',{ids:gone})
+ return {ok,gone:gone.length}
+}
+const pushWords:Record<string,string>={inquiry:'새 문의가 왔어요',reservation:'새 예약 요청이 왔어요',goods:'새 주문이 왔어요',digital:'새 주문이 왔어요',vod:'새 주문이 왔어요',tip:'새 후원이 왔어요',application:'새 신청서가 왔어요',subscribe:'소식 구독자가 늘었어요',guest:'방명록에 새 글이 있어요'}
+async function pushLetter(id:string,title=''){
+ const t=await more('pushTargets',{id})
+ if(!t.devices?.length)return
+ await pushSend(t.devices,{title:title||pushWords[t.kind]||'새 접수가 왔어요',body:[t.name,t.label].filter(Boolean).join(', '),h:t.handle,tag:id})
+}
+
+// ── 페이앱: 판매자 본인 계정으로 결제받고, 결제 통보를 확인해 접수와 자료를 자동으로 처리한다
+const payHome=()=>env('SUPABASE_URL')+'/functions/v1/gujopick-me?payapp='
+async function payCall(params:Record<string,string>){
+ const r=await fetch('https://api.payapp.kr/oapi/apiLoad.html',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=utf-8'},body:new URLSearchParams(params),signal:AbortSignal.timeout(7000)})
+ if(!r.ok)throw Error('payapp')
+ return new URLSearchParams(await r.text())
+}
+function payLink(raw:string|null){
+ const u=new URL(String(raw||'').replace(/^http:/,'https:'))
+ if(u.protocol!=='https:'||!(u.hostname==='payapp.kr'||u.hostname.endsWith('.payapp.kr'))||u.username||u.password)throw Error('payapp')
+ return u.href
+}
+const payPhone=(v:string)=>{const n=String(v||'').replace(/\D/g,'');return /^01[016789]\d{7,8}$/.test(n)?n:'01000000000'}
+const payOpenKey=async(cipher:string,site:string)=>JSON.parse(await protect(cipher,site+'/payapp',true))
+async function payStart(o:any){
+ const key=await payOpenKey(o.secret,o.site)
+ const q=await payCall({cmd:'payrequest',userid:key.userid,goodname:o.label,price:String(o.amount),recvphone:payPhone(o.contact),memo:'구조픽 ME 주문',smsuse:'n',checkretry:'y',var1:o.ref,var2:'order',feedbackurl:payHome()+o.hook,returnurl:'https://gujo.me/'+encodeURIComponent(o.handle)+'?paid=1'})
+ if(q.get('state')!=='1')throw Error('payapp')
+ return payLink(q.get('payurl'))
+}
+async function payEnd(key:any,rebill:string){
+ const requestdate=new Date(Date.now()+32400000).toISOString().replace(/\D/g,'').slice(0,14)
+ const q=await payCall({cmd:'rebillCancel',userid:key.userid,rebill_no:rebill,linkkey:key.linkkey,requestdate,hash:await sha(key.userid+requestdate+key.requestkey)})
+ return q.get('state')==='1'
+}
+async function payEvent(req:Request,hook:string){
+ const no=()=>new Response('FAIL',{status:400})
+ if(req.method!=='POST'||!/^[a-f0-9-]{36}$/.test(hook)||Number(req.headers.get('content-length'))>30000)return no()
+ const raw=await req.text();if(raw.length>30000)return no()
+ const f=new URLSearchParams(raw),g=(k:string)=>f.get(k)||''
+ const cfg=await more('payKey',{hook});if(!cfg.secret)return no()
+ const key=await payOpenKey(cfg.secret,cfg.site)
+ // 연동 KEY와 VALUE가 모두 맞고, 서명이 있으면 서명까지 맞아야 받아들인다
+ if(g('userid')!==key.userid||g('linkkey')!==key.linkkey||g('linkval')!==key.linkval)return no()
+ if(g('hash')&&g('hash').toLowerCase()!==await sha(key.userid+g('responsedate')+key.requestkey))return no()
+ const state=g('pay_state'),mul=g('mul_no'),ref=g('var1'),amount=g('price').replace(/\D/g,''),base={hook,cipher:cfg.secret,mul,amount}
+ if(!/^\d{1,20}$/.test(mul))return no()
+ if(['4','99'].includes(state)&&g('var2')==='join'&&/^[a-f0-9-]{36}$/.test(ref)&&/^\d{1,20}$/.test(g('rebill_no')))await more('joinPaid',{...base,ref,rebill:g('rebill_no'),type:state==='4'?'paid':'failed'})
+ else if(state==='4'&&/^[a-f0-9-]{36}$/.test(ref)){
+  const out=await more('payPaid',{...base,ref})
+  if(out.id&&!out.again)EdgeRuntime.waitUntil(more('payTargets',{id:out.id}).then((t:any)=>pushSend(t.devices,{title:'결제가 완료됐어요',body:[t.label,Number(amount).toLocaleString('ko-KR')+'원'].join(', '),h:t.handle,tag:out.id})).catch(()=>{}))
+ }
+ else if(['9','64','70','71'].includes(state))await more('payBack',{...base,part:['70','71'].includes(state)?'yes':'no'})
+ return new Response('SUCCESS',{headers:{'Content-Type':'text/plain'}})
+}
+
+// ── 단체 메일. 발송 키(RESEND_API_KEY)와 보내는 주소(ME_MAIL_FROM)가 있으면 구조픽이 직접 보낸다
+const mailFrom=env('ME_MAIL_FROM'),mailReady=()=>!!env('RESEND_API_KEY')&&/^[^\s@<>]+@[^\s@<>]+\.[a-z]+$/i.test(mailFrom)
+const byeSign=async(id:string)=>(await sign((await sys('secretKey',{})).value,'bye:'+id)).slice(0,32)
+async function byeOpen(token:string){const [id,sig]=String(token).split('.');if(!/^[a-f0-9-]{36}$/.test(id)||!sig||sig!==await byeSign(id))throw Error();return id}
+async function mailRun(ticket:string){
+ if(!mailReady())return answer({ok:false})
+ const m=await more('mailTake',{ticket});if(!m.id)return answer({ok:false})
+ let sent=0,failed=0
+ const who=String(m.name||'구조픽 ME').replace(/["<>\r\n]/g,'')
+ for(let i=0;i<m.to.length;i+=100){
+  const part=m.to.slice(i,i+100)
+  const list=await Promise.all(part.map(async(t:any)=>{
+   const token=t.id+'.'+await byeSign(t.id),link='https://gujo.me/me/editor#bye='+token
+   return {from:'"'+who+'" <'+mailFrom+'>',to:[t.mail],subject:m.title,...(m.reply?{reply_to:m.reply}:{}),text:m.body+'\n\n'+'-'.repeat(20)+'\n'+who+' gujo.me/'+m.handle+'\n이 메일을 그만 받으려면 '+link,headers:{'List-Unsubscribe':'<'+env('SUPABASE_URL')+'/functions/v1/gujopick-me?bye='+token+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}}
+  }))
+  try{
+   const r=await fetch('https://api.resend.com/emails/batch',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':m.id+'-'+i},body:JSON.stringify(list),signal:AbortSignal.timeout(20000)})
+   if(r.ok)sent+=part.length;else{failed+=part.length;console.warn('mail',r.status)}
+   await r.body?.cancel()
+  }catch{failed+=part.length}
+ }
+ await more('mailDone',{id:m.id,sent,failed})
+ return answer({ok:true})
+}
+const moreOps=['pushInfo','pushOn','pushOff','pushTest','moreInfo','paySet','fileSet','joinPlan','joinLook','joinStart','joinView','joinCancel','joinStop','byeView']
+async function moreRun(op:string,d:any,sid:string,h:string){
+ const ask=(o:string,x:any={})=>more(o,x,sid,h)
+ if(op==='pushInfo')return answer({...await ask('pushMine'),key:pushPublic(await pushKey())})
+ if(op==='pushOn'){
+  const endpoint=pushHost(bizText(d.endpoint,1500,true)).href,p256dh=bizText(d.p256dh,100,true),auth=bizText(d.auth,40,true)
+  if(unb64u(p256dh).length!==65||unb64u(auth).length!==16)throw Error()
+  return answer(await ask(op,{endpoint,p256dh,auth,label:bizText(d.label,40)}))
+ }
+ if(op==='pushOff')return answer(await ask(op,{id:bizText(d.id,36),endpoint:bizText(d.endpoint,1500)}))
+ if(op==='pushTest'){
+  const t=await ask(op);if(t.login)return answer(t)
+  return answer(await pushSend(t.devices,{title:'알림이 켜졌어요',body:'새 접수가 오면 이렇게 알려 드릴게요.',h,tag:'test'}))
+ }
+ if(op==='moreInfo')return answer({...await ask(op),mail:mailReady()})
+ if(op==='paySet'){
+  if(d.off===true)return answer(await ask(op,{}))
+  const key:any={}
+  for(const k of ['userid','linkkey','linkval','requestkey'])key[k]=bizText(d[k],200,true)
+  const site=(await ask('moreSite')).site;if(!site)return answer(await ask('moreInfo'))
+  // 없는 정기결제를 해지해 보고, 권한 오류가 나면 값이 틀린 것이다. 결제는 일어나지 않는다
+  const requestdate=new Date(Date.now()+32400000).toISOString().replace(/\D/g,'').slice(0,14)
+  const q=await payCall({cmd:'rebillCancel',userid:key.userid,rebill_no:'0',linkkey:key.linkkey,requestdate,hash:await sha(key.userid+requestdate+key.requestkey)})
+  if(['70060','70010'].includes(q.get('errno')||''))return answer({error:'페이앱 아이디나 연동 KEY가 맞지 않아요. 페이앱 판매자 관리자의 설정, 연동 정보에서 다시 복사해 주세요.'})
+  return answer(await ask(op,{cipher:await protect(JSON.stringify(key),site+'/payapp')}))
+ }
+ if(op==='fileSet'||op==='joinPlan'){
+  const block=bizText(d.block,13,true);if(!/^b[a-f0-9]{12}$/.test(block))throw Error()
+  if(op==='joinPlan'){
+   if(d.off===true)return answer(await ask(op,{block}))
+   if(!Number.isInteger(d.amount)||d.amount<1000||d.amount>1000000)return answer({error:'금액은 1,000원부터 100만원까지 정할 수 있어요.'})
+   return answer(await ask(op,{block,amount:d.amount}))
+  }
+  if(d.off===true)return answer(await ask(op,{block}))
+  const u=new URL(bizText(d.target,1000,true));if(u.protocol!=='https:'||u.username||u.password)throw Error()
+  return answer(await ask(op,{block,target:u.href}))
+ }
+ if(op==='joinLook'){if(!/^b[a-f0-9]{12}$/.test(d.block))throw Error();return answer(await more('joinOpen',{block:d.block,look:'yes'},'',h))}
+ if(op==='joinStart'){
+  if(d.consent!==true||!/^b[a-f0-9]{12}$/.test(d.block)||!/^[a-f0-9]{32}$/.test(d.visitor))throw Error()
+  const name=bizText(d.name,36,true),phone=String(d.phone||'').replace(/\D/g,'')
+  if(!/^01[016789]\d{7,8}$/.test(phone))return answer({error:'휴대폰 번호를 확인해 주세요.'})
+  const receipt=opaque(),j=await more('joinOpen',{block:d.block,name,phone,visitor:d.visitor,receipt},'',h)
+  if(j.error)return answer(j)
+  try{
+   const key=await payOpenKey(j.secret,j.site),now=new Date(Date.now()+32400000),day=now.getUTCDate(),end=new Date(now);end.setUTCFullYear(end.getUTCFullYear()+5)
+   const back=payHome()+j.hook
+   const q=await payCall({cmd:'rebillRegist',userid:key.userid,goodname:j.label,goodprice:String(j.amount),recvphone:phone,rebillCycleType:'Month',rebillCycleMonth:String(Math.min(day,28)),rebillExpire:end.toISOString().slice(0,10),smsuse:'n',memo:'구조픽 ME 멤버십',var1:j.id,var2:'join',feedbackurl:back,failurl:back,returnurl:'https://gujo.me/'+encodeURIComponent(j.handle)+'?paid=join'})
+   if(q.get('state')!=='1'||!/^\d{1,20}$/.test(q.get('rebill_no')||''))throw Error()
+   const url=payLink(q.get('payurl'))
+   if(!(await more('joinSet',{id:j.id,rebill:q.get('rebill_no')})).ok)throw Error()
+   return answer({url,receipt})
+  }catch{return answer({error:'결제창을 열지 못했어요. 판매자에게 문의해 주세요.'})}
+ }
+ if(op==='joinView'||op==='joinCancel'){
+  if(!/^[a-f0-9]{64}$/.test(d.token))throw Error()
+  if(op==='joinView')return answer(await more('joinInfo',{token:d.token}))
+  const j=await more('joinInfo',{token:d.token,secret:'yes'})
+  if(j.error||j.state==='ended')return answer(j.error?j:{ok:true})
+  if(!j.rebill||!j.cipher||!await payEnd(await payOpenKey(j.cipher,j.site),j.rebill))return answer({error:'지금은 해지하지 못했어요. 잠시 후 다시 하거나 판매자에게 문의해 주세요.'})
+  await more('joinEnd',{id:j.id});return answer({ok:true})
+ }
+ if(op==='joinStop'){
+  const j=await ask('joinFind',{id:bizText(d.id,36,true)});if(j.error||j.login)return answer(j)
+  if(j.state!=='ended'&&(!j.rebill||!j.cipher||!await payEnd(await payOpenKey(j.cipher,j.site),j.rebill)))return answer({error:'페이앱에서 해지하지 못했어요. 페이앱 관리자에서 확인해 주세요.'})
+  await more('joinEnd',{id:j.id});return answer({ok:true})
+ }
+ if(op==='byeView')return answer(await more('bye',{id:await byeOpen(d.token),do:d.do===true?'yes':'no'}))
+ throw Error()
+}
+
 const sellerOps=['alertSet','stripeSet','offerSet','stripeInit']
-const extraOps=['studioInfo','campaign','billingStart','billingManage',...sellerOps,'smartImport','coupangLinks','alimSend','planMail','cancelMail','mailClaim','igDirect','settings','host','domainSet','domainVerify','tag','sheet','sheetRead','igPosts','igComplete','igRule','igStart','igOff','receipt','withdraw','redeem','grant']
+const extraOps=[...moreOps,'studioInfo','campaign','billingStart','billingManage',...sellerOps,'smartImport','coupangLinks','alimSend','planMail','cancelMail','mailClaim','igDirect','settings','host','domainSet','domainVerify','tag','sheet','sheetRead','igPosts','igComplete','igRule','igStart','igOff','receipt','withdraw','redeem','grant']
 Deno.serve(async req=>{
  const endpoint=new URL(req.url)
  if(endpoint.searchParams.has('stripe'))return stripeEvent(req,endpoint.searchParams.get('stripe')||'').catch(()=>new Response(null,{status:500}))
+ if(endpoint.searchParams.has('payapp'))return payEvent(req,endpoint.searchParams.get('payapp')||'').catch(()=>new Response('FAIL',{status:500}))
+ if(endpoint.searchParams.has('bye'))return req.method==='POST'?byeOpen(endpoint.searchParams.get('bye')||'').then(id=>more('bye',{id,do:'yes'})).then(()=>new Response('OK')).catch(()=>new Response(null,{status:400})):new Response(null,{status:303,headers:{Location:'https://gujo.me/me/editor#bye='+encodeURIComponent(endpoint.searchParams.get('bye')||'')}})
  if(endpoint.searchParams.has('oauth')||endpoint.searchParams.has('webhook'))return instagram(req,endpoint).catch(()=>new Response('Error',{status:400}))
  try {
  if(req.method!=='POST'||Number(req.headers.get('content-length'))>1600000)return answer({error:'요청을 확인해 주세요.'})
  const {op,sid,h='',d={},v=0,ticket}=await req.json()
  if(op==='domainWorker'&&typeof ticket==='string'&&/^[0-9a-f-]{36}$/.test(ticket))return await domainRun(ticket)
+ if(op==='mailWorker'&&typeof ticket==='string'&&/^[0-9a-f-]{36}$/.test(ticket))return await mailRun(ticket)
  if(op==='domainDemo'){
  const token=env('ME_VERCEL_TOKEN')
  const host='test-me.gujopick.com'
@@ -675,7 +896,7 @@ Deno.serve(async req=>{
  return answer({state,tls})
  }
  if(typeof h!=='string'||h.length>20||!Number.isSafeInteger(v)||v<0||!d||typeof d!=='object'||Array.isArray(d))throw Error()
- if(!h&&!['stats','mine','host','receipt','withdraw','redeem','sheetRead','mailClaim','premium'].includes(op))throw Error()
+ if(!h&&!['pushInfo','pushOn','pushOff','pushTest','joinView','joinCancel','byeView','stats','mine','host','receipt','withdraw','redeem','sheetRead','mailClaim','premium'].includes(op))throw Error()
  if(![...revenueOps,...extraOps,'premium','capacity','history','version','inbox','board','team','stage','fulfill','submit','stats','view','click','read','mine','check','save','hide','remove'].includes(op)||typeof sid!=='string'||sid.length>64)throw Error()
  if(['board','submit','view','click','read','check','save'].includes(op)&&(!/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h)||['admin','gujopick','official','help','support','sample','staff','me','demo','구조픽','관리자','login','api',...showcase].includes(h)))return answer({error:'사용할 수 없는 주소예요.'})
  const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -700,6 +921,7 @@ Deno.serve(async req=>{
  if(revenueOps.includes(op))return answer(await rpc(op,revenueFields(op,d),0,'gp_me_revenue'))
  if(extraOps.includes(op)){
   const tool=(action:string,data:any={})=>rpc(action,data,0,'gp_me_tools')
+  if(moreOps.includes(op))return await moreRun(op,d,sid,h)
   const slug=normalizeDomain
   if(op==='host'&&d.host==='test-me.gujopick.com')return answer({handle:'demo'})
   if(op==='host')return answer(await tool('host',{host:slug(d.host,true)}))
@@ -746,13 +968,18 @@ Deno.serve(async req=>{
    const due=Date.parse(d.due)
    if(!Number.isFinite(due)||due<Date.now()+300000||due>Date.now()+29*86400000||!Array.isArray(d.ids)||!d.ids.length||d.ids.length>100||!d.ids.every((v:any)=>typeof v==='string'&&/^[0-9a-f-]{36}$/.test(v)))return answer({error:'5분 이후부터 29일 이내, 1회 100명까지 예약할 수 있어요.'})
    const token=opaque(),r=await tool(op,{due:new Date(due).toISOString(),ids:d.ids,title:bizText(d.title,100,true),token})
+   // 발송 키가 있으면 본문까지 받아 구조픽이 직접 보낸다. 없으면 예전처럼 고객 구글에서 보낸다
+   if(r.ok&&mailReady()&&d.body){
+    const reply=bizText(d.reply,120);if(reply&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply))throw Error()
+    if((await more('mailSet',{token,body:bizText(d.body,5000,true),reply},sid,h)).ok)return answer({ok:true,server:true})
+   }
    return answer(r.ok?{token}:r)
   }
   if(op==='cancelMail')return answer(await tool(op,{id:bizText(d.id,36,true)}))
   if(['smartImport','coupangLinks','alimSend'].includes(op)){
    try{return await commerce(op,d,tool)}catch{return answer({error:op==='alimSend'?'접수 결과가 불확실해요. 재발송 전 SOLAPI 내역을 확인하세요.':'인증 정보·상품 주소·API 권한과 허용 IP를 확인하세요.'})}
   }
-  if(op==='settings')return answer({...status,domainCheck:status.domain?await domainRPC('status',{},sid,h):{},igReady:igReady||!!status.hook,oauthReady:igReady,domainReady:!!env('ME_VERCEL_TOKEN')})
+  if(op==='settings')return answer({...status,domainCheck:status.domain?await domainRPC('status',{},sid,h):{},igReady:igReady||!!status.hook,oauthReady:igReady,mail:mailReady(),domainReady:!!env('ME_VERCEL_TOKEN')})
   if(op==='domainSet'){
    try{return answer(await tool(op,{host:d.host===''?'':slug(d.host,h==='me-first'&&Date.now()<Date.parse('2026-12-30T00:00:00+09:00'))}))}catch{return answer({error:'본인 소유 도메인만 입력하세요. 경로나 포트는 제외해 주세요.'})}
   }
@@ -850,6 +1077,9 @@ Deno.serve(async req=>{
  const result=await rpc('submit',{visitor:d.visitor,block:d.block,payload,receipt},details.rev)
  if(result.noticeId){
   if(['inquiry','application','goods','vod','digital','reservation'].includes(details.b.kind))EdgeRuntime.waitUntil(alertOwner(result.noticeId).catch(()=>{}))
+  EdgeRuntime.waitUntil(pushLetter(result.noticeId).catch(()=>{}))
+  // 판매자가 페이앱을 연결해 두었으면 서버가 계산한 금액 그대로 결제창을 만든다
+  if(bizProducts.includes(details.b.kind)&&(payload as any).amount>=1000)try{const o=await more('payOpen',{id:result.noticeId});if(o.ref){result.pay=await payStart(o);delete result.ref}}catch{result.payFail=true}
   delete result.noticeId
  }
  return answer({...result,receipt:result.ok?receipt:undefined,amount:(payload as any).amount})

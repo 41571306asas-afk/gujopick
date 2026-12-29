@@ -614,3 +614,9 @@ p.pay{padding:12px 14px;border-radius:12px;background:#eef3ff;color:#33415c;font
 #skies button,#stList button,#stList .pickFile{position:relative}#skies .pay{position:absolute;top:6px;right:6px}#stList .pay{position:absolute;top:3px;right:3px;font-size:10px;padding:0 5px}
 .goneList{margin:14px 0 18px;padding:14px 16px 14px 32px;border-radius:14px;background:#f5f7fa;list-style:disc}.goneList li{margin:5px 0}
 .newN{display:inline-block;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:10px;background:#cf3a26;color:#fff;font-size:12px;font-weight:700;line-height:19px;text-align:center;vertical-align:1px;letter-spacing:0}.newN .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 새 접수 알림, 페이앱, 멤버십 */
+.payRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #eef1f5}.payRow>span{min-width:0;flex:1}.payRow b,.payRow small{display:block;overflow-wrap:anywhere}.payRow button{flex:none}
+.pushSteps{margin:8px 0 0;padding-left:20px;line-height:1.7}
+.panel.pushAsk{display:flex!important;align-items:center;gap:12px;padding:16px 18px!important}.pushAsk>div{flex:1;min-width:0}.pushAsk b,.pushAsk small{display:block}.pushAsk .btn{flex:none;margin:0;min-height:44px;padding:0 16px}.pushAsk .meMini{flex:none;width:36px;height:36px;padding:0;background:none;border:0}
+[data-push] .warn,[data-payapp]>.warn{margin-top:10px}[data-push] .row .warn{margin-top:0}
