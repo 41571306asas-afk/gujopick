@@ -9,6 +9,7 @@ for(const {id} of originals()){
  const t=original(id),base=composeOrig(t,{info}),html=render(t,base,{nonce:'N1',lead:'/lead',image:()=>''}),text=seen(html)
  ok(html.includes('바람결상회')&&html.includes('010-2222-3333'),id+' 상호와 전화');ok(html.includes('123-45-67891'),id+' 사업자 표시')
  ok(!/예시입니다|견본입니다|체험판|시안입니다/.test(text),id+' 견본 안내 문구가 남음: '+(/.{0,30}(예시입니다|견본입니다|체험판|시안입니다)/.exec(text)||[''])[0])
+ ok(!/<button class="cta" type="submit">\s*<\/button>/.test(html),id+' 글자가 빈 단추')
  for(const s of html.matchAll(/<script\b[^>]*>/g))ok(s[0].includes('nonce="N1"'),id+' 허용 표시 없는 스크립트 '+s[0].slice(0,80))
  const p=csp(t,'N1');ok(/^sandbox /.test(p)&&!/allow-same-origin/.test(p)&&/default-src 'none'/.test(p),id+' 격리');ok(!!t.d3===/wasm-unsafe-eval/.test(p),id+' 3D 견본에만 추가 허용')
  // 고객이 넣은 코드는 글자로만 나온다

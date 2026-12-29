@@ -5,6 +5,8 @@ import {fill,INFO} from '../model.mjs'
 import {fit,reviewOrig} from '../orig-model.mjs'
 import {laptopMaker} from './laptop.mjs'
 import {naming} from '../orig-names.mjs'
+import {tradeOf} from '../trade.mjs'
+import {payFor} from '../pay-hooks.mjs'
 import {FACES,faceCss,ordCss} from '../extra.mjs'
 import {render,textOf,rowsOf,say,words,hideCss,colors} from '../orig-render.mjs'
 const clone=v=>structuredClone(v),PIC=v=>v&&typeof v==='object'&&typeof v.src==='string',J=a=>h(JSON.stringify(a)),flatText=v=>String(v||'').replace(/\s+/g,' ').trim()
@@ -23,7 +25,7 @@ export function originalEditor(E,tpl,T){
  const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l]).match(/img-[a-f0-9]{64}/g)||[])]
  X.data={}
  const load=async doc=>{await Promise.all(pics(doc).map(async k=>{X.data[k]??=await photoData(k).catch(()=>'')}));return k=>X.data[k]||''}
- X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{image:await load(doc),...o})
+ X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{image:await load(doc),pay:payFor(o.tpl||tpl,doc,tradeOf(doc.ind),{edit:1,base:location.origin}),...o})
  X.paint=async()=>{
   clearTimeout(late);const me=++seq,keep=T.size.keep(),html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
   const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.fit(f)

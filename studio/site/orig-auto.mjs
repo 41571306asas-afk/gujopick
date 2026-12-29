@@ -85,6 +85,12 @@ export function brand(tpl,pack,label){
 }
 // 다른 업종의 견본 후기를 보이지 않게, 후기 목록은 안내 문구로 비워 둔다. 안내 문구가 남은 채로는 게시되지 않는다.
 export const ASK='받은 후기를 여기에 적어 주세요'
+// 업종에 맞춰 저절로 채운 말. 고객이 고치지 않은 자리인지 견줄 때 쓴다(pay-hooks.mjs).
+export function autoWord(tpl,pack,label,k){
+ const R=tpl.auto,s=tpl.t[k];if(!R||!s||!pack)return undefined
+ const v=R.t?.[k]??(pack.kind!=='stay'&&R.sv?.[s.v.trim()]||R.v?.[s.v.trim()]);if(v===undefined)return undefined
+ const x=pour(v==='-'?'':v,lexicon(pack,label)).trim();return [cut(x,s.m),cut(noPrice(x),s.m)]
+}
 export function autoOrig(tpl,pack,{label='',force}={}){
  const R=tpl.auto;if(!R||!force&&native(tpl,pack,label))return null
  const W=lexicon(pack,label),A=allot(pack),own=force&&Object.entries(R.l||{}).find(([k,v])=>v[0]==='items'&&tpl.l[k]?.main!==undefined);if(own)W.ni=String(tpl.l[own[0]].rows.length)

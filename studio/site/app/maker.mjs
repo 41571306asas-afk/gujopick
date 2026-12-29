@@ -6,6 +6,7 @@ import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {blocks} from '../blocks.mjs'
 import {openEditor} from './edit.mjs'
+import {openShop,openSettle,shopApi} from './shop.mjs'
 import {FREE,WAYS,span,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
 import {tryDoc,homeOf,ownInfo} from '../try.mjs'
@@ -52,6 +53,8 @@ async function route(){
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
+ if(page==='shop'&&id)return openShop(app,id,{bar})
+ if(page==='settle')return openSettle(app,{bar})
  if(page==='new'){
   // 메인 화면에서 업종이나 주소를 적고 온 경우: #/new/trade/미용실, #/new/sample/카페, #/new/url/it49.kr, #/new/<견본 번호>. 업종을 적고 왔으면 바로 디자인을, 주소를 적고 왔으면 바로 분석을 시작한다.
   const said=(()=>{try{return decodeURIComponent(more.join('/'))}catch{return ''}})().trim().slice(0,id==='url'?300:40)
@@ -127,7 +130,8 @@ async function home(){
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'결제를 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&'/site/'+(o.publicKey||o.key)
  app.innerHTML=bar('홈페이지 만들기')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
- <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}${s.order?`<a class="btnlike sm sub" href="#/shop/${h(s.id)}" data-shop="${h(s.id)}" hidden>주문 관리</a>`:''}<a class="btnlike sm" href="#/edit/${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ if(sites.some(s=>s.order))shopApi('counts').then(C=>$$('[data-shop]').forEach(a=>{const c=C[a.dataset.shop];if(!c)return;a.hidden=false;if(c.todo)a.textContent='주문 관리 '+c.todo})).catch(()=>{})
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
 }
 // ---- 단계별 입력

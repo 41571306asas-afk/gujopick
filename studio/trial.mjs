@@ -6,12 +6,16 @@ import {shopLink} from './shop-link.mjs'
 import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
 import {liveDoc,short,siteOn} from './site/store.mjs'
+import {sealed} from './site/pay-clean.mjs'
 import {styles as sheets,media} from '../templates/registry.mjs'
 import {isOrig,sampleCount} from './site/orig-model.mjs'
 import {render as renderOriginal,csp} from './site/orig-render.mjs'
 import {pinned} from './site/originals.mjs'
+import {payFor} from './site/pay-hooks.mjs'
+import {tradeOf} from './site/trade.mjs'
 import {randomUUID} from 'node:crypto'
 import {expired} from './ops.mjs'
+import {preview} from './database.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function live(o,at=Date.now()){
  return !!(o?.trial&&o.design&&o.status!=='취소됨'&&!expired(o,at)&&(o.paid||Date.parse(o.trial.end)>at))
@@ -65,20 +69,24 @@ export async function serveTrial(req,res,read){
 }
 // 새 편집기로 만든 홈페이지. 고객 콘텐츠는 별도 출처로 격리(sandbox)하고, 전화·새 창 이동만 허용한다.
 async function serveSite(o,res,{host,key,canonical,shopButton}){
- const doc=siteOn()&&await liveDoc(o.site)
+ const doc=siteOn()&&sealed(await liveDoc(o.site))
  if(!doc||!live(o))return res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.','/maker.html#/'))
  const nonce=randomUUID(),paid=!!o.paid,left=Date.parse(o.trial.end)-Date.now()
  const shot=k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):'',lead=host?'/lead':'/api/projects?lead='+key
+ // 결제 화면은 언제나 구조픽 주소에서 연다. 고객 도메인은 페이플에 등록되어 있지 않다.
+ const payBase=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
  // 남은 시간은 서버가 정한다. 화면을 열어 둔 채 시간이 다 되면 본문을 가리고 다시 불러와 종료 화면을 보인다.
  const timer=paid?'':`<script nonce="${nonce}">(()=>{const end=performance.now()+${Math.max(0,left)},tick=()=>{const ms=end-performance.now();if(ms<=0){document.body.hidden=true;location.reload();return}const m=Math.ceil(ms/60000);document.querySelectorAll('[data-left]').forEach(x=>x.textContent=[m>59?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '));setTimeout(tick,Math.min(15000,ms))};tick();onpageshow=e=>{if(e.persisted)location.reload()}})()</script>`
  const free=paid?'':`<p class="trial" style="margin:0;padding:9px 16px;background:#191f28;color:#fff;font:600 14px/1.5 system-ui,sans-serif;text-align:center;position:relative;z-index:2147483000">구조픽 무료 공개 중 · 남은 시간 <b data-left>${span(left)}</b></p>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
   res.setHeader('Content-Security-Policy',csp(tpl,nonce,host?'https://gujo.me':''))
-  return res.send(renderOriginal(tpl,doc,{nonce,canonical,powered:true,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
+  const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
+  return res.send(renderOriginal(tpl,doc,{pay,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer}))
  }
  res.setHeader('Content-Security-Policy',`sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols; default-src 'none'; img-src 'self' data: blob: https://images.unsplash.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`)
- const page=renderPage(doc,{css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot})
+ const pay=payFor(null,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
+ const page=renderPage(pay?.doc||doc,{pay,css:sheets[doc.tpl.style]||'',media,paid,nonce,canonical,powered:true,trial:!paid,free,lead,image:shot})
  return res.send(page.replace('</body>',()=>shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+timer+'</body>'))
 }
 // 공개하지 않는 주소에서 보이는 안내. 고객의 본문, 상호, 사진은 넣지 않는다.
