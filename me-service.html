@@ -313,7 +313,7 @@ function detail(id){
  bindFavs();
 }
 function featuresPage(){
- const soon=['외부 결제사 추가 연동','외부 영상 복제 방지','인스타그램 공용 앱 간편 인증','구조픽 통합 발송 채널'];
+ const soon=['외부 결제사 추가 연동','외부 영상 복제 방지','인스타그램 공용 앱 간편 인증'];
  $('#app').innerHTML=`<section><div class="wrap"><div class="secHead"><span class="eyebrow">FEATURES</span><h1 style="font-size:clamp(34px,5vw,58px)">지금 쓸 수 있는 기능</h1>
  <p>기능별 이용 범위는 <a href="/me/pricing">구조픽 ME 요금제</a>에서 확인하세요. 외부 연동은 판매자별 계정과 별도 설정이 필요해요.</p></div>
  <div class="grid">${features.map(([i,t,d])=>`<div class="card"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
