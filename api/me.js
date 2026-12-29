@@ -89,7 +89,10 @@ async function publicSite(req,res){
  if(data.error)throw Error()
  doc=data.doc
  }
+ // 상품 주소(?item=)로 들어오면 공유 미리보기에 그 상품의 이름, 가격, 사진을 보인다
+ const item=/^b[a-f0-9]{12}$/.test(String(req.query.item||''))&&doc?.blocks?.find(b=>b.id===req.query.item&&!b.hidden&&['goods','digital','vod','reservation'].includes(b.kind)&&b.label)||null
  if(photo){
+ if(item?.data?.photo)doc={photo:item.data.photo}
  if(!doc?.photo)return res.status(404).end()
  res.setHeader('Content-Type','image/jpeg')
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -102,12 +105,12 @@ async function publicSite(req,res){
  const cfg=doc?.config||{}
  const index=doc&&cfg.index===true
  const robot=index?'index,follow,max-image-preview:large':'noindex,follow'
- const title=esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
+ const title=item?esc(item.label+' · '+doc.name):esc(cfg.title||([doc?.name||'개인 홈페이지',doc?.job,doc?.city,'구조픽 ME'].filter(Boolean).join(' · ')))
  const url=profileURL(h)
- const image=own?'https://gujo.me'+own.photo:doc?'https://gujo.me/api/me?portrait='+encodeURIComponent(h):'https://gujo.me/search/me.jpg'
+ const image=own?'https://gujo.me'+own.photo:doc?'https://gujo.me/api/me?portrait='+encodeURIComponent(h)+(item?.data?.photo?'&item='+item.id:''):'https://gujo.me/search/me.jpg'
  const details=index?publicDetails(doc,url,image):null
- const desc=esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
- const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
+ const desc=item?esc([item.data?.price?Number(item.data.price).toLocaleString('ko-KR')+'원':'',item.data?.description].filter(Boolean).join(' · ').slice(0,160)||doc.name+'에서 판매해요.'):esc(details?.desc||cfg.summary||doc?.bio||doc?.job||'구조픽 ME에서 만든 개인 홈페이지예요.')
+ const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+(item?'?item='+item.id:'')+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
  if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument"'+(own?' data-show':'')+'>'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
  if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=4"></script><script src="/me-look.js')

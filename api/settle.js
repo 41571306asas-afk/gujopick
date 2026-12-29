@@ -13,12 +13,18 @@ function onward(res,to){res.setHeader('Content-Type','text/html; charset=utf-8')
 const backTo=p=>p?.kind==='topup'?'/me/dashboard?tab=growth&settle='+(p.state==='paid'?'paid':'no'):'/me-order.html?back=1'
 async function mockWindow(req,res){
  check(preview&&payple.mode()==='mock','없는 화면입니다.',404);const p=await market.attempt(String(req.query.window));check(p?.state==='ready','이미 끝난 결제입니다.',409)
- if(req.method==='POST'){const {answer}=await import('../pay/mock.mjs');return onward(res,backTo(await market.back(p.oid,await answer(p,String(req.body?.choice)))))}
+ if(req.method==='POST'){const {answer}=await import('../pay/mock.mjs');return onward(res,backTo(await market.back(p.oid,await answer(p,String(req.body?.choice),req.query.way),req.query.way==='number')))}
  const b=(v,t)=>'<button name="choice" value="'+v+'" style="display:block;width:100%;min-height:54px;margin:10px 0 0;border:0;border-radius:16px;font:700 17px inherit;background:'+(v==='ok'?'#1f62f2;color:#fff':'#f1f3f6')+'">'+t+'</button>'
  res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status(200).send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모의 결제창</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#f3f4f7;font:500 16px/1.5 system-ui,sans-serif"><form method="post" style="background:#fff;border-radius:24px;padding:28px;width:min(400px,calc(100vw - 32px));box-sizing:border-box"><p style="margin:0;color:#8f5600">모의 결제창, 실제로 결제되지 않습니다</p><h1 style="font-size:22px">'+esc(p.goods)+'</h1><p style="font-size:28px;font-weight:750;margin:0 0 20px">'+Number(p.amount).toLocaleString('ko-KR')+'원</p>'+b('ok','결제하기')+b('deny','카드 거절로 시험')+b('close','창 닫기로 시험')+'</form></body></html>')
 }
-const form=p=>payple.mode()==='mock'?{mock:'/api/settle?window='+p.oid}:{script:payple.script(),form:{clientKey:payple.clientKey(),PCD_PAY_TYPE:'card',PCD_PAY_WORK:'CERT',PCD_CARD_VER:'02',PCD_PAY_GOODS:p.goods,PCD_PAY_TOTAL:p.amount,PCD_PAY_OID:p.oid,PCD_PAY_ISTAX:'Y',PCD_RST_URL:home+'/api/settle?back='+p.oid}}
+// 손님이 고르는 결제 방법. 페이플과 계약한 것만 ME_PAY_WAYS에 쉼표로 적는다(card,number,naver,kakao). 없으면 앱카드 하나다
+const known=['card','number','naver','kakao'],ways=()=>{const a=payple.mode()==='mock'?known:known.filter(k=>String(process.env.ME_PAY_WAYS||'card').split(',').map(s=>s.trim()).includes(k));return a.length?a:['card']}
+const form=(p,way='card')=>{
+ const all=ways();check(all.includes(way),'지금은 쓸 수 없는 결제 방법이에요. 다른 방법을 골라 주세요.',409);const n=way==='number'
+ if(payple.mode()==='mock')return {mock:'/api/settle?window='+p.oid+'&way='+way}
+ return {script:payple.script(),form:{clientKey:payple.clientKey(),PCD_PAY_TYPE:'card',PCD_PAY_WORK:'CERT',PCD_CARD_VER:n?'01':'02',...(!n&&all.length>1?{PCD_PAY_METHOD:{card:'appCard',naver:'naverPay',kakao:'kakaoPay'}[way]}:{}),PCD_PAY_GOODS:p.goods,PCD_PAY_TOTAL:p.amount,PCD_PAY_OID:p.oid,PCD_PAY_ISTAX:'Y',PCD_RST_URL:home+'/api/settle?back='+p.oid+(n?'&number=1':'')}}
+}
 const uuid=v=>{check(/^[0-9a-f-]{36}$/.test(String(v||'')),'주문을 확인해 주세요.');return v}
 const digits=(v,min,max,msg)=>{const n=String(v||'').replace(/[\s-]/g,'');check(/^\d+$/.test(n)&&n.length>=min&&n.length<=max,msg);return n}
 const biz=v=>{const d=String(v||'').replace(/\D/g,'');if(!d)return '';const w=[1,3,7,1,3,7,1,3,5];check(d.length===10&&(10-(w.reduce((n,x,i)=>n+x*d[i],0)+Math.floor(5*d[8]/10))%10)%10===+d[9],'사업자등록번호 10자리를 확인해 주세요.');return d}
@@ -31,7 +37,7 @@ export default async function handler(req,res){
   if(q.window)return await mockWindow(req,res)
   if(q.back){
    check(req.method==='POST'&&market.oidOk(q.back)&&req.body&&typeof req.body==='object','잘못된 요청이에요.')
-   let p;try{p=await market.back(q.back,req.body)}catch(e){console.error('settle back',String(e.message).slice(0,80));p=await market.attempt(q.back).catch(()=>null)}
+   let p;try{p=await market.back(q.back,req.body,q.number==='1')}catch(e){console.error('settle back',String(e.message).slice(0,80));p=await market.attempt(q.back).catch(()=>null)}
    return onward(res,backTo(p))
   }
   if(q.hook==='transfer'){if(req.method==='POST')await market.transferHook(req.body?.distinct_key);return res.status(200).json({ok:true})}
@@ -43,12 +49,13 @@ export default async function handler(req,res){
   const b=req.body||{},sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
   if(payple.mode()==='off'&&b.op!=='sheet')return res.json({off:true})
   const receipt=()=>{check(/^[a-f0-9]{64}$/.test(b.receipt||''),'주문 주소가 맞지 않아요.');return b.receipt}
+  if(b.op==='can'){const h=String(b.handle||'').toLowerCase();check(/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h),'페이지 주소를 확인해 주세요.');const c=signed(await user('can','',{handle:h}));return res.json(c.open?{...c,ways:ways()}:c)}
   if(b.op==='order'){
    let o=signed(await user('order','',{receipt:receipt()}))
    if(o.checking){await market.resolve(o.checking).catch(()=>{});o=signed(await user('order','',{receipt:b.receipt}))}
-   return res.json({...o,mode:payple.mode()})
+   return res.json({...o,mode:payple.mode(),ways:ways()})
   }
-  if(b.op==='start'){check(b.agree===true,'결제 내용에 동의해 주세요.');return res.json(form(await market.begin(receipt())))}
+  if(b.op==='start'){check(b.agree===true,'결제 내용에 동의해 주세요.');const way=String(b.way||ways()[0]);check(ways().includes(way),'결제 방법을 골라 주세요.');return res.json(form(await market.begin(receipt()),way))}
   if(b.op==='ask'){const r=signed(await user('ask','',{receipt:receipt(),reason:String(b.reason||'').slice(0,200)}));await push(r.seller,{title:'환불 요청이 왔어요',body:'정산 화면에서 확인해 주세요.',tab:'growth'}).catch(()=>{});return res.json({ok:true})}
   if(!sid)return res.json({login:true})
   if(b.op==='desk')return res.json({...signed(await user('desk',sid,{})),mode:payple.mode()})
