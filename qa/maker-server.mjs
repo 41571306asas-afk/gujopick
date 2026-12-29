@@ -17,8 +17,6 @@ const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4
 const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
-// GP_QA_SHOP=<파일>: 시험 DB의 gp.owner_watch 결과({one,all})를 주문 장부로 쓴다. 고객별 홈페이지 화면 검사용.
-if(process.env.GP_QA_SHOP){const {useShopSource}=await import('../studio/site/people.mjs');useShopSource(async(_,who)=>{const d=JSON.parse(fs.readFileSync(process.env.GP_QA_SHOP,'utf8'));return who==='all'?d.all:d.one})}
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}

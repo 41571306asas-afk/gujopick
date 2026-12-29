@@ -5,7 +5,6 @@ from playwright.sync_api import sync_playwright
 B='http://localhost:4173';shots=sys.argv[1] if len(sys.argv)>1 else '';bad=0
 def ok(n,v,x=''):
     global bad;print('PASS' if v else 'FAIL',n,'' if v else str(x)[:400],flush=True);bad+=not v
-SHOP=os.environ.get('GP_QA_SHOP');BOOKED=True
 PUB=os.environ.get('GP_PUBLIC') # 빌드한 화면으로 보면 관리자 메뉴까지 확인한다
 CALL='''async b=>{const r=await fetch('/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return {s:r.status,...await r.json()}}'''
 with sync_playwright() as p:
@@ -21,6 +20,11 @@ with sync_playwright() as p:
     for i in made[:2]:
         o=api(cu,action='site.open',id=i);r=api(cu,action='site.publish',id=i,rev=o['rev'],consent=True,facts=True);ok('게시',r['s']==200,r)
     key=api(cu,action='site.open',id=made[0])['site']['order']['key'];r=cu.evaluate('''async k=>{const f=document.createElement('iframe');f.sandbox='allow-scripts';f.srcdoc=`<script>fetch('${location.origin}/api/projects?lead=${k}',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({name:'비밀손님',phone:'010-1234-9876',item:'x',message:'비밀내용',consent:'on'})}).then(r=>parent.postMessage(r.status,'*'))<\\/script>`;return new Promise(ok=>{addEventListener('message',e=>ok(e.data));document.body.append(f)})}''',key);ok('손님 문의 넣기',r==200,r)
+    # 옷가게 하나를 더 만들어 주문 두 건을 모의 결제하고, 한 건은 일부 환불, 한 건은 취소 요청으로 둔다
+    r=api(cu,action='site.create',way='sample',asis=True,template='fashion',industry='의류 쇼핑몰',info=info('옷가게'+tag));made.append(r['id']);o=api(cu,action='site.open',id=made[3]);sk=api(cu,action='site.publish',id=made[3],rev=o['rev'],consent=True,facts=True,prices=True)['order']['key']
+    won=cu.evaluate('''async([key,site])=>{const f=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const v=await r.json();if(!r.ok)throw Error(JSON.stringify(v));return v},{goods}=await import('/maker/pay-offers.mjs'),{draft}=await f('/api/projects',{action:'site.open',id:site}),{pkg}=await f('/api/projects',{action:'site.template',template:'fashion'}),x=goods(pkg,draft)[0],g=[[x.n,'검정, L',1,x.p]],out=[]
+      for(let i=0;i<2;i++){const q=await f('/api/shop',{op:'quote',key,g}),r=await f('/api/shop',{op:'place',key,g,to:{zip:'06236',a:'비밀주소 1',d:'1호'},total:q.total,buyer:{n:'주문손님',p:'010-3333-4444'},agree:true,method:'card'});await fetch(r.pay.mock,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'choice=ok'});out.push(r);var total=q.total}
+      await f('/api/shop',{op:'do',site,id:out[0].id,act:'ready'});await f('/api/shop',{op:'act',id:out[0].id,token:out[0].token,act:'cancel',reason:'하자가 있어요'});await f('/api/shop',{op:'do',site,id:out[1].id,act:'refund',amount:1000,reason:'덜 보냄'});return total}''',[sk,made[3]]);ok('주문 두 건 모의 결제',won>1000,won);W=lambda n:f'{n:,}'
     cu.goto(B+'/qa/book?site='+made[0]);cu.goto(B+'/order.html')
     mail=api(cu,action='site.catalog')['user']['email'];snap=lambda:json.dumps([[{k:v for k,v in api(cu,action='site.open',id=i).items() if k in('rev','draft','live','history','leads','same')} for i in made]],ensure_ascii=False,sort_keys=True);before=snap()
     g=person('customer');g.goto(B+'/maker-admin.html#/people');g.wait_for_selector('main h1');ok('일반 회원은 목록을 볼 수 없음','열 수 없습니다' in g.inner_text('main') and mail not in g.content(),g.inner_text('main'))
@@ -32,11 +36,11 @@ with sync_playwright() as p:
         nav=g.evaluate("()=>[...document.querySelector('gp-admin-menu')?.shadowRoot.querySelectorAll('[aria-current]')||[]].map(x=>x.textContent)");PUB and ok(mode+' 메뉴에 고객별 홈페이지 표시','고객별 홈페이지' in ' '.join(nav),nav)
         if shots:g.screenshot(path=f'{shots}/list-{mode}.png')
         g.fill('.tools input','한강식당'+tag);ok(mode+' 업체 이름으로 찾기',g.locator('.ppl-l li a').count()==1);g.fill('.tools input','없는이름zz');ok(mode+' 없으면 알림','찾는 고객이 없습니다' in g.inner_text('.ppl-l'));g.fill('.tools input',mail);g.locator('[data-s=free]').click();ok(mode+' 상태로 고르기',g.locator('.ppl-l li a').count()==1)
-        g.locator('.ppl-l li a').first.click();g.wait_for_selector('.ppl-a');g.wait_for_timeout(500);t=g.inner_text('main');ok(mode+' 고객별 화면에 세 곳',all(x+tag in t for x in('한강식당','바른전자','작성중')) and g.locator('.ppl-a').count()==3,t);ok(mode+' 첫 화면에는 손님 정보 없음','비밀' not in t and '9876' not in t);ok(mode+' 문의함 숫자',g.inner_text('.ppl-n em')=='1')
-        for tab,want in (('leads',['비밀손님','010-1234-9876','비밀내용','한강식당'+tag]),('orders',['예약 1건','시험 커트','010-2222-3333'] if BOOKED else ['예약 0건']),('money',['고객이 손님에게 판 금액','고객이 구조픽에 낸 돈'])):
+        g.locator('.ppl-l li a').first.click();g.wait_for_selector('.ppl-a');g.wait_for_timeout(500);t=g.inner_text('main');ok(mode+' 고객별 화면에 모든 홈페이지',all(x+tag in t for x in('한강식당','바른전자','작성중')) and g.locator('.ppl-a').count()==4,t);ok(mode+' 첫 화면에는 손님 정보 없음','비밀' not in t and '9876' not in t);ok(mode+' 문의함 숫자',g.inner_text('.ppl-n em')=='1')
+        for tab,want in (('leads',['비밀손님','010-1234-9876','비밀내용','한강식당'+tag]),('orders',['주문 2건','취소 요청','주문손님','환불 1,000원','옷가게'+tag,W(won)+'원','날짜 예약 1건','시험 커트','010-2222-3333']),('money',['고객이 손님에게 판 금액',W(won*2)+'원','1,000원','고객이 구조픽에 낸 돈'])):
             g.locator(f'.ppl-n a[href$="/{tab}"]').click();g.wait_for_selector(f'.ppl-n a[href$="/{tab}"][aria-current]');g.wait_for_function("()=>!/불러오는 중/.test(document.querySelector('.ppl-v').innerText)");g.wait_for_timeout(250);v=g.inner_text('.ppl-v');ok(f'{mode} {tab} 탭 내용',all(x in v for x in want),v)
-            if SHOP and tab!='leads':ok(f'{mode} {tab} 탭에 주문 장부',all(x in v for x in (['시험 상품 2개','일부 환불','시험 환불','결제 전'] if tab=='orders' else ['200,000원','50,000원','5,250원','144,750원'])),v)
-            if not SHOP and tab!='leads':ok(f'{mode} {tab} 탭은 0원 대신 연결 안 됨 안내','불러오지 못했습니다' in v,v)
+            if tab=='orders':
+                ok(mode+' 연락처는 열기 전에 안 보임','3333-4444' not in v and '비밀주소' not in v);n0=[x for x in range(2) if '취소 요청' in g.locator('.ppl-v .ppl-a').nth(x).inner_text()][0];a=g.locator('.ppl-v .ppl-a').nth(n0);a.locator('summary').click();g.wait_for_function("()=>document.querySelector('.ppl-v details[open]')?.innerText.includes('처리 기록')");v=a.inner_text();ok(mode+' 주문 자세히',all(x in v for x in ('010-3333-4444','하자가 있어요','신용카드')) and '비밀주소' not in v,v)
             ok(f'{mode} {tab} 탭 가로로 넘치지 않음',wide());shots and g.screenshot(path=f'{shots}/real-{mode}-{tab}.png',full_page=True)
         g.locator('.ppl-n a[href$="/sites"]').click();g.wait_for_selector('.ppl-v .ppl-a');ok(mode+' 연 기록이 보임','문의함' in g.text_content('.ppl-g ul'),g.locator('.ppl-g').count());ok(mode+' 고객별 화면 가로로 넘치지 않음',wide())
         if shots:g.screenshot(path=f'{shots}/person-{mode}.png',full_page=True)
