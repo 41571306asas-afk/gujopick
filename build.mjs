@@ -504,7 +504,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
- for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','menu-photo.html']){
+ for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','me-admin.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
  }

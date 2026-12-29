@@ -21,7 +21,7 @@ if(links<0||old.length>3000||!old.includes('/projects.html')||!old.includes('/me
 const icon={doc:'M3.5 9h17M7.5 13h5M7.5 16h9M6.5 4.5h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z',phone:'M7.5 4h2l1.3 4-2 1.5a11 11 0 0 0 5.7 5.7l1.5-2 4 1.3v2A3.5 3.5 0 0 1 16.5 20 12.5 12.5 0 0 1 4 7.5 3.5 3.5 0 0 1 7.5 4z',photo:'M4 9a2 2 0 0 1 2-2h1.8l1.3-2h5.8l1.3 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM15.3 12.8a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0z',wallet:'M3.5 10h17M15.5 14.5h1.5M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z',chev:'m9.5 6 6 6-6 6'}
 const svg=n=>'s("svg",{className:"ic",viewBox:"0 0 24 24","aria-hidden":!0,children:s("path",{d:"'+icon[n].replace(/(\.\d*?[1-9])0+(?=\D|$)/g,'$1')+'"})})'
 const link=(href,name,note,i)=>'n("a",{href:"'+href+'",children:[s("span",{className:"gpa-tile",children:'+svg(i)+'}),n("span",{children:["'+name+'",s("small",{children:"'+note+'"})]}),'+svg('chev')+']})'
-js=js.slice(0,dash)+'s("div",{className:"gpa-top",children:s("h2",{children:"대시보드"})}),s("div",{className:"gpa-stats",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{type:"button",onClick:()=>et(key),children:[s("div",{children:label}),s("strong",{children:value})]},label))}),s("gp-sales-brief",{}),n("div",{className:"gpa-links",children:['+
+js=js.slice(0,dash)+'s("div",{className:"gpa-top",children:s("h2",{children:"대시보드"})}),s("div",{className:"gpa-stats",children:[["오늘 상담신청",Oe.todayApps,"applications"],["신규 신청",Oe.newApps,"applications"],["전체 회원",V.members.length,"members"],["수정 요청",V.revisionRequests.length,"revisions"]].map(([label,value,key])=>n("button",{type:"button",onClick:()=>et(key),children:[s("div",{children:label}),s("strong",{children:value})]},label))}),s("gp-me-brief",{}),s("gp-sales-brief",{}),n("div",{className:"gpa-links",children:['+
  [link('/projects.html','홈페이지 신청·납품','셀프 홈페이지 만들기 포함','doc'),link('/menu-photo#/admin','포토 입금 확인','결과물 관리','photo'),link('/tm.html','TM 영업관리','업체와 통화 기록','phone'),link('/sales.html#pay','인센티브 정산','월별 정산과 지급','wallet')].join(',')+']}),'+js.slice(links)
 write(file,js);execFileSync('node',['--check',file])
 
@@ -33,5 +33,5 @@ put('index.html','</head>','<script>(()=>{let on;const go=()=>{if(on||location.h
 put('projects.html','</body>','<script src="'+navUrl+'" data-page="projects"></script>')
 put('menu-photo.html','</body>','<script src="'+navUrl+'" data-page="photo"></script>')
 put('maker-admin.html','</body>','<script src="'+navUrl+'" data-page="maker"></script>')
-for(const f of ['tm','sales'])put(f+'.html','<script src="/'+f+'.js','<script src="'+navUrl+'"></script>')
+for(const f of ['tm','sales','me-admin'])put(f+'.html','<script src="/'+f+'.js','<script src="'+navUrl+'"></script>')
 console.log('Admin design installed')

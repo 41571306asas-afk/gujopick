@@ -119,7 +119,7 @@ const cxDefs:Record<string,any[]>={
  sponsor:['스폰서 배너','▰',[cxLabel,cxPhoto,cxUrl,['disclosure','광고주 및 대가 표시',140]]],
  affiliate:['제휴 링크','↗',[cxLabel,cxUrl,['disclosure','광고·수수료 고지',180,'area']]],
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
- sns:['SNS 모음','＠',[cxTitle],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
+ sns:['SNS 모음','＠',[cxTitle,['layout','모양',6,['아이콘','글자'],true]],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
  imageLink:['사진 링크','▧',[cxLabel,cxPhoto,cxUrl,cxAlt]],
  slider:['슬라이드','▥',[cxTitle,['auto','자동 넘김',6,['수동','3초','5초','8초']]],[cxPhoto,cxAlt,[...cxUrl,true]],6],
  beforeAfter:['전후 비교','◧',[cxTitle,['left','비교 전 사진',155000,'photo'],['right','비교 후 사진',155000,'photo'],cxAlt]],
@@ -214,7 +214,8 @@ function cleanArtwork(v:any){
  }
  function pos(p:any,min:number,max:number){return {x:num(p.x,0,100),y:num(p.y,0,100),z:num(p.z,min,max)}}
  const stickers=v.stickers.map((p:any)=>{
-  const base={...pos(p,4,90),r:num(p.r,-180,180)}
+  const base:any={...pos(p,4,90),r:num(p.r,-180,180)}
+  if(p.kit==='point')base.kit='point' // 무료에서도 공개되는 기본 스티커
   if(typeof p.anchor!=='string'||!/^[a-zA-Z0-9_-]{0,64}$/.test(p.anchor))throw Error()
   const anchor=p.anchor
   if(typeof p.src==='string'&&p.src.length<=65000&&/^data:image\/(?:webp;base64,UklGR|png;base64,iVBORw0KGgo)[a-zA-Z0-9+/]+=*$/.test(p.src))return {...base,anchor,src:p.src}

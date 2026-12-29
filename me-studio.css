@@ -606,3 +606,11 @@ body.meS2:is([data-view=inbox],[data-view=growth],[data-view=team]){--floor:#f2f
 .meS2[data-view=team] .team,.soon{grid-template-columns:1fr;gap:12px}.meS2[data-view=team] #dashboard .team .panel{margin:0;padding:26px 20px}
 }
 .meS2 .szBox{padding-inline:18px}
+
+/* 이용권이 있어야 손님에게 보이는 것 표시. 이용권을 켜면 사라진다 */
+body[data-lv="0"] .pay,body[data-lv="1"] .pay.p2{display:inline-block}
+i.pay{padding:1px 6px;border-radius:6px;background:#e8efff;color:#184fc6;font:650 11px/1.5 inherit;font-family:inherit;letter-spacing:-.02em;font-style:normal;vertical-align:1px;white-space:nowrap}
+p.pay{padding:12px 14px;border-radius:12px;background:#eef3ff;color:#33415c;font-size:14px;line-height:1.55}body[data-lv="0"] p.pay{display:block}
+#skies button,#stList button,#stList .pickFile{position:relative}#skies .pay{position:absolute;top:6px;right:6px}#stList .pay{position:absolute;top:3px;right:3px;font-size:10px;padding:0 5px}
+.goneList{margin:14px 0 18px;padding:14px 16px 14px 32px;border-radius:14px;background:#f5f7fa;list-style:disc}.goneList li{margin:5px 0}
+.newN{display:inline-block;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:10px;background:#cf3a26;color:#fff;font-size:12px;font-weight:700;line-height:19px;text-align:center;vertical-align:1px;letter-spacing:0}.newN .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

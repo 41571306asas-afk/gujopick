@@ -268,7 +268,7 @@
    button,select,input{font:inherit;font-weight:650;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}button.on{background:#1f62f2;color:#fff}input{font-weight:550;color:#161a20;min-height:46px;flex:1;min-width:200px}:is(button,select,input):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}h3{font-size:15px;margin:22px 0 4px}p{color:#5c6573;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
    .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eceef2}.row>span{flex:1;min-width:200px;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:#5c6573}
-   </style><h2>구조픽 ME · 픽미 이용권</h2><p>같은 등급은 연장되며 등급 변경 시 지금부터 새 기간을 적용해요. 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
+   </style><h2>구조픽 ME 이용권</h2><p>같은 등급은 연장되며 등급 변경 시 지금부터 새 기간을 적용해요. 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
    <form><input type="search" aria-label="회원 찾기" placeholder="이름 · 이메일 · 상호 · @주소" minlength="2" required><button>찾기</button></form><p role="status"></p><div id="hit"></div><h3>이용 중이거나 켜 준 회원</h3><div id="all"></div>`
    const q=x=>root.querySelector(x),say=t=>{q('[role=status]').textContent=t}
    const call=async d=>{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'premium',h:'',d,v:0})}),j=await r.json();if(!r.ok||j.error||j.login)throw Error(j.error||'총관리자 로그인을 확인하세요.');return j}

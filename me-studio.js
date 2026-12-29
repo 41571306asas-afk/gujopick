@@ -293,16 +293,17 @@ function buildDesign(){
 function buildSkies(){
  if($('skies').children.length)return
  for(const [id,s] of Object.entries(L.scenes)){
-  const b=make('<button type="button" data-sky="'+id+'"><canvas></canvas>'+s[0]+'</button>');$('skies').append(b);L.thumb(b.querySelector('canvas'),id)
+  const b=make('<button type="button" data-sky="'+id+'"><canvas></canvas>'+s[0]+(freeSky.has(id)?'':'<i class="pay p1">플러스</i>')+'</button>');$('skies').append(b);L.thumb(b.querySelector('canvas'),id)
   b.onclick=()=>commit(()=>setScene(id))
  }
 }
+const freeSky=new Set(['star','aurora','firefly']) // 무료에서 공개되는 움직이는 배경
 function chips(box,list,on,fn){box.innerHTML=list.map(c=>'<button type="button" aria-pressed="'+(c===on)+'">'+c+'</button>').join('');[...box.children].forEach((b,i)=>b.onclick=()=>fn(list[i]))}
 const src=s=>'data:image/svg+xml,'+encodeURIComponent(s)
 function stickerTab(cat){
  chips($('stCats'),['전체',...new Set(art.map(a=>a[0]))],cat,stickerTab)
- $('stList').innerHTML=art.map((a,i)=>cat==='전체'||a[0]===cat?'<button type="button" data-st="'+i+'" title="'+a[1]+'"><img alt="'+a[1]+'" src="'+src(a[2])+'"></button>':'').join('')+'<label class="pickFile">'+svg(P.plus)+'내 스티커<input type="file" id="stFile" accept="image/png,image/webp,image/jpeg"></label>'
- $('stList').onclick=e=>{const b=e.target.closest('[data-st]');if(b)raster(art[b.dataset.st][2]).then(addSticker).catch(()=>X.toast('스티커를 불러오지 못했어요.'))}
+ $('stList').innerHTML=art.map((a,i)=>cat==='전체'||a[0]===cat?'<button type="button" data-st="'+i+'" title="'+a[1]+'"><img alt="'+a[1]+'" src="'+src(a[2])+'">'+(a[0]==='포인트'?'':'<i class="pay p1">플러스</i>')+'</button>':'').join('')+'<label class="pickFile"><i class="pay p1">플러스</i>'+svg(P.plus)+'내 스티커<input type="file" id="stFile" accept="image/png,image/webp,image/jpeg"></label>'
+ $('stList').onclick=e=>{const b=e.target.closest('[data-st]');if(b)raster(art[b.dataset.st][2]).then(d=>addSticker({...d,kit:art[b.dataset.st][0]==='포인트'?'point':''})).catch(()=>X.toast('스티커를 불러오지 못했어요.'))}
  $('stFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{addSticker({src:await X.dxLogo(f),w:1,h:1})}catch{X.toast('15MB 이하 PNG, JPG, WebP 이미지를 골라 주세요.')}}
 }
 async function raster(text){
@@ -360,7 +361,7 @@ function addSticker(d){
  const a=st().artwork||(st().artwork=X.artDefaults(st()))
  if(a.stickers.length>=8)return X.toast('스티커는 8개까지 붙일 수 있어요. 하나를 지우고 붙여 주세요.')
  X.pushUndo()
- const r=screen.getBoundingClientRect(),n=a.stickers.length,p={src:d.src,z:30,r:0,x:50,y:50,anchor:''}
+ const r=screen.getBoundingClientRect(),n=a.stickers.length,p={src:d.src,z:30,r:0,x:50,y:50,anchor:'',...(d.kit?{kit:d.kit}:{})}
  if(r.width)anchor(r.left+r.width*(.3+.4*((n*.37)%1)),r.top+r.height*(.3+.35*((n*.53)%1)),p);else Object.assign(p,{anchor:'hero',x:26+(n*23)%50,y:30+(n*19)%45})
  a.stickers.push(p);picked=n;X.refresh();X.pushUndo();paintDesign()
 }
@@ -966,11 +967,12 @@ function sayWhere(){
  const at=spot(),prev=X.blocks[at-1]
  p.innerHTML=(at>=X.blocks.length?'맨 아래에 들어가요.':at===0?'맨 위에 들어가요.':'<b>'+esc(X.names[prev.kind])+'</b> 아래에 들어가요.')+(small.matches?'':' 휴대폰으로 끌어도 돼요.')
 }
+const paidKinds=['membership','globalShop','sponsor']
 function listBlocks(){
  flyBox.innerHTML='<h3>블록 넣기</h3><p class="where"></p><div class="libFind">'+svg(P.find)+'<input aria-label="블록 찾기" placeholder="예약, 지도, 음악" id="findBlock"></div><div id="options"></div>'
  const show=()=>{
   const q=$('findBlock').value.toLowerCase().replace(/\s/g,'')
-  const cell=k=>{const used=X.single(k)&&X.blocks.some(b=>b.kind===k);return '<button type="button" data-kind="'+k+'" title="'+esc(K[k]?.[2]||'')+'" '+(used?'disabled':'')+'>'+tile(k)+'<b>'+esc(X.names[k])+'</b></button>'}
+  const cell=k=>{const used=X.single(k)&&X.blocks.some(b=>b.kind===k);return '<button type="button" data-kind="'+k+'" title="'+esc(K[k]?.[2]||'')+'" '+(used?'disabled':'')+'>'+tile(k)+'<b>'+esc(X.names[k])+(paidKinds.includes(k)?' <i class="pay p1">플러스</i>':'')+'</b></button>'}
   const outer=[['smart','shop','스마트스토어 불러오기'],['coupang','tag','쿠팡 링크 바꾸기']].filter(a=>!q||a[2].replace(/\s/g,'').includes(q)).map(a=>'<button type="button" data-outer="'+a[0]+'">'+icon(a[1])+'<b>'+a[2]+'</b></button>').join('')
   $('options').innerHTML=(q?groups.slice(1):groups).map(([t,ks],i,all)=>{
    const html=ks.split(' ').filter(k=>!q||[k,t,X.names[k],K[k]?.[2]].join('').toLowerCase().replace(/\s/g,'').includes(q)).map(cell).join('')+(i===all.length-1?outer:'')
@@ -1014,6 +1016,8 @@ function listBlocks(){
 /* ---------- 상태 맞추기 ---------- */
 let foot='',timer,away=false,pick=null
 function sync(){
+ body.dataset.lv=X.premium?.level||0 // 이용권에 따라 '플러스' 표시를 숨기거나 보인다(.pay)
+ const inboxTab=nav.querySelector('[data-target=inbox]'),many=X.siteRole==='owner'&&X.fresh||0;inboxTab.querySelector('.newN')?.remove();if(many)inboxTab.insertAdjacentHTML('beforeend','<b class="newN"><span class="sr">새 접수 </span>'+(many>99?'99+':many)+'</b>')
  const onDash=!dash.hidden
  if(onDash&&picked>=0){picked=-1;box()}
  if(onDash&&pick){away=true;close()}else if(!onDash&&away){away=false;if(empty())setTimeout(start)}
@@ -1033,7 +1037,7 @@ function status(force){
  chip.innerHTML='<span class="dotst '+(X.published?'on':'')+'"></span><b>'+esc(X.known||h?'@'+(X.known||h):'주소 정하기')+'</b>'+(dirty?'<em>저장 전</em>':X.known?'<em>'+(X.published?'공개 중':'비공개')+'</em>':'')+svg(P.chev)
  const url='https://gujo.me/'+encodeURIComponent(X.known)
  $('pagesBox').innerHTML=(X.published?'<div class="quick"><button type="button" data-q="copy">'+svg(P.copy)+'주소 복사</button><button type="button" data-q="share">'+svg(P.share)+'공유</button><button type="button" data-q="open">'+svg(P.open)+'열어보기</button></div>':'')+
-  (X.logged?'<h2>내 페이지</h2><a href="/me/pricing" target="_blank" rel="noopener" style="display:block;padding:8px 0;color:#385dcc">픽미 '+['무료','플러스','프리미엄'][X.premium?.level||0]+' · 내 페이지 '+X.sites.filter(s=>s.role==='owner').length+' / '+[2,3,8][X.premium?.ownLevel||0]+' · 요금제 보기 ↗</a><div class="pages">'+(X.known?'':'<button type="button" aria-current="true"><i>새</i><span>새 페이지</span></button>')+X.sites.map(s=>'<button type="button" data-go="'+esc(s.handle)+'" aria-current="'+(s.handle===X.known)+'"><i>'+(s.handle===X.known&&X.photo?'<img alt="" src="'+esc(X.photo)+'">':esc(s.handle.slice(0,1).toUpperCase()))+'</i><span>@'+esc(s.handle)+'</span></button>').join('')+'<button type="button" data-q="new"><i>'+svg(P.plus)+'</i><span>새 페이지</span></button></div>'+
+  (X.logged?'<h2>내 페이지</h2><a href="/me/pricing" target="_blank" rel="noopener" style="display:block;padding:8px 0;color:#385dcc">'+['무료','플러스','프리미엄'][X.premium?.level||0]+' · 내 페이지 '+X.sites.filter(s=>s.role==='owner').length+' / '+[2,3,8][X.premium?.ownLevel||0]+' · 요금제 보기 ↗</a><div class="pages">'+(X.known?'':'<button type="button" aria-current="true"><i>새</i><span>새 페이지</span></button>')+X.sites.map(s=>'<button type="button" data-go="'+esc(s.handle)+'" aria-current="'+(s.handle===X.known)+'"><i>'+(s.handle===X.known&&X.photo?'<img alt="" src="'+esc(X.photo)+'">':esc(s.handle.slice(0,1).toUpperCase()))+'</i><span>@'+esc(s.handle)+'</span></button>').join('')+'<button type="button" data-q="new"><i>'+svg(P.plus)+'</i><span>새 페이지</span></button></div>'+
   (X.known&&X.siteRole==='owner'?'<div class="quick"><button type="button" data-q="dup">'+svg(P.copy)+'이 페이지 복제</button><button type="button" data-q="hist">'+svg(P.hist)+'이전 버전</button></div>':''):'')
  $('pagesBox').onclick=e=>{
   const b=e.target.closest('button');if(!b)return
@@ -1174,14 +1178,14 @@ addEventListener('keydown',e=>{
 const missing=X.sets.flatMap(s=>s[1].split(' ')).filter(k=>!K[k]||!groups.some(g=>g[1].split(' ').includes(k)));if(missing.length)console.error('블록 설명 없음: '+missing.join())
 /* ---------- 시작: 시안 두 개를 나란히 보고 고른다 ---------- */
 const D=window.GP_ME_DRAFTS,mark=s=>s.length+':'+s.slice(-28)
-let drawing=false,dealPick=null,turn=0,mineShot='',kindNow='',pair=[]
+let drawing=false,dealPick=null,turn=0,mineShot='',kindNow='',kindTap='',pair=[]
 const memo={get(){try{return JSON.parse(localStorage.getItem('gp-me-example')||'[]')}catch{return []}},add(list){try{localStorage.setItem('gp-me-example',JSON.stringify([...new Set([...this.get(),...list])].slice(-60)))}catch{}}}
 const fresh0=()=>empty()?null:!!st().look?.offer
 const empty=()=>!X.rev&&!$('name').value.trim()&&!X.photo&&!$('job').value.trim()
 function start(){
  if(!D||pick)return
  openSheet(false);if(!dash.hidden)location.hash='edit'
- mineShot=X.photo&&!memo.get().includes(mark(X.photo))?X.photo:'';kindNow=D.find($('job').value);turn=0;dealPick=fresh0()
+ mineShot=X.photo&&!memo.get().includes(mark(X.photo))?X.photo:'';kindTap='';kindNow=D.find($('job').value);turn=0;dealPick=fresh0()
  const fresh=empty()
  pick=make('<section id="pick" aria-label="시안 고르기"><div class="pkForm"><h1>두 가지 시안, <br>보고 고르세요</h1><p>적는 대로 시안이 바로 바뀌어요.</p>'+
   '<label>대표문구<input id="pkName" maxlength="25" placeholder="예) 오월살롱"></label>'+
@@ -1195,10 +1199,10 @@ function start(){
  const q=s=>pick.querySelector(s)
  q('#pkName').value=$('name').value||(new URLSearchParams(location.search).get('name')||'').trim().slice(0,25);q('#pkJob').value=$('job').value;q('#pkCity').value=$('city').value;q('#pkIg').value=$('ig').value
  let wait=0
- pick.oninput=e=>{e.stopPropagation();if(e.target.type==='file')return;if(e.target.id==='pkJob')kindNow=D.find(e.target.value)||kindNow;if(e.target.id==='pkIg')e.target.value=e.target.value.replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'');clearTimeout(wait);wait=setTimeout(()=>{wait=0;show()},220)}
+ pick.oninput=e=>{e.stopPropagation();if(e.target.type==='file')return;if(e.target.id==='pkJob')kindNow=D.find(e.target.value)||kindTap;if(e.target.id==='pkIg')e.target.value=e.target.value.replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'');clearTimeout(wait);wait=setTimeout(()=>{wait=0;show()},220)}
  q('#pkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{mineShot=await X.shrink(f,true);emblem=await readLogo(mineShot);show()}catch{X.toast('15MB 이하 JPG, PNG, WebP 사진을 골라 주세요.')}}
  pick.onclick=e=>{
-  const k=e.target.closest('[data-k]')?.dataset.k;if(k){kindNow=k;q('#pkJob').value=D.packs[k].job;return show()}
+  const k=e.target.closest('[data-k]')?.dataset.k;if(k){kindNow=kindTap=k;q('#pkJob').value=D.packs[k].job;return show()}
   const o=e.target.closest('[data-o]')?.dataset.o;if(o){close();return}
   const t=e.target.closest('[data-take]')?.dataset.take;if(t){if(wait){clearTimeout(wait);wait=0;show()}return take(+t)}
   if(e.target.closest('#pkDeal')){dealPick=pick.querySelector('#pkDeal .meToggle').getAttribute('aria-checked')!=='true';return show()}
@@ -1244,7 +1248,7 @@ function styled(d){
 }
 function show(){
  if(!pick)return
- const v=id=>pick.querySelector(id).value.trim(),me={name:v('#pkName'),job:v('#pkJob'),city:v('#pkCity'),ig:v('#pkIg'),photo:mineShot,logo:!!emblem},key=kindNow||'creator'
+ const v=id=>pick.querySelector(id).value.trim(),me={name:v('#pkName'),job:v('#pkJob'),city:v('#pkCity'),ig:v('#pkIg'),photo:mineShot,logo:!!emblem},key=kindNow||(v('#pkJob')?'store':'creator')
  me.offer=dealPick??['creator','photo'].includes(key);pick.querySelector('#pkDeal .meToggle').setAttribute('aria-checked',me.offer)
  pick.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key||key==='nail'&&b.dataset.k==='beauty'||key==='food'&&b.dataset.k==='cafe'||key==='stay'&&b.dataset.k==='car'))
  const box=pick.querySelector('.pkPhoto i');box.innerHTML=mineShot?'<img alt="" src="'+mineShot+'">':svg(P.cam);pick.querySelector('.pkPhoto b').textContent=mineShot?'다른 사진으로 바꾸기':'내 사진 넣기'
@@ -1276,6 +1280,18 @@ async function take(i){
 $('quickME').onclick=start
 /* 예시로 넣어 둔 사진과 메뉴가 남아 있으면 공개 전에 한 번 물어본다 */
 let passed=''
+let told2='';try{told2=localStorage.getItem('gp-me-gone')||''}catch{}
+// 이용권이 없으면 저장이 막히는 블록. 내용을 다 채우기 전에 먼저 알려 준다
+function needPlan(){
+ if(!X.logged||X.premium?.level)return false
+ const block=X.blocks.filter(b=>paidKinds.includes(b.kind)||b.data?.promo)
+ if(block.length){
+  X.modal('플러스부터 쓸 수 있는 블록이 있어요','<p>아래 블록을 빼거나 할인 코드를 지우면 바로 공개할 수 있어요.</p><div class="leftList">'+block.map(b=>'<button type="button" data-fix="'+esc(b.id)+'"><b>'+esc(b.label||X.names[b.kind])+'</b>'+(paidKinds.includes(b.kind)?esc(X.names[b.kind]):'할인 코드')+' 고치러 가기</button>').join('')+'</div><a class="btn ghost wide" href="/me/pricing" target="_blank" rel="noopener">요금제 보기</a>')
+  $('dialogContent').querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{$('modal').close();select(b.dataset.fix)})
+  return true
+ }
+ return false
+}
 let plain=false // 연출 없이 공개하겠다고 한 번 답했는지
 function guard(){
  if(X.logged&&st().look?.act&&!premium()&&!plain){
@@ -1284,6 +1300,25 @@ function guard(){
   $('goPlain').onclick=()=>{plain=true;$('modal').close();X.publish()}
   $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
   return true
+ }
+ // 지금 이용권으로는 저장만 되고 손님에게는 안 보이는 것들. 말없이 빠지지 않게 공개 전에 알려 준다
+ const lv=X.premium?.level||0
+ if(X.logged&&lv<2){
+  const s=st(),gone=[],cut=stickers().filter(p=>p.kit!=='point'&&!['💛','💜','⚡','🌼'].includes(p.glyph)).length
+  if(!lv){
+   if(s.look?.scene&&!freeSky.has(s.look.scene))gone.push('움직이는 배경 ‘'+L.scenes[s.look.scene][0]+'’')
+   if(cut)gone.push('스티커 '+cut+'개')
+   if(s.hideBadge)gone.push('구조픽 하단 배지 숨기기')
+   if(['title','summary'].some(k=>$('cfg-'+k).value.trim()))gone.push('공유 제목과 소개 문구')
+   if(['ga','meta','tt'].some(k=>$('cfg-'+k).value.trim()))gone.push('방문 분석 연결')
+  }
+  if(s.badge)gone.push('하단 배지 앞 문구 (프리미엄)')
+  const mark=gone.join()
+  if(gone.length&&told2!==mark){
+   X.modal('지금 이용권에서는 손님에게 안 보여요','<p>저장은 되지만 공개한 페이지에는 나타나지 않아요. 이용권을 켜면 바로 보여요.</p><ul class="goneList">'+gone.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><button type="button" class="btn wide" id="goneOk">그대로 공개하기</button><a class="btn ghost wide" href="/me/pricing" target="_blank" rel="noopener">요금제 보기</a>')
+   $('goneOk').onclick=()=>{told2=mark;try{localStorage.setItem('gp-me-gone',mark)}catch{}$('modal').close();X.publish()}
+   return true
+  }
  }
  const list=memo.get(),left=[],demo=s=>list.includes(mark(s)),album=X.blocks.find(b=>b.kind==='gallery')
  // 갤러리를 지웠으면 안에 있던 예시 사진도 같이 뺀다
@@ -1315,5 +1350,5 @@ function ready(fresh){
 
 setTimeout(()=>{if(body.dataset.tool===undefined&&dash.hidden)tool(small.matches?'':'add')},3500)
 window.GP_ME_READY=true
-return {typing:()=>!!typing,full,sync,panel,deck,title,palette,preview,guest,inbox,card:letter,open,start,ready,guard,empty}
+return {typing:()=>!!typing,full,sync,panel,deck,title,palette,preview,guest,inbox,card:letter,open,start,ready,guard,needPlan,empty}
 }
