@@ -1,6 +1,7 @@
-// 운영 메뉴: 휴무·이벤트 알림창, 새 문의 알림, 방문과 전화 횟수, QR코드.
+// 운영 메뉴: 휴무·이벤트 알림창, 자동 상담, 새 문의 알림, 방문과 전화 횟수, QR코드.
 import {$,$$,h} from './kit.mjs'
 import {POPS,popState,popRun,today,HITS} from '../extra.mjs'
+import {QAS,botFacts,botKnows,botRun,botBrain} from '../bot.mjs'
 const KIND={off:['임시 휴무 안내','오늘은 쉽니다. 전화나 문의로 남겨 주시면 영업일에 연락드리겠습니다.'],trip:['연휴 휴무 안내','연휴 동안 쉽니다. 문의를 남겨 주시면 영업을 시작하는 날 차례대로 연락드리겠습니다.'],event:['이벤트 안내','이벤트 내용을 적어 주세요.']}
 const CHIP={on:['보이는 중','on'],wait:['예정',''],past:['지난 알림','past'],off:['꺼 둠','past']}
 const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,home=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
@@ -17,6 +18,12 @@ export function opsPanel(E,T){
  const pops=()=>E.doc.pop||[]
  const popHtml=()=>`<h3>휴무·이벤트 알림창</h3><p class="hint">정한 날짜에만 손님 화면에 뜨고, 날짜가 지나면 저절로 사라집니다.</p>${pops().map((x,i)=>{const [l,c]=CHIP[popState(x)];return `<details class="item pops" data-popi="${i}"><summary><span>${h(x.t||'제목 없는 알림')}</span><small class="chip ${c}">${l}</small></summary><div class="in"><label>제목<input data-pop="t" maxlength="40" value="${h(x.t)}"></label><label>내용<textarea data-pop="b" maxlength="300" rows="4">${h(x.b)}</textarea></label><div class="two"><label>시작하는 날<input type="date" data-pop="f" value="${h(x.f)}"></label><label>마지막 날<input type="date" data-pop="u" value="${h(x.u)}"></label></div><label class="tog"><input type="checkbox" data-pop="on" ${x.off?'':'checked'}> 이 알림 쓰기</label><div class="acts"><button type="button" data-popsee="${i}">화면에서 보기</button><button type="button" class="bad" data-popdel="${i}">삭제</button></div></div></details>`}).join('')}${pops().length<POPS?`<div class="opt popadd"><button type="button" data-popadd="off">임시 휴무</button><button type="button" data-popadd="trip">연휴 휴무</button><button type="button" data-popadd="event">이벤트</button></div>`:''}${pops().length?'<p class="hint">게시를 눌러야 손님에게 보입니다.</p>':''}`
  const list=(fn,o)=>T.commit(d=>{const L=structuredClone(d.pop||[]);fn(L);if(L.length)d.pop=L;else delete d.pop},{drawn:true,...o})
+ // ---- 자동 상담
+ const HINTS=['주차할 수 있나요?','예약을 바꿀 수 있나요?','카드로 결제할 수 있나요?','환불은 어떻게 되나요?','아이와 함께 가도 되나요?','얼마나 걸리나요?']
+ const bot=()=>E.doc.bot||{},facts=()=>botFacts(E.tpl||null,structuredClone(E.doc)) // 문서를 복사해 넘겨야 방금 고친 금액으로 다시 센다
+ const botHtml=()=>{const b=bot(),L=b.qa||[],K=botKnows(facts()),miss=K.slice(0,5).filter(x=>!x[1]).map(x=>x[0]),spare=HINTS.filter(q=>!L.some(x=>x.q===q)).slice(0,4)
+  return `<h3>자동 상담</h3><p class="hint">홈페이지 오른쪽 아래에 상담 단추가 생깁니다. 홈페이지에 적힌 내용과 아래에 적어 둔 답으로 바로 안내하고, 모르는 것은 전화나 문의로 넘깁니다. 추가 비용은 없습니다.</p><label class="tog"><input type="checkbox" data-bot="on" ${b.on?'checked':''}> 자동 상담 쓰기</label>${b.on?`<p class="hint">${miss.length?'아직 답하지 못하는 것: '+miss.join(', ')+'. 업체 정보에 적으면 바로 답합니다.':'영업시간, 주소, 전화, 가격을 물으면 바로 답합니다.'}</p><label>첫 인사<input data-bot="hi" maxlength="120" value="${h(b.hi||'')}" placeholder="안녕하세요. 궁금한 점을 적어 주세요."></label>${L.map((x,i)=>`<details class="item bots" data-boti="${i}"><summary><span>${h(x.q||'질문을 적어 주세요')}</span>${x.a?'':'<small class="chip past">답 없음</small>'}</summary><div class="in"><label>손님이 묻는 말<input data-bot="q" maxlength="80" value="${h(x.q)}"></label><label>답<textarea data-bot="a" maxlength="400" rows="4" placeholder="손님에게 그대로 보이는 답입니다.">${h(x.a)}</textarea></label><div class="acts"><button type="button" class="bad" data-botdel="${i}">삭제</button></div></div></details>`).join('')}${L.length<QAS?`<div class="opt popadd">${spare.map(q=>`<button type="button" data-botadd="${h(q)}">${h(q)}</button>`).join('')}<button type="button" data-botadd="">직접 적기</button></div>`:''}<div class="acts"><button type="button" class="go" data-botsee>상담창 열어 보기</button></div>`:''}`}
+ const bots=(fn,o)=>T.commit(d=>{const b=structuredClone(d.bot||{qa:[]});b.qa||=[];fn(b);if(b.on||b.qa.length||b.hi)d.bot=b;else delete d.bot},{drawn:true,...o})
  // ---- 새 문의 알림
  const can=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
  const sub=async()=>{const r=await navigator.serviceWorker.getRegistration('/maker.html');return r?.active?.scriptURL.endsWith(SW)?r.pushManager.getSubscription():null}
@@ -48,7 +55,7 @@ export function opsPanel(E,T){
  // ---- 방문과 전화
  const num=n=>n.toLocaleString('ko-KR')
  function statsBox(){
-  if(!stats)return '<p class="hint">불러오는 중입니다.</p>';const D=stats.days,sum=(n,k)=>D.slice(-n).reduce((a,x)=>a+(k==='v'?x.v+x.q:x[k]),0),top=Math.max(1,...D.map(x=>x.v+x.q)),rows=[['v','방문'],['c','전화 누름'],['l','문의'],['q','QR코드로 방문'],['k','카카오톡 누름'],['m','지도 누름']].filter(([k],i)=>i<3||sum(30,k))
+  if(!stats)return '<p class="hint">불러오는 중입니다.</p>';const D=stats.days,sum=(n,k)=>D.slice(-n).reduce((a,x)=>a+(k==='v'?x.v+x.q:x[k]),0),top=Math.max(1,...D.map(x=>x.v+x.q)),rows=[['v','방문'],['c','전화 누름'],['l','문의'],['q','QR코드로 방문'],['k','카카오톡 누름'],['m','지도 누름'],['b','자동 상담 열기']].filter(([k],i)=>i<3||sum(30,k))
   return `<table class="cnt"><thead><tr><th></th><th>오늘</th><th>7일</th><th>30일</th></tr></thead><tbody>${rows.map(([k,l])=>`<tr><th>${l}</th><td>${num(sum(1,k))}</td><td>${num(sum(7,k))}</td><td>${num(sum(30,k))}</td></tr>`).join('')}</tbody></table><div class="bars" role="img" aria-label="최근 30일 방문 횟수">${D.map(x=>`<i style="height:${Math.max(3,Math.round((x.v+x.q)/top*100))}%" title="${+x.d.slice(5,7)}월 ${+x.d.slice(8)}일 ${num(x.v+x.q)}번"></i>`).join('')}</div><p class="barx"><span>${+D[0].d.slice(5,7)}월 ${+D[0].d.slice(8)}일</span><span>오늘</span></p><p class="hint">게시한 홈페이지를 연 횟수입니다. 새로고침과 검색 로봇은 빼고 셉니다. 손님을 알아볼 수 있는 정보는 저장하지 않습니다.</p>`
  }
  async function statsLoad(){if(T.trial)return;try{stats=await T.api('site.stats',{id:T.id})}catch(e){const b=$('[data-stats]',T.panel);if(b)b.innerHTML=`<p class="hint">${h(e.message)}</p>`;return}const b=$('[data-stats]',T.panel);if(b)b.innerHTML=statsBox()}
@@ -65,7 +72,7 @@ export function opsPanel(E,T){
   const L=[E.doc.info.phone,E.doc.info.hours].filter(Boolean);L.slice(0,2).forEach((t,i)=>fitText(t,i?500:800,i?56:104,W-280,2090+i*110,i?'#4e5968':'#191f28'));return c.toDataURL('image/png')
  }
  return {
-  html:()=>`<h2>운영</h2><p>게시한 뒤에 쓰는 기능입니다.</p>${popHtml()}<hr class="sep">${bellHtml()}<hr class="sep"><h3>방문과 전화 횟수</h3>${T.trial?later:`<div data-stats>${statsBox()}</div>`}<hr class="sep"><h3>QR코드</h3>${T.trial?later:`<div data-qr>${qrBox()}</div>`}`,
+  html:()=>`<h2>운영</h2><p>게시한 뒤에 쓰는 기능입니다.</p>${popHtml()}<hr class="sep">${botHtml()}<hr class="sep">${bellHtml()}<hr class="sep"><h3>방문과 전화 횟수</h3>${T.trial?later:`<div data-stats>${statsBox()}</div>`}<hr class="sep"><h3>QR코드</h3>${T.trial?later:`<div data-qr>${qrBox()}</div>`}`,
   bell:()=>T.trial?'':`<div class="bellbox" data-bell>${bellBox()}</div>`,
   open(tab){if(tab==='ops'){bellLoad();statsLoad()}if(tab==='leads')bellLoad()},
   async click(t){
@@ -73,6 +80,9 @@ export function opsPanel(E,T){
    if(D.popadd){const [a,b]=KIND[D.popadd],d=today();list(L=>L.push({t:a,b,f:d,u:d}));const x=$$('.pops',T.panel).at(-1);if(x){x.open=true;x.scrollIntoView({block:'nearest'});$('[data-pop=t]',x)?.focus()}return true}
    if(D.popdel){list(L=>L.splice(+D.popdel,1));return true}
    if(D.popsee){popRun(document,[pops()[+D.popsee]],{all:1});return true}
+   if('botadd' in D){bots(b=>b.qa.push({q:D.botadd||'새 질문',a:''}));const x=$$('.bots',T.panel).at(-1);if(x){x.open=true;x.scrollIntoView({block:'nearest'});const y=$(D.botadd?'[data-bot=a]':'[data-bot=q]',x);y?.focus();if(!D.botadd)y?.select()}return true}
+   if(D.botdel){bots(b=>b.qa.splice(+D.botdel,1));return true}
+   if('botsee' in D){botRun(window,facts(),botBrain,{lead:'',open:true});return true}
    if('bellcopy' in D){const u=location.href;try{await navigator.clipboard.writeText(u);T.toast('주소를 복사했습니다. 다른 브라우저에 붙여 넣어 주세요.')}catch{prompt('아래 주소를 복사해 주세요.',u)}return true}
    if('bell1' in D){await bellOn(t);return true}
    if('bell0' in D){t.disabled=true;try{const s=await sub();if(s){await T.api('site.alerts',{op:'off',address:s.endpoint});await s.unsubscribe()}T.toast('알림을 껐습니다.')}catch(e){T.toast(e.message)}await bellLoad();return true}
@@ -83,6 +93,7 @@ export function opsPanel(E,T){
   },
   // 알림창 입력. 제목과 내용이 모두 비면 문서에서 빠지므로 둘 다 비우지는 못하게 한다.
   input(t){
+   const m=t.dataset?.bot;if(m){const box=t.closest('[data-boti]'),i=box?+box.dataset.boti:-1,y=bot().qa?.[i];if(box&&!t.value.trim()&&!(m==='q'?y?.a:y?.q)?.trim())return true;bots(b=>{if(m==='on'){if(t.checked)b.on=true;else delete b.on}else if(m==='hi')b.hi=t.value;else if(b.qa[i])b.qa[i][m]=t.value},m==='on'?{}:{key:'bot'+i+m,quiet:true});if(box&&m==='q')$('summary span',box).textContent=t.value||'질문을 적어 주세요';if(box&&m==='a')$('.chip',box)?.toggleAttribute('hidden',!!t.value.trim());return true}
    const k=t.dataset?.pop;if(!k)return false;const box=t.closest('[data-popi]'),i=+box.dataset.popi,x=pops()[i];if(!x)return true
    if((k==='t'||k==='b')&&!t.value.trim()&&!(k==='t'?x.b:x.t).trim())return true
    list(L=>{if(k==='on'){if(t.checked)delete L[i].off;else L[i].off=true}else L[i][k]=t.value},{key:'pop'+i+k,quiet:true})

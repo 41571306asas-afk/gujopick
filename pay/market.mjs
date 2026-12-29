@@ -3,7 +3,8 @@ import {randomUUID} from 'node:crypto'
 import {check} from '../studio/workflow.mjs'
 import * as payple from './payple.mjs'
 import * as hub from './hub.mjs'
-import {work,user,push} from './market-db.mjs'
+import {work,user,push,slip,files} from './market-db.mjs'
+import {fileOn,fileDrop} from '../studio/r2.mjs'
 export const oidOk=v=>/^GPS[A-Z0-9]{26}$/.test(String(v||''))
 const newOid=()=>'GPS'+randomUUID().replaceAll('-','').slice(0,26).toUpperCase()
 const log=(what,e)=>console.warn('settle',what,String(e?.message||e).slice(0,100))
@@ -24,7 +25,7 @@ export const topup=async sid=>{
  const t=await user('topup',sid,{oid:newOid()});return t.login?t:fine(t)
 }
 // 결제창이 돌려준 값. 금액은 서버 기록과 대조하고, 잠근 뒤에만 승인을 요청한다
-export async function back(oid,f){
+export async function back(oid,f,number=false){
  const p=await attempt(oid);check(p,'결제 기록이 없어요.',404)
  if(p.state!=='ready')return p
  if(f.PCD_PAY_RST!=='success'){await work('mark',{oid,state:'failed',code:f.PCD_PAY_RST==='close'?'close':String(f.PCD_PAY_CODE||''),msg:String(f.PCD_PAY_MSG||'')});return attempt(oid)}
@@ -32,7 +33,10 @@ export async function back(oid,f){
  const l=await work('lock',{oid,amount:p.amount})
  if(l.error){await work('mark',{oid,state:'failed',code:'LOCK',msg:l.error});return attempt(oid)}
  let r
- try{r=await payple.confirm(String(f.PCD_AUTH_KEY),String(f.PCD_PAY_REQKEY))}catch(e){log('unknown',e);await work('mark',{oid,state:'unknown'});return resolve(oid)}
+ const payer=number&&/^[\w+/=.-]{8,255}$/.test(String(f.PCD_PAYER_ID||''))?String(f.PCD_PAYER_ID):''
+ // 카드번호로 낸 손님의 카드는 등록해 두지 않는다. 승인 결과와 상관없이 등록값을 지운다
+ const wipe=async()=>{if(payer)for(let i=0;i<2;i++)try{if((await payple.drop(payer)).ok)return}catch(e){if(i)log('wipe',e)}}
+ try{r=payer?await payple.confirmNumber(String(f.PCD_AUTH_KEY),String(f.PCD_PAY_REQKEY),payer):await payple.confirm(String(f.PCD_AUTH_KEY),String(f.PCD_PAY_REQKEY));await wipe()}catch(e){log('unknown',e);await wipe();await work('mark',{oid,state:'unknown'});return resolve(oid)}
  if(!r.ok){await work('mark',{oid,state:'failed',code:r.code,msg:r.msg});return attempt(oid)}
  if(r.oid!==oid||r.total!==p.amount){await work('mark',{oid,state:'unknown'});return resolve(oid)}
  return finish(oid,r)
@@ -43,7 +47,7 @@ async function finish(oid,r){
  const p=await attempt(oid)
  if(!d.again){
   if(d.topup)await refunds()
-  else await tell(p.seller,'결제가 완료됐어요',p.goods+', '+won(p.amount),'inbox')
+  else{await tell(p.seller,d.tip?'후원이 들어왔어요':'결제가 완료됐어요',p.goods+', '+won(p.amount),'inbox');await slip(d.letter).catch(e=>log('slip',e))}
  }
  return p
 }
@@ -167,8 +171,15 @@ export async function transferHook(distinct){
  if(!/^[0-9a-f-]{36}-\d{1,3}$/.test(String(distinct||'')))return
  const b=await work('payoutFind',{distinct});if(b.id&&['running','unknown'].includes(b.state))await look(b)
 }
+// 판매자가 지운 파일과 올리다 만 파일을 저장소에서도 지운다
+export async function sweepFiles(){
+ if(!fileOn())return 0
+ const done=[];for(const key of (await files('sweep','',{trust:true})).keys||[])try{await fileDrop(key);done.push(key)}catch(e){log('file',e);break}
+ if(done.length)await files('sweep','',{trust:true,done});return done.length
+}
 export async function daily(today){
  const out={checked:0,refunds:0,odd:0}
+ out.files=await sweepFiles().catch(e=>{log('sweep',e);return 0})
  if(payple.mode()==='off')return out
  for(const oid of (await work('openTries')).rows){await resolve(oid).catch(e=>log('resolve',e));out.checked++}
  for(const x of await payple.history(Date.now()-2*86400000,Date.now()).catch(e=>{log('history',e);return []})){

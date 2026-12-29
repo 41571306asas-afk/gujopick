@@ -13,6 +13,13 @@ export function cleanPop(raw){
 }
 // 지금 상태: wait 아직, on 보이는 중, past 지남, off 꺼 둠
 export const popState=(x,day=today())=>x.off?'off':x.u&&x.u<day?'past':x.f&&x.f>day?'wait':'on'
+// ---- 자동 상담(bot.mjs). 고객 문서에 남기는 값. on 켜짐, hi 첫 인사, qa 물음과 답
+export const QAS=30
+export function cleanBot(raw){
+ const b=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:null;if(!b)return {}
+ const qa=(Array.isArray(b.qa)?b.qa:[]).slice(0,QAS).map(x=>({q:clean(x?.q,80),a:clean(x?.a,400)})).filter(x=>x.q||x.a),hi=clean(b.hi,120)
+ return b.on===true||qa.length||hi?{bot:{...(b.on===true?{on:true}:{}),...(hi?{hi}:{}),qa}}:{}
+}
 // 화면 안에서 실행한다. 견본 모양이 섞이지 않게 따로 떼어 그리고, 글은 글자로만 넣는다.
 export function popRun(d,L,o){
  const k=new Date(Date.now()+32400000).toISOString().slice(0,10),on=o&&o.all?L:L.filter(x=>(!x.f||x.f<=k)&&(!x.u||x.u>=k));if(!on.length)return null
@@ -25,7 +32,7 @@ export function popRun(d,L,o){
  box.append(x);bg.append(box);s.append(st,bg);d.documentElement.append(host);x.focus({preventScroll:true});return host
 }
 // ---- 방문과 전화 누른 횟수. 손님을 알아볼 수 있는 정보는 보내지 않고, 새로고침과 검색 로봇은 세지 않는다.
-export const HITS={v:'방문',q:'QR코드로 방문',c:'전화 누름',k:'카카오톡 누름',m:'지도 누름'}
+export const HITS={v:'방문',q:'QR코드로 방문',c:'전화 누름',k:'카카오톡 누름',m:'지도 누름',b:'자동 상담 열기'}
 // 어디에서 들어왔는지. 사이트 이름만 정해진 몇 가지로 나눠 세고, 주소나 검색어는 보내지도 적지도 않는다. 매달 보내는 통계 보고서에 쓴다.
 export const FROM={n:'네이버',g:'구글',i:'인스타그램',k:'카카오톡',y:'유튜브',f:'페이스북',d:'다음',e:'다른 사이트',z:'주소를 바로 열거나 앱에서'}
 export function hitRun(w,u){

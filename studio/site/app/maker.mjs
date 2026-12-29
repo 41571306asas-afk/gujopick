@@ -53,7 +53,7 @@ async function route(){
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
- if(page==='shop'&&id)return openShop(app,id,{bar})
+ if(page==='shop'&&id)return openShop(app,id,{bar,first:more[0]})
  if(page==='settle')return openSettle(app,{bar})
  if(page==='new'){
   // 메인 화면에서 업종이나 주소를 적고 온 경우: #/new/trade/미용실, #/new/sample/카페, #/new/url/it49.kr, #/new/<견본 번호>. 업종을 적고 왔으면 바로 디자인을, 주소를 적고 왔으면 바로 분석을 시작한다.
