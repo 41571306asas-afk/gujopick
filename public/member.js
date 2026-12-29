@@ -21,7 +21,7 @@ const ticked=f=>{if(!f.name.value.trim())throw Error('이름을 적어 주세요
 // 가입하거나 로그인한 뒤: 주문하던 중이면 주문서로, 아니면 내 주문으로
 async function enter(me){
  I.me=me;const id=Q.get('o'),token=id&&keep.get('gp-order-'+id);if(token)await api('claim',{id,token}).then(()=>{said='방금 한 주문을 내 주문에 넣었습니다.'}).catch(()=>{})
- if(Q.get('back')==='cart'&&keep.get('gp-cart'))return location.replace('/buy.html?cart=1');go('orders')
+ if(Q.get('back')==='cart'&&keep.get('gp-cart'))return location.replace('/buy.html?cart=1');said||='로그인했습니다.';go('orders')
 }
 const V={
  login(){
@@ -62,7 +62,7 @@ const V={
  async orders(){
   if(!I.me)return go('login')
   const {orders:L}=await api('orders')
-  page('내 주문',`${tabs('orders')}<section>${L.length?`<ul class="od">${L.map(o=>`<li><button type="button" data-o="${h(o.id)}">${o.k?`<img src="${h(o.k)}" alt="" referrerpolicy="no-referrer">`:'<i></i>'}<span><span class="tag ${o.state==='cancelled'?'off':''}">${h(o.label)}</span><b>${h(o.n)}</b><small>${o.a?short(o.a)+' ~ '+short(o.b):day(o.at)}${o.track?.no?', '+h(o.track.co+' '+o.track.no):''}</small></span><strong>${won(o.state==='cancelled'?o.total:o.total-o.refunded)}</strong></button></li>`).join('')}</ul>`:'<p class="k">아직 주문이 없습니다.</p>'}<p class="err" role="alert"></p></section>
+  page('내 주문',`<p style="margin:0 0 16px"><a class="btn" style="width:100%" href="${h(I.url)}">${h(I.shop)} 홈페이지로 돌아가기</a></p>${tabs('orders')}<section>${L.length?`<ul class="od">${L.map(o=>`<li><button type="button" data-o="${h(o.id)}">${o.k?`<img src="${h(o.k)}" alt="" referrerpolicy="no-referrer">`:'<i></i>'}<span><span class="tag ${o.state==='cancelled'?'off':''}">${h(o.label)}</span><b>${h(o.n)}</b><small>${o.a?short(o.a)+' ~ '+short(o.b):day(o.at)}${o.track?.no?', '+h(o.track.co+' '+o.track.no):''}</small></span><strong>${won(o.state==='cancelled'?o.total:o.total-o.refunded)}</strong></button></li>`).join('')}</ul>`:'<p class="k">아직 주문이 없습니다.</p>'}<p class="err" role="alert"></p></section>
   <section style="margin-top:14px"><details><summary style="cursor:pointer;font-weight:700;min-height:32px">가입하기 전에 한 주문 가져오기</summary><form novalidate style="margin-top:14px"><div class="two t">${field('id','주문 번호',{max:20,ph:'S로 시작하는 번호'})}${field('phone','주문할 때 적은 휴대폰',{type:'tel',mode:'numeric',max:13,v:tel(I.me.phone)})}</div><button class="go" style="margin-top:16px">내 주문에 넣기</button></form></details></section>`)
   $$('[data-o]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('open',{id:b.dataset.o});keep.set('gp-order-'+r.id,r.token);location.href='/buy.html?o='+encodeURIComponent(r.id)}catch(x){fault(x.message);b.disabled=false}})
   $$('.od img').forEach(x=>x.onerror=()=>x.replaceWith(document.createElement('i')))

@@ -216,6 +216,8 @@ console.log('PASS 손님 회원, 손님 관리, 이메일 안내')
  r=await m('s8','save',{password:'mypass12'});assert(r.me.pw);await m('s9','login',{email:'nv@example.invalid',password:'mypass12'});await m('s1','leave',{},400);await m('s1','leave',{sure:true});assert(/#\/social\//.test(await home('s1','kakao',await away('s1','kakao'),kk(1,'Kakao@example.invalid'))),'탈퇴한 뒤에는 새로 가입')
  // 가입을 끝내지 않고 가면 받아 온 이름과 번호가 다음 날 지워진다
  {const t3=(await home('t3','naver',await away('t3','naver'),{response:{id:'n3',name:'안한이'}})).split('/').pop();assert.equal((await m('t3','peek',{t:t3})).name,'안한이');assert.equal(await SO.sweep(),0);assert((await SO.sweep(Date.now()+86400000))>=1);await m('t3','peek',{t:t3},409)}
+ // 로그인한 뒤 돌아갈 곳은 사장님 홈페이지. 도메인을 연결했으면 그 주소
+ assert.equal((await m('s1','info')).url,'/site/'+W.key);await change(s=>{s.orders.find(o=>o.trial?.key===W.key).custom={active:true,host:'shop.example.com'};return {}});assert.equal((await m('s1','info')).url,'https://shop.example.com/');await change(s=>{delete s.orders.find(o=>o.trial?.key===W.key).custom;return {}})
  // 끄고 지우기. 다른 홈페이지 회원과 섞이지 않는다
  assert(/#\/social\//.test(await home('t1','kakao',await away('t1','kakao',{},V.key),kk(2,'mine@example.invalid'))));await api('owner',{op:'social',provider:'kakao',act:'off'});assert.deepEqual((await m('s1','info')).social,['naver']);await api('d',{op:'mykey',site:W.id,provider:'naver',act:'remove'});assert.deepEqual((await m('s1','info')).social,[])
  assert.deepEqual(SO.person('google',{sub:'1',email:'a@b.kr',email_verified:false,name:'x'}),{id:'1',email:'',name:'x',phone:''});assert(JSON.parse(fs.readFileSync('vercel.json','utf8')).rewrites.some(x=>x.source==='/login/:p(kakao|naver|google)'&&x.destination==='/api/shop?login=:p'))}

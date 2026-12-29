@@ -56,7 +56,7 @@ const miss=(site,email,ok)=>change(v=>({value:ok?{n:0,at:0}:{n:v&&Date.now()-v.a
 
 export async function memberApi(req,res,b){
  const S=await O.shopBy(b.key),site=S.o.site,shop=S.doc.info.shop||'홈페이지',on=memberOn(S.doc),email=mailOf(b.email)
- if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:'/site/'+S.key,me:m?show(m):null,buys:S.policy.can&&S.policy.on,social:await social.ways(site)}}
+ if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:O.homeOf(S),me:m?show(m):null,buys:S.policy.can&&S.policy.on,social:await social.ways(site)}}
  if(['m.social','m.peek','m.finish','m.tie'].includes(b.op))return social.socialApi(res,S,b)
  if(b.op==='m.join')return {me:await start(res,site,await create(site,S,b,{password:b.password??''}))}
  if(b.op==='m.login')return {me:await start(res,site,await login(site,email,b.password))}
