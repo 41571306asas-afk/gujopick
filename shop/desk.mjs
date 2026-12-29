@@ -18,12 +18,14 @@ export async function desk(s,site,now=Date.now()){
  const net=r=>r.paid?r.total-(r.refunded||0):0,days=new Map();for(let i=0;i<DAYS;i++){const d=plus(first,i),x=hits[d]||{};days.set(d,{d,won:0,n:0,v:(x.v||0)+(x.q||0),q:x.q||0,c:x.c||0,k:x.k||0,m:x.m||0,l:0})}
  for(const r of L){const x=days.get(kday(r.at));if(!x)continue;x.won+=net(r);if(r.state!=='cancelled')x.n++}
  for(const x of leads){const d=days.get(kday(x.at));if(d)d.l++}
+ // 어디에서 들어왔는지. 최근 30일이고, 사이트 이름만 나눠 센 값이다.
+ const came={};for(const [d,x] of Object.entries(hits))if(d>=plus(today,-29))for(const [k,n] of Object.entries(x.from||{}))came[k]=(came[k]||0)+n
  // 상품별 판매: 최근 30일. 상품 묶음이 적히기 전의 주문은 첫 상품으로 센다.
  const from=plus(today,-29),sold={};for(const r of L)if(r.paid&&net(r)>0&&kday(r.at)>=from)for(const [n,q,won] of r.g?.length?r.g:[[r.room||r.n,1,r.total]]){const x=sold[n]??={n,q:0,won:0};x.q+=q;x.won+=won}
  const P=B.policy||{},G=new Map();if(S&&P.can)for(const x of goods(S.tpl,S.doc)){const g=G.get(x.n);if(g){g.p=Math.min(g.p,x.p);g.many=true;continue}G.set(x.n,{n:x.n,p:x.p,k:picture(S,x.k),q:P.type==='cart'?stockOf(shop,P,x.n):null,sold:sold[x.n]?.q||0})}
  const months={};for(const r of L)if(r.paid){const x=months[month(r.at)]??={m:month(r.at),n:0,gross:0,refunds:0,cut:0,due:0};x.n++;x.gross+=r.total;x.refunds+=r.refunded||0;x.cut+=r.fee.fee+r.fee.vat+r.fee.pg;x.due+=r.b?net(r)+r.fee.due:r.fee.due}
  const stage=Object.fromEntries([...LIVE,'closed','cancelled'].map(k=>[k,L.filter(r=>r.state===k&&!(r.claim&&LIVE.includes(k))&&(LIVE.includes(k)||kday(r.at)>=from)).length]));stage.claim=L.filter(r=>r.claim).length
- return {...base,url:'/site/'+(svc.publicKey||svc.trial?.key||''),today,days:[...days.values()],stage,months:Object.values(months).sort((a,b)=>b.m.localeCompare(a.m)),
+ return {...base,url:'/site/'+(svc.publicKey||svc.trial?.key||''),today,days:[...days.values()],came,stage,months:Object.values(months).sort((a,b)=>b.m.localeCompare(a.m)),
   orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
   top:Object.values(sold).sort((a,b)=>b.won-a.won).slice(0,6).map(x=>({...x,k:G.get(x.n)?.k||''})),goods:[...G.values()],
   leads:{fresh:leads.filter(x=>x.status==='신규').length,called:leads.filter(x=>x.status==='연락함').length,done:leads.filter(x=>x.status==='완료').length,rows:leads.slice(0,6).map(({id,at,name,phone,item,message,status})=>({id,at,name,phone,item,message:String(message||'').slice(0,90),status}))},
