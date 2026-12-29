@@ -80,7 +80,7 @@ function sheet(b,{slug,live,push,tab='info',name='',buy}){
    const at=()=>Math.round(roll.scrollLeft/(roll.clientWidth||1)),turn=()=>{const i=at();if(q('.gsCount'))q('.gsCount').textContent=(i+1)+' / '+pics.length;for(const t of box.querySelectorAll('[data-roll]'))t.hidden=t.dataset.roll<0?i<=0:i>=pics.length-1}
    roll.onscroll=turn;for(const t of box.querySelectorAll('[data-roll]'))t.onclick=()=>roll.scrollTo({left:(at()+ +t.dataset.roll)*roll.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   const pick=(k,move)=>{for(const t of box.querySelectorAll('[data-tab]')){const on=t.dataset.tab===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;q('#gsp-'+t.dataset.tab).hidden=!on}
-   if(move){q('.gsBody').scrollTo({top:q('.gsTabs').offsetTop-60})}if(k==='talk'&&live)talks();tab=k}
+   aim=!!move;if(move)toTabs();if(k==='talk'&&live)talks();tab=k}
   for(const t of box.querySelectorAll('[data-tab]')){t.onclick=()=>pick(t.dataset.tab);t.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const a=[...box.querySelectorAll('[data-tab]')],n=a[(a.indexOf(t)+(e.key==='ArrowRight'?1:-1)+a.length)%a.length];pick(n.dataset.tab);n.focus()}}
   q('[data-shut]').onclick=()=>me.shut();if(q('[data-share]'))q('[data-share]').onclick=()=>{const url=link(b.id).href;navigator.share?navigator.share({title:b.label,url}).catch(e=>{if(e.name!=='AbortError')copy(url)}):copy(url)}
   q('[data-buy]').onclick=()=>live||demo?buy():toast('미리보기예요. 공개한 페이지에서 주문을 받을 수 있어요.')
@@ -89,7 +89,9 @@ function sheet(b,{slug,live,push,tab='info',name='',buy}){
   if(live&&x.stock!=null)api('capacity',{h:slug.toLowerCase(),d:{block:b.id}}).then(r=>{const left=Math.max(0,x.stock-(r.used||0));if(left<=0){q('[data-buy]').disabled=true;q('[data-buy]').textContent='품절됐어요'}else if(left<=10)q('.gsMeta').insertAdjacentHTML('beforeend','<span>'+left+'개 남았어요</span>')}).catch(()=>{})
   if(live)payCan(slug).then(c=>{const s=q('[data-seller]');if(c.open&&s)s.innerHTML=paySeller(c)})
  }
- let loaded=false
+ // 후기로 바로 갈 때: 후기가 늦게 와서 길이가 늘어나면 한 번 더 맞춘다. 손님이 직접 움직이면 그만둔다
+ let loaded=false,aim=false;const toTabs=()=>{const h=box.querySelector('.gsHead');box.querySelector('.gsBody').scrollTop=h.offsetTop+h.offsetHeight-60}
+ for(const k of ['wheel','touchmove'])box.addEventListener(k,()=>{aim=false},{passive:true})
  const talks=async(page=0)=>{
   if(loaded&&!page)return;loaded=true
   const pane=box.querySelector('#gsp-talk')
@@ -98,19 +100,20 @@ function sheet(b,{slug,live,push,tab='info',name='',buy}){
    if(!page)pane.innerHTML=r.count?'<div class="gsScore"><div><b>'+Number(r.avg).toFixed(1)+'</b>'+stars(r.avg)+'</div><div class="gsBars">'+r.spread.map((n,i)=>'<div><span>'+(5-i)+'점</span><i style="--w:'+Math.round(n/r.count*100)+'%"></i><span>'+n+'</span></div>').join('')+'</div></div><div data-list></div>'+(r.hidden?'<p class="gsNone" style="margin-top:14px;font-size:14.5px">판매자가 가린 후기가 '+r.hidden+'개 있어요. 별점에는 들어가 있어요.</p>':''):'<p class="gsNone">아직 후기가 없어요. 산 분만 접수증에서 후기를 쓸 수 있어요.</p>'
    const list=pane.querySelector('[data-list]');pane.querySelector('.gsMore')?.remove();if(!list)return
    list.insertAdjacentHTML('beforeend',r.rows.map(one).join(''))
+   if(aim&&!page){toTabs();aim=false}
    if(list.children.length<r.count-r.hidden){const m=document.createElement('button');m.type='button';m.className='gsMore';m.textContent='후기 더 보기';m.onclick=()=>{m.disabled=true;talks(page+1)};list.after(m)}
   }catch(e){loaded=page>0;if(!page)pane.innerHTML='<p class="gsNone">후기를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.</p>';else{const m=pane.querySelector('.gsMore');if(m)m.disabled=false}}
  }
  let pushed=false
  const me={id:b.id,
-  sum(){const m=box.querySelector('.gsMeta');if(!m)return;const s=sums.stars[b.id],n=x.sold&&sums.sold[b.id];m.innerHTML=[s&&'<button type="button">'+star+Number(s[1]).toFixed(1)+' 후기 '+s[0]+'개</button>',n&&'<span>'+Number(n).toLocaleString('ko-KR')+'명이 샀어요</span>'].filter(Boolean).join('');const t=box.querySelector('[data-tab=talk]');if(t&&s)t.textContent='후기 '+s[0];const btn=m.querySelector('button');if(btn)btn.onclick=()=>{t.click();box.querySelector('.gsBody').scrollTo({top:box.querySelector('.gsTabs').offsetTop-60})}},
+  sum(){const m=box.querySelector('.gsMeta');if(!m)return;const s=sums.stars[b.id],n=x.sold&&sums.sold[b.id];m.innerHTML=[s&&'<button type="button">'+star+Number(s[1]).toFixed(1)+' 후기 '+s[0]+'개</button>',n&&'<span>'+Number(n).toLocaleString('ko-KR')+'명이 샀어요</span>'].filter(Boolean).join('');const t=box.querySelector('[data-tab=talk]');if(t&&s)t.textContent='후기 '+s[0];const btn=m.querySelector('button');if(btn)btn.onclick=()=>{t.click();aim=true;toTabs()}},
   shut(quiet){if(open===me)open=null;if(box.open)box.close();box.remove();document.documentElement.style.removeProperty('overflow');if(pub&&!quiet){if(pushed)history.back();else history.replaceState(null,'',plain())}}}
  open=me;document.body.append(box)
  box.addEventListener('cancel',e=>{e.preventDefault();me.shut()});box.onclick=e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)me.shut()}}
  // 창을 먼저 열어야 사진 높이와 탭 자리를 잴 수 있다
  box.showModal();paint();document.documentElement.style.overflow='hidden';box.querySelector('[data-shut]').focus({preventScroll:true})
  if(pub&&push){history.pushState({item:b.id},'',link(b.id));pushed=true}
- if(live&&x.more)api('item',{h:slug.toLowerCase(),d:{block:b.id}}).then(r=>{if(!r.b||open!==me)return;Object.assign(x,r.b.data);loaded=false;const y=box.querySelector('.gsBody').scrollTop;paint();box.querySelector('.gsBody').scrollTop=y}).catch(()=>{})
+ if(live&&x.more)api('item',{h:slug.toLowerCase(),d:{block:b.id}}).then(r=>{if(!r.b||open!==me)return;Object.assign(x,r.b.data);loaded=false;const y=box.querySelector('.gsBody').scrollTop,lost=box.contains(document.activeElement);paint();if(tab!=='talk')box.querySelector('.gsBody').scrollTop=y;if(lost)box.querySelector('[data-shut]').focus({preventScroll:true})}).catch(()=>{})
 }
 const one=r=>'<article class="gsOne">'+stars(r.stars)+'<div class="who"><b>'+esc(r.name)+'</b><span>'+day(r.created)+'</span>'+(r.choice?'<span>'+esc(r.choice)+'</span>':'')+(r.paid?'<span>결제 확인</span>':'')+'</div><p>'+esc(r.body)+'</p>'+(r.reply?'<div class="gsReply"><b>판매자 답글</b>'+esc(r.reply)+'</div>':'')+'</article>'
 
