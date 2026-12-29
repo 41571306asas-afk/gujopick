@@ -41,20 +41,27 @@
    this.by=new Map(this._gp.list.map(s=>[s.id,s]));this.ids=this.fit(last||HOT);this.root=this.attachShadow({mode:'open'})
    this.root.innerHTML=`<style>${CSS}</style><section class="w" aria-label="지금 뜨는 HOT 견본"><div class="top"><div><h2>지금 뜨는 HOT 🔥</h2><p>구조픽이 골라 둔 다섯 가지예요. 누르면 실제 화면이 열리고, ‘직접 수정’을 누르면 글자와 사진을 바로 바꿔볼 수 있어요.</p></div><a class="all" href="#samples">${this._gp.list.length}종 모두 보기</a></div><div class="bar" hidden></div><div class="grid"></div></section>`
    this.draw();this.root.addEventListener('click',e=>this.click(e));this.sync()
+   // 켜 둔 화면에서 로그아웃하거나 다른 계정으로 바꿔도 단추가 남지 않게, 화면으로 돌아올 때마다 대표인지 다시 묻는다. 뒤로 가기로 되살아난 화면은 먼저 숨기고 묻는다.
+   const again=()=>{if(this.boss&&this.isConnected&&!this.busy&&document.visibilityState==='visible')this.sync()}
+   addEventListener('pageshow',e=>{if(e.persisted&&this.boss){this.guest();again()}});document.addEventListener('visibilitychange',again)
   }
+  // 대표가 아닐 때의 화면: 노출 교체 단추와 안내, 고르던 창을 모두 치운다.
+  guest(){if(!this.admin)return;this.admin=false;this.root.querySelectorAll('dialog').forEach(d=>d.remove());this.root.querySelector('.bar').hidden=true;this.draw()}
   // 등록이 사라진 견본이 있어도 늘 다섯 칸을 채운다.
   fit(ids){const out=[...new Set(ids)].filter(x=>this.by.has(x)).slice(0,HOT.length);for(const x of [...HOT,...this.by.keys()])if(out.length<HOT.length&&this.by.has(x)&&!out.includes(x))out.push(x);return out}
   async sync(){
    // 로그인은 서버만 알 수 있다(쿠키는 화면에서 읽지 못하고, 관리자 주소에서 로그인한 흔적도 이 화면에는 남지 않는다). 그래서 늘 서버에 묻는다.
    const get=q=>fetch('/api/projects?hot='+q,{credentials:'same-origin',...(q==='me'?{cache:'no-store'}:{})}).then(r=>r.ok?r.json():null).catch(()=>null)
    const [open,mine]=await Promise.all([get(1),get('me')])
-   const ids=last=this.fit(mine?.ids||open?.ids||this.ids);this.admin=mine?.admin===true
-   if(this.admin||!same(ids,this.ids)){this.ids=ids;this.draw()}
+   const ids=last=this.fit(mine?.ids||open?.ids||this.ids),boss=mine?.admin===true,fresh=boss&&!this.admin
+   if(boss)this.boss=true;else this.guest()
+   this.admin=boss
+   if(fresh||!same(ids,this.ids)){this.ids=ids;this.draw()}
    if(!this.admin&&/[?&]hot=1/.test(location.search))this.say(!mine?'관리자인지 확인하지 못했어요. 새로고침해 주세요.':mine.user?'지금 로그인한 계정은 관리자가 아니에요. 관리자 계정으로 로그인하면 노출 교체 단추가 보여요.':'관리자로 로그인하면 노출 교체 단추가 보여요.',null,mine&&'/#/login')
   }
   draw(){
    this.root.querySelector('.grid').innerHTML=this.ids.map((id,i)=>{const s=this.by.get(id),g=groupOf(id);return `<article class="card"><button type="button" class="open" data-open="${esc(id)}" aria-label="${esc(s.name)} ${esc(short(s))} 견본 열어보기"><img src="${esc(s.photo)}" alt="" ${i?'loading="lazy"':''}><span class="tag">${g.emoji} ${esc(g.label)}</span><span class="cap"><b>${esc(short(s))}</b><small>${i?esc(s.name):esc(s.desc)}</small></span></button><div class="do">${i?'':`<span class="go" aria-hidden="true">${eye} 열어보기</span>`}<a class="edit" href="${editOf(s)}" aria-label="${esc(s.name)} 견본 직접 수정하기">${pen} 직접 수정${i?'':'하기'}</a></div>${this.admin?`<button type="button" class="swap" data-swap="${i}">노출 교체</button>`:''}</article>`}).join('')
-   if(this.admin&&this.root.querySelector('.bar').hidden)this.say('관리자에게만 보이는 안내예요. 카드의 ‘노출 교체’를 누르고 바꿀 시안을 고르면 바로 저장돼요.')
+   if(this.admin&&this.root.querySelector('.bar').hidden)this.say('대표 계정으로 로그인돼 있어서 ‘노출 교체’ 단추가 보여요. 손님과 일반 회원에게는 보이지 않아요. 누르고 바꿀 시안을 고르면 바로 저장돼요.')
   }
   say(text,undo,login){const b=this.root.querySelector('.bar');b.hidden=false;b.setAttribute('role','status');b.innerHTML=`<span>${esc(text)}</span>${undo?'<button type="button" data-undo>되돌리기</button>':''}${login?`<a href="${login}">관리자 로그인</a>`:''}`;this.undo=undo}
   click(e){
