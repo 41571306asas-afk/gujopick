@@ -57,7 +57,7 @@ async function route(){
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
- if(page==='shop'&&id){const v=more[0]==='money'?'money':'orders';history.replaceState(null,'','#/desk/'+id+'/'+v);return desk(id,v)} // 예전 주소와 주문 알림
+ if(page==='shop'&&id){const v=['money','people'].includes(more[0])?more[0]:'orders';history.replaceState(null,'','#/desk/'+id+'/'+v);return desk(id,v)} // 예전 주소와 주문 알림
  if(page==='desk'&&id)return desk(id,more[0])
  if(page==='sites')return home()
  if(page==='settle')return openSettle(app,{bar})
@@ -100,7 +100,7 @@ async function boss(key,site,view){
  try{
   const V=$('.dk-body')&&listed?.k===key?listed.V:await ask1('own.home',{key});if(my!==turn)return;listed={k:key,V};site||=(V.sites.find(s=>s.order?.paid)||V.sites.find(s=>s.order)||V.sites[0])?.id;if(!location.hash.split('/')[3])history.replaceState(null,'','#/boss/'+key+'/'+site)
   const note=`<div class="trying seeing on"><p><b>${h(V.email||'고객')} 님의 관리페이지입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'보기 전용이라 눌러도 바뀌지 않습니다.'}</p><a href="/maker-admin.html${Q}#/person/${h(key)}">닫기</a></div>`
-  await openDesk(app,{site,view,sites:V.sites,base:'#/boss/'+key+'/',see:{no:NOSEE,note,back:'/maker-admin.html'+Q+'#/person/'+h(key),call:async(op,d={})=>{if(op==='desk')return ask1('own.desk',{id:site});if(op==='board')return ask1('own.board',{id:site,month:d.month});if(op==='order')return ask1('own.sale',{id:site,order:d.id});if(op==='leads')return ask1('own.leads',{id:site});throw Error(NOSEE)}}})
+  await openDesk(app,{site,view,sites:V.sites,base:'#/boss/'+key+'/',see:{no:NOSEE,note,back:'/maker-admin.html'+Q+'#/person/'+h(key),call:async(op,d={})=>{if(op==='desk')return ask1('own.desk',{id:site});if(op==='board')return ask1('own.board',{id:site,month:d.month});if(op==='order')return ask1('own.sale',{id:site,order:d.id});if(op==='leads')return ask1('own.leads',{id:site});if(op==='people')return ask1('own.people',{id:site});throw Error(NOSEE)}}})
  }catch(e){app.innerHTML=bar('고객 화면 보기','/maker-admin.html'+Q+'#/people')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html'+Q+'#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`}
 }
 // ---- 견본 바로 고쳐 보기: 로그인 전에도 견본 그대로 열어 고친다. 고친 내용과 사진은 이 기기에만 두고, 저장하기를 누르면 내 홈페이지로 옮긴다.
@@ -161,7 +161,7 @@ async function desk(id,view){
  if(sites.some(s=>s.id===id)){try{localStorage.setItem(LAST,id)}catch{}return openDesk(app,{site:id,view,sites,owner:me.role==='owner'})}
  if(me.role!=='owner')return home(sites)
  // 대표가 고객의 주문을 직접 처리할 때(정산 화면, 고객별 홈페이지에서 들어온다). 연 기록이 남는다.
- return openDesk(app,{site:id,view,sites:[{id}],owner:true,see:{no:NOSEE,back:'/maker-admin.html#/people',note:'<div class="trying seeing on"><p><b>고객의 주문을 직접 처리하는 화면입니다.</b> 누르면 손님과 고객에게 바로 반영됩니다.</p></div>',call:(op,d)=>op==='desk'?api('own.desk',{id}).then(x=>({...x,boss:true})):op==='sheet'?sheet('sheet',{site:id,...d}):op==='leads'?api('own.leads',{id}):op==='lead'?Promise.reject(Error(NOSEE)):shopApi(op,{site:id,...d})}}).catch(e=>{app.innerHTML=bar('주문 관리','/maker-admin.html#/people')+`<main class="page box"><h1>열 수 없습니다</h1><p>${h(e.message)}</p></main>`})
+ return openDesk(app,{site:id,view,sites:[{id}],owner:true,see:{no:NOSEE,back:'/maker-admin.html#/people',note:'<div class="trying seeing on"><p><b>고객의 주문을 직접 처리하는 화면입니다.</b> 누르면 손님과 고객에게 바로 반영됩니다.</p></div>',call:(op,d)=>op==='desk'?api('own.desk',{id}).then(x=>({...x,boss:true})):op==='sheet'?sheet('sheet',{site:id,...d}):op==='leads'?api('own.leads',{id}):op==='people'?api('own.people',{id}):['lead','person','memo','forget','peopleSheet'].includes(op)?Promise.reject(Error(NOSEE)):shopApi(op,{site:id,...d})}}).catch(e=>{app.innerHTML=bar('주문 관리','/maker-admin.html#/people')+`<main class="page box"><h1>열 수 없습니다</h1><p>${h(e.message)}</p></main>`})
 }
 // ---- 단계별 입력
 let at=''

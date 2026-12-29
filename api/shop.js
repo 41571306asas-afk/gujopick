@@ -6,7 +6,10 @@ import * as payple from '../pay/payple.mjs'
 import * as engine from '../pay/engine.mjs'
 import * as shop from '../shop/orders.mjs'
 import * as phone from '../shop/phone.mjs'
-import {book as sheet} from '../shop/sheet.mjs'
+import {book as sheet,peopleBook} from '../shop/sheet.mjs'
+import * as members from '../shop/members.mjs'
+import * as payout from '../shop/payout.mjs'
+import {mail,isMail} from '../shop/mail.mjs'
 import {expired} from '../studio/ops.mjs'
 import {desk,dueWays} from '../shop/desk.mjs'
 import {tell} from '../studio/site/alerts.mjs'
@@ -26,7 +29,7 @@ const giveBack=(oid,won)=>phone.phoneOid(oid)?phone.giveBack(oid,won):engine.giv
 // 판매자 화면. 낼 수수료가 있으면 내는 방법도 함께 준다
 const board=async(svc,m,u)=>more(await shop.board(svc,m),svc.site,u)
 async function more(x,site,u){
- const B={...x,...(u?.role==='owner'?{boss:true,allow:(await shop.shopDoc(site)).phone?.allow===true}:{})},pay=await dueWays(B.dues);return pay?{...B,pay}:B
+ const B={...x,hub:payout.ready(),...(u?.role==='owner'?{boss:true,allow:(await shop.shopDoc(site)).phone?.allow===true}:{})},pay=await dueWays(B.dues);return pay?{...B,pay}:B
 }
 function file(res,name,buf){res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(name));return res.status(200).send(buf)}
 // 결제를 확인하고 있던 주문은 볼 때마다 한 번 더 확인한다
@@ -36,7 +39,7 @@ async function open(b){const o=await fresh(String(b.id||''));check(shop.allowed(
 const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:'',why:'',pays:[]};return {...v,mode:g.mode,why:g.why,pays:g.pays}}
 // 돈 받는 계좌가 바뀌면 주인에게 알린다. 남이 계정에 들어와 계좌만 바꿔 두는 일을 바로 알아차리게 한다
 async function save(site,b,u){
- const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b,site.uid===u.id?u.id:'') // 동의는 홈페이지 주인만 할 수 있다
+ const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b,site.uid===u.id?u.id:'',payout.ready()&&b.account?.info?(a,x)=>payout.verify(site.receipt,a,x):null) // 동의는 홈페이지 주인만 할 수 있다
  if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/desk/'+site.receipt+'/money'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 }
 export default async function handler(req,res){
@@ -45,9 +48,11 @@ export default async function handler(req,res){
   check(req.method==='POST'&&req.headers.origin===host(req)&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
   const b=req.body||{};check(JSON.stringify(b).length<30000,'요청이 너무 큽니다.',400)
   if(b.op==='ways')return res.json({phone:(await shop.config()).phone===true}) // 견본 결제 화면에서 보일 수단
-  if(b.op==='quote')return res.json(await shop.quote(b))
+  if(/^m\.[a-z]+$/.test(b.op||''))return res.json(await members.memberApi(req,res,b)) // 손님 회원
+  if(b.op==='quote'){const {site,...q}=await shop.quote(b),m=await members.who(req,site);return res.json({...q,me:m?{name:m.name,phone:m.phone,email:m.email,addr:m.addr||null}:null})}
   if(b.op==='place'){
-   const r=await shop.place(b);if(r.mode==='phone'){const o=await shop.get(r.id);try{return res.json({...r,pay:await phone.begin(o,r.token,host(req))})}catch(e){await shop.buyerAct(o,'drop',{}).catch(()=>{});throw e}}
+   const S=await shop.shopBy(b.key),me=await members.who(req,S.o.site),r=await shop.place(b,me);if(me){await members.attach(me.site,me.email,r.id).catch(()=>{});await members.remember(me,(await shop.get(r.id)).to)?.catch(()=>{})}
+   if(r.mode==='phone'){const o=await shop.get(r.id);try{return res.json({...r,pay:await phone.begin(o,r.token,host(req))})}catch(e){await shop.buyerAct(o,'drop',{}).catch(()=>{});throw e}}
    if(['off','bank'].includes(r.mode))return res.json(r);return res.json({...r,pay:await window_(req,await shop.get(r.id),b.method,r.token)})}
   if(b.op==='view')return res.json(await show(await open(b)))
   if(b.op==='find')return res.json(await shop.find(String(b.id||'').trim().toUpperCase(),b.phone))
@@ -55,10 +60,12 @@ export default async function handler(req,res){
   if(b.op==='act'){const o=await open(b);await shop.buyerAct(o,b.act,b,giveBack);if(b.act==='drop'&&o.phone?.oid)await phone.drop(o.phone.oid);return res.json(await show(await shop.get(o.id)))}
   // 여기부터 로그인
   const u=await identity(req);check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
-  if(['office','close','payout','config','due','bill','books'].includes(b.op)){
+  if(['office','close','payout','config','due','bill','books','send','mailtest'].includes(b.op)){
    check(u.role==='owner','대표 전용입니다.',403)
    if(b.op==='close')await shop.closeWeek();if(b.op==='config')await shop.setConfig(b);if(b.op==='due')await shop.dueAct(b);if(b.op==='bill')await shop.billDues();if(b.op==='books'){const m=String(b.month||'');return file(res,'구조픽 판매 정산 '+m+'.xlsx',await sheet(m))}if(b.op==='payout')return res.json(await shop.payout(b))
-   return res.json(await shop.office())
+   if(b.op==='mailtest'){check(isMail(u.email),'대표 계정에 받을 수 있는 이메일이 없습니다.',409);return res.json({ok:await mail({to:u.email,shop:'구조픽',kind:'code',subject:'구조픽 메일 시험',lines:['메일이 잘 도착했습니다.','손님에게 보내는 주문 안내와 사장님에게 보내는 알림이 이 주소에서 나갑니다.'],link:'https://gujo.me/maker.html#/settle',label:'판매 정산 열기'}),to:u.email})}
+   let sent=null;if(b.op==='send')sent=await payout.payouts();else if(b.op==='office')await payout.recheck()
+   return res.json({...await shop.office(),hub:payout.ready(),...(sent?{sent}:{})})
   }
   if(b.op==='counts')return res.json(await shop.counts(u.id))
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
@@ -66,7 +73,7 @@ export default async function handler(req,res){
   if(b.op==='desk'){check(site.uid===u.id,'홈페이지를 찾을 수 없습니다.',404);return res.json(await more(await desk(s,site),site.receipt,u))}
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
   if(!svc||expired(svc)){ // 아직 공개하지 않은 홈페이지도 계좌는 미리 넣을 수 있다
-   if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit,deal:b.deal},u);const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x),deal:x.deal?.at||''})
+   if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit,deal:b.deal},u);const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x),deal:x.deal?.at||'',hub:payout.ready()})
   }
   if(b.op==='setup'){await save(site,b,u);return res.json(await board(svc,b.month,u))}
   if(b.op==='board')return res.json(await board(svc,b.month,u))
@@ -75,6 +82,11 @@ export default async function handler(req,res){
    check(await shop.phoneOpen(await shop.shopDoc(site.receipt)),'지금은 쓸 수 없는 기능입니다.',409);   check(site.uid===u.id,'홈페이지 주인만 연결할 수 있습니다.',403);if(b.act==='off')await phone.disconnect(site.receipt);else{await shop.setup(site.receipt,{deal:b.deal,phone:null},u.id);check(shop.agreed(await shop.shopDoc(site.receipt)),'판매 수수료와 정산 조건에 동의해 주세요.',400);await phone.connect({site:site.receipt,uid:site.uid,b,base:host(req)})}return res.json(await board(svc,b.month,u))
   }
   if(b.op==='payDue')return res.json({pay:await dueWindow(req,site,u,String(b.id||''))})
+  if(b.op==='people')return res.json({list:await members.people(site.receipt)})
+  if(b.op==='person')return res.json(await members.personOf(site.receipt,String(b.id||'')))
+  if(b.op==='memo'){await members.memo(site.receipt,String(b.id||''),b.text);return res.json({ok:true})}
+  if(b.op==='forget'){check(site.uid===u.id,'홈페이지 주인만 할 수 있습니다.',403);await members.remove(site.receipt,String(b.id||''));return res.json({list:await members.people(site.receipt)})}
+  if(b.op==='peopleSheet')return file(res,'손님 목록.xlsx',peopleBook(await members.people(site.receipt)))
   if(b.op==='sheet'){const m=String(b.month||'');return file(res,'판매 내역 '+m+'.xlsx',await sheet(m,site.receipt))}
   if(b.op==='order'||b.op==='do'){
    let o=await fresh(String(b.id||''));check(o.site===site.receipt,'주문을 찾을 수 없습니다.',404)

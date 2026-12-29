@@ -6,6 +6,8 @@ import {bookingRows} from '../booking.mjs'
 import {shopDoc,rows as orderRows,get as orderOf,forSeller,board} from '../../shop/orders.mjs'
 import {month} from '../../shop/fees.mjs'
 import {desk,dueWays} from '../../shop/desk.mjs'
+import {people as buyers} from '../../shop/members.mjs'
+import {ready} from '../../shop/payout.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {siteAction,card,docId} from './store.mjs'
@@ -44,7 +46,7 @@ export function moneyOf(s,uid){
 // 고객 홈페이지에서 들어온 주문(shop/orders.mjs). 결제창만 열었다 닫은 주문(wait)은 세지 않는다. 금액은 주문한 달에 묶고, 판매자 화면과 같은 값을 쓴다.
 const counted=o=>!!preview||!qa(o)
 async function orders(s,list){
- const out=[];for(const o of list){if(!o.order||!counted(service(s,o)||o))continue;const shop=await shopDoc(o.receipt);for(const m of (shop.months||[]).slice(-24))for(const r of await orderRows(o.receipt,m))if(r.state!=='wait')out.push({...r,site:o.receipt,shop:o.shop||''})}
+ const out=[];for(const o of list){if(!o.order||!counted(service(s,o)||o))continue;const shop=await shopDoc(o.receipt);for(const m of (shop.months||[]).slice(-24))for(const r of await orderRows(o.receipt,m))if(r.state!=='wait'){const {p,u,...x}=r;out.push({...x,site:o.receipt,shop:o.shop||''})}}
  return out.sort((a,b)=>a.at<b.at?1:-1)
 }
 function sales(L){
@@ -105,11 +107,13 @@ export async function peopleAction(u,b){
   const shut=new Set(mine.filter(o=>left(s,o)).map(o=>o.receipt)),{sites}=await siteAction({id:uid,role:'customer',email:''},{action:'site.list'});await note(s,u,b.key,'home')
   return {who:b.key,email:mine[0].email||'',sites:sites.filter(x=>!shut.has(x.id))}
  }
- if(act==='board'||act==='sale'||act==='desk'){
+ if(['board','sale','desk','people'].includes(act)){
   const o=act==='sale'?await orderOf(b.order):null,site=all(s).find(x=>x.receipt===b.id&&(!o||o.site===x.receipt));must(site,'홈페이지를 찾을 수 없습니다.');must(!left(s,site),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);await note(s,u,key(site.uid),'trade')
   if(o)return forSeller(o)
-  if(act==='desk'){const x=await desk(s,site),pay=await dueWays(x.dues);return {...x,...(pay?{pay}:{}),allow:(await shopDoc(site.receipt)).phone?.allow===true,who:key(site.uid),email:site.email||''}}
-  const svc=service(s,site),who={who:key(site.uid),email:site.email||''};return !svc||expired(svc)?{none:true,shop:site.shop||'',...who}:{...await board(svc,b.month),...who}
+  // 고객 홈페이지에 가입한 손님의 이름과 연락처는 대표에게도 주지 않고 몇 명인지만 알린다
+  if(act==='people'){const L=await buyers(site.receipt),buy=L.filter(x=>x.c);return {n:{m:L.filter(x=>x.k==='M').length,buy:buy.length,again:buy.filter(x=>x.c>1).length}}}
+  if(act==='desk'){const x={...await desk(s,site),hub:ready()},pay=await dueWays(x.dues);return {...x,...(pay?{pay}:{}),allow:(await shopDoc(site.receipt)).phone?.allow===true,who:key(site.uid),email:site.email||''}}
+  const svc=service(s,site),who={who:key(site.uid),email:site.email||''};return !svc||expired(svc)?{none:true,shop:site.shop||'',...who}:await (async()=>{const B=await board(svc,b.month);return {...B,rows:B.rows.map(({p,u,...r})=>r),hub:ready(),...who}})()
  }
  if(act==='see'){
   const o=all(s).find(o=>o.receipt===b.id);must(o,'홈페이지를 찾을 수 없습니다.');must(!left(s,o),'개인정보 처리를 요청한 고객이라 화면을 열 수 없습니다.',409);must(SEE.includes(b.do),'보기 전용이라 바꿀 수 없습니다.',403)

@@ -32,8 +32,8 @@ export async function desk(s,site,now=Date.now()){
  const months={};for(const r of L)if(r.paid){const x=months[month(r.at)]??={m:month(r.at),n:0,gross:0,refunds:0,cut:0,due:0};x.n++;x.gross+=r.total;x.refunds+=r.refunded||0;x.cut+=r.fee.fee+r.fee.vat+r.fee.pg;x.due+=r.b?net(r)+r.fee.due:r.fee.due}
  const stage=Object.fromEntries([...LIVE,'closed','cancelled'].map(k=>[k,L.filter(r=>r.state===k&&!(r.claim&&LIVE.includes(k))&&(LIVE.includes(k)||kday(r.at)>=from)).length]));stage.claim=L.filter(r=>r.claim).length
  return {...base,url:'/site/'+(svc.publicKey||svc.trial?.key||''),today,days:[...days.values()],came,stage,months:Object.values(months).sort((a,b)=>b.m.localeCompare(a.m)),
-  orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,back,bill,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
+  orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,back,bill,p,u,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
   top:Object.values(sold).sort((a,b)=>b.won-a.won).slice(0,6).map(x=>({...x,k:G.get(x.n)?.k||''})),goods:[...G.values()],
   leads:{fresh:leads.filter(x=>x.status==='신규').length,called:leads.filter(x=>x.status==='연락함').length,done:leads.filter(x=>x.status==='완료').length,rows:leads.slice(0,6).map(({id,at,name,phone,item,message,status})=>({id,at,name,phone,item,message:String(message||'').slice(0,90),status}))},
-  policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,deal:B.deal,pays:B.pays,bankFee:B.bankFee,phoneOpen:B.phoneOpen,phone:B.phone,dues:B.dues,late:B.late,tel:B.tel,sheets:[...new Set([B.thisMonth,...B.months])],rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
+  policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,deal:B.deal,mem:B.mem,checked:B.checked,pays:B.pays,bankFee:B.bankFee,phoneOpen:B.phoneOpen,phone:B.phone,dues:B.dues,late:B.late,tel:B.tel,sheets:[...new Set([B.thisMonth,...B.months])],rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
 }
