@@ -23,7 +23,7 @@ with sync_playwright() as p:
             g.goto('http://localhost:4173/maker.html#/try/'+i);g.wait_for_selector('.ed.try .frame',timeout=30000);g.wait_for_timeout(2600);g.locator('[data-xmode=size]').click();g.wait_for_timeout(300)
             f=[x for x in g.frames if x!=g.main_frame][-1];HH=f.evaluate('document.documentElement.scrollHeight');V=f.evaluate('innerHeight');seen=set();y=0;step=max(V*.75,HH/14)
             wide0=f.evaluate('document.documentElement.scrollWidth-innerWidth')
-            bar=lambda:g.evaluate('''()=>{const b=document.querySelector('.sizer'),o={};b.querySelectorAll('.sz-n').forEach(n=>{o[n.querySelector('button').dataset.sz[0]]=[n.querySelector('span').textContent,parseInt(n.querySelector('output').textContent)]});return {o,film:/영상이/.test(b.textContent),t:b.textContent.slice(0,60)}}''')
+            bar=lambda:g.evaluate('''()=>{const b=document.querySelector('.sizer'),o={};b.querySelectorAll('.sz-n:not(.sz-m)').forEach(n=>{o[n.querySelector('button').dataset.sz[0]]=[n.querySelector('span').textContent,parseInt(n.querySelector('output').textContent)]});return {o,film:/영상이/.test(b.textContent),t:b.textContent.slice(0,60)}}''')
             def tap(X,Y):
                 f.evaluate('([x,y])=>{const e=document.elementFromPoint(x,y)||document.body;e.dispatchEvent(new MouseEvent("click",{clientX:x,clientY:y,bubbles:true,cancelable:true,composed:true}))}',[X,Y]);g.wait_for_timeout(70);return bar()
             def press(k,n):

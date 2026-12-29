@@ -5,4 +5,4 @@ self.addEventListener('push',e=>{let m={};try{m=e.data.json()}catch{}
  const url=typeof m.url==='string'&&m.url.startsWith('/maker.html')?m.url:'/maker.html#/'
  e.waitUntil(self.registration.showNotification(m.title||'구조픽',{body:m.body||'새 문의가 들어왔습니다. 눌러서 확인하세요.',icon:'/icon-192.png',badge:'/icon-192.png',tag:url,renotify:true,data:{url}}))})
 self.addEventListener('notificationclick',e=>{e.notification.close();const to=new URL(e.notification.data?.url||'/maker.html#/',self.location.origin).href
- e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async L=>{const w=L.find(c=>new URL(c.url).pathname==='/maker.html');if(w){await w.focus();return w.navigate?w.navigate(to).catch(()=>self.clients.openWindow(to)):undefined}return self.clients.openWindow(to)}))})
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async L=>{const w=L.find(c=>new URL(c.url).pathname==='/maker.html');if(w){await w.focus().catch(()=>{});return w.navigate?w.navigate(to).catch(()=>self.clients.openWindow(to)):undefined}return self.clients.openWindow(to)}))})
