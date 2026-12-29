@@ -41,6 +41,12 @@ export const SPEC={
  ...Object.fromEntries(['curtain','keyrack','lightup'].map(id=>[id,stay({rooms:v=>v.rows('ROOM').map(r=>({name:r.n,price:r.p,img:r.k})),guests:0})])),
  stay:stay({rooms:v=>[{name:'독채',base:99,max:99}],whole:1,guests:0,day:(r,wk,v)=>v.n(wk?'weekend':'weekday')})
 }
+// 금액이 적혀 있지만 결제하지 않고 문의나 예약으로 받는 디자인. 새 디자인에 금액이 있으면 SPEC 이나 여기 중 한 곳에 꼭 적는다(shop/samples.mjs 가 빌드에서 확인한다).
+export const ASK={
+ tutor:'수업료는 상담 뒤 정함',chalk:'수업료는 상담 뒤 정함',line:'수업료는 상담 뒤 정함',spine:'시간 예약',gym:'상담 뒤 등록',
+ works:'견적',crew:'견적',wipe:'견적',dusk:'견적',robot:'견적',assemble:'견적',castup:'견적',cutcut:'견적',redline:'견적',snap:'날짜 상담',spin:'수거한 뒤 금액 확정',
+ tint:'시간 예약',tone:'시간 예약',candle:'시간 예약',drop:'시간 예약',teeth:'진료',cupful:'매장 메뉴와 창업 상담',sunlit:'분양 상담',bike:'매매 상담','dealer-3d':'매매 상담',supercar:'매매 상담','supercar-device':'매매 상담'
+}
 // 기본 디자인: 상품 목록에 적은 금액 그대로 판다. 옵션별 금액이 있으면 옵션마다 한 상품이다.
 const flatWon=v=>{const m=/^\s*(?:₩\s*)?([\d,]+)\s*원?\s*$/.exec(String(v||''));return m?num(m[1]):0}
 export const grades=x=>String(x.grades||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>/^(.+?)\s*[::]\s*(.+)$/.exec(l)||/^(.+?)\s+([\d,.]+\s*원)$/.exec(l)).filter(Boolean).map(m=>({o:norm(m[1]),p:flatWon(m[2])})).filter(x=>x.p>0)

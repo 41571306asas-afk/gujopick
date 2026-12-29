@@ -49,7 +49,7 @@ async function orders(s,list){
 function sales(L){
  const paid=L.filter(r=>r.paid),sum=(L,f)=>L.reduce((n,r)=>n+f(r),0),cut=L=>({gross:sum(L,r=>r.total),refunds:sum(L,r=>r.refunded),fee:sum(L,r=>r.fee.fee),vat:sum(L,r=>r.fee.vat),pg:sum(L,r=>r.fee.pg),due:sum(L,r=>r.fee.due)}),months={}
  for(const r of paid)(months[month(r.at)]??=[]).push(r)
- return {total:{orders:L.filter(r=>r.state!=='cancelled'||r.paid).length,todo:L.filter(r=>r.state==='paid'||r.state==='asked'||r.claim).length,asked:L.filter(r=>r.state==='asked').length,claims:L.filter(r=>r.claim).length,paid:paid.length,...cut(paid),out:sum(paid,r=>r.out||0)},months:Object.keys(months).sort().reverse().map(m=>({month:m,...cut(months[m])}))}
+ return {total:{orders:L.filter(r=>r.state!=='cancelled'||r.paid).length,todo:L.filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length,asked:L.filter(r=>r.state==='asked').length,claims:L.filter(r=>r.claim).length,paid:paid.length,...cut(paid),out:sum(paid,r=>r.out||0)},months:Object.keys(months).sort().reverse().map(m=>({month:m,...cut(months[m])}))}
 }
 const books=async(s,uid)=>(await Promise.all(s.orders.filter(o=>o.kind==='service'&&o.uid===uid&&o.receipt?.startsWith('PJ-')&&counted(o)).map(async o=>(await bookingRows(o.receipt)).map(r=>({...r,shop:o.shop||''}))))).flat().sort((a,b)=>b.created-a.created)
 // 같은 자료를 한 시간 안에 다시 열면 한 번만 적는다.
