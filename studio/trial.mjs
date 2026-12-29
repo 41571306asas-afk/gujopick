@@ -6,6 +6,7 @@ import {shopLink} from './shop-link.mjs'
 import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
 import {liveDoc,short,siteOn} from './site/store.mjs'
+import {sealed} from './site/pay-clean.mjs'
 import {styles as sheets,media} from '../templates/registry.mjs'
 import {isOrig,sampleCount} from './site/orig-model.mjs'
 import {render as renderOriginal,csp} from './site/orig-render.mjs'
@@ -68,7 +69,7 @@ export async function serveTrial(req,res,read){
 }
 // 새 편집기로 만든 홈페이지. 고객 콘텐츠는 별도 출처로 격리(sandbox)하고, 전화·새 창 이동만 허용한다.
 async function serveSite(o,res,{host,key,canonical,shopButton}){
- const doc=siteOn()&&await liveDoc(o.site)
+ const doc=siteOn()&&sealed(await liveDoc(o.site))
  if(!doc||!live(o))return res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.','/maker.html#/'))
  const nonce=randomUUID(),paid=!!o.paid,left=Date.parse(o.trial.end)-Date.now()
  const shot=k=>o.images[short(k)]?(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):'',lead=host?'/lead':'/api/projects?lead='+key

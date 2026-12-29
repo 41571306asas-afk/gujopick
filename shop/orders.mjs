@@ -12,6 +12,7 @@ import {pinned} from '../studio/site/originals.mjs'
 import {tell} from '../studio/site/alerts.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
 import {policy,price,goods,norm,today,isFar} from '../studio/site/pay-offers.mjs'
+import {sealed} from '../studio/site/pay-clean.mjs'
 import {split,month,kday,plus,isFriday} from './fees.mjs'
 const now=()=>new Date().toISOString(),won=n=>Number(n).toLocaleString('ko-KR')+'원'
 const id_=(k,v)=>'doc-'+digest(k+'|'+v),orderKey=id=>id_('order',id),shopKey=site=>id_('shop',site),monthKey=(site,m)=>id_('orders',site+'|'+m),SHOPS=id_('shops','all'),OPEN=id_('shop-open','all'),CONF=id_('shop-config','all')
@@ -28,7 +29,7 @@ export async function shopBy(key){
  check(o&&!expired(o)&&live(o),'지금은 공개하지 않는 홈페이지입니다.',410);return load(o,key)
 }
 async function load(o,key){
- const row=(await read(id_('site',o.site))).value,doc=row?.live?.doc;check(doc,'공개한 홈페이지가 없습니다.',404)
+ const row=(await read(id_('site',o.site))).value,doc=sealed(row?.live?.doc);check(doc,'공개한 홈페이지가 없습니다.',404)
  const tpl=isOrig(doc)?await pinned(doc.tpl.id,doc.tpl.version):null,pack=tradeOf(doc.ind)||industries.find(p=>p.id===doc.ind.id)||null
  return {o,key:key||o.publicKey||o.trial?.key,doc,tpl,pack,policy:policy(tpl,doc,pack)}
 }
@@ -177,6 +178,15 @@ export async function board(o,m){
  const all=[];for(const k of months.slice(0,14))all.push(...(k===cur?L:await rows(o.site,k)))
  const g=S?gate(S,shop):{mode:'off',why:'soon'},P=S?.policy||{}
  return {shop:o.shop,months,month:cur,rows:L,todo:all.filter(r=>r.state==='paid'||r.claim||r.state==='asked').length,mode:g.mode,why:g.why,policy:P,account:hide(shop.account),stock:P.type==='cart'?[...new Set(goods(S.tpl,S.doc).map(x=>x.n))].map(n=>({n,q:stockOf(shop,P,n)})):[],rooms:P.type==='stay'?goods(S.tpl,S.doc).map(x=>x.n):[],blocks:(shop.blocks||[]).filter(b=>b.b>=today()).sort((a,b)=>a.a.localeCompare(b.a)),money:money(all),bills:(await bills()).filter(x=>x.site===o.site).slice(0,20),pg:(await config()).pg||0}
+}
+// 내 홈페이지 목록에 보일 할 일 수. 결제를 켰거나 주문이 있던 홈페이지만 돌려준다
+export async function counts(uid){
+ const out={};for(const o of (await read()).value.orders.filter(x=>x.kind==='service'&&x.site&&x.uid===uid&&!expired(x)).slice(-20)){
+  const shop=await shopDoc(o.site),S=shop.months?.length?null:await load(o).catch(()=>null);if(!shop.months?.length&&!S?.policy.on)continue
+  let n=0;for(const m of (shop.months||[]).slice(-3))n+=(await rows(o.site,m)).filter(r=>r.state==='paid'||r.claim||r.state==='asked').length
+  out[o.site]={todo:n}
+ }
+ return out
 }
 // 정산 예정: 구매 확정 전, 이번 금요일에 받을 금액, 이미 받은 금액
 const due=r=>r.paid?r.fee.due-(r.out||0):0,ripe=r=>r.paid&&(r.state==='closed'||(r.out||0)!==0)&&due(r)!==0

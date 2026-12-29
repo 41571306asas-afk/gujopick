@@ -36,6 +36,7 @@ export default async function handler(req,res){
    if(b.op==='close')await shop.closeWeek();if(b.op==='config')await shop.setConfig(b);if(b.op==='payout')return res.json(await shop.payout(b))
    return res.json(await shop.office())
   }
+  if(b.op==='counts')return res.json(await shop.counts(u.id))
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
   if(!svc||expired(svc))return res.json({none:true,shop:site.shop||''})

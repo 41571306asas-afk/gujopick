@@ -17,7 +17,7 @@ const uid=()=>'s'+Math.random().toString(36).slice(2,8)
 
 // 업체 정보. ask 값은 업종 팩과 견본이 고른 항목만 단계별로 보여줄 때 쓴다.
 export const INFO={
- shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true,hint:'개인은 본인 이름'},registration:{label:'사업자등록번호',max:12,hint:'사업자만 숫자 10자리, 개인은 비워 두세요'},mailorder:{label:'통신판매업신고번호',max:40,hint:'온라인으로 파는 분만. 예: 제2026-서울강남-0000호'},
+ shop:{label:'업체명',max:40,must:true},owner:{label:'대표자명',max:30,must:true,hint:'개인은 본인 이름'},registration:{label:'사업자등록번호',max:12,opt:true,hint:'사업자만 숫자 10자리, 개인은 비워 두세요'},mailorder:{label:'통신판매업신고번호',opt:true,max:40,hint:'온라인으로 파는 분만. 예: 제2026-서울강남-0000호'},
  phone:{label:'대표 연락처',max:18,must:true,kind:'tel'},email:{label:'이메일',max:100,kind:'email'},address:{label:'사업장 주소',max:120},
  hours:{label:'영업시간',max:80,hint:'예: 평일 10:00–19:00'},closed:{label:'휴무일',max:60},slogan:{label:'대표 슬로건',max:60},intro:{label:'업체 소개',max:400,kind:'long'},
  place:{label:'네이버 플레이스',max:350,kind:'url',hosts:['naver.com','naver.me']},kakao:{label:'카카오톡 채널',max:300,kind:'url',hosts:['kakao.com']},

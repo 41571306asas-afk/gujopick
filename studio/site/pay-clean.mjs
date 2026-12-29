@@ -7,3 +7,5 @@ export function cleanPay(p){
  const r=String(p.rule??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,600);if(r)o.rule=r
  return Object.keys(o).length?{pay:o}:{}
 }
+// 공개된 홈페이지는 게시할 때 정해 둔 값만 따른다. 결제 기능이 생기기 전에 게시한 홈페이지는 주인이 다시 게시할 때까지 그대로 문의로 받는다.
+export const sealed=doc=>doc&&typeof doc.pay?.on!=='boolean'?{...doc,pay:{...doc.pay,on:false}}:doc

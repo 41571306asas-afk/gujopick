@@ -30,6 +30,8 @@ const look=r=>api('guest',{op:'view',id:r.id,token:r.token})
  const e=original('engrave'),ed=tryDoc(e),eg=goods(e,ed);assert.equal(price(e,ed,null,{g:[[eg[0].n,'새길 말 가',30,eg[0].p]]}).sum,Math.round(eg[0].p*30*.9))
  const wd=original('wear-denim'),dd=tryDoc(wd),dg=goods(wd,dd).filter(x=>x.o);assert(dg.length>=3);assert.throws(()=>price(wd,dd,null,{g:[[dg[2].n,dg[2].o+', 허리 30',1,dg[0].p]]}),/가격이 바뀌었습니다/,'비싼 색을 싼 값으로 살 수 없음')
  assert(isFar('63100')&&isFar('40205')&&!isFar('06236'))}
+// 2-1. 결제 기능 전에 게시한 홈페이지(켜고 끈 기록이 없음)는 다시 게시할 때까지 그대로 둔다
+{const {sealed}=await import('../studio/site/pay-clean.mjs');const t=original('fashion'),d=tryDoc(t);assert.equal(payFor(t,sealed(d),null,{}),null);assert(payFor(t,sealed({...d,pay:{on:true}}),null,{}));assert.equal(sealed(null),null)}
 // 3. 업종: 법으로 막힌 업종은 켤 수 없고, 견적 업종은 꺼져 있다
 {const mk=(id,label)=>{const t=original(id),pack=understand(label).pack;return policy(t,composeOrig(t,{label,info:{shop:'가',phone:'0200000000'},pack}),pack)};for(const l of ['와인샵','전자담배','약국','치과'])assert.equal(mk('grocer',l).can,false,l);assert.equal(mk('grocer','신발 가게').on,true);assert.equal(mk('grocer','중고폰 매입').on,false);assert.equal(mk('closet','미용실').ship,false);assert.equal(mk('pension-01','펜션').on,true);assert.equal(mk('pension-01','노래방').can,false)}
 console.log('PASS 금액 다시 계산, 변조 차단, 업종 기준')
