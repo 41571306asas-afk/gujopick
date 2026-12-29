@@ -7,6 +7,8 @@ const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
 let db,busy=false,filter=''
 const text=(n,l,v='',type='text',req=true)=>`<label>${l}<input name="${n}" type="${type}" ${type==='number'?'min="0" max="1000000000"':''} ${req?'required':''} value="${h(v)}"></label>`
 const memo=(l,v='')=>`<label>${l}<textarea name="note" maxlength="1200" required>${h(v)}</textarea></label>`
+// 직접 제작 상품의 견적 초안. 견적을 보낼 때 작업에 맞게 고쳐 쓴다
+const DRAFT='작업 범위: \n작업 기간: \n\n환불 기준\n1. 작업 시작 전 취소: 전액 환불\n2. 작업을 시작했고 첫 시안을 받기 전: 50% 환불\n3. 첫 시안을 받은 뒤 최종본을 받기 전: 30% 환불\n4. 최종본을 받은 뒤: 단순 변심은 환불 없음\n5. 견적과 다르거나 문제가 있을 때: 구조픽이 먼저 고치고, 해결하지 못하면 해결하지 못한 작업의 금액 환불\n6. 월 단위 상품: 언제든 해지할 수 있고, 다음 달부터 청구하지 않음. 시작하지 않은 달은 전액 환불\n7. 광고비, 촬영비, 도메인처럼 외부에 이미 낸 비용은 환불에서 제외\n법에서 더 넓은 환불을 보장하면 법을 따릅니다.'
 const consent=l=>`<label><input name="consent" type="checkbox" required> ${l}</label>`
 const form=(a,l,fields='')=>`<form data-action="${a}">${fields}<button type="submit">${l}</button></form>`
 const fold=(l,x)=>`<details><summary>${l}</summary>${x}</details>`
@@ -62,7 +64,7 @@ function card(o,i){
  let x=''
  if(a){
   if(o.automatic)x+='<p>시험 쿠폰 '+won(o.automatic)+' 자동 적용 · 할인 전 금액을 입력하세요.</p>'
-  if(!o.profile&&['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms))
+  if(!o.profile&&['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms||DRAFT).replace('<textarea ','<textarea rows="14" '))
   if(s==='입금 대기')x+=form('paid',o.profile?'입금 확인 후 정식 게시':'입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
   if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'))x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
@@ -76,7 +78,7 @@ function card(o,i){
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
   if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
-  else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액 및 조건에 동의합니다.'))
+  else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액, 환불 기준에 동의합니다.'))
   if(s==='입금 대기'&&o.contract&&(db.pay||!db.test))x+='<p><a class="blue" href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">'+(!db.pay?'주문서와 입금 안내 확인 →':o.paying?'결제 확인하기':'카드로 결제하기')+'</a></p>'
   if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · '+won(q.price)+'<br>입금을 확인하면 같은 주소로 바로 운영을 시작합니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
   if(s==='입금 대기'&&o.profile&&!o.paying)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))
@@ -88,7 +90,7 @@ function card(o,i){
  if(!o.paid&&['신청 접수','견적 제안','입금 대기','시안 선택'].includes(s))x+=fold('입금 전 취소',form('cancel','취소 확정',memo('취소 사유')))
  return `<article data-i="${i}"><span>${s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>
  <h2>${h(o.shop)} · ${o.service}</h2><small>${h(o.email)} ${a?' · '+h(o.source)+' · '+h(m.manager)+' '+h(m.follow):''}</small><p>${h(o.request)}</p>${o.campaign?'프로모션 · 추천 코드 '+h(o.campaign):''} ${q?.discount?'할인 '+won(q.discount):''} ${o.renewal?'<span>갱신 상담 요청</span>':''} ${h(o.privacy)}
- ${q?`<h3>${won(q.price)} · ${o.profile?'직접 편집':'수정 '+o.revisions+'/'+q.limit+'회'}</h3><p>${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
+ ${q?`<h3>${won(q.price)} · ${o.profile?'직접 편집':'수정 '+o.revisions+'/'+q.limit+'회'}</h3><p style="white-space:pre-line">${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
  ${o.samples?o.samples.map((v,j)=>go(v,(j+1)+'안'+(o.choice===j?' 선택됨':''))).join('　'):''}
  ${o.delivery?'<p>'+go(o.delivery,'결과물 열기')+'</p>':''}
  ${o.keepUntil?'<small>구조픽 링크 표시 기한 '+date(o.keepUntil)+'</small>':''}
@@ -233,7 +235,7 @@ root.onclick=async e=>{
  }
  if(e.target.matches('[data-pdf]'))return download(o).catch(err=>msg.textContent=err.message)
  if(e.target.matches('[data-print]')){
-  sheet.innerHTML='<h2>구조픽 · '+(o.accepted?'계약 확인서':'견적서')+'</h2><p>'+h(o.receipt)+'<br>'+h(o.shop)+' · '+o.service+'<br>'+date(o.quote.date)+'</p><h3>'+won(o.quote.price)+'</h3><p>'+h(o.quote.terms)+'</p><p>'+(o.profile?'직접 편집':'수정 '+o.quote.limit+'회')+'</p>'+(o.accepted?'<p>'+h(o.email)+' · 동의 '+date(o.accepted)+'</p>':'')+'<button onclick="print()">인쇄 / PDF 저장</button> <button onclick="this.closest(\'dialog\').close()">닫기</button>'
+  sheet.innerHTML='<h2>구조픽 · '+(o.accepted?'계약 확인서':'견적서')+'</h2><p>'+h(o.receipt)+'<br>'+h(o.shop)+' · '+o.service+'<br>'+date(o.quote.date)+'</p><h3>'+won(o.quote.price)+'</h3><p style="white-space:pre-line">'+h(o.quote.terms)+'</p><p>'+(o.profile?'직접 편집':'수정 '+o.quote.limit+'회')+'</p>'+(o.accepted?'<p>'+h(o.email)+' · 동의 '+date(o.accepted)+'</p>':'')+'<button onclick="print()">인쇄 / PDF 저장</button> <button onclick="this.closest(\'dialog\').close()">닫기</button>'
   sheet.showModal()
  }
  if(!db.admin&&o.delivery&&e.target.href===o.delivery)api({action:'opened',token:crypto.randomUUID(),id:o.receipt,version:o.version}).then(()=>{o.version++;o.log.push({label:"납품 링크 열기",by:"고객",date:new Date().toISOString()})}).catch(()=>{msg.textContent='열람 기록을 갱신하려면 새로고침하세요.'})
