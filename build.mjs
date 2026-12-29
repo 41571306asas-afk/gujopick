@@ -418,13 +418,21 @@ if((await import('./pay/payple.mjs')).mode()!=='off'){
  let page=fs.readFileSync('public/me-service.html','utf8')
  for(const [a,b] of [
   ["<div class=\"card\"><h3 style=\"font-size:17px\">카드 결제와 금요일 입금</h3><p>손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요. 결제대행사 심사가 끝나면 열려요. <a href=\"/me-order.html?demo=1\" style=\"text-decoration:underline\">결제 화면 예시 보기</a></p></div>",""],
-  [" ['↗','판매자 직접 결제','내 결제 링크를 그대로 연결해요. 구조픽은 결제대금을 받지 않고 수수료도 없어요.'],"," ['₩','카드 결제와 금요일 입금','계좌만 등록하면 손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],\n ['↗','판매자 직접 결제','쓰던 결제 링크를 그대로 연결해도 돼요. 이 방식은 구조픽을 거치지 않아요.'],"],
-  ["'구조픽 판매 수수료 없음'","'카드 결제도 연결 가능'"],
-  ["손님이 카드로 바로 결제하고 매주 금요일에 입금받는 기능은 결제대행사 심사가 끝나면 열려요.'","마케팅 메뉴의 카드 결제와 정산에서 계좌를 등록하면 손님이 카드로 바로 결제하고, 판매 대금은 다음 주 금요일에 들어와요.'"],
+  [" ['▤','상품 주문 받기',"," ['₩','카드 결제와 금요일 입금','계좌만 등록하면 손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],\n ['▤','상품 주문 받기',"],
+  ["'결제대행사 심사가 끝나면 열려요'","'계좌만 등록하면 바로 사용'"],
+  [" 결제대행사 심사가 끝나면 열리고, 그 전까지는 주문만 받아요.'"," 마케팅 메뉴의 카드 결제와 정산에서 계좌를 등록하면 바로 쓸 수 있어요.'"],
  ]){if(page.split(a).length!==2)throw Error('me-service copy '+a.slice(0,30));page=page.replace(a,()=>b)}
  fs.writeFileSync('public/me-service.html',page)
 }
 fs.copyFileSync('me-home.html','public/me-home.html')
+if((await import('./pay/payple.mjs')).mode()!=='off'){
+ let page=fs.readFileSync('public/me-home.html','utf8')
+ for(const [a,b] of [
+  ['상품을 올리면 주문이 접수함으로 바로 들어와요. 카드 결제는 심사가 끝나면 열려요.','손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요.'],
+  [' 카드 결제는 결제대행사 심사가 끝나면 열리고, 그 전까지는 주문만 받아요.',''],
+ ]){if(page.split(a).length!==2)throw Error('me-home copy '+a.slice(0,30));page=page.replace(a,()=>b)}
+ fs.writeFileSync('public/me-home.html',page)
+}
 fs.copyFileSync('me-templates.js','public/me-templates.js')
 for(const f of ['me-look.js','me-stickers.js','me-drafts.js','me-studio.js','me-studio.css','me-acts.js','me-show.js','me-goods.js'])fs.copyFileSync(f,'public/'+f)
 fs.cpSync('me-assets','public/assets',{recursive:true})
