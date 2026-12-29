@@ -6,6 +6,7 @@ import * as payple from '../pay/payple.mjs'
 import * as engine from '../pay/engine.mjs'
 import * as shop from '../shop/orders.mjs'
 import {expired} from '../studio/ops.mjs'
+import {desk} from '../shop/desk.mjs'
 const host=req=>'https://'+req.headers.host
 async function window_(req,o,method,token){
  check(['card','kakao','naver'].includes(method),'결제 수단을 골라 주세요.',400)
@@ -38,6 +39,8 @@ export default async function handler(req,res){
   }
   if(b.op==='counts')return res.json(await shop.counts(u.id))
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
+  // 관리페이지 첫 화면. 다른 고객의 화면은 대표도 여기서 열지 못하고, 기록이 남는 own.desk 로만 본다.
+  if(b.op==='desk'){check(site.uid===u.id,'홈페이지를 찾을 수 없습니다.',404);return res.json(await desk(s,site))}
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
   if(!svc||expired(svc))return res.json({none:true,shop:site.shop||''})
   if(b.op==='setup'){await shop.setup(site.receipt,b);return res.json(await shop.board(svc,b.month))}

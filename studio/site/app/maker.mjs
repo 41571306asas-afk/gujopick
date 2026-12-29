@@ -6,7 +6,8 @@ import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
 import {blocks} from '../blocks.mjs'
 import {openEditor} from './edit.mjs'
-import {openShop,openSettle,shopApi} from './shop.mjs'
+import {openSettle,shopApi} from './shop.mjs'
+import {openDesk} from './desk.mjs'
 import {FREE,WAYS,span,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
 import {tryDoc,homeOf,ownInfo} from '../try.mjs'
@@ -42,19 +43,23 @@ function loginPage(){
  keepW();app.innerHTML=bar('홈페이지 만들기')+'<main class="page box"><h1>로그인하고 시작하세요</h1><p>로그인하면 만들던 홈페이지가 계정에 저장되고, 다른 기기에서도 이어서 수정할 수 있습니다.</p><p><a class="btnlike" href="'+LOGIN+'">로그인</a> <a class="btnlike sub" href="'+JOIN+'">회원가입</a> <a class="btnlike sub" href="#/new">로그인 없이 먼저 만들어 보기</a></p>'+(TRY?'<hr class="sep"><h2>시험용 화면입니다</h2><p>아이디와 비밀번호 없이 바로 둘러볼 수 있습니다. 하루 뒤에 자동으로 로그아웃됩니다.</p><p><button type="button" class="go" data-guest>바로 시험해 보기</button></p>':'')+'</main>'
  $('[data-guest]')?.addEventListener('click',async e=>{if(await enter(e.target))route()})
 }
+let turn=0 // 화면을 빨리 옮기면 먼저 연 화면의 답이 늦게 와서 덮어쓰지 않게 센다
 async function route(){
- $('.toast')?.remove()
+ turn++
+ $('.toast')?.remove();$$('dialog.dk-draw,dialog.dk-sheet').forEach(d=>d.close())
  if(editor){const ok=await editor.close();editor=null;if(!ok)return}
  holdPhotos(false)
  if(!await boot())return
  const [,page,id,...more]=location.hash.split('/')
  if(page==='try'&&id)return tryOut(id)
  if(page==='see'&&id)return see(id)
- if(page==='boss'&&id)return boss(id,more[0]==='shop'?more[1]:'')
+ if(page==='boss'&&id)return boss(id,more[0]||'',more[1])
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
  if(page==='edit'&&id){editor=await openEditor(app,id,{templates,thumb,first:more[0]});if(!editor)location.hash='#/';return}
- if(page==='shop'&&id)return openShop(app,id,{bar})
+ if(page==='shop'&&id){history.replaceState(null,'','#/desk/'+id+'/orders');return desk(id,'orders')} // 예전 주소와 주문 알림
+ if(page==='desk'&&id)return desk(id,more[0])
+ if(page==='sites')return home()
  if(page==='settle')return openSettle(app,{bar})
  if(page==='new'){
   // 메인 화면에서 업종이나 주소를 적고 온 경우: #/new/trade/미용실, #/new/sample/카페, #/new/url/it49.kr, #/new/<견본 번호>. 업종을 적고 왔으면 바로 디자인을, 주소를 적고 왔으면 바로 분석을 시작한다.
@@ -66,7 +71,7 @@ async function route(){
    history.replaceState(null,'','#/new')
   }else if(!W)W=await backW()||blank()
   return onward()}
- return home()
+ return desk()
 }
 // ---- 총관리자가 고객의 관리 화면을 그대로 보기. 서버에는 읽기만 부탁하므로 무엇을 눌러도 고객 홈페이지는 바뀌지 않는다.
 async function see(id){
@@ -86,15 +91,16 @@ async function see(id){
   }}
  editor=await openEditor(app,'see-'+id,{templates,thumb,trial});$('[data-note]')?.addEventListener('click',()=>$('.trying').remove())
 }
-// 사장님이 로그인하면 보는 첫 화면과 주문 관리. 같은 화면을 그대로 그리고, 자료만 대표 전용 읽기 통로에서 받는다.
+// 사장님 관리페이지를 그대로 보기. 같은 화면(desk.mjs)을 쓰고, 자료만 대표 전용 읽기 통로에서 받는다.
 const NOSEE='보기 전용이라 바꿀 수 없습니다.'
-app.addEventListener('click',e=>{if(location.hash.startsWith('#/boss/')&&e.target.closest('[data-del],[data-no],a[href*=manageBooking],a[href="/projects.html"]')){e.preventDefault();e.stopPropagation();toast(NOSEE)}},true)
-async function boss(key,site){
- const ask1=DEMO?sample:api,note=email=>`<div class="trying seeing on"><p><b>${h(email||'고객')} 님이 보는 화면입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'보기 전용이라 눌러도 바뀌지 않습니다.'}</p></div>`
+let listed=null
+async function boss(key,site,view){
+ const my=turn
+ const ask1=DEMO?sample:api
  try{
-  if(!site){const V=await ask1('own.home',{key});return await home({...V,note:note(V.email),back:'/maker-admin.html'+Q+'#/person/'+h(key)})}
-  const first=await ask1('own.board',{id:site});let once=first
-  return await openShop(app,site,{bar,see:{home:'#/boss/'+h(key),edit:'#/see/',note:note(first.email),call:async(op,d)=>{if(op==='board'){const v=once;once=null;return v||ask1('own.board',{id:site,month:d.month})}if(op==='order')return ask1('own.sale',{id:site,order:d.id});throw Error(NOSEE)}}})
+  const V=$('.dk-body')&&listed?.k===key?listed.V:await ask1('own.home',{key});if(my!==turn)return;listed={k:key,V};site||=(V.sites.find(s=>s.order?.paid)||V.sites.find(s=>s.order)||V.sites[0])?.id;if(!location.hash.split('/')[3])history.replaceState(null,'','#/boss/'+key+'/'+site)
+  const note=`<div class="trying seeing on"><p><b>${h(V.email||'고객')} 님의 관리페이지입니다.</b> ${DEMO?'지어낸 예시이고 실제 고객이 아닙니다.':'보기 전용이라 눌러도 바뀌지 않습니다.'}</p><a href="/maker-admin.html${Q}#/person/${h(key)}">닫기</a></div>`
+  await openDesk(app,{site,view,sites:V.sites,base:'#/boss/'+key+'/',see:{no:NOSEE,note,back:'/maker-admin.html'+Q+'#/person/'+h(key),call:async(op,d={})=>{if(op==='desk')return ask1('own.desk',{id:site});if(op==='board')return ask1('own.board',{id:site,month:d.month});if(op==='order')return ask1('own.sale',{id:site,order:d.id});if(op==='leads')return ask1('own.leads',{id:site});throw Error(NOSEE)}}})
  }catch(e){app.innerHTML=bar('고객 화면 보기','/maker-admin.html'+Q+'#/people')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p><p><a class="btnlike" href="${e.status===401?'/#/login':'/maker-admin.html'+Q+'#/people'}">${e.status===401?'로그인':'고객 목록으로'}</a></p></main>`}
 }
 // ---- 견본 바로 고쳐 보기: 로그인 전에도 견본 그대로 열어 고친다. 고친 내용과 사진은 이 기기에만 두고, 저장하기를 누르면 내 홈페이지로 옮긴다.
@@ -136,17 +142,26 @@ async function keepTry(id,pkg,get,close){
   }catch(x){if(x.status===401){me=null;d.close();await boot();return keepTry(id,pkg,get,close)}toast(x.message);b.disabled=false;b.textContent='저장하기'}
  }
 }
-// V: 총관리자가 고객 화면을 보기만 할 때(boss). 목록은 같고 누르는 곳만 보기 전용 화면으로 바꾼다.
-async function home(V){
- if(!V){W=null;dropW()}
- const {sites}=V||await api('site.list').catch(e=>{toast(e.message);return {sites:[]}}),fix=V?'#/see/':'#/edit/',till=V?'#/boss/'+V.who+'/shop/':'#/shop/'
+async function home(sites){
+ W=null;dropW()
+ sites||=(await api('site.list').catch(e=>{toast(e.message);return {sites:[]}})).sites
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'결제를 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&(o.publicKey||o.key)&&'/site/'+(o.publicKey||o.key)
- app.innerHTML=bar('홈페이지 만들기',V?.back)+(V?.note||'')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
- <p><a class="btnlike" href="${V?location.hash:'#/new'}" ${V?'data-no':''}>새 홈페이지 만들기</a>${!V&&me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}${s.order?`<a class="btnlike sm sub" href="${till}${h(s.id)}" data-shop="${h(s.id)}" hidden>주문 관리</a>`:''}<a class="btnlike sm" href="${fix}${h(s.id)}">수정하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
- if(sites.some(s=>s.order))(V?Promise.resolve(V.counts):shopApi('counts')).then(C=>$$('[data-shop]').forEach(a=>{const c=C[a.dataset.shop];if(!c)return;a.hidden=false;if(c.todo)a.textContent='주문 관리 '+c.todo})).catch(()=>{})
- if(V)return
- $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(home).catch(e=>toast(e.message))})
+ app.innerHTML=bar('홈페이지 만들기',sites.length?'#/':'')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
+ <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm sub" href="#/edit/${h(s.id)}">수정하기</a><a class="btnlike sm" href="#/desk/${h(s.id)}">관리하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(()=>home()).catch(e=>toast(e.message))})
+}
+// 사장님 관리페이지. 홈페이지가 여러 개면 마지막에 보던 것을 연다.
+const LAST='gp-desk'
+async function desk(id,view){
+ W=null;dropW();const my=turn
+ let sites;try{({sites}=$('.dk-body')&&listed?.k==='me'?listed.V:await api('site.list'))}catch(e){if(my===turn){toast(e.message);home([])}return}
+ if(my!==turn)return;listed={k:'me',V:{sites}}
+ if(!id){let last='';try{last=localStorage.getItem(LAST)||''}catch{}const s=sites.find(s=>s.id===last)||sites.find(s=>s.order)||sites[0];if(!s)return home(sites);id=s.id;history.replaceState(null,'','#/desk/'+id)}
+ if(sites.some(s=>s.id===id)){try{localStorage.setItem(LAST,id)}catch{}return openDesk(app,{site:id,view,sites,owner:me.role==='owner'})}
+ if(me.role!=='owner')return home(sites)
+ // 대표가 고객의 주문을 직접 처리할 때(정산 화면, 고객별 홈페이지에서 들어온다). 연 기록이 남는다.
+ return openDesk(app,{site:id,view,sites:[{id}],owner:true,see:{no:NOSEE,back:'/maker-admin.html#/people',note:'<div class="trying seeing on"><p><b>고객의 주문을 직접 처리하는 화면입니다.</b> 누르면 손님과 고객에게 바로 반영됩니다.</p></div>',call:(op,d)=>op==='desk'?api('own.desk',{id}):op==='leads'?api('own.leads',{id}):op==='lead'?Promise.reject(Error(NOSEE)):shopApi(op,{site:id,...d})}}).catch(e=>{app.innerHTML=bar('주문 관리','/maker-admin.html#/people')+`<main class="page box"><h1>열 수 없습니다</h1><p>${h(e.message)}</p></main>`})
 }
 // ---- 단계별 입력
 let at=''

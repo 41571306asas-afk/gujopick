@@ -28,7 +28,7 @@ export async function shopBy(key){
  const o=(await read()).value.orders.find(x=>x.kind==='service'&&x.site&&(x.trial?.key===key||x.publicKey===key))
  check(o&&!expired(o)&&live(o),'지금은 공개하지 않는 홈페이지입니다.',410);return load(o,key)
 }
-async function load(o,key){
+export async function load(o,key){
  const row=(await read(id_('site',o.site))).value,doc=sealed(row?.live?.doc);check(doc,'공개한 홈페이지가 없습니다.',404)
  const tpl=isOrig(doc)?await pinned(doc.tpl.id,doc.tpl.version):null,pack=tradeOf(doc.ind)||industries.find(p=>p.id===doc.ind.id)||null
  return {o,key:key||o.publicKey||o.trial?.key,doc,tpl,pack,policy:policy(tpl,doc,pack)}
@@ -43,11 +43,11 @@ export function gate(S,shop){
  if(m==='live'&&!shop.account?.no)return {mode:'off',why:'account'}
  return {mode:m,why:''}
 }
-const picture=(S,k)=>{const v=k&&typeof k==='object'?k.src:k;if(typeof v!=='string')return '';if(/^img-/.test(v)){const s=v.slice(4,24);return S.o.images?.[s]?'/api/projects?trial='+S.key+'&asset='+s:''}if(/^media:/.test(v))return '/tpl/media/'+v.slice(6)+'.webp';return /^https:\/\/images\.(unsplash|pexels)\.com\//.test(v)||/^\/(?!\/)/.test(v)?v:''}
+export const picture=(S,k)=>{const v=k&&typeof k==='object'?k.src:k;if(typeof v!=='string')return '';if(/^img-/.test(v)){const s=v.slice(4,24);return S.o.images?.[s]?'/api/projects?trial='+S.key+'&asset='+s:''}if(/^media:/.test(v))return '/tpl/media/'+v.slice(6)+'.webp';return /^https:\/\/images\.(unsplash|pexels)\.com\//.test(v)||/^\/(?!\/)/.test(v)?v:''}
 const seller=S=>{const i=S.doc.info;return {name:i.shop||'',owner:i.owner||'',reg:i.registration||'',mail:i.mailorder||'',phone:i.phone||'',address:i.address||'',email:i.email||''}}
 
 // ---- 재고와 예약 날짜
-const stockOf=(shop,P,n)=>shop.stock?.[n]??(P.one?1:null)
+export const stockOf=(shop,P,n)=>shop.stock?.[n]??(P.one?1:null)
 function reserve(shop,P,o){
  if(o.type==='stay'){
   const hit=(shop.blocks||[]).find(b=>(!b.room||b.room===o.stay.room)&&b.a<o.stay.b&&b.b>o.stay.a&&b.id!==o.id);check(!hit,'고른 날짜에 이미 예약이 있습니다. 다른 날짜나 객실을 골라 주세요.',409)
@@ -90,10 +90,10 @@ export async function get(id){check(orderId(id),'주문 번호를 확인해 주�
 const edit=(id,fn)=>change(v=>{check(v?.id,'주문을 찾을 수 없습니다.',404);return fn(v)||{}},orderKey(id))
 const note=(o,by,t)=>{o.log.push({at:now(),by,t});if(o.log.length>120)o.log.splice(1,o.log.length-120)}
 // 판매자 목록과 정산에 쓰는 한 줄. 언제든 주문 문서에서 다시 만들 수 있다.
-const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,who:o.buyer?.n||'',...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||''}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
+const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,g:o.lines.slice(0,12).map(l=>[l.n,l.q,l.p*l.q]),who:o.buyer?.n||'',...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||''}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
 async function index(o){const m=month(o.at);await change(v=>{v=v?.rows?v:{rows:{}};v.rows[o.id]=rowOf(o);return {value:v}},monthKey(o.site,m));await setShop(o.site,s=>{if(!(s.months??=[]).includes(m))s.months=[...s.months,m].sort()})}
 export async function rows(site,m){return Object.values((await read(monthKey(site,m))).value?.rows||{})}
-const alert=(o,title,body)=>Promise.race([tell(o.uid,{title,body,url:'/maker.html#/shop/'+o.site}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+const alert=(o,title,body)=>Promise.race([tell(o.uid,{title,body,url:'/maker.html#/desk/'+o.site+'/orders'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 // 손님에게 보이는 주문. 다른 손님의 정보와 판매자 정산은 싣지 않는다.
 export function forBuyer(o){
  const g=o.state==='wait'||o.state==='asked'

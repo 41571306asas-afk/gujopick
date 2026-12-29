@@ -243,7 +243,7 @@ export async function receiveLead(req,res){
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
  // 알림이 늦거나 실패해도 문의 접수는 그대로 끝낸다.
- await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/edit/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+ await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/desk/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
  return res.json({ok:true,no:id})
 }
 // 날짜별 횟수만 더한다. 90일이 지난 날은 지운다.
