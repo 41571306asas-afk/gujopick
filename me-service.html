@@ -267,7 +267,7 @@ function pricingHTML(){
 function faqHTML(){
  const faqs=[
  ['정말 무료인가요?','기본 페이지 2개와 자동 DM은 무료예요. 플러스는 월 3,900원, 프리미엄은 월 16,900원이에요.'],
- ['상품 결제는 어떻게 받나요?','쓰고 있는 결제 링크를 상품 블록에 넣고 입금을 직접 확인해요. 손님이 카드로 바로 결제하는 기능은 준비하고 있어요. 구조픽은 결제대금을 대신 받거나 정산하지 않아요.'],
+ ['상품 결제는 어떻게 받나요?','쓰고 있는 결제 링크를 상품 블록에 넣고 입금을 직접 확인해요. 손님이 카드로 바로 결제하고 매주 금요일에 입금받는 기능은 결제대행사 심사가 끝나면 열려요.'],
  ['예시 템플릿은 실제 고객 사례인가요?','아니요. 36종 모두 구조픽이 만든 예시 템플릿입니다. 이름·사진·문구는 편집기에서 내 정보로 바꿔 주세요.'],
  ['페이지를 몇 개까지 만들 수 있나요?','무료 2개, 플러스 3개, 프리미엄 8개까지 만들 수 있어요. 목적별로 나눠 운영할 수 있습니다.'],
  ['내 사진과 고객 정보는 안전한가요?','공개한 페이지 내용은 누구나 볼 수 있어요. 고객 접수 내역은 소유자만 볼 수 있고, 비공개 사진은 동의 없이 공개하지 않아요.'],
@@ -312,13 +312,13 @@ function detail(id){
  bindFavs();
 }
 function featuresPage(){
- const soon=['카드 결제와 자동 확인','자동 정기결제','외부 영상 복제 방지','인스타그램 공용 앱 간편 인증'];
+ const soon=['자동 정기결제','외부 영상 복제 방지','인스타그램 공용 앱 간편 인증'];
  $('#app').innerHTML=`<section><div class="wrap"><div class="secHead"><span class="eyebrow">FEATURES</span><h1 style="font-size:clamp(34px,5vw,58px)">지금 쓸 수 있는 기능</h1>
  <p>기능별 이용 범위는 <a href="/me/pricing">구조픽 ME 요금제</a>에서 확인하세요. 외부 연동은 판매자별 계정과 별도 설정이 필요해요.</p></div>
  <div class="grid">${features.map(([i,t,d])=>`<div class="card"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
  <div style="height:64px"></div><div class="secHead"><span class="eyebrow">COMING SOON</span><h2>준비 중인 기능</h2>
  <p>아직 이용할 수 없어요. 임의로 가입·결제하지 않고, 준비가 끝나면 이곳에서 안내해요.</p></div>
- <div class="grid">${soon.map(s=>`<div class="card"><h3 style="font-size:17px">${esc(s)}</h3><p>준비 중</p></div>`).join('')}</div>
+ <div class="grid"><div class="card"><h3 style="font-size:17px">카드 결제와 금요일 입금</h3><p>손님이 카드로 결제하고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요. 결제대행사 심사가 끝나면 열려요. <a href="/me-order.html?demo=1" style="text-decoration:underline">결제 화면 예시 보기</a></p></div>${soon.map(s=>`<div class="card"><h3 style="font-size:17px">${esc(s)}</h3><p>준비 중</p></div>`).join('')}</div>
  <div style="height:56px"></div><a class="btn" href="/me/editor?start=1">무료로 시작하기</a></div></section>`;
 }
 function guidePage(){
