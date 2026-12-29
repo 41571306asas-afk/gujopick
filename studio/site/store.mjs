@@ -1,6 +1,7 @@
 // 고객 홈페이지 저장·게시·버전·문의. 체험, 입금 확인, 연장, 도메인은 기존 projects 흐름을 그대로 쓴다.
 import {randomUUID} from 'node:crypto'
-import {read,change,saveImage,preview} from '../database.mjs'
+import {read,readSite,change,saveImage,preview} from '../database.mjs'
+import {kick} from '../r2-photos.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
@@ -155,6 +156,7 @@ export async function siteAction(u,b){
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
+  kick(o)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
@@ -212,8 +214,8 @@ export async function receiveLead(req,res){
  const no=(m,c=400)=>res.status(c).json({error:m})
  if(req.method!=='POST'||!siteOn())return no('접수할 수 없습니다.',404)
  const key=req.query.lead,host=req.query.website
- const s=(await read()).value,o=s.orders.find(x=>x.kind==='service'&&x.site&&(host?x.custom?.active&&x.custom.host===host:typeof key==='string'&&key.length===36&&(x.trial?.key===key||x.publicKey===key)))
- if(!o||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
+ const o=host||typeof key==='string'&&key.length===36?await readSite({key,host}):null
+ if(!o?.site||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
  let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{}
  if(!b||typeof b!=='object')return no('입력 내용을 확인해 주세요.')
  if(b.hit){if(Object.hasOwn(HITS,b.hit))await count(o.site,b.hit).catch(()=>{});return res.status(204).end()}

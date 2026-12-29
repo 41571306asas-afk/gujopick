@@ -61,6 +61,16 @@ export async function read(id='state'){
  const row=await storage('read',{id})
  return row?{rev:row.rev,value:JSON.parse(row.data)}:{rev:0,value:id==='state'?initial():null}
 }
+// 손님이 연 홈페이지의 주문 한 건만 읽는다. 전체 목록을 읽으면 고객이 늘수록 모든 홈페이지가 함께 느려지고 전송비가 든다.
+// 서버 기능이나 함수가 아직 없는 곳(미리보기, 배포 순서가 어긋난 때)에서는 예전처럼 전체에서 찾는다.
+export const siteOf=(orders,{key,host})=>orders.find(x=>x.kind==='service'&&(host?x.custom?.active&&x.custom.host===host:x.trial?.key===key||x.publicKey===key))
+export async function readSite({key,host}){
+ if(process.env.VERCEL_ENV==='production')try{
+  const row=await storage('read',{id:'site',...(host?{host}:{key})})
+  if(row&&'order' in row)return row.order||undefined
+ }catch{}
+ return siteOf((await read()).value.orders,{key,host})
+}
 export async function change(fn,id='state'){
  for(let i=0;i<6;i++){
   const {value,rev}=await read(id)
