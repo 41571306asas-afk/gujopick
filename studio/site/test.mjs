@@ -155,11 +155,17 @@ console.log('PASS modules')
 console.log('PASS preview guest')
 // 크기 조절: 자리 이름과 숫자만 남기고, 스타일에 다른 코드를 섞을 수 없다. 크기를 바꾸지 않은 홈페이지는 한 글자도 달라지지 않는다.
 {const {cleanSize,sizeCss,dropSize}=await import('./size.mjs'),{normalize,compose}=await import('./model.mjs'),{renderPage}=await import('./render.mjs'),{composeOrig,fit}=await import('./orig-model.mjs'),{render}=await import('./orig-render.mjs'),{originals,original}=await import('./originals.mjs')
- const evil={'#a{}</style><script>':{z:1.2},'#a > p;color:red':{z:1.2},'body > p:hover':{z:1.2},'*':{z:2},'#a > p\\7b':{z:1},'@import x':{z:1},'#a > p':{z:'1;color:red',w:'5'},'#b > p':{z:99,x:1},'#c':{v:'9'}}
+ const evil={'#a{}</style><script>':{z:1.2},'#a > p;color:red':{z:1.2},'body > p:hover':{z:1.2},'*':{z:2},'#a > p\\7b':{z:1},'@import x':{z:1},'#a > p':{z:'1;color:red',w:'5'},'#b > p':{z:99,q:1},'#c':{v:'9'}}
  assert.deepEqual(cleanSize({p:evil}),{sz:{p:{'#b > p':{z:3}}}});assert.deepEqual(cleanSize(null),{});assert.deepEqual(cleanSize({p:{'body > main > h1':{f:1}}}),{});assert.deepEqual(cleanSize({g:{p:9,m:1}}),{sz:{g:{p:1.3}}})
- const css=sizeCss({p:{'#a > p':{z:1.2}},m:{'#a > img':{w:80,r:1.5}},g:{p:1.1}});assert(css.startsWith('@media(min-width:901px){')&&css.includes('#a > p[data-gpz]{zoom:1.32!important}')&&css.includes('@media(max-width:900px){#a > img{width:80%'));assert(!/[<@](?!media)/.test(css))
+ const css=sizeCss({p:{'#a > p':{z:1.2}},m:{'#a > img':{w:80,r:1.5}},g:{p:1.1}});assert(css.startsWith('@media(min-width:901px){')&&css.includes('#a > p[data-gpz]{zoom:1.32!important;--gpz:1.32}')&&css.includes('@media(max-width:900px){#a > img{width:80%'));assert(!/[<@](?!media)/.test(css))
  assert.deepEqual(dropSize({p:{'#a > p':{z:1},'#ab > p':{z:2}}},'a'),{p:{'#ab > p':{z:2}}})
  const o=original(originals()[0].id),d=composeOrig(o,{info:{shop:'시험'}}),plain=render(o,d,{nonce:'n'});assert(!plain.includes('gp-size'));d.sz={p:{'#hero > h1':{z:.8}},g:{m:1.1}};const f=fit(d,o);assert.deepEqual(f.sz,d.sz);const page=render(o,f,{nonce:'n'});assert(page.includes('<style id="gp-size">@media(min-width:901px){#hero > h1{zoom:0.8!important')&&page.includes('<script nonce="n">(function grow('));assert.equal(render(o,{...f,sz:undefined},{nonce:'n'}),plain)}
+// 자리 옮기기: 거리와 겹침 순서만 남기고, 크기와 자리를 한 자리에 함께 적을 수 있다.
+{const {cleanSize,sizeCss}=await import('./size.mjs')
+ assert.deepEqual(cleanSize({p:{'#a > p':{x:99999,y:'1px',i:9,t:1},'#a > h1':{i:2,t:1},'#a > img':{z:.8,x:-12.34567,y:0,t:'1'}}}),{sz:{p:{'#a > p':{x:1600,i:3,t:1},'#a > img':{z:.8,x:-12.346,y:0}}}})
+ const css=sizeCss({p:{'#a > p':{x:30,y:-8,i:3,t:1}},m:{'#a > p':{x:0,y:5}}})
+ assert(css.includes('#a > p{translate:calc(30*min(1px,.069444vw)/var(--gpz,1)) calc(-8*min(1px,.069444vw)/var(--gpz,1))!important;z-index:3!important;position:relative!important}'));assert(css.includes('translate:0px calc(5*min(1.1px,.25641vw)/var(--gpz,1))!important'));assert.equal(css.split('overflow-x').length-1,2);assert(!sizeCss({p:{'#a > p':{z:2}}}).includes('overflow-x'))
+ const {hemRun}=await import('./size.mjs');assert.equal(hemRun({p:{'#a > p':{y:4}}},''),'');assert.equal(hemRun(undefined,''),'');const run=hemRun({p:{'#a > p':{x:4}}},' nonce="n"');assert(run.startsWith('<script nonce="n">(function hem(')&&run.endsWith('(document,{"p":["#a > p"]})</script>')&&run.split('</').length===2)}
 console.log('PASS sizes')
 // 운영 기능: 알림창, 구역 순서, 글꼴, 새 문의 알림. 정해진 값만 남고, 쓰지 않은 홈페이지는 한 글자도 달라지지 않는다.
 {const {cleanPop,popState,cleanOrd,ordCss,cleanFace,faceCss,tail,FACES}=await import('./extra.mjs'),{composeOrig,fit}=await import('./orig-model.mjs'),{render}=await import('./orig-render.mjs'),{originals,original}=await import('./originals.mjs'),{normalize}=await import('./model.mjs')

@@ -4,7 +4,7 @@ import {blocks,renderSection,esc,target,frameOf,icon} from './blocks.mjs'
 import {words,fill,palette,FONTS,normalize} from './model.mjs'
 import {runtime} from './runtime.mjs'
 import {stockUrl,stockAlt,creditHtml,CREDIT_CSS} from './photos.mjs'
-import {sizeCss,grow} from './size.mjs'
+import {sizeCss,grow,hemRun} from './size.mjs'
 import {tail} from './extra.mjs'
 import {referVars,referTags,referFrame} from './refer.mjs'
 import {fitPaper,pageCss,paperRef} from './paper.mjs'
@@ -130,6 +130,6 @@ ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robo
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
 <link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>${themeCss(doc)}${BASE_CSS}${o.css||''}</style>${doc.sz?`<style id="gp-size">${sizeCss(doc.sz)}</style>`:''}</head>
 <body data-tpl="${esc(doc.tpl.id)}"${doc.ref?` data-ref="${referTags(doc.ref)}"`:''}${doc.theme.motion?' data-motion':''}>${o.free?o.free:o.trial?'<p class="trial">무료 공개 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
-${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${tail(doc,o)}</body></html>`
+${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${o.edit?'':hemRun(doc.sz,nonce)}${tail(doc,o)}</body></html>`
 }
 export {FONT_CSS,blocks}
