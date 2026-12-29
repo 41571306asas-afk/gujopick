@@ -12,10 +12,9 @@
  ['홈','/','M2 11L12 3L22 11M5 9V21H10V15H14V21H19V9']
  ]
  const sample=document.body.dataset.gpSample
- if(sample)links.splice(2,0,['이 구조로 신청','/order.html?gpForm=1&sample='+encodeURIComponent(sample),'M5 4H19V20H5ZM8 12L11 15L16 9'])
  // 견본은 모두 직접 고칠 수 있다. /sites/ 견본의 편집기 이름은 업종-견본에서 뒤쪽이다.
  const mine=location.pathname.startsWith('/sites/')?(sample||'').split('-')[1]:sample||document.body.dataset.gpDemo
- if(mine)links.splice(3,0,['직접 수정','/maker.html#/try/'+encodeURIComponent(mine),'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10'])
+ if(mine)links.splice(2,0,['이걸로 만들기','/maker.html#/new/'+encodeURIComponent(mine),'M5 4H19V20H5ZM8 12L11 15L16 9'],['직접 수정','/maker.html#/try/'+encodeURIComponent(mine),'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10'])
  root.innerHTML=`<style>
  :host{all:initial;position:fixed;z-index:39;right:14px;top:48%;transform:translateY(-50%);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#172339}
  :host([hidden]){display:none}

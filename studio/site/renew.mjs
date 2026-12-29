@@ -5,6 +5,7 @@ import {composeOrig,isOrig} from './orig-model.mjs'
 import {mark} from './orig-auto.mjs'
 import {looks,blocks} from './blocks.mjs'
 import {can} from './package.mjs'
+import {fitPaper,paperTokens} from './paper.mjs'
 export const PARTS={photos:'사진만',words:'문구만',color:'색상만',shape:'섹션 모양만'}
 export const COLORS=['#2563eb','#0f766e','#b45309','#be123c','#6d28d9','#15803d','#0e7490','#9a3412','#334155','#a16207']
 const J=JSON.stringify,same=(a,b)=>J(a)===J(b),spin=(L,n)=>L.length<2?L:L.map((_,i)=>L[(i+n)%L.length]),pic=v=>!!v&&typeof v==='object'&&typeof v.src==='string'
@@ -50,7 +51,7 @@ function merge(d,a,b,part,keep){
 }
 const HUE=(hex,turn)=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,D=M-m;if(D<.12)return hex;const s=D/(1-Math.abs(2*l-1)),h=((M===r?(g-b)/D:M===g?(b-r)/D+2:(r-g)/D+4)*60+turn+720)%360,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),o=l-c/2,[R,G,B]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+[R,G,B].map(v=>Math.round((v+o)*255).toString(16).padStart(2,'0')).join('')}
 function color(d,pkg){
- if(isOrig(d)){const C=Object.entries(pkg.c||{}).filter(([,s])=>/^#[0-9a-f]{6}$/i.test(s.v));if(!C.length)return null;const n=((d.turn?.c||0)+1)%8;d.theme={...d.theme,c:{...d.theme?.c}};for(const [k,s] of C){const v=HUE(s.v,n*45);if(v===s.v||!n)delete d.theme.c[k];else d.theme.c[k]=v}d.turn={...d.turn,c:n};return d}
+ if(isOrig(d)){const own=paperTokens(pkg,d.theme?.bg),C=Object.entries(pkg.c||{}).filter(([k,s])=>/^#[0-9a-f]{6}$/i.test(s.v)&&!own[k]);if(!C.length)return null;const n=((d.turn?.c||0)+1)%8;d.theme={...d.theme,c:{...d.theme?.c}};for(const [k,s] of C){const v=HUE(s.v,n*45);if(v===s.v||!n)delete d.theme.c[k];else d.theme.c[k]=v}d.turn={...d.turn,c:n};return d}
  const i=COLORS.indexOf(d.theme.accent);d.theme.accent=COLORS[(i+1)%COLORS.length];return d
 }
 function shape(d,pkg){
@@ -79,6 +80,7 @@ function pour(next,items,pack,tpl){
 }
 export function carry(old,next,{pack,from,to}){
  if(!from||!pack)return next
+ if(old.theme?.bg&&to){const c=fitPaper(to,old.theme.bg);if(c)next={...next,theme:{...next.theme,bg:c}}}
  const items=itemsOf(old,pack,from),d=structuredClone(next)
  if(items&&(isOrig(old)||isOrig(d))){if(isOrig(d))pour(d,items,pack,to);else d.data.items=items.map((x,i)=>({group:pack.items.find(y=>y.name===x.name)?.group||'',...x,image:x.image||d.data.items[i]?.image}))}
  if(!isOrig(old)&&!isOrig(d)){

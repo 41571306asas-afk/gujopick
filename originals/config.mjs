@@ -1,6 +1,7 @@
 // 견본마다 다른 점만 적는다. 새 견본은 {file, title, category} 만 있어도 편집 자리가 자동으로 만들어진다.
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
+import {samples} from './config-samples.mjs'
 import {car,device,DEVICE_CSS} from './velora/make.mjs'
 // 고정폭 글꼴에는 한글이 없어 윈도우에서 굴림체로 뭉개져 보인다. 한글만 읽기 쉬운 글꼴로 이어 준다. 원본 코드는 그대로 둔다.
 const KO_MONO='@font-face{font-family:"IBM Plex Mono";src:local("Pretendard"),local("Apple SD Gothic Neo"),local("Malgun Gothic"),local("Noto Sans CJK KR");unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7FF}'
@@ -28,41 +29,42 @@ const Z=(a,b)=>({2:'숫자 네 칸',4:'소개 문장',studio:'3D로 돌려보기
 const WON_LIVE=['won=n=>n.toLocaleString(\'ko-KR\')+\'원\'','won=n=>$gp.won(n,n.toLocaleString(\'ko-KR\')+\'원\')']
 const SEND_LIVE=['const SEND=(v,ok)=>ok();','const SEND=(v,ok,no)=>$gp.send(v).then(ok,x=>no(x.message));']
 const LIST={
- 'pension-01':{...pension,thumb:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80',file:'pension/01-forest-stay.html',title:'숲결스테이',brand:{shop:['숲결스테이']},hide:['reviews'],cut:['아니요. 이 페이지는 예시 템플릿'],
+ 'pension-01':{...pension,file:'pension/01-forest-stay.html',title:'숲결스테이',brand:{shop:['숲결스테이']},hide:['reviews'],cut:['아니요. 이 페이지는 예시 템플릿'],
   set:{'님, 예시 신청이 접수됐습니다':'님, 고른 내용입니다','예시 후기 문구':'손님 후기'},
   lists:{ROOMS:ROOMS({'G4.c0':'대표 사진','G4.c1':'작은 제목','G4.c3':'한 줄 소개','G4.c4':'자세한 소개','G4.c8':'침실','G4.c10':'욕실','G4.c12':'면적'}),G1:{label:'첫 화면 넘김 사진',fix:1},G2:{label:'소개 사진',fix:1},G3:{label:'숫자로 보는 안내',fact:1},G5:{label:'하루 시간표'},G6:{label:'시간표 옆 사진'},G7:{label:'갤러리'},G8:{label:'손님 후기',fact:1},G9:{label:'예약 안내'},G10:{label:'추가 옵션'},G11:FAQ}},
- 'pension-02':{...pension,thumb:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',file:'pension/02-pool-villa.html',title:'블루아워',css:'body .layout{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:980px){body .layout{grid-template-columns:minmax(0,1fr)}}',brand:{shop:['블루아워 풀빌라','블루아워']},
+ 'pension-02':{...pension,file:'pension/02-pool-villa.html',title:'블루아워',css:'body .layout{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:980px){body .layout{grid-template-columns:minmax(0,1fr)}}',brand:{shop:['블루아워 풀빌라','블루아워']},
   set:{'달력에서 날짜를 눌러 금액이 바뀌는 것을 확인해 보세요.':'달력에서 날짜를 누르면 숙박 금액이 바로 나옵니다.','블루아워는 예약 앱처럼 만들었습니다. 달력에서 체크인과 체크아웃을 누르면 객실별 총액이 바로 계산됩니다.':'달력에서 체크인과 체크아웃을 누르면 객실별 총액이 바로 계산됩니다.','B':'{shopInitial}','으로 신청이 접수된 것처럼 표시됩니다. (실제 예약 아님)':'입니다.','옆으로 넘겨 보세요. 모두 분위기용 예시 사진입니다.':'옆으로 넘겨 보세요.'},
   patch:[['*30000*n;','*$gp.n("extra",30000)*n;'],["var soldOut={};[3,4,11,18,25].forEach(function(n){var d=new Date(today.getTime()+n*864e5);soldOut[key(d)]=true});","var soldOut=new Proxy({},{get:function(_,k){return $gp.closedKey(k)}});"]],nums:{extra:'인원 추가 1명 1박'},
   extra:{CLOSED:{label:'예약이 찬 날짜',hint:'달력에 마감으로 표시됩니다.',f:[[0,'날짜',{t:'date'}]]}},
   lists:{ROOMS:ROOMS({pool:'수영장',bed:'침대',tags:'특징'}),OPTIONS:{label:'추가 옵션',cols:{price:{label:'가격',unit:'원'}}},G1:{label:'갤러리'}}},
- 'pension-03':{...pension,thumb:'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=800&q=80',file:'pension/03-hanok-stay.html',title:'담연재',foot:'footer',brand:{shop:['담연재'],address:['전라남도 담양군 어딘가']},words:['竹軒','蓮堂','松齋'],
+ 'pension-03':{...pension,file:'pension/03-hanok-stay.html',title:'담연재',foot:'footer',brand:{shop:['담연재'],address:['전라남도 담양군 어딘가']},words:['竹軒','蓮堂','松齋'],
   set:{'담연':'{shopHead}','재':'{shopTail}','입실 7일 전까지 전액, 3일 전까지 50% 환불을 예시로 안내합니다. 실제 정책은 운영 시 확정됩니다.':'입실 7일 전까지 전액, 3일 전까지 50% 환불해 드립니다.','로 계산됐습니다.':'입니다.'},
   patch:[['*20000*nights;','*$gp.n("extra",20000)*nights;'],['opt+=15000*','opt+=$gp.n("breakfast",15000)*'],['opt+=30000*','opt+=$gp.n("bbq",30000)*'],['opt+=40000;','opt+=$gp.n("tea",40000);'],['Math.round(stay*0.1)','Math.round(stay*$gp.n("off",10)/100)']],
   nums:{extra:'인원 추가 1명 1박',breakfast:'아침상 1명 1박',bbq:'바비큐 1박',tea:'차 자리 1회',off:'2박 이상 할인율(%)'},
   lists:{ROOMS:ROOMS({'G3.c1':'대표 사진','G3.c3':'기본 정보','G3.c4':'소개'}),G1:{label:'첫 화면 숫자'},G2:{label:'우리 집이 지키는 것'},G4:{label:'하루 시간표'},G6:FAQ}},
- 'pension-04':{...pension,thumb:'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80',file:'pension/04-couple-spa.html',title:'노을재',brand:{shop:['노을재'],address:['경상남도 남해군 어딘가']},words:['Noeuljae','NOEULJAE'],
+ 'pension-04':{...pension,file:'pension/04-couple-spa.html',title:'노을재',brand:{shop:['노을재'],address:['경상남도 남해군 어딘가']},words:['Noeuljae','NOEULJAE'],
   set:{'체크인 7일 전까지 전액, 3일 전까지 50% 환불을 예시로 안내합니다. 실제 정책은 운영 시 확정됩니다.':'체크인 7일 전까지 전액, 3일 전까지 50% 환불해 드립니다.'},
   patch:[['Math.round(room.price*1.2)','Math.round(room.price*(1+$gp.n("weekend",20)/100))'],['Math.round(roomTotal*0.1)','Math.round(roomTotal*$gp.n("off",10)/100)']],nums:{weekend:'주말에 더하는 비율(%)',off:'2박 이상 할인율(%)'},
   lists:{ROOMS:ROOMS({'G1.c1':'짧은 소개','G3.c0':'대표 사진','G3.c1':'영문 이름','G3.c3':'소개','G3.c4':'특징 (한 줄에 하나)'}),OPTS:{label:'기념일 옵션',fix:1,cols:{label:'옵션 이름',price:{label:'가격',unit:'원'},phrase:'요약 문장에 들어갈 말'}},G4:{label:'사진 띠'},G5:{label:'이용 안내'},G6:FAQ}},
- 'pension-05':{...pension,thumb:'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',file:'pension/05-family-kids.html',title:'뛰뛰하우스',set:{'뛰':'{shopInitial}'},brand:{shop:['뛰뛰하우스'],address:['경기도 가평군 어딘가']},nums:{EXTRA_PER_PERSON:'인원 추가 1명 1박'},
+ 'pension-05':{...pension,file:'pension/05-family-kids.html',title:'뛰뛰하우스',set:{'뛰':'{shopInitial}'},brand:{shop:['뛰뛰하우스'],address:['경기도 가평군 어딘가']},nums:{EXTRA_PER_PERSON:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({no:'티켓 번호',sub:'짧은 소개',age:'추천 나이',feats:'특징 (한 줄에 하나)'}),items:{label:'흐르는 띠 문구'},G1:{label:'놀 거리',cols:{c0:'사진',c1:'꼬리표'}},G2:{label:'나이별 추천'},G3:{label:'안전 안내'},G4:{label:'추가 옵션'},G5:{label:'하루 시간표'},G6:FAQ}},
- 'pension-06':{...pension,thumb:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80',file:'pension/06-laonhaje-poolvilla.html',title:'라온하제',brand:{shop:['라온하제'],email:['stay@laonhaje.example'],address:['강원특별자치도 어딘가']},words:['LAONHAJE','Laonhaje'],nums:{EXTRA:'인원 추가 1명 1박'},
+ 'pension-06':{...pension,file:'pension/06-laonhaje-poolvilla.html',title:'라온하제',brand:{shop:['라온하제'],email:['stay@laonhaje.example'],address:['강원특별자치도 어딘가']},words:['LAONHAJE','Laonhaje'],nums:{EXTRA:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({no:'번호',en:'영문 이름',spec:{label:'객실 정보',cols:{0:'항목',1:'내용'}}}),G1:{label:'첫 화면 넘김 사진',fix:1},G2:{label:'머무는 동안',cols:{c1:'영문 제목',c3:'설명'}},G3:{label:'하루 시간표',cols:{c0:'시간'}},G4:FAQ}},
- 'pension-07':{...pension,css:'body footer .notice{display:none}',thumb:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80',file:'pension/07-moonlit-garden.html',title:'달빛정원',brand:{shop:['달빛정원']},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
+ 'pension-07':{...pension,css:'body footer .notice{display:none}',file:'pension/07-moonlit-garden.html',title:'달빛정원',brand:{shop:['달빛정원']},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({'G2.c0':'대표 사진','G2.c2':'작은 제목','G2.c3':'소개','G2.c4':'특징 (한 줄에 하나)'}),G1:{label:'밤의 순서'}}},
- 'pension-08':{...pension,css:'body .hero h1{font-size:min(clamp(64px,23.5vw,400px),calc(94vw / var(--gp-n,4)))}body footer .notice{display:none}',thumb:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',file:'pension/08-soyo-stay.html',title:'소요스테이',brand:{shop:['소요스테이']},words:['SOYO'],set:{'. 단, 이 페이지는 예시 템플릿이라 실제 예약은 접수되지 않았습니다.':'.'},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
+ 'pension-08':{...pension,css:'body .hero h1{font-size:min(clamp(64px,23.5vw,400px),calc(94vw / var(--gp-n,4)))}body footer .notice{display:none}',file:'pension/08-soyo-stay.html',title:'소요스테이',brand:{shop:['소요스테이']},words:['SOYO'],set:{'. 단, 이 페이지는 예시 템플릿이라 실제 예약은 접수되지 않았습니다.':'.'},nums:{WEEKEND:'주말에 더하는 금액 (1박)',EXTRA_GUEST:'인원 추가 1명 1박'},
   lists:{ROOMS:ROOMS({code:'객실 기호','G2.c2':'영문 이름'}),G1:{label:'하지 않는 것'}}},
- 'pension-09':{...pension,thumb:'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80',file:'pension/09-sea-forest-resort.html',title:'바다숲',brand:{shop:['바다숲']},words:['BADASUP','Badasup'],nums:{EXTRA:'인원 추가 1명 1박',weekend:'주말에 더하는 비율(%)',bf:'조식 바구니 1박',bbq:'바비큐 1회',pool:'온수풀 1박'},
+ 'pension-09':{...pension,file:'pension/09-sea-forest-resort.html',title:'바다숲',brand:{shop:['바다숲']},words:['BADASUP','Badasup'],nums:{EXTRA:'인원 추가 1명 1박',weekend:'주말에 더하는 비율(%)',bf:'조식 바구니 1박',bbq:'바비큐 1회',pool:'온수풀 1박'},
   patch:[['WEEKEND = 0.2','WEEKEND = $gp.n("weekend",20)/100'],['var bf = 32000 *','var bf = $gp.n("bf",32000) *'],['won(59000)]); total += 59000','won($gp.n("bbq",59000))]); total += $gp.n("bbq",59000)'],['var pf = 40000 *','var pf = $gp.n("pool",40000) *']],
   lists:{ROOMS:ROOMS({'G2.c0':'대표 사진','G2.c1':'작은 제목','G2.c3':'소개','G2.c4':'특징 (한 줄에 하나)'}),G1:{label:'첫 화면 숫자',fact:1},DAY:{label:'하루 시간표',fix:1,cols:{label:'시간 이름'}},G4:{label:'갤러리'},G6:FAQ}},
- 'pension-10':{...pension,css:'body .hero-title{font-size:min(clamp(56px,13vw,190px),calc(80vw / var(--gp-n,3)))}',thumb:'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80',file:'pension/10-cheongunjae-private-villa.html',title:'청운재',brand:{shop:['청운재']},set:{'청운':'{shopHead}','재':'{shopTail}'},words:['CHEONGUNJAE','Cheongunjae'],nums:{EXTRA:'인원 추가 1명 1박',weekend:'주말에 더하는 비율(%)',bf:'플로팅 조식 1박',chef:'셰프 다이닝 1회',spa:'스파 1명',late:'레이트 체크아웃'},
+ 'pension-10':{...pension,css:'body .hero-title{font-size:min(clamp(56px,13vw,190px),calc(80vw / var(--gp-n,3)))}',file:'pension/10-cheongunjae-private-villa.html',title:'청운재',brand:{shop:['청운재']},set:{'청운':'{shopHead}','재':'{shopTail}'},words:['CHEONGUNJAE','Cheongunjae'],nums:{EXTRA:'인원 추가 1명 1박',weekend:'주말에 더하는 비율(%)',bf:'플로팅 조식 1박',chef:'셰프 다이닝 1회',spa:'스파 1명',late:'레이트 체크아웃'},
   patch:[['data-dot="청운재"','data-dot="처음"'],['WEEKEND = 0.2','WEEKEND = $gp.n("weekend",20)/100'],['var bf = 75000 *','var bf = $gp.n("bf",75000) *'],['won(180000)]); total += 180000','won($gp.n("chef",180000))]); total += $gp.n("chef",180000)'],['won(120000)]); total += 120000','won($gp.n("spa",120000))]); total += $gp.n("spa",120000)'],['won(60000)]); total += 60000','won($gp.n("late",60000))]); total += $gp.n("late",60000)'],['var room = ROOMS[currentRoom];','if(!ROOMS[currentRoom])currentRoom=Object.keys(ROOMS)[0];var room = ROOMS[currentRoom];']],
   lists:{ROOMS:ROOMS({'G1.c0':'대표 사진','G1.c1':'영문 제목','G1.c3':'소개'}),G2:{label:'약속'},G3:{label:'갤러리'},G4:{label:'저녁과 아침'}}},
  stay:{...pension,file:'stay/index.html',title:'물낯',category:'독채 숙소',brand:{shop:['물낯']},
   patch:[["won=d=>[5,6].includes(d.getDay())?520000:390000,full=d=>{const x=d.getDate()*7+d.getMonth()*13+d.getDay()*5;return[5,6].includes(d.getDay())?x%4!==1:x%5===0};",'won=d=>[5,6].includes(d.getDay())?$gp.n("weekend",520000):$gp.n("weekday",390000),full=d=>$gp.closed(d);'],["$('at').innerHTML='<b>견본이라 실제로 접수되지는 않아요</b>숙소에 맞춰 만들 때 네이버 예약이나 문자로 연결합니다.';$('send').disabled=true","$gp.ask($('at').innerText)"]],
   nums:{weekday:'일요일~목요일 1박',weekend:'금·토요일 1박'},extra:{CLOSED:{label:'예약이 찬 날짜',hint:'달력에서 고를 수 없게 됩니다.',f:[[0,'날짜',{t:'date'}]]}},
   lists:{G1:{label:'집 정보'},G2:{label:'요금과 취소 안내'}}},
+ ...samples({SEND_LIVE,WON_LIVE}),
  // 새 메인 3안에서 나온 견본: 꽃다발 만들기, 이름 각인, 흐르는 사진 벽
  flower:{file:'samples/flower/index.html',title:'모아꽃',category:'꽃집',schema:'Florist',brand:{shop:['모아꽃'],address:['서울시 예시구 꽃길 12, 1층']},patch:[SEND_LIVE,WON_LIVE],
   set:{'견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.':'주문을 받았어요. 확인한 뒤 연락드리겠습니다.'},names:{'BASE.n':'기본 다발 이름'},nums:{'BASE.p':'기본 다발 가격','BASE.s':'배달비'},force:['BASE.n','BASE.p','BASE.s'],
