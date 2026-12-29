@@ -134,7 +134,7 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 운영자가 결제를 연결한 페이지에서 주문하면 상품명, 금액, 연락처를 결제사 페이앱에 전달합니다. 정기 구독은 이름과 휴대폰 번호를 구독을 관리하는 동안 보관하고 해지 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 솔라피를 통해 문자로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 for (const bundle of [file, order]) execFileSync('node', ['--check', bundle]);
@@ -194,7 +194,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       s('button',{type:'submit',disabled:pending,children:pending?action+' 중…':login&&step?'로그인':last?'가입 완료':step===4&&!value.trim()?'건너뛰기':'다음'},'next')
     ]}),
     !step&&s('gp-kakao',{}),
-    login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'mailto:hello@gujopick.com',children:'초기화 문의'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
+    login?n('p',{className:'gj-login',children:step?['비밀번호를 잊으셨나요? ',s('a',{href:'/reset.html',children:'다시 정하기'})]:['아직 계정이 없나요? ',s('a',{href:'#/signup',children:'회원가입'})]}):!step&&n('p',{className:'gj-login',children:['이미 계정이 있나요? ',s('a',{href:'#/login',children:'로그인'})]})
   ]});
 }
 const JOIN_CSS=`
@@ -540,6 +540,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/paper.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html');fs.copyFileSync('qa/see.html','public/qa-see.html')

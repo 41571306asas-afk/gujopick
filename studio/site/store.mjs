@@ -14,6 +14,7 @@ import {isOrig,fit,composeOrig,reviewOrig} from './orig-model.mjs'
 import {pinned,pin} from './originals.mjs'
 import {clearPrices} from './honest.mjs'
 import {carry} from './renew.mjs'
+import {fitPaper} from './paper.mjs'
 import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
@@ -113,6 +114,7 @@ export async function siteAction(u,b){
   must(way!=='url'&&way!=='shot'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
   const pack=got.pack,pkg=spec?referPackage(spec):await getPackage(text(b.template,40)||way==='trade'&&ranked(pack)[0]);must(pkg,'견본을 다시 선택해 주세요.');must(spec||fits(pack,pkg.id||pkg.manifest.id),'이 업종은 안내 중심 견본만 쓸 수 있습니다. 다른 견본을 골라 주세요.')
   const info=cleanInfo({...(got.area?{address:got.area}:{}),...Object.fromEntries(Object.entries(b.info||{}).filter(([,v])=>v))},false),doc=way==='sample'&&b.asis===true?tryDoc(pkg,info):start(pkg,pack,{label:got.label,info}) // asis: 견본을 그대로 고쳐 보다가 저장한 경우
+  const bg=fitPaper(pkg,b.bg);if(bg)doc.theme.bg=bg
   const id='ST-'+randomUUID(),how=wayOf(doc,way),row={id,uid:u.id,rev:1,draft:doc,base:doc,schema:pkg.schema||null,live:null,history:[],at:now,...(spec?{ref:b.ref}:{})}
   const s0=(await read()).value;must(s0.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&Date.now()-Date.parse(o.date)<86400000).length<10,'오늘 만들 수 있는 홈페이지 수를 넘었습니다. 기존 홈페이지를 이어서 수정해 주세요.')
   if(pkg.kind==='orig')await pin(pkg)

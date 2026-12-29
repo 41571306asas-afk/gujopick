@@ -1,3 +1,21 @@
+// 로그인하고 보던 화면으로 돌아가기. 만들기, 견본 관리, 내 프로젝트가 로그인 화면(/#/login)으로 보낼 때 돌아올 곳을 gp-login-back 에 적어 둔다.
+// 돌아갈 수 있는 곳은 아래 네 화면뿐이고, 30분이 지나면 잊는다. 이메일은 로그인하자마자, 카카오는 인증하고 돌아온 화면에서 옮긴다.
+const gpBack=(()=>{
+ const KEY='gp-login-back',drop=()=>{try{sessionStorage.removeItem(KEY)}catch{}}
+ const to=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY)||'null');return d&&Date.now()-d.at<1800000&&/^\/(maker|maker-admin|projects|order)\.html([?#]|$)/.test(d.to)?d.to:''}catch{return ''}}
+ const go=()=>{const u=to();drop();if(!u)return false;location.replace(u);return true}
+ if(location.pathname==='/'){
+  const sign=()=>/^#\/(login|signup)/.test(location.hash),here=()=>sign()||/^#\/(mypage|admin)/.test(location.hash)
+  const look=async()=>{
+   if(!to()||!here())return
+   if(sign()&&!document.getElementById('gp-back-note')){const s=document.createElement('style');s.id='gp-back-note';const w=(/^\/maker\.html/.test(to())?'만들던 홈페이지로':'보던 화면으로')+' 바로 돌아가요.';s.textContent=`form.gp-join::before{content:"로그인하면 ${w}";display:block;margin:20px 0 28px;padding:14px 18px;border-radius:14px;background:#edf4ff;color:#1746a2;font-size:15px;font-weight:600;line-height:1.5}form.gp-join[aria-label=회원가입]::before{content:"가입하면 ${w}"}`;document.head.append(s)}
+   const d=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"getViewerAccess","p":{}}',credentials:'same-origin',cache:'no-store'}).then(r=>r.json()).catch(()=>null)
+   if(d?.user&&d.user.role!=='guest'&&here())go()
+  }
+  addEventListener('hashchange',look);look()
+ }
+ return go
+})();
 // Menu photo artifact moved to its own page; keep old hash links working.
 (()=>{const go=()=>{if(location.pathname!=='/menu-photo'&&location.hash.startsWith('#/photo'))location.replace('/menu-photo'+(location.hash.includes('jobs')?'#/my':'#/'))};addEventListener('hashchange',go);go()})();
 (()=>{
@@ -11,6 +29,7 @@
  window.gpCall=call;
  const auth=async(op,a)=>{
   const d=await call(op,a);
+  if(op!=='changePassword'&&d.user&&location.pathname==='/'&&gpBack())return new Promise(()=>{});
   return {...d,token:crypto.randomUUID(),user:d.user?.role==='owner'?{...d.user,role:'staff'}:d.user};
  };
  const api={login:a=>auth('login',a),register:a=>auth('register',a),changePassword:a=>auth('changePassword',a),

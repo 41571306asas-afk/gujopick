@@ -5,6 +5,14 @@ import {account} from '../studio/auth-recovery.mjs'
 import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
 import {follow,followRequest} from '../sales/server.mjs'
+import {getVercelOidcToken} from '@vercel/oidc'
+// 비밀번호 재설정은 우리 서버만 부를 수 있는 별도 기능으로 보낸다. 손님의 실제 주소로 시도 횟수를 센다
+const recoverOps={recoverStart:'start',recoverCheck:'check',recoverFinish:'finish',recoverLook:'look',recoverLink:'link'}
+async function recover(op,p,sid,req){
+ const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'').split(',')[0].trim()
+ const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-recover',{method:'POST',headers:{Authorization:'Bearer '+await getVercelOidcToken(),'Content-Type':'application/json'},body:JSON.stringify({op:recoverOps[op],p,sid,ip}),signal:AbortSignal.timeout(12000),redirect:'error'})
+ return {status:r.status,d:await r.json()}
+}
 export default async function handler(req,res){
  if(serviceCors(req,res,'account'))return
  res.setHeader('Cache-Control','private, no-store');
@@ -43,6 +51,11 @@ export default async function handler(req,res){
    if(op==='getViewerAccess'){const user=await identity(req);return res.json({user,isOwner:user?.role==='owner'})}
    if(['register','login','logout','guest'].includes(op))return res.json(await qaAuth(req,res,{...p,op}))
    return res.status(403).json({error:'운영 계정과 분리된 시험 환경입니다.'})
+  }
+  if(Object.hasOwn(recoverOps,op)){
+   const r=await recover(op,p,sid,req)
+   if(op==='recoverFinish'&&r.d.ok)session()
+   return res.status(r.status).json(r.d)
   }
   if(op==='register'){
    delete p.meTicket

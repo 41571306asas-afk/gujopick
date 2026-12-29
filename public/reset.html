@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>비밀번호 다시 정하기 | 구조픽</title>
+<link rel="icon" href="/favicon.ico"><style>
+@font-face{font-family:Pretendard;src:url(/assets/home/pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#191f28;font:16px/1.6 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.015em;word-break:keep-all}
+header{padding:18px 24px}header a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:750;font-size:19px}header img{width:26px;height:26px}
+main{max-width:480px;margin:0 auto;padding:36px 24px 60px}h1{margin:0 0 8px;font-size:29px;line-height:1.32;font-weight:760;letter-spacing:-.035em}main>p,form>p{margin:0 0 26px;color:#5c6573}
+label{display:block;font-size:14px;font-weight:650;color:#4b5563;margin:0 0 18px}input{display:block;width:100%;height:58px;margin-top:8px;padding:0 18px;border:0;border-radius:16px;background:#f2f4f7;color:#191f28;font-family:inherit;font-weight:500;font-size:18px}input:focus{outline:2px solid #1f62f2;background:#fff}
+#code{font-size:26px;font-weight:700;letter-spacing:.28em;text-align:center}
+button,.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;background:#1f62f2;color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer}button:disabled{background:#c9d3e3;cursor:default}button:focus-visible,.go:focus-visible,a:focus-visible{outline:3px solid #9fc0ff;outline-offset:2px}
+.soft{margin-top:10px;background:#f2f4f7;color:#333d4b}#say{min-height:26px;margin:0 0 10px;color:#c8371f;font-weight:600}.help{margin-top:30px;padding:18px 20px;border-radius:18px;background:#f7f8fa;color:#4b5563;font-size:15px}.help b{display:block;color:#191f28}.help a{color:#184fc6;font-weight:650}
+@media(max-width:480px){main{padding-top:16px}h1{font-size:26px}}
+</style></head><body>
+<header><a href="/"><img src="/brand/mark.webp?v=1" alt="" width="26" height="26">구조픽</a></header>
+<main id="app" aria-live="polite"></main>
+<script>
+(()=>{
+ const app=document.getElementById('app'),$=id=>document.getElementById(id)
+ let email='',token='',wait=0,timer
+ const call=async(op,p)=>{let r;try{r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,p})});r=await r.json()}catch{throw Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}if(r.error)throw Error(r.error);return r}
+ const help='<div class="help"><b>문자가 안 오나요?</b>카카오로 가입했다면 <a href="/#/login">카카오 로그인</a>으로 바로 들어올 수 있어요. 가입할 때 휴대폰 번호를 적지 않았거나 번호가 바뀌었다면 <a href="mailto:hello@gujopick.com?subject='+encodeURIComponent('비밀번호 재설정 요청')+'">hello@gujopick.com</a>으로 알려 주세요.</div>'
+ // 단추를 누른 동안에는 다시 누르지 못하게 하고, 오류는 단추 바로 위에 보인다
+ const wire=(fn,label)=>{const f=app.querySelector('form'),b=f.querySelector('button');f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='확인하는 중…';$('say').textContent='';try{await fn()}catch(err){if($('say'))$('say').textContent=err.message;b.disabled=false;b.textContent=label}}}
+ function start(){
+  app.innerHTML='<form novalidate><h1>비밀번호를 다시 정할게요</h1><p>가입한 이메일을 넣으면 휴대폰으로 인증번호를 보내요.</p><label>이메일<input id="mail" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com" required></label><div id="say" role="alert"></div><button>인증번호 받기</button></form>'+help
+  $('mail').value=email;$('mail').focus()
+  wire(async()=>{email=$('mail').value.trim();await call('recoverStart',{email});wait=Date.now()+60000;code()},'인증번호 받기')
+ }
+ function code(){
+  app.innerHTML='<form novalidate><h1>인증번호 6자리를 넣어 주세요</h1><p></p><label>인증번호<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label><div id="say" role="alert"></div><button>확인</button><button type="button" class="soft" id="again">인증번호 다시 받기</button></form>'+help
+  app.querySelector('form>p').textContent=email+'로 가입한 계정이 있으면, 가입할 때 적은 휴대폰 번호로 보냈어요. 5분 안에 넣어 주세요.'
+  $('code').focus();$('code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')}
+  wire(async()=>{token=(await call('recoverCheck',{email,code:$('code').value})).token;fresh()},'확인')
+  const tick=()=>{const b=$('again');if(!b)return clearInterval(timer);const left=Math.ceil((wait-Date.now())/1000);b.disabled=left>0;b.textContent=left>0?left+'초 뒤에 다시 받을 수 있어요':'인증번호 다시 받기'}
+  clearInterval(timer);timer=setInterval(tick,500);tick()
+  $('again').onclick=async()=>{const b=$('again');b.disabled=true;clearInterval(timer);b.textContent='보내는 중…';try{await call('recoverStart',{email});$('say').textContent='';$('code').value=''}catch(e){$('say').textContent=e.message}wait=Date.now()+60000;timer=setInterval(tick,500);tick()}
+ }
+ function fresh(){
+  clearInterval(timer)
+  app.innerHTML='<form novalidate><h1>새 비밀번호를 정해 주세요</h1><p>8자 이상이면 돼요. 바꾸면 다른 기기에서는 로그아웃돼요.</p><label>새 비밀번호<input id="p1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><label>한 번 더<input id="p2" type="password" autocomplete="new-password" maxlength="72" required></label><div id="say" role="alert"></div><button>비밀번호 바꾸기</button></form>'
+  $('p1').focus()
+  wire(async()=>{const a=$('p1').value;if(a.length<8)throw Error('비밀번호는 8자 이상으로 정해 주세요.');if(a!==$('p2').value)throw Error('두 비밀번호가 달라요. 다시 확인해 주세요.');await call('recoverFinish',{token,password:a});token='';done()},'비밀번호 바꾸기')
+ }
+ function done(){app.innerHTML='<h1>비밀번호를 바꿨어요</h1><p>새 비밀번호로 로그인해 주세요.</p><a class="go" href="/#/login">로그인하기</a><a class="go soft" href="https://me.gujo.me/me/dashboard">구조픽 ME로 가기</a>'}
+ function late(msg){app.innerHTML='<h1>링크를 쓸 수 없어요</h1><p></p><button type="button" id="re">처음부터 다시 하기</button>';app.querySelector('p').textContent=msg;$('re').onclick=start}
+ const got=/^#t=([a-f0-9]{64})$/.exec(location.hash)?.[1]
+ if(got){token=got;history.replaceState(null,'',location.pathname);call('recoverLook',{token}).then(r=>r.ok?fresh():late('시간이 지났거나 이미 쓴 링크예요.')).catch(e=>late(e.message))}
+ else start()
+})()
+</script></body></html>
