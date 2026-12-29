@@ -11,10 +11,13 @@
 | `api/settle.js` | 화면 요청, 결제창 결과, 페이플 알림, 하루 세 번(10:10, 13:10, 17:10) 확인 |
 | `public/me-order.html`, `public/me-settle.js`, `me-admin.html#settle` | 손님, 판매자, 총관리자 화면 |
 
+## 지금 상태 (2026-12-30)
+운영에 올라가 있고, 결제 키가 없어 화면에는 예시만 나온다. 예시는 브라우저 안에서만 움직이고 서버로 아무것도 보내지 않는다. 진짜 손님 접수에는 결제 단추가 나오지 않는다. 키를 넣고 다시 배포하면 예시가 사라지고 실제 자료가 나온다.
+
 ## 켜는 순서
-1. 이 가지를 main에 합치고 `vercel.json`의 `git` 줄을 지운다.
-2. 운영 DB에 `db/me-settle-20261230.sql`을 적용한다. 되돌리기는 `-rollback.sql`이고 판매가 생긴 뒤에는 쓸 수 없다.
-3. Supabase에 `gp-settle`을 새로 만들고(JWT 확인 끔, 서명은 함수가 확인), `gujopick-me`를 다시 배포한다.
+1. 운영 DB에 `db/me-settle-20261230.sql`이 적용돼 있는지 본다. 되돌리기는 `-rollback.sql`이고 판매가 생긴 뒤에는 쓸 수 없다.
+2. Supabase의 `gp-settle`은 JWT 확인을 끈 채로 둔다. 서명은 함수가 확인한다.
+3. `gujopick-me`를 다시 배포한다. 입금과 결제 알림을 보내는 데 필요하다.
 4. 서울 서버에 새 `public/gp-seoul.py`를 설치한다. 페이플 관리자 > 정산지급대행 이용정보에 서울 서버 IP를 White IP로 넣는다.
 5. Vercel에 `PAYPLE_*` 키를 넣는다(`pay/README.md`). 정산지급대행 계정이 따로면 `PAYPLE_HUB_CST_ID`, `PAYPLE_HUB_CUST_KEY`도 넣는다. 다시 배포하면 약관, 개인정보 안내, 기능 소개 문구가 함께 바뀐다.
 6. 페이플 관리자에 이체 알림 주소 `https://gujo.me/api/settle?hook=transfer`를 넣는다. 알림이 와도 내용은 믿지 않고 다시 조회한다.
