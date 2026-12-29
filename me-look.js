@@ -98,7 +98,6 @@ css.textContent=`
 .site.lkOn .bodytext{text-wrap:pretty;word-break:keep-all;line-height:1.6;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
 .site.lkOn .info:has(>.blockTitle):has(+.info>.bodytext){padding-bottom:0}.site.lkOn .info:has(>.blockTitle)+.info:has(>.bodytext){padding-top:2.6cqw}
 .site.lkOn .info:has(>.bodytext)+.info.linkBox{padding-top:0}
-.site.lkOn .info.row:has(>#profileShare[hidden]){justify-content:center;font-size:14px;opacity:.78;padding-bottom:10px}
 .site.lkCard a.meCard.small:not(:has(>img,small)){justify-content:center;min-height:56px;padding:4cqw;font-size:clamp(15px,4.3cqw,20px);letter-spacing:-.03em;text-align:center}
 .site.lkCard a.meCard.small:not(:has(>img,small)) i{display:none}
 .site.lkCard .cxList>a.go.custom{font-size:clamp(15px,4.2cqw,20px);letter-spacing:-.03em}

@@ -283,6 +283,28 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .site .gpCols a img,.site .gpCards a img{width:100%;height:auto;aspect-ratio:1.5}
 .meExtras{background:white;padding:15px 17px;border-radius:15px;color:#51617a;font-size:14px;line-height:1.8;margin-top:16px;border:1px solid var(--edge)}.meExtras summary{cursor:pointer;font-weight:650}
 .meStudio #addMore{background:transparent;border:1px dashed #becadb;color:#486080;border-radius:15px}
+/* 옆으로 넘어가는 사진 카드 */
+.site .cxShow{--gap:3cqw;min-width:0}
+.site .shTrack{display:flex;gap:var(--gap);position:relative;margin-inline:-6cqw;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-user-select:none;user-select:none}
+.site .shTrack::-webkit-scrollbar{display:none}.site .shTrack.still{scroll-snap-type:none;scroll-behavior:auto}
+.site .shCard{flex:0 0 76cqw;position:relative;display:block;aspect-ratio:1;overflow:hidden;scroll-snap-align:center;border-radius:min(var(--rad,24px),28px);background:color-mix(in srgb,var(--ink) 8%,transparent);color:#fff;text-align:start;-webkit-tap-highlight-color:transparent}
+.site .cxShow.one .shTrack{margin:0}.site .cxShow.one .shCard{flex-basis:100%}
+.site .shCard>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0}
+.site .shSay{position:absolute;inset:auto 0 0;display:grid;gap:1.1cqw;padding:22cqw 5.4cqw 5.2cqw;background:linear-gradient(#0000,#0009 48%,#000d);text-shadow:0 1px 10px #0006}
+.site .shSay b{font-size:clamp(17px,5.3cqw,27px);font-weight:750;line-height:1.32;letter-spacing:-.04em;word-break:keep-all;text-wrap:balance}
+.site .shSay span{font-size:clamp(12.5px,3.5cqw,17px);line-height:1.5;letter-spacing:-.02em;opacity:.86;white-space:pre-line;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.site .shNav{display:flex;align-items:center;justify-content:center;position:relative;min-height:36px;margin-top:4px}
+.site .shNav>div{display:flex}.site .shNav button{background:none;border:0;padding:0;color:inherit;box-shadow:none;min-height:0}
+.site .shDot{height:32px;padding:0 4px!important;display:grid;place-items:center}
+.site .shDot::before{content:"";grid-area:1/1;width:7px;height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 20%,transparent);transition:width .3s}
+.site .shDot.on::before{width:26px}.site .shDot i{grid-area:1/1;justify-self:start;width:0;height:7px;border-radius:9px;background:var(--btn,var(--pop))}
+.site .shDot.on i{width:26px}.site .cxShow.auto .shDot.on i{animation:shFill var(--t) linear both;animation-play-state:paused}
+.site .cxShow.auto.seen:not(.held,.off) .shDot.on i{animation-play-state:running}
+@keyframes shFill{from{width:7px}to{width:26px}}
+.site .shStop{position:absolute;right:0;width:36px;height:36px;display:grid;place-items:center;opacity:.4}
+.site .shStop::before{content:"";width:9px;height:11px;border:solid currentColor;border-width:0 3px;box-sizing:border-box}
+.site .cxShow.off .shStop::before{border-width:5.500px 0 5.500px 9px;border-color:transparent transparent transparent currentColor}
+@media(hover:hover){.site .shTrack{cursor:grab}.site .shTrack.still{cursor:grabbing}.site .shStop:hover{opacity:.8}}
 .meStudio #deck .meToggle{margin-right:4px}.site .cxSlides>div{flex:0 0 90%;scroll-snap-align:start}
 /* Shared profile components, including the editor preview */
 .meStudio #stage{background:#f4f5f7}
@@ -328,7 +350,14 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .site .cx[data-section="faq"] summary::after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px;opacity:.6}
 .site .cx[data-section="faq"] details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .site .cx[data-section="faq"] .cxPre{margin:0 0 16px;font-size:14px;opacity:.8;line-height:1.7}
-.site .badge{font-size:12px;font-weight:550;opacity:.8;padding:24px 8px}
+.site .badge{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:calc(100% - 32px);margin:26px auto 30px;padding:12px 18px 12px 15px;border-radius:99px;font-size:13px;font-weight:650;letter-spacing:-.03em;line-height:1.3;color:#14181f;background:#fff;box-shadow:0 0 0 1px #0a10240d,0 4px 16px #0a102414;text-shadow:none}
+.site .badge>b{flex:none;width:20px;height:20px;font-size:0;background:url("/brand/mark.webp?v=1") center/contain no-repeat}.site .badge>i{display:none}
+.site .badge:has(+.footNote){margin-bottom:0}
+.site .footShare{display:flex;justify-content:center;padding:18px 0 4px}.site .footShare:has(>[hidden]){display:none}
+.site .footLinks{display:flex;flex-wrap:wrap;justify-content:center;padding:26px 16px 0;font-size:13px;letter-spacing:-.02em}
+.site .footLinks>*{padding:8px 12px;min-height:36px;background:none;border:0;color:inherit;font:inherit;text-decoration:none;opacity:.72;position:relative}
+.site .footLinks>*+*::before{content:"";position:absolute;left:0;top:13px;height:10px;width:1px;background:currentColor;opacity:.35}
+.site .footNote{display:block;text-align:center;color:inherit;opacity:.6;padding:16px 24px 28px;font-size:11px;line-height:1.5;word-break:keep-all}
 .site.minimal .hero>img{width:clamp(94px,30cqw,158px);height:clamp(94px,30cqw,158px)}
 .site.minimal .hero .names{width:100%}
 .site.minimal .names .subname{justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:500}
@@ -596,8 +625,8 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=6"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=13"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=14"><\/script>')</script>
+<script src="/me-look.js?v=7"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=13"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=15"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1164,7 +1193,7 @@ const cxDefs={
  group:['링크 모음','☷',[cxTitle,['layout','링크 배치',10,['목록','2열','3열','가로 넘김','큰 카드']]], [cxLabel,cxUrl,[...cxPhoto,true]],12],
  sns:['SNS 모음','＠',[cxTitle,['layout','모양',6,['아이콘','글자'],true]],[['network','채널',24,['Instagram','Threads','YouTube','TikTok','X','Facebook','LinkedIn','Pinterest','카카오톡','네이버 블로그','네이버 스토어','블로그','홈페이지','기타']],cxUrl],12],
  imageLink:['사진 링크','▧',[cxLabel,cxPhoto,cxUrl,cxAlt]],
- slider:['슬라이드','▥',[cxTitle,['auto','자동 넘김',6,['수동','3초','5초','8초']]],[cxPhoto,cxAlt,[...cxUrl,true]],6],
+ slider:['슬라이드','▥',[cxTitle,['auto','자동 넘김',6,['수동','3초','5초','8초']]],[cxPhoto,['alt','사진 위 글',100,'cap',true],[...cxUrl,true]],6],
  beforeAfter:['전후 비교','◧',[cxTitle,['left','비교 전 사진',155000,'photo'],['right','비교 후 사진',155000,'photo'],cxAlt]],
  contact:['전화·문자','☎',[cxTitle,cxPhone,['method','연락 방식',12,['전화와 문자','전화만','문자만']]]],
  mail:['이메일','✉',[cxTitle,cxEmail,['subject','메일 제목',100,'text',true]]],
@@ -1257,6 +1286,7 @@ function contentValid(b){
 function contentDetails(b){
  const [name,icon,fields,items,limit]=cxDefs[b.kind]
  const d=b.data||(b.data={})
+ if(b.kind==='slider'&&!d.items&&!d.auto)d.auto='3초'
  if(items&&!d.items)d.items=[{}]
  if(!b.label)b.label=d.label||name
  const input=(r,x,n)=>{
@@ -1265,6 +1295,7 @@ function contentDetails(b){
   const l=esc(label)+(opt?' (선택)':'')
   if(t==='pdf')return '<label>'+l+(x[k]?' · 첨부됨':'')+'<input type="file" accept="application/pdf" '+key+'></label><small>유료 자료나 개인정보는 첨부하지 마세요.</small>'
   if(t==='photo')return '<label>'+l+(x[k]?'<img class="cxThumb" alt="'+esc(label)+'" src="'+v+'">':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" '+key+'></label>'
+  if(t==='cap'){const [head,more]=capText(x[k]),at='data-cxcap="'+k+'" data-cxindex="'+n+'"';return '<label>사진 위 제목 (선택)<input type="text" '+at+' maxlength="34" placeholder="예) 봄 신메뉴 출시" value="'+esc(head)+'"></label><label>사진 위 설명 (선택)<textarea '+at+' rows="2" maxlength="64">'+esc(more)+'</textarea></label>'}
   if(t==='rich'||t==='area')return (t==='rich'?'<div class="row"><button type="button" data-format="**">굵게</button><button type="button" data-format="__">밑줄</button><button type="button" data-format="~~">취소선</button><button type="button" data-format="==">형광펜</button></div>':'')+'<label>'+l+'<textarea '+key+' rows="'+(t==='rich'?7:3)+'" maxlength="'+len+'">'+v+'</textarea></label>'
   if(Array.isArray(t))return '<label>'+l+'<select '+key+'>'+t.map(v=>'<option'+(x[k]===v?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'
   const type=['time','datetime-local','tel','email'].includes(t)?t:'text'
@@ -1272,6 +1303,8 @@ function contentDetails(b){
  }
  return '<div class="cxEd">'+fields.map(r=>input(r,d,-1)).join('')+(items?d.items.map((x,i)=>'<div class="cxRow"><div class="row"><b>항목 '+(i+1)+'</b><button type="button" data-cxmove="'+i+'" '+(i?'':'disabled')+'>↑ 위로</button><button type="button" data-cxdel="'+i+'" '+(d.items.length>1?'':'disabled')+'>삭제</button></div>'+items.map(r=>input(r,x,i)).join('')+'</div>').join('')+'<button type="button" data-cxadd '+(d.items.length>=limit?'disabled':'')+'>＋ 항목 추가 ('+d.items.length+'/'+limit+')</button>':'')+'<small data-cxhint role="status"></small></div>'
 }
+// 사진 위 글: 첫 줄은 제목, 다음 줄부터는 설명
+function capText(v){const [head,...more]=String(v||'').split('\u2028');return [head,more.join('\n')]}
 function bindContent(b,el){
  const [name,icon,fields,items,limit]=cxDefs[b.kind],d=b.data
  const redraw=()=>{deck();refresh()}
@@ -1306,6 +1339,10 @@ function bindContent(b,el){
    el.querySelector('[data-cxhint]').textContent=cxRules(r,t.value.trim())?'':r[1]+' 값을 확인해 주세요.'
   }
  })
+ el.querySelectorAll('[data-cxcap]').forEach(t=>t.oninput=()=>{
+  const {cxcap,cxindex}=t.dataset,all=[...el.querySelectorAll('[data-cxcap="'+cxcap+'"][data-cxindex="'+cxindex+'"]')].map(n=>n.value.trim().replace(/\s*\n\s*/g,'\u2028'))
+  d.items[+cxindex][cxcap]=all.filter(Boolean).join('\u2028')
+ })
  const add=el.querySelector('[data-cxadd]')
  if(add)add.onclick=()=>{if(d.items.length<limit){d.items.push({});redraw()}}
  el.querySelectorAll('[data-cxdel]').forEach(btn=>btn.onclick=()=>{d.items.splice(+btn.dataset.cxdel,1);redraw()})
@@ -1325,6 +1362,47 @@ const cxCss=document.createElement('style')
 cxCss.textContent='.cxIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}.cxSns{display:grid;place-items:center;width:46px;height:46px;color:inherit}.site .cxSns img{display:block;width:44px;height:44px;margin:0;border-radius:0;object-fit:contain}.cxEd{font-size:14px}.cxEd .cxRow{background:#f8fafc;border-radius:14px;padding:12px;margin:12px 0}.cxEd .cxRow input,.cxEd .cxRow textarea,.cxEd .cxRow select{background:#fff}.cxEd input,.cxEd select{min-width:0;max-width:100%}.cxEd [data-cxhint]{color:#ab370b}.cxThumb{margin:6px 0;max-height:135px;border-radius:10px;object-fit:contain}.site .cx{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4cqw;font-size:clamp(13px,4cqw,23px)}.cx h3,.cx ol,.cx ul{margin:0}.cx h3{font-size:1.19em;letter-spacing:-.04em}.cx .cxNote{font-size:.83em;opacity:.83;white-space:pre-line}.cx .cxPre{white-space:pre-wrap}.cx .cxCard{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4cqw;border-radius:4cqw;display:grid;gap:2.5cqw;min-width:0}.cx summary{cursor:pointer;font-weight:700}.cx summary+div{margin-top:3cqw}.cx .cxTitle{font-weight:800}.cx mark{color:var(--contrast);background:var(--pop)}.cx .cxAction{background:var(--pop);color:var(--contrast);display:block;width:100%;font-size:1em;text-align:center;border-radius:3cqw;font-weight:700;padding:3cqw}.cx .cxOutline{border-radius:12px;padding:2.5cqw 3.5cqw;border:1px solid currentColor;display:inline-flex;justify-content:center;font-weight:650;align-items:center;gap:6px}.cx .cxFlex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}.cx .cxList{display:grid;gap:2.6cqw}.cx .cxGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}.cx .cxQuote{margin:0;border-left:3px solid var(--pop);padding:2cqw 4cqw;font-family:Georgia,serif;font-size:1.3em;white-space:pre-line}.cx .cxImage,.cx iframe,.cx video{border-radius:3cqw}.cx .cxSlides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2cqw;scrollbar-width:none}.cx .cxSlides>*{flex:0 0 100%;scroll-snap-align:start}.cx .cxSlides img{aspect-ratio:4/3}.cx audio,.cx video{width:100%;min-width:0}.cx .cxCompare{position:relative;border-radius:12px;overflow:hidden}.cx .cxCompare img{aspect-ratio:4/3}.cx .cxCompare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.cx input[type=range]{padding:0;accent-color:var(--pop)}.cx .cxTimeline{border-left:2px solid var(--pop);padding-left:4cqw}.cx .cxDigits{display:block;font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums}.site .info:has(>.cxSpace){padding-block:0}.site .cx audio{max-width:100%}.site .cx details,.site .cx .cxTimeline{min-width:0}.site .cx iframe.cxMap{aspect-ratio:4/3}.site .cx iframe.cxMusic{height:165px;aspect-ratio:auto}.site .cx .cxAd{font-size:.87em;font-weight:700}.site .cx .cxFind{color:#1b2638;font-size:16px}.cx .cxTime{letter-spacing:.04em;font-size:.84em;font-weight:700}.site .cx input[type=search]{min-width:0}.site .cx>.cxCard>.row{flex-wrap:wrap}.site .cx .cxAct{font-size:1.15em;padding:0 8px;min-height:38px}.site .cx button.cxCard{text-align:inherit;color:inherit}.site .cx .go{margin:0;min-width:0}.site .cx .cxList .cxCard{overflow-wrap:anywhere}'
 document.head.append(cxCss)
 
+// 옆으로 넘어가는 사진 카드: 가운데 한 장, 양옆은 살짝. 끝에서 처음으로 이어지고, 채워지는 점이 다음 장으로 넘긴다
+const cxSeen={}
+function cxShow(c){
+ const track=c.firstElementChild,real=[...track.children],n=real.length
+ track.querySelectorAll('img').forEach(i=>{i.draggable=false})
+ if(n<2){c.classList.add('one');return}
+ const id=c.closest('[data-cxblock]')?.dataset.cxblock||'',twin=i=>{const k=real[(i+n*2)%n].cloneNode(true);k.inert=true;k.setAttribute('aria-hidden','true');return k}
+ track.prepend(twin(-2),twin(-1));track.append(twin(0),twin(1))
+ track.querySelectorAll('img').forEach(i=>i.loading='eager')
+ const cards=[...track.children],calm=matchMedia('(prefers-reduced-motion: reduce)').matches,auto=calm?0:+c.dataset.auto
+ const left=i=>cards[i+2].offsetLeft-(track.clientWidth-cards[i+2].offsetWidth)/2
+ const near=()=>{let best=0,gap=1e9;for(let i=-2;i<n+2;i++){const g=Math.abs(left(i)-track.scrollLeft);if(g<gap){gap=g;best=i}}return best}
+ const nav=document.createElement('div');nav.className='shNav'
+ nav.innerHTML='<div>'+real.map((_,i)=>'<button type="button" class="shDot" aria-label="'+(i+1)+'번째 사진"><i></i></button>').join('')+'</div>'+(auto?'<button type="button" class="shStop" aria-label="자동 넘김 멈추기"></button>':'')
+ c.append(nav);c.style.setProperty('--t',(auto||1)+'s');c.classList.toggle('auto',!!auto)
+ const dots=[...nav.querySelectorAll('.shDot')];let now=-1,wait=0,held=false
+ const jump=i=>{track.classList.add('still');track.scrollLeft=left(i);track.offsetWidth;track.classList.remove('still')}
+ const mark=i=>{i=(i+n)%n;if(i===now)return;now=cxSeen[id]=i;dots.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-current',k===i)})}
+ const go=i=>{if(!track.clientWidth)return;mark(i);track.scrollTo({left:left(i),behavior:calm?'auto':'smooth'})}
+ const settle=()=>{if(held||!track.clientWidth)return;const i=near();if(i<0||i>=n)jump((i+n)%n);mark(i)}
+ track.addEventListener('scroll',()=>{clearTimeout(wait);wait=setTimeout(settle,110)},{passive:true})
+ dots.forEach((x,i)=>x.onclick=()=>go(i))
+ // 점이 다 채워지면 다음 장으로. 손을 대거나 화면 밖에 있으면 채우기를 멈춘다
+ nav.addEventListener('animationend',e=>{if(e.target.parentNode===dots[now]&&!held)go(near()+1)})
+ const hold=v=>{held=v;c.classList.toggle('held',v);if(!v){clearTimeout(wait);wait=setTimeout(settle,160)}}
+ track.addEventListener('touchstart',()=>hold(true),{passive:true})
+ for(const e of ['touchend','touchcancel'])track.addEventListener(e,()=>hold(false),{passive:true})
+ const stop=nav.querySelector('.shStop');if(stop)stop.onclick=()=>{const off=c.classList.toggle('off');stop.setAttribute('aria-label',off?'자동 넘김 다시 시작':'자동 넘김 멈추기')}
+ if(pub){
+  // PC에서는 마우스로 끌어서 넘긴다
+  let from=null,moved=false
+  track.addEventListener('dragstart',e=>e.preventDefault())
+  track.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button){from={x:e.clientX,left:track.scrollLeft,i:near()};moved=false}})
+  addEventListener('pointermove',e=>{if(!from)return;const dx=e.clientX-from.x;if(!moved&&Math.abs(dx)<5)return;moved=true;if(!held){hold(true);track.classList.add('still')}track.scrollLeft=from.left-dx})
+  addEventListener('pointerup',e=>{if(!from)return;const dx=e.clientX-from.x,i=from.i;from=null;if(!moved)return;track.classList.remove('still');hold(false);go(i+(dx<-40?1:dx>40?-1:0))})
+  track.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true)
+ }
+ new IntersectionObserver(([e])=>c.classList.toggle('seen',e.isIntersecting),{threshold:.35}).observe(track)
+ const start=()=>{if(track.clientWidth)jump(now<0?Math.min(cxSeen[id]||0,n-1):now)}
+ mark(Math.min(cxSeen[id]||0,n-1));start();new ResizeObserver(start).observe(track)
+}
 function contentRender(b,doc,s){
  let d
  try{d=cleanContent(b).data}catch{return pub?'':'<div class="cx"><div class="cxCard cxNote">'+esc(contentNames[b.kind])+' 입력을 마치면 여기에 표시돼요.</div></div>'}
@@ -1352,8 +1430,13 @@ function contentRender(b,doc,s){
  case 'group':value=title+list(x=>action(x.url,(x.photo?img(x.photo,''):'')+'<span>'+esc(x.label)+'</span> <b>↗</b>','go '+(s.shape==='line'?'':'custom '+s.shape)),({목록:'cxList','2열':'gpCols','3열':'gpCols gpThree','가로 넘김':'gpStrip','큰 카드':'gpCards'})[d.layout]||'cxList');break
  case 'sns':value=title+(d.layout==='아이콘'?list(x=>'<a class="cxSns" href="'+esc(x.url)+'" data-id="'+esc(b.id)+'" aria-label="'+esc(x.network)+'"'+rel+'>'+snsIcon(x.network)+'</a>','cxIcons'):list(x=>action(x.url,esc(x.network)+' ↗','cxOutline'),'cxFlex'));break
  case 'imageLink':value=action(url,img(d.photo,d.alt||d.label)+'<div class="row">'+itemTitle(d.label)+'<span>↗</span></div>','cxList');break
- case 'slider':value=title+'<div class="cxCarousel" data-auto="'+(parseInt(d.auto)||0)+'">'+list(x=>x.url?action(x.url,img(x.photo,x.alt),'cxSlide'):img(x.photo,x.alt),'cxSlides')+
- (gallery.length>1?'<div class="row"><button type="button" class="cxAct" aria-label="이전 사진">←</button><span class="cxTime">1 / '+gallery.length+'</span><button type="button" class="cxAct" aria-label="다음 사진">→</button></div>':'')+'</div>';break
+ case 'slider':{
+  const slide=x=>{
+   const [head,more]=capText(x.alt),say=head?'<span class="shSay"><b>'+esc(head)+'</b>'+(more?'<span>'+esc(more)+'</span>':'')+'</span>':'',inner=img(x.photo,'')+say
+   return x.url?action(x.url,inner,'shCard'):'<div class="shCard">'+inner+'</div>'
+  }
+  value=title+'<div class="cxShow" data-auto="'+(parseInt(d.auto)||0)+'" role="group" aria-label="'+esc(d.label||'사진 슬라이드')+'"><div class="shTrack">'+gallery.map(slide).join('')+'</div></div>';break
+ }
  case 'beforeAfter':value=title+'<div class="cxCompare">'+img(d.left,(d.alt||'')+' 비교 전')+img(d.right,(d.alt||'')+' 비교 후')+'</div><input type="range" aria-label="비교 전후 경계" min="0" max="100" value="50" data-cxrange><div class="row cxTime"><span>비교 전</span><span>비교 후</span></div>';break
  case 'contact':value=title+card(itemTitle(d.phone)+'<div class="cxFlex">'+(d.method!=='문자만'?action('tel:'+tel,'전화하기','cxOutline'):'')+(d.method!=='전화만'?action('sms:'+tel,'문자 보내기','cxOutline'):'')+'</div>');break
  case 'mail':value=title+action('mailto:'+d.email+(d.subject?'?subject='+encodeURIComponent(d.subject):''),esc(d.email)+' ↗','cxOutline');break
@@ -1459,26 +1542,7 @@ function contentAfter(root,d,slug){
   field.nextElementSibling.textContent=query?count+'개 블록을 찾았어요.':''
  })
  many('[data-cxrange]').forEach(input=>input.oninput=()=>input.previousElementSibling.lastChild.style.clipPath='inset(0 0 0 '+Number(input.value)+'%)')
- many('.cxCarousel').forEach(c=>{
-  const slides=c.firstElementChild
-  if(slides.children.length<2)return
-  const [back,next]=c.querySelectorAll('button')
-  const n=slides.children.length,at=()=>Math.round(slides.scrollLeft/(slides.scrollWidth-slides.clientWidth||1)*(n-1))
-  function turn(dir){
-   const target=(at()+dir+n)%n
-   slides.scrollTo({left:target*(slides.scrollWidth-slides.clientWidth)/(n-1),behavior:'smooth'})
-  }
-  back.onclick=()=>turn(-1);next.onclick=()=>turn(1)
-  if(+c.dataset.auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   let run=true
-   const pause=document.createElement('button');pause.type='button';pause.className='cxAct';next.after(pause)
-   const stop=()=>{run=false;pause.textContent='재생'}
-   pause.textContent='정지';pause.onclick=()=>{run=!run;pause.textContent=run?'정지':'재생'}
-   slides.addEventListener('pointerdown',stop);back.addEventListener('click',stop);next.addEventListener('click',stop)
-   const timer=setInterval(()=>{if(!c.isConnected)return clearInterval(timer);if(run&&!document.hidden&&slides.clientWidth&&c.getBoundingClientRect().top<innerHeight&&c.getBoundingClientRect().bottom>0)turn(1)},+c.dataset.auto*1000)
-  }
-  slides.onscroll=()=>c.querySelector('.cxTime').textContent=(at()+1)+' / '+n
- })
+ many('.cxShow').forEach(cxShow)
  clearInterval(cxClock)
  const clocks=many('[data-cxdate]')
  if(clocks.length){
@@ -2974,8 +3038,8 @@ function draw(d,slug){
  const size=Math.min(22,170/Math.max(1,d.en.length))
  $('screen').innerHTML='<article class="site '+esc(d.theme)+'"><div class="hero"><img alt="'+esc(d.name)+'" src="'+esc(d.photo)+'"><div class="row micro"><span>@'+esc(slug)+'</span><span class="star" hidden></span></div><div class="names"><div class="big" style="font-size:'+Math.max(7,size)+'cqw">'+esc(d.en)+'</div><div class="row subname"><span>'+esc([d.name,d.job].filter(Boolean).join(' · '))+'</span><span class="micro">'+esc(d.city)+'</span></div></div></div>'+
  sorted(d.blocks||legacy(d)).map(b=>renderBlock(b,d,s)).join('')+
- (pub?'<div class="info row"><a href="/photo?mode=invite">친구랑 AI 네컷 찍기 ↗</a><button id="profileShare" class="share">공유하기</button></div><div class="row" style="justify-content:center;gap:20px;font-size:14px"><button id="qr">QR 저장 ↓</button><button id="story">스토리 저장 ↓</button></div><small style="text-align:center;color:inherit;opacity:.75;padding:12px 18px 0;font-size:11px">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용해요.</small>':'')+
- '<a class="badge" rel="nofollow" href="'+(pub&&!demo?esc(meVia(slug,'profile')):'/me/editor')+'"><b>✳</b> 나도 무료 페이지 만들기 · 구조픽 ME ↗</a></article>'
+ (pub?'<div class="footShare"><button id="profileShare" class="share">공유하기</button></div><div class="footLinks"><button id="qr">QR 저장</button><button id="story">스토리 저장</button><a href="/photo?mode=invite">AI 네컷 찍기</a></div>':'')+
+ '<a class="badge" rel="nofollow" href="'+(pub&&!demo?esc(meVia(slug,'profile')):'/me/editor')+'"><b>✳</b> 나도 무료 페이지 만들기 · 구조픽 ME<i> ↗</i></a>'+(pub?'<small class="footNote">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용해요.</small>':'')+'</article>'
  paint(s)
  const root=$('screen').querySelector('.site')
  if(s.hideBadge)root.querySelector('.badge')?.remove()
@@ -3087,7 +3151,8 @@ function refresh(){syncStudio();
  $('portrait').src=photo||sample.photo
  if(empty){Object.assign(d,sample);d.blocks=[...blocks,unit("link",sample.links[0])]}
  else {d.photo=photo||sample.photo;d.name=d.name||'내 이름';d.en=d.en||'Your Name'}
- draw(d,$('handle').value||'harin')
+ // 다시 그리는 동안 사진 크기가 바뀌어도 보던 자리를 지킨다
+ const box=$('screen'),y=box.scrollTop;draw(d,$('handle').value||'harin');if(box.scrollTop!==y)box.scrollTop=y
 }
 function switchTo(k){
  theme=k;syncStyle()

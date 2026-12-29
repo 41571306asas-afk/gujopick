@@ -784,6 +784,7 @@ function deck(){
   el.append(tail)
  })
  if(X.opened)profile=false
+ sayWhere()
  pill.querySelector('[data-p=dup]').disabled=!!X.blocks.find(b=>b.id===X.opened&&X.single(b.kind))
  arrange(false);drawPlan()
 }
@@ -815,9 +816,15 @@ function palette(at){
  insertAt=Number.isInteger(at)?at:null;tool('add')
  if(!small.matches)$('findBlock').focus({preventScroll:true})
 }
+// 새 블록이 들어갈 자리: 지금 고른 블록 바로 아래. 목록을 열어 둔 채 다른 블록을 골라도 따라간다
+const spot=()=>insertAt??(X.opened?X.blocks.findIndex(b=>b.id===X.opened)+1:X.blocks.length)
+function sayWhere(){
+ const p=flyBox.querySelector('.where');if(!p)return
+ const at=spot(),prev=X.blocks[at-1]
+ p.innerHTML=(at>=X.blocks.length?'맨 아래에 들어가요.':at===0?'맨 위에 들어가요.':'<b>'+esc(X.names[prev.kind])+'</b> 아래에 들어가요.')+(small.matches?'':' 휴대폰으로 끌어도 돼요.')
+}
 function listBlocks(){
- const after=insertAt??(X.opened?X.blocks.findIndex(b=>b.id===X.opened)+1:X.blocks.length),prev=X.blocks[after-1]
- flyBox.innerHTML='<h3>블록 넣기</h3><p class="where">'+(after>=X.blocks.length?'맨 아래에 들어가요.':after===0?'맨 위에 들어가요.':'<b>'+esc(X.names[prev.kind])+'</b> 아래에 들어가요.')+(small.matches?'':' 휴대폰으로 끌어도 돼요.')+'</p><div class="libFind">'+svg(P.find)+'<input aria-label="블록 찾기" placeholder="예약, 지도, 음악" id="findBlock"></div><div id="options"></div>'
+ flyBox.innerHTML='<h3>블록 넣기</h3><p class="where"></p><div class="libFind">'+svg(P.find)+'<input aria-label="블록 찾기" placeholder="예약, 지도, 음악" id="findBlock"></div><div id="options"></div>'
  const show=()=>{
   const q=$('findBlock').value.toLowerCase().replace(/\s/g,'')
   const cell=k=>{const used=X.single(k)&&X.blocks.some(b=>b.kind===k);return '<button type="button" data-kind="'+k+'" title="'+esc(K[k]?.[2]||'')+'" '+(used?'disabled':'')+'>'+tile(k)+'<b>'+esc(X.names[k])+'</b></button>'}
@@ -827,12 +834,12 @@ function listBlocks(){
    return html?'<div class="libGroup">'+t+'</div><div class="libGrid">'+html+'</div>':''
   }).join('')||'<p class="hint">맞는 블록이 없어요. 다른 말로 찾아보세요.</p>'
  }
- $('findBlock').oninput=e=>{e.stopPropagation();show()};show()
+ $('findBlock').oninput=e=>{e.stopPropagation();show()};show();sayWhere()
  const put=(k,at)=>{const b=X.unit(k,{data:{}});if(k==='guest')b.label='방명록';profile=false;X.insertPaletteBlock(b,at);insertAt=null;arrange(true);if(!small.matches)listBlocks()}
  $('options').onclick=e=>{
   if(flyBox.dataset.skip)return
   const o=e.target.closest('[data-outer]')?.dataset.outer;if(o)return X.sellerImport(o==='smart')
-  const k=e.target.closest('[data-kind]')?.dataset.kind;if(k)put(k,after)
+  const k=e.target.closest('[data-kind]')?.dataset.kind;if(k)put(k,spot())
  }
  // 휴대폰으로 끌어 넣기
  $('options').onpointerdown=e=>{
