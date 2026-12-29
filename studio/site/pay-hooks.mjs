@@ -15,7 +15,9 @@ const wear=[
  [new RegExp('<button class="cta">\\$\\{\\$gp\\.t\\("j\\d+","주문 문의 보내기"\\)\\}</button>'),()=>'<button class="cta">${window.$gpPay?$gpPay.btn(sum()+fee()):$gp.t("pay","주문 문의 보내기")}</button>',1],
  [/<label style="display:flex;gap:10px;align-items:center;margin:14px 0"><input type="checkbox" required/,()=>'<label style="display:${window.$gpPay?"none":"flex"};gap:10px;align-items:center;margin:14px 0"><input type="checkbox" ${window.$gpPay?"":"required"}',1]
 ]
+const roomOnly=(at,n)=>[[/SEND\(\{name:\$\('nm'\)/,m=>back+"{r:ROOM["+at+"].n,a:'',b:"+n+",o:[],n:$('nm').value,p:$('ph').value,m:$('mm').value,rooms:ROOM.map(r=>[r.n,r.p])}))return;"+m]]
 const HOOK={
+ curtain:roomOnly('at',1),keyrack:roomOnly('at',1),lightup:roomOnly('pick','nights'),
  table:bag,grocer:bag,closet:bag,scene:bag,fashion:wear,'wear-hood':wear,'wear-knit':wear,'wear-tailor':wear,'wear-used':wear,'wear-denim':wear,
  flower:send(/SEND\(\{name:\$\('nm'\)/,"made===null?[...(BASE.p?[[BASE.n,'',1,BASE.p,'']]:[]),...FLOWERS.map((f,i)=>[f.n,'',picked.filter(x=>x===i).length,f.p,f.k]).filter(x=>x[2])]:[[MADE[made].n,'',1,MADE[made].p,MADE[made].k]]","{n:$('nm').value,p:$('ph').value,w:$('when').textContent,c:$('note').value,how:way()?'ship':'pickup'}"),
  engrave:send(/SEND\(\{name:\$\('who'\)/,"[[ITEMS[now].n,'새길 말 '+word()+', '+FONTS[font].n,+$('qn').value,ITEMS[now].p,ITEMS[now].k]]","{n:$('who').value,p:$('tel').value}"),
@@ -38,7 +40,7 @@ const VIEW={
  table:{btn:['#of [type=submit]','#cs']},grocer:{btn:['#of [type=submit]','#cs']},closet:{btn:['#of [type=submit]','#cs']},scene:{btn:['#of [type=submit]','#cs']},
  flower:{btn:['#form [type=submit]','#sum']},engrave:{btn:['#form [type=submit]','#st']},classes:{btn:['#db','#db']},night:{btn:['#tf [type=submit]','#ts']},
  ember:{card:'#pg>div'},plates:{card:'#pg>div'},reps:{card:'#pg>div'},onair:{card:'#pg>div'},floors:{card:'#pg>div',term:'#sw [aria-pressed=true]'},
- ...Object.fromEntries(Object.entries({'pension-01':'#bookForm [type=submit]','pension-02':'#reserveBtn,#mBtn','pension-03':'#calcForm [type=submit]','pension-04':'#bookBtn','pension-05':'#reserveBtn','pension-06':'#bbBtn','pension-07':'#bookForm [type=submit]','pension-08':'#bookForm [type=submit]','pension-09':'#bookSubmit','pension-10':'#sheetSubmit',stay:'#send'}).map(([k,go])=>[k,{go}]))
+ ...Object.fromEntries(Object.entries({'pension-01':'#bookForm [type=submit]','pension-02':'#reserveBtn,#mBtn','pension-03':'#calcForm [type=submit]','pension-04':'#bookBtn','pension-05':'#reserveBtn','pension-06':'#bbBtn','pension-07':'#bookForm [type=submit]','pension-08':'#bookForm [type=submit]','pension-09':'#bookSubmit','pension-10':'#sheetSubmit',stay:'#send',curtain:'#tf [type=submit]',keyrack:'#tf [type=submit]',lightup:'#tf [type=submit]'}).map(([k,go])=>[k,{go}]))
 }
 // 업종을 바꾸면 '문의' 말로 바뀌는 자리. 결제를 켜면 견본에 있던 주문 말로 되돌린다.
 const WORDS=new Set(['장바구니','장바구니,','주문하기','받는 주소','더 담으면 배송비가 없어요','배송비 없이 보내 드려요','주문','배송비','더 담으면 무료 배송','무료 배송이 적용됐어요','무료','바로 구매','부터 무료 배송','부터 무료 배송이고,','그 아래 금액은 배송비 3,000원이 붙습니다.','주문서','주문 상품','상품 금액','결제 금액','받는 분','이대로\n새겨 주세요','묶음 할인','% 할인','묶어서 신청하기','수강 신청하기'])
@@ -75,7 +77,7 @@ export function payBoot(P){
  // 화면에서 고른 내용은 주소의 # 뒤에만 싣는다. # 뒤는 서버로 전송되지 않고, 결제 화면은 열리자마자 주소에서 지운다.
  const go=o=>{
   if(P.edit){say('편집 화면에서는 결제 화면이 열리지 않습니다. 미리보기나 공개한 주소에서 확인해 주세요.');return true}
-  const to=(P.base||location.origin)+'/buy.html#'+b64({k:P.key||'',...(P.demo?{demo:1,shop:P.shop||'',back:location.protocol==='about:'?'':location.href.split('#')[0],fee:P.fee,free:P.free,ship:P.ship}:{}),...o})
+  const to=(P.base||location.origin)+'/buy.html#'+b64({k:P.key||'',shop:P.shop||'',...(P.demo?{demo:1,back:location.protocol==='about:'?'':location.href.split('#')[0],fee:P.fee,free:P.free,ship:P.ship}:{}),...o})
   if(P.frame){parent.postMessage({gpPreview:'buy',to},'*');return true}
   location.assign(to);return true
  }
@@ -88,6 +90,10 @@ export function payBoot(P){
    const {n,p,a,w:when,c,how,m}=who;const seen=P.demo&&P.btn?num(d.querySelector(P.btn[1])?.textContent):0;return go({g,...(seen?{won:seen}:{}),...(how?{how}:{}),...(m?{m}:{}),b:Object.fromEntries(Object.entries({n,p,a,w:when,c}).map(([k,v])=>[k,trim(v).slice(0,150)]).filter(x=>x[1]))})
   },
   stay(o){
+   if(o.a===''&&o.rooms){ // 날짜는 결제 화면에서 고른다
+    const L=o.rooms.map(r=>[trim(r[0]),num(r[1])]).filter(r=>r[0]&&r[1]);if(!L.some(r=>r[0]===trim(o.r)))return false
+    return go({s:{r:trim(o.r),a:'',n:Number(o.b)||1,g:0,o:[]},rooms:L,b:Object.fromEntries([['n',o.n],['p',o.p],['w',trim(o.m).slice(0,250)]].filter(x=>x[1]))})
+   }
    const a=iso(o.a);let b=o.b;if(typeof b==='number'){const x=new Date(a+'T12:00:00');x.setDate(x.getDate()+b);b=iso(x)}
    if(!/^\d{4}-\d\d-\d\d$/.test(a))return false
    return go({s:{r:trim(o.r),a,b:iso(b),g:Number(o.g)||0,o:(o.o||[]).flatMap((v,i)=>v?[i]:[])},...(P.demo?{won:num(o.won)}:{}),b:Object.fromEntries([['n',o.n],['p',o.p]].filter(x=>x[1]))})

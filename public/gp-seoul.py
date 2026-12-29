@@ -9,21 +9,42 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args):
         return None
 http=urllib.request.build_opener(NoRedirect(),urllib.request.ProxyHandler({}))
-def request(url,data,headers):
+def request(url,data,headers,wait=5):
     req=urllib.request.Request(url,None if data is None else json.dumps(data).encode(),{'Content-Type':'application/json',**headers})
-    with http.open(req,timeout=5) as r:
+    with http.open(req,timeout=wait) as r:
         return json.loads(r.read(2000000))
+# 페이플 정산지급대행. 페이플은 등록한 고정 주소에서 온 요청만 받는다. 정해 둔 주소로만 보낸다
+HUB={'live':'https://hub.payple.kr','test':'https://demohub.payple.kr'}
+HUB_PATHS=('/oauth/token','/inquiry/real_name','/account/remain','/transfer/request','/request/result/group_key','/transfer/execute','/transfer/result')
+def hub(job):
+    if job['hub'] not in HUB or job['path'] not in HUB_PATHS or not isinstance(job.get('body'),dict):
+        raise ValueError()
+    head={'Cache-Control':'no-cache'}
+    if job.get('auth'):
+        if not re.fullmatch(r'Bearer [\w.\-~+/=]{4,4000}',job['auth']):
+            raise ValueError()
+        head['Authorization']=job['auth']
+    try:
+        return request(HUB[job['hub']]+job['path'],job['body'],head,9)
+    except urllib.error.HTTPError as e:
+        # 거절도 답이다. 까닭(result, message)을 그대로 돌려준다
+        return json.loads(e.read(200000))
 def send(job):
+    if 'hub' in job:
+        return hub(job)
     path=job['path']
     data=job.get('body')
     if data is not None:
         if path!='/messages/v4/send-many/detail' or list(data)!=['messages'] or len(data['messages'])!=1:
             raise ValueError()
         m=data['messages'][0]
-        if m.get('type')!='LMS' or not re.fullmatch('010[0-9]{8}',m['to']) or not m['text'].endswith('무료수신거부 080-500-4233'):
-            raise ValueError()
-        if not 9<=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).hour<20:
-            raise ValueError()
+        # 비밀번호 인증번호는 광고가 아니라서 밤에도 보낸다. 정해 둔 문장만 통과한다
+        code=m.get('type')=='SMS' and re.fullmatch('01[016789][0-9]{7,8}',m['to']) and re.fullmatch(r'\[구조픽\] 인증번호 [0-9]{6}\n5분 안에 넣어 주세요\. 다른 사람에게 알려 주지 마세요\.',m['text'])
+        if not code:
+            if m.get('type')!='LMS' or not re.fullmatch('010[0-9]{8}',m['to']) or not m['text'].endswith('무료수신거부 080-500-4233'):
+                raise ValueError()
+            if not 9<=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).hour<20:
+                raise ValueError()
     elif path.split('?')[0] not in ('/senderid/v1/numbers/active','/iam/v1/black/','/messages/v4/list'):
         raise ValueError()
     return request('https://api.solapi.com'+path,data,{'Authorization':job['auth']})

@@ -1,4 +1,5 @@
 import {WAYS,won} from './studio/site/price.mjs'
+import {SAMPLES} from './studio/showcase.mjs'
 import {meTopics,meMarketingPaths} from './seo/me-topics.mjs'
 import {mePage,templates,advice} from './seo/render.mjs'
 import fs from 'node:fs'
@@ -130,7 +131,8 @@ const directory=h('제작 서비스와 이용 요금')+cards(services)
 const serviceGroup=['/services','제작 서비스'],sampleGroup=['/examples','홈페이지 견본']
 const home=regular[0],photo=regular.find(x=>x.id==='menu-photo')
 export const fee='기본 제작비 '+home.price+'. 호스팅은 연 39,000원, 도메인 대행은 연 29,000원으로 필요할 때만 선택해요.'
-const allSamples='업종별 홈페이지 견본 '+(samples.length+27)+'종'
+// 견본 수는 목록 화면과 같은 곳(studio/showcase.mjs)에서 센다
+const allSamples='업종별 홈페이지 견본 '+SAMPLES.length+'종'
 const cta=(link,label)=>a(link,label,'cta')
 const webGuide=h('웹제작, 간편하게 시작하는 방법')+p('구조픽의 간편웹제작은 사이트제작이 처음인 소상공인도 부담 없이 웹만들기를 시작할 수 있게 만든 방식이에요. 업종을 적고 견본을 고르면 사진과 문구가 우리 가게에 맞게 바뀌고, 직접 고쳐 본 뒤 마음에 들 때만 기본 제작비 99,000원을 결제해요.')+list(['웹제작 비용: 기본 제작비 99,000원. 호스팅 연 39,000원과 도메인 대행 연 29,000원은 필요할 때만 선택해요.','사이트제작 순서: 업종 적기 → 디자인 고르기 → 가게 이름과 사진·문구 넣기 → 공개해 보고 결제.','웹만들기가 처음이어도 가게 소개, 대표 사진, 전화·예약 링크만 준비하면 시작할 수 있어요.'])
 // 제작 방식별 금액은 한 곳(studio/site/price.mjs)에서 가져온다.

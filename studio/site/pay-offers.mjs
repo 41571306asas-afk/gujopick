@@ -37,6 +37,8 @@ export const SPEC={
  'pension-08':stay({day:(r,wk,v)=>r.price+(wk?v.n('WEEKEND'):0),extra:v=>v.n('EXTRA_GUEST'),opts:v=>[night('night','주차',v.n('m1')),night('once','얼리 체크인',v.n('m2')),night('once','모니터 대여',v.n('m3'))]}),
  'pension-09':stay({day:(r,wk,v)=>plusPct(r,wk,v.n('weekend')),extra:v=>v.n('EXTRA'),opts:v=>[night('night','조식 바구니',v.n('bf')),night('once','바비큐',v.n('bbq')),night('night','온수풀',v.n('pool'))]}),
  'pension-10':stay({day:(r,wk,v)=>plusPct(r,wk,v.n('weekend')),extra:v=>v.n('EXTRA'),opts:v=>[night('night','플로팅 조식',v.n('bf')),night('once','셰프 다이닝',v.n('chef')),night('once','스파',v.n('spa')),night('once','레이트 체크아웃',v.n('late'))]}),
+ // 날짜를 화면에서 고르지 않는 숙소: 결제 화면에서 날짜를 먼저 고른다
+ ...Object.fromEntries(['curtain','keyrack','lightup'].map(id=>[id,stay({rooms:v=>v.rows('ROOM').map(r=>({name:r.n,price:r.p,img:r.k})),guests:0})])),
  stay:stay({rooms:v=>[{name:'독채',base:99,max:99}],whole:1,guests:0,day:(r,wk,v)=>v.n(wk?'weekend':'weekday')})
 }
 // 기본 디자인: 상품 목록에 적은 금액 그대로 판다. 옵션별 금액이 있으면 옵션마다 한 상품이다.

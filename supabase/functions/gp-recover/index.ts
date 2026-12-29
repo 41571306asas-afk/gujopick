@@ -41,8 +41,8 @@ async function sms(gate:any,to:string,text:string){
  throw Error('timeout')
 }
 const canMail=()=>!!env('RESEND_API_KEY')&&!!env('ME_MAIL_FROM')
-async function mail(to:string,code:string){
- const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify({from:'구조픽 <'+env('ME_MAIL_FROM')+'>',to:[to],subject:'구조픽 인증번호 '+code,text:'비밀번호를 다시 정하는 인증번호예요.\n\n'+code+'\n\n10분 안에 넣어 주세요. 요청한 적이 없다면 이 메일은 무시하셔도 돼요.'}),signal:AbortSignal.timeout(8000)})
+async function mail(to:string,code:string,min=10){
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify({from:'구조픽 <'+env('ME_MAIL_FROM')+'>',to:[to],subject:'구조픽 인증번호 '+code,text:'비밀번호를 다시 정하는 인증번호예요.\n\n'+code+'\n\n'+min+'분 안에 넣어 주세요. 요청한 적이 없다면 이 메일은 무시하셔도 돼요.'}),signal:AbortSignal.timeout(8000)})
  if(!r.ok)throw Error('mail')
 }
 Deno.serve(async req=>{
@@ -59,7 +59,10 @@ Deno.serve(async req=>{
    if(r.offline)return say({error:'지금은 인증번호를 보낼 수 없어요. 카카오로 가입했다면 카카오 로그인을 쓰고, 아니라면 hello@gujopick.com으로 알려 주세요.'})
    // 확실히 못 보냈을 때만 번호를 버린다. 결과를 모르면 문자가 도착했을 수 있다
    // 보낸 뒤에 답하면 걸린 시간으로 가입 여부가 드러난다. 답을 먼저 하고 보낸다
-   if(r.id)EdgeRuntime.waitUntil((r.to?sms(r.gate,r.to,'[구조픽] 인증번호 '+code+'\n5분 안에 넣어 주세요. 다른 사람에게 알려 주지 마세요.'):mail(r.mailto,code)).catch(async e=>{console.warn('recover',e.message);if(['offline','provider','mail'].includes(e.message))await db('drop',{id:r.id})}))
+   if(r.id)EdgeRuntime.waitUntil((r.to?sms(r.gate,r.to,'[구조픽] 인증번호 '+code+'\n5분 안에 넣어 주세요. 다른 사람에게 알려 주지 마세요.'):mail(r.mailto,code)).catch(async e=>{console.warn('recover',e.message)
+    // 문자가 확실히 나가지 않았으면 가입한 이메일로 같은 번호를 보낸다
+    if(r.to&&['offline','provider'].includes(e.message)&&canMail())try{return await mail(email,code,5)}catch{console.warn('recover mail')}
+    if(['offline','provider','mail'].includes(e.message))await db('drop',{id:r.id})}))
    return say({ok:true})
   }
   if(op==='check'){

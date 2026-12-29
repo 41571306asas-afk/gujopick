@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 B=sys.argv[1];MODE=sys.argv[2] if len(sys.argv)>2 else 'site';ONLY=[x for x in sys.argv[3:]];OUT=os.environ.get('SHOTS','/tmp/w');os.makedirs(OUT,exist_ok=True)
 WEAR={'fashion':'mono','wear-hood':'hood','wear-knit':'knit','wear-tailor':'tailor','wear-used':'used','wear-denim':'denim'}
 PEN=dict(zip(['pension-%02d'%i for i in range(1,11)],['01-forest-stay','02-pool-villa','03-hanok-stay','04-couple-spa','05-family-kids','06-laonhaje-poolvilla','07-moonlit-garden','08-soyo-stay','09-sea-forest-resort','10-cheongunjae-private-villa']))
-ALL=['table','grocer','closet','scene',*WEAR,'flower','engrave','classes','night','ember','plates','reps','onair','floors',*PEN,'stay']
+ALL=['table','grocer','closet','scene',*WEAR,'flower','engrave','classes','night','ember','plates','reps','onair','floors',*PEN,'stay','curtain','keyrack','lightup']
 raw=lambda i:'/wear/'+WEAR[i]+'.html' if i in WEAR else '/pension/'+PEN[i]+'.html' if i in PEN else '/stay/index.html' if i=='stay' else '/samples/'+i+'/index.html'
 num=lambda s:int(re.sub(r'[^\d]','',s or '') or 0)
 D=datetime.date.today();fri=D+datetime.timedelta((4-D.weekday())%7+7);IN,OUT2=fri.isoformat(),(fri+datetime.timedelta(3)).isoformat() # 금토 포함 3박
@@ -63,6 +63,8 @@ async def drive(g,i):
   await setv(g,'#checkIn',IN);await setv(g,'#checkOut',OUT2);await g.click('#guestPlus')
   for s in(('#optBreakfast','#optBbq','#optPool') if i[-1]=='9' else('#optBreakfast','#optChef','#optSpa','#optLate')):await setv(g,s,1)
   return ('#bookSubmit' if i[-1]=='9' else '#sheetSubmit'),num(await txt(g,'#sumTotal'))
+ if i in('curtain','keyrack','lightup'):
+  await g.evaluate("()=>{const b=document.querySelectorAll('#rl0 button,#kr button,#wn button');b[2].click()}");await g.wait_for_timeout(1200);await g.fill('#nm','김손님');await g.fill('#ph','010-1234-5678');return '#tf [type=submit]',None
  if i=='stay':
   await g.evaluate("()=>{const e=document.querySelector('#send');e.scrollIntoView()}");await g.wait_for_timeout(400);await g.click('#next');await g.wait_for_timeout(300);await g.evaluate("()=>[...document.querySelectorAll('button')].filter(b=>/^\\d+/.test(b.textContent.trim())&&!b.disabled)[11].click()");await g.wait_for_timeout(300);return '#send',None
 async def local(route): # 공개한 홈페이지의 결제 화면은 늘 gujo.me 에서 열린다. 시험에서는 로컬 서버가 대신 답한다
@@ -83,7 +85,10 @@ async def main():
      sel,seen=await drive(g,i);await g.wait_for_timeout(300);f=g.locator(sel).first;label=(await f.inner_text()).strip();await f.scroll_into_view_if_needed(timeout=4000);await g.screenshot(path=f'{OUT}/{MODE}-{i.replace(':','_')}-{W}-a.png')
      try:await f.click(timeout=4000)
      except Exception:await f.evaluate('e=>e.click()')
-     await g.wait_for_url('**/buy.html*',timeout=8000);await g.wait_for_selector('.sum',timeout=8000);await g.wait_for_timeout(400);total=num(await g.locator('.sum').first.inner_text())
+     await g.wait_for_url('**/buy.html*',timeout=8000);
+     if i.split(':')[0] in('curtain','keyrack','lightup'):
+      await g.wait_for_selector('[name=a]');await g.screenshot(path=f'{OUT}/{MODE}-{i}-{W}-d.png');await g.locator('form .go').click()
+     await g.wait_for_selector('.sum',timeout=8000);await g.wait_for_timeout(400);total=num(await g.locator('.sum').first.inner_text())
      await g.screenshot(path=f'{OUT}/{MODE}-{i.replace(':','_')}-{W}-b.png',full_page=True);wide=await g.evaluate('document.documentElement.scrollWidth-innerWidth')
      if seen is not None and seen!=total:msg+=f' 금액이 다름 화면 {seen} 결제 {total}'
      if '결제' not in label:msg+=' 단추 글자: '+label

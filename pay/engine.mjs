@@ -178,6 +178,7 @@ export async function daily(){
  }
  const rows=await payple.history(Date.now()-2*86400000,Date.now()).catch(e=>{log('history',e);return null})
  for(const x of rows||[]){
+  if(/^GPS/.test(x.oid))continue // 구조픽 ME 판매는 pay/market.mjs가 따로 대조한다
   const p=oidOk(x.oid)?await attempt(x.oid):null
   if(!p){out.odd.push(x.oid);continue}
   if(p.orphan&&(p.refunded||0)<p.amount&&x.left>0){await orphan(x.oid);continue}

@@ -12,10 +12,10 @@ async function key(){
  if(!v?.pem){const pem=generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({type:'pkcs8',format:'pem'});v=(await change(r=>({value:r?.pem?r:{pem}}),keyId())).value}
  const k=createPrivateKey(v.pem);return {key:k,pub:pubOf(k)}
 }
-// 브라우저 회사가 운영하는 알림 주소만 받는다.
+// 브라우저 회사가 운영하는 알림 주소만 받는다. 크롬 계열은 구글, 엣지는 마이크로소프트, 사파리는 애플, 파이어폭스는 모질라 주소를 쓴다. 엣지 주소는 /w/?token= 모양이라 물음표 뒤까지 센다.
 export function address(v){
  let u;try{u=new URL(v)}catch{check(false,'지원하지 않는 알림 주소입니다.',400)}
- check(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.href.length<1500&&u.pathname.length>8&&(['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(u.hostname)||/^[a-z0-9-]+\.notify\.windows\.com$/.test(u.hostname)),'이 브라우저의 알림은 아직 지원하지 않습니다.',400);return u
+ check(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.href.length<1500&&(u.pathname+u.search).length>8&&(['fcm.googleapis.com','updates.push.services.mozilla.com'].includes(u.hostname)||/^[a-z0-9-]+\.(?:notify\.windows|push\.apple)\.com$/.test(u.hostname)),'이 브라우저의 알림은 아직 지원하지 않습니다.',400);return u
 }
 // RFC 8291 로 잠근다. 받는 기기만 풀 수 있다.
 export function seal(text,p256dh,auth,{salt=randomBytes(16),secret}={}){

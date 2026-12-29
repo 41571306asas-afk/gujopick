@@ -4,6 +4,9 @@ import {POPS,popState,popRun,today,HITS} from '../extra.mjs'
 const KIND={off:['임시 휴무 안내','오늘은 쉽니다. 전화나 문의로 남겨 주시면 영업일에 연락드리겠습니다.'],trip:['연휴 휴무 안내','연휴 동안 쉽니다. 문의를 남겨 주시면 영업을 시작하는 날 차례대로 연락드리겠습니다.'],event:['이벤트 안내','이벤트 내용을 적어 주세요.']}
 const CHIP={on:['보이는 중','on'],wait:['예정',''],past:['지난 알림','past'],off:['꺼 둠','past']}
 const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,home=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+// 앱 안에서 연 화면(카카오톡, 네이버 앱 등)은 알림을 켤 수 없다. 안내를 따로 보여 준다.
+export const inApp=ua=>/KAKAOTALK/i.test(ua)?'카카오톡':/NAVER\(inapp|NAVER\//i.test(ua)?'네이버 앱':/DaumApps/i.test(ua)?'다음 앱':/Instagram/i.test(ua)?'인스타그램':/FBAN|FBAV|FB_IAB/i.test(ua)?'페이스북':/\bLine\//i.test(ua)?'라인':/; wv\)/.test(ua)?'다른 앱':''
+export const oldIos=ua=>{const m=/(?:iPhone )?OS (\d+)[._](\d+)/.exec(ua);return !!m&&(+m[1]<16||+m[1]===16&&+m[2]<4)}
 const SW='/maker-sw.js',SCOPE={scope:'/maker.html'}
 const bytes=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
 export function opsPanel(E,T){
@@ -19,11 +22,14 @@ export function opsPanel(E,T){
  const sub=async()=>{const r=await navigator.serviceWorker.getRegistration('/maker.html');return r?.active?.scriptURL.endsWith(SW)?r.pushManager.getSubscription():null}
  const bellHtml=()=>`<h3>새 문의 알림</h3>${T.trial?later:`<div data-bell>${bellBox()}</div>`}`
  function bellBox(){
-  if(ios()&&!home())return '<p class="hint">아이폰은 홈 화면에 추가한 뒤에 알림을 받을 수 있습니다.</p><ol class="how"><li>사파리로 이 화면을 엽니다.</li><li>아래쪽 공유 단추를 누르고 <b>홈 화면에 추가</b>를 고릅니다.</li><li>홈 화면에 생긴 구조픽을 열고 로그인한 뒤, 운영 메뉴에서 알림을 켭니다.</li></ol>'
-  if(!can())return '<p class="hint">이 브라우저는 알림을 지원하지 않습니다. 크롬, 엣지, 삼성 인터넷에서 열어 주세요. 카카오톡 안에서 연 화면에서는 켤 수 없습니다.</p>'
+  const ua=navigator.userAgent,app=inApp(ua),copy='<button type="button" data-bellcopy>주소 복사</button>'
+  if(app)return `<p class="hint">${app==='다른 앱'?'앱 안에서 연 화면에서는':app+' 안에서 연 화면에서는'} 알림을 켤 수 없습니다. 주소를 복사해 ${ios()?'사파리':'크롬이나 삼성 인터넷'}에 붙여 넣고 로그인한 뒤 켜 주세요.</p>${copy}`
+  if(ios()&&oldIos(ua))return '<p class="hint">아이폰 알림은 iOS 16.4부터 됩니다. 설정의 일반, 소프트웨어 업데이트에서 올린 뒤 다시 열어 주세요.</p>'
+  if(ios()&&!home())return '<p class="hint">아이폰은 홈 화면에 추가한 뒤에 알림을 받을 수 있습니다. 사파리와 크롬 모두 같은 방법입니다.</p><ol class="how"><li>공유 단추를 누르고 <b>홈 화면에 추가</b>를 고릅니다. 공유가 안 보이면 점 세 개 단추 안에 있습니다.</li><li><b>웹 앱으로 열기</b>가 보이면 켜 둡니다.</li><li>홈 화면에 생긴 구조픽을 열고 로그인한 뒤, 운영 메뉴에서 알림을 켭니다.</li></ol>'
+  if(!can())return `<p class="hint">이 브라우저는 알림을 지원하지 않습니다. 크롬, 엣지, 삼성 인터넷, 웨일에서 열어 주세요. 시크릿 창에서는 켤 수 없습니다.</p>${copy}`
   if(Notification.permission==='denied')return '<p class="hint">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 단추를 눌러 알림을 허용으로 바꾼 뒤 새로고침해 주세요.</p>'
   if(!bell)return '<p class="hint">확인하는 중입니다.</p>'
-  return bell.on?`<p class="hint">이 기기로 새 문의를 알려 드립니다.${bell.count>1?` 알림을 받는 기기는 모두 ${bell.count}대입니다.`:''}</p><div class="acts"><button type="button" data-bellt>시험 알림 보내기</button><button type="button" data-bell0>알림 끄기</button></div>`:'<p class="hint">홈페이지로 문의가 오면 이 휴대폰이나 PC에 바로 알려 드립니다. 따로 드는 비용은 없습니다.</p><button type="button" class="go" data-bell1>알림 켜기</button>'
+  return bell.on?`<p class="hint">이 기기로 새 문의를 알려 드립니다.${bell.count>1?` 알림을 받는 기기는 모두 ${bell.count}대입니다.`:''}${/Android|iPhone|iPad|Mobi/i.test(ua)||ios()?'':' PC에서는 브라우저가 켜져 있을 때 옵니다.'}</p><div class="acts"><button type="button" data-bellt>시험 알림 보내기</button><button type="button" data-bell0>알림 끄기</button></div>`:'<p class="hint">홈페이지로 문의가 오면 이 휴대폰이나 PC에 바로 알려 드립니다. 따로 드는 비용은 없습니다.</p><button type="button" class="go" data-bell1>알림 켜기</button>'
  }
  const bellDraw=()=>$$('[data-bell]',T.panel).forEach(x=>x.innerHTML=bellBox())
  async function bellLoad(){if(T.trial||!can()||ios()&&!home())return;try{const s=await sub().catch(()=>null);bell=await T.api('site.alerts',{op:'state',address:s?.endpoint||''});bell.on=bell.on&&!!s&&Notification.permission==='granted'}catch(e){bell={on:false}}bellDraw()}
@@ -66,6 +72,7 @@ export function opsPanel(E,T){
    if(D.popadd){const [a,b]=KIND[D.popadd],d=today();list(L=>L.push({t:a,b,f:d,u:d}));const x=$$('.pops',T.panel).at(-1);if(x){x.open=true;x.scrollIntoView({block:'nearest'});$('[data-pop=t]',x)?.focus()}return true}
    if(D.popdel){list(L=>L.splice(+D.popdel,1));return true}
    if(D.popsee){popRun(document,[pops()[+D.popsee]],{all:1});return true}
+   if('bellcopy' in D){const u=location.href;try{await navigator.clipboard.writeText(u);T.toast('주소를 복사했습니다. 다른 브라우저에 붙여 넣어 주세요.')}catch{prompt('아래 주소를 복사해 주세요.',u)}return true}
    if('bell1' in D){await bellOn(t);return true}
    if('bell0' in D){t.disabled=true;try{const s=await sub();if(s){await T.api('site.alerts',{op:'off',address:s.endpoint});await s.unsubscribe()}T.toast('알림을 껐습니다.')}catch(e){T.toast(e.message)}await bellLoad();return true}
    if('bellt' in D){t.disabled=true;try{const r=await T.api('site.alerts',{op:'test'});T.toast(r.sent?'시험 알림을 보냈습니다. 몇 초 안에 도착합니다.':'보내지 못했습니다. 알림을 껐다가 다시 켜 주세요.')}catch(e){T.toast(e.message)}t.disabled=false;return true}

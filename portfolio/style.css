@@ -24,8 +24,9 @@ h1{font-size:clamp(42px,4.1vw,64px);line-height:1.16;letter-spacing:-.075em;marg
 #pause{position:absolute;right:0;bottom:10%;background:#ffffffef;border-radius:50%;width:40px;height:40px;z-index:2;box-shadow:0 2px 12px #14255322}
 .filters,.tabs,.cta .wrap,.cta .ask,.gp-links{display:flex;align-items:center}
 .filters{justify-content:space-between;gap:12px;margin:26px 0 42px}
-.tabs{gap:5px;background:white;box-shadow:0 5px 24px #22376612;border:1px solid #eff1f6;padding:5px;border-radius:40px}
-.tabs button,select{padding:12px 19px;font-size:15px;white-space:nowrap}
+.tabs{gap:5px;flex-wrap:wrap;min-width:0;background:white;box-shadow:0 5px 24px #22376612;border:1px solid #eff1f6;padding:5px;border-radius:28px}
+.tabs button,select{padding:12px 19px;font-size:15px;white-space:nowrap;flex:none}
+.sample-tabs button,.sample-tabs [aria-pressed=true]{padding:12px 14px}
 sup{font-size:11px;opacity:.75}select{border-radius:26px;border:1px solid #dde3ef;background:white}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.5vw,24px)}
 article{scroll-margin:100px;min-width:0}

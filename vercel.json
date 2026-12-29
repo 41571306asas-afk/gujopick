@@ -8,6 +8,10 @@
     {
       "path": "/api/pay",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/settle",
+      "schedule": "10 1,4,8 * * *"
     }
   ],
   "framework": null,
@@ -1104,6 +1108,7 @@
     "api/projects.js": {"maxDuration":30,"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"},
     "api/pay.js": {"maxDuration": 120,"includeFiles":"{originals/dist/*.json,originals/auto/*.json}"},
     "api/shop.js": {"maxDuration": 120,"includeFiles":"{originals/dist/*.json,originals/auto/*.json}"},
+    "api/settle.js": {"maxDuration": 300},
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"

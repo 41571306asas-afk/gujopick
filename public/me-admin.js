@@ -78,7 +78,7 @@ async function home(){
    card('최근 30일',chart('days',series),seg('days'),'방문자는 하루에 같은 사람을 한 번만 세고, 날짜별로 더해요. 검색 로봇은 빼요.')+
    '<div class="two">'+card('만든 사람과 페이지',lines([['구조픽 회원',num(d.members)+'명','총관리자 제외'],['페이지를 만든 회원',num(d.makers)+'명',d.members?'회원의 '+Math.round(100*Math.min(d.makers,d.members)/d.members)+'%':''],['오늘 만든 페이지',num(d.made.today)+'개'],['최근 7일',num(d.made.week)+'개'],['최근 30일',num(d.made.month)+'개'],['비공개 페이지',num(d.pages-d.open)+'개']]))+
    card('방문',lines([['오늘',num(t.today.visitors)+'명','조회 '+num(t.today.views)+'회, 링크 클릭 '+num(t.today.clicks)+'회'],['최근 7일',num(t.week.visitors)+'명','조회 '+num(t.week.views)+'회, 링크 클릭 '+num(t.week.clicks)+'회'],['최근 30일',num(t.month.visitors)+'명','조회 '+num(t.month.views)+'회, 링크 클릭 '+num(t.month.clicks)+'회'],['전체',num(t.all.visitors)+'명','조회 '+num(t.all.views)+'회, 링크 클릭 '+num(t.all.clicks)+'회']]))+'</div>'+
-   '<div class="two">'+card('결제',lines([['확인된 결제금액',won(paid),'환불을 뺀 금액','sum'],['구조픽 결제창',won(m.gross-m.refund),m.refund?'환불 '+won(m.refund)+' 반영':num(m.count)+'건'],['판매자 결제사',won(m.stripe),'Stripe가 알려 준 금액'],['구조픽 수수료',won(m.fee)],['판매자가 결제 확인으로 바꾼 주문',won(m.marked),'최근 30일 '+num(m.markedCount)+'건. 실제 입금은 구조픽이 확인할 수 없어요.'],['주문 요청 금액',won(m.asked),'최근 30일, 취소 제외. 결제 전 금액이에요.']]))+
+   '<div class="two">'+card('결제',lines([['확인된 결제금액',won(paid),'환불을 뺀 금액','sum'],['구조픽 결제창',won(m.gross-m.refund),m.refund?'환불 '+won(m.refund)+' 반영':num(m.count)+'건'],['판매자 결제사',won(m.stripe),'Stripe가 알려 준 금액'],['구조픽 수수료',won(m.fee)],['판매자가 결제 확인으로 바꾼 주문',won(m.marked),'최근 30일 '+num(m.markedCount)+'건. 실제 입금은 구조픽이 확인할 수 없어요.'],['주문 요청 금액',won(m.asked),'최근 30일, 취소 제외. 결제 전 금액이에요.']])+'<div class="acts"><a class="b" href="#settle">판매자 정산 보기</a></div>')+
    card('이용권',lines([['프리미엄 이용 중',num(d.plans.premium)+'명'],['플러스 이용 중',num(d.plans.plus)+'명'],['7일 안에 끝남',num(d.plans.ending)+'명'],['자동 결제 중',num(d.plans.billing)+'명',d.plans.billing?'':'이용권 자동 결제는 아직 열지 않았어요. 지금은 직접 켜 준 회원만 있어요.']])+'<div class="acts"><a class="b" href="/#/admin">이용권 주기</a></div>')+'</div>'+
    card('손님이 남긴 접수',inbox(d.inbox),'','최근 30일 '+num(d.inbox.total)+'건, 아직 처리 전 '+num(d.inbox.fresh)+'건')+
    card('방문이 많은 페이지',d.top.length?'<div class="rows">'+d.top.map(r=>'<button type="button" class="row" data-h="'+esc(r.handle)+'"><span><span class="t">'+esc(r.name||r.handle)+'</span><small>gujo.me/'+esc(r.handle)+'</small></span><span class="e"><b>'+num(r.visitors)+'명</b><small>링크 클릭 '+num(r.clicks)+'회</small></span></button>').join('')+'</div>':none('최근 30일 방문이 없어요.'),'','최근 30일')+
@@ -132,9 +132,58 @@ function paint(d){
  }
  plot('days',d.daily,series);wireFinder();scrollTo(0,0)
 }
+/* ---------- 판매자 정산 ---------- */
+async function pay(op,p={}){
+ const r=await fetch('/api/settle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...p})}),d=await r.json().catch(()=>({error:'응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요.'}))
+ if(d.login){const e=Error('총관리자로 로그인해 주세요.');e.auth=true;throw e}
+ if(d.error){const e=Error(d.error);e.auth=/총관리자/.test(d.error);throw e}return d
+}
+const sent={sent:['입금 완료','d'],failed:['보내지 못함','x'],unknown:['직접 확인 필요','x'],waiting:['페이플에 돈이 부족함','h'],ready:['보낼 준비','h'],asked:['보내는 중','h'],running:['보내는 중','h']}
+const fri=v=>{const d=new Date(v+'T00:00:00Z');return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일'}
+function csv(name,rows){
+ const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+$/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function settle(note=''){
+ const mine=++turn;at=''
+ const head='<div class="head"><div><button type="button" class="back" data-back>전체 현황으로</button><h1>판매자 정산</h1></div></div>'
+ app.innerHTML=head+'<div class="skel"></div><div class="skel"></div>';$('[data-back]').onclick=leave;scrollTo(0,0)
+ let d;try{d=await pay('boss',{bank:true})}catch(e){if(mine===turn)fail(e,settle);return}
+ if(mine!==turn)return
+ // 결제 키가 없으면 어떻게 보일지 예시로 채운다. 단추는 눌러도 바뀌지 않는다
+ const off=d.off
+ if(off){
+  const t=new Date(Date.now()+32400000),add=n=>new Date(t.getTime()+n*86400000).toISOString().slice(0,10),f=(12-t.getUTCDay())%7,one=(name,amount,state,payday,x={})=>({id:'e',name,amount,state,payday:add(payday),bank_name:'예시은행',tail:'1234',holder:'예시',...x})
+  d={today:add(0),mode:'example',policy:{open:true,send:true,fee:true,pg_bps:null},sellers:{all:3,ok:3},sent:1284000,bank:{ok:true,won:642000},sum:{sale:2140000,refund:120000,fee:0,vat:0,pg:0,net:2020000},due:[{day:add(f),net:412000,sellers:3},{day:add(f+7),net:230000,sellers:2}],
+   payouts:[one('예시 꽃집',184000,'sent',f-7),one('예시 사진관',97000,'sent',f-7),one('예시 공방',52000,'waiting',f-7,{msg:'페이플에 돈이 들어오면 바로 보내요.'})],owed:[{id:'e',name:'예시 공방',email:'example@example.com',phone:'',won:18000}],refunds:[{id:'e',shop:'예시 꽃집',label:'봄맞이 튤립 꽃다발',amount:32000,state:'requested',created:Date.now()-7200000,reason:'색이 사진과 달라요',need:0}]}
+ }
+ const p=d.policy,s=d.sum,odd=d.payouts.filter(x=>x.state==='unknown'),q=new Date(d.today+'T00:00:00Z'),y=q.getUTCFullYear(),m=q.getUTCMonth(),iso=(a,b)=>new Date(Date.UTC(a,b,1)).toISOString().slice(0,10),n=Math.floor(m/3)*3
+ const terms=[[iso(y,n-3),iso(y,n),'지난 분기'],[iso(y,n),iso(y,n+3),'이번 분기'],[iso(y-(m<6?1:0),m<6?6:0),iso(y,m<6?0:6),'지난 반기'],[iso(y,0),iso(y+1,0),y+'년']]
+ const sw=(k,on,name,why)=>'<div class="ln2"><span><b>'+name+'</b><small>'+why+'</small></span><button type="button" class="b '+(on?'':'p')+'" data-set="'+k+'" data-to="'+!on+'">'+(on?'끄기':'켜기')+'</button></div>'
+ app.innerHTML=head+(note?'<p class="card" role="status">'+esc(note)+'</p>':'')+'<p id="err" role="alert"></p>'+
+ (off?'<section class="card" style="background:var(--ambert);color:var(--amber)"><b>예시 화면이에요</b><p>숫자와 이름은 모두 예시예요. 페이플 심사가 끝나고 결제 키를 넣으면 실제 판매와 입금이 나와요.</p></section>':d.mode!=='live'?'<p class="card">시험 모드예요. 실제 돈은 움직이지 않아요.</p>':'')+
+ kpi([['판매자에게 보낸 돈',d.sent,'원','판매자 '+num(d.sellers.ok)+'명 계좌 확인'],['앞으로 보낼 돈',d.due.reduce((a,x)=>a+x.net,0),'원',d.due[0]?fri(d.due[0].day)+'부터':'예정 없음'],['구조픽 수수료',s.fee,'원','부가세 '+won(s.vat)+' 별도'],['페이플 잔액',d.bank?.ok?d.bank.won:0,'원',d.bank?.ok?'보낼 수 있는 돈':'확인하지 못함']])+
+ (odd.length?card('직접 확인해 주세요','<p style="margin-bottom:8px">보냈는지 확인하지 못한 입금이에요. 페이플 관리자에서 이체 내역을 본 뒤 골라 주세요. 확인 없이 다시 보내면 두 번 나갈 수 있어요.</p>'+odd.map(x=>'<div class="row"><span><span class="t">'+esc(x.name)+'</span><small>'+esc(x.bank_name)+' '+esc(x.tail)+' '+esc(x.holder)+', '+fri(x.payday)+'</small></span><span class="e"><b>'+won(x.amount)+'</b></span><div class="acts" style="grid-column:1/-1;margin-top:8px"><button type="button" class="b" data-as="sent" data-id="'+x.id+'">이체됐어요</button><button type="button" class="b" data-as="failed" data-id="'+x.id+'">이체 안 됐어요, 다시 보내기</button></div></div>').join('')):'')+
+ (d.owed.length?card('판매자가 갚을 돈','<div class="rows">'+d.owed.map(x=>'<div class="row"><span><span class="t">'+esc(x.name)+'</span><small>'+esc(x.email)+' '+esc(x.phone)+'</small></span><span class="e"><b>'+won(x.won)+'</b><br><button type="button" class="b" data-got="'+x.id+'" data-won="'+x.won+'">계좌로 받았어요</button></span></div>').join('')+'</div>','','새 카드 결제가 멈춰 있어요'):'')+
+ card('진행 중인 환불',d.refunds.length?'<div class="rows">'+d.refunds.map(x=>'<div class="row"><span><span class="t">'+esc(x.shop)+', '+esc(x.label)+'</span><small>'+when(x.created)+' '+(x.state==='requested'?'손님 요청, 판매자 확인 전':x.need>0?'판매자가 '+won(x.need)+'을 내면 환불':'카드 취소 중')+'. '+esc(x.reason)+'</small></span><span class="e"><b>'+won(x.amount)+'</b><br><button type="button" class="b" data-force="'+x.id+'" data-need="'+x.need+'">구조픽이 먼저 환불</button></span></div>').join('')+'</div>':none('진행 중인 환불이 없어요.'),'','손님은 환불을 요청하고 3영업일 안에 돌려받아야 해요')+
+ card('입금',(d.due.length?lines(d.due.map(x=>[fri(x.day)+' 예정',won(x.net),'판매자 '+x.sellers+'명'])):'')+(d.payouts.length?'<div class="rows">'+d.payouts.map(x=>'<div class="row"><span><span class="t">'+esc(x.name)+'<span class="tag '+sent[x.state][1]+'">'+sent[x.state][0]+'</span></span><small>'+fri(x.payday)+', '+esc(x.bank_name)+' '+esc(x.tail)+(x.msg&&x.state!=='sent'?', '+esc(x.msg):'')+'</small></span><span class="e"><b>'+won(x.amount)+'</b></span></div>').join('')+'</div>':none('아직 보낸 입금이 없어요.')),'<button type="button" class="b" data-run>지금 확인</button>','매주 금요일 오전 10시부터 보내고, 못 보낸 건 매일 다시 확인해요')+
+ card('판매 합계',lines([['판매',won(s.sale)],['환불',won(s.refund)],['구조픽 수수료',won(s.fee),'부가세 '+won(s.vat)],['카드 수수료',won(s.pg)],['판매자 몫',won(s.net),'','sum']]))+
+ card('세무 자료','<p>판매자별, 달별 판매와 환불, 수수료를 엑셀로 받아요. 국세청 제출은 세무사님이 해 주세요.</p><div class="acts">'+terms.map((t,i)=>'<button type="button" class="b" data-term="'+i+'">'+t[2]+'</button>').join('')+'</div>')+
+ card('설정',sw('open',p.open,'카드 판매','켜면 계좌를 등록한 판매자의 상품에 카드 결제가 열려요')+sw('send',p.send,'금요일 자동 입금','끄면 결제는 받고 입금만 멈춰요')+sw('fee',p.fee,'구조픽 수수료','끄면 새 판매부터 구조픽 수수료를 받지 않아요. 카드 수수료는 그대로예요')+'<form class="ln2" data-rate><span><b>카드 수수료</b><small>페이플 계약서의 비율(부가세 포함). 새 주문부터 적용돼요</small></span><span style="display:flex;gap:8px;align-items:center"><label class="at" style="width:112px;flex:none"><input name="pg" inputmode="decimal" aria-label="카드 수수료 퍼센트" value="'+(p.pg_bps==null?'':p.pg_bps/100)+'" placeholder="3.19"><span>%</span></label><button class="b">저장</button></span></form>')
+ $('[data-back]').onclick=leave
+ const act=(b,fn)=>async()=>{if(off){$('#err').textContent='예시 화면이라 바뀌지 않아요. 페이플 키를 넣으면 쓸 수 있어요.';$('#err').scrollIntoView({block:'center'});return}b.disabled=true;$('#err').textContent='';try{const t=await fn();if(t!==undefined)await settle(t)}catch(e){$('#err').textContent=e.message;$('#err').scrollIntoView({block:'center'})}finally{b.disabled=false}}
+ for(const b of app.querySelectorAll('[data-set]'))b.onclick=act(b,async()=>{const k=b.dataset.set,to=b.dataset.to==='true';if(!confirm({open:to?'카드 판매를 열까요? 실제 결제가 시작돼요.':'카드 판매를 닫을까요? 이미 판 금액은 그대로 입금돼요.',send:to?'자동 입금을 켤까요?':'자동 입금을 멈출까요?',fee:to?'새 판매부터 구조픽 수수료를 받을까요?':'새 판매부터 구조픽 수수료를 받지 않을까요?'}[k]))return;await pay('set',{[k]:to});return '저장했어요.'})
+ const rate=$('[data-rate]');rate.onsubmit=e=>{e.preventDefault();act(rate.querySelector('button'),async()=>{const v=Math.round(parseFloat(rate.pg.value)*100);if(!(v>=0&&v<=1000))throw Error('카드 수수료는 0%부터 10%까지 적을 수 있어요.');await pay('set',{pg:v});return '카드 수수료를 '+v/100+'%로 저장했어요.'})()}
+ for(const b of app.querySelectorAll('[data-as]'))b.onclick=act(b,async()=>{if(!confirm(b.dataset.as==='sent'?'페이플에서 이체된 것을 확인했나요?':'페이플에서 이체되지 않은 것을 확인했나요? 다음 확인 때 다시 보내요.'))return;await pay('again',{id:b.dataset.id,as:b.dataset.as});return '저장했어요.'})
+ for(const b of app.querySelectorAll('[data-got]'))b.onclick=act(b,async()=>{const v=prompt('실제로 받은 금액을 적어 주세요.',b.dataset.won);if(v===null)return;const w=Number(v.replace(/\D/g,''));await pay('got',{member:b.dataset.got,amount:w,key:crypto.randomUUID()});return won(w)+'을 받은 것으로 적었어요.'})
+ for(const b of app.querySelectorAll('[data-force]'))b.onclick=act(b,async()=>{if(!confirm('손님에게 바로 환불할까요?'+(+b.dataset.need>0?' 모자란 '+won(b.dataset.need)+'은 판매자가 구조픽에 갚을 돈으로 남아요.':'')+' 되돌릴 수 없어요.'))return;const r=await pay('force',{id:b.dataset.force});return r.ok?'환불했어요.':'환불을 처리하고 있어요.'})
+ for(const b of app.querySelectorAll('[data-term]'))b.onclick=act(b,async()=>{const [from,to,name]=terms[b.dataset.term],r=await pay('sheet',{from,to});if(!r.rows.length)throw Error(name+'에는 판매가 없어요.');csv('구조픽ME_세무자료_'+from.slice(0,7)+'.csv',[['달','사업자등록번호','상호','예금주','이메일','연락처','판매 건수','판매 금액','환불 금액','판매-환불','구조픽 수수료','수수료 부가세','카드 수수료','판매자 몫'],...r.rows.map(x=>[x.month,x.biz||'',x.company,x.name,x.email,x.phone,x.n,x.sale,x.refund,x.total,x.fee,x.vat,x.pg,x.net])])})
+ $('[data-run]').onclick=act($('[data-run]'),async()=>{const r=await pay('run'),x=r.payouts||{};return x.note||('확인했어요. 입금 완료 '+(x.sent||0)+'건, 보내는 중 '+(x.running||0)+'건, 기다리는 중 '+(x.waiting||0)+'건')})
+}
 function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}
  if(h.startsWith('@')&&h.length>1)return one(clean(h))
+ if(h==='settle')return settle()
  if(h.startsWith('q='))Object.assign(list,{q:h.slice(2,62),show:'all',page:0})
  home()
 }
