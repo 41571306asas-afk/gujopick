@@ -12,6 +12,7 @@ export const GROUPS=[
  ['photo','📷','사진 · 스튜디오',[]],
  ['pet','🐶','반려동물',['pet-class','pet-wave']],
  ['edu','✏️','학원 · 강의',[]],
+ ['clinic','🏥','병원 · 치과',[]],
  ['site','🏢','웹 홈페이지',['company','hair-margin','hair-panels','hair-look','hair-towns']],
  ['lead','💬','랜딩형 상담',['phone-gauge','phone-fork','pet-class','detailing','company']]
 ].map(([id,emoji,label,ids])=>({id,emoji,label,ids:[...ids,...MADE.filter(x=>x.groups.includes(id)).map(x=>x.id)]}))
