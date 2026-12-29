@@ -41,7 +41,7 @@ const server=http.createServer(async(q,r)=>{
   if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
   const login={'menu-photo':'menu-photo.html','studio-photo.js':'studio/photo.js','studio-session.js':'studio/session.js','members.js':'members.js'}[f]
   // 원본 견본에 딸린 사진과 영상. 빌드로 풀리는 묶음 자산은 GP_PUBLIC 폴더에서 찾는다.
-  const site=/^(bike|stay|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null
+  const site=/^(bike|stay|samples|wear|pension|dealer)\/[\w./-]+$|^(forge|g63)[\w.-]+$/.test(f)&&!f.includes('..')&&fs.existsSync(f)?f:/^(assets|velora)\//.test(f)&&!f.includes('..')&&process.env.GP_PUBLIC&&fs.existsSync(process.env.GP_PUBLIC+'/'+f)?process.env.GP_PUBLIC+'/'+f:null
   const src=list[f]||login||site||(f==='projects.html'?'studio/projects.html':null)
   r.setHeader('Access-Control-Allow-Origin','*')
   if(!src&&process.env.GP_PUBLIC&&!path.includes('..')){const R=process.env.GP_PUBLIC,g=[path,path+'.html',path+'/index.html'].map(x=>R+x).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(g){r.setHeader('Content-Type',type[g.split('.').at(-1)]||'application/octet-stream');return r.end(fs.readFileSync(g))}} // 빌드한 화면(제작, 견본 목록)까지 이어서 본다
