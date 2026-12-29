@@ -1,6 +1,7 @@
 // 고객 홈페이지 문서 모델. 서버와 브라우저가 같은 파일을 쓴다. 외부 의존성 없음.
 // 디자인(견본 패키지)과 콘텐츠(업체 정보·상품 등)를 나누고, 문서에는 데이터만 저장한다.
 import {cleanSize} from './size.mjs'
+import {cleanPop} from './extra.mjs'
 import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
@@ -42,7 +43,10 @@ export const FONTS={
  pretendard:{label:'프리텐다드',css:"'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
  serif:{label:'명조',css:"'Noto Serif KR','Noto Serif CJK KR',serif"},
  jua:{label:'주아',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"Jua,'IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
- round:{label:'고운돋움',css:"'Gowun Dodum','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"}
+ round:{label:'고운돋움',css:"'Gowun Dodum','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
+ dohyeon:{label:'도현',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Do Hyeon','IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
+ black:{label:'굵은 고딕',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Black Han Sans','IBM Plex Sans KR','Noto Sans CJK KR',sans-serif"},
+ pen:{label:'손글씨',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif",head:"'Nanum Pen Script','IBM Plex Sans KR',cursive"}
 }
 export function link(v,hosts){
  v=clean(v,400);if(!v)return ''
@@ -126,7 +130,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false},menu,sections,data,...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false},menu,sections,data,...cleanPop(raw.pop),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.

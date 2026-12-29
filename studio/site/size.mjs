@@ -241,7 +241,7 @@ export function sizer(w,say,o){
  w.addEventListener('scroll',()=>{D.hidden=true;over=null;wake()},true);d.documentElement.addEventListener('mouseleave',()=>{if(!drag)D.hidden=true})
  let wt=0;w.addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>{cur?again():tell(true)},120)})
  return {
-  host,at,grab:e=>!!e.composedPath().includes?.(host),
+  host,at,path,grab:e=>!!e.composedPath().includes?.(host),
   pick(x,y){const t=at(x,y);D.hidden=true;over=null;choose(t);wake()},
   on(m){
    if(m.gp==='size-data'){if(!m.fresh&&!m.keep&&JSON.stringify(m.sz||{})===JSON.stringify(sz))return;sz=m.sz?JSON.parse(JSON.stringify(m.sz)):{};still(paint);if(m.keep){const e=all(m.keep.q)[0];if(e)choose({kind:m.keep.kind,el:m.keep.kind==='zone'?zone(e)||e:e,name:m.keep.name},true)}else if(cur&&!drag)again();if(cur)wake()}

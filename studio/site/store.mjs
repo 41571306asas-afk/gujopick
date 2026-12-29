@@ -18,11 +18,13 @@ import {refer,referShot,referSpec,analyze} from './refer/index.mjs'
 import {referPackage} from './refer.mjs'
 import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
+import {HITS,today} from './extra.mjs'
+import {tell,alertAction} from './alerts.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
 const must=(ok,msg,code=409)=>check(ok,msg,code)
 export const docId=(kind,key)=>'doc-'+digest(kind+'|'+key)
-const rowId=id=>docId('site',id),leadId=id=>docId('leads',id)
+const rowId=id=>docId('site',id),leadId=id=>docId('leads',id),hitId=id=>docId('hits',id)
 const KEEP=10,LEAD_DAYS=90
 // 손님 문의는 90일 뒤 지운다. 업체가 문의함을 열지 않아도 매일 정리한다.
 export async function purgeLeads(at=Date.now()){
@@ -102,6 +104,7 @@ export async function siteAction(u,b){
  if(act==='catalog')return {templates:await catalog(),user:{role:u.role,email:u.email,shop:u.shopName||''}}
  if(act==='template'){const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');return {pkg}}
  must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
+ if(act==='alerts')return await alertAction(u,b)
  if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
  // 참고 사이트 분석. 실패하면 이유를 그대로 돌려주고 아무것도 만들지 않는다.
  if(act==='refer'&&b.trace&&process.env.VERCEL_ENV==='preview'){const n=[];try{const r=await analyze(text(b.url,500),{note:x=>n.push(x)});return {...n[0],spec:r.spec,stats:r.stats}}catch(e){return {fail:e.code||'오류',...n[0]}}}
@@ -149,7 +152,7 @@ export async function siteAction(u,b){
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
  if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});await sameWay(r.draft);return {rev:r.rev,draft:r.draft}}
- if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base);row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections,sz:base.sz}});return {rev:r.rev,draft:r.draft}}
+ if(act==='reset'){const r=await update(row=>{const base=structuredClone(row.base),pop=row.draft.pop;row.draft=b.mode==='all'?{...base,info:row.draft.info}:isOrig(base)?{...base,info:row.draft.info,l:row.draft.l,i:row.draft.i}:{...row.draft,theme:base.theme,menu:base.menu,sections:base.sections,sz:base.sz};if(pop)row.draft.pop=pop});return {rev:r.rev,draft:r.draft}}
  // 견본 바꾸기, 참고 사이트 디자인 입히기, 일반 시안으로 돌아가기. 금액은 바뀐 시안에서 다시 정해진다.
  if(act==='switch'||act==='design'||act==='plain'){
   const spec=act==='design'?await referSpec(text(b.ref,64)):null;must(act!=='design'||spec,'참고 사이트 분석 결과를 찾을 수 없습니다. 주소를 다시 분석해 주세요.')
@@ -157,16 +160,28 @@ export async function siteAction(u,b){
   // 고객이 직접 고친 품목, 제목, 색은 새 디자인에도 옮긴다. 옮기지 않기를 고르면 새 디자인 그대로 시작한다.
   const from=b.keep===false?null:isOrig(cur)?await tplOf(cur):isRefer(cur)?referPackage(cur.ref):await getPackage(cur.tpl.id,cur.tpl.version).catch(()=>null),move=(d,next)=>carry(d,next,{pack:packOf(d),from,to:pkg})
   let way;const r=await update(row=>{const d=row.draft,was=isRefer(d)
-   if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
+   if(act==='plain'){must(was,'이미 일반 시안입니다.');const p=row.plain;if(p){row.draft={...p.draft,info:d.info,...(d.pop?{pop:d.pop}:{})};row.base=p.base;row.schema=p.schema;way=p.way}else{row.draft=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.base=row.draft;row.schema=pkg.schema||null;way='trade'}delete row.plain;delete row.ref;return}
    if(spec&&!was)row.plain={draft:d,base:row.base,schema:row.schema,way:site.way||'sample'};if(!spec){delete row.plain;delete row.ref}else row.ref=b.ref
-   const fresh=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.draft=normalize(move(d,fresh));row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
+   const fresh=pkg.kind==='orig'||isOrig(d)?start(pkg,packOf(d),{label:d.ind.label,info:d.info}):switchTemplate(d,pkg,packOf(d));row.base=start(pkg,packOf(d),{label:d.ind.label,info:d.info});row.draft=normalize({...move(d,fresh),...(d.pop?{pop:d.pop}:{})});row.schema=pkg.schema||null;way=wayOf(row.draft,'sample')})
   await change(s=>{const o=own(s,u,id);o.tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};o.way=wayOf(r.draft,way);return {}})
   return {rev:r.rev,draft:r.draft,schema:r.value.schema||null,way:wayOf(r.draft,way)}
  }
  if(act==='remove'){
   must(!service(state,site)||['취소됨','완료'].includes(service(state,site).status),'게시한 홈페이지는 취소 처리한 뒤 삭제할 수 있습니다.')
   await change(s=>{const o=own(s,u,id);o.expired=true;o.wiped=true;o.photos=[];return {}})
-  for(const k of [rowId(id),leadId(id)])await change(()=>({value:{gone:now}}),k);return {}
+  for(const k of [rowId(id),leadId(id),hitId(id)])await change(()=>({value:{gone:now}}),k);return {}
+ }
+ // 방문과 전화 횟수. 날짜별 횟수만 있고 손님 정보는 없다.
+ if(act==='stats'){
+  const H=(await read(hitId(id))).value?.days||{},R=(await read(leadId(id))).value?.rows||[],days=[]
+  for(let i=29;i>=0;i--){const d=today(Date.now()-i*86400000);days.push({d,...Object.fromEntries(Object.keys(HITS).map(k=>[k,H[d]?.[k]||0])),l:R.filter(x=>today(Date.parse(x.at))===d).length})}
+  return {days}
+ }
+ // 매장에 붙일 QR코드. 공개한 적이 있는 주소만 만든다.
+ if(act==='qr'){
+  const o=service(state,site);must(o?.trial?.start||o?.paid,'먼저 게시하면 QR코드를 만들 수 있습니다.')
+  const base=o.custom?.active?'https://'+o.custom.host+'/':(preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me')+'/site/'+(o.publicKey||o.trial.key),{default:qr}=await import('qrcode')
+  return {url:base,paid:!!o.paid,src:await qr.toDataURL(base+'?from=qr',{width:1200,margin:2,errorCorrectionLevel:'M'})}
  }
  if(act==='leads'){
   const cut=Date.now()-LEAD_DAYS*86400000,row=(await read(leadId(id))).value
@@ -194,6 +209,7 @@ export async function receiveLead(req,res){
  if(!o||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
  let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{}
  if(!b||typeof b!=='object')return no('입력 내용을 확인해 주세요.')
+ if(b.hit){if(Object.hasOwn(HITS,b.hit))await count(o.site,b.hit).catch(()=>{});return res.status(204).end()}
  if(b.website)return res.json({ok:true,no:'0000'}) // 자동 입력 프로그램용 빈칸
  const name=text(b.name,30),phone=text(b.phone,18)
  if(!name||!/^[0-9 ()+-]+$/.test(phone)||!/^\d{8,12}$/.test(phone.replace(/\D/g,'')))return no('성함과 연락처를 확인해 주세요.')
@@ -219,8 +235,12 @@ export async function receiveLead(req,res){
  await change(s=>{const x=s.orders.find(y=>y.receipt===o.receipt),site=s.orders.find(y=>y.receipt===o.site)
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
+ // 알림이 늦거나 실패해도 문의 접수는 그대로 끝낸다.
+ await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/edit/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
  return res.json({ok:true,no:id})
 }
+// 날짜별 횟수만 더한다. 90일이 지난 날은 지운다.
+const count=(site,k)=>change(r=>{const days=r?.days||{},d=today(),old=today(Date.now()-LEAD_DAYS*86400000);for(const x in days)if(x<old)delete days[x];const t=days[d]??={};t[k]=Math.min(1e6,(t[k]||0)+1);return {value:{days}}},hitId(site))
 // 게시 화면에 필요한 문서. 게시본만 읽고, 작성 중인 내용은 내보내지 않는다.
 export async function liveDoc(id){return (await read(rowId(id))).value?.live?.doc||null}
 export {samples,INFO}

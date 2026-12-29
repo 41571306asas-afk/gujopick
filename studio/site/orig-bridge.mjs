@@ -1,5 +1,5 @@
 // 편집 화면(격리된 창) 안에서만 실행된다. 누른 글자와 사진이 무엇인지 편집기에 알리고, 편집기가 보낸 값을 화면에 바로 반영한다.
-export function bridge(sizer,sizeCss,grow,sz){
+export function bridge(sizer,sizeCss,grow,sz,ordCss){
  const w=window,d=document,gp=w.$gp,Z=gp.D.z||[];let mode='edit',box=null
  const send=(k,v)=>parent.postMessage({gp:k,...v},'*')
  const comment=k=>{const t=d.createTreeWalker(d.body,128),out=[];let n;while(n=t.nextNode())if(n.data==='gp:'+k)out.push(n);return out}
@@ -46,10 +46,33 @@ export function bridge(sizer,sizeCss,grow,sz){
   if(m.gp==='text'){if(comment(m.key).length)put(m.key,m.value);else swap(m.old,m.value)}
   if(m.gp==='swap')swap(m.a,m.b)
   if(m.gp==='css'){const s=d.getElementById(m.id)||d.head.appendChild(Object.assign(d.createElement('style'),{id:m.id}));s.textContent=m.css}
+  if(m.gp==='order')tellOrder()
+  if(m.gp==='child')d.querySelector(m.q)?.children[m.k-1]?.scrollIntoView({block:'start'})
   if(m.gp==='by')scrollBy({top:m.y,behavior:'instant'})
   if(m.gp==='scroll')scrollTo({top:m.y,behavior:'instant'})
   if(m.gp==='zone'){const e=d.querySelector(Z[m.i]||`[data-gps="${m.i}"]`);if(e){e.scrollIntoView({block:'start'});if(m.up)scrollBy(0,-m.up);setTimeout(()=>{const r=e.getBoundingClientRect();frame({l:r.left+6,t:r.top+6,w:r.width-12,h:r.height-12});setTimeout(()=>frame(null),1200)},60)}}
  })
  let t=0;w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>send('at',{y:scrollY}),80)},{passive:true})
+ // 구역 순서. 한 묶음에 나란히 놓인 구역만 옮길 수 있다. 첫 화면, 메뉴, 맨 아래는 그대로 둔다.
+ const free=e=>!/^(HEADER|NAV|FOOTER|DIALOG|ASIDE|SCRIPT|STYLE)$/.test(e.tagName)&&e.id!=='gp-law'&&/^(static|relative)$/.test(getComputedStyle(e).position),tall=e=>e.getBoundingClientRect().height
+ const order=()=>{
+  const was=d.getElementById('gp-ord');if(was)was.media='not all'
+  try{
+   const zone=new Map();Z.forEach((z,i)=>{const e=d.querySelector(z||`[data-gps="${i}"]`);if(e&&!zone.has(e))zone.set(e,i)})
+   const name=e=>((e.querySelector('h1,h2,h3')||{}).innerText||(e.querySelector('img[alt]')||{}).alt||'사진과 글').replace(/\s+/g,' ').trim().slice(0,24)
+   // 후보마다 옮길 수 있는 덩어리를 세어 가장 많은 곳을 쓴다. 구역 표시가 없는 큰 덩어리(상품 목록 등)에는 이름을 붙인다.
+   const look=P=>{
+    if(getComputedStyle(P).display!=='block')return null;const K=[...P.children],flow=K.filter(e=>{const c=getComputedStyle(e);return c.display!=='none'&&/^(static|relative|sticky)$/.test(c.position)})
+    const body=flow.filter(e=>e.id!=='gp-law'&&e.tagName!=='FOOTER'),last=P===d.body?body.at(-1):null,lead=flow.find(e=>free(e)&&tall(e)>150),top=lead&&lead.getBoundingClientRect().top+scrollY<innerHeight*.9?lead:null
+    const list=K.filter(e=>zone.has(e)).map(e=>({z:zone.get(e),k:K.indexOf(e)+1,m:free(e)&&e!==top,...(getComputedStyle(e).display==='none'?{h:true}:{})})),rest=flow.filter(e=>!zone.has(e)&&free(e)&&tall(e)>150&&e!==top&&e!==last)
+    return {P,K,flow,rest,list:[...list,...rest.map(e=>({z:-K.indexOf(e)-1,k:K.indexOf(e)+1,m:true,n:name(e)}))]}
+   }
+   const all=[...new Set([d.body,...[...zone.keys()].map(e=>e.parentElement)])].map(look).filter(Boolean),deep=all.flatMap(x=>x.rest).map(look).filter(Boolean),many=x=>x.list.filter(y=>y.m&&!y.h).length,best=[...all,...deep].sort((a,b)=>many(b)-many(a))[0];if(!best||many(best)<2)return null
+   const {P,K,flow,list}=best,q=S.path(P),o=K.map((_,i)=>i+1),shape=()=>flow.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.width,r.height]}).concat([[0,0,tall(P)]]),a=shape(),st=d.head.appendChild(d.createElement('style'));let b
+   try{st.textContent=ordCss({q,o});b=shape()}finally{st.remove()}
+   return {q,n:K.length,ok:a.every((v,i)=>v.every((x,j)=>Math.abs(x-b[i][j])<=(i===a.length-1?6:2))),list}
+  }finally{if(was)was.media=''}
+ }
+ const tellOrder=()=>{let o=null;try{o=order()}catch{}send('order',{o})};let ot=0;w.addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(tellOrder,300)})
  const ready=()=>setTimeout(()=>send('ready',{h:d.documentElement.scrollHeight}),60);d.readyState==='complete'?ready():w.addEventListener('load',ready);setTimeout(ready,2500)
 }
