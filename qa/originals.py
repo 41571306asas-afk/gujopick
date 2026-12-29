@@ -39,12 +39,16 @@ async def one(br,id):
  # 화면에서 눌러 고치기
  await pg.evaluate("document.querySelector('.panel').scrollTop=0")
  # 목록
- L=[(k,l) for k,l in T['l'].items() if k!='gym:menu' and l['rows'] and not l.get('fix') and any(s['t']=='text' and not s.get('html') for _,_,s in l['f'])];L.sort(key=lambda x:x[1].get('main') is None)
+ L=[(k,l) for k,l in T['l'].items() if k!='gym:menu' and l['rows'] and not l.get('fix') and not (l.get('max') and l.get('min')==l['max']) and any(s['t']=='text' and not s.get('html') for _,_,s in l['f'])];L.sort(key=lambda x:x[1].get('main') is None)
  if L:
   k,l=L[0];c=l.get('main',next(c for c,_,s in l['f'] if s['t']=='text'));n=len(l['rows']);await pg.click('[data-tab=lists]');await pg.select_option('[data-xlist]',k)
   await pg.click('.rows li[data-i="0"] summary');sel=json.dumps(['l',k,0,c],ensure_ascii=False,separators=(',',':'));await pg.fill(f"[data-x='{sel}']",'새 이름 하나');await pg.wait_for_timeout(2600);t=await body();vis=await fr().evaluate("document.body.textContent.includes('새 이름 하나')");check(id,'목록 이름이 화면에 반영',vis,k)
+  # 처음부터 가장 많이 담긴 목록은 추가 단추가 없어야 맞다. 하나 지워 자리를 만든 뒤 추가를 시험한다
+  if l.get('max') and n>=l['max']:
+   check(id,'한도에서는 추가 단추 없음',await pg.locator('[data-xadd]').count()==0)
+   await pg.click('.rows li[data-i="1"] summary');await pg.locator('.rows li[data-i="1"] [data-xrm]').first.click();await pg.wait_for_timeout(1500);n-=1
   await pg.click('[data-xadd]');await pg.wait_for_timeout(1800);cnt=await pg.locator('.panel .rows li').count();check(id,'항목 추가',cnt==n+1,(cnt,n))
-  await pg.click('.rows li[data-i="1"] summary') if n>1 else None
+  if n>1 and not await pg.locator('.rows li[data-i="1"] [data-xrm]').first.is_visible():await pg.click('.rows li[data-i="1"] summary')
   await pg.locator('.rows li[data-i="1"] [data-xrm]').first.click();await pg.wait_for_timeout(1500);check(id,'항목 삭제',await pg.locator('.panel .rows li').count()==n);await save()
  # 사진 바꾸기
  await pg.click('[data-tab=photos]');P=pg.locator('.pics [data-photo]')
