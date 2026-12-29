@@ -24,7 +24,7 @@ export async function peoplePage(app,bar){
 export async function personPage(app,bar,key){
  let d;try{d=await api('own.person',{key})}catch(e){return fail(app,bar,e)}
  const {person:p,sites}=d,link=o=>o?.open&&(o.domain?'https://'+o.domain+'/':'/site/'+(o.publicKey||o.key)),left=o=>o?.open&&!o.paid&&o.until?' · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음':''
- app.innerHTML=bar('고객별 홈페이지')+`<main class="page ppl"><p class="ppl-b"><a href="#/people">고객 목록</a></p><h1>${who(p)}</h1><p>처음 만든 날 ${day(p.first)} · 마지막 작업 ${ago(p.last)} · 문의 알림 받는 기기 ${p.bells}대</p>
+ app.innerHTML=bar('고객별 홈페이지')+`<main class="page ppl one"><p class="ppl-b"><a href="#/people">← 고객 목록</a></p><h1>${who(p)}</h1><p>처음 만든 날 ${day(p.first)} · 마지막 작업 ${ago(p.last)} · 문의 알림 받는 기기 ${p.bells}대</p>
  ${sites.map(s=>{const L=link(s.order);return `<article class="ppl-a"><header><h2>${h(s.shop||'이름 없는 홈페이지')}</h2>${chip(s.step)}</header><p>${h(s.industry)} · ${h(s.tpl.title)} · ${won(s.order?.price||s.price)}${left(s.order)}</p>
  <dl><div><dt>방문 7일</dt><dd>${num(s.n.v7)}</dd></div><div><dt>방문 30일</dt><dd>${num(s.n.v30)}</dd></div><div><dt>전화 누름 30일</dt><dd>${num(s.n.c30)}</dd></div><div><dt>문의 30일</dt><dd>${num(s.n.l30)}${s.n.fresh?`<small>새 문의 ${s.n.fresh}</small>`:''}</dd></div></dl>
  <small>만든 날 ${day(s.date)} · 마지막 작업 ${ago(s.touched||s.date)} · ${s.published?s.published+'번 게시':'게시한 적 없음'}</small>
