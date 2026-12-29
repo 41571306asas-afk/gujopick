@@ -332,7 +332,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   needInfo(X?X.review():review(E.doc,pack()),()=>{})
  }
  function needInfo(r,next){
-  const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>공개하려면 필요한 정보가 있습니다</h2><p>사업자 정보는 홈페이지 하단에 표시됩니다.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`)
+  const need=Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k]),d=dialog(`<form class="dlg"><h2>공개하려면 필요한 정보가 있습니다</h2><p>홈페이지 하단에 표시됩니다. 사업자라면 업체 정보에서 사업자등록번호도 넣어 주세요.</p>${need.length?need.map(k=>infoField(k)).join(''):`<p class="bad">${h(r.block[0])}</p>`}<div class="acts"><button type="button" data-close>나중에</button><button class="go">${need.length?'저장하고 계속':X?'고치러 가기':'업체 정보 열기'}</button></div></form>`)
   $('form',d).onsubmit=e=>{e.preventDefault();if(!need.length){d.close();if(X&&/후기/.test(r.block[0])){const f=r.facts.find(f=>f.must);return X.jump(f)}return tab(X&&!/입력|확인/.test(r.block[0])?'text':'info')}const v=Object.fromEntries(new FormData(e.target));try{cleanInfo({...E.doc.info,...v},true)}catch(x){return toast(x.message)}d.close();commit(()=>Object.assign(E.doc.info,v));next()}
  }
  function publish(){
@@ -341,7 +341,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(r.block.length)return needInfo(r,publish)
   const first=!o||!o.paid&&!o.tried,P=plan()
   const d=dialog(`<form class="dlg"><h2>${o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
-  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. 상호와 사업자등록번호는 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
+  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. ${E.doc.info.registration?'상호와 사업자등록번호는':'상호는'} 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
   ${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{

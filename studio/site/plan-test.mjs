@@ -110,9 +110,22 @@ console.log('PASS 방식 전환: 시안과 금액 복원, 입금 대기 중 변�
 {const id=await make('b',{way:'url',ref:two.key});p=await push('b',id,'order');assert.equal(p.order.price,199000);assert.equal(p.order.tried,false);assert.equal(p.order.until,null);const k=p.order.key;assert.equal((await visit({trial:k})).status,410);p=await push('b',id);assert(p.order.open&&p.order.tried,'결제 전이라도 처음 공개하면 하루가 시작됨');await shut(id);await act('b',id,'accept',{price:199000,signer:'시험 고객',consent:true});await act('owner',id,'paid',{price:199000,note:'n4'});assert.equal((await visit({trial:k})).status,200)
  // 부분 환불과 전액 환불
  await act('b',id,'dispute',{price:50000,note:'사유'});await act('owner',id,'resolve',{approve:true,price:50000,note:'t1'});let o=await order(id);assert.equal(o.refund,50000);assert.equal(o.status,'정식 운영');await act('b',id,'dispute',{price:149001,note:'사유'},409);await act('b',id,'dispute',{price:149000,note:'사유'});await act('owner',id,'resolve',{approve:true,price:149000,note:'t2'});o=await order(id);assert.equal(o.status,'취소됨');assert.equal((await visit({trial:k})).status,404)}
+// 사업자가 아닌 개인: 번호 없이 만들고 공개하고 결제한다. 무료 공개는 계정과 전화번호로 한 번만
+for(const who of ['d','e','f'])assert.equal((await call(who,{fn:account,body:{op:'register',p:{email:who+who+'@example.invalid',password:randomUUID()}}})).status,200)
+{const me=(shop,phone)=>({shop,owner:'김개인',phone}),n1=await make('d',{way:'trade',info:me('개인하나','010-1111-2222')});p=await push('d',n1);assert(p.order.open);const k=p.order.key;let v=await visit({trial:k});assert.equal(v.status,200);assert(v.body.includes('대표 김개인')&&!/사업자(등록)?번호|undefined/.test(v.body.replace(/<script[\s\S]*?<\/script>/g,'')),'번호가 없으면 하단에도 적지 않음')
+ const n2=await make('d',{way:'trade',info:me('개인둘','010-3333-4444')});assert.match((await push('d',n2,'publish',409)).error,/한 사람당 한 번/)
+ const n3=await make('e',{way:'trade',info:me('개인셋','01011112222')});await push('e',n3,'publish',409) // 같은 전화번호로 새 계정
+ const n4=await make('f',{way:'trade',info:me('개인넷','010-5555-6666')});assert((await push('f',n4)).order.open,'다른 사람은 따로 한 번')
+ const n5=await make('d',{way:'trade',info:{...info('사업자됨'),phone:'010-1111-2222'}});assert((await push('d',n5)).order.open,'사업자번호가 있으면 번호마다 한 번')
+ // 공개하지 않고 결제하는 것은 언제나 된다
+ p=await push('d',n2,'order');await act('d',n2,'accept',{price:99000,signer:'김개인',consent:true});await act('owner',n2,'paid',{price:99000,note:'n9'});assert.equal((await visit({trial:p.order.key})).status,200)
+ // 나중에 사업자번호를 넣을 수 있고, 넣은 뒤에는 바꾸거나 지울 수 없다
+ const put=async(reg,ok)=>{const o=await open('d',n1),d=structuredClone(o.draft);if(reg)d.info.registration=reg;else delete d.info.registration;await api('d',{action:'site.save',id:n1,rev:o.rev,doc:d});return push('d',n1,'publish',ok)}
+ await put('3214567890',200);assert.match((await visit({trial:k})).body,/321-45-67890/);await put('3214567891',409);await put('',409)}
 // 기존 방식 주문(방식 기록이 없는 고객)은 그대로 열린다
 await change(s=>{const o=s.orders.find(o=>o.site===S);delete o.way;delete s.orders.find(x=>x.receipt===S).way;o.publicKey=randomUUID();return {}});assert.equal((await visit({trial:(await order(S)).publicKey})).status,200);p=await push('a',S);assert(p.order.paid&&p.order.price===99000)
 assert.deepEqual(asked,[],'외부 AI나 다른 서비스를 부르지 않음');assert.equal(priceOf('이상한값'),99000)
 assert.equal(normalize({...(await open('a',S)).draft,ref:{c:{}}}).ref,undefined)
+console.log('PASS 개인: 사업자번호 없이 공개와 결제, 계정과 전화번호로 무료 한 번, 나중에 번호 넣기')
 console.log('PASS 하루 공개: 23시간 59분 59초와 24시간, 초기화 차단, 만료 화면, 결제 뒤 같은 주소 복구, 환불, 기존 고객')
 process.exit(0)

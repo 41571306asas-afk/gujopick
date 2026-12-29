@@ -4,7 +4,7 @@ import {read,change,saveImage,preview} from '../database.mjs'
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
-import {businessOrder,openTrial,quoteOf,triedBefore} from '../self-orders.mjs'
+import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
 import {FREE,isRefer,wayOf,priceOf,WAYS as PLANS} from './price.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
@@ -83,12 +83,12 @@ function publishState(s,u,id,doc,now,{open=true}={}){
   note('견적 제안',open?'홈페이지 '+FREE+' 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
  }else{
   must(o.status!=='취소됨'&&!expired(o),'취소한 신청입니다. 새 홈페이지로 시작하거나 문의해 주세요.')
-  must(o.shop===info.shop&&o.profile.registration===info.registration,'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
+  must(o.shop===info.shop&&sameNumber(o.profile,info.registration),'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
   if(o.paid)must(priceOf(way)<=o.quote.price,`참고 사이트 디자인은 총 ${PLANS.url.price.toLocaleString('ko-KR')}원 상품입니다. 이미 결제한 홈페이지에 적용하려면 문의해 주세요.`)
   else{
    if(o.quote.price!==priceOf(way))must(o.status!=='입금 대기','입금 확인을 기다리는 동안에는 제작 방식을 바꿀 수 없습니다. 내 프로젝트에서 입금 신청을 되돌린 뒤 다시 시도해 주세요.')
    if(open){
-    if(o.trial.start===null){must(!triedBefore(s,info.registration,o),'이미 무료로 공개해 본 사업자번호입니다. 결제하고 바로 공개해 주세요.');Object.assign(o.trial,openTrial(now));note('홈페이지 '+FREE+' 무료 공개')}
+    if(o.trial.start===null){must(!triedBefore(s,{...profile,uid:u.id},o),TRIED(info.registration)+' 결제하고 바로 공개해 주세요.');Object.assign(o.trial,openTrial(now));note('홈페이지 '+FREE+' 무료 공개')}
     else must(live(o),'무료 공개가 끝났습니다. 결제를 확인하면 같은 주소로 다시 열립니다. 작성한 내용은 저장되어 있습니다.')
    }
    if(o.quote.price!==priceOf(way)||o.way!==way){o.quote=quoteOf(way,now);o.way=way;note('제작 방식 변경',PLANS[way].label+' · '+o.quote.price.toLocaleString('ko-KR')+'원')}
