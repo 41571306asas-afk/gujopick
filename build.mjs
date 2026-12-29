@@ -229,10 +229,12 @@ gp-kakao[top]{display:block;min-height:134px;margin-bottom:28px!important}
 .gj-login{margin-top:24px;color:#6b7684;text-align:center;font-size:15px}
 @media(max-width:800px){button[aria-label="AI 채팅 상담 열기"]{display:none!important}.gp-join input:is([type=radio],[type=checkbox]){min-width:20px;min-height:20px}.gp-join{padding-top:36px}.gp-join [role=progressbar]{margin-bottom:30px}.gj-sub{margin-bottom:24px}}
 @media(max-height:760px){.gp-join{padding-top:24px}.gp-join [role=progressbar]{margin-bottom:22px}.gj-sub,.gj-buttons{margin:16px 0}.gj-options label{min-height:43px}}
+/* 위에 떠 있는 공통 머리글(experience/bar.js)에 첫 줄과 안내가 가리지 않게 한다 */
+.gp-join{padding-top:clamp(100px,12vh,132px)!important}
 @media(prefers-reduced-motion:reduce){.gp-join [role=progressbar] div{transition:none}}
 `;
 const joinAnchor='B=r?.user;return s("div",{className:"bg-white"';
-const joinBody='B=r?.user,[source,choose]=y("");if(!B)return t.isLoading?s("div",{className:"gp-join",children:"확인 중…"}):s(StepJoin,{login:!N,fields:[[c,l],[d,o],[q,p],[f,G],[F,g]],source,choose,agree:u,consent:m,pending:h.isPending,error:R,report:O,finish:()=>h.mutate()});return s("div",{className:"bg-white"';
+const joinBody='B=r?.user,[source,choose]=y("");if(!B)return t.isLoading?s("div",{className:"gp-join",style:{padding:"140px 24px",textAlign:"center",minHeight:"70vh"},children:"확인 중…"}):s(StepJoin,{login:!N,fields:[[c,l],[d,o],[q,p],[f,G],[F,g]],source,choose,agree:u,consent:m,pending:h.isPending,error:R,report:O,finish:()=>h.mutate()});return s("div",{className:"bg-white"';
 addContact(file,'function E8({mode:e}){',StepJoin.toString().replace('JOIN_CSS',JSON.stringify(JOIN_CSS))+'\nfunction E8({mode:e}){');
 addContact(file,'discoverySource:document.getElementById("auth-source")?.value||""','discoverySource:source');
 addContact(file,joinAnchor,joinBody);
