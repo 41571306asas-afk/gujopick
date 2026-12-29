@@ -584,7 +584,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=10"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=10"><\/script>')</script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=11"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=11"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1011,12 +1011,12 @@ async function businessDashboard(root,handle){
   rows=res.rows
  }catch(e){message.textContent=e.message;return}
  if(!wrap.isConnected)return
- message.textContent='최근 30일 · 최대 500건 · 접수 금액은 실결제와 다를 수 있어요.'
+ message.textContent='최근 30일, 최대 500건이에요. 금액은 실제 결제와 다를 수 있어요.'
  message.className='muted'
- const bill=document.createElement('button');bill.className='btn ghost wide';bill.type='button';bill.textContent='결제 요청 작성 · 상품 없이도 가능';bill.onclick=()=>billPanel();message.after(bill)
+ const bill=document.createElement('button');bill.className='btn ghost wide';bill.type='button';bill.textContent='결제 요청 보내기';bill.onclick=()=>billPanel();message.after(bill)
  if(!rows.length)UI?.inbox(wrap,rows)
- if(!rows.length){wrap.insertAdjacentHTML('beforeend','<div class="panel"><h2>아직 접수된 내역이 없어요.</h2><p class="muted">문의, 예약, 투표와 주문 요청을 여기서 확인할 수 있어요.</p></div>');return}
- if(rows.some(r=>r.kind==='guest'))wrap.insertAdjacentHTML('beforeend','<div class="panel"><b>방명록 공개 관리</b><small>처음에는 비공개로 접수돼요. 이름과 내용에 개인정보가 없는지 확인한 뒤 공개 승인하세요. 상태를 바꾸면 다시 숨길 수 있어요.</small></div>')
+ if(!rows.length){wrap.insertAdjacentHTML('beforeend','<div class="panel none"><h2>아직 들어온 접수가 없어요</h2><p class="muted">페이지 주소를 알리면 문의, 예약, 주문이 여기에 쌓여요.</p><button class="btn" type="button" data-copy>내 페이지 주소 복사</button><button class="btn ghost" type="button" data-edit>접수 블록 넣으러 가기</button></div>');wrap.querySelector('[data-copy]').onclick=()=>copy('https://gujo.me/'+encodeURIComponent(handle));wrap.querySelector('[data-edit]').onclick=()=>{location.hash='edit'};return}
+ if(rows.some(r=>r.kind==='guest'))wrap.insertAdjacentHTML('beforeend','<div class="panel guestNote"><b>방명록 공개 관리</b><small>처음에는 비공개로 접수돼요. 이름과 내용에 개인정보가 없는지 확인한 뒤 공개 승인하세요. 상태를 바꾸면 다시 숨길 수 있어요.</small></div>')
  const opts=names=>Object.entries(names).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')
  wrap.insertAdjacentHTML('beforeend','<div class="panel"><div class="cols"><select aria-label="접수 구분"><option value="">모든 유형</option>'+opts(businessNames)+'</select><select aria-label="접수 상태"><option value="">모든 상태</option>'+opts(bizStatus)+'</select></div><input type="search" placeholder="주문번호, 운송장, 제목, 이름, 연락처 검색" aria-label="접수 검색" style="margin:12px 0"><div class="row"><b data-count></b><button class="accent" data-export>CSV 저장 ↓</button><button class="accent" data-email>구독자 메일 초안</button></div><small>검색한 항목만 내려받아요. 고객 정보는 접수 목적에 맞게 안전하게 관리하세요.</small></div><div data-results></div>')
  const [type,status]=wrap.querySelectorAll('select'),find=wrap.querySelector('input'),list=wrap.querySelector('[data-results]'),csv=wrap.querySelector('[data-export]'),mail=wrap.querySelector('[data-email]')
@@ -1034,7 +1034,7 @@ async function businessDashboard(root,handle){
  const byDay=document.createElement('label');byDay.textContent='예약일로 찾기';byDay.append(onDay);delivery.after(byDay)
  onDay.onchange=()=>{limit=20;render()}
  const reports=document.createElement('details');reports.className='panel'
- reports.innerHTML='<summary>판매 실적 · 상품별 / 일별 / 월별</summary><small>접수함 필터에 해당하는 상품, VOD, 후원 내역만 집계해요. 최근 30일 최대 500건, 한국 시간 기준이에요.</small><div class="cols"><label>접수 시작일<input type="date" data-start></label><label>접수 종료일<input type="date" data-end></label></div><select aria-label="판매 실적 기준"><option value="product">상품별</option><option value="day">일별</option><option value="month">월별</option></select><div data-rollup></div>'
+ reports.innerHTML='<summary>판매 실적</summary><small>접수함 필터에 해당하는 상품, VOD, 후원 내역만 집계해요. 최근 30일 최대 500건, 한국 시간 기준이에요.</small><div class="cols"><label>접수 시작일<input type="date" data-start></label><label>접수 종료일<input type="date" data-end></label></div><select aria-label="판매 실적 기준"><option value="product">상품별</option><option value="day">일별</option><option value="month">월별</option></select><div data-rollup></div>'
  list.before(reports)
  reports.onchange=()=>{limit=20;render()}
  const groups=new Map(),cid=r=>(r.contact||'').toLowerCase().replace(/[ -]/g,'')
@@ -1095,7 +1095,7 @@ async function businessDashboard(root,handle){
    const card=document.createElement('article')
    card.className='panel'
    const extra=[bizProducts.includes(r.kind)&&'주문번호 '+r.id.slice(0,13).toUpperCase(),r.address,r.status!=='cancelled'&&shippingText(r.shipping),r.settled?'Stripe 결제 확인됨':'',r.notified==='accepted'?'알림톡 접수':r.notified?'알림톡 내역 확인':'',...(r.tags||[]).map(t=>'#'+t),r.coupon?'할인 '+r.coupon:'',r.choice,r.date,r.kind==='reservation'?(r.qty||1)+'명':['goods','digital'].includes(r.kind)?r.qty+'개':'',r.amount?bizWon(r.amount):''].filter(Boolean)
-   card.innerHTML='<div class="row"><span class="eyebrow">'+esc(businessNames[r.kind])+'</span><small>'+esc(bizDate(r.created))+'</small></div><h2>'+esc(r.label)+'</h2><p>'+esc([r.name,r.contact].filter(Boolean).join(' · '))+'</p>'+(extra.length?'<p class="accent">'+esc(extra.join(' / '))+'</p>':'')+(r.message?'<p style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>':'')+'<div class="row" style="margin-top:10px"><select aria-label="처리 상태" style="width:145px;margin:0">'+opts(r.kind==='subscribe'?{new:'수신 동의',cancelled:'수신 철회'}:r.kind==='guest'?bizGuestStatus:r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizProducts.includes(r.kind)?{new:'주문 접수',active:'결제 확인',done:'처리 완료',cancelled:'주문 취소'}:bizStatus)+'</select>'+(bizMail(r.contact)&&r.status!=='cancelled'?'<a class="accent" href="mailto:'+esc(r.contact)+'">개별 메일 ↗</a>':'')+'<button class="warn">삭제</button></div>'
+   card.innerHTML='<div class="row"><span class="eyebrow">'+esc(businessNames[r.kind])+'</span><small>'+esc(bizDate(r.created))+'</small></div><h2>'+esc(r.label)+'</h2><p>'+esc([r.name,r.contact].filter(Boolean).join(' · '))+'</p>'+(extra.length?'<p class="accent facts">'+extra.map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</p>':'')+(r.message?'<p class="said" style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>':'')+'<div class="row" style="margin-top:10px"><select aria-label="처리 상태" style="width:145px;margin:0">'+opts(r.kind==='subscribe'?{new:'수신 동의',cancelled:'수신 철회'}:r.kind==='guest'?bizGuestStatus:r.kind==='reservation'?{new:'예약 대기',active:'예약 확정',done:'방문 완료',cancelled:'예약 취소'}:bizProducts.includes(r.kind)?{new:'주문 접수',active:'결제 확인',done:'처리 완료',cancelled:'주문 취소'}:bizStatus)+'</select>'+(bizMail(r.contact)&&r.status!=='cancelled'?'<a class="accent" href="mailto:'+esc(r.contact)+'">개별 메일 ↗</a>':'')+'<button class="warn">삭제</button></div>'
    list.append(card)
    if(['reservation','digital','vod','goods'].includes(r.kind)&&/^01[016789]\d{7,8}$/.test((r.contact||'').replace(/[- ]/g,''))){
     const b=document.createElement('button');b.className='accent';b.textContent='카카오 알림톡 보내기';b.onclick=()=>notifyBuyer(handle,r);card.append(b)
@@ -1103,6 +1103,7 @@ async function businessDashboard(root,handle){
    const select=card.querySelector('select'),remove=card.querySelector('button')
    attachCRM(card,r,handle,rows,render)
    select.value=r.status
+   UI?.card?.(card,r)
    async function stage(value){
     if(select.disabled)return
     if(['goods','digital','reservation'].includes(r.kind)&&value==='cancelled'&&!confirm('취소하면 자리가 풀리거나 재고가 복원돼요. 취소 후에는 재접수가 필요해요.')){select.value=r.status;return}
@@ -2410,23 +2411,27 @@ async function changeSite(next,clone,dash){
  }catch(e){toast(e.message)}finally{pageBusy=false}
 }
 async function teamPanel(root,handle,mode={}){
- root.innerHTML='<p>권한을 확인하고 있어요.</p>'
+ if(!root.firstElementChild)root.innerHTML='<p>멤버를 불러오고 있어요.</p>'
  try{
  const r=await api('team',{h:handle,d:mode})
  if(!r.rows)throw Error('소유자만 설정할 수 있어요.')
- root.innerHTML='<div class="panel"><h2>페이지 멤버</h2><p>프리미엄 · 소유자 제외 계정당 최대 10명. 함께 작업할 회원의 공개 ME 주소를 입력하세요.</p><small>편집자는 숨김 콘텐츠를 포함해 링크와 상품 설명을 수정하거나 블록을 삭제할 수 있어요. 상품의 결제 주소는 소유자만 지정해요. 분석가는 통계만 볼 수 있어요. 고객 접수함은 소유자만 볼 수 있어요.</small><form><label>공개 주소<input placeholder="@이름" maxlength="21" required></label><select aria-label="부여할 권한"><option value="analyst">분석가</option><option value="editor">편집자</option></select><button class="btn wide">권한 추가·변경</button></form></div><div class="panel" data-members></div>'
+ const open=pickLevel()===2,can=[['analyst','방문 통계만 볼 수 있어요'],['editor','페이지의 글, 링크, 상품 설명을 고치고 블록을 지울 수 있어요']]
+ root.innerHTML='<div class="team"><div class="panel"><h2>함께 관리할 사람을 추가하세요</h2><p>구조픽 ME를 쓰는 회원만 추가할 수 있어요. 나를 빼고 최대 10명이에요.</p>'+(open?'':'<div class="teamNote"><b>프리미엄에서 쓸 수 있어요</b><a href="/me/pricing">요금제 보기</a></div>')+
+ '<form><label>멤버의 페이지 주소<span class="teamAt"><i>gujo.me/</i><input maxlength="21" required autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="아이디"></span></label><fieldset><legend>권한</legend>'+can.map(([k,t],i)=>'<label><input type="radio" name="level" value="'+k+'" '+(i?'':'checked')+'><span><b>'+roles[k]+'</b><small>'+t+'</small></span></label>').join('')+'</fieldset><button class="btn wide">멤버 추가하기</button></form><small>상품의 결제 주소와 고객 접수함은 소유자인 나만 다룰 수 있어요. 편집자에게는 숨겨 둔 블록도 보여요.</small></div><div class="panel" data-members><h2>지금 멤버 <em>'+r.rows.length+'</em></h2></div></div>'
  const f=root.querySelector('form')
- f.onsubmit=e=>{e.preventDefault();const who=f.querySelector('input').value.trim().replace(/^@/,'').toLowerCase(),level=f.querySelector('select').value
+ if(!open)f.querySelectorAll('input,button').forEach(n=>n.disabled=true)
+ f.onsubmit=e=>{e.preventDefault();const who=f.querySelector('input').value.trim().replace(/^@/,'').toLowerCase(),level=f.elements.level.value
  if(confirm('@'+who+' 페이지 소유자에게 현재 페이지의 '+roles[level]+' 권한을 줄까요?'))teamPanel(root,handle,{mode:'give',level,handle:who})}
  const box=root.querySelector('[data-members]')
- if(!r.rows.length)box.textContent='추가된 멤버가 없어요.'
+ if(!r.rows.length)box.insertAdjacentHTML('beforeend','<p class="muted">아직 나 혼자 관리하고 있어요.</p>')
  for(const row of r.rows){
  const line=document.createElement('div');line.className='row'
- line.innerHTML='<b>'+esc(row.handle?'@'+row.handle:'비공개 회원')+' · '+roles[row.level]+'</b><button class="warn">권한 해제</button>'
+ line.innerHTML='<i>'+esc((row.handle||'?').slice(0,1).toUpperCase())+'</i><b>'+esc(row.handle?'@'+row.handle:'비공개 회원')+'<small>'+roles[row.level]+'</small></b><button type="button" class="warn">권한 해제</button>'
  line.querySelector('button').onclick=()=>{if(confirm('이 멤버의 접근 권한을 해제할까요?'))teamPanel(root,handle,{mode:'drop',member:row.member})}
  box.append(line)
  }
- }catch(e){root.textContent=e.message}
+ // 추가하다 실패해도 적던 화면은 그대로 두고 이유만 알린다
+ }catch(e){if(mode.mode)toast(e.message);else root.textContent=e.message}
 }
 function domainPanel(s,h){
  const state=s.domainCheck?.status||'pending'
@@ -2434,7 +2439,7 @@ function domainPanel(s,h){
  const host=esc(s.domain||''),url='https://gujo.me/'+encodeURIComponent(h)
  const code=x=>'<code style="overflow-wrap:anywhere;white-space:normal">'+esc(x)+'</code>'
  const label=state==='live'&&s.linked
- return '<section class="panel"><b class="mePill">무료 · 기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujo.me/'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
+ return '<section class="panel"><b class="mePill">기본 제공</b><h2>내 구조픽 주소</h2><p>공개하면 바로 공유할 수 있어요. 도메인 구매나 DNS 설정이 필요 없어요.</p><div class="meCall" style="overflow-wrap:anywhere"><b>gujo.me/'+esc(h)+'</b></div>'+(published?'<button id="copyBase" class="btn">주소 복사</button><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">열어보기 ↗</a>':'<p>편집기에서 페이지를 먼저 공개하세요.</p>')+'</section>'+
  '<section class="panel"><details '+(host?'open':'')+'><summary style="cursor:pointer;font-weight:750;font-size:19px">개인 도메인 연결 <small>프리미엄</small></summary><p>이미 가지고 있는 주소를 쓰고 싶을 때만 설정하세요. 기존 홈페이지가 있다면 me.example.com 같은 새 서브도메인을 추천해요.</p><label>연결 주소<input id="myDomain" autocapitalize="none" value="'+host+'" maxlength="253" placeholder="me.example.com"></label><button class="btn ghost" id="domainSave">'+(host?'주소 변경':'DNS 설정 보기')+'</button>'+
  (host?'<button id="domainOff" class="warn">연결 해제</button><div class="meCall"><b role="status">'+status+'</b>'+(s.domainCheck?.checked?'<small>최근 확인 '+bizDate(s.domainCheck.checked)+'</small>':'')+(label?'<p><a href="https://'+host+'/" target="_blank" rel="noopener">'+host+' ↗</a></p>':'<p>창을 닫아도 자동 확인해요. 연결 전에는 위 기본 주소를 사용하세요.</p>')+
  (state==='operator'||!s.domainReady?'<p>자동 등록을 위한 운영자 설정이 필요해요. 고객용 토큰은 필요 없어요.</p>':'')+(state==='conflict'?'<p>기존 연결을 확인한 뒤 구조픽에 문의하세요.</p>':'')+(s.domainCheck?.note?'<p>Vercel 추가 소유권 인증</p>'+code(s.domainCheck.note):'')+
@@ -2489,8 +2494,8 @@ async function revenuePanel(root,call){
 
 function sellerControls(s){
  const hook=s.stripe?'https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-me?stripe='+s.stripe:''
- return '<section class="panel"><b class="mePill">'+(s.alerts?'발송 설정됨':'선택 사항')+'</b><h2>새 접수 알림톡</h2><p>주문·문의·신청·예약이 들어오면 판매자 본인에게 알려요. 고객 정보는 알림에 포함하지 않아요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림 중지 및 키 삭제</button>':'')+'</section>'+
- '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill">'+(s.stripeOn?'서명 키 저장됨':'판매자 직접 수금')+'</b><h2>결제 확인과 자료 전달</h2><p>Stripe 결제 링크를 쓰면 결제 후 접수증에 자료를 자동으로 열어 드려요. 다른 결제 링크는 기존처럼 직접 확인하세요.</p>'+
+ return '<section class="panel"><b class="mePill">'+(s.alerts?'발송 설정됨':'연결 전')+'</b><h2>새 접수 알림톡</h2><p>주문·문의·신청·예약이 들어오면 판매자 본인에게 알려요. 고객 정보는 알림에 포함하지 않아요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림 중지 및 키 삭제</button>':'')+'</section>'+
+ '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill">'+(s.stripeOn?'서명 키 저장됨':'연결 전')+'</b><h2>결제 확인과 자료 전달</h2><p>Stripe 결제 링크를 쓰면 결제 후 접수증에 자료를 자동으로 열어 드려요. 다른 결제 링크는 기존처럼 직접 확인하세요.</p>'+
  (!hook?'<button id="stripeInit" class="btn ghost wide">내 웹훅 주소 만들기</button>':'<details open><summary>Stripe 설정 방법</summary><p>① Stripe에서 아래 주소에 checkout.session.completed 및 checkout.session.async_payment_succeeded 이벤트를 연결하세요.</p><small>'+esc(hook)+'</small><button class="accent" id="copyHook">주소 복사</button><p>② 운영 서명 키를 저장하고 상품별 Payment Link ID를 등록하세요. 원화 고정가, 수량 1개로 설정하세요. 테스트 결제와 금액이 다른 주문은 자동 처리하지 않아요.</p><button id="stripeSetup" class="btn ghost wide">서명 키 '+(s.stripeOn?'변경':'저장')+'</button></details>'+
  (s.stripeOn?'<p>③ 디지털 상품과 VOD는 자료 주소를 등록하면 결제 후 최대 7일 동안 접수증에 표시돼요. 환불 시 접수함에서 직접 취소하세요.</p>'+(s.products||[]).map((p,i)=>'<button class="btn ghost wide" data-pay="'+i+'">'+esc(p.label)+' · '+esc(p.ccy?p.ccy+' '+p.price:bizWon(+p.price))+'</button>').join('')+
  (!s.products?.length?'<a href="/me/editor">상품 블록부터 추가하기 ↗</a>':'')+
@@ -2560,7 +2565,7 @@ async function growth(root,h,channel=''){
  const rule=s.rule||{},rules=rule.rules||(rule.post?[rule]:[]),active=s.igReady&&s.account&&Date.parse(s.expiry)>Date.now()
  root.innerHTML='<div class="meWork"><header class="meIntro"><span>GROWTH · @'+esc(h)+'</span><h2>내 페이지의 연결 관리</h2><a class="btn ghost" href="https://gujo.me/checkout.html">주문·결제 내역</a><p>연동 설정은 이 페이지 소유자만 바꿀 수 있어요.</p></header>'+
  domainPanel(s,h)+
- '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'앱 설정 대기')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>페이지당 최대 '+[1,2,20][pickLevel()]+'계정 · 활성 규칙 '+[3,10,20][pickLevel()]+'개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 발송량은 무제한이며 Meta 정책이 적용돼요.</p>'+
+ '<section class="panel"><b class="mePill">'+(active?rules.some(v=>v.enabled)?'사용 중':'연결됨':s.igReady?'계정 연결 필요':'준비 중')+'</b><h2>인스타그램 댓글 자동 DM</h2><p>페이지당 최대 '+[1,2,20][pickLevel()]+'계정 · 활성 규칙 '+[3,10,20][pickLevel()]+'개예요. 겹치면 가장 긴 키워드에 맞춰 답장해요. 댓글당 1회, 발송량은 무제한이며 Meta 정책이 적용돼요.</p>'+
  '<label>관리할 계정<select id="igChannel"><option value="">기본 계정 '+esc(s.primaryName||'미연결')+'</option>'+(s.accounts||[]).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===channel?'selected':'')+'>@'+esc(a.name)+'</option>').join('')+'</select></label>'+
  (s.account?'<p>@'+esc(s.account)+' · 연결 갱신 기한 (토큰이 먼저 만료될 수 있어요) '+bizDate(s.expiry)+'</p><button id="igOff" class="warn">계정 연결 해제</button>':'')+
  '<div role="status" id="igResult" class="accent" style="scroll-margin-top:140px"></div>'+
@@ -2570,7 +2575,7 @@ async function growth(root,h,channel=''){
  '<label>자동 답장 규칙<select id="rules">'+rules.map((r,i)=>'<option value="'+i+'">'+(r.enabled?'사용 중':'초안')+' · '+esc(r.keyword)+'</option>').join('')+'<option value="new">＋ 새 규칙</option></select></label><button class="warn" id="ruleRemove">선택 규칙 삭제</button>'+
  '<label>게시물 또는 릴스 URL<input type="url" id="igPost" value="'+esc(rule.post||'')+'" placeholder="https://www.instagram.com/p/…"></label><label><input type="checkbox" id="igAll" style="width:auto"> 전체 댓글에 적용</label><small>같은 게시물에서 키워드가 일치하면 키워드 규칙을 우선해요. 대댓글 제외 · DM 워터마크 제거는 프리미엄 전용</small><label>댓글 키워드<input id="igKey" maxlength="48" value="'+esc(rule.keyword||'')+'" placeholder="예약"></label><label>공개 답글 (선택)<textarea id="igPublic" rows="2" maxlength="300"></textarea></label><small>DM 전송 성공 후 공개 댓글로 게시돼요. 개인정보를 넣지 마세요.</small><label><input type="checkbox" id="igBrand" style="width:auto"> DM 끝에 내 구조픽 ME 추천 링크 넣기</label><small id="igPreview" style="overflow-wrap:anywhere;white-space:pre-line"></small><label>보낼 DM<textarea id="igReply" maxlength="700" rows="4">'+esc(rule.message||'요청하신 페이지를 보내드려요. https://gujo.me/'+h)+'</textarea></label><button class="btn ghost" id="igSave">'+(rule.enabled?'중지하고 저장':'초안 저장')+'</button><button id="igEnable" class="btn" '+(active?'':'disabled')+'>자동 발송 시작</button><small>이 페이지 전체 최근 30일 발송 성공 '+Number(s.sent||0)+'건 · 직접 요청한 안내만 보내세요.</small></section>'+
  '<div data-studio-tools></div><div data-income>정산 내역 확인 중…</div>'+sellerControls(s)+
- '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'미연결')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
+ '<section class="panel"><b class="mePill">'+(s.sheet?'연동 키 발급됨':'연결 전')+'</b><h2>Google Sheets</h2><p>최근 30일 일자별 접수 유형, 처리 상태, 건수와 요청 금액을 불러와요. 이름과 연락처는 제외해요.</p><button class="btn ghost" id="sheetIssue">'+(s.sheet?'연동 키 재발급':'연동 스크립트 만들기')+'</button>'+(s.sheet?'<button class="warn" id="sheetOff">키 폐기</button>':'')+'</section>'+
  '<section class="panel"><h2>발송 관리</h2><p>고객 접수함에서 구독자에게 메일을 예약하거나 휴대폰 번호가 있는 주문·예약에 알림톡을 보낼 수 있어요.</p><small>메일은 Google 설치 후 실행돼요. 발송 결과는 Apps Script 실행 기록에서 확인하세요.</small>'+(s.plans||[]).map(p=>'<p>'+esc(p.title)+' · '+bizDate(p.due)+'</p>'+(p.claimed?'<small>수신자 조회됨 · 발송 결과 확인 필요</small>':'<button class="warn" data-cancelmail="'+esc(p.id)+'">예약 취소</button>')).join('')+'</section>'+
  '<section class="panel"><h2>상품 연동</h2><p>편집기 → 블록 추가에서 상품 주소로 직접 등록하거나 각 연동 창에서 API 키 받는 법을 확인하세요.</p><a class="accent" href="/me/editor">편집기 열기 ↗</a></section>'+
  '<section class="panel"><h2>광고 측정 ID</h2><p>편집기 → 주소·공개 → 검색·공유 설정에서 관리하세요.</p>'+[['GA4','ga'],['Meta','meta'],['TikTok','tt']].map(([title,key])=>'<div class="row"><b>'+title+'</b><span>'+(settings()[key]?'ID 입력됨 · 수신 미확인':'미설정')+'</span></div>').join('')+'</section></div>'
@@ -2940,7 +2945,7 @@ function sellerSummary(wrap,rows){
  area.innerHTML='<div class="meKpis"><span>고객<b>'+contacts.size+'</b></span><span>예약 대기<b>'+open.filter(r=>r.kind==='reservation'&&r.status==='new').length+'</b></span><span>진행 주문<b>'+open.filter(r=>r.kind==='goods').length+'</b></span></div><details><summary>고객별 접수 보기</summary></details>'
  const list=area.querySelector('details')
  const verified=rows.filter(r=>r.settled&&r.status!=='cancelled')
- list.insertAdjacentHTML('beforebegin','<p>Stripe 확인액 '+esc(bizWon(verified.reduce((s,r)=>s+(Number(r.amount)||0),0)))+' · '+verified.length+'건</p><small>최근 접수 내역 기준 · 취소 제외 · 환불은 직접 반영하세요.</small>')
+ if(verified.length)list.insertAdjacentHTML('beforebegin','<p>Stripe 확인액 '+esc(bizWon(verified.reduce((s,r)=>s+(Number(r.amount)||0),0)))+' · '+verified.length+'건</p><small>최근 접수 내역 기준 · 취소 제외 · 환불은 직접 반영하세요.</small>')
  for(const [contact,c] of contacts){
   const btn=document.createElement('button');btn.type='button';btn.className='meContact'
   btn.textContent=(c.name||'고객')+' · '+contact+' · '+c.n+'건'
