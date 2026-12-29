@@ -80,7 +80,8 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const nonce=randomUUID(),paid=!!o.paid,left=Date.parse(o.trial.end)-Date.now()
  kick(o)
  const plan=planOf(o),powered=!plan.clean,film=k=>plan.video&&on()?base()+'/'+filmFile(k):'' // 용량 플랜을 쓰는 곳은 아래 구조픽 표시를 빼고, 올린 영상을 보여 준다
- const shot=k=>o.images[short(k)]?urlOf(o,short(k))||(host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k)):'',lead=host?'/lead':'/api/projects?lead='+key
+ // reads: 사진의 색을 읽어 쓰는 견본(네일). 저장소가 다른 곳에서 읽기를 막아 두면 화면에는 보여도 색은 못 읽는다. 그때 쓸 우리 주소를 # 뒤에 함께 적어 둔다
+ let reads=false;const mine=k=>host?'/image/'+short(k):'/api/projects?trial='+key+'&asset='+short(k),shot=k=>{const far=o.images[short(k)]&&urlOf(o,short(k));return !o.images[short(k)]?'':far?far+(reads?'#'+mine(k):''):mine(k)},lead=host?'/lead':'/api/projects?lead='+key
  // 결제 화면은 언제나 구조픽 주소에서 연다. 고객 도메인은 페이플에 등록되어 있지 않다.
  const payBase=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
  // 남은 시간은 서버가 정한다. 화면을 열어 둔 채 시간이 다 되면 본문을 가리고 다시 불러와 종료 화면을 보인다.
@@ -89,6 +90,7 @@ async function serveSite(o,res,{host,key,canonical,shopButton}){
  const free=paid?'':`<p class="trial" style="margin:0;padding:9px 16px;background:#191f28;color:#fff;font:600 14px/1.5 system-ui,sans-serif;text-align:center;position:relative;z-index:2147483000">구조픽 무료 공개 중 · 남은 시간 <b data-left>${span(left)}</b></p>`
  if(isOrig(doc)){
   const tpl=await pinned(doc.tpl.id,doc.tpl.version);if(!tpl)return res.status(404).send('공개 중인 홈페이지가 없습니다.')
+  reads=!!tpl.reads
   res.setHeader('Content-Security-Policy',allow(csp(tpl,nonce,host?'https://gujo.me':'')))
   const pay=payFor(tpl,doc,tradeOf(doc.ind),{key:o.publicKey||key||o.trial.key,base:payBase,shop:doc.info.shop||''})
   return res.send(renderOriginal(tpl,doc,{pay,film,nonce,canonical,powered,trial:!paid,free,lead,image:shot,sample:sampleCount(doc,tpl)>0,tail:shopButton+(shopButton?pickerScript(nonce,doc.tpl.id):'')+bar+timer}))
