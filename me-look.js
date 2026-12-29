@@ -313,7 +313,7 @@ function scene(root,id,scroller){
  let paint=null,w=0,h=0,last=0
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
  const size=()=>{
-  const nw=root.clientWidth,nh=Math.round(scroller?(root.parentElement?.clientHeight||scroller.clientHeight):innerHeight)
+  const nw=root.clientWidth,nh=Math.round(scroller?(root.parentElement?.clientHeight||scroller.clientHeight):innerHeight-(innerWidth>=540&&root.classList.contains('phonePage')?64:0))
   if(!nw||!nh||nw===w&&Math.abs(nh-h)<90&&nh<=h)return
   w=nw;h=nh;canvas.style.height=h+'px'
   paint=painter(canvas,id,w,h,Math.min(2,devicePixelRatio||1));paint(performance.now()/1000)

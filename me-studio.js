@@ -1108,8 +1108,12 @@ function guard(){
   $('goPremium').onclick=()=>window.open('/me/pricing#premium','_blank','noopener')
   return true
  }
- const list=memo.get(),left=[],shots=(X.photo&&list.includes(mark(X.photo))?1:0)+X.gallery.filter(s=>list.includes(mark(s))).length
- if(shots)left.push(['me','예시 사진 '+shots+'장'])
+ const list=memo.get(),left=[],demo=s=>list.includes(mark(s)),album=X.blocks.find(b=>b.kind==='gallery')
+ // 갤러리를 지웠으면 안에 있던 예시 사진도 같이 뺀다
+ if(!album)for(let i=X.gallery.length;i--;)if(demo(X.gallery[i]))X.gallery.splice(i,1)
+ const shots=X.gallery.filter(demo).length
+ if(X.photo&&demo(X.photo))left.push(['me','예시 대표 사진'])
+ if(shots)left.push([album.id,'갤러리 예시 사진 '+shots+'장'])
  for(const b of X.blocks)if(!b.hidden&&b.kind==='menuList'){const n=(b.data?.items||[]).filter(x=>D?.sampleMenu.has(x.label)).length;if(n)left.push([b.id,'예시 메뉴 '+n+'개'])}
  const key=left.map(l=>l[1]).join()
  if(!left.length||passed===key)return false

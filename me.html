@@ -367,11 +367,22 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .site.phonePage .names{text-align:center;padding:5px 20px 22px;width:100%}
 .site.phonePage .names .big{font:750 clamp(20px,5.6cqw,27px)/1.35 system-ui,sans-serif!important;letter-spacing:-.04em;text-transform:none;color:inherit;margin:0}
 .site.phonePage .names .subname{display:block;margin-top:7px;font:500 14px/1.55 system-ui,sans-serif;opacity:.87}
+.phFrame,.phWall{display:none}.phBar{position:relative;height:0;z-index:5}
 .site.phonePage .artShare{background:white;color:#15171c;width:38px;height:38px;position:absolute;left:16px;top:16px;z-index:5;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 8px #0001}
 .public #screen:has(.phonePage),.full #screen:has(.phonePage){background:var(--surround,#eef0f5)}
 @media(min-width:540px){
 .public #screen:has(.phonePage),.full #screen:has(.phonePage){padding:32px 0}
 #screen .site.phonePage{border-radius:48px;box-shadow:0 0 0 12px var(--rim,#fff5),0 20px 65px #14142924}
+/* 공개 페이지: 휴대폰 틀과 배경은 화면에 붙어 있고 안의 내용만 지나간다. 연출 페이지는 제 화면을 쓴다 */
+html:has(.phFrame){scroll-padding-block:48px}
+.public :is(main,#studio,#stage,#screen):has(.phFrame){overflow:visible}
+.public #screen:not(:has(.actOn)):has(.phFrame) .site.phonePage{border-radius:0;box-shadow:none;overflow:clip;min-height:calc(100dvh - 64px)}
+.public #screen:not(:has(.actOn)) .site:not([style*="visibility: hidden"])~.phFrame{display:block;position:fixed;z-index:9;inset:32px 0;width:480px;margin:auto;border-radius:48px;pointer-events:none;box-shadow:0 0 0 12px var(--rim,#fff),0 20px 65px #14142924,0 0 0 200vmax var(--surround,#eef0f5)}
+.phFrame:before,.phFrame:after{content:"";position:absolute;left:0;right:0;height:32px;pointer-events:auto}.phFrame:before{bottom:100%}.phFrame:after{top:100%}
+.public .site .phBar{position:sticky;top:32px}
+.public .site .phWall{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none}.phWall i{display:block;position:sticky;top:32px;height:calc(100dvh - 64px)}
+.public .site:has(>.phWall){background-image:none!important}
+.public .site.phonePage .lkScene canvas{top:32px}
 }
 #artRoom{padding:0;color:#171c28;background:#f2f4f9;width:min(100%,530px);max-width:100%;height:min(95dvh,920px);max-height:100dvh;overflow:hidden}
 #artRoom[open]{display:flex;flex-direction:column}
@@ -583,8 +594,8 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <aside id="stage"><div class="bar"><span><i class="dot"></i>실시간 미리보기</span><button id="expand">크게 보기 ↗</button></div><div id="screen"></div><small id="sampleNote">예시 프로필 · 대표 사진을 선택하면 바뀌어요.</small></aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
-<script src="/me-look.js?v=4"></script><script src="/me-templates.js?v=me5"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=12"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=12"><\/script>')</script>
+<script src="/me-look.js?v=5"></script><script src="/me-templates.js?v=me5"></script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=13"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=2"><\/script><script src="/me-studio.js?v=13"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1666,7 +1677,7 @@ function artPaint(root,d,s){
    shareButton.type='button';shareButton.className='artShare';shareButton.setAttribute('aria-label','페이지 공유')
    shareButton.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>'
    shareButton.onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
-   hero.append(shareButton)
+   const bar=document.createElement('div');bar.className='phBar';bar.append(shareButton);root.prepend(bar)
    const bottomShare=root.querySelector('#profileShare');if(bottomShare)bottomShare.hidden=true
   }
  }
@@ -2973,11 +2984,24 @@ function draw(d,slug){
  }
  contentAfter(root,d,slug);businessAfter(root,d,slug);guestAfter(root,slug);portal(root,d,s);artPaint(root,d,s)
  window.GP_ME_LOOK?.apply(root,s,pub?null:$('screen'))
+ if(pub&&root.classList.contains('phonePage'))framed(root)
  if(pub)staged(root,d,s)
  if(!pub)UI?.preview(root,d)
  $('screen').querySelectorAll('.album button').forEach((b,i)=>b.onclick=()=>{$('light').querySelector('img').src=d.gallery[i];$('light').showModal()})
  if(pub){$('qr').onclick=()=>card(true);$('story').onclick=()=>card(false)}
  if(pub)$('profileShare').onclick=()=>share(location.origin+location.pathname+(demo?location.hash:''))
+}
+// PC에서 보는 휴대폰 틀: 내용 위에 구멍 뚫린 틀을 화면에 붙여 두고, 그라데이션과 무늬 배경도 같이 붙여 둔다
+function framed(root){
+ const frame=document.createElement('div')
+ frame.className='phFrame';frame.setAttribute('aria-hidden','true')
+ frame.style.setProperty('--rim',root.style.getPropertyValue('--rim'))
+ root.after(frame)
+ if(['','none'].includes(root.style.backgroundImage))return
+ const wall=document.createElement('div'),i=document.createElement('i')
+ wall.className='phWall';wall.setAttribute('aria-hidden','true')
+ for(const k of ['backgroundImage','backgroundSize','backgroundPosition'])i.style[k]=root.style[k]
+ wall.append(i);root.prepend(wall)
 }
 // 연출을 고른 페이지는 연출 파일을 불러와 그 위에 얹는다. 못 불러오면 원래 페이지가 그대로 보인다
 function staged(root,d,s){
