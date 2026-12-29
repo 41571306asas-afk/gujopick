@@ -5,10 +5,11 @@ import {fill,INFO} from '../model.mjs'
 import {fit,reviewOrig} from '../orig-model.mjs'
 import {laptopMaker} from './laptop.mjs'
 import {naming} from '../orig-names.mjs'
+import {FACES,faceCss,ordCss} from '../extra.mjs'
 import {render,textOf,rowsOf,say,words,hideCss,colors} from '../orig-render.mjs'
 const clone=v=>structuredClone(v),PIC=v=>v&&typeof v==='object'&&typeof v.src==='string',J=a=>h(JSON.stringify(a)),flatText=v=>String(v||'').replace(/\s+/g,' ').trim()
 const INFO_ONLY=/^\s*\{(shop|phone|address|hours|closed|registration|owner|email)\}\s*$/
-export const ORIG_TABS=[['text','list','문구'],['lists','box','목록'],['photos','pic','사진'],['design','paint','디자인'],['info','shop','업체 정보'],['leads','mail','문의함'],['history','hist','기록']]
+export const ORIG_TABS=[['text','list','문구'],['lists','box','목록'],['photos','pic','사진'],['design','paint','디자인'],['info','shop','업체 정보'],['ops','bell','운영'],['leads','mail','문의함'],['history','hist','기록']]
 export function originalEditor(E,tpl,T){
  // T: edit.mjs 가 넘기는 도구 {commit,photoForm,tab,show,toast,holder,panel,swap,stage}
  // 상품, 객실, 매물처럼 이름이 있는 큰 목록을 먼저 보여 준다
@@ -17,18 +18,18 @@ export function originalEditor(E,tpl,T){
  const names=()=>{if(!N){N=naming(tpl,E.doc);setTimeout(()=>{N=null},0)}return N} // 한 번 그리는 동안만 기억한다
  let win=null,seq=0,pop=null,late=0
  const post=m=>win?.contentWindow?.postMessage(m,'*'),W=()=>words(E.doc.info)
- X.fit=d=>fit(d,tpl)
+ X.fit=d=>fit(d,tpl);X.post=post
  // ---- 화면 그리기: 새 창을 뒤에서 다 그린 뒤 바꿔 끼워 깜빡임을 줄인다.
  const pics=doc=>[...new Set(JSON.stringify([doc.i,doc.l]).match(/img-[a-f0-9]{64}/g)||[])]
  X.data={}
  const load=async doc=>{await Promise.all(pics(doc).map(async k=>{X.data[k]??=await photoData(k).catch(()=>'')}));return k=>X.data[k]||''}
  X.page=async(doc,o={})=>render(o.tpl||tpl,doc,{image:await load(doc),...o})
  X.paint=async()=>{
-  clearTimeout(late);const me=++seq,html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
-  const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.size(f)
+  clearTimeout(late);const me=++seq,keep=T.size.keep(),html=await X.page(E.doc,{edit:1,calm:1});if(me!==seq)return
+  const f=document.createElement('iframe');f.className='frame';f.title='편집 화면';f.setAttribute('sandbox','allow-scripts allow-forms');f.style.cssText=win?win.style.cssText+';position:absolute;left:0;top:0;opacity:0;pointer-events:none':'';f.srcdoc=html;T.holder.append(f);T.fit(f)
   await new Promise(r=>{const on=e=>{if(e.source===f.contentWindow&&e.data?.gp==='ready'){removeEventListener('message',on);r()}};addEventListener('message',on);setTimeout(()=>{removeEventListener('message',on);r()},6000)})
   if(me!==seq){f.remove();return}
-  const old=win;win=f;post({gp:'mode',mode:X.mode});post({gp:'scroll',y:X.y});f.style.position='';f.style.opacity='';f.style.pointerEvents='';old?.remove();$$('.frame',T.holder).forEach(x=>{if(x!==f)x.remove()});T.size(f)
+  const old=win;win=f;post({gp:'mode',mode:X.mode});post({gp:'scroll',y:X.y});post({gp:'size-mode',mode:X.mode});post({gp:'order'});if(keep||X.mode==='size')T.size.data({keep});f.style.position='';f.style.opacity='';f.style.pointerEvents='';old?.remove();$$('.frame',T.holder).forEach(x=>{if(x!==f)x.remove()});T.fit(f)
  }
  const later=(ms=700)=>{clearTimeout(late);late=setTimeout(X.paint,ms)}
  X.later=later
@@ -81,9 +82,19 @@ export function originalEditor(E,tpl,T){
  const zoneBody=i=>{const T=texts(i),L=listsOf(i);return `${L.map(([k,l])=>`<button type="button" class="link" data-golist="${h(k)}">${h(names().auto?names().kind(k):l.label)} 고치기</button>`).join('')}${T.map(textField).join('')}`||'<p class="hint">이 구역의 글자는 업체 정보에서 자동으로 들어갑니다.</p>'}
  // 구역에 딸리지 않은 묶음(영상 위 문구, 작업과 가격 등)
  const loose=()=>{const K=Object.entries(tpl.l).filter(([k,L])=>!(L.s>=0)&&L.rows.length&&L.f.some(([,,s])=>s.t!=='id')&&names().listOn(k));return K.length?`<div class="loose">${K.map(([k,L])=>`<button type="button" data-golist="${h(k)}">${h(names().list(k))} <small>${(E.doc.l[k]||L.rows).length}</small></button>`).join('')}</div>`:''}
+ // ---- 구역 순서: 화면이 알려 준 묶음(X.turn) 안에서 보이는 순서만 바꾼다.
+ const seen=i=>{const s=tpl.s[i];return (texts(i).length+listsOf(i).length||!s.lock)&&names().zoneOn(i)}
+ const turnable=()=>new Set(X.turn?.ok?X.turn.list.filter(x=>x.m&&(x.z<0||tpl.s[x.z]&&seen(x.z)&&(!x.h||E.doc.hide.includes(x.z)))).map(x=>x.z):[])
+ const nowOrder=()=>E.doc.ord?.q===X.turn?.q&&E.doc.ord?.o.length===X.turn?.n?E.doc.ord.o:Array.from({length:X.turn?.n||0},(_,i)=>i+1)
+ const zones=()=>{const all=tpl.s.map((_,i)=>i).filter(seen),R=turnable();if(R.size<2)return all;const kOf=new Map(X.turn.list.map(x=>[x.z,x.k]));for(const x of X.turn.list)if(x.z<0){let i=-1;all.forEach((z,j)=>{if(kOf.has(z)&&kOf.get(z)<x.k)i=j});if(i<0)i=all.findIndex(z=>kOf.has(z))-1;all.splice(i+1,0,x.z)}const at=new Map(X.turn.list.map(x=>[x.k,x.z])),V=nowOrder().map(k=>at.get(k)).filter(z=>R.has(z));return all.map(z=>R.has(z)?V.shift():z)}
+ function moveZone(a,b){
+  const D=zones(),R=turnable(),z=D[a];if(!R.has(z))return T.show();const V=D.filter(x=>R.has(x)),from=V.indexOf(z);let to=D.slice(0,b+(b>a?1:0)).filter(x=>R.has(x)&&x!==z).length;V.splice(from,1);V.splice(to,0,z)
+  const k=new Map(X.turn.list.map(x=>[x.z,x.k])),M=new Set([...R].map(x=>k.get(x))),o=nowOrder().map(n=>M.has(n)?k.get(V.shift()):n)
+  T.commit(d=>{d.ord={q:X.turn.q,o}},{drawn:true});post({gp:'css',id:'gp-ord',css:ordCss(E.doc.ord)});post(z<0?{gp:'child',q:X.turn.q,k:-z}:{gp:'zone',i:z})
+ }
  X.P={
   text(){
-   return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p>${loose()}<ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock||!names().zoneOn(i)?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(names().zone(i))}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',names().zone(i)+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
+   const R=turnable(),can=R.size>1;return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. ${can?'왼쪽 손잡이를 끌어 구역 순서를 바꾸고, ':''}눈 모양으로 구역을 숨깁니다.</p>${!can&&X.turn!==undefined?'<p class="hint">이 견본은 옆으로 넘기는 화면이라 구역 순서가 고정돼 있습니다.</p>':''}${loose()}<ul class="rows zs" ${can?'data-sort="x:#z"':''}>${zones().map((i,at)=>{if(i<0)return `<li data-i="${at}"><button type="button" class="grip" aria-label="순서 바꾸기">⋮⋮</button><span class="nm">${h(String(X.turn.list.find(x=>x.z===i)?.n||'사진과 글').slice(0,24))}</span></li>`;const s=tpl.s[i],off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return `<li class="${off?'hid':''}" data-i="${at}">${R.has(i)?`<button type="button" class="grip" aria-label="${h(names().zone(i))} 순서 바꾸기">⋮⋮</button>`:can?'<span class="grip"></span>':''}<details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(names().zone(i))}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',names().zone(i)+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
   },
   lists(){
    const money=nums().length>0,K=lists.filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id')&&names().listOn(k)&&names().zoneOn(tpl.l[k].s));if(X.list!=='#n'&&!K.includes(X.list))X.list=K[0]||'#n'
@@ -97,7 +108,7 @@ export function originalEditor(E,tpl,T){
    return `<h2>사진</h2><p>누르면 바꿀 수 있습니다. 원본은 따로 보관하므로 언제든 되돌립니다.</p><div class="pics">${Object.entries(tpl.l).filter(([,L])=>L.laptop).map(([k,L])=>(E.doc.l[k]||L.rows).map((r,i)=>lapBox(k,i,r).replace('노트북 사진으로 3D 만들기','3D · '+h(nameOf(k,r,i)))).join('')).join('')}${out.map(([p,v,s,l])=>picBox(p,v,s,l)).join('')||'<p>바꿀 수 있는 사진이 없습니다.</p>'}</div>`
   },
   design(){
-   const C=Object.entries(tpl.c),now=colors(tpl,E.doc);return `<h2>디자인</h2>${T.paper()}<hr class="sep">${T.again()}<hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(now[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`
+   const C=Object.entries(tpl.c),now=colors(tpl,E.doc);return `<h2>디자인</h2>${T.paper()}<hr class="sep">${T.again()}${T.sizeBox()}<hr class="sep"><h3>글꼴</h3><div class="opt">${[['','원래 글꼴'],...Object.entries(FACES).map(([k,f])=>[k,f.label])].map(([k,l])=>`<button type="button" data-face="${k}" aria-pressed="${(E.doc.theme.f||'')===k}">${l}</button>`).join('')}</div><hr class="sep"><h3>색 하나씩 고르기</h3><p class="hint">견본의 배치와 움직임은 그대로 두고 색만 바꿉니다.</p>${C.length?`<div class="cs">${C.map(([k,s])=>`<label class="cr"><input type="color" data-x="${J(['c',k])}" data-k="color" value="${h(now[k]||s.v)}"><span>${h(s.label)}</span>${E.doc.theme.c[k]?`<button type="button" class="link" data-cback="${h(k)}">원래대로</button>`:''}</label>`).join('')}</div>`:'<p class="hint">이 견본은 색이 사진과 묶여 있어 따로 바꾸지 않습니다.</p>'}${X.film?.()||''}<hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">문구와 색만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`
   }
  }
  // ---- 화면에서 누른 자리 찾기
@@ -137,7 +148,7 @@ export function originalEditor(E,tpl,T){
   return out
  }
  function pick(m){
-  closePop()
+  closePop();T.size.drop()
   if(m.law)return T.tab('info')
   if(m.text){const f=findText(m);if(f&&!(f.l&&!tpl.l[f.l].f.some(([,,x])=>x.t!=='id'))){if(f.info){T.tab('info');setTimeout(()=>{const x=$(`[data-info] [name="${f.info}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},60);return}return openPop(f,m)}}
   const p=m.img||m.under;if(p){const path=findPic(p,m);if(path){const s=m.rect;X.ratio={[JSON.stringify(path)]:s.w>20&&s.h>20?Math.round(s.w)+'/'+Math.round(s.h):'4/3'};return T.photoForm(JSON.stringify(path))}if(m.img)return T.toast(m.img.tag==='VIDEO'?'견본에 들어 있는 영상입니다. 영상은 바꿀 수 없습니다.':'견본에 딸린 장식 사진이라 바꿀 수 없습니다.')}
@@ -148,13 +159,15 @@ export function originalEditor(E,tpl,T){
  function openPop(f,m){
   pop=document.createElement('div');pop.className='pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','바로 고치기')
   const L=f.l&&tpl.l[f.l],body=f.n?input(['n',f.n],E.doc.n[f.n]??tpl.n[f.n].v,{t:'num'},names().num(f.n)):f.t?input(['t',f.t],textOf(tpl,E.doc,f.t),{t:'text',max:tpl.t[f.t].m+20,lines:tpl.t[f.t].lines},tpl.t[f.t].n||'문구'):rowBody(f.l,f.i,(E.doc.l[f.l]||L.rows)[f.i])
-  pop.innerHTML=`<div class="ph"><b>${h(f.n?'숫자 고치기':f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
-  T.stage.append(pop);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
-  if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+10,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
+  pop.innerHTML=`<div class="ph"><b>${h(f.n?'숫자 고치기':f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}<div class="sz-row" hidden></div></div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
+  T.stage.append(pop);T.size.row($('.sz-row',pop),m.x,m.y);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
+  if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+26,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
+  else{const H=pop.getBoundingClientRect().top-k.top,b=(m.rect.t+m.rect.h)*z+30;if(b>H)post({gp:'by',y:(b-H)/z})} // 휴대폰에서 고치는 글이 창에 가리지 않게 올린다
   const c=f.c!==undefined&&$(`[data-x="${CSS.escape(JSON.stringify(['l',f.l,f.i,f.c]))}"]`,pop)||$('textarea,input:not([type=checkbox]):not([type=color])',pop);if(c){c.scrollIntoView({block:'nearest'});if(innerWidth>900||f.t){c.focus();c.select?.()}}
  }
- function closePop(){if(pop){pop.remove();pop=null}}
+ function closePop(){if(pop){pop.remove();pop=null;if(X.mode==='edit')T.size.drop()}}
  X.closePop=closePop
+ X.photo=p=>{const path=findPic(p,{});if(!path)return T.toast('견본에 딸린 장식 사진이라 바꿀 수 없습니다.');X.ratio={[JSON.stringify(path)]:p.W>20&&p.H>20?p.W+'/'+p.H:'4/3'};T.photoForm(JSON.stringify(path))}
  // ---- 값 바꾸기
  const read=t=>{const k=t.dataset.k,v=t.value;return k==='bool'?t.checked:k==='num'?(v.replace(/[^\d.-]/g,'')===''?undefined:+v.replace(/[^\d.-]/g,'')):k==='nums'?v.split(/[,\s]+/).filter(Boolean).map(Number):k==='strs'?v.split('\n').map(x=>x.trim()).filter(Boolean):v}
  function write(t){
@@ -180,22 +193,23 @@ export function originalEditor(E,tpl,T){
  X.click=D=>{
   if('popx' in D){closePop();return true}
   if(D.tback){const k=D.tback;closePop();if(!E.doc.auto)T.commit(d=>{delete d.t[k]});else T.base().then(b=>T.commit(d=>{if(b.t?.[k]===undefined)delete d.t[k];else d.t[k]=b.t[k]})).catch(e=>T.toast(e.message));return true}
+  if('face' in D){T.commit(d=>{if(D.face)d.theme.f=D.face;else delete d.theme.f},{drawn:true});post({gp:'css',id:'gp-font',css:faceCss(E.doc.theme.f)});return true}
   if(D.cback){T.commit(d=>{delete d.theme.c[D.cback]});return true}
   if(D.golist){X.list=D.golist;T.tab('lists');return true}
   if(D.lap){makeLaptop(...JSON.parse(D.lap));return true}
-  if(D.zhide){const i=+D.zhide;T.commit(d=>{d.hide=d.hide.includes(i)?d.hide.filter(x=>x!==i):[...d.hide,i]},{soft:true});post({gp:'css',id:'gp-hide',css:hideCss(tpl,E.doc)});T.show();return true}
+  if(D.zhide){const i=+D.zhide;T.commit(d=>{d.hide=d.hide.includes(i)?d.hide.filter(x=>x!==i):[...d.hide,i]},{soft:true});post({gp:'css',id:'gp-hide',css:hideCss(tpl,E.doc)});post({gp:'order'});T.show();return true}
   if(D.xadd){const k=D.xadd,L=tpl.l[k],R=E.doc.l[k]||L.rows;if(!L.rows.length){list(k,r=>r.push({$:0,0:new Date(Date.now()+864e5).toLocaleDateString('sv-SE')}));return true}const n=R.length;list(k,r=>r.push({...clone(r.at(-1)),$c:99}));T.toast('마지막 항목을 복사해 넣었습니다. 내용을 바꿔 주세요.');setTimeout(()=>{const d=$(`li[data-i="${n}"] details`,T.panel);if(d){d.open=true;d.scrollIntoView({block:'center'})}},40);return true}
   if(D.xdup){const [k,i]=JSON.parse(D.xdup);if((E.doc.l[k]||tpl.l[k].rows).length>=tpl.l[k].max){T.toast('더 넣을 수 없습니다.');return true}closePop();list(k,r=>r.splice(i+1,0,{...clone(r[i]),$c:99}));return true}
   if(D.xrm){const [k,i]=JSON.parse(D.xrm);closePop();list(k,r=>r.splice(i,1));T.toast('삭제했습니다.','되돌리기',T.undo);return true}
   if(D.sadd||D.srm){const p=JSON.parse(D.sadd||D.srm),k=p[1],i=p[2];T.commit(()=>{const up=D.srm?JSON.stringify(p):JSON.stringify([...p,'x']),[o]=X.spot(up,true),A=o;if(D.srm)A.splice(p.at(-1),1);else A.push({...clone(A.at(-1)||{})})});if(pop){const P=pop,sc=$('.pb2',P).scrollTop;$('.pb2',P).innerHTML=rowBody(k,i,(E.doc.l[k]||tpl.l[k].rows)[i]);$('.pb2',P).scrollTop=sc}return true}
   return false
  }
- X.move=(k,a,b)=>list(k,r=>r.splice(b,0,...r.splice(a,1)))
- X.length=k=>(E.doc.l[k]||tpl.l[k].rows).length
+ X.move=(k,a,b)=>k==='#z'?moveZone(a,b):list(k,r=>r.splice(b,0,...r.splice(a,1)))
+ X.length=k=>k==='#z'?zones().length:(E.doc.l[k]||tpl.l[k].rows).length
  X.setMode=m=>{X.mode=m;closePop();post({gp:'mode',mode:m})}
  X.goto=i=>post({gp:'zone',i})
  X.review=()=>reviewOrig(E.doc,tpl,{paid:!!E.site.order?.paid})
- const onmsg=e=>{if(!win||e.source!==win.contentWindow||!e.data?.gp)return;const m=e.data;if(m.gp==='pick')pick(m);if(m.gp==='at')X.y=m.y;if(m.gp==='key')T.key(m)}
+ const onmsg=e=>{if(!win||e.source!==win.contentWindow||!e.data?.gp)return;const m=e.data;if(/^size/.test(m.gp)&&T.size.hear(m))return;if(m.gp==='pick')pick(m);if(m.gp==='order'){const o=m.o&&Array.isArray(m.o.list)&&typeof m.o.q==='string'?m.o:null,same=X.turn!==undefined&&JSON.stringify([o?.q,o?.ok,o?.n])===JSON.stringify([X.turn?.q,X.turn?.ok,X.turn?.n]);X.turn=o;if(!same&&E.tab==='text'&&!pop)T.show()}if(m.gp==='at')X.y=m.y;if(m.gp==='key')T.key(m)}
  addEventListener('message',onmsg)
  X.close=()=>{removeEventListener('message',onmsg);clearTimeout(late);closePop();seq++}
  X.jump=f=>{if(f.kind==='l'){X.list=f.key;T.tab('lists')}else{X.zone=tpl.t[f.key]?.s??-1;T.tab('text');setTimeout(()=>{const x=$(`[data-x="${CSS.escape(JSON.stringify(['t',f.key]))}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},80)}}

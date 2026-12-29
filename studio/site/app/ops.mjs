@@ -1,0 +1,85 @@
+// 운영 메뉴: 휴무·이벤트 알림창, 새 문의 알림, 방문과 전화 횟수, QR코드.
+import {$,$$,h} from './kit.mjs'
+import {POPS,popState,popRun,today,HITS} from '../extra.mjs'
+const KIND={off:['임시 휴무 안내','오늘은 쉽니다. 전화나 문의로 남겨 주시면 영업일에 연락드리겠습니다.'],trip:['연휴 휴무 안내','연휴 동안 쉽니다. 문의를 남겨 주시면 영업을 시작하는 날 차례대로 연락드리겠습니다.'],event:['이벤트 안내','이벤트 내용을 적어 주세요.']}
+const CHIP={on:['보이는 중','on'],wait:['예정',''],past:['지난 알림','past'],off:['꺼 둠','past']}
+const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,home=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+const SW='/maker-sw.js',SCOPE={scope:'/maker.html'}
+const bytes=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+export function opsPanel(E,T){
+ // T: edit.mjs 가 넘기는 도구 {api,id,commit,toast,show,trial,panel}
+ let bell=null,stats=null,qr=null
+ const later='<p class="hint">저장하고 게시하면 쓸 수 있습니다.</p>'
+ // ---- 알림창
+ const pops=()=>E.doc.pop||[]
+ const popHtml=()=>`<h3>휴무·이벤트 알림창</h3><p class="hint">정한 날짜에만 손님 화면에 뜨고, 날짜가 지나면 저절로 사라집니다.</p>${pops().map((x,i)=>{const [l,c]=CHIP[popState(x)];return `<details class="item pops" data-popi="${i}"><summary><span>${h(x.t||'제목 없는 알림')}</span><small class="chip ${c}">${l}</small></summary><div class="in"><label>제목<input data-pop="t" maxlength="40" value="${h(x.t)}"></label><label>내용<textarea data-pop="b" maxlength="300" rows="4">${h(x.b)}</textarea></label><div class="two"><label>시작하는 날<input type="date" data-pop="f" value="${h(x.f)}"></label><label>마지막 날<input type="date" data-pop="u" value="${h(x.u)}"></label></div><label class="tog"><input type="checkbox" data-pop="on" ${x.off?'':'checked'}> 이 알림 쓰기</label><div class="acts"><button type="button" data-popsee="${i}">화면에서 보기</button><button type="button" class="bad" data-popdel="${i}">삭제</button></div></div></details>`}).join('')}${pops().length<POPS?`<div class="opt popadd"><button type="button" data-popadd="off">임시 휴무</button><button type="button" data-popadd="trip">연휴 휴무</button><button type="button" data-popadd="event">이벤트</button></div>`:''}${pops().length?'<p class="hint">게시를 눌러야 손님에게 보입니다.</p>':''}`
+ const list=(fn,o)=>T.commit(d=>{const L=structuredClone(d.pop||[]);fn(L);if(L.length)d.pop=L;else delete d.pop},{drawn:true,...o})
+ // ---- 새 문의 알림
+ const can=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
+ const sub=async()=>{const r=await navigator.serviceWorker.getRegistration('/maker.html');return r?.active?.scriptURL.endsWith(SW)?r.pushManager.getSubscription():null}
+ const bellHtml=()=>`<h3>새 문의 알림</h3>${T.trial?later:`<div data-bell>${bellBox()}</div>`}`
+ function bellBox(){
+  if(ios()&&!home())return '<p class="hint">아이폰은 홈 화면에 추가한 뒤에 알림을 받을 수 있습니다.</p><ol class="how"><li>사파리로 이 화면을 엽니다.</li><li>아래쪽 공유 단추를 누르고 <b>홈 화면에 추가</b>를 고릅니다.</li><li>홈 화면에 생긴 구조픽을 열고 로그인한 뒤, 운영 메뉴에서 알림을 켭니다.</li></ol>'
+  if(!can())return '<p class="hint">이 브라우저는 알림을 지원하지 않습니다. 크롬, 엣지, 삼성 인터넷에서 열어 주세요. 카카오톡 안에서 연 화면에서는 켤 수 없습니다.</p>'
+  if(Notification.permission==='denied')return '<p class="hint">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 단추를 눌러 알림을 허용으로 바꾼 뒤 새로고침해 주세요.</p>'
+  if(!bell)return '<p class="hint">확인하는 중입니다.</p>'
+  return bell.on?`<p class="hint">이 기기로 새 문의를 알려 드립니다.${bell.count>1?` 알림을 받는 기기는 모두 ${bell.count}대입니다.`:''}</p><div class="acts"><button type="button" data-bellt>시험 알림 보내기</button><button type="button" data-bell0>알림 끄기</button></div>`:'<p class="hint">홈페이지로 문의가 오면 이 휴대폰이나 PC에 바로 알려 드립니다. 따로 드는 비용은 없습니다.</p><button type="button" class="go" data-bell1>알림 켜기</button>'
+ }
+ const bellDraw=()=>$$('[data-bell]',T.panel).forEach(x=>x.innerHTML=bellBox())
+ async function bellLoad(){if(T.trial||!can()||ios()&&!home())return;try{const s=await sub().catch(()=>null);bell=await T.api('site.alerts',{op:'state',address:s?.endpoint||''});bell.on=bell.on&&!!s&&Notification.permission==='granted'}catch(e){bell={on:false}}bellDraw()}
+ async function bellOn(b){
+  b.disabled=true;b.textContent='켜는 중입니다'
+  try{
+   if(await Notification.requestPermission()!=='granted')throw Error('알림을 허용해야 받을 수 있습니다.')
+   const r=await navigator.serviceWorker.register(SW,SCOPE);await wake(r);const {key}=await T.api('site.alerts',{op:'state'});let s=await r.pushManager.getSubscription()
+   const same=s&&s.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')===key;if(s&&!same){await s.unsubscribe();s=null}
+   s||=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)});await T.api('site.alerts',{op:'on',sub:s.toJSON()});T.toast('알림을 켰습니다. 시험 알림을 보내 보세요.')
+  }catch(e){T.toast(e.name==='AbortError'||e.name==='NotAllowedError'?'이 브라우저에서 알림을 켜지 못했습니다. 다른 브라우저로 열어 주세요.':e.message)}
+  await bellLoad()
+ }
+ const wake=r=>r.active?r:new Promise(ok=>{const w=r.installing||r.waiting,t=setTimeout(ok,5000);w?.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);ok()}})})
+ // ---- 방문과 전화
+ const num=n=>n.toLocaleString('ko-KR')
+ function statsBox(){
+  if(!stats)return '<p class="hint">불러오는 중입니다.</p>';const D=stats.days,sum=(n,k)=>D.slice(-n).reduce((a,x)=>a+(k==='v'?x.v+x.q:x[k]),0),top=Math.max(1,...D.map(x=>x.v+x.q)),rows=[['v','방문'],['c','전화 누름'],['l','문의'],['q','QR코드로 방문'],['k','카카오톡 누름'],['m','지도 누름']].filter(([k],i)=>i<3||sum(30,k))
+  return `<table class="cnt"><thead><tr><th></th><th>오늘</th><th>7일</th><th>30일</th></tr></thead><tbody>${rows.map(([k,l])=>`<tr><th>${l}</th><td>${num(sum(1,k))}</td><td>${num(sum(7,k))}</td><td>${num(sum(30,k))}</td></tr>`).join('')}</tbody></table><div class="bars" role="img" aria-label="최근 30일 방문 횟수">${D.map(x=>`<i style="height:${Math.max(3,Math.round((x.v+x.q)/top*100))}%" title="${+x.d.slice(5,7)}월 ${+x.d.slice(8)}일 ${num(x.v+x.q)}번"></i>`).join('')}</div><p class="barx"><span>${+D[0].d.slice(5,7)}월 ${+D[0].d.slice(8)}일</span><span>오늘</span></p><p class="hint">게시한 홈페이지를 연 횟수입니다. 새로고침과 검색 로봇은 빼고 셉니다. 손님을 알아볼 수 있는 정보는 저장하지 않습니다.</p>`
+ }
+ async function statsLoad(){if(T.trial)return;try{stats=await T.api('site.stats',{id:T.id})}catch(e){const b=$('[data-stats]',T.panel);if(b)b.innerHTML=`<p class="hint">${h(e.message)}</p>`;return}const b=$('[data-stats]',T.panel);if(b)b.innerHTML=statsBox()}
+ // ---- QR코드
+ const qrBox=()=>qr?`<div class="qr"><img src="${qr.src}" alt="홈페이지로 가는 QR코드"><p>${h(qr.url.replace(/^https?:\/\//,''))}</p></div>${qr.paid?'':'<p class="hint">무료 공개는 1시간 뒤 닫힙니다. 결제하면 같은 QR코드로 다시 열립니다.</p>'}<div class="acts"><button type="button" data-qrd="code">QR코드 내려받기</button><button type="button" class="go" data-qrd="card">매장 안내물 내려받기</button></div>`:'<p class="hint">휴대폰 카메라로 찍으면 홈페이지가 열립니다. 매장 문, 계산대, 명함에 붙여 보세요.</p><button type="button" data-qrmake>QR코드 만들기</button>'
+ const save=(src,name)=>{const a=document.createElement('a');a.href=src;a.download=name;document.body.append(a);a.click();a.remove()}
+ async function poster(){
+  const W=1748,H=2480,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif',shop=E.doc.info.shop||'홈페이지'
+  try{await Promise.all(['800 150px','700 76px','600 58px'].map(f=>document.fonts.load(f+' "Pretendard Variable"',shop+'카메라로 찍으면 홈페이지가 열려요0123456789')))}catch{}
+  const img=new Image();img.src=qr.src;await img.decode();x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='alphabetic'
+  const fitText=(t,w,s,max,y,color)=>{do{x.font=`${w} ${s}px ${F}`;s-=4}while(x.measureText(t).width>max&&s>40);x.fillStyle=color;x.fillText(t,W/2,y)}
+  fitText(shop,800,170,W-280,420,'#191f28');fitText('휴대폰 카메라로 찍으면 홈페이지가 열려요',600,66,W-280,560,'#4e5968')
+  x.strokeStyle='#191f28';x.lineWidth=14;x.beginPath();x.roundRect(W/2-590,720,1180,1180,56);x.stroke();x.drawImage(img,W/2-520,790,1040,1040)
+  const L=[E.doc.info.phone,E.doc.info.hours].filter(Boolean);L.slice(0,2).forEach((t,i)=>fitText(t,i?500:800,i?56:104,W-280,2090+i*110,i?'#4e5968':'#191f28'));return c.toDataURL('image/png')
+ }
+ return {
+  html:()=>`<h2>운영</h2><p>게시한 뒤에 쓰는 기능입니다.</p>${popHtml()}<hr class="sep">${bellHtml()}<hr class="sep"><h3>방문과 전화 횟수</h3>${T.trial?later:`<div data-stats>${statsBox()}</div>`}<hr class="sep"><h3>QR코드</h3>${T.trial?later:`<div data-qr>${qrBox()}</div>`}`,
+  bell:()=>T.trial?'':`<div class="bellbox" data-bell>${bellBox()}</div>`,
+  open(tab){if(tab==='ops'){bellLoad();statsLoad()}if(tab==='leads')bellLoad()},
+  async click(t){
+   const D=t.dataset
+   if(D.popadd){const [a,b]=KIND[D.popadd],d=today();list(L=>L.push({t:a,b,f:d,u:d}));const x=$$('.pops',T.panel).at(-1);if(x){x.open=true;x.scrollIntoView({block:'nearest'});$('[data-pop=t]',x)?.focus()}return true}
+   if(D.popdel){list(L=>L.splice(+D.popdel,1));return true}
+   if(D.popsee){popRun(document,[pops()[+D.popsee]],{all:1});return true}
+   if('bell1' in D){await bellOn(t);return true}
+   if('bell0' in D){t.disabled=true;try{const s=await sub();if(s){await T.api('site.alerts',{op:'off',address:s.endpoint});await s.unsubscribe()}T.toast('알림을 껐습니다.')}catch(e){T.toast(e.message)}await bellLoad();return true}
+   if('bellt' in D){t.disabled=true;try{const r=await T.api('site.alerts',{op:'test'});T.toast(r.sent?'시험 알림을 보냈습니다. 몇 초 안에 도착합니다.':'보내지 못했습니다. 알림을 껐다가 다시 켜 주세요.')}catch(e){T.toast(e.message)}t.disabled=false;return true}
+   if('qrmake' in D){t.disabled=true;try{qr=await T.api('site.qr',{id:T.id});$('[data-qr]',T.panel).innerHTML=qrBox()}catch(e){T.toast(e.message);t.disabled=false}return true}
+   if(D.qrd){t.disabled=true;try{const n=(E.doc.info.shop||'홈페이지').replace(/[^\w가-힣 -]/g,'').trim()||'홈페이지';if(D.qrd==='code')save(qr.src,n+' QR코드.png');else save(await poster(),n+' QR 안내물.png')}catch(e){T.toast('그림을 만들지 못했습니다. 다시 눌러 주세요.')}t.disabled=false;return true}
+   return false
+  },
+  // 알림창 입력. 제목과 내용이 모두 비면 문서에서 빠지므로 둘 다 비우지는 못하게 한다.
+  input(t){
+   const k=t.dataset?.pop;if(!k)return false;const box=t.closest('[data-popi]'),i=+box.dataset.popi,x=pops()[i];if(!x)return true
+   if((k==='t'||k==='b')&&!t.value.trim()&&!(k==='t'?x.b:x.t).trim())return true
+   list(L=>{if(k==='on'){if(t.checked)delete L[i].off;else L[i].off=true}else L[i][k]=t.value},{key:'pop'+i+k,quiet:true})
+   const y=pops()[i];if(y){const [l,c]=CHIP[popState(y)],b=$('.chip',box);b.textContent=l;b.className='chip '+c;$('summary span',box).textContent=y.t||'제목 없는 알림';for(const n of ['f','u']){const e=$(`[data-pop=${n}]`,box);if(e!==t&&e.value!==y[n])e.value=y[n]}}
+   return true
+  }
+ }
+}

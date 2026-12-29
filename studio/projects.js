@@ -32,7 +32,7 @@ function assessment(){
 
 async function api(data){
  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
- if(r.status===401){root.innerHTML='<section><h2>내 프로젝트</h2><p>구조픽 포토에서 로그인한 뒤 이 화면으로 돌아와 새로고침해 주세요.</p><a href="/menu-photo#/auth">로그인하기 →</a></section>';assessment();throw Error('')}
+ if(r.status===401){root.innerHTML='<section><h2>내 프로젝트</h2><p>로그인하면 이 화면으로 바로 돌아옵니다.</p><a href="/#/login" onclick="try{sessionStorage.setItem(\'gp-login-back\',JSON.stringify({to:\'/projects.html\',at:Date.now()}))}catch{}">로그인하기 →</a></section>';assessment();throw Error('')}
  const d=await r.json()
  if(!r.ok)throw Error(d.error)
  return d

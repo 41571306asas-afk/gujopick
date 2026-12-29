@@ -31,13 +31,14 @@ window.buyPlan=id=>run(async()=>{
  await api({op:'buy',...planKey});planKey=null
  await refresh();location.hash='#/my';render();window.scrollTo(0,0)
 })
-// 홈페이지 편집기에서 로그인하러 온 경우 원래 화면으로 돌려보낸다. 이동할 곳은 편집기 한 곳으로 고정한다.
+// 예전 로그인 링크(?next=)로 온 경우 원래 화면으로 돌려보낸다. 이 화면은 photo.gujo.me 에 있고 로그인은 gujo.me 에 남으므로, 돌아갈 곳도 gujo.me 로 적는다.
+const HOME=/\.gujo\.me$/.test(location.hostname)?'https://gujo.me':''
 function toMaker(){
  const next=new URLSearchParams(location.search).get('next')
- if(next==='hot'){if(user?.role!=='owner')return false;location.replace('/order.html?hot=1#structures');return true} // '지금 뜨는 HOT' 바꾸러 온 관리자
+ if(next==='hot'){if(user?.role!=='owner')return false;location.replace(HOME+'/order.html?hot=1#structures');return true} // '지금 뜨는 HOT' 바꾸러 온 관리자
  if(next!=='maker')return false
  let back='';try{back=sessionStorage.getItem('gp-maker-next')||'';sessionStorage.removeItem('gp-maker-next')}catch{}
- location.replace('/maker.html'+(/^#\/[a-zA-Z0-9\/-]{0,80}$/.test(back)?back:''));return true
+ location.replace(HOME+'/maker.html'+(/^#\/[a-zA-Z0-9\/-]{0,80}$/.test(back)?back:HOME?'#/new':''));return true
 }
 window.doAuth=(e,mode)=>{
  e.preventDefault()
