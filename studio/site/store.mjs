@@ -6,7 +6,7 @@ import {room as roomFor,planOf,size as bytes} from './plans.mjs'
 import {films,filmId,filmFile,FILM_MAX,FILM_KEY} from './film.mjs'
 import {on as r2,base as r2Base,presign,peek} from '../r2.mjs'
 // 영상은 저장소(R2)가 열려 있을 때만 편집기에 나온다
-const room=(s,site,o)=>({...roomFor(s,site,o),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{})})
+const room=(s,site,o)=>({...roomFor(s,site,o),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{}),...(talkOn()?{talk:!!planOf(o).talk}:{})})
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
@@ -28,6 +28,9 @@ import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
 import {HITS,FROM,today} from './extra.mjs'
 import {tell,alertAction} from './alerts.mjs'
+import {guest as talkGuest,talkOn} from '../talk.mjs'
+import {botFacts} from './bot.mjs'
+import {sealed} from './pay-clean.mjs'
 import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
@@ -237,6 +240,14 @@ export async function siteAction(u,b){
 
 // 손님이 고른 사진을 문의와 함께 받는 원본 견본. 네일은 올린 디자인 사진이 있어야 준비할 수 있다.
 const PHOTO_ORIG=new Set(['tint'])
+// 실시간 상담(talk.mjs)을 켠 홈페이지. 게시 중이고, 상담이 들어 있는 플랜이고, 사장님이 켠 곳만 새 상담을 받는다
+async function talkRoom({key,host}){
+ if(!talkOn()||!(host||typeof key==='string'&&key.length===36))return null
+ const o=await readSite({key,host});if(!o?.site||expired(o)||!live(o)||!planOf(o).talk)return null
+ const doc=sealed(await liveDoc(o.site));if(!doc?.bot?.on||!doc.bot.live)return null
+ const tpl=isOrig(doc)?await pinned(doc.tpl.id,doc.tpl.version):null
+ return {kind:'site',ref:o.site,owner:o.uid,name:doc.info.shop||'',facts:botFacts(tpl,doc),conf:doc.bot.time?{time:doc.bot.time}:{}}
+}
 // ---- 방문자 문의. 로그인 없이 받으므로 게시 중인 홈페이지, 건수, 크기를 모두 제한한다.
 export async function receiveLead(req,res){
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','no-store')
@@ -244,6 +255,8 @@ export async function receiveLead(req,res){
  const no=(m,c=400)=>res.status(c).json({error:m})
  if(req.method!=='POST'||!siteOn())return no('접수할 수 없습니다.',404)
  const key=req.query.lead,host=req.query.website
+ let talk;if(req.method==='POST')try{talk=(typeof req.body==='string'?JSON.parse(req.body):req.body)?.talk}catch{}
+ if(talk&&typeof talk==='object')return res.json(await talkGuest(req,talk,()=>talkRoom({key,host}),{region:!host}))
  const o=host||typeof key==='string'&&key.length===36?await readSite({key,host}):null
  if(!o?.site||expired(o)||!live(o))return no('지금은 접수하지 않는 홈페이지입니다. 전화로 문의해 주세요.',410)
  let b;try{b=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{}

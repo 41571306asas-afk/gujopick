@@ -245,7 +245,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  // 배경색: 원본 견본은 견본 묶음에서, 나머지는 문서에서 바탕을 찾는다. 하나씩 고쳤던 배경 자리는 새로 고른 색에 맞춘다.
  const paperBy=()=>E.tpl||E.doc,paperBox=()=>`<div class="bgp">${paperPick(paperBy(),fitPaper(paperBy(),E.doc.theme.bg))}</div>`
  paperAsk(panel,{pkg:paperBy,now:()=>fitPaper(paperBy(),E.doc.theme.bg),set:(c,done)=>{if(done)commit(d=>{const t=d.theme;if(c)t.bg=c;else delete t.bg;if(t.c)for(const k of paperOf(paperBy())?.t||[])delete t.c[k]})}})
- const O=opsPanel(E,{api,id,commit,toast,trial:trial&&!view,view:view&&trial,panel})
+ const O=opsPanel(E,{api,id,commit,toast,trial:trial&&!view,view:view&&trial,panel,room:()=>R})
  // 사진 자리 [위치, 지금 값, 이름, 비율, 화면 순서]
  function slots(){
   const w=words(E.doc),out=[['logo',E.doc.logo,'로고','1/1',99]],at=k=>{const i=E.doc.sections.findIndex(s=>!s.hide&&blocks[s.type].list===k);return i<0?98:i}
