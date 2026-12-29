@@ -7,7 +7,7 @@ import {blocks,looks} from './blocks.mjs'
 import {isOrig,normalizeOrig,imagesOrig} from './orig-model.mjs'
 import {allot,isStock} from './photos.mjs'
 import {REFER} from './price.mjs'
-import {cleanPay} from './pay-clean.mjs'
+import {cleanPay,cleanMem} from './pay-clean.mjs'
 import {cleanRef,cleanX} from './refer.mjs'
 export const DOC=2
 export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
@@ -132,7 +132,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanBot(raw.bot),...cleanClip(raw.clip,image),...cleanPay(raw.pay),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanBot(raw.bot),...cleanClip(raw.clip,image),...cleanPay(raw.pay),...cleanMem(raw.mem),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.
