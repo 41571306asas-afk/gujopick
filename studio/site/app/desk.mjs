@@ -1,7 +1,7 @@
 // 사장님 관리페이지(#/desk/홈페이지/메뉴). 오늘 매출과 주문 단계, 할 일, 주문 처리, 상품과 재고, 문의, 정산, 방문 통계를 한곳에서 본다.
 // 총관리자가 고객 화면을 볼 때(#/boss)도 같은 화면을 쓴다. 이때는 see 가 자료를 읽기만 하고, 처리 단추는 안내만 띄운다.
 import {$,$$,h,api,toast,dialog,ask} from './kit.mjs'
-import {shopApi,label,askAccount,askDeal,askPhone,phoneText,payWindow,sheet,spent,KIND,FEES} from './shop.mjs'
+import {shopApi,label,askAccount,askDeal,askPhone,phoneText,payWindow,sheet,snsList,snsOn,spent,KIND,FEES} from './shop.mjs'
 import {won,span} from '../price.mjs'
 import {FROM} from '../extra.mjs'
 const I={people:'<circle cx="9" cy="8.5" r="3.4"/><path d="M3 19.5c.4-3.6 2.8-5.6 6-5.6s5.6 2 6 5.6M15.6 5.4a3.4 3.4 0 0 1 0 6.2M17.6 14.4c2 .7 3.2 2.4 3.5 5.1"/>',home:'<path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5H15V14.5H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',orders:'<path d="M5 8h14l-1 11.2a1.5 1.5 0 0 1-1.5 1.3h-9A1.5 1.5 0 0 1 6 19.2zM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',goods:'<path d="m12 3.5 8 4.2v8.6l-8 4.2-8-4.2V7.7zM4 7.7l8 4.2 8-4.2M12 11.9v8.6"/>',days:'<path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5v4M16 3.5v4"/>',leads:'<path d="M4 6h16v12.5H4zM4 7l8 6 8-6"/>',money:'<path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 7.5 15.5 4v3.5M16 13.8h4"/>',visits:'<path d="M4 20V4M4 20h16M8.5 16.5v-4M13 16.5V8M17.5 16.5v-6"/>',set:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h10M18 17h2"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/>',edit:'<path d="m5 19 .9-3.8L16.2 4.9a1.6 1.6 0 0 1 2.3 0l.6.6a1.6 1.6 0 0 1 0 2.3L8.8 18.1z"/>',out:'<path d="M14 4h6v6M20 4l-9 9M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',down:'<path d="m6 9 6 6 6-6"/>',next:'<path d="m9 6 6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',save:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',again:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/>',boss:'<path d="M12 3.5 19 6v6c0 4.2-2.9 7.2-7 8.5-4.1-1.3-7-4.3-7-8.5V6z"/>'}
@@ -191,16 +191,18 @@ export async function openDesk(app,opt){
   paint()
  }
  // ---- 손님: 회원과, 가입하지 않고 주문한 손님
- let PL=null,pf='',pk=''
+ let PL=null,SK=null,pf='',pk=''
  const heads=n=>`<dl class="dk-three"><div><dt>회원</dt><dd>${num(n.m)}명</dd></div><div><dt>주문한 손님</dt><dd>${num(n.buy)}명</dd></div><div><dt>두 번 넘게 주문한 손님</dt><dd>${num(n.again)}명</dd></div></dl>`
  async function people(b){
   if(!PL){b.innerHTML='<p class="dk-h" role="status">손님을 불러오는 중입니다.</p>';let R;try{R=await call('people')}catch(e){b.innerHTML=none(h(e.message));return}if(!b.isConnected)return
    if(R.n){b.innerHTML=heads(R.n)+'<p class="dk-h">손님의 이름과 연락처는 홈페이지 주인만 볼 수 있습니다. 중재가 필요하면 주문을 열어 확인해 주세요.</p>';return}
-   PL=R.list}
+   PL=R.list;SK=R.keys?{keys:R.keys,ways:R.ways}:null}
   const buy=PL.filter(x=>x.c),has=k=>x=>!k||(k==='mk'?x.mk:k==='G'?x.k!=='M':x.k===k)
   b.innerHTML=`${X.mem?'':`<section class="dk-c"><header><h2>손님 회원가입이 꺼져 있습니다</h2></header><p class="dk-h">켜면 손님이 주문과 배송을 한곳에서 보고, 주소를 다시 적지 않아도 됩니다. 켠 뒤 게시해 주세요.</p><p><a class="dk-b" href="${edit('ops')}">켜러 가기</a></p></section>`}${heads({m:PL.filter(x=>x.k==='M').length,buy:buy.length,again:buy.filter(x=>x.c>1).length})}
   <div class="dk-tabs" role="group" aria-label="손님 구분">${[['','전체'],['M','회원'],['G','비회원'],['mk','광고 수신 동의']].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===pk}">${l}<b>${num(PL.filter(has(k)).length)}</b></button>`).join('')}</div>
-  <div class="dk-tools"><label class="dk-find">${ic('find')}<input type="search" data-find value="${h(pf)}" placeholder="이름, 번호, 이메일로 찾기" aria-label="손님 찾기"></label><span class="dk-sp"></span>${PL.length?`<button type="button" class="dk-b" data-px>${ic('save')}<span>엑셀 받기</span></button>`:''}</div><section class="dk-c dk-ppl" data-pl></section>`
+  <div class="dk-tools"><label class="dk-find">${ic('find')}<input type="search" data-find value="${h(pf)}" placeholder="이름, 번호, 이메일로 찾기" aria-label="손님 찾기"></label><span class="dk-sp"></span>${PL.length?`<button type="button" class="dk-b" data-px>${ic('save')}<span>엑셀 받기</span></button>`:''}</div><section class="dk-c dk-ppl" data-pl></section>
+  ${SK&&!see?`<section class="dk-c"><header><h2>간편 로그인</h2></header><p class="dk-h">${SK.ways.length?'지금 손님에게 '+SK.ways.map(p=>SK.keys.find(k=>k.p===p).name).join(', ')+' 로그인이 보입니다.':'아직 켜진 간편 로그인이 없습니다. 손님은 이메일로 가입합니다.'} 로그인 창에 구조픽 대신 우리 가게 이름을 보이려면 직접 만든 키를 넣어 주세요.</p>${snsList(SK.keys,{ways:SK.ways,desk:true})}</section>`:''}`
+  if(SK&&!see)snsOn(b,SK.keys,async v=>{SK=await call('mykey',v);people(b)})
   const list=()=>{const q=pf.trim().toLowerCase(),d=q.replace(/\D/g,''),L=PL.filter(x=>has(pk)(x)&&(!q||x.n.toLowerCase().includes(q)||d.length>2&&x.p.includes(d)||x.e.includes(q)||(x.memo||'').toLowerCase().includes(q)))
    $('[data-pl]',b).innerHTML=L.length?`<ul class="dk-l">${L.slice(0,300).map(x=>`<li><button type="button" data-p="${h(x.id)}"><span class="dk-p ${x.k==='M'?'go':''}">${KIND[x.k]}</span><span class="dk-w"><b>${h(x.n||'이름 없음')}</b><small>${h([tel(x.p),x.last?'마지막 주문 '+T(x.last):'주문 없음'].filter(Boolean).join(', '))}</small>${x.memo?`<small>메모: ${h(x.memo.slice(0,60))}</small>`:''}</span>${x.c?`<strong>${won(x.won)}<small>${num(x.c)}건</small></strong>`:''}</button></li>`).join('')}</ul>${L.length>300?'<p class="dk-h">300명까지 보입니다. 이름이나 번호로 찾아 주세요.</p>':''}`:none(PL.length?'찾는 손님이 없습니다.':'아직 손님이 없습니다. 회원가입하거나 주문하면 여기에 모입니다.')
    $$('[data-p]',b).forEach(x=>x.onclick=()=>busy(null,()=>person(x.dataset.p,()=>people(b))))}
