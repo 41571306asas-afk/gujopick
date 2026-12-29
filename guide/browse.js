@@ -1,16 +1,5 @@
 (()=>{
  const $=s=>document.querySelector(s),input=$('#library input')
- const modal=$('dialog'),apply=$('[data-apply]')
- if(apply&&modal?.showModal){
-  apply.addEventListener('click',event=>{
-   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
-   event.preventDefault()
-   if(!modal.querySelector('iframe').hasAttribute('src'))modal.querySelector('iframe').src='/order.html?gpForm=1'
-   modal.showModal()
-  })
-  $('#closeApply').onclick=()=>modal.close()
-  modal.onclick=e=>{if(e.target===modal)modal.close()}
- }
  if(!input)return
  const rows=[...document.querySelectorAll('.story')],chips=[...document.querySelectorAll('.chips button')]
  let topic='-1',limit=9

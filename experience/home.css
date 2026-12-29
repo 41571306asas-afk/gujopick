@@ -23,11 +23,11 @@ gp-make{display:block;width:min(86%,1260px);margin:auto;letter-spacing:-.04em;co
 .mk-demo>p{margin:14px 0 0;font-size:13.5px;line-height:1.6;color:#66758f}.mk-demo>p a{color:#1b58e8;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .mk-ways{padding:0 0 clamp(36px,4vw,56px)}.mk-ways h2,.gp-words h2{font-weight:850;letter-spacing:-.06em}
 .mk-ways h2{font-size:clamp(28px,2.7vw,40px);margin:0 0 26px}
-.mk-ways ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px)}
+.mk-ways ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px)}
 .mk-ways li{display:flex;flex-direction:column;border-top:2px solid #101a33;padding-top:18px}
 .mk-ways h3{font-size:21px;font-weight:800;margin:0 0 8px}.mk-ways li p{font-size:16px;line-height:1.65;color:#4c5b77;margin:0 0 18px;flex:1}
-.mk-ways li b{font-size:27px;font-weight:850;margin-bottom:14px}.mk-ways li b i{font-style:normal;font-size:14px;font-weight:600;color:#66758f;letter-spacing:-.03em}
-.mk-ways .go{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:#eaf0fe;color:#1344cb;font-weight:750;font-size:16px;transition:.2s}.mk-ways .go:hover{background:#205af4;color:#fff}
+.mk-ways li>i{font-style:normal;font-size:16px;font-weight:850;color:#1b58e8;margin-bottom:6px}.mk-do{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px clamp(20px,2.4vw,36px);align-items:end;margin-top:14px}
+.mk-ways .go{display:flex;align-items:center;justify-content:center;gap:12px;height:58px;border-radius:16px;background:#205af4;color:#fff;font-weight:750;font-size:18px;transition:.2s}.mk-ways .go span{font-weight:650;opacity:.86;font-size:16px}.mk-ways .go:hover{background:#1344cb;color:#fff}.mk-ways .mk-url{flex-wrap:wrap;height:auto;border:0;padding:0;border-radius:0;gap:8px}.mk-ways .mk-url:focus-within{box-shadow:none}.mk-ways .mk-url label{flex:1 1 100%;font-size:15px;font-weight:700;color:#33415c}.mk-ways .mk-url label small{font-size:14px;font-weight:600;color:#66758f;margin-left:6px}.mk-ways .mk-url input{height:58px;border:2px solid #c9d5f2;border-radius:16px;background:#fff}.mk-ways .mk-url input:focus{border-color:#1b58e8}.mk-ways .mk-url button{height:58px;border-radius:16px;padding:0 22px;background:#eaf0fe;color:#1344cb;font-size:16px}.mk-ways .mk-url button:hover{background:#d7e2fd}
 .mk-url{border-width:2px;border-color:#c9d5f2;border-radius:14px;padding:4px;height:52px}.mk-url:focus-within{border-color:#1b58e8}.mk-url input{font-size:16px;padding:0 10px}.mk-url button{padding:0 16px;border-radius:10px;font-size:15px}
 .mk-note{font-size:14.5px;line-height:1.7;color:#566783;margin:24px 0 0;max-width:76ch}
 .mk-me{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff6b8;border-radius:18px;padding:20px 26px;margin-bottom:clamp(20px,3vw,44px);font-size:17px;line-height:1.5;color:#2b3348;transition:background .2s}
@@ -43,7 +43,7 @@ gp-make{display:block;width:min(86%,1260px);margin:auto;letter-spacing:-.04em;co
  .mk-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-5.5%;padding-inline:5.5%;scrollbar-width:none}.mk-chips::-webkit-scrollbar{display:none}.mk-chips a{flex:none}
  .mk-words small{margin-top:16px;font-size:14px}
  .mk-demo{margin-top:38px}.mk-screen{aspect-ratio:4/5}.mk-tabs button{font-size:14.5px;padding:11px 13px}.mk-spots{gap:12px}.mk-spots button{font-size:15px}
- .mk-ways ul{grid-template-columns:minmax(0,1fr);gap:28px}.mk-ways li p{margin-bottom:12px}.mk-me{flex-direction:column;align-items:flex-start;gap:10px;padding:18px 20px;font-size:16px}
+ .mk-ways ol{grid-template-columns:minmax(0,1fr);gap:22px}.mk-do{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px}.mk-ways li p{margin-bottom:12px}.mk-me{flex-direction:column;align-items:flex-start;gap:10px;padding:18px 20px;font-size:16px}
  .gp-words h2{font-size:clamp(32px,8.6vw,46px)}
 }
 @media(prefers-reduced-motion:reduce){.mk-screen iframe{transition:none}}

@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(p,'utf8'),write=(p,v)=>fs.writeFileSync(p,v);
 for(let i=1;i<=6;i++)execFileSync('tar',['xf','media'+i+'.tar','-C','public']);
 let file='public/assets/index-vf1xhrg0.js';
 let code=read(file).replace('var X=dm();','var X=window.connectGujopick(()=>Tt, (plan,count)=>J8(plan,count));')
-.replace(/wH="https:\/\/muse.ai[^"]+",gR="[^"]+"/,'wH="/order.html#/homepage",gR="/menu-photo"')
+.replace(/wH="https:\/\/muse.ai[^"]+",gR="[^"]+"/,'wH="/maker.html#/new",gR="/menu-photo"')
 .replace('h||p?s("a",{href:"#/mypage"','B?s("p",{className:"mt-6",children:"접수번호 "+B}):h||p?s("a",{href:"#/mypage"')
 .replace('pe.linked||c?s("a",{href:"#/photo/jobs"','pe.id?null:pe.linked||c?s("a",{href:"#/photo/jobs"');
 if(code.includes('var X=dm();')||!code.includes('window.connectGujopick'))throw Error('Missing site adapter');
@@ -322,6 +322,8 @@ one('children:[s("button",{type:"button",onClick:()=>t(h),"aria-label":`${h.name
 one('s("button",{type:"button",onClick:()=>i(e.id),className:"pointer-events-auto rounded-full bg-white px-4 py-2','s("button",{type:"button","data-gp-for":e.layout==="site"?e.id.split("-")[1]:e.id,onClick:()=>i(e.id),className:"pointer-events-auto rounded-full bg-white px-4 py-2');
 js=js.replace(/(title:"구조마다 보여주는 방식이 다릅니다",sub:)"[^"]*"/,(_,a)=>a+'"카테고리를 누르면 그 업종에 어울리는 견본만 모아 보여드려요. ‘직접 수정하기’를 누르면 로그인 없이 글자와 사진을 바로 바꿔볼 수 있어요."');
 one('{to:12,suffix:"종",duration:900,label:"고르는 구조"}','{to:'+TOTAL+',suffix:"종",duration:900,label:"고르는 구조"}');
+// 견본에서 누르면 그 디자인으로 바로 만든다(members.js 가 만들기 화면으로 보낸다).
+js=js.replaceAll('이 구조로 신청하기','이 디자인으로 만들기');
 write(order,js)}
 {const js=read('experience/hot.js').replace('/*GROUPS*/[]',()=>JSON.stringify(GROUPS)).replace('/*HOT*/[]',()=>JSON.stringify(HOT)),name='gp-hot-'+createHash('sha256').update(js).digest('hex').slice(0,12)+'.js';
 write('public/'+name,js);execFileSync('node',['--check','public/'+name]);

@@ -23,11 +23,11 @@ async def run(br,W,H,tag,q,ref,price):
  n=f'{tag} {q}{" (참고 주소)" if ref else ""} '
  p=await ctx(br,W,H,'customer');shot=lambda k:p.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-{k}.png')
  if ref:
-  await p.goto(B+'/maker.html#/new/url/'+ref);await p.wait_for_selector('#ref');await p.click('[data-next]');await p.wait_for_selector('.ok1',timeout=20000);await p.click('[data-next]')
+  await p.goto(B+'/maker.html#/new/url/'+ref);await p.wait_for_selector('.ok1',timeout=20000);await p.click('[data-next]');await p.wait_for_selector('#ind');await p.fill('#ind',q);await p.click('[data-next]')
  else:
-  await p.goto(B+'/maker.html#/new');await p.click('[data-way=trade]')
- await p.wait_for_selector('#ind');await p.fill('#ind',q);await p.click('[data-next]');await p.wait_for_selector('[name=shop]');await p.fill('[name=shop]','바람결상회');await p.fill('[name=phone]','010-1234-5678');await p.click('[data-next]')
- await p.wait_for_selector('.page.see',timeout=20000);await p.wait_for_timeout(1500);await p.click('[data-next]');await p.wait_for_selector('.ed',timeout=20000);await p.wait_for_timeout(1500)
+  await p.goto(B+'/maker.html#/new');await p.wait_for_selector('#trade');await p.fill('#trade',q);await p.press('#trade','Enter');await p.wait_for_selector('.s2');await p.click('.tpl .use')
+ await p.wait_for_selector('[name=shop]');await p.fill('[name=shop]','바람결상회');await p.fill('[name=phone]','010-1234-5678')
+ await p.wait_for_timeout(1500);await p.click('.s3 .send');await p.wait_for_selector('.ed',timeout=20000);await p.wait_for_timeout(1500)
  # 제목을 직접 고치고 저장한 뒤 다른 창에서 다시 연다
  f=p.frame_locator('.frame');h=f.locator('h1').first;await h.click();await p.keyboard.press('Control+A');await p.keyboard.type('제가 고친 제목');await p.keyboard.press('Tab');await p.wait_for_timeout(500);await saved(p)
  url=p.url;p2=await p.context.new_page();await p2.goto(url);await p2.wait_for_selector('.ed');await p2.wait_for_timeout(1200);ok(n+'다시 접속해도 고친 제목 유지','제가 고친 제목' in await p2.frame_locator('.frame').locator('h1').first.inner_text());await p2.close()
