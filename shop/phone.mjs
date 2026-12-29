@@ -88,7 +88,7 @@ async function undo(p,why){
  await O.touch(p.order,v=>{if(['wait','asked'].includes(v.state))v.fail=why+(r.ok?' 휴대폰으로 결제된 금액은 취소했습니다.':' 휴대폰으로 결제된 금액은 판매자가 돌려드립니다.')}).catch(()=>{})
  if(r.ok){await mark(p.oid,v=>{v.state='back'});return}
  const m='휴대폰결제가 됐지만 주문에 적지 못했습니다('+why+'). 페이앱 관리자에서 결제번호 '+p.mul+'을 취소해 주세요.'
- await O.book(p).warn(m).catch(()=>say(p.uid,{title:'휴대폰결제 확인이 필요합니다',body:'페이앱에서 결제번호 '+p.mul+'을 취소해 주세요',url:'/maker.html#/shop/'+p.site}))
+ await O.book(p).warn(m).catch(()=>say(p.uid,{title:'휴대폰결제 확인이 필요합니다',body:'페이앱에서 결제번호 '+p.mul+'을 취소해 주세요',url:'/maker.html#/desk/'+p.site+'/orders'}))
 }
 // ---- 취소. 전액이거나 일부 금액
 export async function giveBack(oid,amount){

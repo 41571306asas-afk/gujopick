@@ -8,11 +8,13 @@ import * as ledger from '../pay/ledger.mjs'
 import * as engine from '../pay/engine.mjs'
 import {daily as shopDaily} from '../shop/orders.mjs'
 import * as phone from '../shop/phone.mjs'
+import {auto as shopPayout} from '../shop/payout.mjs'
+import {sweep as loginSweep} from '../shop/social.mjs'
 const host=req=>'https://'+req.headers.host
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 // 페이플에서 돌아오는 요청은 다른 사이트에서 온 것이라 로그인 쿠키가 없다. 주문 확인은 같은 사이트로 옮긴 뒤에 한다.
 function onward(res,to){res.setHeader('Content-Type','text/html; charset=utf-8');res.status(200).send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>결제 확인 | 구조픽</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font:600 17px system-ui,sans-serif;color:#161a20;background:#f3f4f7"><p>결제 결과를 확인하고 있어요. <a href="'+esc(to)+'">바로 이동</a></p><script>location.replace('+JSON.stringify(to).replaceAll('<','\\u003c')+')</script></body></html>')}
-const page=(p,extra='')=>p?.type==='shop'?'/buy.html?o='+p.order+'&pay='+p.oid+'#'+p.token:p?.type==='due'?'/maker.html#/shop/'+p.site+'/money':'/checkout.html?'+(p?.type==='card'?'plan':'main')+'='+encodeURIComponent(p?.order||'')+(p?'&pay='+p.oid:'')+extra
+const page=(p,extra='')=>p?.type==='shop'?'/buy.html?o='+p.order+'&pay='+p.oid+'#'+p.token:p?.type==='due'?'/maker.html#/desk/'+p.site+'/money':'/checkout.html?'+(p?.type==='card'?'plan':'main')+'='+encodeURIComponent(p?.order||'')+(p?'&pay='+p.oid:'')+extra
 async function tell(p){if(['shop','due'].includes(p?.type))return;if(!preview&&p?.state==='paid'&&p.applied)try{const s=(await read()).value;await broadcast(s,null,true);await broadcast(s,p.uid,false)}catch{console.warn('pay notice')}}
 async function view(u,id){
  const s=(await read()).value,t=ledger.locate(s,id);check(t&&(u.role==='owner'||t.o.uid===u.id),'주문을 찾을 수 없습니다.',404)
@@ -67,7 +69,7 @@ export default async function handler(req,res){
   }
   if(req.method==='GET'){ // 매일 아침
    if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
-   const out=await engine.daily();out.shop=await shopDaily().catch(e=>{console.error('shop daily',String(e.message).slice(0,80));return null})
+   const out=await engine.daily();out.shop=await shopDaily().catch(e=>{console.error('shop daily',String(e.message).slice(0,80));return null});out.payout=await shopPayout().catch(e=>{console.error('shop payout',String(e.message).slice(0,80));return null});await loginSweep().catch(e=>console.error('login sweep',String(e.message).slice(0,80)))
    if(out.odd.length)console.error('pay unknown orders',out.odd.length)
    return res.json(out)
   }

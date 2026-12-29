@@ -26,7 +26,7 @@ with sync_playwright() as p:
       for(let i=0;i<2;i++){const q=await f('/api/shop',{op:'quote',key,g}),r=await f('/api/shop',{op:'place',key,g,to:{zip:'06236',a:'비밀주소 1',d:'1호'},total:q.total,buyer:{n:'주문손님',p:'010-3333-4444'},agree:true,method:'card'});await fetch(r.pay.mock,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'choice=ok'});out.push(r);var total=q.total}
       await f('/api/shop',{op:'do',site,id:out[0].id,act:'ready'});await f('/api/shop',{op:'act',id:out[0].id,token:out[0].token,act:'cancel',reason:'하자가 있어요'});await f('/api/shop',{op:'do',site,id:out[1].id,act:'refund',amount:1000,reason:'덜 보냄'});return total}''',[sk,made[3]]);ok('주문 두 건 모의 결제',won>1000,won);W=lambda n:f'{n:,}'
     cu.goto(B+'/qa/book?site='+made[0]);cu.goto(B+'/order.html')
-    mail=api(cu,action='site.catalog')['user']['email'];snap=lambda:json.dumps([[{k:v for k,v in api(cu,action='site.open',id=i).items() if k in('rev','draft','live','history','leads','same')} for i in made]],ensure_ascii=False,sort_keys=True);before=snap()
+    mail=api(cu,action='site.catalog')['user']['email'];snap=lambda:json.dumps([[{k:v for k,v in api(cu,action='site.open',id=i).items() if k in('rev','draft','live','history','leads','same')} for i in made]],ensure_ascii=False,sort_keys=True);before=snap();shopsnap=lambda:json.dumps(cu.evaluate('async s=>(await fetch("/api/shop",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"board",site:s})})).json()',made[3]),sort_keys=True);shopwas=shopsnap()
     g=person('customer');g.goto(B+'/maker-admin.html#/people');g.wait_for_selector('main h1');ok('일반 회원은 목록을 볼 수 없음','열 수 없습니다' in g.inner_text('main') and mail not in g.content(),g.inner_text('main'))
     g.goto(B+'/maker.html#/see/'+made[0]);g.wait_for_selector('main h1');ok('일반 회원은 남의 관리 화면을 볼 수 없음','열 수 없습니다' in g.inner_text('main'),g.inner_text('main'))
     for mode,k in (('PC',dict(viewport={'width':1440,'height':900})),('휴대폰',dict(viewport={'width':390,'height':844},is_mobile=True,has_touch=True))):
@@ -65,9 +65,21 @@ with sync_playwright() as p:
             if g.locator('.bar .left').is_visible():g.locator('.bar .left').click();g.wait_for_timeout(400);ok(N+'남은 시간 단추도 막힘','보기 전용' in g.inner_text('.toast'))
             acts={(x.get('action'),x.get('do')) for x in sent};ok(N+'서버에는 읽기만 부탁함',acts<={('own.leads',None),('own.see','version'),('own.see','stats'),('own.see','qr'),('site.template',None),('site.catalog',None)},acts);ok(N+'이 기기에 고객 내용을 남기지 않음',not g.evaluate("Object.keys(localStorage).filter(k=>/see-/.test(k)).length"))
             g.locator('.bar a.ic').click();g.wait_for_selector('.ppl-a');ok(N+'뒤로 누르면 고객별 화면','#/person/' in g.url,g.url)
+        # 사장님 관리페이지: 고객이 로그인해서 보는 화면과 글자가 같고, 무엇을 눌러도 바뀌지 않는다
+        CL=lambda t:[x for x in t.split('\n') if x.strip() and '남음' not in x and '뒤에 닫힙니다' not in x]
+        def see(x):x.wait_for_selector('.dk-body>*');x.wait_for_function("()=>{const b=document.querySelector('.dk-body');return b&&!/불러오는 중/.test(b.innerText)}");x.wait_for_timeout(350)
+        cu.set_viewport_size(k['viewport']);g.locator('.ppl-go a').click();see(g);ok(mode+' 누구 화면인지 표시',mail in g.inner_text('.trying'));base=g.url.split('#')[1].split('/')[2];sent.clear()
+        for v in ('','/orders','/goods','/leads','/money','/visits','/set'):
+            cu.goto(B+'/maker.html#/desk/'+made[3]+v);see(cu);g.goto(B+'/maker.html#/boss/'+base+'/'+made[3]+v);see(g);x,y=CL(g.inner_text('.dk-body')),CL(cu.inner_text('.dk-body'));ok(f'{mode} 사장님 화면이 똑같음 {v or "/홈"}',x==y and len(x)>5,[a for a in zip(x,y) if a[0]!=a[1]][:3]);ok(f'{mode} 관리페이지 가로로 넘치지 않음 {v or "/홈"}',wide());shots and g.screenshot(path=f'{shots}/boss-{mode}-{v[1:] or "home"}.png',full_page=True)
+        home=lambda v='':(g.goto(B+'/maker.html#/boss/'+base+'/'+made[3]+v),see(g))
+        home();t=g.inner_text('.dk-body');ok(mode+' 오늘 매출이 주문 합계와 같음',W(won*2-1000)+'원' in g.inner_text('.dk-hero'),g.inner_text('.dk-hero'));ok(mode+' 할 일에 취소 요청','취소 요청 1건' in t,t[:300])
+        home('/orders');g.locator('tr[data-o]',has_text='취소 요청').click();g.wait_for_selector('.dk-draw .dk-in');t=g.inner_text('.dk-draw');ok(mode+' 주문 한 건','하자가 있어요' in t and '비밀주소' in t,t);g.locator('dialog [data-refund]').click();g.wait_for_timeout(200);g.locator('dialog').last.locator('.go').click();g.wait_for_timeout(500);ok(mode+' 환불은 막힘','보기 전용' in g.inner_text('.toast'),g.inner_text('.toast'))
+        home('/goods');f=g.locator('.dk-t.goods form').first;f.locator('input').fill('3');f.locator('button').click();g.wait_for_timeout(400);ok(mode+' 재고 바꾸기는 막힘','보기 전용' in g.inner_text('.toast'));home('/orders');g.locator('[data-csv]').click();g.wait_for_timeout(200);ok(mode+' 내려받기는 막힘','보기 전용' in g.inner_text('.toast'))
+        g.goto(B+'/maker.html#/boss/'+base+'/'+made[0]+'/leads');see(g);t=g.inner_text('.dk-body');ok(mode+' 문의 내용','비밀손님' in t and '비밀내용' in t,t);g.locator('[data-st=완료]').first.click();g.wait_for_timeout(400);ok(mode+' 문의 상태는 바꿀 수 없음','보기 전용' in g.inner_text('.toast'))
+        acts={x.get('action') for x in sent};ok(mode+' 서버에는 읽기만 부탁함',acts<={'own.home','own.desk','own.sale','own.leads','site.catalog'},acts);g.locator('.trying a').click();g.wait_for_selector('.ppl-n');ok(mode+' 닫으면 고객 화면','#/person/' in g.url)
         ok(mode+' 화면 오류 없음',not err,err)
         # 견본 관리와 내 홈페이지 화면은 그대로
         g.goto(B+'/maker-admin.html');g.wait_for_selector('.adm-r');ok(mode+' 견본 관리 그대로',g.locator('.adm-r').count()>50);g.goto(B+'/maker.html');g.wait_for_selector('main h1');ok(mode+' 내 홈페이지에 바로가기',g.locator('a[href="/maker-admin.html#/people"]').count()==1)
-    ok('고객 홈페이지가 하나도 바뀌지 않음',snap()==before);ok('고객은 계속 수정할 수 있음',api(cu,action='site.save',id=made[0],**{k:v for k,v in {'rev':api(cu,action='site.open',id=made[0])['rev'],'doc':api(cu,action='site.open',id=made[0])['draft']}.items()})['s']==200)
+    ok('고객 홈페이지가 하나도 바뀌지 않음',snap()==before);ok('주문과 재고가 하나도 바뀌지 않음',shopsnap()==shopwas);ok('고객은 계속 수정할 수 있음',api(cu,action='site.save',id=made[0],**{k:v for k,v in {'rev':api(cu,action='site.open',id=made[0])['rev'],'doc':api(cu,action='site.open',id=made[0])['draft']}.items()})['s']==200)
     b.close()
 print('실패',bad);sys.exit(bool(bad))
