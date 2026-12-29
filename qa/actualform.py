@@ -49,7 +49,7 @@ with sync_playwright() as pw:
    if not c.locator('#'+k).is_visible(): c.get_by_text('다음',exact=True).last.click()
   c.fill('#'+k,v)
  c.locator('#consent').check()
- c.get_by_text('신청 완료하고 2안 받기',exact=True).last.click()
+ c.get_by_text('신청 완료하고 시안 받기',exact=True).last.click()
  c.wait_for_timeout(600)
  assert call('customer',{'action':'list'})['d']['rows'],(errors,c.locator('form').inner_text()[-250:])
  print('PASS website customer form')

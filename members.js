@@ -188,7 +188,7 @@ const gpBack=(()=>{
  function group(el){
   if(el.dataset.gpStep)return +el.dataset.gpStep;
   const t=el.textContent||'';
-  if(el.querySelector('[name=phone],[name=email],#consent')||el.type==='submit'||t.includes('신청과 시안 비교')||t.includes('주문제작 비용은 별도'))return 3;
+  if(el.querySelector('[name=phone],[name=email],#consent')||el.type==='submit'||t.includes('확정하실 때만 위 예상 총액')||t.includes('주문제작 비용은 별도'))return 3;
   if(t.includes('제작 방식을 골라')||t.includes('어떤 구조로 만들어'))return 0;
   if(el.querySelector('[name=shopName],[name=businessType],[name=instagram],[name=message],[name=referenceSite],[name=requiredFeatures],[name=desiredSchedule]'))return 1;
   return 2;
