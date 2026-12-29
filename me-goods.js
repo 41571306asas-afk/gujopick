@@ -107,7 +107,8 @@ function sheet(b,{slug,live,push,tab='info',name='',buy}){
   shut(quiet){if(open===me)open=null;if(box.open)box.close();box.remove();document.documentElement.style.removeProperty('overflow');if(pub&&!quiet){if(pushed)history.back();else history.replaceState(null,'',plain())}}}
  open=me;document.body.append(box)
  box.addEventListener('cancel',e=>{e.preventDefault();me.shut()});box.onclick=e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)me.shut()}}
- paint();box.showModal();document.documentElement.style.overflow='hidden';box.querySelector('[data-shut]').focus({preventScroll:true})
+ // 창을 먼저 열어야 사진 높이와 탭 자리를 잴 수 있다
+ box.showModal();paint();document.documentElement.style.overflow='hidden';box.querySelector('[data-shut]').focus({preventScroll:true})
  if(pub&&push){history.pushState({item:b.id},'',link(b.id));pushed=true}
  if(live&&x.more)api('item',{h:slug.toLowerCase(),d:{block:b.id}}).then(r=>{if(!r.b||open!==me)return;Object.assign(x,r.b.data);loaded=false;const y=box.querySelector('.gsBody').scrollTop;paint();box.querySelector('.gsBody').scrollTop=y}).catch(()=>{})
 }

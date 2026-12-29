@@ -49,7 +49,7 @@ function draw(d,note=''){
  // 산 자료와 후기. 없으면 자리도 보이지 않는다
  const lib=(name,src)=>window[name]?Promise.resolve(window[name]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[name]);s.onerror=no;document.head.append(s)}),fileBox=$('[data-files]'),talk=$('[data-talk]')
  if(fileBox)lib('GPMeFiles','/me-files.js?v=1').then(f=>f.buyer(fileBox,receipt)).then(on=>{fileBox.hidden=!on}).catch(()=>{})
- if(talk)lib('GP_ME_GOODS','/me-goods.js?v=1').then(make=>make({esc,toast:()=>{},pub:false,demo:false,api:async(op,p)=>{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...p})}),x=await r.json();if(x.error)throw Error(x.error);return x}}).write(talk.firstChild,receipt)).then(()=>{talk.hidden=!talk.querySelector('.gsWrite')}).catch(()=>{})
+ if(talk)lib('GP_ME_GOODS','/me-goods.js?v=2').then(make=>make({esc,toast:()=>{},pub:false,demo:false,api:async(op,p)=>{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...p})}),x=await r.json();if(x.error)throw Error(x.error);return x}}).write(talk.firstChild,receipt)).then(()=>{talk.hidden=!talk.querySelector('.gsWrite')}).catch(()=>{})
  if($('[data-reset]'))$('[data-reset]').onclick=()=>{delete show.paid;show.refunds=[];draw(show)}
  if($('[data-pay]'))$('[data-pay]').onclick=e=>run(e.target,$('[data-no]'),async()=>{if(!$('[data-agree]').checked)throw Error('동의 항목을 확인해 주세요.');await pay()})
  if($('[data-again]')){$('[data-again]').onclick=e=>run(e.target,null,load);setTimeout(()=>{if($('[data-again]')&&!document.hidden)load().catch(()=>{})},5000)}
