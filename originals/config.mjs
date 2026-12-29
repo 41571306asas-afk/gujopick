@@ -2,6 +2,8 @@
 //  brand 업체 정보로 바꿀 원본 표기 · words 고객이 직접 바꿔야 하는 원본 고유 이름 · hide 처음부터 숨겨 둘 구역(후기 등)
 //  set 문구 하나를 다른 문구로 · cut 문구가 든 칸을 통째로 빼기 · patch 원본 코드의 한 곳을 편집 자리로 · lists 목록과 칸 이름
 import {car,device,DEVICE_CSS} from './velora/make.mjs'
+// 고정폭 글꼴에는 한글이 없어 윈도우에서 굴림체로 뭉개져 보인다. 한글만 읽기 쉬운 글꼴로 이어 준다. 원본 코드는 그대로 둔다.
+const KO_MONO='@font-face{font-family:"IBM Plex Mono";src:local("Pretendard"),local("Apple SD Gothic Neo"),local("Malgun Gothic"),local("Noto Sans CJK KR");unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7FF}'
 import solo from './solo.mjs'
 import {html as dealerHtml,modules as dealerModules,opts as D} from './dealer/make.mjs'
 const pension={category:'펜션 · 숙소',schema:'LodgingBusiness'}
@@ -72,11 +74,11 @@ const LIST={
    plate:{label:'등록번호',t:'text',max:12,need:1,bad:'^00가'},offer:{label:'제시신고번호',t:'text',max:30,need:1,bad:'^제0000'},seizure:{label:'압류',need:1},mortgage:{label:'저당',need:1},report:{label:'성능·상태점검기록부 사진',t:'img',need:1},reportDate:{label:'점검일',t:'date',need:1},deal:{label:'매매유형',t:'text',opts:D.deal},owner:{label:'매매알선이면 실제 보유 업자',t:'text',max:30},staff:{label:'담당 종사원',ref:'STAFF'},
    broker:{label:'매매 알선수수료',unit:'원'},agency:{label:'등록신청 대행수수료',unit:'원'},manage:{label:'관리비용',unit:'원'},insure:{label:'성능·상태점검 책임보험료',unit:'원'}}},
    STAFF:{label:'담당 종사원',max:20,cols:{0:{label:'이름',need:1},1:{label:'사원증번호',t:'text',max:20,need:1,bad:'^000-'},2:{label:'휴대폰',t:'text',max:20}}}}},
- supercar:{file:'originals/velora/source.html',read:car,zones:Z('쇼룸 안내','시승 신청'),live:['Night City — Seoul'],base:'/',dirs:[],title:'벨로라 모터스',category:'슈퍼카 · 자동차 브랜드',schema:'AutoDealer',d3:1,brand:{shop:['VELORA','Velora Motors','벨로라']},words:['Noctis','NOCTIS','Aurelion','AURELION','Kairos','KAIROS'],
+ supercar:{file:'originals/velora/source.html',read:car,css:KO_MONO,zones:Z('쇼룸 안내','시승 신청'),live:['Night City — Seoul'],base:'/',dirs:[],title:'벨로라 모터스',category:'슈퍼카 · 자동차 브랜드',schema:'AutoDealer',d3:1,brand:{shop:['VELORA','Velora Motors','벨로라']},words:['Noctis','NOCTIS','Aurelion','AURELION','Kairos','KAIROS'],
   set:{'V E L O R A':'{shop}','아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','희망 모델과 날짜를 남겨주세요. 신청 내용을 정리해 드리니 복사해서 상담 채널로 보내주시면, 담당자가 일정 확정 후 연락드립니다.':'희망 모델과 날짜를 남겨주세요. 담당자가 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기','위치':'위치'},
   keep:['Lamborghini Huracan Evo'],nums:{BASE_PRICE:'기본 가격'},drop:['rows'],
   lists:{COLORS:{label:'3D 자동차 색상',main:'name',cols:{name:'색 이름',note:'설명',hex:'색',extra:{label:'추가 금액',unit:'원'}}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'모델 카드'},G4:{label:'운전석 설명'},G5:{label:'쇼룸 안내'},G6:{label:'신청 옆 안내'}}},
- 'supercar-device':{file:'originals/velora/source.html',read:device,zones:Z('매입 안내','견적 신청'),live:['Circuit City'],css:DEVICE_CSS,base:'/',dirs:[],title:'벨로라 · 전자제품',category:'중고 전자제품',schema:'ElectronicsStore',d3:1,brand:{shop:['구조픽 전자'],address:['서울 예시구 예시로 1']},words:[],drop:['rows'],
+ 'supercar-device':{file:'originals/velora/source.html',read:device,zones:Z('매입 안내','견적 신청'),live:['Circuit City'],css:KO_MONO+DEVICE_CSS,base:'/',dirs:[],title:'벨로라 · 전자제품',category:'중고 전자제품',schema:'ElectronicsStore',d3:1,brand:{shop:['구조픽 전자'],address:['서울 예시구 예시로 1']},words:[],drop:['rows'],
   set:{'아래 내용을 복사해 상담 채널로 보내주세요. 담당자가 일정 확정 후 연락드립니다.':'문의 창에서 보내기를 누르면 접수됩니다. 확인한 뒤 연락드립니다.','신청이 정리됐습니다':'신청 내용입니다','신청 내용 정리하기':'신청하기'},
   lists:{ITEMS:{label:'3D로 돌려 보는 제품',main:'name',max:8,laptop:1,hint:'노트북을 펼친 사진 한 장에서 화면과 키보드의 네 모서리를 맞추면 3D 제품이 됩니다.',plus:{quad:{t:'figs',n:12,lo:0,hi:1}},cols:{name:'제품 이름',note:'설명',model:'모델명',thumb:{made:2},deck:{made:1},lid:{made:2},body:'몸체 색',glow:'화면 빛 색',w:{t:'fig',lo:.15,hi:.5},d:{t:'fig',lo:.1,hi:.4},th:{t:'fig',lo:.004,hi:.04},lt:{t:'fig',lo:.002,hi:.015},rc:{t:'fig',lo:.001,hi:.02},screen:{t:'figs',n:4,lo:0,hi:1},glowPower:{t:'fig',lo:0,hi:1},bright:{t:'fig',lo:.3,hi:2.5},metal:{t:'fig',lo:0,hi:1},rough:{t:'fig',lo:0,hi:1}}},CHECKS:{label:'검수 순서',fix:1,cols:{0:false,1:'단계 이름'}},ANNOS:{label:'3D 설명 네 장면',fix:1,cols:{tag:'작은 제목',title:'제목',body:'설명'}},G1:{label:'숫자 네 칸'},G2:{label:'3D 방향 단추',fix:1},G3:{label:'제품 카드'},G4:{label:'검수 항목'},G5:{label:'매입 안내'},G6:{label:'신청 옆 안내'}}},
  detailing:{file:'forge13.html',base:'/',title:'포지',category:'자동차 랩핑 · PPF',schema:'AutoRepair',brand:{shop:['FORGE AUTO STUDIO','포지 오토 스튜디오'],instagramId:['@forge.example']},words:['FORGE'],

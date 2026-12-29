@@ -79,9 +79,11 @@ export function originalEditor(E,tpl,T){
  const texts=z=>Object.entries(tpl.t).filter(([,s])=>!s.a&&!s.off&&!s.blank&&!s.g&&(s.s??-1)===z&&!INFO_ONLY.test(s.v)&&!(s.j&&z<0&&[...s.v].length<4)&&!(s.tiny))
  const textField=([k,s])=>input(['t',k],textOf(tpl,E.doc,k),{t:'text',max:s.m+20,lines:s.lines},s.n||(s.h?'제목':[...s.v].length>40?'본문':'문구'))
  const zoneBody=i=>{const T=texts(i),L=listsOf(i);return `${L.map(([k,l])=>`<button type="button" class="link" data-golist="${h(k)}">${h(names().auto?names().kind(k):l.label)} 고치기</button>`).join('')}${T.map(textField).join('')}`||'<p class="hint">이 구역의 글자는 업체 정보에서 자동으로 들어갑니다.</p>'}
+ // 구역에 딸리지 않은 묶음(영상 위 문구, 작업과 가격 등)
+ const loose=()=>{const K=Object.entries(tpl.l).filter(([k,L])=>!(L.s>=0)&&L.rows.length&&L.f.some(([,,s])=>s.t!=='id')&&names().listOn(k));return K.length?`<div class="loose">${K.map(([k,L])=>`<button type="button" data-golist="${h(k)}">${h(names().list(k))} <small>${(E.doc.l[k]||L.rows).length}</small></button>`).join('')}</div>`:''}
  X.P={
   text(){
-   return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p><ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock||!names().zoneOn(i)?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(names().zone(i))}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',names().zone(i)+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
+   return `<h2>문구</h2><p>화면에서 글자를 눌러도 바로 고칠 수 있습니다. 눈 모양으로 구역을 숨깁니다.</p>${loose()}<ul class="rows zs">${tpl.s.map((s,i)=>{const off=E.doc.hide.includes(i),n=texts(i).length+listsOf(i).length;return !n&&s.lock||!names().zoneOn(i)?'':`<li class="${off?'hid':''}"><details class="item" data-zone="${i}" ${X.zone===i?'open':''}><summary><span>${h(names().zone(i))}</span><small>${off?'숨김':''}</small></summary><div class="in">${zoneBody(i)}</div></details>${s.lock?'':ic(off?'off':'eye',names().zone(i)+(off?' 보이기':' 숨기기'),`data-zhide="${i}"`)}</li>`}).join('')}${texts(-1).length?`<li><details class="item" data-zone="-1" ${X.zone===-1?'open':''}><summary><span>버튼과 안내 문구</span></summary><div class="in">${texts(-1).map(textField).join('')}</div></details></li>`:''}</ul>`
   },
   lists(){
    const money=nums().length>0,K=lists.filter(k=>tpl.l[k].f.some(([,,s])=>s.t!=='id')&&names().listOn(k)&&names().zoneOn(tpl.l[k].s));if(X.list!=='#n'&&!K.includes(X.list))X.list=K[0]||'#n'
@@ -103,12 +105,28 @@ export function originalEditor(E,tpl,T){
  function findText(m){
   if(m.key&&tpl.t[m.key]){const s=tpl.t[m.key];if(s.g&&tpl.l[s.g[0]])return row(m,s.g[0],s.g[1],s.g[2]);if(INFO_ONLY.test(s.v)&&E.doc.t[m.key]===undefined)return {info:INFO_ONLY.exec(s.v)[1]};return {t:m.key}}
   const T=m.text,F=m.full,hits=[],add=(w,o)=>hits.push([w,o]),near=s=>s===m.zone?3:0
-  for(const [k,L] of Object.entries(tpl.l)){const R=E.doc.l[k]||L.rows;R.forEach((r,i)=>{const go=(f,o,top)=>{for(const [c,,s] of f){const v=o?.[c];if(v===undefined)continue;const q=top??c;if(s.t==='text'){const x=flatText(shown(v));if(!x)continue;if(x===T||x===flatText(F))add(20+near(L.s),{l:k,i,c:q});else if(x.length>1&&T.includes(x))add((x.length>2?6:2)+x.length/40+near(L.s),{l:k,i,c:q})}else if(s.t==='num'&&v>=100&&T.includes(v.toLocaleString('en-US')))add(8+near(L.s),{l:k,i,c:q});else if(s.t==='num'&&T===String(v))add(5+near(L.s),{l:k,i,c:q});else if(s.t==='strs'&&v.some(x=>same(shown(x).replace(/^!/,''),T)))add(18+near(L.s),{l:k,i,c:q});else if(s.f&&Array.isArray(v))v.forEach(x=>go(s.f,x,q));else if(s.f)go(s.f,v,q)}};go(L.f,r)})}
-  for(const [k,s] of Object.entries(tpl.t)){if(!s.j||s.blank)continue;const x=flatText(shown(textOf(tpl,E.doc,k)));if(!x)continue;if(x===T||x===flatText(F))add(19+near(s.s),{t:k});else if(x.length>1&&T.includes(x))add(4+x.length/30+near(s.s),{t:k})}
-  hits.sort((a,b)=>b[0]-a[0]);if(hits.length)return hits[0][1]
+  for(const [k,L] of Object.entries(tpl.l)){const R=E.doc.l[k]||L.rows;R.forEach((r,i)=>{const go=(f,o,top)=>{for(const [c,,s] of f){const v=o?.[c];if(v===undefined)continue;const q=top??c;if(s.t==='text'){const x=flatText(shown(v));if(!x)continue;if(x===T||x===flatText(F))add(20+near(L.s),{l:k,i,c:q});else if(x.length>1&&T.includes(x))add((x.length>2?6:2)+x.length/40+near(L.s),{l:k,i,c:q})}else if(s.t==='num'&&v>=100&&T.includes(v.toLocaleString('en-US')))add(8+near(L.s),{l:k,i,c:q});else if(s.t==='num'&&T===String(v))add(5+near(L.s),{l:k,i,c:q});else if(s.t==='nums'&&Array.isArray(v)&&v.some(x=>x>=100&&T.includes(x.toLocaleString('en-US'))))add(8+near(L.s),{l:k,i,c:q});else if(s.t==='strs'&&v.some(x=>same(shown(x).replace(/^!/,''),T)))add(18+near(L.s),{l:k,i,c:q});else if(s.f&&Array.isArray(v))v.forEach(x=>go(s.f,x,q));else if(s.f)go(s.f,v,q)}};go(L.f,r);for(const [a,,A] of L.f)if(A.t==='num'&&typeof r[a]==='number')for(const [b,,B] of L.f)if(B.t==='text'&&typeof r[b]==='string'&&r[b]&&T===flatText(r[a].toLocaleString('en-US')+shown(r[b])))add(12+near(L.s),{l:k,i,c:a})})}
+  for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.blank)continue;const x=flatText(shown(textOf(tpl,E.doc,k)));if(!x)continue;if(x===T||x===flatText(F))add((s.j?19:17)+near(s.s),{t:k});else if(s.j&&x.length>1&&T.includes(x))add(4+x.length/30+near(s.s),{t:k})}
+  // 따로 두는 금액과 숫자. 작은 숫자는 같은 구역에 있을 때만 맞는 것으로 본다.
+  for(const [k,s] of Object.entries(tpl.n)){if(s.g||names().num(k)===null)continue;const v=E.doc.n[k]??s.v,w=v.toLocaleString('en-US');if(v>=1000&&T.includes(w)||v>=10000&&T===v/10000+'만')add(7+near(s.s),{n:k});else if((T===w||T===String(v))&&s.s===m.zone)add(6,{n:k})}
+  hits.sort((a,b)=>b[0]-a[0]);if(hits.length)return found(hits[0][1])
   for(const k of ['shop','phone','address','hours','registration','owner','email'])if(E.doc.info[k]&&T.includes(E.doc.info[k]))return {info:k}
-  return null
+  // 누른 낱말만으로 모르면 감싼 글 전체로 찾는다. 낱말마다 쪼개 움직이는 문장이 여기서 잡힌다.
+  const sq=v=>String(v||'').replace(/\s+/g,'')
+  for(const U of (m.up||[]).slice(1)){const u=sq(U);if(u.length<4)continue
+   for(const [k,s] of Object.entries(tpl.t))if(!s.a&&!s.off&&!s.blank&&sq(shown(textOf(tpl,E.doc,k)))===u)return found({t:k})
+   for(const [k,L] of Object.entries(tpl.l)){const R=E.doc.l[k]||L.rows;for(let i=0;i<R.length;i++)for(const [c,,s] of L.f)if(s.t==='text'&&typeof R[i][c]==='string'&&sq(shown(R[i][c]))===u)return {l:k,i,c}}
+  }
+  // 할인가, 총비용처럼 계산된 값은 그 상품의 칸을 연다.
+  if(T.length>2&&/[\da-zA-Z가-힣]/.test(T))for(const U of m.up||[]){
+   let best=null;for(const [k,L] of Object.entries(tpl.l)){if(L.main===undefined||!names().listOn(k))continue;const R=E.doc.l[k]||L.rows,at=R.map((r,i)=>[flatText(shown(r[L.main])),i]).filter(([x])=>x.length>1&&U.includes(x)).sort((a,b)=>b[0].length-a[0].length);if(at.length&&!at.slice(1).some(([x])=>!at[0][0].includes(x))&&(!best||at[0][0].length>best[0]))best=[at[0][0].length,{l:k,i:at[0][1],c:(L.f.find(([,,s])=>s.t==='num'||s.t==='nums')||[])[0]}]}
+   if(best)return best[1]
+  }
+  const g=m.card&&tpl.g?.[m.card.g]?.l;if(g)return row(m,g,-1)
+  const say={주소:'address','지도 보기':'address','오시는 길':'address',영업시간:'hours',운영시간:'hours',전화:'phone',전화하기:'phone',고객센터:'phone'}[T];return say?{info:say}:null
  }
+ // 목록에 속한 글이면 그 줄을 연다.
+ const found=f=>{const g=f.t&&tpl.t[f.t].g;if(g&&tpl.l[g[0]]){const R=E.doc.l[g[0]]||tpl.l[g[0]].rows,i=R.findIndex(x=>x.$===g[1]&&!x.$c);return {l:g[0],i:Math.max(0,i),c:g[2]}}return f}
  const row=(m,k,r,c)=>{const R=E.doc.l[k]||tpl.l[k].rows,g=m.card&&tpl.g?.[m.card.g]?.l===k?m.card.i:-1,i=g>=0&&g<R.length?g:Math.max(0,R.findIndex(x=>x.$===r&&!x.$c));return {l:k,i,c}}
  function findPic(p,m){
   if(p.key&&tpl.i[p.key]){const s=tpl.i[p.key];if(s.g){const o=row(m,s.g[0],s.g[1],s.g[2]);return ['l',o.l,o.i,o.c]}return ['i',p.key]}
@@ -121,16 +139,16 @@ export function originalEditor(E,tpl,T){
  function pick(m){
   closePop()
   if(m.law)return T.tab('info')
-  if(m.text){const f=findText(m);if(f){if(f.info){T.tab('info');setTimeout(()=>{const x=$(`[data-info] [name="${f.info}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},60);return}return openPop(f,m)}}
+  if(m.text){const f=findText(m);if(f&&!(f.l&&!tpl.l[f.l].f.some(([,,x])=>x.t!=='id'))){if(f.info){T.tab('info');setTimeout(()=>{const x=$(`[data-info] [name="${f.info}"]`,T.panel);x?.scrollIntoView({block:'center'});x?.focus()},60);return}return openPop(f,m)}}
   const p=m.img||m.under;if(p){const path=findPic(p,m);if(path){const s=m.rect;X.ratio={[JSON.stringify(path)]:s.w>20&&s.h>20?Math.round(s.w)+'/'+Math.round(s.h):'4/3'};return T.photoForm(JSON.stringify(path))}if(m.img)return T.toast(m.img.tag==='VIDEO'?'견본에 들어 있는 영상입니다. 영상은 바꿀 수 없습니다.':'견본에 딸린 장식 사진이라 바꿀 수 없습니다.')}
-  if(m.text)return T.toast('계산 결과나 자동으로 들어가는 글자입니다. 목록과 업체 정보에서 바꿀 수 있습니다.')
+  if(m.text)return T.toast(/^[\d\s.,/:·‹›+−★✓-]+$/.test(m.text)?'순서나 날짜, 계산으로 자동으로 나오는 숫자예요.':'자동으로 들어가는 글자예요. 왼쪽 목록이나 업체 정보에서 바꿀 수 있어요.')
   if(m.zone>=0){X.zone=m.zone;T.tab('text');setTimeout(()=>$(`[data-zone="${m.zone}"]`,T.panel)?.scrollIntoView({block:'start'}),60)}
  }
  // 누른 자리 옆에 뜨는 작은 편집 칸
  function openPop(f,m){
   pop=document.createElement('div');pop.className='pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','바로 고치기')
-  const L=f.l&&tpl.l[f.l],body=f.t?input(['t',f.t],textOf(tpl,E.doc,f.t),{t:'text',max:tpl.t[f.t].m+20,lines:tpl.t[f.t].lines},tpl.t[f.t].n||'문구'):rowBody(f.l,f.i,(E.doc.l[f.l]||L.rows)[f.i])
-  pop.innerHTML=`<div class="ph"><b>${h(f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
+  const L=f.l&&tpl.l[f.l],body=f.n?input(['n',f.n],E.doc.n[f.n]??tpl.n[f.n].v,{t:'num'},names().num(f.n)):f.t?input(['t',f.t],textOf(tpl,E.doc,f.t),{t:'text',max:tpl.t[f.t].m+20,lines:tpl.t[f.t].lines},tpl.t[f.t].n||'문구'):rowBody(f.l,f.i,(E.doc.l[f.l]||L.rows)[f.i])
+  pop.innerHTML=`<div class="ph"><b>${h(f.n?'숫자 고치기':f.t?'문구 고치기':names().list(f.l)+' · '+nameOf(f.l,(E.doc.l[f.l]||L.rows)[f.i],f.i))}</b>${ic('x','닫기','data-popx')}</div><div class="pb2">${body}</div><div class="pf">${f.t?`<button type="button" class="link" data-tback="${h(f.t)}" ${E.doc.t[f.t]===undefined?'disabled':''}>처음 문구로</button>`:'<span></span>'}<button type="button" class="go" data-popx>완료</button></div>`
   T.stage.append(pop);const k=win.getBoundingClientRect(),q=T.stage.getBoundingClientRect(),z=k.width/m.W
   if(innerWidth>900){const x=k.left-q.left+m.rect.l*z,y=k.top-q.top+(m.rect.t+m.rect.h)*z+10,H=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(q.width-pop.offsetWidth-12,x))+'px';pop.style.top=(y+H>q.height-12?Math.max(12,Math.min(q.height-H-12,k.top-q.top+m.rect.t*z-H-10)):y)+'px'}
   const c=f.c!==undefined&&$(`[data-x="${CSS.escape(JSON.stringify(['l',f.l,f.i,f.c]))}"]`,pop)||$('textarea,input:not([type=checkbox]):not([type=color])',pop);if(c){c.scrollIntoView({block:'nearest'});if(innerWidth>900||f.t){c.focus();c.select?.()}}
