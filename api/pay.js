@@ -9,6 +9,7 @@ import * as engine from '../pay/engine.mjs'
 import {daily as shopDaily} from '../shop/orders.mjs'
 import * as phone from '../shop/phone.mjs'
 import {auto as shopPayout} from '../shop/payout.mjs'
+import {sweep as loginSweep} from '../shop/social.mjs'
 const host=req=>'https://'+req.headers.host
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 // 페이플에서 돌아오는 요청은 다른 사이트에서 온 것이라 로그인 쿠키가 없다. 주문 확인은 같은 사이트로 옮긴 뒤에 한다.
@@ -68,7 +69,7 @@ export default async function handler(req,res){
   }
   if(req.method==='GET'){ // 매일 아침
    if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
-   const out=await engine.daily();out.shop=await shopDaily().catch(e=>{console.error('shop daily',String(e.message).slice(0,80));return null});out.payout=await shopPayout().catch(e=>{console.error('shop payout',String(e.message).slice(0,80));return null})
+   const out=await engine.daily();out.shop=await shopDaily().catch(e=>{console.error('shop daily',String(e.message).slice(0,80));return null});out.payout=await shopPayout().catch(e=>{console.error('shop payout',String(e.message).slice(0,80));return null});await loginSweep().catch(e=>console.error('login sweep',String(e.message).slice(0,80)))
    if(out.odd.length)console.error('pay unknown orders',out.odd.length)
    return res.json(out)
   }

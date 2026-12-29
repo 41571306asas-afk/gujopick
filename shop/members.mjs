@@ -6,6 +6,7 @@ import {read,change} from '../studio/database.mjs'
 import {check,digest} from '../studio/workflow.mjs'
 import * as O from './orders.mjs'
 import {mail} from './mail.mjs'
+import * as social from './social.mjs'
 const derive=promisify(scrypt),now=()=>new Date().toISOString(),doc=(k,v)=>'doc-'+digest(k+'|'+v)
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,n),digits=v=>String(v??'').replace(/\D/g,'')
 const mailOf=v=>String(v??'').trim().toLowerCase().slice(0,120),isMail=v=>/^[^\s@"'<>()\\,;:]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)
@@ -19,22 +20,34 @@ const hashOf=async(p,salt)=>(await derive(p,salt,64)).toString('hex')
 const good=async(m,p)=>{const h=await derive(String(p||'').slice(0,200),m?.salt||'0'.repeat(32),64);return !!m?.hash&&timingSafeEqual(h,Buffer.from(m.hash,'hex'))}
 const pwOk=p=>check(typeof p==='string'&&p.length>=8&&p.length<=100&&/[A-Za-z]/.test(p)&&/\d/.test(p),'비밀번호는 영문과 숫자를 섞어 8자 이상으로 정해 주세요.',400)
 const person=(b,must=true)=>{const n=text(b.name,30),p=digits(b.phone).slice(0,12);if(must||b.name!==undefined)check(n,'이름을 적어 주세요.',400);if(must||b.phone!==undefined)check(/^0\d{8,10}$/.test(p),'휴대폰 번호를 확인해 주세요.',400);return {n,p}}
-const show=m=>({id:m.id,name:m.name,email:m.email,phone:m.phone,addr:m.addr||null,mk:!!m.mk,at:m.at})
+const show=m=>({id:m.id,name:m.name,email:m.email,phone:m.phone,addr:m.addr||null,mk:!!m.mk,at:m.at,pw:!!m.hash,by:(m.links||[]).map(x=>social.NAMES[x.p])})
 const listed=m=>({id:m.id,n:m.name,p:m.phone,e:m.email,at:m.at,mk:!!m.mk})
 async function enlist(site,m,off){await change(v=>{v=v?.rows?v:{rows:{}};if(off)delete v.rows[m.id];else v.rows[m.id]=listed(m);return {value:v}},bucket(site,m.id))}
 export async function membersOf(site){return (await Promise.all([...'0123456789abcdef'].map(c=>read(doc('members',site+'|'+c))))).flatMap(r=>Object.values(r.value?.rows||{}))}
 // 한 시간에 같은 홈페이지에서 할 수 있는 횟수. 자동으로 마구 가입하거나 메일을 보내지 못하게 한다
 async function limit(kind,site,max){const h=now().slice(0,13);await change(v=>{v=v?.h===h?v:{h,n:0};check(v.n<max,'요청이 많습니다. 잠시 후 다시 시도해 주세요.',429);v.n++;return {value:v}},doc('mrate',kind+'|'+site))}
 const edit=(site,email,fn)=>change(v=>{check(v?.id,'회원 정보를 찾을 수 없습니다.',404);return fn(v)||{}},rowKey(site,email))
-async function start(res,site,m){
+export async function start(res,site,m){
  const t=randomBytes(32).toString('hex');await change(()=>({value:{site,email:m.email,id:m.id,sv:m.sv||0,until:Date.now()+DAYS*86400000}}),sess(t))
- res.setHeader('Set-Cookie',cookie(site,t,DAYS*86400));return show(m)
+ const c=cookie(site,t,DAYS*86400),had=res.getHeader?.('Set-Cookie');res.setHeader('Set-Cookie',had?[].concat(had,c):c);return show(m)
 }
 // 지금 로그인한 손님. 비밀번호를 바꾸거나 탈퇴하면 다른 기기의 로그인도 함께 풀린다(sv)
 export async function who(req,site){
  const t=tokenOf(req,site);if(!t)return null
  const s=(await read(sess(t))).value;if(!s||s.site!==site||!(s.until>Date.now()))return null
  const m=(await read(rowKey(site,s.email))).value;return m?.id===s.id&&(m.sv||0)===s.sv?m:null
+}
+// ---- 간편 로그인(social.mjs)이 쓰는 자리. sure: 이메일이 본인 것임을 확인한 회원(인증번호를 받았거나, 확인된 이메일로 간편 로그인함)
+export const cleanMail=v=>{const e=mailOf(v);return isMail(e)?e:''}
+export const byEmail=async(site,email)=>{const m=(await read(rowKey(site,email))).value;return m?.id?m:null}
+export const prove=(site,email)=>edit(site,email,v=>{v.sure=1})
+export const tie=(site,email,x)=>edit(site,email,v=>{v.seen=now();v.links=[...(v.links||[]).filter(y=>!(y.p===x.p&&y.id===x.id)),x].slice(-6)})
+export async function login(site,email,password){await blocked(site,email);const m=await byEmail(site,email),ok=await good(m,password);await miss(site,email,ok);check(ok,'이메일이나 비밀번호가 맞지 않습니다.',401);await edit(site,email,v=>{v.seen=now()});return m}
+export async function create(site,S,b,{sure=false,password}={}){
+ const email=mailOf(b.email);check(memberOn(S.doc),'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);if(password!==undefined)pwOk(password);const {n,p}=person(b)
+ check(b.age===true,'만 14세 이상만 가입할 수 있습니다.',400);check(b.agree===true,'회원가입과 개인정보 이용에 동의해 주세요.',400);await limit('join',site,200)
+ const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,...(password!==undefined?{salt,hash:await hashOf(password,salt)}:{}),...(sure?{sure:1}:{}),sv:0,at:now(),agree:{v:TERMS,at:now()},...(b.mk===true?{mk:now()}:{}),orders:[]}
+ await change(v=>{check(!v?.id,'이미 가입한 이메일입니다. 이메일로 로그인해 주세요.',409);return {value:m}},rowKey(site,email));await enlist(site,m);return m
 }
 const mine=async(req,site)=>{const m=await who(req,site);check(m,'로그인이 필요합니다.',401);return m}
 const tries=(site,email)=>doc('mtry',site+'|'+email)
@@ -43,17 +56,10 @@ const miss=(site,email,ok)=>change(v=>({value:ok?{n:0,at:0}:{n:v&&Date.now()-v.a
 
 export async function memberApi(req,res,b){
  const S=await O.shopBy(b.key),site=S.o.site,shop=S.doc.info.shop||'홈페이지',on=memberOn(S.doc),email=mailOf(b.email)
- if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:'/site/'+S.key,me:m?show(m):null,buys:S.policy.can&&S.policy.on}}
- if(b.op==='m.join'){
-  check(on,'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);pwOk(b.password);const {n,p}=person(b)
-  check(b.age===true,'만 14세 이상만 가입할 수 있습니다.',400);check(b.agree===true,'회원가입과 개인정보 이용에 동의해 주세요.',400);await limit('join',site,200)
-  const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,salt,hash:await hashOf(b.password,salt),sv:0,at:now(),agree:{v:TERMS,at:now()},...(b.mk===true?{mk:now()}:{}),orders:[]}
-  await change(v=>{check(!v?.id,'이미 가입한 이메일입니다. 로그인해 주세요.',409);return {value:m}},rowKey(site,email));await enlist(site,m);return {me:await start(res,site,m)}
- }
- if(b.op==='m.login'){
-  await blocked(site,email);const m=(await read(rowKey(site,email))).value,ok=await good(m?.id?m:null,b.password);await miss(site,email,ok);check(ok,'이메일이나 비밀번호가 맞지 않습니다.',401)
-  await edit(site,email,v=>{v.seen=now()});return {me:await start(res,site,m)}
- }
+ if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:'/site/'+S.key,me:m?show(m):null,buys:S.policy.can&&S.policy.on,social:await social.ways(site)}}
+ if(['m.social','m.peek','m.finish','m.tie'].includes(b.op))return social.socialApi(res,S,b)
+ if(b.op==='m.join')return {me:await start(res,site,await create(site,S,b,{password:b.password??''}))}
+ if(b.op==='m.login')return {me:await start(res,site,await login(site,email,b.password))}
  if(b.op==='m.logout'){const t=tokenOf(req,site);if(t)await change(()=>({value:{until:0}}),sess(t));res.setHeader('Set-Cookie',cookie(site,'',0));return {}}
  // 비밀번호 찾기. 가입한 이메일인지 아닌지는 알려 주지 않는다
  if(b.op==='m.code'){
@@ -65,17 +71,17 @@ export async function memberApi(req,res,b){
  if(b.op==='m.reset'){
   check(isMail(email)&&/^\d{6}$/.test(b.code||''),'인증번호 여섯 자리를 넣어 주세요.',400);pwOk(b.password)
   const {ok}=await change(v=>{check(v&&v.n<6&&Date.now()-v.at<600000,'인증번호가 맞지 않거나 시간이 지났습니다. 다시 받아 주세요.',409);if(v.h!==digest(site+email+b.code))return {value:{...v,n:v.n+1},ok:false};return {value:{at:0,n:9},ok:true}},doc('mcode',site+'|'+email));check(ok,'인증번호가 맞지 않습니다.',409)
-  const salt=randomBytes(16).toString('hex'),hash=await hashOf(b.password,salt),{value}=await edit(site,email,v=>{Object.assign(v,{salt,hash,sv:(v.sv||0)+1});return {value:v}});await miss(site,email,true);return {me:await start(res,site,value)}
+  const salt=randomBytes(16).toString('hex'),hash=await hashOf(b.password,salt),{value}=await edit(site,email,v=>{Object.assign(v,{salt,hash,sure:1,sv:(v.sv||0)+1});return {value:v}});await miss(site,email,true);return {me:await start(res,site,value)}
  }
  const me=await mine(req,site)
  if(b.op==='m.save'){
   const {n,p}=person(b,false),a=b.addr,pw=b.password!==undefined;if(a)check(/^\d{5}$/.test(a.zip||'')&&text(a.a,120).length>4,'주소를 확인해 주세요.',400)
-  let next={};if(pw){await blocked(site,me.email);const ok=await good(me,b.old);await miss(site,me.email,ok);check(ok,'지금 비밀번호가 맞지 않습니다.',400);pwOk(b.password);const salt=randomBytes(16).toString('hex');next={salt,hash:await hashOf(b.password,salt),sv:(me.sv||0)+1}}
+  let next={};if(pw){if(me.hash){await blocked(site,me.email);const ok=await good(me,b.old);await miss(site,me.email,ok);check(ok,'지금 비밀번호가 맞지 않습니다.',400)}pwOk(b.password);const salt=randomBytes(16).toString('hex');next={salt,hash:await hashOf(b.password,salt),sv:(me.sv||0)+1}}
   const {value}=await edit(site,me.email,v=>{Object.assign(v,next);if(n)v.name=n;if(p)v.phone=p;if(a)v.addr={zip:a.zip,a:text(a.a,120),d:text(a.d,80)};if(b.addr===null)delete v.addr;if(typeof b.mk==='boolean'){if(b.mk)v.mk||=now();else delete v.mk}return {value:v}})
   await enlist(site,value);return {me:pw?await start(res,site,value):show(value)}
  }
  if(b.op==='m.leave'){
-  await blocked(site,me.email);const ok=await good(me,b.password);await miss(site,me.email,ok);check(ok,'비밀번호가 맞지 않습니다.',400);await erase(site,me);res.setHeader('Set-Cookie',cookie(site,'',0));return {}
+  if(me.hash){await blocked(site,me.email);const ok=await good(me,b.password);await miss(site,me.email,ok);check(ok,'비밀번호가 맞지 않습니다.',400)}else check(b.sure===true,'탈퇴할지 다시 확인해 주세요.',400);await erase(site,me);res.setHeader('Set-Cookie',cookie(site,'',0));return {}
  }
  if(b.op==='m.orders'){const L=(await Promise.all((me.orders||[]).slice(-60).reverse().map(id=>O.get(id).catch(()=>null)))).filter(o=>o&&o.site===site&&o.mid===me.id&&!(o.state==='wait'&&Date.now()-Date.parse(o.at)>7200000));return {orders:L.map(o=>O.brief(o))}}
  if(b.op==='m.open'){const o=await O.get(String(b.id||''));check(o.site===site&&o.mid===me.id,'주문을 찾을 수 없습니다.',404);return {id:o.id,token:await O.reopen(o.id)}}
@@ -89,7 +95,7 @@ export async function memberApi(req,res,b){
 export const attach=(site,email,id)=>edit(site,email,v=>{if(!(v.orders??=[]).includes(id))v.orders=[...v.orders.slice(-199),id]})
 // 주문서에서 처음 쓰는 회원의 주소를 기억해 둔다
 export const remember=(m,to)=>to&&!m.addr?edit(m.site,m.email,v=>{v.addr||={zip:to.zip,a:to.a,d:to.d||''}}):null
-async function erase(site,m){await change(()=>({value:{gone:now()}}),rowKey(site,m.email));await enlist(site,m,true)}
+async function erase(site,m){await social.forget(site,(await byEmail(site,m.email))?.links);await change(()=>({value:{gone:now()}}),rowKey(site,m.email));await enlist(site,m,true)}
 
 // ---- 사장님의 손님 관리. 회원과, 가입하지 않고 주문한 손님(휴대폰 번호로 묶음)을 함께 본다
 const notes=site=>doc('mnotes',site)

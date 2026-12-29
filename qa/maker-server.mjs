@@ -20,7 +20,7 @@ const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'te
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
- const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&typeof v==='string'?v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace(' Secure;',''):v) // 로컬은 http라 쿠키 이름만 바꾼다
+ const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gpo=','gpo=').replace(' Secure;',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
  r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
  try{
   if(path==='/qa/login'){ // 시험 계정 만들기: ?who=customer|owner
@@ -50,7 +50,7 @@ const server=http.createServer(async(q,r)=>{
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
-   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
+   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_').replace(/\bgpo=/,'__Host-gpo=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
    return await fns[path]({method:q.method,headers,query,body},r)
   }
   const list=assets(),f=path.slice(1)

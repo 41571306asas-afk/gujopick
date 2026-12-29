@@ -42,6 +42,15 @@
 - 주문을 회원에게 잇는 일은 로그인한 채 주문했거나, 주문 열쇠 또는 주문 번호와 휴대폰 번호를 아는 경우에만 한다. 휴대폰 번호가 같다고 저절로 잇지 않는다.
 - 사장님 화면의 손님은 회원과 비회원 구매자를 함께 보인다. 비회원은 주문 기록에서 그때그때 묶으므로 주문이 지워지면 함께 사라진다.
 
+## 간편 로그인 (카카오, 네이버, 구글)
+- 코드는 `social.mjs`. 키는 화면에서 넣는다. 구조픽 공통 키는 운영자 `판매 정산`, 사장님 키는 홈페이지의 `손님` 탭. 사장님 키가 먼저다. 켠 것만 단추가 보인다.
+- 세 회사에 등록할 돌아오는 주소는 `https://gujo.me/login/kakao`, `/login/naver`, `/login/google` 이고 모든 홈페이지가 같다.
+- Client Secret 은 비공개 문서에만 두고 어떤 화면에도 돌려주지 않는다. 기록에도 남기지 않는다.
+- 로그인은 시작한 브라우저에서 10분 안에 한 번만 받는다. 이메일이 같다고 바로 잇지 않는다. 그 회사가 확인한 이메일이고 우리 쪽 회원도 이메일을 확인한 적이 있을 때만 바로 잇고, 아니면 비밀번호를 묻는다. 네이버는 이메일 확인 여부를 알려 주지 않아 손님이 적은 이메일로 본다.
+- 네이버는 검수 전에는 등록한 테스터만 로그인된다. 카카오 이메일은 앱 권한에 따라 못 받을 수 있고 그때는 손님이 적는다. 구글은 카카오톡 같은 앱 안의 화면에서 막혀 그 화면에서는 단추를 숨긴다.
+- 가입을 끝내지 않은 손님의 정보는 20분 뒤 쓸 수 없고 다음 날 아침 지운다(`sweep`).
+- 프리뷰에서 `0`이 32개인 카카오 키, `000`으로 시작하는 네이버와 구글 키는 모의 로그인이 열린다. 운영에서는 열리지 않는다.
+
 ## 이메일
 - 손님: 이메일을 적은 주문에만 입금 안내, 결제, 배송, 환불을 보낸다. 링크에 주문 열쇠를 넣지 않는다.
 - 사장님: 휴대폰 알림이 한 대에도 닿지 않을 때만 가입한 이메일로 보낸다.
@@ -73,4 +82,4 @@
 
 ## 시험
 - `node --no-warnings shop/test.mjs`
-- `node --no-warnings qa/maker-server.mjs 4173` 을 띄우고 `python3 qa/shop-walk.py http://localhost:4173 site`, `python3 qa/shop-ops.py http://localhost:4173`, `python3 qa/member-flow.py http://localhost:4173`, `python3 qa/member-bar.py http://localhost:4173`
+- `node --no-warnings qa/maker-server.mjs 4173` 을 띄우고 `python3 qa/shop-walk.py http://localhost:4173 site`, `python3 qa/shop-ops.py http://localhost:4173`, `python3 qa/member-flow.py http://localhost:4173`, `python3 qa/social-flow.py http://localhost:4173`, `python3 qa/member-bar.py http://localhost:4173`

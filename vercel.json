@@ -22,6 +22,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/login/:p(kakao|naver|google)",
+      "destination": "/api/shop?login=:p"
+    },
+    {
       "source": "/",
       "has": [
         {
