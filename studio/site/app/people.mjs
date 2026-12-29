@@ -56,8 +56,8 @@ async function ordersTab(d,key){
 function moneyTab({shop,book,fee}){
  const T=(head,rows)=>`<div class="ppl-tb"><table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`
  const t=shop.total,cut=x=>x.fee+x.vat+x.pg,B=[['확정 기다림',book.wait],['예약 확정',book.on],['이용 완료',book.done],['취소',book.off]]
- return `<h2 class="ppl-h">고객이 손님에게 판 금액</h2>`+cards([['결제',won(t.gross),num(t.paid)+'건'],['환불',won(t.refunds)],['수수료',won(cut(t)),t.paid?'구조픽 '+won(t.fee)+', 부가세 '+won(t.vat)+(t.pg?', 카드사 '+won(t.pg):''):''],['고객이 받을 돈',won(t.due),'정산 완료 '+won(t.out)]])
- +(shop.months.length?T(['달','결제','환불','수수료','받을 돈'],shop.months.map(m=>[h(m.month.replace('-','.')),num(m.gross),num(m.refunds),num(cut(m)),num(m.due)]))+'<p class="hint">주문한 달 기준이고 단위는 원입니다.</p>':none('아직 결제된 주문이 없습니다.'))
+ return `<h2 class="ppl-h">고객이 손님에게 판 금액</h2>`+cards([['결제',won(t.gross),num(t.paid)+'건'],['환불',won(t.refunds)],['수수료',won(cut(t)),t.paid?'구조픽 '+won(t.fee)+', 부가세 '+won(t.vat)+(t.pg?', 카드사 '+won(t.pg):''):''],['수수료 뺀 금액',won(t.due),t.bank?'통장으로 바로 받은 '+won(t.bank)+' 포함':'정산 완료 '+won(t.out)]])
+ +(shop.months.length?T(['달','결제','환불','수수료','받는 돈'],shop.months.map(m=>[h(m.month.replace('-','.')),num(m.gross),num(m.refunds),num(cut(m)),num(m.due)]))+'<p class="hint">주문한 달 기준이고 단위는 원입니다.</p>':none('아직 결제된 주문이 없습니다.'))
  +(t.asked?`<p class="hint">결제 전인 주문 ${num(t.asked)}건은 매출에 넣지 않았습니다.</p>`:'')
  +(B.some(([,b])=>b.n)?`<h2 class="ppl-h">날짜 예약</h2>`+cards(B.map(([k,b])=>[k,num(b.n)+'건',b.n?won(b.won):'']))+'<p class="hint">안내한 금액이고 실제로 받았는지는 확인되지 않아 매출에 넣지 않았습니다.</p>':'')
  +`<h2 class="ppl-h">고객이 구조픽에 낸 돈</h2>`+cards([['누적',won(fee.all),'환불을 뺀 금액'],['이번 달',won(fee.month)],['입금 대기',won(fee.wait)]])+(fee.rows.length?T(['내용','금액','날짜'],fee.rows.map(r=>[h(r.what)+(r.shop||r.how?`<small>${h([r.shop,r.how].filter(Boolean).join(' · '))}</small>`:''),won(r.won),r.at?day(r.at):'날짜 없음'])):none('아직 결제한 내역이 없습니다.'))

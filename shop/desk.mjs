@@ -5,13 +5,13 @@ import {expired} from '../studio/ops.mjs'
 import {card,docId} from '../studio/site/store.mjs'
 import {bells} from '../studio/site/alerts.mjs'
 import {goods} from '../studio/site/pay-offers.mjs'
-import {board,rows,shopDoc,load,picture,stockOf} from './orders.mjs'
+import {board,rows,shopDoc,load,picture,stockOf,shown,hide} from './orders.mjs'
 import {month,kday,plus} from './fees.mjs'
-const DAYS=90,LIVE=['asked','paid','ready','sent','done']
+const DAYS=90,LIVE=['asked','bank','paid','ready','sent','done']
 export async function desk(s,site,now=Date.now()){
  const svc=site.order?s.orders.find(x=>x.kind==='service'&&x.receipt===site.order):null,base={id:site.receipt,shop:site.shop||'',industry:site.industry,card:card(s,site),bells:await bells(site.uid)}
- if(!svc||expired(svc,now))return {...base,none:true}
- const today=kday(now),first=plus(today,1-DAYS),shop=await shopDoc(site.receipt),B=await board(svc),S=await load(svc).catch(()=>null)
+ const shop=await shopDoc(site.receipt);if(!svc||expired(svc,now))return {...base,none:true,account:hide(shop.account),deposit:shown(shop)}
+ const today=kday(now),first=plus(today,1-DAYS),B=await board(svc),S=await load(svc).catch(()=>null)
  const L=[];for(const m of (shop.months||[]).slice(-13))L.push(...(await rows(site.receipt,m)).filter(r=>r.state!=='wait'))
  L.sort((a,b)=>b.at.localeCompare(a.at))
  const hits=(await read(docId('hits',site.receipt))).value?.days||{},leads=((await read(docId('leads',site.receipt))).value?.rows||[]).filter(x=>Date.parse(x.at)>=now-DAYS*86400000).sort((a,b)=>b.at.localeCompare(a.at))
@@ -21,11 +21,11 @@ export async function desk(s,site,now=Date.now()){
  // 상품별 판매: 최근 30일. 상품 묶음이 적히기 전의 주문은 첫 상품으로 센다.
  const from=plus(today,-29),sold={};for(const r of L)if(r.paid&&net(r)>0&&kday(r.at)>=from)for(const [n,q,won] of r.g?.length?r.g:[[r.room||r.n,1,r.total]]){const x=sold[n]??={n,q:0,won:0};x.q+=q;x.won+=won}
  const P=B.policy||{},G=new Map();if(S&&P.can)for(const x of goods(S.tpl,S.doc)){const g=G.get(x.n);if(g){g.p=Math.min(g.p,x.p);g.many=true;continue}G.set(x.n,{n:x.n,p:x.p,k:picture(S,x.k),q:P.type==='cart'?stockOf(shop,P,x.n):null,sold:sold[x.n]?.q||0})}
- const months={};for(const r of L)if(r.paid){const x=months[month(r.at)]??={m:month(r.at),n:0,gross:0,refunds:0,cut:0,due:0};x.n++;x.gross+=r.total;x.refunds+=r.refunded||0;x.cut+=r.fee.fee+r.fee.vat+r.fee.pg;x.due+=r.fee.due}
+ const months={};for(const r of L)if(r.paid){const x=months[month(r.at)]??={m:month(r.at),n:0,gross:0,refunds:0,cut:0,due:0};x.n++;x.gross+=r.total;x.refunds+=r.refunded||0;x.cut+=r.fee.fee+r.fee.vat+r.fee.pg;x.due+=r.b?net(r)+r.fee.due:r.fee.due}
  const stage=Object.fromEntries([...LIVE,'closed','cancelled'].map(k=>[k,L.filter(r=>r.state===k&&!(r.claim&&LIVE.includes(k))&&(LIVE.includes(k)||kday(r.at)>=from)).length]));stage.claim=L.filter(r=>r.claim).length
  return {...base,url:'/site/'+(svc.publicKey||svc.trial?.key||''),today,days:[...days.values()],stage,months:Object.values(months).sort((a,b)=>b.m.localeCompare(a.m)),
   orders:L.filter(r=>kday(r.at)>=first||LIVE.includes(r.state)||r.claim).slice(0,600).map(({fee,out,closeAt,...r})=>({...r,...(fee?{due:fee.due}:{})})),older:(shop.months||[]).filter(m=>m<first.slice(0,7)).reverse(),
   top:Object.values(sold).sort((a,b)=>b.won-a.won).slice(0,6).map(x=>({...x,k:G.get(x.n)?.k||''})),goods:[...G.values()],
   leads:{fresh:leads.filter(x=>x.status==='신규').length,called:leads.filter(x=>x.status==='연락함').length,done:leads.filter(x=>x.status==='완료').length,rows:leads.slice(0,6).map(({id,at,name,phone,item,message,status})=>({id,at,name,phone,item,message:String(message||'').slice(0,90),status}))},
-  policy:P,mode:B.mode,why:B.why,account:B.account,rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
+  policy:P,mode:B.mode,why:B.why,account:B.account,deposit:B.deposit,pays:B.pays,bankFee:B.bankFee,rooms:B.rooms,blocks:B.blocks,money:B.money,bills:B.bills}
 }

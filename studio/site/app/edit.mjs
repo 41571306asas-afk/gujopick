@@ -16,7 +16,7 @@ import {pickMany,manyBox} from './many.mjs'
 import {todoBar} from './todo.mjs'
 import {sizeBar} from './size.mjs'
 import {opsPanel} from './ops.mjs'
-import {salesPanel,readSales} from './shop.mjs'
+import {salesPanel,readSales,depositBox} from './shop.mjs'
 import {policy} from '../pay-offers.mjs'
 import {sizer,sizeCss,grow,dropSize} from '../size.mjs'
 import {referTags,referPackage} from '../refer.mjs'
@@ -260,7 +260,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   design(){const t=E.doc.theme;return `<h2>디자인</h2>${paperBox()}<hr class="sep">${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
   menu(){const w=words(E.doc);return `<h2>상단 메뉴</h2><p>누르면 이동할 섹션을 고르세요.</p><ul class="rows" data-sort="menu">${E.doc.menu.map((m,i)=>`<li data-i="${i}"><button type="button" class="grip" aria-label="메뉴 순서 바꾸기">⋮⋮</button><input data-ml="${i}" maxlength="14" aria-label="메뉴 이름" value="${h(fill(m.label,w))}" style="margin:0;flex:1;min-width:0"><select data-mt="${i}" aria-label="이동할 섹션" style="margin:0;flex:1;min-width:0">${E.doc.sections.filter(s=>s.type!=='hero').map(s=>`<option value="${s.id}" ${s.id===m.to?'selected':''}>${blocks[s.type].label}</option>`).join('')}</select>${ic('x','메뉴 삭제',`data-mx="${i}"`)}</li>`).join('')}</ul>${E.doc.menu.length<LIMITS.menu?'<button type="button" class="go" data-madd>메뉴 추가</button>':''}`},
-  ops(){return O.html().replace(/<h3>/,()=>salesPanel(sales(),!trial&&E.live?id:'')+'<h3>')},
+  ops(){setTimeout(()=>trial||depositBox($('[data-depbox]',panel),id));return O.html().replace(/<h3>/,()=>salesPanel(sales(),trial?'':id,!trial&&!!E.live)+'<h3>')},
   leads(){setTimeout(loadLeads);return '<h2>문의함</h2><p>홈페이지 문의 양식으로 받은 내용입니다. 90일이 지나면 자동으로 지워집니다.</p>'+O.bell()+'<div data-leads>불러오는 중입니다.</div>'},
   history(){const f=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});return `<h2>게시 기록</h2><p>게시할 때마다 그때의 화면을 보관합니다. 최근 10개까지 남습니다.</p><ul class="rows">${E.live?`<li><span class="nm">지금 게시 중 · ${f(E.live.at)}</span><button type="button" data-ver="live">비교</button></li>`:'<li><span class="nm">아직 게시하지 않았습니다</span></li>'}${E.history.map(v=>`<li><span class="nm">${v.v}번째 게시 · ${f(v.at)}</span><button type="button" data-ver="${v.v}">비교</button></li>`).join('')}<li><span class="nm">처음 만든 상태</span><button type="button" data-ver="base">비교</button></li></ul>`}
  }
