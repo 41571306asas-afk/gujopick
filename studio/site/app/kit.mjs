@@ -5,6 +5,7 @@ import {styles,media} from '../../../templates/registry.mjs'
 import {studioPhoto} from '../photo-process.mjs'
 import {render as renderOriginal} from '../orig-render.mjs'
 import {stockUrl} from '../photos.mjs'
+import {paperOf,papers,fitPaper} from '../paper.mjs'
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 export const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export const icon={full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M3 3l18 18M10 6c7-2 12 6 12 6s-1 2-3 4M6 7c-3 2-4 5-4 5s4 7 10 7c1 0 3 0 4-1',x:'M5 5l14 14M19 5L5 19',undo:'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12',copy:'M8 8h12v12H8zM4 16V4h12',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',pc:'M3 4h18v12H3zM8 20h8',ph:'M7 2h10v20H7zM11 18h2',list:'M4 6h16M4 12h16M4 18h16',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01',paint:'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9zM7 11h.01M10 7h.01M15 7h.01',shop:'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',menu:'M4 7h10M4 12h16M4 17h7',mail:'M3 5h18v14H3zM3 6l9 7 9-7',hist:'M3 12a9 9 0 1 0 3-7L3 8M3 3v5h5M12 7v5l4 2'}
@@ -66,7 +67,18 @@ export async function rework(orig,mode){const b=await(await fetch(url(orig))).bl
 // 격리된 미리보기 화면에는 로그인 쿠키가 전달되지 않으므로 사진을 데이터로 바꿔 넣는다.
 export async function photoData(key){const u=cache.get(key);if(u)return u;const b=await(await fetch('/api/studio?id='+key)).blob();const s=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});cache.set(key,s);return s}
 // 미리보기 안에서 누른 링크가 창 밖으로 나가 오류 화면이 되지 않게 한다. 같은 화면 안의 이동은 그대로 움직이고, 전화·외부 주소는 안내만 한다.
-const GUARD='<script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href],area[href]");if(!a||e.defaultPrevented)return;var u=a.getAttribute("href")||"";if(/^javascript:/i.test(u))return;e.preventDefault();if(u==="#"||u===""){scrollTo({top:0,behavior:"smooth"});return}if(u[0]==="#"){if(u[1]==="/"){location.hash=u;return}var t=document.getElementById(decodeURIComponent(u.slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});return}parent.postMessage({gpPreview:/^tel:/.test(u)?"tel":/^sms:/.test(u)?"sms":"link"},"*")});window.open=function(){parent.postMessage({gpPreview:"link"},"*");return null}<\/script>'
+// 배경색을 바꾸면 바뀐 자리가 보이는 곳까지 미리보기를 내려 준다. 첫 화면이 사진으로 꽉 찬 디자인은 위에서만 보면 바뀐 줄 모른다.
+function peek(){
+ addEventListener('message',function(e){
+  if(e.source!==parent||!e.data||e.data.gp!=='peek')return
+  var c=[1,3,5].map(function(i){return parseInt(e.data.c.slice(i,i+2),16)}),H=innerHeight,V=Math.min(H,e.data.v||H),best=0,to=0,left=4,max=Math.min(document.documentElement.scrollHeight-H,H*9),jump=function(y,b){scrollTo({top:y,behavior:b||'instant'})}
+  function plain(x,y){var L=document.elementsFromPoint(x,y);for(var k=0;k<L.length;k++){var n=L[k];if(/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(n.tagName))return 0;var s=getComputedStyle(n);if(s.backgroundImage!=='none')return 0;var m=s.backgroundColor.match(/[\d.]+/g)||[];if(m.length>3&&+m[3]<.05)continue;return m.length>2&&Math.abs(m[0]-c[0])+Math.abs(m[1]-c[1])+Math.abs(m[2]-c[2])<45?1:0}return 0}
+  function seen(){var n=0;for(var i=1;i<6;i++)for(var j=1;j<9;j++)n+=plain(innerWidth*i/6,V*j/9);return n/40}
+  if(seen()>.3)return;for(var y=V*.3;y<=max&&left;y+=V*.15){jump(y);var s=seen();if(s>best+.02){best=s;to=scrollY}if(best>.4)left--}
+  jump(0);if(best>.4)jump(to,matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth')
+ })
+}
+const GUARD='<script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href],area[href]");if(!a||e.defaultPrevented)return;var u=a.getAttribute("href")||"";if(/^javascript:/i.test(u))return;e.preventDefault();if(u==="#"||u===""){scrollTo({top:0,behavior:"smooth"});return}if(u[0]==="#"){if(u[1]==="/"){location.hash=u;return}var t=document.getElementById(decodeURIComponent(u.slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});return}parent.postMessage({gpPreview:/^tel:/.test(u)?"tel":/^sms:/.test(u)?"sms":"link"},"*")});window.open=function(){parent.postMessage({gpPreview:"link"},"*");return null}<\/script><script>('+peek+')()<\/script>'
 if(typeof addEventListener==='function')addEventListener('message',e=>{const k=e.data?.gpPreview;if(k)toast({tel:'게시하면 이 버튼으로 바로 전화가 걸립니다.',sms:'게시하면 이 버튼으로 문자가 보내집니다.',link:'게시하면 새 창으로 열리는 버튼입니다.'}[k]||'')})
 export const fullscreen=el=>{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(document.fullscreenElement)return document.exitFullscreen();if(f)return Promise.resolve(f.call(el)).catch(()=>el.classList.toggle('fill'));el.classList.toggle('fill')}
 export async function pageOf(doc,o={}){const html=await pageRaw(doc,o);return html.includes('</body>')?html.replace(/<\/body>(?![\s\S]*<\/body>)/,()=>GUARD+'</body>'):html+GUARD}
@@ -77,4 +89,16 @@ async function pageRaw(doc,{paid=false,tpl}={}){
 }
 export const thumb=t=>t.thumbs?.pc?`<img src="${h(/^img-/.test(t.thumbs.pc)?'/api/studio?id='+t.thumbs.pc:t.thumbs.pc)}" alt="" loading="lazy">${t.thumbs.mobile?`<img class="m" src="${h(/^img-/.test(t.thumbs.mobile)?'/api/studio?id='+t.thumbs.mobile:t.thumbs.mobile)}" alt="" loading="lazy">`:''}`:`<span class="none">${h(t.title)}</span>`
 export const infoField=(k,v='')=>{const f=INFO[k],a=`name="${k}" maxlength="${f.max}" value="${h(v)}" placeholder="${h(f.hint||(f.kind==='url'?'https://':''))}"`;return `<label>${f.label}${f.must?' <small>필수</small>':''}${f.kind==='long'?`<textarea name="${k}" maxlength="${f.max}">${h(v)}</textarea>`:`<input ${a} ${f.kind==='tel'?'inputmode="tel" autocomplete="tel"':f.kind==='url'?'inputmode="url"':f.kind==='email'?'inputmode="email"':''}>`}<small data-bad></small></label>`}
+// 배경색 고르기. 3단계 화면과 편집 화면이 같은 것을 쓴다. 밝은 디자인에는 밝은 색, 어두운 디자인에는 어두운 색만 보여 준다.
+export function paperPick(x,now){
+ const L=papers(x),p=paperOf(x),own=now&&!L.some(([,c])=>c===now)
+ if(!p)return '<p class="bg-no"><b>배경색</b>사진이나 영상이 배경까지 이어진 디자인이라 배경색을 따로 바꾸지 않아요.</p>'
+ return `<p class="bg-h"><b>배경색</b><span role="status">${now?own?'직접 고른 색':L.find(([,c])=>c===now)[0]:'디자인 그대로'}</span></p><div class="bg-l" role="group" aria-label="배경색 고르기"><button type="button" data-bg="" style="background:${p.b}" aria-label="디자인 원래 배경색" aria-pressed="${!now}"><i>원래</i></button>${L.map(([n,c])=>`<button type="button" data-bg="${c}" style="background:${c}" title="${n}" aria-label="${n}" aria-pressed="${c===now}"></button>`).join('')}<label class="bg-own${own?' on':''}" ${own?`style="background:${now}"`:''} title="다른 색"><input type="color" value="${now||p.b}" aria-label="다른 배경색 직접 고르기"></label></div><p class="bg-t" hidden></p>`
+}
+// 직접 고른 색이 너무 진하거나 밝으면 글자가 읽히는 색으로 맞추고, 맞췄다고 알린다.
+export function paperAsk(box,{pkg,now,set}){
+ let wait;const tell=()=>{const t=$('.bg-t',box);if(t){t.hidden=false;t.textContent=paperOf(pkg()).light?'글자가 잘 보이게 조금 밝게 맞췄어요.':'글자가 잘 보이게 조금 어둡게 맞췄어요.'}}
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;e.stopImmediatePropagation();clearTimeout(wait);if(b.dataset.bg===(now()||''))return;set(b.dataset.bg,true);$(`[data-bg="${b.dataset.bg}"]`,box)?.focus()})
+ for(const k of ['input','change'])box.addEventListener(k,e=>{if(!e.target.closest('.bg-own'))return;e.stopImmediatePropagation();const v=e.target.value,c=fitPaper(pkg(),v);clearTimeout(wait);const go=()=>{set(c,k==='change');if(k==='change'&&c&&c!==v)tell()};if(k==='change')go();else wait=setTimeout(go,250)})
+}
 export {styles,media,isImage}

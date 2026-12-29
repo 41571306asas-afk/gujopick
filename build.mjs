@@ -540,6 +540,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/paper.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html');fs.copyFileSync('qa/see.html','public/qa-see.html')
