@@ -6,6 +6,7 @@ import * as payple from '../pay/payple.mjs'
 import * as engine from '../pay/engine.mjs'
 import * as shop from '../shop/orders.mjs'
 import {expired} from '../studio/ops.mjs'
+import {tell} from '../studio/site/alerts.mjs'
 const host=req=>'https://'+req.headers.host
 async function window_(req,o,method,token){
  check(['card','kakao','naver'].includes(method),'결제 수단을 골라 주세요.',400)
@@ -18,13 +19,18 @@ async function fresh(id){let o=await shop.get(id);if(o.paying&&Date.now()-Date.p
 async function gateOf(o){try{const S=await shop.shopBy(o.key);return shop.gate(S,await shop.shopDoc(o.site))}catch{return {mode:'off',why:'closed'}}}
 async function open(b){const o=await fresh(String(b.id||''));check(shop.allowed(o,b.token),'주문을 확인할 수 없습니다. 주문 번호와 휴대폰 번호로 다시 찾아 주세요.',403);return o}
 const show=async o=>{const v=shop.forBuyer(o),g=v.can.pay?await gateOf(o):{mode:'',why:''};return {...v,mode:g.mode,why:g.why}}
+// 돈 받는 계좌가 바뀌면 주인에게 알린다. 남이 계정에 들어와 계좌만 바꿔 두는 일을 바로 알아차리게 한다
+async function save(site,b){
+ const old=await shop.shopDoc(site.receipt),was=k=>old[k]?.no&&b[k]?.no&&String(b[k].no).replace(/\D/g,'')!==old[k].no;await shop.setup(site.receipt,b)
+ if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/shop/'+site.receipt}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+}
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
  try{
   check(req.method==='POST'&&req.headers.origin===host(req)&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인하세요.',403)
   const b=req.body||{};check(JSON.stringify(b).length<30000,'요청이 너무 큽니다.',400)
   if(b.op==='quote')return res.json(await shop.quote(b))
-  if(b.op==='place'){const r=await shop.place(b);if(r.mode==='off')return res.json(r);return res.json({...r,pay:await window_(req,await shop.get(r.id),b.method,r.token)})}
+  if(b.op==='place'){const r=await shop.place(b);if(['off','bank'].includes(r.mode))return res.json(r);return res.json({...r,pay:await window_(req,await shop.get(r.id),b.method,r.token)})}
   if(b.op==='view')return res.json(await show(await open(b)))
   if(b.op==='find')return res.json(await shop.find(String(b.id||'').trim().toUpperCase(),b.phone))
   if(b.op==='pay'){const o=await open(b),g=await gateOf(o);check(g.mode!=='off','아직 카드로 결제할 수 없습니다. 판매자가 연락드립니다.',409);return res.json({pay:await window_(req,o,b.method,b.token)})}
@@ -39,8 +45,10 @@ export default async function handler(req,res){
   if(b.op==='counts')return res.json(await shop.counts(u.id))
   const s=(await read()).value,site=s.orders.find(x=>x.kind==='site'&&x.receipt===String(b.site||''));check(site&&!site.expired&&(site.uid===u.id||u.role==='owner'),'홈페이지를 찾을 수 없습니다.',404)
   const svc=s.orders.find(x=>x.kind==='service'&&x.receipt===site.order)
-  if(!svc||expired(svc))return res.json({none:true,shop:site.shop||''})
-  if(b.op==='setup'){await shop.setup(site.receipt,b);return res.json(await shop.board(svc,b.month))}
+  if(!svc||expired(svc)){ // 아직 공개하지 않은 홈페이지도 계좌는 미리 넣을 수 있다
+   if(b.op==='setup')await save(site,{account:b.account,deposit:b.deposit});const x=await shop.shopDoc(site.receipt);return res.json({none:true,shop:site.shop||'',account:shop.hide(x.account),deposit:shop.shown(x)})
+  }
+  if(b.op==='setup'){await save(site,b);return res.json(await shop.board(svc,b.month))}
   if(b.op==='board')return res.json(await shop.board(svc,b.month))
   if(b.op==='order'||b.op==='do'){
    let o=await fresh(String(b.id||''));check(o.site===site.receipt,'주문을 찾을 수 없습니다.',404)
