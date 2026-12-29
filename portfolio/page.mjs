@@ -11,6 +11,7 @@ const categories=[
   {id:'monkey',name:'몬키',kind:'중고거래 앱',sec:21,date:'2026-12-27',style:'3D 캐릭터',text:'새로 디자인한 원숭이 캐릭터가 사고파는 재미를 소개해요. 화면 속 상품과 가격은 예시예요.'},
   {id:'rolex',name:'롤렉스',kind:'손목시계',sec:16,date:'2026-12-27',style:'세로형 AI 영상',text:'어두운 성당에서 까마귀가 시계 곁을 지키는 장면을 AI로 만들고, 구조픽이 다듬고 편집했어요.',concept:true,tall:true},
   {id:'g63',name:'벤츠 G 63',kind:'지바겐',sec:16,date:'2026-12-28',style:'세로형 실사 영상',text:'실제 지바겐을 찍은 공개 촬영본을 골라 편집하고, 번호판과 엔진 소리까지 새로 입혔어요.',concept:true,tall:true},
+  {id:'osaka',name:'오사카',kind:'여행',sec:17,date:'2026-12-29',style:'실사 시네마틱 영상',text:'오사카에서 찍은 공개 촬영본을 골라 밤에서 낮으로 이어지게 편집하고, 색감과 음악을 새로 입혔어요.',concept:true},
  ]},
 ]
 function galleryCard(esc){
