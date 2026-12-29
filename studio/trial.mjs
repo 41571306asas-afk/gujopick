@@ -1,3 +1,4 @@
+import {bookingLink} from './booking.mjs'
 import {shopLink} from './shop-link.mjs'
 import {businessPage,slots} from './self.mjs'
 import {renderPage} from './site/render.mjs'
@@ -42,7 +43,7 @@ export async function serveTrial(req,res,read){
   return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc><lastmod>'+[o.edited,o.paid,o.custom?.connected].filter(Boolean).sort().at(-1)+'</lastmod></url></urlset>')
  }
  if(canonical&&(host||key===o.publicKey))res.setHeader('X-Robots-Tag','index, follow')
- const shopButton=active?await shopLink(o):''
+ const shopButton=(await Promise.all([active?shopLink(o):'',bookingLink(o)])).join('')
  if(o.site)return await serveSite(o,res,{host,key,canonical,shopButton})
  const hero=o.design.hero||''
  let image=/^\/assets\/[a-z0-9.-]+$/i.test(hero)?hero:''

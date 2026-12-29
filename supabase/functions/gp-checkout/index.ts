@@ -20,7 +20,9 @@ Deno.serve(async req=>{
   const {sid,p}=await req.json()
   if(typeof sid!=='string'||!p||JSON.stringify(p).length>15000)return new Response(null,{status:400})
   const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
-  const {data,error}=await db.rpc('gp_checkout_v2',{sid,p})
+  const managed=['list','sellerAccept','sellerReject','sellerShip','sellerComplete'].includes(p.op)
+  let {data,error}=await db.rpc(managed?'gp_checkout_manage_v1':'gp_checkout_v2',{sid,p})
+  if(p.op==='list'&&error&&['PGRST202','42883'].includes(error.code)){({data,error}=await db.rpc('gp_checkout_v2',{sid,p}))}
   return Response.json(error?{error:'상품이나 신청 상태가 변경됐습니다. 다시 확인해 주세요.'}:data,{status:error?409:200,headers:{'Cache-Control':'private,no-store'}})
  }catch{return new Response(null,{status:503})}
 })
