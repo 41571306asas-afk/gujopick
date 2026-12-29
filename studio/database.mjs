@@ -77,7 +77,7 @@ import {sweep} from './ops.mjs'
 export async function cleanup(){
  let wipe=[]
  const {ids}=await change(s=>{const ids=sweep(s);wipe=s.orders.filter(o=>o.kind==='site'&&o.expired&&!o.wiped).map(o=>o.receipt).slice(0,20);for(const o of s.orders)if(wipe.includes(o.receipt))o.wiped=true;return {ids}})
- for(const id of wipe)for(const kind of ['site','leads'])await change(()=>({value:{gone:new Date().toISOString()}}),'doc-'+digest(kind+'|'+id))
+ for(const id of wipe)for(const kind of ['site','leads','hits'])await change(()=>({value:{gone:new Date().toISOString()}}),'doc-'+digest(kind+'|'+id))
  const done=[]
  for(let i=0;i<ids.length;i+=5){
   await Promise.all(ids.slice(i,i+5).map(async id=>{
