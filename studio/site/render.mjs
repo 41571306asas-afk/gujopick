@@ -7,6 +7,7 @@ import {stockUrl,stockAlt,creditHtml,CREDIT_CSS} from './photos.mjs'
 import {sizeCss,grow} from './size.mjs'
 import {tail} from './extra.mjs'
 import {referVars,referTags,referFrame} from './refer.mjs'
+import {fitPaper,pageCss,paperRef} from './paper.mjs'
 const FONT_CSS={
  plex:'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap',
  pretendard:'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
@@ -39,8 +40,13 @@ function visible(doc,c){
  const ok=v=>v&&c.img(v.src)
  return {...doc,data:{...doc.data,gallery:doc.data.gallery.filter(x=>ok(x.image)),compare:doc.data.compare.filter(x=>ok(x.before)&&ok(x.after))}}
 }
-export function themeVars(theme,ref){
- const p=palette(theme.accent)
+// 고른 배경색(theme.bg)이 있으면 바탕 자리까지 함께 적는다. 편집 화면과 공개 화면이 같은 것을 쓴다.
+export function themeCss(doc){
+ const ref=doc.ref&&doc.theme.bg?paperRef(doc.ref,doc.theme.bg):doc.ref
+ return `:root{${themeVars(doc.theme,ref,fitPaper(doc,doc.theme.bg)||undefined)}}`+pageCss(doc)
+}
+function themeVars(theme,ref,paper){
+ const p=palette(theme.accent,paper)
  return `--accent:${p.accent};--on:${p.on};--deep:${p.deep};--glow:${p.glow};--wash:${p.wash};--font:${FONTS[theme.font].css};--head:${FONTS[theme.font].head||FONTS[theme.font].css}`+(ref?';'+referVars(ref,theme.accent):'')
 }
 // 예시 사진이 남아 있으면 맨 아래에 예시라고 적고, 출처 표시 의무가 있는 사진은 출처도 적는다. 고객 사진으로 바꾸면 함께 사라진다.
@@ -122,7 +128,7 @@ export function renderPage(raw,o={}){
 ${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${esc(doc.info.shop||'')}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}"><meta name="twitter:card" content="summary_large_image">`:''}
 <meta name="theme-color" content="${doc.theme.accent}"><script type="application/ld+json">${JSON.stringify(m.graph).replaceAll('<','\\u003c')}</script>
-<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>:root{${themeVars(doc.theme,doc.ref)}}${BASE_CSS}${o.css||''}</style>${doc.sz?`<style id="gp-size">${sizeCss(doc.sz)}</style>`:''}</head>
+<link rel="stylesheet" href="${FONT_CSS[doc.theme.font]}"><style>${themeCss(doc)}${BASE_CSS}${o.css||''}</style>${doc.sz?`<style id="gp-size">${sizeCss(doc.sz)}</style>`:''}</head>
 <body data-tpl="${esc(doc.tpl.id)}"${doc.ref?` data-ref="${referTags(doc.ref)}"`:''}${doc.theme.motion?' data-motion':''}>${o.free?o.free:o.trial?'<p class="trial">무료 공개 중인 홈페이지입니다</p>':o.note?`<p class="trial">${esc(o.note)}</p>`:''}${renderBody(doc,o)}
 ${o.edit?'':`<script${nonce}>(${runtime.toString().replaceAll('</','<\\/')})(window)</script>`}${doc.sz?.g?`<script${nonce}>(${grow.toString().replaceAll('</','<\\/')})(document)</script>`:''}${tail(doc,o)}</body></html>`
 }

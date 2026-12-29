@@ -1,5 +1,5 @@
 // 고객 시작 화면: 내 홈페이지 목록 → 업종 적기 → 디자인 고르기 → 가게 이름 넣고 바로 보기 → 편집. 첫 화면은 start.mjs 에 있다. 사진은 원하는 고객만 먼저 넣는다.
-import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,holdPhotos,heldPhotos,sendPhotos,dropPhotos} from './kit.mjs'
+import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos} from './kit.mjs'
 import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
 import {understand,trades,tradeWords,norm} from '../trade.mjs'
 import {composeOrig} from '../orig-model.mjs'
@@ -8,13 +8,14 @@ import {openEditor} from './edit.mjs'
 import {WAYS,won} from '../price.mjs'
 import {NEAR,ranked,fits} from '../pick.mjs'
 import {tryDoc,homeOf,ownInfo} from '../try.mjs'
+import {fitPaper} from '../paper.mjs'
 import {startPage,early,top,pill,card,orderNow} from './start.mjs'
 if(location.hash.startsWith('#/new'))early()
 const app=$('#app');let me,templates,W=null,editor=null
 // step: way 첫 화면, trade 업종 되묻기, tpl 디자인, url 참고 주소, name 가게 이름과 미리보기, photos 사진. go: 로그인하고 돌아오면 이어서 할 일(url 분석, create 저장)
-const blank=()=>({step:'way',way:'sample',go:'',tpl:null,pkg:null,industry:'',choice:'',url:'',refer:null,fail:null,turn:0,info:{},photos:{},logoColor:true,color:null})
+const blank=()=>({step:'way',way:'sample',go:'',tpl:null,pkg:null,industry:'',choice:'',url:'',refer:null,fail:null,turn:0,info:{},photos:{},logoColor:true,color:null,bg:''})
 // 로그인하러 다녀오거나 새로고침해도 고르던 내용이 남는다. 하루가 지나면 지운다.
-const DRAFT='gp-maker-new',keepW=()=>{if(!W)return;try{localStorage.setItem(DRAFT,JSON.stringify({at:Date.now(),W:{step:W.step,way:W.way,go:W.go,tpl:W.tpl,industry:W.industry,choice:W.choice,url:W.url,turn:W.turn,info:W.info,refer:W.refer}}))}catch{}},dropW=()=>{try{localStorage.removeItem(DRAFT)}catch{}}
+const DRAFT='gp-maker-new',keepW=()=>{if(!W)return;try{localStorage.setItem(DRAFT,JSON.stringify({at:Date.now(),W:{step:W.step,way:W.way,go:W.go,tpl:W.tpl,industry:W.industry,choice:W.choice,url:W.url,turn:W.turn,info:W.info,refer:W.refer,bg:W.bg}}))}catch{}},dropW=()=>{try{localStorage.removeItem(DRAFT)}catch{}}
 async function backW(){try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d||Date.now()-d.at>86400000)return null;const w={...blank(),...d.W};if(w.way!=='url')w.way='sample';if(w.step==='see')w.step='name';if(w.refer)w.pkg=w.refer.pkg;else if(w.tpl)w.pkg=await pkgOf(w.tpl);return w}catch{return null}}
 const packages=new Map()
 async function pkgOf(id){if(!packages.has(id))packages.set(id,(await api('site.template',{template:id})).pkg);return packages.get(id)}
@@ -124,7 +125,7 @@ addEventListener('popstate',e=>{const s=e.state?.gp;if(!s||!W||editor||!/^#\/new
 async function onward(){const go=W.go;W.go='';if(go==='trade')return seeDesigns();wizard();if(go==='url'&&W.step==='url'&&!W.refer)study();if(go==='create'&&W.step==='name'&&!guest())create()}
 async function seeDesigns(){try{W.way='sample';W.refer=null;if(!await known(true))return;W.step='tpl';wizard()}catch(e){toast(e.message)}}
 // 디자인을 골랐다. 업종을 이미 알면 바로 가게 이름으로, 모르면 업종만 한 번 묻는다.
-async function choose(id){try{Object.assign(W,{way:'sample',refer:null,fail:null,tpl:id,pkg:await pkgOf(id)});if(!W.industry.trim()){W.step='trade';return wizard()}if(!await known())return;W.step='name';wizard()}catch(e){toast(e.message)}}
+async function choose(id){try{Object.assign(W,{way:'sample',refer:null,fail:null,tpl:id,pkg:await pkgOf(id)});if(fitPaper(W.pkg,W.bg)!==W.bg)W.bg='';if(!W.industry.trim()){W.step='trade';return wizard()}if(!await known())return;W.step='name';wizard()}catch(e){toast(e.message)}}
 const got=()=>understand(W.industry,W.choice),pack=()=>got().pack
 // 미리보기와 서버가 같은 함수로 만들므로 여기서 본 모습이 그대로 만들어진다.
 const SAMPLE={shop:'우리 가게',phone:'02-000-0000',address:'서울 중구 세종대로 110',hours:'매일 10:00–19:00'}
@@ -257,14 +258,14 @@ function withPhotos(doc){
  const own=[...(P.more||[]),...Object.entries(P).filter(([k])=>/^item/.test(k)).map(([,v])=>v)].map(p=>({image:p.value}));if(own.length)doc.data.gallery=own.slice(0,12)
  return doc
 }
-const mine=()=>{const g=got();return withPhotos(make(W.pkg,g.pack,g.label,{...SAMPLE,...Object.fromEntries(Object.entries(W.info).filter(([k,v])=>v&&cleanInfo({[k]:v})[k]))}))}
+const mine=()=>{const g=got();const d=withPhotos(make(W.pkg,g.pack,g.label,{...SAMPLE,...Object.fromEntries(Object.entries(W.info).filter(([k,v])=>v&&cleanInfo({[k]:v})[k]))})),bg=fitPaper(W.pkg,W.bg);if(bg)d.theme={...d.theme,bg};return d}
 // 가게 이름을 적으면 옆의 PC와 휴대폰 화면에 바로 들어간다. 새 화면이 다 그려진 뒤에 바꿔 끼워 깜빡이지 않는다.
-const SHOW={io:null,turn:0,html:''}
+const SHOW={io:null,turn:0,html:'',bg:''}
 function boxes(){return $$('.dv-p').filter(b=>b.clientWidth>0)}
 function place(b){const w=+b.dataset.w,k=b.clientWidth/w;$$('iframe',b).forEach(f=>{f.style.cssText=`width:${w}px;height:${Math.max(w<500?800:0,Math.ceil(b.clientHeight/k))}px;transform:scale(${k})`})}
 function put(b){
  const turn=SHOW.turn,f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=b.dataset.w==='390'?'휴대폰 미리보기':'PC 미리보기';f.tabIndex=-1;f.scrolling='no';b.dataset.turn=turn
- f.onload=()=>setTimeout(()=>{if(b.dataset.turn!==String(turn))return f.remove();f.classList.add('on');setTimeout(()=>$$('iframe',b).forEach(x=>x!==f&&x.remove()),280)},b.querySelector('iframe.on')?500:60)
+ f.onload=()=>setTimeout(()=>{if(b.dataset.turn!==String(turn))return f.remove();f.classList.add('on');if(SHOW.bg)f.contentWindow.postMessage({gp:'peek',c:SHOW.bg,v:Math.round(b.clientHeight/b.clientWidth*b.dataset.w)},'*');setTimeout(()=>$$('iframe',b).forEach(x=>x!==f&&x.remove()),280)},b.querySelector('iframe.on')?500:60)
  f.srcdoc=SHOW.html;b.append(f);place(b)
 }
 async function show(){const turn=++SHOW.turn;try{const html=await pageOf(mine(),{tpl:W.pkg});if(turn!==SHOW.turn||W?.step!=='name'||html===SHOW.html&&boxes().every(b=>$('iframe',b)))return;SHOW.html=html;boxes().forEach(put)}catch(e){toast(e.message)}}
@@ -275,13 +276,16 @@ function nameStep(){
  <form>${first.map(k=>infoField(k,W.info[k])).join('')}${orig()?'':`<div class="logo1"><span>로고 <small>선택</small></span>${L?`<img src="${h(url(L.value.src))}" alt="올린 로고">`:''}<label class="btnlike sm sub">${L?'바꾸기':'로고 올리기'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-logo></label></div>`}<details ${more.some(k=>k!=='address'&&W.info[k])?'open':''}><summary>주소, 영업시간 더 입력하기${W.info.address?` · ${h(W.info.address)}`:''}</summary>${more.map(k=>infoField(k,W.info[k])).join('')}</details><button class="send" data-next>${GO}</button></form>
  <p class="cost"><b>${h(P.label)} · ${W.way==='url'&&!r?.pkg?.ref?.shot?'총 ':''}${won(P.price)}</b><span>계속 운영할 때만 결제</span></p><p class="hint">${guest()?'저장할 때 로그인이 필요하고, 만든 화면은 그대로 이어집니다. ':''}공개하면 1시간은 무료입니다. 공개할 때는 대표자명과 사업자등록번호가 필요합니다.</p>
  <div class="under"><button type="button" class="link" data-other>${W.way==='url'?'참고 사이트 바꾸기':'다른 디자인 고르기'}</button>${orig()||guest()?'':`<button type="button" class="link" data-photos>${n?`사진 ${n}장 넣음 · 바꾸기`:'사진 먼저 넣기'}</button>`}</div>${r?`<details class="feats"><summary>${r.pkg.ref.shot?'화면 사진에서':h(r.host)+'에서'} 참고한 디자인 특징 ${r.features.length}가지</summary>${table(r.features)}</details>`:''}</div>
- <div class="dv"><div class="dv-pc"><p aria-hidden="true"><i></i><i></i><i></i></p><div class="dv-p" data-w="1280"></div></div><div class="dv-m"><div class="dv-p" data-w="390"></div></div><div class="dv-b"><button type="button" data-big>크게 보기</button></div></div></main>`)
- scrollTo(0,0);keepW();SHOW.html='';SHOW.io?.disconnect();SHOW.io=new ResizeObserver(()=>boxes().forEach(b=>$('iframe',b)?place(b):SHOW.html&&put(b)));$$('.dv-p').forEach(b=>SHOW.io.observe(b));show()
- let wait;const F=$('.s3 form');F.oninput=e=>{if(e.target.type==='file')return;readInfo();keepW();clearTimeout(wait);wait=setTimeout(()=>{if(W?.step==='name')show()},500)};F.onsubmit=e=>{e.preventDefault();clearTimeout(wait);create()}
+ <div class="dv"><div class="dv-pc"><p aria-hidden="true"><i></i><i></i><i></i></p><div class="dv-p" data-w="1280"></div></div><div class="dv-m"><div class="dv-p" data-w="390"></div></div><div class="dv-b"><div class="bgp" data-bgp>${bgBox()}</div><button type="button" data-big>크게 보기</button></div></div></main>`)
+ scrollTo(0,0);keepW();SHOW.html=SHOW.bg='';SHOW.io?.disconnect();SHOW.io=new ResizeObserver(()=>boxes().forEach(b=>$('iframe',b)?place(b):SHOW.html&&put(b)));$$('.dv-p').forEach(b=>SHOW.io.observe(b));show()
+ let wait;const F=$('.s3 form');F.oninput=e=>{if(e.target.type==='file')return;readInfo();keepW();SHOW.bg='';clearTimeout(wait);wait=setTimeout(()=>{if(W?.step==='name')show()},500)};F.onsubmit=e=>{e.preventDefault();clearTimeout(wait);create()}
  $('[data-logo]')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;readInfo();if(guest())return login('로고를 올리려면 로그인이 필요합니다.',()=>wizard());try{toast('로고를 정리하고 있습니다.');const r=await addPhoto(f,{logo:true});W.photos.logo=r;W.color=r.color;toast('로고를 넣었습니다.')}catch(x){toast(x.message)}if(W?.step==='name')nameStep()})
  $('[data-photos]')?.addEventListener('click',()=>{readInfo();const bad=badInfo();if(bad)return toast(bad);W.step='photos';wizard()})
+ paperAsk($('[data-bgp]'),{pkg:()=>W.pkg,now:()=>W.bg,set:(c,done)=>{W.bg=SHOW.bg=c;if(done){keepW();$('[data-bgp]').innerHTML=bgBox()}show()}})
  $('[data-other]').onclick=back;$('.s3 [data-big]').onclick=()=>{readInfo();bigger(W.info.shop||g.label+' 홈페이지',W.pkg,mine()).catch(e=>toast(e.message))}
 }
+// 배경색 고르기: 고른 색은 옆 화면에 바로 들어가고, 저장하면 편집 화면으로 이어진다.
+const bgBox=()=>paperPick(W.pkg,fitPaper(W.pkg,W.bg))
 const GO='이 홈페이지 고치러 가기'
 function readInfo(){for(const x of $$('form [name]'))W.info[x.name]=x.value.trim()}
 function badInfo(){for(const [k,v] of Object.entries(W.info))if(v&&!cleanInfo({[k]:v})[k])return INFO[k].label+' 입력을 확인해 주세요.';if(W.info.phone&&!/^\d{8,12}$/.test(W.info.phone.replace(/\D/g,'')))return '대표 연락처를 확인해 주세요.';if(W.info.registration&&W.info.registration.replace(/\D/g,'').length!==10)return '사업자등록번호는 숫자 10자리입니다.'}
@@ -308,7 +312,7 @@ async function create(){
  if(guest()){W.go='create';login('만든 홈페이지를 저장하려면 로그인이 필요합니다.',()=>create());W.go='';return}
  b.disabled=true;b.textContent='만드는 중'
  try{
-  const {id}=await api('site.create',{way:W.refer?.pkg?.ref?.shot?'shot':W.way,ref:W.refer?.key,template:W.tpl,industry:W.industry,choice:W.choice,info:W.info})
+  const {id}=await api('site.create',{way:W.refer?.pkg?.ref?.shot?'shot':W.way,ref:W.refer?.key,template:W.tpl,industry:W.industry,choice:W.choice,info:W.info,bg:fitPaper(W.pkg,W.bg)})
   if(Object.keys(W.photos).length){const o=await api('site.open',{id});await api('site.save',{id,rev:o.rev,doc:withPhotos(o.draft)})}
   W=null;dropW();location.hash='#/edit/'+id
  }catch(e){if(e.status===401){me=null;await boot();login('로그인이 풀렸습니다.',()=>create())}else toast(e.message);b.disabled=false;b.textContent=GO}

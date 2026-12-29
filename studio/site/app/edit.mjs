@@ -1,8 +1,8 @@
 // 고객 편집기. 화면은 게시 화면과 같은 렌더러로 그리고, 고객이 바꾸는 것은 데이터뿐이다.
-import {$,$$,h,ic,svg,api as call,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField} from './kit.mjs'
+import {$,$$,h,ic,svg,api as call,toast,dialog,ask,url,inspect,addPhoto,rework,pageOf,fullscreen,styles,media,infoField,paperPick,paperAsk} from './kit.mjs'
 import {INFO,LISTS,LIMITS,FONTS,ACTIONS,normalize,review,cleanInfo,words,fill,palette,link} from '../model.mjs'
 import {blocks,isEmpty,looks} from '../blocks.mjs'
-import {renderBody,themeVars,BASE_CSS,FONT_CSS} from '../render.mjs'
+import {renderBody,themeCss,BASE_CSS,FONT_CSS} from '../render.mjs'
 import {can} from '../package.mjs'
 import {industries} from '../../../templates/registry.mjs'
 import {tradeOf} from '../trade.mjs'
@@ -16,6 +16,7 @@ import {opsPanel} from './ops.mjs'
 import {sizer,sizeCss,grow,dropSize} from '../size.mjs'
 import {WAYS as PLANS,wayOf,won} from '../price.mjs'
 import {referTags,referPackage} from '../refer.mjs'
+import {paperOf,fitPaper} from '../paper.mjs'
 const CANVAS=`html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}[data-s],[data-s] *{cursor:pointer}[data-e]{cursor:text!important;min-width:1em;min-height:1em}[data-e].blank-t::before{content:attr(data-ph);opacity:.45}[data-e][contenteditable]{outline:3px solid #2563eb;outline-offset:4px;background:#2563eb14;border-radius:3px;-webkit-user-select:text;user-select:text}
 [data-s].hid{opacity:.32}[data-s].hid::before{content:"숨긴 섹션";position:absolute;left:12px;top:12px;z-index:9;background:#191f28;color:#fff;font:600 14px sans-serif;padding:5px 10px;border-radius:8px}[data-s]{position:relative}[data-s].sel::after{content:"";position:absolute;inset:0;border:3px solid #2563eb;pointer-events:none;z-index:40}.pic[data-i]::after{content:"사진";position:absolute;left:10px;top:10px;background:#191f28d9;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-radius:8px;z-index:3;pointer-events:none}.is-empty{opacity:.5;border-style:dashed!important}.is-off{opacity:.55}.dock{pointer-events:none}.gp-sizing .pic[data-i]::after{display:none}.gp-sizing [data-e]{cursor:pointer!important;outline:0!important}.gp-sizing .sel::after{display:none}
 @media(hover:hover){[data-e]:hover{outline:2px dashed #2563eb;outline-offset:4px}.pic[data-i]::after{opacity:0}.pic[data-i]:hover::after{opacity:1}[data-l]:hover,[data-i="logo"]:hover,[data-menu]:hover{outline:2px dashed #2563eb;outline-offset:3px}}`
@@ -55,7 +56,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
   if(X){heads();return X.paint()}
   if(edit){stale=true;return}
   const d=fd(),y=frame.contentWindow.scrollY;clearTimeout(stale);stale=0
-  $('#vars',d).textContent=`:root{${themeVars(E.doc.theme,E.doc.ref)}}`;const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
+  $('#vars',d).textContent=themeCss(E.doc);const f=$('#font',d);if(f.getAttribute('href')!==FONT_CSS[E.doc.theme.font])f.href=FONT_CSS[E.doc.theme.font]
   d.body.dataset.tpl=E.doc.tpl.id;if(E.doc.ref)d.body.dataset.ref=referTags(E.doc.ref);d.body.innerHTML=renderBody(E.doc,{edit:true,media,image:url})
   $$('[data-slip]',d).forEach(x=>x.classList.add('out'));$$('[data-stamp],[data-r]',d).forEach(x=>x.classList.add('in'));$$('.steps li',d).forEach(x=>x.classList.add('on'))
   $$('[data-e]',d).forEach(x=>{if(!x.textContent)x.classList.add('blank-t')})
@@ -220,6 +221,9 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  function detail(sid){inner=sid;E.sel=sid;E.tab='sections';show();mark(true);panel.classList.add('open');panel.scrollTop=0}
  const sizeBox=()=>`<hr class="sep"><h3>크기</h3><p class="hint">글자, 사진, 배경을 화면에서 끌어서 키우고 줄입니다. PC와 모바일은 따로 저장됩니다.</p><button type="button" data-szopen>크기 조절 시작</button>`
  const renewBox=()=>`<h3 style="margin-top:16px">한 번에 바꾸기</h3><p class="hint">누를 때마다 다른 조합으로 바뀝니다. 마음에 안 들면 실행 취소를 누르세요.</p><div class="renew">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-renew="${k}">${l}</button>`).join('')}<button type="button" data-switch>전체 디자인</button></div><label class="tog"><input type="checkbox" data-keep ${E.free?'':'checked'}> 직접 고친 곳은 그대로 두기</label>`
+ // 배경색: 원본 견본은 견본 묶음에서, 나머지는 문서에서 바탕을 찾는다. 하나씩 고쳤던 배경 자리는 새로 고른 색에 맞춘다.
+ const paperBy=()=>E.tpl||E.doc,paperBox=()=>`<div class="bgp">${paperPick(paperBy(),fitPaper(paperBy(),E.doc.theme.bg))}</div>`
+ paperAsk(panel,{pkg:paperBy,now:()=>fitPaper(paperBy(),E.doc.theme.bg),set:(c,done)=>{if(done)commit(d=>{const t=d.theme;if(c)t.bg=c;else delete t.bg;if(t.c)for(const k of paperOf(paperBy())?.t||[])delete t.c[k]})}})
  const O=opsPanel(E,{api,id,commit,toast,trial,panel})
  const P={
   sections(){
@@ -236,7 +240,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
    for(const [k,L] of Object.entries(E.doc.data))L.forEach((r,i)=>{for(const [n,[l,x]] of Object.entries(LISTS[k].fields))if(typeof x==='string')out.push([`d.${k}.${i}.${n}`,r[n],fill(r.name||r.title||LISTS[k].label+' '+(i+1),w)+(k==='compare'?' · '+l:''),x])})
    return `<h2>사진</h2><p>원본은 따로 보관하므로 언제든 되돌릴 수 있습니다.</p><div class="pics">${out.map(([p,v,l,r])=>`<button type="button" data-photo="${p}" data-ratio="${r}"><i style="${v?`background-image:url('${h(url(v.src))}');background-position:${v.fx}% ${v.fy}%${v.cut||p==='logo'?';background-size:contain;background-repeat:no-repeat':''}`:''}"></i><span>${h(l)}<small class="${v&&/^media:/.test(v.src)?'warn':''}">${!v?'사진 없음':/^media:/.test(v.src)?'기본 사진':'내 사진'}</small></span></button>`).join('')}</div>`
   },
-  design(){const t=E.doc.theme;return `<h2>디자인</h2>${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
+  design(){const t=E.doc.theme;return `<h2>디자인</h2>${paperBox()}<hr class="sep">${renewBox()}${sizeBox()}<hr class="sep"><h3>대표색</h3><p class="hint">글자색은 고른 색에 맞춰 읽기 쉽게 자동으로 바뀝니다.</p><div class="sw">${swatches.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="대표색 ${c}" aria-pressed="${t.accent===c}"></button>`).join('')}<input type="color" value="${t.accent}" aria-label="다른 색 고르기"></div><button type="button" class="link" data-fromlogo ${E.doc.logo?'':'hidden'}>로고 색에 맞추기</button><h3 style="margin-top:16px">글꼴</h3><div class="opt">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-font="${k}" aria-pressed="${t.font===k}">${f.label}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-motion ${t.motion?'checked':''}> 움직임 효과 쓰기</label><hr class="sep"><h3>처음 상태로</h3><div class="acts"><button type="button" data-reset="design">구성과 문구만</button><button type="button" class="bad" data-reset="all">내용까지 전부</button></div>`},
   info(){return `<h2>업체 정보</h2><p>전화, 지도, 하단 정보, 검색 결과에 함께 쓰입니다.</p><div data-info>${Object.keys(INFO).map(k=>infoField(k,E.doc.info[k])).join('')}</div><div class="acts"><button type="button" data-photo="logo" data-ratio="1/1">${E.doc.logo?'로고 바꾸기':'로고 넣기'}</button></div>`},
   menu(){const w=words(E.doc);return `<h2>상단 메뉴</h2><p>누르면 이동할 섹션을 고르세요.</p><ul class="rows" data-sort="menu">${E.doc.menu.map((m,i)=>`<li data-i="${i}"><button type="button" class="grip" aria-label="메뉴 순서 바꾸기">⋮⋮</button><input data-ml="${i}" maxlength="14" aria-label="메뉴 이름" value="${h(fill(m.label,w))}" style="margin:0;flex:1;min-width:0"><select data-mt="${i}" aria-label="이동할 섹션" style="margin:0;flex:1;min-width:0">${E.doc.sections.filter(s=>s.type!=='hero').map(s=>`<option value="${s.id}" ${s.id===m.to?'selected':''}>${blocks[s.type].label}</option>`).join('')}</select>${ic('x','메뉴 삭제',`data-mx="${i}"`)}</li>`).join('')}</ul>${E.doc.menu.length<LIMITS.menu?'<button type="button" class="go" data-madd>메뉴 추가</button>':''}`},
   ops(){return O.html()},
@@ -428,7 +432,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const online=()=>{if(E.dirty)later(10)},leave=e=>{if(E.dirty||E.saving){keep();e.preventDefault();e.returnValue=''}}
  addEventListener('online',online);addEventListener('beforeunload',leave);const ro=new ResizeObserver(fit);ro.observe(stage)
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
- if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,size:Z,sizeBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
+ if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,paper:paperBox,size:Z,sizeBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  fit();paint();show();if(first==='leads')tab('leads')
  try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){

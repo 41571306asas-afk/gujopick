@@ -7,6 +7,7 @@ import {sizeCss,grow,sizer} from './size.mjs'
 import {extraCss,tail,ordCss} from './extra.mjs'
 import {fill} from './model.mjs'
 import {stockUrl,stockAlt,creditHtml,CREDIT_CSS,HOST} from './photos.mjs'
+import {paperTokens,paperCss} from './paper.mjs'
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 // 스크립트가 그리는 자리에는 HTML로 읽힐 수 있는 글자를 모양이 같은 다른 글자로 바꿔 넣는다.
 export const flat=v=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'’').replace(/&(?=#|[a-z]+;)/gi,'＆')
@@ -39,12 +40,14 @@ const dropped=(M,doc,k)=>{const g=M[k].g;return !!(doc.auto&&g&&doc.l?.[g[0]]&&!
 const slotCell=(M,doc,k)=>{const g=M[k].g,row=g&&doc.l?.[g[0]]?.find(r=>r.$===g[1]&&!r.$c);return row?row[g[2]]:undefined}
 const PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 export function law(info){const i=info;return [i.shop&&'상호 '+i.shop,i.owner&&'대표 '+i.owner,i.registration&&'사업자등록번호 '+i.registration,i.address,i.phone&&'전화 '+i.phone,i.email,i.hours&&'영업시간 '+i.hours].filter(Boolean)}
+// 고객이 하나씩 고른 색이 먼저, 그다음이 배경색 고르기로 정한 색
+export const colors=(tpl,doc)=>({...paperTokens(tpl,doc.theme?.bg),...doc.theme?.c})
 // 스크립트에 넘기는 값
 export function data(tpl,doc,o){
  const w=words(doc.info),gap=gaps(doc),put=v=>flat(say(gap(v),w)),url=v=>o.image?.(v.src)||'',D={t:{},l:{},n:{},i:{},ask:Object.fromEntries((tpl.ask||[]).map(k=>[k,1])),law:law(doc.info),info:{shop:flat(doc.info.shop||''),tel:w.tel,phone:flat(doc.info.phone||''),address:flat(doc.info.address||''),kakao:/^https:\/\//.test(doc.info.kakao||'')?doc.info.kakao:''},lead:o.lead||'',...(doc.gap&&['address','hours','closed','registration','owner','email'].some(k=>!doc.info[k])?{gap:1}:{}),...(doc.auto?{auto:1,...(doc.auto.free?{free:1}:{}),...(doc.auto.one?{solo:1}:{}),...(tpl.auto?.at?{at:tpl.auto.at}:{}),...(doc.auto.x?{x:Object.fromEntries(Object.entries(doc.auto.x).map(([k,v])=>[k,put(v)]))}:{}),...(Object.keys(doc.m||{}).length?{m:Object.fromEntries(Object.entries(doc.m).map(([k,v])=>[k.slice(1),url(v)]))}:{})}:{}),...(doc.auto?.one&&tpl.auto?{...(tpl.auto.one?{one:tpl.auto.one}:{}),...(tpl.auto.gone?{gone:tpl.auto.gone}:{}),...(tpl.auto.cal?{cal:1}:{})}:{}),...(o.edit?{edit:1,z:tpl.s.map(s=>s.path||'')}:{}),...(o.calm?{calm:1}:{}),...(o.test?{test:1}:{})}
  for(const [k,s] of Object.entries(tpl.t))if(s.j){const x=put(doc.t?.[k]??s.v),v=x&&(s.l||'')+x+(s.r||'');if(v!==s.o||s.v!==s.o.trim())D.t[k]=v}
  for(const k of Object.keys(tpl.n))if(tpl.n[k].j&&doc.n?.[k]!==undefined)D.n[k]=doc.n[k]
- for(const [k,s] of Object.entries(tpl.c))if(s.j&&doc.theme?.c?.[k])(D.c??={})[k]=doc.theme.c[k]
+ const C=colors(tpl,doc);for(const [k,s] of Object.entries(tpl.c))if(s.j&&C[k])(D.c??={})[k]=C[k]
  for(const [k,s] of Object.entries(tpl.i))if(s.j&&doc.i?.[k])D.i[k]=url(doc.i[k])
  const cell=v=>PIC(v)?url(v):typeof v==='string'?put(v):Array.isArray(v)?v.map(cell):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='$'||k==='$c'||k==='$key'?x:cell(x)])):v
  for(const [k,s] of Object.entries(tpl.l)){
@@ -96,7 +99,7 @@ export function render(tpl,doc,o={}){const html=page(tpl,doc,o),c=creditHtml(htm
 function page(tpl,doc,o={}){
  o=withMedia(o)
  const gap=gaps(doc),view=doc.gap?{...doc,l:{...doc.l,...Object.fromEntries(Object.keys(tpl.l).flatMap(k=>{const own=rowsOf(tpl,doc,k),v=filled(tpl,doc,k,own);return v===own?[]:[[k,v]]}))}}:doc
- const w=words(doc.info),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
+ const w=words(doc.info),C=colors(tpl,doc),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
  // 업종 자동 구성에서 숨긴 구역(후기 등)은 편집 화면이 아니면 견본 글과 사진을 아예 싣지 않는다.
  const mute=s=>doc.auto&&!o.edit&&(s.s>=0&&doc.hide?.includes(s.s)||s.off&&!s.a&&doc.auto.one&&/\d박|\d[인명]|\d원/.test(s.v))
  for(const p of tpl.parts){
@@ -111,12 +114,12 @@ function page(tpl,doc,o={}){
   else if(p.mark)out.push(o.edit||tpl.i[p.mark].g&&doc.l?.[tpl.i[p.mark].g[0]]?`data-gpi="${p.mark}" `:'')
   else if(p.nmark)out.push(doc.l?.[tpl.n[p.nmark].g?.[0]]?`data-gpn="${p.nmark}" `:'')
   else if(p.sync)out.push(tpl.g&&Object.keys(tpl.g).length||doc.auto&&tpl.auto?.at?`<script${nonce}>$gp.sync()</script>`:'')
-  else if(p.c)out.push(doc.theme?.c?.[p.c]||tpl.c[p.c].v)
+  else if(p.c)out.push(C[p.c]||tpl.c[p.c].v)
   else if(p.n)out.push(String((tpl.n[p.n].g?slotCell(tpl.n,doc,p.n):doc.n?.[p.n])??tpl.n[p.n].v))
   else if(p.tel)out.push(w.tel?'tel:'+esc(w.tel):'#')
   else if(p.nonce)out.push(nonce)
   else if(p.head)out.push(`<meta charset="utf-8">${o.head||''}<title>${esc(m.title)}</title><meta name="description" content="${esc(m.desc)}">${o.canonical?`<link rel="canonical" href="${esc(o.canonical)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:url" content="${esc(o.canonical)}">`:'<meta name="robots" content="noindex,nofollow">'}<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.desc)}">${m.image?`<meta property="og:image" content="${esc(m.image)}">`:''}<script type="application/ld+json"${nonce}>${json(m.graph)}</script><style>[data-gp-gone]{display:none!important}${tpl.css||''}${FOOT}</style><script${nonce}>(${boot.toString().replace(/<\//g,'<\\/')})(${json(D)})</script>`)
-  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${extraCss(doc)}${tail(doc,o)}${doc.sz&&!o.edit?`<style id="gp-size">${sizeCss(doc.sz)}</style>`+(doc.sz.g?`<script${nonce}>(${grow.toString().replace(/<\//g,'<\\/')})(document)</script>`:''):''}${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})(${[sizer,sizeCss,grow].map(f=>f.toString().replace(/<\//g,'<\\/')).join(',')},${json(doc.sz||null)},${ordCss.toString()})</script>`:''}${o.tail||''}`)
+  else if(p.foot)out.push(`${tpl.law===false&&!o.edit?(o.powered?poweredBy():''):foot(tpl,doc,o)}<style id="gp-hide">${hideCss(tpl,doc)}</style><style id="gp-spot">${paperCss(tpl,doc.theme?.bg)}:root{--gp-n:${Math.max(2,[...(doc.info.shop||'업체명')].reduce((n,c)=>n+(/[가-힣]/.test(c)?1:.62),0)).toFixed(2)}}${spots(doc,o)}${doc.auto&&tpl.auto?(tpl.auto.css||'')+(doc.auto.one&&tpl.auto.css1||'')+(doc.auto.free&&tpl.auto.free||''):''}</style>${extraCss(doc)}${tail(doc,o)}${doc.sz&&!o.edit?`<style id="gp-size">${sizeCss(doc.sz)}</style>`+(doc.sz.g?`<script${nonce}>(${grow.toString().replace(/<\//g,'<\\/')})(document)</script>`:''):''}${o.free||(o.trial?'<p style="all:revert;position:relative;z-index:1;margin:0;padding:10px;text-align:center;background:#eaf1ff;color:#1746b8;font:600 14px sans-serif">무료 공개 중인 홈페이지입니다</p>':'')}${o.edit?`<script>(${bridge.toString().replace(/<\//g,'<\\/')})(${[sizer,sizeCss,grow].map(f=>f.toString().replace(/<\//g,'<\\/')).join(',')},${json(doc.sz||null)},${ordCss.toString()})</script>`:''}${o.tail||''}`)
  }
  const made=!o.edit&&o.tail?nativeHooks(out.join(''),tpl.id):out.join('')
  if(!doc.auto)return made

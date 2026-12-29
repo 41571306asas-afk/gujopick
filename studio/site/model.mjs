@@ -130,7 +130,7 @@ export function normalize(raw,{strict=false}={}){
   form:(Array.isArray(raw.form)?raw.form:[]).slice(0,8).map(f=>({k:clean(f.k,16).replace(/[^a-z0-9]/gi,'')||'f',label:clean(f.label,20),type:['text','select','date','photos'].includes(f.type)?f.type:'text',ph:clean(f.ph,40),req:f.req===true,opts:(f.opts||[]).slice(0,12).map(x=>clean(x,30)).filter(Boolean)})).filter(f=>f.label),
   schema:/^[A-Za-z]{3,40}$/.test(raw.schema)?raw.schema:'LocalBusiness',
   logo:image(raw.logo),
-  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false},menu,sections,data,...cleanPop(raw.pop),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
+  info:cleanInfo(raw.info,strict),theme:{accent:hex(t.accent)||'#ff4a1c',font:FONTS[t.font]?t.font:'plex',motion:t.motion!==false,...(hex(t.bg)?{bg:hex(t.bg)}:{})},menu,sections,data,...cleanPop(raw.pop),...cleanSize(raw.sz,q=>{const m=/^#([^ ]+)/.exec(q);return !m||m[1]==='main'||sections.some(s=>s.id===m[1])}),...(ref?{ref}:{})}
 }
 
 // ---- 문구 토큰: {shop} {action|을} 처럼 쓰고, 한글 받침에 맞는 조사를 붙인다.
@@ -154,10 +154,10 @@ export function fill(text,w,depth=0){
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 export const contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
-export function palette(accent){
+export function palette(accent,paper='#ffffff'){
  const ink='#14171a',white='#ffffff'
  const on=contrast(accent,ink)>=contrast(accent,white)?ink:white
- let deep=accent;for(let i=0;i<14&&contrast(deep,'#ffffff')<4.6;i++)deep=mix(deep,'#000000',.09)
+ let deep=accent;for(let i=0;i<14&&contrast(deep,paper)<4.6;i++)deep=mix(deep,'#000000',.09)
  let glow=accent;for(let i=0;i<14&&contrast(glow,'#1b1f22')<4.6;i++)glow=mix(glow,'#ffffff',.1)
  return {accent,on,deep,glow,wash:mix(accent,'#ffffff',.88)}
 }

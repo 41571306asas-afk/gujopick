@@ -18,4 +18,10 @@ export const samples=({SEND_LIVE,WON_LIVE})=>({
  "grocer":{file:'samples/grocer/index.html',title:"야식당번",category:"간편식 쇼핑몰",schema:"Store",brand:{shop:["야식당번"],address:["서울시 예시구 당번길 2, 1층"]},patch:[SEND_LIVE,WON_LIVE],
   set:{"견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.": "주문을 받았어요. 확인한 뒤 연락드리겠습니다."},nums:{"FREE.v": "배송비 없는 금액", "FREE.s": "배송비"},force:["FREE.v", "FREE.s"],
   lists:{ITEMS:{label:'메뉴',main:'n',max:60,cols:{n:'이름',p:{label:'가격',unit:'원'},o:{label:'할인 전 가격',unit:'원, 없으면 0'},c:'종류',d:'한 줄 설명',k:{label:'사진',t:'img'}}},HOW:{label:'먹는 방법',cols:{t:'제목',d:'설명'}},FAQ:{label:'자주 묻는 질문',cols:{q:'질문',a:'답'}}}},
+ "closet":{file:'samples/closet/index.html',title:"하루옷장",category:"여성 의류 쇼핑몰",schema:"ClothingStore",brand:{shop:["하루옷장"],address:["서울시 예시구 옷장길 17, 2층"]},patch:[SEND_LIVE,WON_LIVE],
+  set:{"견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.": "주문을 받았어요. 확인한 뒤 연락드리겠습니다."},nums:{"FREE.v": "배송비 없는 금액", "FREE.s": "배송비"},force:["FREE.v", "FREE.s"],
+  lists:{ITEMS:{label:'옷',main:'n',max:60,cols:{n:'이름',p:{label:'가격',unit:'원'},c:'종류',lo:{label:'입기 좋은 기온 (낮은 쪽)',unit:'도'},hi:{label:'입기 좋은 기온 (높은 쪽)',unit:'도'},w:{label:'입는 자리 (0 안에, 1 겉에, 2 한 벌)'},d:'설명',s:{label:'색',max:12},z:{label:'사이즈 (한 줄에 하나)',max:12},k:{label:'사진 (세로)',t:'img'}}},WORD:{label:'기온별 한마디',fix:1},S:false,S_2:false,CARE:{label:'사이즈와 교환',cols:{t:'제목',d:'설명'}},FAQ:{label:'자주 묻는 질문',cols:{q:'질문',a:'답'}}}},
+ "scene":{file:'samples/scene/index.html',title:"장면옷방",category:"여성 의류 · 룩북 쇼핑몰",schema:"ClothingStore",brand:{shop:["장면옷방"],address:["서울시 예시구 장면길 4, 3층"]},patch:[SEND_LIVE,WON_LIVE],
+  set:{"견본이라 실제로 접수되지는 않아요. 가게에 맞춰 만들면 주문이 바로 들어옵니다.": "주문을 받았어요. 확인한 뒤 연락드리겠습니다."},nums:{"FREE.v": "배송비 없는 금액", "FREE.s": "배송비"},force:["FREE.v", "FREE.s"],
+  lists:{G1:{label:'소개 사진',fix:1},ITEMS:{label:'옷',main:'n',max:60,cols:{n:'이름',p:{label:'가격',unit:'원'},d:'설명',k:{label:'사진',t:'img'}}},SCENE:{label:'첫 화면 장면',main:'b',max:8,cols:{a:'언제',b:'어디에',c:'어떻게',i:{label:'입은 옷 번호 (0이 첫 번째)',max:6},k:{label:'큰 사진',t:'img'}}},SIZE:{label:'사이즈 표',cols:{n:'사이즈',w:{label:'이 몸무게까지',unit:'kg'}}},FAQ:{label:'자주 묻는 질문',cols:{q:'질문',a:'답'}}}},
 })
