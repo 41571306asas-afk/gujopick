@@ -76,7 +76,7 @@ async function see(id){
    if(act==='site.open')return structuredClone(got)
    if(act==='site.save')return {rev:b.rev+1}
    if(['site.version','site.stats','site.qr'].includes(act))return look(act.slice(5),b)
-   if(act==='site.leads')throw Error((got.leads?'새 문의 '+got.leads+'건이 있습니다.':'새 문의는 없습니다.')+' 손님의 이름과 연락처가 들어 있어 여기서는 내용을 보여 드리지 않습니다.')
+   if(act==='site.leads')return ask1('own.leads',{id})
    if(['site.catalog','site.template'].includes(act))return api(act,b)
    throw Error(NO)
   }}

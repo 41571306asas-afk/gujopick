@@ -13,8 +13,8 @@ const bar=(t,x='')=>`<header class="bar"><a class="ic" href="${t==='홈페이지
 const ownBar=t=>bar(t).replace('href="#/"','href="'+(location.hash.startsWith('#/person')?'#/people':'/projects.html')+'"')
 async function load(){db=await api('tpl.list')}
 async function route(){
- const [,w,who]=location.hash.split('/');app.onclick=null;scrollTo(0,0);document.title=(w==='people'||w==='person'?'고객별 홈페이지':'홈페이지 견본 관리')+' | 구조픽'
- if(w==='people')return peoplePage(app,ownBar);if(w==='person'&&who)return personPage(app,ownBar,who)
+ const [,w,who,tab]=location.hash.split('/');app.onclick=null;scrollTo(0,0);document.title=(w==='people'||w==='person'?'고객별 홈페이지':'홈페이지 견본 관리')+' | 구조픽'
+ if(w==='people')return peoplePage(app,ownBar);if(w==='person'&&who)return personPage(app,ownBar,who,tab)
  try{await load()}catch(e){app.innerHTML=bar('홈페이지 견본 관리')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p>${e.status===401?'<p><a class="btnlike" href="/#/login">로그인</a></p>':''}</main>`;return}
  const [,p,id]=location.hash.split('/');if(p==='edit'&&id)return edit(id);list()
 }

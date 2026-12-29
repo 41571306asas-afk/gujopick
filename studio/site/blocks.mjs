@@ -225,7 +225,7 @@ function ask(c,s,chips){
    ${chips?pick+fields+`<p class="wide st-h"><i>${step+1}</i>연락처</p>`+who:who+pick+fields}
    <label class="wide"><span>남기실 말씀</span><textarea name="message" rows="3" maxlength="500"></textarea></label>
    <label class="hp" aria-hidden="true">비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label>
-   <label class="wide agree"><input type="checkbox" name="consent" required><span>문의 답변을 위해 성함, 연락처, 문의 내용을 ${esc(i.shop||'업체')}에 전달하는 데 동의합니다. 90일 뒤 삭제합니다.</span></label>
+   <label class="wide agree"><input type="checkbox" name="consent" required><span>문의 답변을 위해 성함, 연락처, 문의 내용을 ${esc(i.shop||'업체')}에 전달하는 데 동의합니다. 분쟁이 생기면 홈페이지 운영사 구조픽도 확인할 수 있습니다. 90일 뒤 삭제합니다.</span></label>
    <p class="wide q-note">이 양식은 문의 접수용입니다. 예약이나 금액은 업체가 연락드린 뒤 확정됩니다.</p>
    <button class="btn btn-accent wide" type="submit"${c.lead||c.edit?'':' disabled'}>${c.lead||c.edit?esc(fill('{inquiry}',c.w))+' 보내기':'게시 후 접수할 수 있습니다'}</button><p class="wide q-msg" role="status"></p></form></div></section>`
 }

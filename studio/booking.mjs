@@ -142,6 +142,8 @@ export async function bookingAction(u,b){
  const {value,...out}=result
  return out
 }
+// 총관리자 조회용. 예약 상태를 바꾸지 않고 읽기만 한다. 연락처는 예약일에서 90일이 지나면 빠진다.
+export const bookingRows=async id=>idValid(id)?((await read(key(id))).value?.reservations||[]).map(buyerView):[]
 export async function bookingLink(o){
  if(!bookingActive(o))return ''
  try {

@@ -17,6 +17,8 @@ const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4
 const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
+// GP_QA_SHOP=<파일>: 시험 DB의 gp.owner_watch 결과({one,all})를 주문 장부로 쓴다. 고객별 홈페이지 화면 검사용.
+if(process.env.GP_QA_SHOP){const {useShopSource}=await import('../studio/site/people.mjs');useShopSource(async(_,who)=>{const d=JSON.parse(fs.readFileSync(process.env.GP_QA_SHOP,'utf8'));return who==='all'?d.all:d.one})}
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
@@ -30,6 +32,9 @@ const server=http.createServer(async(q,r)=>{
    r.setHeader('Set-Cookie','qa='+cookie.split('=')[1]+'; Path=/; HttpOnly');return r.json({ok:true})
   }
   if(path==='/qa/expire'){await change(s=>{for(const o of s.orders)if(o.trial&&!o.paid)o.trial.end=new Date(Date.now()-1000).toISOString();return {}});return r.json({ok:true})}
+  if(path==='/qa/book'){ // 시험 예약 한 건 넣기: ?site=ST-…
+   const o=(await read()).value.orders.find(o=>o.kind==='service'&&o.site===query.site),at=Date.now()+86400000;await change(()=>({value:{services:[],version:1,reservations:[{id:'qa-1',key:'k',buyer:'qa',service:'s',label:'시험 커트',contact:'010-2222-3333',amount:20000,status:'confirmed',date:new Date(at).toISOString().slice(0,10),time:'10:00',start:at,end:at+3600000,created:Date.now()}]}}),'doc-'+digest('booking|'+o.receipt));return r.json({ok:true})
+  }
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
