@@ -40,7 +40,7 @@ export async function lines(m,site=''){
  return (await pool(S,async s=>{
   const out=[],shop=await shopDoc(s.site)
   for(const L of await pool((shop.months||[]).filter(k=>k<=m).slice(-14),k=>rows(s.site,k)))for(const r of L)if(r.paid){
-   const base={site:s.site,shop:s.shop||'',owner:s.owner||'',reg:s.reg||'',id:r.id,n:r.n+(r.c>1?' 외 '+(r.c-1)+'건':''),w:METHOD[r.w]||'신용카드',phone:r.w==='phone',own:!!r.b,bill:r.bill||''},back=r.back||[],sum=k=>back.reduce((n,x)=>n+x[k],0)
+   const base={site:s.site,shop:s.shop||'',owner:s.owner||'',reg:s.reg||'',id:r.id,n:r.n+(r.c>1?' 외 '+(r.c-1)+'건':''),w:METHOD[r.w]||'신용카드',phone:r.w==='phone',own:!!r.b,deal:shop.deal?.at?kday(shop.deal.at):'',bill:r.bill||''},back=r.back||[],sum=k=>back.reduce((n,x)=>n+x[k],0)
    if(month(r.paid)===m)out.push({...base,kind:'판매',d:kday(r.paid),won:r.total,fee:r.fee.fee+sum('fee'),vat:r.fee.vat+sum('vat'),pg:r.fee.pg+sum('pg')})
    for(const x of back)if(month(x.at)===m)out.push({...base,kind:'환불',d:kday(x.at),won:-x.won,fee:-x.fee,vat:-x.vat,pg:-x.pg})
   }
@@ -53,9 +53,9 @@ export async function book(m,site=''){
  const L=await lines(m,site),by=new Map();for(const l of L){const k=l.site;if(!by.has(k))by.set(k,{...l,c:0,card:0,direct:0,fee:0,vat:0,pg:0});const x=by.get(k);if(l.kind==='판매')x.c++;x[l.own?'direct':'card']+=l.won;x.fee+=l.fee;x.vat+=l.vat;x.pg+=l.pg;x.toSend=(x.toSend||0)+(l.own?0:l.won-l.fee-l.vat-l.pg);x.toGet=(x.toGet||0)+(l.own?l.fee+l.vat:0)}
  const cell=L.some(l=>l.phone),own=cell?'휴대폰·무통장':'무통장입금'
  const ends=site?['정산 받을 금액','따로 낼 수수료']:['판매자에게 보낼 금액','판매자에게 따로 받을 수수료']
- const A=[['판매자','대표자','사업자등록번호','판매 건수','카드 결제 (구조픽이 받음)',own+' (판매자가 받음)','판매 합계','구조픽 수수료 (공급가액)','수수료 부가세','카드사 수수료',...ends],...[...by.values()].sort((a,b)=>(b.card+b.direct)-(a.card+a.direct)).map(x=>[x.shop,x.owner,reg(x.reg),x.c,x.card,x.direct,x.card+x.direct,x.fee,x.vat,x.pg,x.toSend,x.toGet])]
+ const A=[['판매자','대표자','사업자등록번호','판매 건수','카드 결제 (구조픽이 받음)',own+' (판매자가 받음)','판매 합계','구조픽 수수료 (공급가액)','수수료 부가세','카드사 수수료',...ends,'수수료 동의일'],...[...by.values()].sort((a,b)=>(b.card+b.direct)-(a.card+a.direct)).map(x=>[x.shop,x.owner,reg(x.reg),x.c,x.card,x.direct,x.card+x.direct,x.fee,x.vat,x.pg,x.toSend,x.toGet,x.deal?{d:x.deal}:''])]
  const O=[['구분','날짜','주문번호','판매자','사업자등록번호','내용','결제 수단','돈 받은 곳','결제 금액','구조픽 수수료 (공급가액)','수수료 부가세','카드사 수수료',...ends,'정산일·청구번호'],...L.map(l=>[l.kind,{d:l.d},l.id,l.shop,reg(l.reg),l.n,l.w,l.own?'판매자':'구조픽',l.won,l.fee,l.vat,l.pg,l.own?0:l.won-l.fee-l.vat-l.pg,l.own?l.fee+l.vat:0,l.bill])]
- if(A.length>1)A.push(total(A,3,9));if(O.length>1)O.push(total(O,8,6).concat(''))
+ if(A.length>1)A.push(total(A,3,9).concat(''));if(O.length>1)O.push(total(O,8,6).concat(''))
  const N=[['이 자료의 기준'],[m.replace('-','년 ')+'월에 결제되거나 환불된 주문입니다. 날짜는 한국 시간입니다.'],['환불은 음수로 따로 적었습니다. 지난달 주문을 이번 달에 환불했다면 이번 달에 있습니다.'],['카드, 카카오페이, 네이버페이는 구조픽이 받아 판매자에게 보낸 돈이고, '+(cell?'휴대폰결제와 무통장입금은':'무통장입금은')+' 판매자가 바로 받은 돈입니다.'],...(cell?[['휴대폰결제에서 페이앱이 떼는 수수료는 들어 있지 않습니다. 페이앱 관리자에서 확인하세요.']]:[]),['신고에 쓰기 전에 세무사에게 확인하세요.']]
- return xlsx([{name:site?'합계':'판매자별',width:[22,12,18,13,29,33,14,28,17,15,25,31],rows:A,total:A.length>1},{name:'주문별',width:[9,13,19,22,18,32,13,14,14,28,17,15,25,31,21],rows:O,total:O.length>1},{name:'안내',width:[126],rows:N,plain:true}])
+ return xlsx([{name:site?'합계':'판매자별',width:[22,12,18,13,29,33,14,28,17,15,25,31,15],rows:A,total:A.length>1},{name:'주문별',width:[9,13,19,22,18,32,13,14,14,28,17,15,25,31,21],rows:O,total:O.length>1},{name:'안내',width:[126],rows:N,plain:true}])
 }

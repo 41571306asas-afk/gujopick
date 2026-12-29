@@ -235,6 +235,8 @@ export async function siteAction(u,b){
  check(false,'지원하지 않는 작업입니다.',400)
 }
 
+// 손님이 고른 사진을 문의와 함께 받는 원본 견본. 네일은 올린 디자인 사진이 있어야 준비할 수 있다.
+const PHOTO_ORIG=new Set(['tint'])
 // ---- 방문자 문의. 로그인 없이 받으므로 게시 중인 홈페이지, 건수, 크기를 모두 제한한다.
 export async function receiveLead(req,res){
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','no-store')
@@ -257,7 +259,7 @@ export async function receiveLead(req,res){
  if(rows.filter(x=>Date.parse(x.at)>hour).length>=20||rows.length>=500)return no('문의가 많아 잠시 접수를 멈췄습니다. 전화로 문의해 주세요.',429)
  if(rows.some(x=>x.phone===phone&&x.message===text(b.message,500)&&Date.now()-Date.parse(x.at)<120000))return no('방금 접수한 문의입니다.',409)
  const photos=[]
- if(Array.isArray(b.photos)&&b.photos.length&&doc.form.some(f=>f.type==='photos')){
+ if(Array.isArray(b.photos)&&b.photos.length&&(isOrig(doc)?PHOTO_ORIG.has(doc.tpl.id):doc.form.some(f=>f.type==='photos'))){
   const {default:sharp}=await import('sharp')
   for(const src of b.photos.slice(0,3)){
    if(typeof src!=='string'||src.length>1300000||!/^data:image\/(jpeg|png|webp);base64,/.test(src))return no('사진 형식이나 용량을 확인해 주세요.')

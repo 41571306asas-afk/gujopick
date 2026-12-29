@@ -98,6 +98,11 @@ assert(!JSON.stringify((await read()).value).includes('010-0000-0000'),'방문�
 await api('a',{action:'site.lead',id,lead:ls[0].id,status:'연락함'})
 console.log('PASS visitor inquiry, limits, privacy')
 
+// 네일 견본은 손님이 올린 디자인 사진을 예약과 함께 받는다. 다른 원본 견본으로 온 사진은 버린다.
+for(const [tpl,n,who] of [['tint',1,'b'],['tone',0,'a']]){const s=(await api(who,{action:'site.create',template:tpl,industry:'네일',info:{...info,shop:'손톱 '+tpl,registration:n?'2222222222':'3333333333'}})).id,o=await api(who,{action:'site.open',id:s}),p=await api(who,{action:'site.publish',id:s,rev:o.rev,consent:true,facts:true}),k=(await read()).value.orders.find(x=>x.site===s).trial.key
+ assert.equal((await lead({lead:k},{...q,message:'손톱 '+tpl})).status,200);const L=(await api(who,{action:'site.leads',id:s})).rows;assert.equal(L[0].photos.length,n,tpl);if(n)assert.equal((await call('a',studio,{method:'GET',query:{id:L[0].photos[0]},body:{}})).status,403)}
+console.log('PASS nail design photos')
+
 // 5. 체험 종료 → 관리자 연장 → 입금 신청 → 승인 → 정식 → 재수정
 const svc=()=>read().then(x=>x.value.orders.find(o=>o.site===id));const act=async(who,action,x={},ok=200)=>api(who,{action,id:(await svc()).receipt,version:(await svc()).log.length,token:randomUUID(),...x},ok)
 await change(s=>{s.orders.find(o=>o.site===id).trial.end=new Date(Date.now()-1000).toISOString();return {}})
