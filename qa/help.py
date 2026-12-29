@@ -45,17 +45,17 @@ async def run(br,W,H,tag):
   # 하루 무료 공개
   await pg.click('.bar .go');await pg.wait_for_selector('dialog .plans');x=await pg.inner_text('dialog');ok(t+' 하루 무료 안내','하루 무료로 공개' in x and '24시간' in x and '1시간' not in x);await shot(pg,f'{tag}-{tpl}-6-publish')
   for c in await pg.locator('dialog input[type=checkbox]').all():await c.check()
-  await pg.click('dialog form .go');await pg.wait_for_selector('dialog [data-copy]');await pg.wait_for_selector('dialog .bell');await pg.wait_for_timeout(400);x=await pg.inner_text('dialog');ok(t+' 공개 직후 알림 안내','알려 드릴까요' in x and '월' in x);await shot(pg,f'{tag}-{tpl}-7-open')
+  await pg.click('dialog form .go');await pg.wait_for_selector('dialog [data-copy]');await pg.wait_for_timeout(400);x=await pg.inner_text('dialog');ok(t+' 공개 직후 알림 안내','알려 드릴까요' in x and '월' in x);await shot(pg,f'{tag}-{tpl}-7-open')
   u=await pg.input_value('dialog input[readonly]')
   if tpl=='wave':
-   await pg.click('dialog [data-b=on]');await pg.wait_for_selector('dialog [data-b=test]',timeout=15000);ok(t+' 알림 켜기','받고 있어요' in await pg.inner_text('dialog .bell'));await shot(pg,f'{tag}-{tpl}-8-bell')
-  await pg.click('dialog [data-close]') if await pg.locator('dialog [data-close]').count() else await pg.keyboard.press('Escape')
+   await pg.click('dialog [data-bellgo]');await pg.wait_for_selector('.panel [data-bell1]');await pg.click('.panel [data-bell1]');await pg.wait_for_selector('.panel [data-bellt]',timeout=15000);ok(t+' 알림 켜기','새 문의를 알려 드립니다' in await pg.inner_text('.panel'));await shot(pg,f'{tag}-{tpl}-8-bell')
+  if await pg.locator('dialog').count():await pg.keyboard.press('Escape')
   await pg.wait_for_timeout(300);left=await pg.inner_text('.left');ok(t+' 남은 시간',('23시간' in left or '24시간' in left),left)
   v=await page(br,W,H,False);await v.goto(u);await v.wait_for_timeout(900);ok(t+' 손님 화면 위 안내','시간' in await v.inner_text('.trial') and '1440' not in await v.inner_text('.trial'),(await v.inner_text('.trial')).strip());await shot(v,f'{tag}-{tpl}-9-guest')
   # 문의 → 문의함
   sid=(await pg.evaluate("location.hash")).split('/')[2];key=u.split('/')[-1]
   r=await pg.request.post(B+'/api/projects?lead='+key,data={'name':'김손님','phone':'010-1111-2222','item':'예약','message':'자리 있나요','consent':'on'});ok(t+' 문의 접수',r.status==200,await r.text())
-  await pg.goto('about:blank');await pg.goto(B+'/maker.html#/leads/'+sid);await pg.wait_for_selector('.lead');await pg.wait_for_timeout(900);ok(t+' 알림 주소로 열면 문의함','김손님' in await pg.inner_text('.panel') and await pg.locator('.panel .bell').count()==1);await shot(pg,f'{tag}-{tpl}-10-leads')
+  await pg.goto('about:blank');await pg.goto(B+'/maker.html#/edit/'+sid+'/leads');await pg.wait_for_selector('.lead');await pg.wait_for_timeout(900);ok(t+' 알림 주소로 열면 문의함','김손님' in await pg.inner_text('.panel') and await pg.locator('.panel [data-bell]').count()==1);await shot(pg,f'{tag}-{tpl}-10-leads')
   # 닫으면 다시 나오지 않는다
   if await pg.locator('.todo:not([hidden])').count():
    if W<900:await pg.evaluate("document.querySelector('.panel').classList.remove('open')")
