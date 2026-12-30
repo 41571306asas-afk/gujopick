@@ -16,9 +16,10 @@ export function botBrain(F,seed=0){
  const lost=k=>({text:vary([k+' 아직 안 적혀 있어요. 남겨주시면 확인해서 알려드릴게요!',k+' 제가 아직 몰라요. 직접 물어보시는 게 정확해요.']),act:more,miss:true})
  const list=()=>{const L=F.items.filter(x=>x.p).slice(0,8);return L.map(x=>x.n+' '+x.p).join('\n')+(F.items.length>8?'\n이 밖에도 '+(F.items.length-8)+'가지 더 있어요.':'')}
  // 품목 이름의 일부만 불러도 그 가격을 찾는다(커트 얼마예요). 적혀 있지 않은 것을 물으면 그렇다고 말한다
- const loose=q=>nouns(q).map(w=>w.replace(/(가격표?|얼마\S*|비용|요금|금액|단가)$/,'')).filter(w=>w.length>1&&!/^(가격|비용|요금|금액|단가|메뉴|시술|서비스|제품|상품|품목|종류|전체|전부|모두|총|이거|그거|저거|이건|그건|저건|이게|알려|말해|말씀|궁금|정도|대략|대충|보통|기본|문의|안내|부탁|보여|볼수|주세|안녕|사장|여기|거기|하루|한번|평균|예상|그럼|그러면|혹시)/.test(w))
+ const loose=q=>nouns(q).map(w=>w.replace(/(가격표?|얼마\S*|비용|요금|금액|단가)$/,'')).filter(w=>w.length>1&&!/^(가격|비용|요금|금액|단가|메뉴|시술|서비스|제품|상품|품목|종류|전체|전부|모두|총|나가|드는|내는|하면|되면|할때|따로|추가|이거|그거|저거|이건|그건|저건|이게|알려|말해|말씀|궁금|정도|대략|대충|보통|기본|문의|안내|부탁|보여|볼수|주세|안녕|사장|여기|거기|하루|한번|평균|예상|그럼|그러면|혹시)/.test(w))
  const prices=q=>{const W=loose(q);if(!W.length)return say.price()
   const L=F.items.filter(x=>W.some(w=>flat(x.n).includes(w)));if(L.length)return {text:L.slice(0,8).map(x=>x.n+(x.p?' '+x.p:': 가격은 문의해 주세요')+(L.length===1&&x.d?'\n'+x.d:'')).join('\n')+(L.some(x=>x.p)?'\n상황에 따라 조금 달라질 수 있어요.':''),act:more}
+  const b=F.qa.map(x=>[W.filter(w=>flat(x.q).includes(w)).length,x]).sort((a,b)=>b[0]-a[0])[0];if(b&&b[0]>W.length/2)return {text:b[1].a,from:b[1].q}
   return {text:'그건 가격이 아직 안 적혀 있어요.'+(F.items.some(x=>x.p)?'\n지금 적혀 있는 가격은 이래요.\n'+list():''),act:more,miss:true,keep:true}}
  const say={
   hours:()=>F.hours?{text:vary(['영업시간 알려드릴게요!\n','이 시간에 열려 있어요.\n'])+F.hours+(F.closed?'\n쉬는 날: '+F.closed:'')+'\n가끔 갑자기 쉬는 날도 있으니 멀리서 오시면 미리 확인해 주세요.',act:call()}:F.closed?{text:'쉬는 날: '+F.closed+'\n여는 시간은 전화로 한번 확인해 주세요.',act:call()}:lost('영업시간은'),
@@ -38,6 +39,8 @@ export function botBrain(F,seed=0){
   // 1. 사장님이 적어 둔 답. 글이 비슷하거나, 같은 주제(주차, 환불 등)를 물으면 그 답을 쓴다
   let best=null,top=0;const mine=topics(t)
   for(const x of F.qa){const k=norm(x.q);let s=near(t,k);const tk=topics(k);if(tk.length)s=tk.every(z=>mine.includes(z))?s+.34:s*.5;else{const W=nouns(x.q);if(W.length)s+=.32*W.filter(z=>t.includes(z)).length/W.length}if(k.length>1&&(t.includes(k)||k.includes(t)&&t.length>2))s+=.3;if(s>top){top=s;best=x}}
+  // 가격만 물었으면 다른 비용 이야기를 적어 둔 답 대신 가격을 먼저 알려 준다
+  if(best&&F.items.some(x=>x.p)&&!f.replace(/가격표?|비용|요금|금액|단가|메뉴판?|얼마|알려|궁금|문의|안내|어떻게|주세요|해요|해줘|줘|좀|드려요|되나요|인가요|있나요|예요|에요|이요|하나요|은|는|이|가|을|를|요/g,'')&&loose(best.q).length)return say.price()
   if(best&&top>=.52)return {text:best.a,from:best.q,act:/전화|연락|문의/.test(best.a)?more:undefined}
   // 2. 품목 이름을 부르면 그 품목의 가격과 설명. 긴 이름부터 본다
   const hit=F.items.filter(x=>{const n=flat(x.n);return n.length>1&&(f.includes(n)||n.split(/(?=\()/)[0].length>2&&f.includes(n.split(/(?=\()/)[0]))}).sort((a,b)=>b.n.length-a.n.length).slice(0,3)

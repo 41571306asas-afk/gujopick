@@ -24,3 +24,6 @@ const e={...d,bot:cleanBot({on:true,qa:[{q:'주차 되나요?',a:'뒤에 두 대
 const h=botTail(o,e,{nonce:'n',lead:'/l',image:s=>'/image/'+s});assert(h.includes('/image/'+pic)&&!h.includes('javascript:')&&h.split('</script>').length===2)
 const L=botFacts(o,e).look.btn;assert(L.some(x=>x.u==='https://instagram.com/a')&&!L.some(x=>x.t==='나쁜'||x.k==='price')&&L[0].t==='차 댈 곳');assert.equal(botBrain(botFacts(o,e))('차 댈 곳').text,'뒤에 두 대요')
 assert.equal(cleanBot({on:true,look:{c:'빨강'}}).bot.look,undefined);console.log('PASS 꾸민 값은 정해진 것만, 사진은 게시에 함께, 바꾼 버튼 이름도 알아듣기')}
+// 품목에 없는 비용은 적어 둔 답에서 찾고, 가격만 물으면 가격을 먼저 알려 준다
+{const A=botBrain({shop:'가',hours:'',address:'',phone:'',items:[{n:'홈페이지 제작',p:'99,000원'}],qa:[{q:'월 이용료나 호스팅비가 있나요?',a:'월'},{q:'도메인도 되나요?',a:'도'},{q:'참고할 사이트가 있는데 비슷하게 되나요?',a:'참'},{q:'화환 배달되나요?',a:'화'}]}),t=q=>A(q).text
+assert.deepEqual(['월 이용료 얼마예요','호스팅 비용은요?','도메인 얼마예요','참고 사이트로 하면 얼마예요'].map(t),['월','월','도','참']);for(const q of ['가격','비용이 어떻게 되나요','요금 알려주세요','얼마예요?'])assert(t(q).includes('99,000원')&&t(q)!=='월',q);assert(t('화환 리본 얼마예요').includes('안 적혀'));console.log('PASS 비용 이야기는 적어 둔 답에서도 찾는다')}

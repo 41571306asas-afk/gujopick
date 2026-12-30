@@ -45,12 +45,15 @@ const WHY={call:'손님이 사장님을 찾고 있어요',want:'손님이 연락
 // 알림 글에는 손님 이름, 번호, 대화 내용을 넣지 않는다
 async function ring(x,tell){
  const note={title:WHY[x.why]||WHY.say,body:(x.name?x.name+' 상담, ':'')+'눌러서 답해 주세요.',url:'/talk.html#'+x.id}
- await Promise.race([tell(x,note),new Promise(ok=>setTimeout(ok,4000))]).catch(e=>console.warn('talk ring',e.message))
+ await Promise.race([tell(x,note),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>console.warn('talk ring',e.message))
 }
-async function tellOwner(x,note){
+export async function tellOwner(x,note){
  const {tell}=await import('./site/alerts.mjs'),n=await tell(x.member,note).catch(()=>0)
- // 상담함에서 켠 알림이 없으면 구조픽 ME에서 켜 둔 기기로 보낸다
- if(!n&&x.kind==='me'){const {push}=await import('../pay/market-db.mjs');await push(x.member,{title:note.title,body:note.body,tab:'inbox'})}
+ if(n)return
+ // 상담함에서 켠 알림이 없으면 구조픽 ME에서 켜 둔 기기로 보낸다. 그 기기도 없을 때만 장부가 이메일을 함께 준다
+ if(!x.mail){if(x.kind==='me'){const {push}=await import('../pay/market-db.mjs');await push(x.member,{title:note.title,body:note.body,tab:'inbox'})}return}
+ // 알림을 받을 기기가 하나도 없으면 가입한 이메일로 알린다. 메일에도 손님 이름, 번호, 대화는 넣지 않는다
+ const {mail}=await import('../shop/mail.mjs');await mail({to:x.mail,shop:'구조픽',kind:'talk',subject:note.title+(x.name?' · '+x.name:''),lines:[(x.name?x.name+' 상담창에서 ':'')+note.title+'.','상담함을 열면 바로 답할 수 있어요. 손님은 잠깐 기다리다 나갈 수 있으니 빨리 답해 주시는 게 좋아요.','휴대폰으로 상담함을 열고 알림을 켜면 메일 대신 알림으로 바로 받을 수 있어요.'],link:'https://gujo.me/talk.html#'+x.id,label:'상담함 열기'})
 }
 // 손님이 하는 일. room 은 처음 말을 걸 때 한 번만 부르는 함수로, 상담창이 켜져 있는지 확인하고 그곳의 정보를 준다
 export async function guest(req,b,room,{region=true,tell=tellOwner}={}){
