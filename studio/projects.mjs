@@ -66,6 +66,10 @@ export function project(s,u,b,test=false){
  let internal=false,label='',note=clean(b.note,1200)
  const at=(...statuses)=>must(statuses.includes(o.status))
  const next=v=>{o.status=v;label=v}
+ // 시안은 하나를 보내고 손님이 확인한다(single). 예전에 1안, 2안을 함께 받은 신청에는 single 이 없고, 그 손님은 그대로 하나를 고른다.
+ // page 는 제작실 초안이라 손님이 확인한 모양(choice)을 최종본까지 지키고, link 는 외부 주소라 초안의 모양을 따른다.
+ // 상태 이름 '시안 선택'은 영업 집계(gp_sales)와 함께 쓰므로 그대로 두고 화면에서만 '시안 확인'으로 보인다.
+ const sent=(o,by)=>{const again=o.status==='시안 선택';o.single=by;next('시안 선택');label=again?'시안 다시 보냄':'시안 보냄'}
  if(action==='selfPublish'){
   customer();o=startBusiness(s,u,b,test,now);s.orders.unshift(o);next('견적 제안');note='홈페이지 '+FREE+' 무료 공개'
  }else if(action==='create'){
@@ -96,8 +100,8 @@ export function project(s,u,b,test=false){
     o.draft=nextDraft
     if(action==='sendDraft'){
      must(o.service==='홈페이지'&&!o.paid&&!o.trial,'게시된 시안은 납품 시 변경하세요.')
-     at('견적 제안')
-     o.design={...nextDraft};delete o.samples;delete o.choice;next('시안 선택')
+     at('견적 제안','시안 선택')
+     o.design={...nextDraft};delete o.samples;delete o.choice;sent(o,'page')
     }else{internal=true;label='제작 초안 저장'}
     o.photos=[...new Set([o.draft.hero,o.design?.hero].filter(x=>x?.startsWith('img-')))].map(dataUrl=>({dataUrl,result:''}))
     note='';break
@@ -105,7 +109,7 @@ export function project(s,u,b,test=false){
    case 'sendFinal':
     owner();at('제작 중','시안 확정','수정 요청')
     must(o.paid&&o.draft&&o.draft.target,'최종본의 버튼 주소를 입력하고 먼저 저장하세요.')
-    o.design={...o.draft,layout:o.choice??o.draft.layout};delete o.delivery;delete o.samples
+    o.design={...o.draft,layout:o.single==='link'?o.draft.layout:o.choice??o.draft.layout};delete o.delivery;delete o.samples
     o.delivered=now;next('납품 확인');break
 
    case 'manage':{
@@ -121,7 +125,7 @@ export function project(s,u,b,test=false){
     o.quote={price:b.price-discount,discount,terms:note,limit:b.limit,date:now};next('견적 제안');note=o.quote.price+'원 · '+note;break
    case 'accept':
     customer();at('견적 제안')
-    must(o.profile||o.service!=='홈페이지'||Number.isInteger(o.choice),'두 가지 무료 시안 중 한 가지를 선택한 뒤 확정해 주세요.')
+    must(o.profile||o.service!=='홈페이지'||Number.isInteger(o.choice),'보내드리는 시안을 먼저 확인해 주세요.')
     // 새 편집기로 만든 홈페이지는 저장된 시안의 제작 방식으로 금액을 다시 확인한다.
     if(o.site)must(towon(o)===priceOf(o.way),'금액이 바뀌었습니다. 편집기에서 결제 신청을 다시 해 주세요.')
     must(b.consent===true&&b.price===towon(o))
@@ -133,8 +137,9 @@ export function project(s,u,b,test=false){
    case 'reopen': // 입금 전에 마음이 바뀌면 신청을 되돌려 제작 방식이나 내용을 다시 고른다
     customer();at('입금 대기');must(!o.paying,'카드 결제를 확인하는 중입니다. 잠시 후 다시 확인하세요.');must(o.profile&&!o.paid);delete o.contract;delete o.accepted;next('견적 제안');label='입금 신청 되돌리기';note='';break
    case 'samples':
-    owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안');else at('제작 중','수정 요청')
-    delete o.design;o.samples=[link(b.first),link(b.second)];must(o.samples[0]!==o.samples[1]);delete o.choice;next('시안 선택');break
+    owner();must(!o.trial,'이미 게시된 홈페이지입니다.');if(o.service==='홈페이지'&&!o.paid)at('견적 제안','시안 선택');else at('제작 중','수정 요청','시안 선택')
+    must(!b.first&&!b.second,'화면이 바뀌었습니다. 새로고침한 뒤 시안 하나만 보내 주세요.')
+    o.samples=[link(b.url)];delete o.design;delete o.choice;sent(o,'link');note='';break
    case 'publishTrial':
     customer();at('견적 제안','입금 대기')
     must(b.consent===true&&o.service==='홈페이지'&&o.design&&Number.isInteger(o.choice)&&!o.trial&&!o.paid)
@@ -148,7 +153,10 @@ export function project(s,u,b,test=false){
     if(!o.trial.start)o.trial.start=now;label='무료 공개 '+b.hours+'시간 연장';note=[previous,o.trial.end].map(t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})).join(' → ');break
    }
    case 'select':
-    customer();at('시안 선택');must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택';next(o.paid?'시안 확정':'견적 제안');break
+    customer();at('시안 선택')
+    if(o.single){o.choice=o.design?.layout??0;note='시안 확인함'}
+    else{must([0,1].includes(b.choice));o.choice=b.choice;note=(b.choice+1)+'안 선택'}
+    next(o.paid?'시안 확정':'견적 제안');break
    case 'deliver':
     owner();at('제작 중','시안 확정','수정 요청')
     delete o.design;o.delivery=link(b.url);o.delivered=now;next('납품 확인');break

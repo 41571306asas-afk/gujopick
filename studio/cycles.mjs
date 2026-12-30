@@ -41,6 +41,6 @@ export function subscription(s,o,b,admin,today=day()){
 export function snapshot(o,signer,now){
  const name=String(signer||'').trim().normalize('NFC')
  ok(name.length>=2&&name.length<=45&&!/[\u0000-\u001f]/.test(name),'서명할 이름을 2~45자로 입력하세요.')
- const contract={receipt:o.receipt,test:o.test,shop:o.shop,email:o.email,service:o.service,quote:{...o.quote},choice:o.choice,signer:name,accepted:now}
+ const contract={receipt:o.receipt,test:o.test,shop:o.shop,email:o.email,service:o.service,quote:{...o.quote},choice:o.choice,...(o.single?{single:true}:{}),signer:name,accepted:now}
  return {...contract,fingerprint:digest(JSON.stringify(contract))}
 }

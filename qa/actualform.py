@@ -56,8 +56,8 @@ with sync_playwright() as pw:
  c.goto('https://desk.local/projects.html')
  a.reload();submit(a,'manage',manager='담당',cost=15000,note='private')
  submit(a,'quote',price=99000,limit=1,note='기본형, 수정 1회')
- submit(a,'samples',first='https://example.invalid/a',second='https://example.invalid/b')
- c.reload();submit(c,'select',choice='1')
+ submit(a,'samples',url='https://example.invalid/a')
+ c.reload();submit(c,'select')
  c.reload();submit(c,'accept',signer='시험 고객',consent=True)
  with c.expect_download(timeout=8000) as doc:
   c.locator('[data-pdf]').click()

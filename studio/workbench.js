@@ -33,9 +33,9 @@ function work(o,a){
    ui+=fold('제작실 · 시안과 광고 소재',`<form data-action="saveDraft"><small>신청 문구를 분류한 초안입니다. 기본 사진은 예시입니다. 사실과 사진 사용 권한을 확인하세요.</small><div class="prodGrid">${fields}</div>
    <label>상품 설명과 제공 내용<textarea name="detail" maxlength="600">${h(d.detail)}</textarea></label>
    <div class="row"><button type="button" data-work="assist">기기 AI로 문구 작성</button><button type="button" data-work="revise">수정 요청 반영</button><button type="button" data-work="enhance">사진 자동 보정</button></div>
-   <select name="layout" aria-label="디자인"><option value="0">1안 · 분할형</option><option value="1" ${d.layout?'selected':''}>2안 · 전면형</option></select>
+   <select name="layout" aria-label="디자인"><option value="0">사진 옆 글 (분할형)</option><option value="1" ${d.layout?'selected':''}>사진 위 글 (전면형)</option></select>
    <div class="row">${[['view','미리보기'],['html','홈페이지 HTML'],['menu','메뉴 사진'],['detail','상세페이지 PNG'],['banner','광고 배너'],['video','세로 영상 6초']].map(([k,l])=>'<button type="button" data-work="'+k+'">'+l+'</button>').join('')}</div><p data-note role="status"></p>
-   <button type="submit">초안 저장</button> ${o.service==='홈페이지'&&!o.paid&&!o.trial&&o.status==='견적 제안'?'<button type="submit" data-share="1">두 시안 고객에게 공개</button>':''}</form>
+   <button type="submit">초안 저장</button> ${o.service==='홈페이지'&&!o.paid&&!o.trial&&['견적 제안','시안 선택'].includes(o.status)?'<button type="submit" data-share="1">'+(o.status==='시안 선택'?'고친 시안 다시 보내기':'이 시안 보내고 확인받기')+'</button>':''}</form>
    ${o.paid&&['홈페이지','상세페이지'].includes(o.service)&&['제작 중','시안 확정','수정 요청'].includes(o.status)?form('sendFinal','저장된 홈페이지 납품'):''}`)
   }
  }
@@ -46,10 +46,11 @@ function work(o,a){
    '<a href="/api/projects?trial='+encodeURIComponent(o.trial.key)+'" target="_blank" rel="noreferrer">홈페이지 열기 ↗</a>'+
    (a&&!o.paid?form('extendTrial','공개 시간 연장','<label>추가 시간<input type="number" name="hours" min="1" max="8760" value="1" required></label><small>만료된 경우 지금부터 연장합니다.</small>'):'')+'</section>'
  }else if(!a&&!o.trial&&o.design&&!o.paid&&Number.isInteger(o.choice)&&['견적 제안','입금 대기'].includes(o.status)){
-  ui+=form('publishTrial','하루 무료 게시','<label><input type="checkbox" name="consent" required> 선택한 시안의 사진과 내용을 링크가 있는 누구나 볼 수 있도록 공개합니다.</label><small>게시 즉시 24시간 시작 · 자동 결제 없음</small>')
+  ui+=form('publishTrial','하루 무료 게시','<label><input type="checkbox" name="consent" required> 확인한 시안의 사진과 내용을 링크가 있는 누구나 볼 수 있도록 공개합니다.</label><small>게시 즉시 24시간 시작 · 자동 결제 없음</small>')
  }
  if(o.design){
   if(o.delivered)ui+='<button data-final="open">완성본 보기</button> <button data-final="download">홈페이지 다운로드</button>'
+  else if(o.single)ui+='<button data-sample="'+(o.design.layout===1?1:0)+'">시안 보기</button>'
   else ui+='<button data-sample="0">1안 보기</button> <button data-sample="1">2안 보기</button>'
  }
  return ui

@@ -66,7 +66,7 @@ function card(o,i){
   if(o.automatic)x+='<p>시험 쿠폰 '+won(o.automatic)+' 자동 적용 · 할인 전 금액을 입력하세요.</p>'
   if(!o.profile&&['신청 접수','견적 제안'].includes(s))x+=form('quote','견적 보내기',text('price','총액 (원)',q?q.price+q.discount:'','number')+(o.campaign&&!o.automatic?text('discount','승인 할인액 (원)',q?.discount??0,'number'):'')+text('limit','수정 가능 횟수',q?.limit??1,'number')+memo('작업 범위 · 납기 · 대금 및 환불 조건',q?.terms||DRAFT).replace('<textarea ','<textarea rows="14" '))
   if(s==='입금 대기')x+=form('paid',o.profile?'입금 확인 후 정식 게시':'입금 확인 후 제작 시작',text('price','실제 입금액 (원)','','number')+memo('고유 입금 확인번호'))
-  if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'))x+=fold('시안 두 가지 보내기',form('samples','시안 보내기',text('first','1안','','url')+text('second','2안','','url')))
+  if(!o.trial&&(['제작 중','수정 요청'].includes(s)||s==='견적 제안'&&o.service==='홈페이지'||s==='시안 선택'&&(o.paid||o.service==='홈페이지')))x+=fold(s==='시안 선택'?'시안 다시 보내기':'시안 보내기',form('samples','시안 보내고 확인받기',text('url','시안 주소 (https://)','','url')+'<p><small>손님이 확인하기 전에는 고쳐서 다시 보낼 수 있습니다.</small></p>'))
   if(['제작 중','시안 확정','수정 요청'].includes(s))x+=form('deliver','결과물 전달',text('url','고객에게만 공유한 HTTPS 결과물 링크','','url')+memo('납품 안내'))
   if(o.claim&&o.card)x+='<p><button type="button" class="blue" data-cardback="'+o.claim.price+'">카드 '+won(o.claim.price)+' 취소</button> <small>'+h(o.card.name)+' '+h(o.card.num)+'으로 돌아갑니다. 송금할 필요가 없습니다.</small></p>'
   if(o.claim)x+=form('resolve','직접 송금 후 환불 확정',text('price','송금액','','number')+memo('이체 확인번호')+'<input type="hidden" name="approve" value="yes">')+form('resolve','환불 거절',memo('거절 사유'))
@@ -77,21 +77,22 @@ function card(o,i){
  }else{
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
   if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
-  if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>두 가지 시안을 무료로 비교한 뒤 견적을 확정할 수 있습니다.</p>'
+  if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>시안을 먼저 무료로 보내드립니다. 보시고 확인하신 뒤에 견적을 확정하시면 됩니다.</p>'
   else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액, 환불 기준에 동의합니다.'))
   if(s==='입금 대기'&&o.contract&&(db.pay||!db.test))x+='<p><a class="blue" href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">'+(!db.pay?'주문서와 입금 안내 확인 →':o.paying?'결제 확인하기':'카드로 결제하기')+'</a></p>'
   if(s==='입금 대기')x+=db.test?'<b>시험 중입니다. 송금하지 마세요.</b>':o.profile?'<p>'+h(db.depositInfo||'입금 계좌는 담당자에게 문의하세요')+' · '+won(q.price)+'<br>입금을 확인하면 같은 주소로 바로 운영을 시작합니다.</p>':'<p>담당자에게 입금 계좌를 확인해 주세요.</p>'
   if(s==='입금 대기'&&o.profile&&!o.paying)x+=fold('입금 전에 다시 고르기',form('reopen','입금 신청 되돌리기','<small>아직 입금하지 않았을 때만 눌러 주세요. 제작 방식이나 내용을 바꾼 뒤 다시 신청할 수 있습니다.</small>'))
-  if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
+  if(s==='시안 선택'&&o.single)x+='<p>보내드린 시안을 보시고 마음에 들면 확인해 주세요. 고칠 점이 있으면 확인하지 마시고 아래 ‘문의 · 답변’에 적어 주세요. 고쳐서 다시 보내드립니다.</p>'+form('select','이 시안으로 확인')
+  else if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
   if(s==='완료'&&!o.review)x+=fold('구매 후기 작성',form('review','후기 저장','<select name="rating">'+[5,4,3,2,1].map(x=>'<option value="'+x+'">'+x+'점</option>').join('')+'</select>'+memo('이용 후기')+'<label><input type="checkbox" name="consent"> 후기 공개 허용 (선택)</label>'))
   if(o.paid&&!o.claim&&s!=='취소됨')x+=fold('환불 요청',form('dispute','환불 검토 요청',text('price','요청 금액 (원)','','number')+memo('사유')))
  }
  if(!o.paid&&['신청 접수','견적 제안','입금 대기','시안 선택'].includes(s))x+=fold('입금 전 취소',form('cancel','취소 확정',memo('취소 사유')))
- return `<article data-i="${i}"><span>${s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>
+ return `<article data-i="${i}"><span>${s==='시안 선택'&&o.single?(a?'시안 확인 대기':'시안 확인'):s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>
  <h2>${h(o.shop)} · ${o.service}</h2><small>${h(o.email)} ${a?' · '+h(o.source)+' · '+h(m.manager)+' '+h(m.follow):''}</small><p>${h(o.request)}</p>${o.campaign?'프로모션 · 추천 코드 '+h(o.campaign):''} ${q?.discount?'할인 '+won(q.discount):''} ${o.renewal?'<span>갱신 상담 요청</span>':''} ${h(o.privacy)}
  ${q?`<h3>${won(q.price)} · ${o.profile?'직접 편집':'수정 '+o.revisions+'/'+q.limit+'회'}</h3><p style="white-space:pre-line">${h(q.terms)}</p><button data-print>견적서${o.accepted?' · 계약 확인서':''} PDF / 인쇄</button> <button data-pdf>PDF 다운로드</button>`:''}
- ${o.samples?o.samples.map((v,j)=>go(v,(j+1)+'안'+(o.choice===j?' 선택됨':''))).join('　'):''}
+ ${o.samples&&o.single?'<p>'+go(o.samples[0],'시안 보기')+(Number.isInteger(o.choice)?' <small>'+(a?'손님 확인함':'확인함')+'</small>':'')+'</p>':o.samples?o.samples.map((v,j)=>go(v,(j+1)+'안'+(o.choice===j?' 선택됨':''))).join('　'):''}
  ${o.delivery?'<p>'+go(o.delivery,'결과물 열기')+'</p>':''}
  ${o.keepUntil?'<small>구조픽 링크 표시 기한 '+date(o.keepUntil)+'</small>':''}
  ${o.claim?'<p>환불 검토 '+won(o.claim.price)+' · '+h(o.claim.reason)+'</p>':''}
@@ -165,7 +166,7 @@ root.onsubmit=async e=>{
  for(const k of (['selfEdit','selfPublish','saveDraft','sendDraft'].includes(action)?[]:['hours','price','limit','cost','rating','choice','discount','minutes','hourly','hosting','ai','outside','amount']))if(k in b)b[k]=Number(b[k])
  b.approve=b.approve==='yes';b.consent=b.consent==='on'
  if(action==='accept')b.price=o.quote.price
- if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm(f.querySelector('button').textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
+ if(['selfEdit','selfPublish','publishTrial','extendTrial','sendFinal','sendDraft','expense','plan','stopPlan','requestPlan','payPlan','paid','resolve','accept','cancel','finish','select','deliver','renew','privacy','restore'].includes(action)&&!confirm((e.submitter||f.querySelector('button')).textContent+' 처리할까요? 실제 송금은 실행하지 않습니다.'))return
  busy=true;msg.textContent='';f.querySelector('button[type=submit]').disabled=true
  const token=f.dataset.token??=crypto.randomUUID()
  try{
