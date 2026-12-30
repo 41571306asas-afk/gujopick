@@ -25,10 +25,11 @@ const [normal,lite]=['brand','brand-lite'].map(name=>{
  write('public'+url,bytes)
  return url
 })
+// 값을 한 번만 만들어 둔다. 그릴 때마다 새로 만들면 화면이 바뀔 때마다 첫 화면을 통째로 다시 그려서, 손님이 적던 업종이 지워진다.
 swap(js.slice(a,b),`n("div",{className:"gp-stage",children:[
- s("div",{dangerouslySetInnerHTML:{__html:${JSON.stringify(hero)}}},"make"),
+ s("div",{dangerouslySetInnerHTML:globalThis.gpHeroHtml??={__html:${JSON.stringify(hero)}}},"make"),
  n("div",{className:"gp-intro gp-care",children:[
- s("div",{className:"gp-words",dangerouslySetInnerHTML:{__html:${JSON.stringify(care)}},onClick:q=>{if(q.target.closest("[data-start]"))e()}}),
+ s("div",{className:"gp-words",dangerouslySetInnerHTML:globalThis.gpCareHtml??={__html:${JSON.stringify(care)}},onClick:q=>{if(q.target.closest("[data-start]"))e()}}),
  s("div",{className:"gp-visual",children:s(gpBrandFilm,{hd:$R,original:dR,standard:"${normal}",compact:"${lite}",poster:oR})})
 ]},"care")]}),`)
 // 지표와 자주 묻는 질문을 지금의 제작 방식에 맞춘다.

@@ -66,6 +66,7 @@ async function route(){
   const said=(()=>{try{return decodeURIComponent(more.join('/'))}catch{return ''}})().trim().slice(0,id==='url'?300:40)
   if(id){W=blank();at=''
    if(id==='url'){W.way='url';W.url=said;W.step='url';W.go=said?'url':''}
+   else if(id==='pick'){const v=(()=>{try{return decodeURIComponent(more.slice(1).join('/'))}catch{return ''}})().trim().slice(0,40),x=templates.find(x=>x.id===more[0]&&x.engine===2);W.industry=v;if(x)W.tpl=x.id;if(v)W.go='trade'} // 메인에서 본 시안과 업종을 함께 가져온다
    else if(id==='trade'||id==='sample'){W.industry=said;if(said)W.go='trade';else if(id==='sample')at='designs'}
    else{const t=templates.find(t=>t.id===id&&t.engine===2),old=await backW();if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.industry=old?.industry||'';W.step='trade'}catch{}}
    history.replaceState(null,'','#/new')
