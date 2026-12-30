@@ -14,7 +14,7 @@ if(process.env.GP_REF){
  https.default.request=fake
 }
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
-const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default}
+const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default,'/api/hub':(await mod('api/hub.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
 const server=http.createServer(async(q,r)=>{
@@ -22,7 +22,8 @@ const server=http.createServer(async(q,r)=>{
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
  const lm=/^\/login\/(kakao|naver|google)$/.exec(path);if(lm){path='/api/shop';query.login=lm[1]}
  const mm=/^\/mall\/([\w-]+)(?:\/(.+))?$/.exec(path);if(mm){path='/api/shop';query.mall=mm[1];if(mm[2])query.item=mm[2]}
- const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gpo=','gpo=').replace(' Secure;',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
+ const hm=/^\/app\/([^/]+)$/.exec(path);if(hm){path='/api/hub';query.app=hm[1]} // 웹플랫폼
+ const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gph_','gph_').replace('__Host-gpo=','gpo=').replace(' Secure;',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
  r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
  try{
   if(path==='/qa/login'){ // 시험 계정 만들기: ?who=customer|owner
@@ -48,14 +49,23 @@ const server=http.createServer(async(q,r)=>{
   if(path==='/qa/bill'){ // 두 주가 지난 것처럼 수수료를 청구한다. late 를 주면 기한까지 지난 것으로 만든다: ?late=ST-…
    const O=await mod('shop/orders.mjs'),F=await mod('shop/fees.mjs'),t=Date.now()+15*86400000;const out=await O.billDues(F.kday(t),t);if(query.late)await change(v=>{for(const d of v.dues||[])if(d.state==='unpaid')d.until='2020-01-01';return {value:v}},'doc-'+digest('shop|'+query.late));return r.json(out)
   }
+  if(path==='/qa/social'){const m=await mod('shop/social.mjs');await m.saveKey('all',{provider:'kakao',id:'0'.repeat(32),secret:'mocksecret1'});return r.json({ok:1})} // 모의 카카오 로그인 켜기
+  if(path==='/qa/host'){const {find,forget}=await mod('hub/server.mjs'),{run}=await mod('hub/store.mjs'),h=await find(query.slug);await run('_',async db=>{const x=await db.get('hubs',h.id);x.host=query.host;await db.put('hubs',x);await db.put('hosts',{id:query.host,hub:h.id})});forget();return r.json({ok:1})} // 시험용 도메인 잇기
+  if(path==='/qa/tick'){const {sweepAll}=await mod('hub/daily.mjs');return r.json(await sweepAll())} // 매일 아침 정리를 바로 돌린다
   if(path==='/qa/mail')return r.json(await (await mod('shop/mail.mjs')).outbox())
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
-   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_').replace(/\bgpo=/,'__Host-gpo=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
+   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_').replace(/\bgph_/g,'__Host-gph_').replace(/\bgpo=/,'__Host-gpo=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
    return await fns[path]({method:q.method,headers,query,body},r)
   }
   const list=assets(),f=path.slice(1)
+  if(/^platform(\/|$)/.test(f)){ // 웹플랫폼 소개와 견본. 볼 때마다 새로 놓는다
+   const root='/tmp/gp-platform',x=f==='platform'?'platform.html':f==='platform/demo'?'platform/demo/index.html':f;if(x.endsWith('.html')){const {place}=await mod('hub/build.mjs');place(root)}
+   if(x.includes('..')||!fs.existsSync(root+'/'+x))return r.status(404).end();r.setHeader('Content-Type',type[x.split('.').at(-1)]||'application/octet-stream');return r.end(fs.readFileSync(root+'/'+x))
+  }
+  const ha=/^hub-app\/(?:dev\/([\w.]+)|(img\/[\w/-]+\.webp))$/.exec(f)||f==='hub-sw.js'&&[0,'sw.js'];if(ha){const x=ha[1]?'hub/app/'+ha[1]:'hub/'+ha[2];if(!fs.existsSync(x))return r.status(404).end();r.setHeader('Content-Type',type[x.split('.').at(-1)]||'text/plain');return r.end(fs.readFileSync(x))}
+  if(!list[f]&&/^[\w-]+\.(html|js|css)$/.test(f)&&fs.existsSync('public/'+f)&&['buy','address','legal','pay','checkout','hub','booking','demo-commerce'].some(n=>f.startsWith(n))){r.setHeader('Content-Type',type[f.split('.').at(-1)]);return r.end(fs.readFileSync('public/'+f))}
   if(f==='maker/photo-process.mjs'){r.setHeader('Content-Type',type.mjs);return r.end(photoModule())}
   if(f==='projects.js'){const t=x=>fs.readFileSync(x,'utf8');r.setHeader('Content-Type',type.js);return r.end(t('studio/projects.js').replace('function assessment()',()=>t('studio/self.mjs').replaceAll('export ','')+'\n'+t('studio/photo-process.js')+'\n'+t('studio/editor.js')+'\n'+t('studio/workbench.js')+'\nfunction assessment()'))}
   const login={'menu-photo':'menu-photo.html','studio-photo.js':'studio/photo.js','studio-session.js':'studio/session.js','members.js':'members.js'}[f]

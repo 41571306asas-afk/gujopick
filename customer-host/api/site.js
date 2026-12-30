@@ -1,8 +1,23 @@
 // Dedicated tenant host. Never forward customer cookies or expose account endpoints.
+// 웹플랫폼(hub/)만 예외다. 그 플랫폼의 로그인 쿠키(__Host-gph_ 로 시작) 하나만 주고받고, 다른 쿠키는 넘기지 않는다.
+const HUB='https://gujo.me',own=v=>/^__Host-gph_[a-f0-9]{10}=/.test(v.trim())
+async function hub(req,res,host,path){
+ const u=new URL(HUB+(path==='/'||path==='/sitemap.xml'?'/api/hub':path)),q=new URL(req.url,'http://x').searchParams
+ if(path==='/'||path==='/sitemap.xml'){u.searchParams.set('app','');if(path!=='/')u.searchParams.set('file','sitemap')}
+ for(const k of ['pic','file','v','i','p','look','so','invite','size'])if(q.has(k))u.searchParams.set(k,q.get(k).slice(0,120))
+ if(path==='/api/hub'&&req.method==='GET'&&!q.has('pic'))u.searchParams.set('app','')
+ const post=req.method==='POST',cookie=(req.headers.cookie||'').split(';').filter(own).join(';'),head={'x-hub-host':host,'x-hub-ip':String(req.headers['x-real-ip']||'').slice(0,45),...(cookie?{Cookie:cookie}:{})}
+ if(post){head['Content-Type']='application/json';head.Origin=String(req.headers.origin||'')}
+ const r=await fetch(u,{method:post?'POST':'GET',headers:head,...(post?{body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'manual',signal:AbortSignal.timeout(28000)})
+ for(const k of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','x-frame-options','cache-control','etag','location'])if(r.headers.has(k))res.setHeader(k,r.headers.get(k))
+ const set=(r.headers.getSetCookie?.()||[]).filter(own);if(set.length)res.setHeader('Set-Cookie',set)
+ return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
+}
 export default async function site(req,res){
  const host=req.headers.host, path=req.url.split('?')[0]
  res.setHeader('Cache-Control','private,no-store')
  const lead=path==='/lead'&&['POST','OPTIONS'].includes(req.method)
+ if(/^[a-z0-9.-]+$/.test(host)&&(path==='/api/hub'&&['GET','POST'].includes(req.method)||req.method==='GET'&&(path==='/hub-sw.js'||/^\/hub-app\/[\w./-]+\.(js|css|webp|woff2)$/.test(path)&&!path.includes('..'))))return hub(req,res,host,path)
  if(req.method!=='GET'&&!lead||!/^[a-z0-9.-]+$/.test(host))return res.status(404).end()
  const url=new URL('https://gujopick.com/api/projects')
  url.searchParams.set('website',host)
@@ -21,6 +36,7 @@ export default async function site(req,res){
  if(lead&&say.test(q.get('l')||''))url.searchParams.set('l',q.get('l'))
  if(path==='/'){const a=req.headers['accept-language'],c=req.headers['x-vercel-ip-country'];if(a)far['Accept-Language']=String(a).slice(0,200);if(/^[A-Z]{2}$/.test(c||''))far['X-Gp-Country']=c}
  const r=await fetch(url,{method:lead?req.method:'GET',...(lead?{}:{headers:far}),...(lead&&req.method==='POST'?{headers:{'Content-Type':'text/plain'},body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'error',signal:AbortSignal.timeout(12000)})
+ if(r.status===404&&req.method==='GET'&&['/','/sitemap.xml'].includes(path))return hub(req,res,host,path) // 홈페이지가 아니면 웹플랫폼인지 본다
  for(const key of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','access-control-allow-origin'])if(r.headers.has(key))res.setHeader(key,r.headers.get(key))
  return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
 }

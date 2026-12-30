@@ -127,13 +127,13 @@ export function project(s,u,b,test=false){
     customer();at('견적 제안')
     must(o.profile||o.service!=='홈페이지'||Number.isInteger(o.choice),'보내드리는 시안을 먼저 확인해 주세요.')
     // 새 편집기로 만든 홈페이지는 저장된 시안의 제작 방식으로 금액을 다시 확인한다.
-    if(o.site)must(towon(o)===priceOf(o.way),'금액이 바뀌었습니다. 편집기에서 결제 신청을 다시 해 주세요.')
+    if(o.site||o.hub)must(towon(o)===priceOf(o.way),'금액이 바뀌었습니다. 편집기에서 결제 신청을 다시 해 주세요.')
     must(b.consent===true&&b.price===towon(o))
     validateReward(s,o);o.contract=snapshot(o,b.signer,now);o.accepted=now;next('입금 대기');break
    case 'paid':
     owner();at('입금 대기');must(!o.paying,'고객이 카드로 결제하는 중입니다. 잠시 후 확인하세요.');validateReward(s,o);must(b.price===towon(o)&&note&&!jobs(s).some(x=>x.deposit===note||x.plan?.bills.some(t=>t.reference===note)),'견적 금액과 고유 입금 확인번호를 확인하세요.')
-    if(o.site)must(towon(o)===priceOf(o.way),'시안과 견적 금액이 다릅니다. 고객에게 결제 신청을 다시 요청하세요.')
-    o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=o.site?o.trial.key:randomUUID() /* 새 편집기 홈페이지는 무료로 공개했던 주소를 그대로 쓴다 */;next(o.profile?'정식 운영':'제작 중');break
+    if(o.site||o.hub)must(towon(o)===priceOf(o.way),'시안과 견적 금액이 다릅니다. 고객에게 결제 신청을 다시 요청하세요.')
+    o.deposit=note;o.paid=now;note='입금 확인';if(o.profile)o.publicKey=o.site||o.hub?o.trial.key:randomUUID() /* 새 편집기 홈페이지는 무료로 공개했던 주소를 그대로 쓴다 */;next(o.profile?'정식 운영':'제작 중');break
    case 'reopen': // 입금 전에 마음이 바뀌면 신청을 되돌려 제작 방식이나 내용을 다시 고른다
     customer();at('입금 대기');must(!o.paying,'카드 결제를 확인하는 중입니다. 잠시 후 다시 확인하세요.');must(o.profile&&!o.paid);delete o.contract;delete o.accepted;next('견적 제안');label='입금 신청 되돌리기';note='';break
    case 'samples':

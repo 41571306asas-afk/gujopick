@@ -1,8 +1,8 @@
 // 로그인하고 보던 화면으로 돌아가기. 만들기, 견본 관리, 내 프로젝트가 로그인 화면(/#/login)으로 보낼 때 돌아올 곳을 gp-login-back 에 적어 둔다.
-// 돌아갈 수 있는 곳은 아래 네 화면뿐이고, 30분이 지나면 잊는다. 이메일은 로그인하자마자, 카카오는 인증하고 돌아온 화면에서 옮긴다.
+// 돌아갈 수 있는 곳은 아래 화면뿐이고, 30분이 지나면 잊는다. 이메일은 로그인하자마자, 카카오는 인증하고 돌아온 화면에서 옮긴다.
 const gpBack=(()=>{
  const KEY='gp-login-back',drop=()=>{try{sessionStorage.removeItem(KEY)}catch{}}
- const to=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY)||'null');return d&&Date.now()-d.at<1800000&&/^\/(maker|maker-admin|projects|order|checkout)\.html([?#]|$)/.test(d.to)?d.to:''}catch{return ''}}
+ const to=()=>{try{const d=JSON.parse(sessionStorage.getItem(KEY)||'null');return d&&Date.now()-d.at<1800000&&/^\/(?:(?:maker|maker-admin|projects|order|checkout)\.html|platform|app\/[^/?#]+)([?#]|$)/.test(d.to)?d.to:''}catch{return ''}}
  const go=()=>{const u=to();drop();if(!u)return false;location.replace(u);return true}
  if(location.pathname==='/'){
   const sign=()=>/^#\/(login|signup)/.test(location.hash),here=()=>sign()||/^#\/(mypage|admin)/.test(location.hash)

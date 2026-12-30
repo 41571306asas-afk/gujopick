@@ -39,6 +39,7 @@ export async function serveTrial(req,res,read,find){
  res.setHeader('Cache-Control','private, no-store, max-age=0')
  const o=find?await find({key,host}):siteOf((await read()).value.orders,{key,host})
  if(!o||!o.design||o.status==='취소됨'||expired(o))return missing()
+ if(o.hub){const {hubById,urlOf}=await import('../hub/server.mjs'),x=await hubById(o.hub);if(!x)return missing();res.setHeader('Location',urlOf(x));return res.status(302).end()} // 웹플랫폼 주문은 플랫폼 주소로 보낸다
  const closed=()=>res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.',o.site?'/maker.html#/':'/projects.html'))
  if(!live(o))return closed()
  const active=o.profile&&o.paid&&!o.test

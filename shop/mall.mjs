@@ -60,6 +60,7 @@ export function catalog(S,shop={},all=false){
 }
 // 주문서와 주문 내역의 사진. 색을 골랐으면 그 색 사진을 쓴다. 상품 화면에 없는 사진은 쓰지 않는다
 export function linePics(S,lines){
+ if(S.hub)return lines // 웹플랫폼 거래는 거래에 적힌 사진을 그대로 쓴다
  const L=S.policy.type==='stay'?[]:catalog(S,{},true)
  return lines.map(l=>{const x=L.find(x=>x.n===l.n),got=String(l.o||'').split(/\s*,\s*/),v=x?.opts.flatMap(o=>o.v||[]).find(v=>v.k&&got.includes(v.t)&&x.pics.includes(v.k));return {...l,k:v?.k||O.picture(S,l.k)||x?.k||''}})
 }

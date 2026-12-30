@@ -12,6 +12,10 @@
     {
       "path": "/api/settle",
       "schedule": "10 1,4,8 * * *"
+    },
+    {
+      "path": "/api/hub?tick=1",
+      "schedule": "5 15 * * *"
     }
   ],
   "framework": null,
@@ -32,6 +36,22 @@
     {
       "source": "/login/:p(kakao|naver|google)",
       "destination": "/api/shop?login=:p"
+    },
+    {
+      "source": "/app/:slug/sitemap.xml",
+      "destination": "/api/hub?app=:slug&file=sitemap"
+    },
+    {
+      "source": "/app/:slug",
+      "destination": "/api/hub?app=:slug"
+    },
+    {
+      "source": "/platform",
+      "destination": "/platform.html"
+    },
+    {
+      "source": "/platform/demo",
+      "destination": "/platform/demo/index.html"
     },
     {
       "source": "/",
@@ -1117,10 +1137,21 @@
     }
   ],
   "functions": {
-    "api/projects.js": {"maxDuration":30,"includeFiles":"{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"},
-    "api/pay.js": {"maxDuration": 120,"includeFiles":"{originals/dist/*.json,originals/auto/*.json}"},
-    "api/shop.js": {"maxDuration": 120,"includeFiles":"{originals/dist/*.json,originals/auto/*.json}"},
-    "api/settle.js": {"maxDuration": 300},
+    "api/projects.js": {
+      "maxDuration": 30,
+      "includeFiles": "{node_modules/@fontsource/noto-sans-kr/files/*-400-normal*.woff2,originals/dist/*.json,originals/auto/*.json}"
+    },
+    "api/pay.js": {
+      "maxDuration": 120,
+      "includeFiles": "{originals/dist/*.json,originals/auto/*.json}"
+    },
+    "api/shop.js": {
+      "maxDuration": 120,
+      "includeFiles": "{originals/dist/*.json,originals/auto/*.json}"
+    },
+    "api/settle.js": {
+      "maxDuration": 300
+    },
     "api/mini.js": {
       "maxDuration": 180,
       "includeFiles": "node_modules/@fontsource/{anton/files/anton-latin-400-normal,noto-sans-kr/files/noto-sans-kr-korean-700-normal}.woff2"
@@ -1131,6 +1162,10 @@
     "api/me.js": {
       "includeFiles": "{me.html,me-show.js}",
       "maxDuration": 30
+    },
+    "api/hub.js": {
+      "maxDuration": 120,
+      "includeFiles": "{originals/dist/*.json,originals/auto/*.json}"
     }
   },
   "headers": [
@@ -1304,6 +1339,33 @@
         {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/hub-app/:v([a-f0-9]{12})/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/hub-app/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/hub-sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     }

@@ -617,6 +617,7 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 {const {installSamples}=await import('./shop/samples.mjs');installSamples('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','shop/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+{const {installHub}=await import('./hub/build.mjs');installHub('public')}
 await import('./admin/install.mjs')
 await import('./experience/install.mjs')
 brandLogo.verify()

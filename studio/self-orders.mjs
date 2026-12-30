@@ -25,7 +25,7 @@ export const quoteOf=(way,now)=>({price:priceOf(way),discount:0,limit:0,date:now
 // 무료 공개는 사업자번호 하나에 한 번이다. 번호가 없는 개인은 계정 하나에 한 번이고, 같은 전화번호로 만든 다른 계정도 함께 본다.
 // 공개하지 않고 결제만 신청한 주문은 세지 않는다.
 const digits=v=>String(v||'').replace(/\D/g,'')
-export const triedBefore=(s,{uid,registration,phone},except)=>s.orders.some(x=>x!==except&&x.profile&&x.trial?.start!==null&&(registration?x.profile.registration===registration:x.uid===uid||!!digits(phone)&&digits(x.profile.phone)===digits(phone)))
+export const triedBefore=(s,{uid,registration,phone},except)=>s.orders.some(x=>x!==except&&!x.hub&&x.profile&&x.trial?.start!==null&&(registration?x.profile.registration===registration:x.uid===uid||!!digits(phone)&&digits(x.profile.phone)===digits(phone)))
 export const TRIED=registration=>registration?'이미 무료로 공개해 본 사업자번호입니다.':'사업자번호 없이는 한 사람당 한 번만 무료로 공개할 수 있습니다.'
 // 게시한 뒤에는 사업자번호를 바꾸거나 지울 수 없다. 번호 없이 시작한 개인이 나중에 넣는 것은 된다.
 export const sameNumber=(profile,registration)=>!profile.registration||profile.registration===registration

@@ -41,10 +41,10 @@ async function profile(p,k,code,state){
 }
 // ---- 로그인
 const BIND='__Host-gpo',bound=req=>(/(?:^|;\s*)__Host-gpo=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')||[])[1]||'',put=(res,c)=>{const v=res.getHeader?.('Set-Cookie');res.setHeader('Set-Cookie',v?[].concat(v,c):c)}
-const back=(s,to)=>'/member.html?s='+encodeURIComponent(s.key)+(s.cart?'&back=cart':'')+(s.o?'&o='+encodeURIComponent(s.o):'')+'#/'+to
+const hubBack=(s,to)=>'/app/'+encodeURIComponent(s.key)+(to==='hello'?'':'?so='+encodeURIComponent(to))+(s.hub.back||''),back=(s,to)=>s.hub?hubBack(s,to):'/member.html?s='+encodeURIComponent(s.key)+(s.cart?'&back=cart':'')+(s.o?'&o='+encodeURIComponent(s.o):'')+'#/'+to
 export async function begin(res,S,b){
  const p=String(b.provider||''),k=NAMES[p]&&await pick(S.o.site,p);check(k,'지금은 쓸 수 없는 로그인입니다.',409)
- const state=hex(),tie=hex();await change(()=>({value:{site:S.o.site,key:S.key,p,scope:k.scope,tie:digest(tie),at:Date.now(),cart:b.back==='cart',o:O.orderId(b.o)?b.o:''}}),doc('ostate',digest(state)));put(res,`${BIND}=${tie}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600`)
+ const state=hex(),tie=hex();await change(()=>({value:{site:S.o.site,key:S.key,p,scope:k.scope,tie:digest(tie),at:Date.now(),cart:b.back==='cart',o:O.orderId(b.o)?b.o:'',...(S.hub?{hub:S.hub}:{})}}),doc('ostate',digest(state)));put(res,`${BIND}=${tie}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600`)
  if(preview&&/^mock|^0{32}$|^000/.test(k.id))return {go:'/api/shop?login='+p+'&mock=1&state='+state}
  return {go:AUTH[p][0]+'?'+new URLSearchParams({response_type:'code',client_id:k.id,redirect_uri:HOST+'/login/'+p,state,...AUTH[p][1]})}
 }
@@ -60,7 +60,9 @@ export async function callback(req,res){
  if(!s||s.p!==p||Date.now()-s.at>600000||digest(bound(req))!==s.tie)return send(s?back(s,'oops'):'/member.html')
  if(q.error||!q.code)return send(back(s,q.error==='access_denied'?'login':'oops'))
  try{
-  const S=await O.shopBy(s.key),k=(await keys(s.scope))[p];check(k,'키 없음',409);const x=await profile(p,k,String(q.code),q.state);check(x.id,'회원번호 없음',409)
+  const k=(await keys(s.scope))[p];check(k,'키 없음',409);const x=await profile(p,k,String(q.code),q.state);check(x.id,'회원번호 없음',409)
+  if(s.hub)return send(back(s,await (await import('../hub/social.mjs')).arrive(res,s.hub,p,x))) // 웹플랫폼 회원
+  const S=await O.shopBy(s.key)
   const L=(await read(link(s.site,p,x.id))).value,m=L?.email&&await M.byEmail(s.site,L.email);if(m&&m.id===L.id){await M.start(res,s.site,m);return send(back(s,'hello'))}
   const email=M.cleanMail(x.email),old=email&&await M.byEmail(s.site,email)
   // 이메일이 확인된 회원이면 바로 잇는다. 확인한 적 없는 이메일로 만든 회원은 남이 먼저 만들어 둔 것일 수 있어 비밀번호를 묻는다
