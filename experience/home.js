@@ -38,7 +38,7 @@
 
  // ---- 1안: 적은 업종으로 화면 색과 시안이 통째로 바뀐다
  function one(root){
-  const stage=$('.m1',root),mini=$('.m1-p',root),input=$('input',root),ghost=$('.m1-w b',root),screen=$('.m1-s',root),chips=$('.m1-t',root),say=$('.m1-say',root),cap=$('.m1-c',root),btn=$('.m1-go button',root),name=$('span',btn)
+  const stage=$('.m1',root),mini=$('.m1-p',root),input=$('input',root),ghost=$('.m1-w b',root),screen=$('.m1-d',root),chips=$('.m1-t',root),say=$('.m1-say',root),cap=$('.m1-c',root),btn=$('.m1-go button',root),name=$('span',btn)
   let at=0,turn=0,typed=0,auto=0,hand=false,pick=FIRST[0][2],word=FIRST[0][0];const panes=new Map()
   const bg=c=>stage.style.setProperty('--bg',c),size=()=>{const n=input.value.length;ghost.textContent=input.value||' ';stage.style.setProperty('--z',n>13?.56:n>9?.66:n>5?.82:1)}
   const swapIn=(box,el)=>{const now=$$(':scope>.pane',box).filter(x=>x!==el);now.forEach(x=>{x.classList.toggle('was',x.classList.contains('on'));x.classList.remove('on')});el.getBoundingClientRect();el.classList.add('on');setTimeout(()=>{if(el.classList.contains('on'))now.forEach(x=>{x.classList.remove('was');if(x.dataset.once)x.remove()})},1050)}
@@ -88,63 +88,79 @@
   return stop
  }
 
- // ---- 2안: 시안이 불 켜진 가게가 되어 늘어선 저녁 골목. 업종을 적으면 간판을 갈아 달고 그 가게 앞으로 걸어간다.
- // [견본 번호, 간판, 업종, [간판 글자색, 굵기, 자간], [돌출 간판 바탕, 글자], 외벽(0 벽돌 1 노출 콘크리트 2 골강판 3 미장)]
- const SHOPS=[['flower','모아꽃','꽃집',['#fff2d6',800,.02],['#f5f1e6','#1d5b3a'],3],['cupful','컵가득 커피','카페',['#ffffff',700],['#4a2a18','#ffe9c9'],0],['curtain','커튼너머','펜션',['#e9fbff',500,.06],['#17555f','#ffffff'],1],['plates','쇠소리 짐','헬스장',['#ffc21a',900],['#ffc21a','#17130a'],2],['tint','다섯손톱','네일샵',['#ffd9dd',600,.04],['#f6dfe0','#8a3f4a'],3],['spin','문앞세탁','세탁소',['#d6f7ff',800],['#0f6f7c','#ffffff'],0],['table','오늘반상','밥집',['#ff5a3c',900],['#c9301c','#ffffff'],1],['snap','긴오후','사진관',['#ffffff',400,.1],['#17191f','#ffffff'],3],['grocer','야식당번','분식',['#ffd400',900],['#ffd400','#1a1500'],2],['candle','초 하나 스파','스파',['#ffd9a0',400,.06],['#2b1d12','#ffd9a0'],0],['closet','하루옷장','옷가게',['#ffffff',600,.05],['#ffffff','#1b58e8'],1],['spine','곧은선 필라테스','필라테스',['#fbeedd',500,.03],['#e9dfd2','#5b4636'],3],['engrave','새겨드림','공방',['#ffe0ad',700],['#0f4a3a','#ffd9a0'],0],['ember','붉은방 리포머','요가',['#ff8a7a',600],['#8d1512','#ffffff'],2]]
+ // ---- 2안: 밤에 불 켜진 실제 가게 앞. 간판에 업종을 적으면 가게 안이 바뀌고, 옆 유리창에 그 업종의 실제 시안이 켜진다.
+ // 벽돌, 가게 안, 유리에 비친 골목은 모두 실사 사진(shots/front). 간판 글자만 벽돌 사진 위에 뒤에서 비추는 빛으로 그린다.
+ // [업종, 견본 번호, 견본 이름, 가게 안 사진]
+ const STORE=[['꽃집','flower','모아꽃','flower'],['밥집','table','오늘반상','rice'],['카페','cupful','컵가득 커피','cafe'],['옷가게','closet','하루옷장','wear'],['세탁소','spin','문앞세탁','laundry'],['헬스장','plates','쇠소리 짐','gym'],['미용실','','','hair']]
+ const ROOMS={cafe:'cafe bakery dogcafe catcafe animalcafe boardcafe cake donut icecream bubbletea sandwich salad bookshop',flower:'flower plantshop',wear:'fashion shoes hatshop babyshop luxury mending cosmetics glasses antique',laundry:'laundry',hair:'hair barber nail skin pet',gym:'gym boxing dojo climbing dance badminton pingpong tennis'}
+ const inside=g=>Object.keys(ROOMS).find(k=>ROOMS[k].split(' ').includes(g.id))||(g.kind==='food'?'rice':'far')
  function two(root){
-  const hero=$('.m2',root),view=$('.m2-v',root),canvas=$('canvas',view),glass=$('.m2-o',root),sign=$('.m2-g',root),form=$('form',root),input=$('input',form),go=$('.mk-in button',form),say=$('[role=status]',form),back=$('[data-back]',form),next=$('[data-next]',form),keep=say.textContent
-  const small=()=>innerWidth<=700,FORM=()=>small()?88:96
-  let st=null,turn=0,typed=0,at=null,list=[],pos=0,built=''
-  // 가게 창이 화면 어디에 놓일지. 위에는 적는 칸과 간판 자리를 남긴다.
-  const frame=(w,h)=>{const top=FORM()+$('.m2-c',form).offsetHeight+(small()?12:16),ww=small()?w-32:Math.min(w*.62,(h-top)/.905);return {x:(w-ww)/2,y:top+ww*.246,w:ww}}
-  const lay=()=>{const r=frame(hero.clientWidth,hero.clientHeight),h=r.w*854/1200;sign.style.top=(r.y-r.w*.17)+'px';sign.style.fontSize=r.w*.115+'px';Object.assign(glass.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:(glass.dataset.tall?Math.min(r.w*1.5,hero.clientHeight-r.y-154):h)+'px'});if(small()){hero.style.setProperty('--fy',(r.y+Math.min(r.w*1.5,hero.clientHeight-r.y-154)+14-form.offsetTop+(form.offsetTop-FORM()))+'px')}}
-  const plate=x=>{sign.textContent=x||'';sign.classList.toggle('on',!!x)}
-  const up=on=>{if(on)lay();hero.classList.toggle('at',on);form.style.transform=on?`translateY(${FORM()-form.offsetTop}px)`:''}
-  const wipe=()=>{const old=$$('iframe',glass);glass.classList.remove('on');delete glass.dataset.tall;setTimeout(()=>old.forEach(x=>x.remove()),600)}
-  function put(set){ // 창 자리에 실제 시안을 겹쳐 올린다
-   const f=fitted(glass,small()?390:1060);set(f);const old=$$('iframe',glass);glass.append(f);return wait(f,250).then(()=>{f.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),520)})
+  const hero=$('.m2',root),wall=$('.m2-w',hero),halo=$('.m2-l',wall),ink=$('.m2-k',wall),room=$('.m2-a .m2-i',hero),back=$('.m2-j',hero),screen=$('.m2-o',hero),form=$('form',hero),input=$('input',form),say=$('[role=status]',form),chips=$('.m2-t',hero),link=$('.m2-d a',hero),next=$('[data-next]',hero),keep=say.textContent,F='/maker/app/shots/front/'
+  let text='',turn=0,typed=0,auto=0,hand=false,word='',called='',built='',list=[],pos=0
+  // 간판: 글자 뒤에서 나온 빛이 벽돌 결을 비춘다
+  const lit=new Image();lit.src=F+'lit.webp'
+  const LAMPS=[[.03,1],[.09,1],[.2,.85],[.45,.6],[.95,.42],[1.9,.24]]
+  function draw(){
+   const w=wall.clientWidth,h=wall.clientHeight,d=Math.min(devicePixelRatio||1,2.5);if(!w)return
+   for(const c of [halo,ink])if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+   const u=Math.max(w/2880,h/690),ox=(w-2880*u)/2,oy=h-690*u,top=phone?52:66,a=halo.getContext('2d'),b=ink.getContext('2d'),font=s=>`800 ${s}px Pretendard,sans-serif`
+   let fs=Math.min((h-top-54*u)*(phone?.5:.46),w*.2);b.setTransform(d,0,0,d,0,0);b.font=font(fs);const wide=b.measureText(text||' ').width,max=w*(phone?.84:.6);if(wide>max)fs*=max/wide
+   const x=w/2,y=top+(h-top-54*u)/2+fs*.35,glow=(c,s,rows)=>{c.save();c.setTransform(s,0,0,s,0,0);c.globalCompositeOperation='lighter';c.font=font(fs);c.textAlign='center';for(const [r,al] of rows){c.shadowColor=`rgba(255,241,222,${al})`;c.shadowBlur=2*r*fs*s;c.shadowOffsetX=9000*s;c.shadowOffsetY=fs*.02*s;c.fillStyle='#000';c.fillText(text,x-9000,y)}c.restore()}
+   a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.fillStyle='#000';a.fillRect(0,0,halo.width,halo.height);b.clearRect(0,0,w,h);if(!text)return
+   const g=draw.g??=document.createElement('canvas'),s=d/2;g.width=Math.round(w*s);g.height=Math.round(h*s);const c=g.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,g.width,g.height);glow(c,s,LAMPS)
+   if(lit.naturalWidth)a.drawImage(lit,(ox+440*u)*d,(oy+40*u)*d,2000*u*d,560*u*d);a.globalCompositeOperation='multiply';a.drawImage(g,0,0,halo.width,halo.height);glow(a,d,[[.02,.55],[.07,.26]])
+   b.font=font(fs);b.textAlign='center';b.fillStyle='#34302b';b.fillText(text,x-.7,y-.9);b.fillStyle='#050505';b.fillText(text,x,y)
   }
-  const open=()=>{lay();glass.classList.add('on');if(small())setTimeout(()=>{glass.dataset.tall='1';lay()},650);setTimeout(()=>{if(at&&glass.classList.contains('on'))st?.run(false)},900)}
-  function leave(){turn++;clearTimeout(typed);built='';at=null;list=[];wipe();up(false);plate();go.textContent='만들어 보기';say.textContent=keep;if(!st)return;st.run(true);const x=st.focused;st.leave();if(x)setTimeout(()=>st.focused!==x&&st.undress(x),1300)}
-  async function shop(x){ // 골목의 가게를 눌렀을 때
-   const t=++turn;clearTimeout(typed);const old=st.focused;wipe();at=x;up(true);next.classList.add('off');input.value=x.trade;built=x.trade;list=[{id:x.id}];pos=0;go.textContent='이 시안으로 만들기';say.textContent=`${x.name} 앞으로 가고 있어요.`
-   st.run(true);const walk=st.focus(x);if(old&&old!==x)st.undress(old);const ready=put(f=>{f.title=x.name+' 시안';f.src='/samples/'+x.id+'/'});await walk;if(t!==turn)return;await ready;if(t!==turn)return;open();say.textContent=`구조픽 시안 ‘${x.name}’${(x.name.charCodeAt(x.name.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`
+  const put=x=>{if(x===text)return;text=x;cancelAnimationFrame(put.f);put.f=requestAnimationFrame(draw)}
+  // 가게 안
+  const see=k=>{const file=k==='far'?'cafe':k;return Promise.all([room,back].map(box=>{let i=$(`[data-k="${k}"]`,box);if(!i){i=new Image();i.alt='';i.dataset.k=k;i.src=F+file+'.webp';if(k==='far')i.className='far';box.append(i)}return i.decode().catch(()=>{}).then(()=>i)}))}
+  const VEIL={flower:.62,cafe:.5,gym:.55,far:.45},enter=is=>is.forEach(i=>{$$('.on',i.parentNode).forEach(x=>x!==i&&x.classList.remove('on'));i.classList.add('on');hero.style.setProperty('--v',VEIL[i.dataset.k]||.78)})
+  // 옆 유리창의 화면
+  const onto=el=>{el.getBoundingClientRect();$$(':scope>.on',screen).forEach(x=>{if(x!==el){x.classList.remove('on');setTimeout(()=>x.remove(),700)}});el.classList.add('on')}
+  const frame=set=>{const box=document.createElement('div');screen.append(box);const f=fitted(box,phone?390:1200);set(f);box.append(f);const ok=wait(f,350);return {box,ok}}
+  const poster=async id=>{const i=new Image();i.alt='';i.src=phone?'/originals/thumbs/'+id+'-m.webp':'/samples/'+id+'/card.webp';await i.decode().catch(()=>{});screen.append(i);return i}
+  const dark=()=>{hero.classList.remove('lit');hero.classList.add('dim')},light=()=>{hero.classList.remove('dim');hero.classList.add('lit')}
+  const marks=w=>$$('button',chips).forEach(b=>b.setAttribute('aria-pressed',b.textContent===w)),end=(s,a,b)=>(s.charCodeAt(s.length-1)-0xac00)%28?a:b
+  const label=(t,href)=>{link.textContent=t;if(href)link.href=href;else link.removeAttribute('href')}
+  async function show(i,first){
+   const [w,id,name,k]=STORE[i];if(!id)return build(w)
+   const t=++turn;clearTimeout(typed);marks(w);const ready=Promise.all([see(k),poster(id)]);word=called=built=w;list=[{id,name}];pos=0
+   if(!first){dark();await nap(still?0:240);if(t!==turn)return ready.then(([,x])=>x.remove())}
+   if(first||still)put(w);else await spell(put,text,w,()=>t===turn)
+   const [rooms,pic]=await ready;if(t!==turn)return pic.remove()
+   enter(rooms);light();setTimeout(()=>t===turn&&onto(pic),first||still?0:380);say.textContent=keep;label(`구조픽 시안 ‘${name}’ 열어 보기`,'/samples/'+id+'/')
+   if(lite)return;await nap(phone?300:1300);if(t!==turn)return;const {box,ok}=frame(f=>{f.title=name+' 시안';f.src='/samples/'+id+'/'});await ok;if(t===turn)onto(box);else box.remove()
   }
-  const show=d=>put(f=>{f.title='방금 만든 시안';f.setAttribute('sandbox','allow-scripts');f.srcdoc=d.html})
-  async function build(q){ // 적은 업종으로 간판을 달고 걸어간다
+  async function view(d){
+   const t=turn,{box,ok}=frame(f=>{if(d.html){f.title='방금 만든 시안';f.setAttribute('sandbox','allow-scripts');f.srcdoc=d.html}else{f.title=d.name+' 시안';f.src='/samples/'+d.id+'/'}});await ok;if(t!==turn)return box.remove();onto(box)
+   label(d.html?`${called} 시안, 상호와 사진은 예시`:`구조픽 시안 ‘${d.name}’ 열어 보기`,d.html?'':'/samples/'+d.id+'/')
+  }
+  async function build(q){ // 적은 업종으로 간판을 달고 그 자리에서 시안을 만든다
+   const i=STORE.findIndex(x=>x[0]===q&&x[1]);if(i>=0)return q===built?0:show(i)
    const t=++turn;clearTimeout(typed);if(q===built)return
    try{
     const m=await live(),g=m.know(q);if(t!==turn)return
     if(!g.pack){say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천 횟집';return}
-    const making=m.designs(q,4);say.textContent=`${g.label} 간판을 달고 있어요.`;go.textContent='만들고 있어요';wipe();up(true);next.classList.remove('off');if(!st)plate(g.label)
-    let walk;if(st){st.run(true);const old=st.focused;let x=old;if(old)st.undress(old);else x=st.ahead();at=x;st.dress(x,g.label);walk=old?new Promise(ok=>setTimeout(ok,900)):st.focus(x)}
-    list=await making;if(t!==turn)return;pos=0;const d=list[0];if(st)st.glow(at,INK[d.id]||'#26324a');const ready=show(d);await walk;await ready;if(t!==turn)return
-    built=q;open();go.textContent='이 시안으로 만들기';say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
+    marks(g.label);say.textContent=`${g.label} 간판을 달고 있어요.`;label('시안을 만들고 있어요');const making=m.designs(q,4),rooms=see(inside(g.pack));making.catch(()=>{})
+    dark();await nap(still?0:300);if(t!==turn)return;$$(':scope>*',screen).forEach(x=>x.remove());put(g.label);enter(await rooms);if(t!==turn)return;light()
+    list=await making;if(t!==turn)return;pos=0;word=q;called=g.label;await view(list[0]);if(t!==turn)return;built=q;list.more=1;say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
    }catch(e){if(t===turn)location.href=make(q)}
   }
-  back.onclick=()=>{leave();input.value=''}
-  next.onclick=async()=>{if(list.length<2)return;const t=++turn;pos=(pos+1)%list.length;say.textContent='다른 디자인으로 바꾸고 있어요.';await show(list[pos]);if(t===turn)say.textContent=`${list.length}가지 중 ${pos+1}번째 디자인이에요.`}
-  input.addEventListener('focus',()=>{live().catch(()=>{});if(built)input.select()})
-  input.addEventListener('input',()=>{clearTimeout(typed);const q=input.value.trim();if(!q)return;typed=setTimeout(()=>build(q),1000)})
-  input.addEventListener('keydown',e=>{if(e.key==='Escape'&&at)leave()})
+  const stop=()=>{hand=true;clearInterval(auto)}
+  chips.innerHTML=STORE.map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('')
+  chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();input.value='';show(+b.dataset.i)}
+  $('.m2-g',hero).onclick=()=>{input.focus({preventScroll:!phone})}
+  next.onclick=async()=>{stop();const t=++turn;say.textContent='다른 디자인으로 바꾸고 있어요.';try{if(!list.more){const m=await live(),d=await m.designs(word,4);if(t!==turn)return;list=[...list,...d];list.more=1}pos=(pos+1)%list.length;await view(list[pos]);if(t===turn)say.textContent=`${list.length}가지 중 ${pos+1}번째 디자인이에요.`}catch{if(t===turn)location.href=make(word)}}
+  $('[data-pick]',hero).onclick=()=>{location.href=make(word,list[pos]?.id)}
+  input.addEventListener('focus',()=>{stop();live().catch(()=>{});if(input.value)input.select()})
+  input.addEventListener('input',()=>{stop();clearTimeout(typed);const q=input.value.trim();put(q.slice(0,12)||word);if(q)typed=setTimeout(()=>build(q),1000)})
   form.addEventListener('submit',e=>{const q=input.value.trim();if(!q)return;e.preventDefault();if(q===built)location.href=make(q,list[pos]?.id);else{input.blur();build(q)}})
-  const keys=$('.m2-k',root);keys.innerHTML=SHOPS.map((x,i)=>`<button type="button" data-i="${i}">${x[2]} 시안 보기</button>`).join('')
-  const lit=()=>{const i=$('img',view);i.src='/maker/app/shots/street'+(innerWidth/innerHeight<1?'-m':'')+'.webp';keys.onclick=e=>{const b=e.target.closest('button');if(b)location.href=make(SHOPS[b.dataset.i][2],SHOPS[b.dataset.i][0])}}
-  if(lite)return lit()
-  ;(async()=>{
-   try{
-    const {street}=await import('/maker/app/home-street.mjs');await Promise.all([400,600,800,900].map(w=>document.fonts.load(w+' 80px Pretendard','가게').catch(()=>{})))
-    st=await street(canvas,SHOPS.map(([id,sign,trade,board,blade,kind])=>({id,sign,trade,board,blade,kind,src:'/samples/'+id+'/card.webp'})),{small:small(),still,frame,first(){canvas.classList.add('on');hero.classList.add('live')}})
-   }catch(e){console.warn(e)}
-   if(!st)return lit()
-   new IntersectionObserver(([e])=>{if(!at)st.run(e.isIntersecting)}).observe(hero)
-   addEventListener('scroll',()=>st.push(Math.max(0,Math.min(-hero.getBoundingClientRect().top,1200))*.005),{passive:true,capture:true})
-   addEventListener('resize',()=>{if(at){up(true);lay();st.run(true);setTimeout(()=>at&&glass.classList.contains('on')&&st.run(false),300)}})
-   const xy=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
-   hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||at)return;st.aim((e.clientX/innerWidth-.5)*2);const [x,y]=xy(e);canvas.style.cursor=e.target===canvas&&st.hit(x,y)?'pointer':''})
-   canvas.addEventListener('click',e=>{if(at)return;const x=st.hit(...xy(e));if(x)shop(x)})
-   keys.onclick=e=>{const b=e.target.closest('button');if(b)shop(st.S[b.dataset.i])}
-  })()
+  // 유리 너머라 가게 안과 비친 골목이 서로 다르게 움직인다
+  if(!phone&&!still)hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;for(const [k,v] of [['--px',-x*18],['--py',-y*10],['--rx',x*34]])hero.style.setProperty(k,v.toFixed(1)+'px')},{passive:true})
+  Promise.all([document.fonts.load('800 80px Pretendard','꽃집').catch(()=>{}),lit.decode().catch(()=>{})]).then(()=>{draw();new ResizeObserver(draw).observe(wall)})
+  show(0,true)
+  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||hero.getBoundingClientRect().bottom<260||hero.offsetParent===null)return;if(++n>=6){clearInterval(auto);return show(0)}show(n)},7000)}
+  return stop
  }
 
  // ---- 3안: 로고의 네 블록. 적으면 나머지 세 블록이 우리 업종 시안으로 바뀐다
@@ -179,7 +195,7 @@
    const go=n=>{
     this.dataset.v=n;for(const k in views)views[k].hidden=+k!==n
     $$('.mk-pick button',this).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pick===n))
-    if(n!==1)stops[1]?.();if(!views[n].on){views[n].on=true;stops[n]=run[n](views[n]);how(views[n])}
+    for(const k in stops)if(+k!==n)stops[k]?.();if(!views[n].on){views[n].on=true;stops[n]=run[n](views[n]);how(views[n])}
     tone()
    }
    $('.mk-pick',this).onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.pick,u=new URL(location.href);u.searchParams.set('v',n);history.replaceState(history.state,'',u);go(n);scrollTo({top:0,behavior:still?'auto':'smooth'})}
@@ -188,8 +204,8 @@
     const y=-this.getBoundingClientRect().top,hero=$('.mv:not([hidden])>:first-child',this),past=!hero||hero.getBoundingClientRect().bottom<innerHeight*.45
     document.body.classList.toggle('mk-top',!past&&this.isConnected)
     bar??=document.querySelector('gp-header');if(!bar?.shadowRoot)return
-    if(!bar.shadowRoot.querySelector('[data-mk]')){const s=document.createElement('style');s.dataset.mk='';s.textContent=':host{transition:top .25s}nav{transition:background .25s,box-shadow .25s}:host([data-clear]) nav{background:none;box-shadow:none}:host([data-clear=light]) nav,:host([data-clear=light]) nav .logo,:host([data-clear=light]) nav .logo[data-off]{color:#fff}:host([data-clear]) nav .brand i{background:currentColor;opacity:.4}:host([data-clear]) nav .apply{background:none;box-shadow:inset 0 0 0 1.5px currentColor}:host([data-clear=light]) nav a:hover,:host([data-clear=light]) nav button:hover{color:#fff;opacity:.8}';bar.shadowRoot.append(s)}
-    if(this.isConnected&&y<24)bar.dataset.clear='light';else delete bar.dataset.clear
+    if(!bar.shadowRoot.querySelector('[data-mk]')){const s=document.createElement('style');s.dataset.mk='';s.textContent=':host{transition:top .25s}nav{transition:background .25s,box-shadow .25s}:host([data-clear]) nav{background:none;box-shadow:none}:host([data-clear=light]) nav,:host([data-clear=light]) nav .logo,:host([data-clear=light]) nav .logo[data-off]{color:#fff}:host([data-clear]) nav .brand i{background:currentColor;opacity:.4}:host([data-clear]) nav .apply{background:none;box-shadow:inset 0 0 0 1.5px currentColor}:host([data-clear=dark]) nav .apply{color:#14171f}:host([data-clear=light]) nav a:hover,:host([data-clear=light]) nav button:hover{color:#fff;opacity:.8}';bar.shadowRoot.append(s)}
+    if(this.isConnected&&y<24)bar.dataset.clear=this.dataset.v==='1'?'dark':'light';else delete bar.dataset.clear
    }
    addEventListener('scroll',tone,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t);this.tone=tone
    const v=+new URLSearchParams(location.search).get('v');go([1,2,3].includes(v)?v:1)
