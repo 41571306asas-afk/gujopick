@@ -185,6 +185,17 @@ export function choose({want,accept,country,have}){
 const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,''),code=f=>f.toString().replace(/<\//g,'<\\/')
 // 한국어 화면은 낱말 중간에서 줄을 바꾸지 않게 되어 있다. 일본어와 중국어는 띄어쓰기가 없어 그대로 두면 화면 밖으로 나간다
 const FACE={ja:'"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP"',zh:'"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC"',tw:'"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC"'}
+// 한글 글꼴에는 한자가 일부만 들어 있어서, 그대로 두면 한 문장 안에서 한자마다 굵기와 모양이 달라진다.
+// 일본어와 중국어 글자는 기기에 있는 그 나라 글꼴로 모아 그린다. 기기에 없으면 예전처럼 다음 글꼴로 넘어간다. 영어와 숫자는 시안 글꼴 그대로다
+const CJK={
+ ja:[['HiraginoSans-W3','Hiragino Sans W3','Yu Gothic Medium','YuGothic-Medium','NotoSansCJKjp-Regular','Noto Sans CJK JP'],['HiraginoSans-W6','Hiragino Sans W6','Yu Gothic Bold','YuGothic-Bold','NotoSansCJKjp-Bold','Noto Sans CJK JP Bold'],['HiraMinProN-W3','Hiragino Mincho ProN W3','Yu Mincho Regular','YuMincho-Regular','NotoSerifCJKjp-Regular'],['HiraMinProN-W6','Hiragino Mincho ProN W6','Yu Mincho Demibold','YuMincho-Demibold','NotoSerifCJKjp-Bold']],
+ zh:[['PingFangSC-Regular','PingFang SC Regular','Microsoft YaHei','MicrosoftYaHei','NotoSansCJKsc-Regular','Noto Sans CJK SC'],['PingFangSC-Semibold','PingFang SC Semibold','Microsoft YaHei Bold','MicrosoftYaHei-Bold','NotoSansCJKsc-Bold','Noto Sans CJK SC Bold'],['STSongti-SC-Regular','Songti SC Regular','NotoSerifCJKsc-Regular','Microsoft YaHei'],['STSongti-SC-Bold','Songti SC Bold','NotoSerifCJKsc-Bold','Microsoft YaHei Bold']],
+ tw:[['PingFangTC-Regular','PingFang TC Regular','Microsoft JhengHei','MicrosoftJhengHeiRegular','NotoSansCJKtc-Regular','Noto Sans CJK TC'],['PingFangTC-Semibold','PingFang TC Semibold','Microsoft JhengHei Bold','MicrosoftJhengHeiBold','NotoSansCJKtc-Bold','Noto Sans CJK TC Bold'],['STSongti-TC-Regular','Songti TC Regular','NotoSerifCJKtc-Regular','Microsoft JhengHei'],['STSongti-TC-Bold','Songti TC Bold','NotoSerifCJKtc-Bold','Microsoft JhengHei Bold']]
+}
+const faces=l=>(CJK[l]||[]).map((f,i)=>`@font-face{font-family:${i<2?'GpHan':'GpHanSerif'};font-weight:${i%2?'550 1000':'1 549'};src:${f.map(x=>`local("${x}")`).join(',')};unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF,U+20000-3FFFF}`).join('')
+// 글꼴 목록(…,sans-serif) 맨 앞에 위 글꼴을 넣는다
+const STACK=/(?:\\?["'][^"'<>;{}\\,]+\\?["']|(?<![\w"'-])[A-Za-z][\w-]*)(?:\s*,\s*(?:\\?["'][^"'<>;{}\\,]+\\?["']|[A-Za-z-][\w-]*)){0,9}\s*,\s*(sans-serif|serif|cursive)\b/g
+const setFaces=html=>html.replace(STACK,(t,g)=>(g==='serif'?'GpHanSerif,':'GpHan,')+t)
 const css=l=>l==='en'?'html[lang] body,html[lang] body *{word-break:normal!important;overflow-wrap:break-word}':'html[lang] body,html[lang] body *{word-break:normal!important;line-break:strict;overflow-wrap:anywhere}html[lang] body :is(h1,h2,h3,p,li,a,button,span,b,strong,em,small,dt,dd,label,legend,input,select,textarea,td,th,div){letter-spacing:normal!important}@supports(word-break:auto-phrase){html[lang=ja] body,html[lang=ja] body *{word-break:auto-phrase!important}}'
 export function wear(html,{now='ko',have=[],map={},say,url='',nonce='',phone=true}={}){
  const n=nonce?` nonce="${nonce}"`:'',L=LANGS[now],to=k=>k==='ko'?'?lang=ko':'?lang='+k,list=['ko',...have]
@@ -193,7 +204,8 @@ export function wear(html,{now='ko',have=[],map={},say,url='',nonce='',phone=tru
   out=dress(html,say).html.replace(/<html\b[^>]*>/i,t=>(/\blang\s*=/i.test(t)?t.replace(/\blang\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i,'lang="'+L.html+'"'):t.replace(/>$/,' lang="'+L.html+'">'))).replace(/(<meta property="og:locale" content=")[^"]*/,'$1'+L.og)
   // 해외에서도 걸리는 번호로 바꾼다
   if(phone)out=out.replace(/(href\s*=\s*["'])(tel|sms):0(\d{8,10})(?=["'])/gi,'$1$2:+82$3')
-  head=`<style id="gp-lang-css">${css(now)}</style><script${n}>(${code(langRun)})(window,${js({l:now,m:map})},${code(speak)})</script>`
+  if(CJK[now])out=setFaces(out)
+  head=`<style id="gp-lang-css">${faces(now)}${css(now)}</style><script${n}>(${code(langRun)})(window,${js({l:now,m:map})},${code(speak)})</script>`
  }
  // 검색에는 언어마다 다른 주소로 알린다
  if(url){const at=k=>k==='ko'?url:url+'?lang='+k;head+=list.map(k=>`<link rel="alternate" hreflang="${k==='ko'?'ko':LANGS[k].html}" href="${at(k)}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${at(have.includes('en')?'en':'ko')}">`

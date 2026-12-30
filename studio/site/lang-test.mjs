@@ -59,6 +59,13 @@ await api('a',{action:'site.lang',id,step:'on',l:'en',v:false});assert((await se
 const tw=await see(key,{'accept-language':'zh-TW'});assert(tw.includes('lang="zh-Hant"')&&tw.includes('?lang=ko'));await set();assert.equal(norm(await see(key,{'accept-language':'en'})).includes('gp-lang'),false,'플랜이 끝나면 한국어만')
 // 외국어 화면에서 남긴 문의
 await set('p15');assert.equal((await call('guest',projects,{query:{lead:key,l:'en'},headers:{origin:'null','content-type':'text/plain'},body:JSON.stringify({name:'Emma',phone:'01012345678',message:'Table for 2',consent:'on'})})).status,200);const lead=(await api('a',{action:'site.leads',id})).rows[0];assert.equal(lead.lang,'en')
+// 7. 실제 번역기를 부르는 부분: 이름부터 정하고, 조각 대신 온 긴 문장은 받지 않고 다시 묻는다
+{const {translate}=await import('./lang-store.mjs'),hold=process.env.GP_LANG_STUB,ask=[];delete process.env.GP_LANG_STUB;process.env.GEMINI_API_KEY='test'
+ global.fetch=async(u,o)=>{const b=JSON.parse(o.body),L=JSON.parse(b.contents[0].parts[0].text);ask.push({L,guide:b.systemInstruction.parts[0].text});return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(L.map(x=>({i:x.i,t:x.k==='비움'&&x.c?'写真は最大3枚まで お伝えしたいことをご記入ください':x.k==='11'?'11 (Eleven)':'訳'+x.i})))}]}}]})}}
+ const out=await translate([{k:'비움',c:'사진 최대 3장 하고 싶은 말 비움'},{k:'가격 안내'}],'ja',{shop:'11',name:'11'});assert.deepEqual(out,{'비움':'訳0','가격 안내':'訳1'});assert.equal(ask.length,2);assert.deepEqual(ask[1].L,[{i:0,k:'비움'}]);assert(ask[0].guide.includes('exactly as "11", with nothing added'))
+ process.env.GP_LANG_STUB=hold;delete process.env.GEMINI_API_KEY;global.fetch=()=>{throw Error('No external requests')}}
+{const {wear}=await import('./lang.mjs'),h='<html><head><style>:root{--f:"Pretendard Variable",Pretendard,sans-serif}@font-face{font-family:"A";src:url(a)}b{font:700 15px/1.2 "Noto Serif KR",serif}</style></head><body style="font-family:\'Noto Sans KR\',sans-serif"><script>const s="font:9px \\"Jua\\",sans-serif"</script></body></html>',w=l=>wear(h,{now:l,have:['en','ja'],map:{},say:speak({l,m:{}})}).replace(/<style id="gp-lang-css">[\s\S]*?<\/style>/,'')
+ const J=w('ja');for(const x of ['--f:GpHan,"Pretendard Variable",Pretendard,sans-serif','1.2 GpHanSerif,"Noto Serif KR",serif',"font-family:GpHan,'Noto Sans KR',sans-serif",'9px GpHan,\\"Jua\\",sans-serif','@font-face{font-family:"A"'])assert(J.includes(x),x);assert(!w('en').includes('GpHan'))}
 assert(PLANS.base.langs===undefined&&PLANS.p15.langs.join()==='en'&&PLANS.p30.langs.length===4)
 fs.rmSync(stub,{force:true});Object.assign(process.env,keep)
-console.log('PASS 플랜, 번역, 고친 글 유지, 새 글만 번역, 손님 화면, 끄기, 문의 언어')
+console.log('PASS 플랜, 번역, 고친 글 유지, 새 글만 번역, 손님 화면, 끄기, 문의 언어, 번역기 응답 검사, 글꼴')
