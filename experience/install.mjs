@@ -61,7 +61,7 @@ const previewCss=previewAsset('css',read('experience/sample-tools.css'))
 const palette='/paint.js?v='+hash(read('public/paint.js'))
 let count=0
 for(const path of fs.readdirSync('public',{recursive:true})){
- if(!path.endsWith('.html')||/^(tm\.html|sales\.html|me-admin\.html|reset\.html|me-view\.html|mini-|_next\/|live\/|maker|projects\.html|buy\.html|member\.html|template-demo|original-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo|qa-|me-home\.html)/.test(path))continue // me-home은 자기 헤더와 메뉴를 쓴다
+ if(!path.endsWith('.html')||/^(tm\.html|sales\.html|me-admin\.html|reset\.html|me-view\.html|mini-|_next\/|live\/|maker|projects\.html|buy\.html|member\.html|talk\.html|template-demo|original-demo|selfdemo-|self-demo|demo-original|motion-|photo-demo|qa-|me-home\.html)/.test(path))continue // me-home은 자기 헤더와 메뉴를 쓴다
  const p='public/'+path
  let html=read(p)
  if(path==='forge13.html')html=html.replace('<html lang="ko">','<html lang="ko"><head>').replace('<header>','</head><body><header>')

@@ -18,3 +18,9 @@ assert(!plain.includes('gp-bot'));assert.equal(render(o,{...d,bot:{qa:[{q:'a',a:
 assert(!botTail(o,{...d,info:{...d.info,email:'a@b.kr',registration:'1234567890'},bot:{on:true,qa:[]}}).match(/a@b\.kr|1234567890/))
 let n=0;for(const {id} of originals()){const x=original(id),f=botFacts(x,composeOrig(x,{info:{shop:'하늘'}}));for(const i of f.items)assert(i.n&&!/NaN|undefined|object/.test(i.n+i.p+(i.d||'')),id+JSON.stringify(i));if(botKnows(f)[4][1])n++}
 console.log('PASS 켜지 않으면 화면 그대로, 가격을 읽는 견본 '+n+'종')
+// 상담창 꾸미기
+{const {images}=await import('./model.mjs'),pic='img-'+'a'.repeat(64),look={c:'#215548',bk:'photo',cover:{src:pic},photo:{src:'http://x/y'},title:'</script><b>꽃',f:'나쁨',btn:[{k:'q',q:'주차 되나요?',t:'차 댈 곳'},{k:'link',t:'나쁜',u:'javascript:alert(1)'},{k:'link',t:'인스타',u:'instagram.com/a'},{k:'price',off:true}]}
+const e={...d,bot:cleanBot({on:true,qa:[{q:'주차 되나요?',a:'뒤에 두 대요'}],look},v=>/^img-/.test(v?.src)?{src:v.src}:null).bot};assert.deepEqual(Object.keys(e.bot.look).sort(),['bk','btn','c','cover','title']);assert(images(e).includes(pic))
+const h=botTail(o,e,{nonce:'n',lead:'/l',image:s=>'/image/'+s});assert(h.includes('/image/'+pic)&&!h.includes('javascript:')&&h.split('</script>').length===2)
+const L=botFacts(o,e).look.btn;assert(L.some(x=>x.u==='https://instagram.com/a')&&!L.some(x=>x.t==='나쁜'||x.k==='price')&&L[0].t==='차 댈 곳');assert.equal(botBrain(botFacts(o,e))('차 댈 곳').text,'뒤에 두 대요')
+assert.equal(cleanBot({on:true,look:{c:'빨강'}}).bot.look,undefined);console.log('PASS 꾸민 값은 정해진 것만, 사진은 게시에 함께, 바꾼 버튼 이름도 알아듣기')}

@@ -636,3 +636,6 @@ p.pay{padding:12px 14px;border-radius:12px;background:#eef3ff;color:#33415c;font
 .pushSteps{margin:8px 0 0;padding-left:20px;line-height:1.7}
 .panel.pushAsk{display:flex!important;align-items:center;gap:12px;padding:16px 18px!important}.pushAsk>div{flex:1;min-width:0}.pushAsk b,.pushAsk small{display:block}.pushAsk .btn{flex:none;margin:0;min-height:44px;padding:0 16px}.pushAsk .meMini{flex:none;width:36px;height:36px;padding:0;background:none;border:0}
 [data-push] .warn,[data-payapp]>.warn{margin-top:10px}[data-push] .row .warn{margin-top:0}
+
+/* 손님 메뉴 맨 위의 상담함 */
+.talkGo{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:15px 18px;border:1px solid #dce1ea;border-radius:16px;background:#fff;color:inherit;text-decoration:none}.talkGo:hover{border-color:#10141f}.talkGo img{width:46px;height:46px;flex:none}.talkGo span{flex:1;min-width:0}.talkGo b{display:block;font-size:17px;font-weight:740}.talkGo small{display:block;margin:0;color:#5c667a;font-size:14.5px;line-height:1.45}.talkGo em{flex:none;padding:9px 16px;border-radius:12px;background:#2457ec;color:#fff;font-style:normal;font-size:14.5px;font-weight:680}
