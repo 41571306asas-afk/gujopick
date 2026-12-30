@@ -41,7 +41,7 @@ for(const id of ['fashion','wear-hood','wear-tailor','wear-knit','wear-used','we
 function base(S){
  const {tpl,doc:d}=S,id=d.kind==='orig'?(tpl?.id||d.tpl.id):'',P=spec(tpl,d);if(!P||P.type==='stay'||S.policy.own)return []
  if(RICH[id])return RICH[id](values(tpl,d)).map(x=>({...x,n:norm(x.n)})).filter(x=>x.n&&x.p>0)
- const by=new Map(),info=d.sections?new Map(d.data.items.map(x=>[norm(x.name),x])):new Map()
+ const by=new Map(),info=d.sections?new Map((d.data?.items||[]).map(x=>[norm(x.name),x])):new Map()
  for(const x of goods(tpl,d)){let g=by.get(x.n);if(!g){const i=info.get(x.n);by.set(x.n,g={n:x.n,p:x.p,k:x.k,d:i?.desc||'',cat:i?.group||'',all:[]})}g.p=Math.min(g.p,x.p);if(x.o!==undefined)g.all.push(x)}
  return [...by.values()].map(({all,...g})=>all.length?{...g,opts:[{n:'옵션',lead:1,v:all.map(x=>({t:x.o,p:x.p-g.p}))}]}:g)
 }
@@ -56,6 +56,11 @@ export function catalog(S,shop={},all=false){
   const lead=(x.opts||[]).filter(o=>o.lead),made=(x.opts||[]).flatMap(o=>o.v||[]),opts=[...lead,...(e.opts?.length?e.opts.map(o=>o.free?o:{...o,v:o.v.map(v=>{const d=made.find(y=>y.t===v.t);return d?{...v,...(d.c?{c:d.c}:{}),...(d.k?{k:d.k}:{})}:v})}):(x.opts||[]).filter(o=>!o.lead))].map(o=>o.free?o:{...o,v:o.v.map(v=>({...v,...(v.k?{k:pic(v.k)}:{})}))}).filter(o=>o.free||o.v.length)
   return {s,n:x.n,p:x.p,was:e.was>x.p?e.was:x.was>x.p?x.was:0,k:pics[0]||'',pics,d:e.d||x.d||'',m:x.m||'',cat:norm(e.cat||x.cat||''),tag:x.tag||'',opts,many:lead.length>0&&lead[0].v.some(v=>v.p),cut:x.cut||null,...(x.bg?{bg:x.bg}:{}),left:O.stockOf(shop,P,x.n),...(x.more?{more:x.more}:{}),off:!!(x.more?x.off:e.off),day:x.more?P.day||0:0,set:!!(e.pics?.length||e.opts?.length||e.has)}
  }).filter(x=>all||!x.off)
+}
+// 주문서와 주문 내역의 사진. 색을 골랐으면 그 색 사진을 쓴다. 상품 화면에 없는 사진은 쓰지 않는다
+export function linePics(S,lines){
+ const L=S.policy.type==='stay'?[]:catalog(S,{},true)
+ return lines.map(l=>{const x=L.find(x=>x.n===l.n),got=String(l.o||'').split(/\s*,\s*/),v=x?.opts.flatMap(o=>o.v||[]).find(v=>v.k&&got.includes(v.t)&&x.pics.includes(v.k));return {...l,k:v?.k||O.picture(S,l.k)||x?.k||''}})
 }
 // 홈페이지 색. 디자인이 쓰는 값을 그대로 읽어 단추와 상호에 쓴다
 const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]},ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
