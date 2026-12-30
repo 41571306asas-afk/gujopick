@@ -58,7 +58,7 @@ function file(name,rows){
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function accountForm(d,edit){
- const a=d.account||{},corp=a.kind==='6',rate=d.sample?'정해진 수수료':(d.rate.fee?'구조픽 수수료 3.5%(부가세 별도, 달마다 많이 팔수록 내려가요)와 ':'')+'카드 수수료 '+(d.rate.pg/100)+'%(부가세 포함)'
+ const a=d.account||{},corp=a.kind==='6',rate=d.sample?'정해진 수수료':(d.rate.fee?'ME는 판매자별로 환불액을 뺀 누적 결제액에 3.5%를 적용합니다. 1천만 원, 1억 원, 10억 원, 30억 원 초과분에는 각각 3%, 2%, 1.5%, 1%를 적용하며 매월 초기화하지 않습니다. 수수료 부가세 별도. ':'')+'카드 수수료 '+(d.rate.pg/100)+'%(부가세 포함)'
  return '<form class="box" data-form novalidate>'+(edit?'<p class="k">입금받을 계좌 바꾸기</p>':'<p style="font-size:19px;font-weight:720;letter-spacing:-.03em">계좌만 등록하면 카드로 팔 수 있어요</p><small style="margin-top:4px">손님이 결제하면 매주 금요일에 이 계좌로 입금해요.</small>')+
  '<label>누구 계좌인가요<select name="kind"><option value="0">개인, 개인사업자</option><option value="6"'+(corp?' selected':'')+'>법인</option></select></label><label>은행<select name="bank"><option value="">골라 주세요</option>'+banks.map(b=>'<option value="'+b[0]+'">'+b[1]+'</option>').join('')+'</select></label><label>계좌번호<input name="num" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="숫자만"></label><label data-person'+(corp?' hidden':'')+'>예금주 생년월일 6자리<input name="info" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 900101"></label>'+
  '<label>손님에게 보일 판매자 이름<input name="company" maxlength="40" value="'+esc(a.company||'')+'" placeholder="상호나 이름"></label><label>사업자등록번호<input name="biz" inputmode="numeric" maxlength="12" value="'+esc(a.biz||'')+'" placeholder="없으면 비워 두세요"></label>'+

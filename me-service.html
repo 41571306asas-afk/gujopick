@@ -350,7 +350,7 @@ else if(path==='/me/cases'||path==='/me/templates'){
 }
 else if(path.startsWith('/me/cases/'))detail(path.split('/')[3]);
 else if(path==='/me/features')featuresPage();
-else if(path==='/me/pricing'){$('#app').innerHTML=`<section><div class="wrap"><div class="secHead"><span class="eyebrow">PRICING</span><h1 style="font-size:clamp(34px,5vw,58px)">구조픽 ME 요금제</h1><p>기본 페이지 2개와 자동 DM은 무료예요. 플러스는 월 3,900원, 프리미엄은 월 16,900원이에요.</p></div>${pricingHTML()}<div style="height:56px"></div>${faqHTML()}</div></section>`;if(location.hash==='#premium')setTimeout(()=>document.getElementById('premium')?.scrollIntoView({block:'center'}),60)}
+else if(path==='/me/pricing'){$('#app').innerHTML=`<section><div class="wrap"><div class="secHead"><span class="eyebrow">PRICING</span><h1 style="font-size:clamp(34px,5vw,58px)">구조픽 ME 요금제</h1><p>기본 페이지 2개와 자동 DM은 무료예요. 플러스는 월 3,900원, 프리미엄은 월 16,900원이에요.</p><p>카드 판매 이용 시 ME는 판매자별로 환불액을 뺀 누적 결제액에 3.5%를 적용합니다. 1천만 원, 1억 원, 10억 원, 30억 원 초과분에는 각각 3%, 2%, 1.5%, 1%를 적용하며 매월 초기화하지 않습니다. 수수료 부가세와 PG 수수료는 별도입니다.</p></div>${pricingHTML()}<div style="height:56px"></div>${faqHTML()}</div></section>`;if(location.hash==='#premium')setTimeout(()=>document.getElementById('premium')?.scrollIntoView({block:'center'}),60)}
 else if(path==='/me/guide')guidePage();
 else home();
 </script>

@@ -215,7 +215,7 @@ async function list(){
   app.append(section)
  }
  if(d.projects.length||d.requests.some(r=>r.selling)){
-  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 각 채널의 환불액을 차감하며 채널별 한국 시간 기준 월 누적 금액으로 수수료를 계산합니다. 1천만 원, 1억 원, 10억 원, 30억 원을 넘는 부분부터 3.5% → 3% → 2% → 1.5% → 1%를 적용합니다. PG 수수료와 부가세는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
+  app.insertAdjacentHTML('beforeend',box('채널별 누적 결제액',row('ME',won(d.volume.me))+row('쇼핑몰',won(d.volume.shop))+'<small>결제 전 요청은 제외합니다. 쇼핑몰은 환불액을 뺀 주문별 결제액의 0.3%입니다. ME는 판매자별로 환불액을 뺀 누적 결제액에 3.5%를 적용합니다. 1천만 원, 1억 원, 10억 원, 30억 원 초과분에는 각각 3%, 2%, 1.5%, 1%를 적용하며 매월 초기화하지 않습니다. 수수료 부가세와 PG 수수료는 별도입니다. 실제 정산은 아직 시작되지 않았습니다.</small>'))
  }
  if(d.settlement?.length)app.insertAdjacentHTML('beforeend',box('월별 정산 내역',d.settlement.map(x=>'<div style="border-top:1px solid #ddd;padding:12px 0"><b>'+esc(x.month)+' · '+(x.channel==='me'?'ME':'쇼핑몰')+'</b>'+row('승인 금액',won(x.gross))+row('환불 금액',won(x.refunds))+row('플랫폼 수수료',won(x.platform))+row('PG 수수료·세금 차감 전 금액',won(x.before_pg))+'</div>').join('')+'<small>실제 지급액이 아닙니다. 페이플 실제 정산 자료와 대사한 후 송금합니다.</small>'))
  app.insertAdjacentHTML('beforeend','<h2>최근 주문 요청</h2>')

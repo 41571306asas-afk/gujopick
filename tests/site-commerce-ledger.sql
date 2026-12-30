@@ -22,7 +22,7 @@ begin
  blocked:=false;begin perform public.gp_checkout_v2(bs,jsonb_build_object('op','cancel','id',o1));exception when others then blocked:=true;end;if not blocked then raise exception 'cancel while pending';end if;
  rid:=gp.commerce_record_event(o1,6000000,ref);if rid<>gp.commerce_record_event(o1,6000000,ref) then raise exception 'idempotency';end if;
  perform gp.commerce_record_event(o2,6000000,ref||'-2');
- if (select sum(platform) from gp.checkout_fees where request_id in(o1,o2))<>410000 then raise exception 'tier fee';end if;
+ if (select sum(platform) from gp.checkout_fees where request_id in(o1,o2))<>36000 then raise exception 'shop 0.3% fee';end if;
  blocked:=false;begin perform gp.commerce_record_event(o2,1,ref);exception when others then blocked:=true;end;if not blocked then raise exception 'reference conflict';end if;
  d:=public.gp_checkout_commerce_v1(bs,jsonb_build_object('op','refundRequest','id',o1,'amount',3000000,'reason','테스트 부분 취소'));refund:=(d->>'id')::uuid;
  blocked:=false;begin perform public.gp_checkout_commerce_v1(xs,jsonb_build_object('op','refundDecision','id',refund,'approve',true));exception when others then blocked:=true;end;if not blocked then raise exception 'refund outsider';end if;
@@ -42,7 +42,7 @@ begin
  perform gp.commerce_hold_stock(o3);perform gp.commerce_release_stock(o3);perform gp.commerce_release_stock(o3);
  if (select available from gp.shop_items where id=item)<>1 then raise exception 'release stock';end if;
  d:=public.gp_checkout_commerce_v1(ss,'{"op":"list"}');
- if not exists(select 1 from jsonb_array_elements(d->'settlement') z where (z->>'gross')::bigint=12000000 and (z->>'refunds')::bigint=6000000 and (z->>'platform')::bigint=200000 and (z->>'before_pg')::bigint=5800000) then raise exception 'settlement %',d->'settlement';end if;
+ if not exists(select 1 from jsonb_array_elements(d->'settlement') z where (z->>'gross')::bigint=12000000 and (z->>'refunds')::bigint=6000000 and (z->>'platform')::bigint=18000 and (z->>'before_pg')::bigint=5982000) then raise exception 'settlement %',d->'settlement';end if;
  if jsonb_array_length(public.gp_checkout_commerce_v1(xs,'{"op":"list"}')->'requests')<>0 then raise exception 'privacy';end if;
  if has_function_privilege('anon','public.gp_checkout_commerce_v1(text,jsonb)','execute') or has_function_privilege('service_role','gp.commerce_record_event(uuid,bigint,text)','execute') then raise exception 'privileges';end if;
 end $$;

@@ -3,6 +3,17 @@
 // 관리자 화면의 '호스팅 만료일'은 전에 신청한 손님을 챙기는 자리라 그대로 둔다. 하나라도 못 찾거나 남으면 빌드를 멈춘다.
 import {BASE,DOMAIN} from './order-copy.mjs'
 const won=n=>n.toLocaleString('ko-KR')+'원'
+// 이 계산기의 선택 항목만 기본 해제한다. 묶음 구조가 바뀌면 검토 전 빌드를 중단한다.
+export function defaultsOff(js){
+ const anchor='q=99000+(c?29000:0)',at=js.indexOf(anchor)
+ const start=js.lastIndexOf('function ',at)
+ if(at<0||start<0||at-start>5000||at!==js.lastIndexOf(anchor))throw Error('계산기 위치 확인 필요')
+ const before=js.slice(start,at)
+ const options=[...before.matchAll(/\[([$\w]+),[$\w]+\]=(?:[$\w]+\.)?useState\((!0|true)\)/g)]
+ if(options.length!==2)throw Error('플레이스와 리뷰 기본 선택을 확인하세요: '+options.length)
+ const changed=before.replace(/(\[[$\w]+,[$\w]+\]=(?:[$\w]+\.)?useState\()(!0|true)\)/g,'$1!1)')
+ return js.slice(0,start)+changed+js.slice(at)
+}
 export function homeCopy(js){
  const base=won(BASE),domain='연 '+won(DOMAIN),first=won(BASE+DOMAIN)
  const swap=(a,b,n=1)=>{const k=js.split(a).length-1;if(k!==n)throw Error('메인 문구를 '+n+'곳에서 찾아야 하는데 '+k+'곳입니다: '+a.slice(0,80));js=js.replaceAll(a,()=>b)}
@@ -19,9 +30,11 @@ export function homeCopy(js){
  // 비용 계산기: 호스팅 단추를 없애고 도메인만 남긴다
  swap('{label:"호스팅 맡기기 (운영비 연 39,000원)",sub:"제작비와 별도 · 첫 해부터 매년",active:a,toggle:()=>i((F)=>!F)},','')
  swap('q=99000+(a?39000:0)+(c?29000:0)','q=99000+(c?29000:0)')
- swap('홈페이지 제작비 99,000원에, 호스팅과 도메인은 맡기실 때만 더해 첫 결제에 들어가는 돈을 항목별로 보여드립니다.',`홈페이지 제작비는 ${base} 한 번이고 월 이용료는 없습니다. 도메인은 맡기실 때만 더해 첫 결제에 들어가는 돈을 항목별로 보여드립니다.`)
+ swap('홈페이지 제작비 99,000원에, 호스팅과 도메인은 맡기실 때만 더해 첫 결제에 들어가는 돈을 항목별로 보여드립니다.',`기본 제작비는 ${base}(부가세 포함) 한 번이며 기본 월 이용료는 없습니다. 도메인 대행과 부가서비스는 선택입니다. 만들기·편집·비공개 미리보기는 무료입니다. 최초 공개부터 24시간 무료이며 사업자번호당 1회, 번호가 없으면 1인 1회입니다. 만료되면 주소가 닫히고 결제하면 같은 주소와 내용으로 다시 열립니다.`)
  swap(')의 비중입니다. 호스팅·도메인을 모두 맡기면 홈페이지 구성은 167,000원입니다.',`)의 비중입니다. 도메인 대행까지 맡기면 홈페이지 구성은 ${first}입니다.`)
  swap('홈페이지 제작비 99,000원에 호스팅 ${a?"맡김(연 39,000원)":"선택 안 함"}, 도메인','홈페이지 제작비 99,000원, 도메인')
+ js=defaultsOff(js)
+ js=js.replaceAll('부가세 별도일 수 있으며','홈페이지 제작비는 부가세 포함이며').replaceAll('부가세 별도일 수 있습니다','홈페이지 제작비는 부가세 포함입니다')
  // 약관. 전에 호스팅을 결제한 손님의 환불 기준은 남긴다
  swap('호스팅(연 39,000원)과 도메인 대행(연 29,000원)은 선택 사항이며, 맡기실 때만 별도로 청구됩니다.',`홈페이지를 열어 두는 월 이용료는 없습니다. 도메인 대행(${domain})은 선택 사항이며, 맡기실 때만 별도로 청구됩니다.`)
  swap(' 호스팅은 남은 기간을 날짜로 계산해 환불합니다.',' 전에 호스팅을 결제하신 경우에는 남은 기간을 날짜로 계산해 환불합니다.')

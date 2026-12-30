@@ -58,7 +58,7 @@ v=await api('guest',{op:'act',act:'cancel',id:r.id,token:r.token,reason:'작아�
 v=await api('guest',{op:'act',act:'confirm',id:r.id,token:r.token});assert.equal(v.state,'closed');await api('a',{op:'do',site:A.id,id:r.id,act:'refund',amount:1000},409)
 console.log('PASS 결제, 다시 결제, 응답 끊김, 취소, 배송, 반품 요청, 구매 확정')
 // 5. 수수료와 정산
-assert.equal(F.platform(0,100000),3500);assert.equal(F.platform(9950000,100000),1750+1500);assert.equal(F.platform(0,10000000),350000);assert.deepEqual(F.split(0,100000,300),{fee:3500,vat:350,pg:3000,due:93150})
+assert.equal(F.platform(0,100000),300);assert.equal(F.platform(9950000,100000),300);assert.equal(F.platform(0,10000000),30000);assert.deepEqual(F.split(0,100000,300),{fee:300,vat:30,pg:3000,due:96670});assert.equal(F.platform(9950000,100000,true),3250)
 {const s=await api('a',{op:'order',site:A.id,id:r.id});assert.equal(s.fee.fee,F.platform(s.fee.base,s.total));assert.equal(s.fee.due,s.total-s.fee.fee-s.fee.vat-s.fee.pg)
  await api('a',{op:'office'},403);await api('a',{op:'close'},403);let of=await api('owner',{op:'office'});assert.equal(of.next.length,1);assert.equal(of.next[0].net,s.fee.due);assert.equal(of.next[0].account,null)
  await api('a',{op:'setup',site:A.id,account:{bank:'국민은행',no:'123',name:'김판매'}},400);const b=await api('a',{op:'setup',site:A.id,account:{bank:'국민은행',no:'123-456-789012',name:'김판매'}});assert.equal(b.account.no,'********9012');assert.equal(b.money.ready,s.fee.due)
