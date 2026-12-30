@@ -44,6 +44,7 @@ const cta={label:'{action}',to:'inquiry'},TEXT={
  story:[{title:'{cStory}',body:'{cBody}',image:'store',cta},{title:'{cBannerOne}',body:'{cTrust}',image:'detail',cta},{title:'{cBannerTwo}',body:'{cSceneTwo}',image:'scene3',cta}],banner:[{title:'{cBand}',cta},{title:'{cTrust}',cta}],panel:[{title:'{cSceneOne}',body:'{cSceneTwo}',cta,image:'scene2'},{title:'{cBand}',body:'{cTrust}',cta,image:'scene3'}],
  inquiry:[{title:'{cInquiry}',body:'{cInquiryLead}',done:'접수했습니다. 확인 후 연락드리겠습니다.'}],visit:[{title:'{visit}',image:'store'}]}
 const NEXT={items:['items','gallery','price','steps'],gallery:['gallery','items','price'],steps:['steps','quick','faq'],quick:['quick','steps','price'],notices:['notices','faq'],reviews:['reviews','gallery'],board:['board','price'],faq:['faq'],story:['story'],banner:['banner'],panel:['panel','banner'],price:['price','board'],inquiry:['inquiry','banner'],visit:['visit'],video:['panel','story']}
+const HIDDEN={'steps/row':['image'],'board/tape':['image'],'quick/tiles':['image'],'quick/zone':['oneImage','twoImage']}
 const EXTRA={icons:{title:'무엇을 찾으시나요?'},ways:{title:'물어볼 게 있다면'}}
 const look=(t,x,i)=>({items:x.k==='poster'?'poster':x.s?'shelf':x.c===1?'list':x.ca==='c'?'round':x.c>=4&&x.st!=='plain'?'course':'grid',gallery:x.s?(x.c===1?'stage':'strip'):x.c>=5?'mosaic':x.r==='3/4'||x.r==='4/5'?'look':'cards',steps:x.c>=3||x.c===1?'row':'cards',quick:x.bg==='dark'&&x.k!=='mix'?'zone':'tiles',story:x.f!==undefined&&x.w?'half':'split',banner:'band',panel:x.al==='c'?'center':i%2?'right':'full',board:x.k==='tape'?'tape':'flow',price:'sheet',inquiry:'form',visit:'split',faq:x.k==='chat'?'chat':'fold',notices:'list',reviews:'cards'}[t])
 export function referPackage(spec){
@@ -54,7 +55,9 @@ export function referPackage(spec){
    if(mix&&x.k!=='mix'||used.icons&&x.k==='line')return}
   // 앞에 이미 금액이 보이는 목록이 있으면 빈자리를 가격표로 또 채우지 않는다
   const pick=(NEXT[t]||[t]).find(k=>(used[k]||0)<TEXT[k].length&&!(k==='price'&&k!==t&&goods));if(!pick)return;const i=used[pick]||0;used[pick]=i+1
-  const same=pick===t,y=same?x:{bg:x.bg,al:x.al,p:x.p,c:x.c,m:x.m,r:x.r,st:x.st,ca:x.ca,s:x.s},cx=cleanX(y);made.push({id:pick==='quick'&&used.icons?'tiles':pick+(i?i+1:''),type:pick,variant:look(pick,y,i),...(cx?{x:cx}:{}),d:structuredClone(TEXT[pick][i])})}
+  const same=pick===t,d=structuredClone(TEXT[pick][i]),y=same?x:{bg:x.bg,al:x.al,p:x.p,c:x.c,m:x.m,r:x.r,st:x.st,ca:x.ca,s:x.s},cx=cleanX(y);made.push({id:pick==='quick'&&used.icons?'tiles':pick+(i?i+1:''),type:pick,variant:look(pick,y,i),...(cx?{x:cx}:{}),d});
+  // 이 모양에서 보이지 않는 사진 자리는 비워, 업종 사진이 보이는 자리에 먼저 가게 한다
+  for(const k of HIDDEN[pick+'/'+made.at(-1).variant]||[])delete d[k]}
  for(const {t,x} of plan){const last=made.at(-1);if(last&&last.type===t&&/^(banner|inquiry|visit)$/.test(t))continue;put(t,x||{})}
  const has=t=>made.some(s=>s.type===t),tail=[];if(!has('items'))made.splice(Math.min(1,made.length),0,...(()=>{const n0=made.length;put('items',{c:3,m:2,st:ref.sh?'up':ref.ln?'line':'plain'});return made.splice(n0)})())
  if(!has('gallery')&&made.length<6)put('gallery',{c:3,m:2});for(const t of ['faq','inquiry','visit'])if(!has(t))put(t,{})
