@@ -97,3 +97,4 @@ label{display:block;margin-top:14px;font-size:14px}input:not([type=checkbox]),te
 @media(max-width:760px){.scan,.test form div{display:block}.scan .sample{margin:20px auto 60px;rotate:0deg}.test button{max-width:none;margin-top:10px}}
 .asks{display:grid;gap:12px}.asks .ask{justify-content:space-between}
 article .edit{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;border-radius:14px;background:#edf4ff;color:#1754da;font-size:16px;font-weight:750;letter-spacing:-.03em;text-decoration:none}article .edit:hover{background:#205ef4;color:#fff}
+.sample-index{margin-top:64px}.sample-index h2{margin:0 0 18px;font-size:24px;letter-spacing:-.04em}.sample-index .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0}.sample-index .tags a{background:#f1f5fb;border-radius:9px;padding:8px 13px;font-size:15px;line-height:1.4;color:#2b3c5c;text-decoration:none}.sample-index .tags a:hover{background:#dfe9fb}

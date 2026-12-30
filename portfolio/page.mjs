@@ -3,6 +3,7 @@
 // 세로 영상은 tall:true를 붙인다. 대표 이미지는 720x1280, 미리보기는 540x960
 import {logos} from './identity.mjs'
 import {GROUPS} from '../studio/showcase.mjs'
+import {sampleIndex} from '../seo/pages.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 const categories=[
@@ -48,7 +49,7 @@ async function gallery(works,esc,fee,groups){
  <div class="tabs${examples?' sample-tabs':''}">${tabs.map((k,i)=>`<button data-type="${esc(k)}" aria-pressed="${!i}">${EMOJI[k]||''}${k} <sup>${works.filter(w=>!i||(w.groups||[w.type]).includes(k)).length}</sup></button>`).join('')}</div>
  <select aria-label="업종 선택"><option value="">업종 전체</option>${[...new Set(works.map(w=>w.kind))].map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>
  <div class="grid">${works.map(card).join('')}</div><p role="status" id="empty" hidden>선택한 업종의 ${examples?'견본':'작품'}이 없습니다. <button>필터 초기화</button></p>
- <p class="legal">${examples?`${esc(fee)}　<a href="/industry-homepage">업종별 홈페이지 제작 안내 ↗</a>`:`콘셉트 시안에 표시된 가격은 예시입니다. ${esc(works.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.`}</p></section>
+ <p class="legal">${examples?`${esc(fee)}　<a href="/industry-homepage">업종별 홈페이지 제작 안내 ↗</a>`:`콘셉트 시안에 표시된 가격은 예시입니다. ${esc(works.filter(v=>v.concept).map(v=>v.name).join(', '))} 영상은 해당 브랜드의 의뢰로 제작하거나 집행한 공식 광고가 아닙니다. 각 상표는 해당 회사에 귀속됩니다.`}</p>${examples?'<div class="sample-index">'+sampleIndex(esc)+'</div>':''}</section>
  <section class="cta"><div class="wrap">${examples?'<h2>마음에 드는 견본으로<br><em>우리 가게 홈페이지</em>를 만들어 보세요.</h2><div class="asks"><a class="ask" href="/maker.html#/new">직접 만들어 보기 <i>↗</i></a><a class="ask" href="/contact">제작 맡기기': '<h2>다음 포트폴리오는<br><em>당신의 브랜드</em>가 될 차례입니다.</h2><a class="ask" href="/contact">제작 상담 신청하기'} <i>↗</i></a>${examples?'</div>':''}</div></section>
 `
 }
