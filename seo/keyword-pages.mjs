@@ -1,6 +1,10 @@
 // 많이 찾는 말마다 한 쪽씩 쓰는 안내. 서로 같은 내용을 되풀이하지 않게, 그 말을 찾는 사람이 궁금해하는 것만 적는다. 없는 기능은 적지 않는다.
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import {SAMPLES} from '../studio/showcase.mjs'
 import {allTrades} from './trades.mjs'
+// 포트폴리오 사진은 빌드할 때 이름이 바뀐다(portfolio/page.mjs). 같은 방법으로 새 이름을 구한다.
+const still=name=>'/assets/portfolio-'+name+'-'+createHash('sha256').update(fs.readFileSync('portfolio/'+name+'.webp')).digest('hex').slice(0,10)+'.webp'
 export function keywordPages({publish,esc,a,crumb,frame,design,qa,cost,fee}){
  const P=t=>'<p>'+esc(t)+'</p>',UL=L=>'<ul>'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>',ST=L=>'<ol class="st">'+L.map(([t,d])=>'<li><b>'+esc(t)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ol>',DL=L=>'<dl class="in">'+L.map(([t,d])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(d)+'</dd></div>').join('')+'</dl>'
  const table=(H,R)=>'<div class="tb"><table><thead><tr>'+H.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr>'+r.map((t,i)=>i?'<td>'+esc(t)+'</td>':'<th scope="row">'+esc(t)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -34,7 +38,7 @@ export function keywordPages({publish,esc,a,crumb,frame,design,qa,cost,fee}){
  page('/video-making',{name:'영상제작',h1:'영상제작',sub:'광고 영상부터 릴스 편집까지',title:'영상제작 · 광고 영상, 브랜드 영상, 릴스와 쇼츠 편집',
   desc:'가게와 브랜드 영상제작을 준비한다면 길이, 비율, 쓸 곳부터 정하세요. 구조픽이 만든 광고 영상 예시와 릴스·쇼츠 편집 비용 29,000원, 촬영본 준비 방법을 정리했습니다.',
   lead:'영상은 어디에 틀지부터 정하면 길이와 비율이 따라 정해집니다. 찍어 둔 영상이 있으면 편집만, 없으면 사진과 글자로도 만들 수 있습니다.',
-  cta:['/portfolio#video-ads','만든 영상 보기'],alt:['/contact','영상 제작 문의'],hero:'<figure class="ph1"><img src="/portfolio/osaka.webp" alt="구조픽이 편집한 오사카 여행 시네마틱 영상 장면" width="1280" height="720" fetchpriority="high"></figure>',photo:'/portfolio/osaka.webp',
+  cta:['/portfolio#video-ads','만든 영상 보기'],alt:['/contact','영상 제작 문의'],hero:'<figure class="ph1"><img src="'+still('osaka')+'" alt="구조픽이 편집한 오사카 여행 시네마틱 영상 장면" width="1280" height="720" fetchpriority="high"></figure>',photo:'/portfolio/osaka.webp',
   body:S('쓸 곳에 맞는 영상',table(['쓰는 곳','비율','알맞은 길이','먼저 정할 것'],[['인스타그램 릴스, 유튜브 쇼츠','세로 9:16','15~30초','첫 2초에 보여 줄 장면'],['홈페이지 첫 화면','가로 16:9','10~20초, 소리 없이','글자가 올라갈 자리'],['유튜브, 매장 화면','가로 16:9','20~60초','소리 없이도 뜻이 통하는 자막'],['행사장 화면','장소에 맞춤','되풀이 재생','멀리서 보이는 글자 크기']]))+
    S2('구조픽이 만드는 영상',P('글자와 도형이 움직이는 영상, 3D 캐릭터 영상, 실제 촬영본을 이어 붙인 시네마틱 영상, AI로 만든 장면을 다듬은 영상을 만들어 왔습니다. 포트폴리오의 브랜드 영상은 의뢰받은 광고가 아니라 직접 기획한 콘셉트 작업입니다.')+P('제품이 주인공이면 그림보다 실제 제품이 나오는 장면을 먼저 권합니다.'),'<div><h3>비용</h3>'+UL(['릴스·쇼츠 편집: 건당 29,000원','월 8개 패키지: 매달 149,000원','광고 영상, 브랜드 영상: 길이와 장면 수를 듣고 견적'])+'</div>')+
    S('촬영본을 보내기 전에',ST([['세로와 가로를 나눠 찍기','나중에 잘라 쓰면 얼굴이나 제품이 잘립니다.'],['한 장면을 5초 이상','시작과 끝에 여유가 있어야 자연스럽게 이어집니다.'],['밝은 쪽을 등지지 않기','창문이나 조명이 제품을 비추게 섭니다.'],['꼭 들어갈 글자 적기','상호, 가격, 날짜는 글로 따로 보내 주세요.']]))+
