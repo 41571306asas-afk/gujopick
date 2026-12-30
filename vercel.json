@@ -1286,7 +1286,7 @@
       ]
     },
     {
-      "source": "/(sales|tm|projects|me-admin|maker-admin|reset).html",
+      "source": "/(sales|tm|projects|me-admin|maker-admin|reset|talk).html",
       "headers": [
         {
           "key": "X-Frame-Options",

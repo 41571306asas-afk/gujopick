@@ -631,7 +631,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=7"></script><script src="/me-goods.js?v=3"></script><script src="/me-templates.js?v=me6"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=17"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=20"><\/script>')</script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=18"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=20"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -2974,6 +2974,16 @@ function attachCRM(card,r,handle,rows,refresh){
  })
 }
 
+// 손님 메뉴 맨 위에 상담함으로 가는 칸
+function talkCard(pane){
+ const at=(location.hostname==='me.gujo.me'?'https://gujo.me':'')+'/talk.html',c=document.createElement('a');c.className='talkGo';c.href=at
+ c.innerHTML='<img src="/assets/ic1/chat.webp" width="144" height="144" alt=""><span><b>상담함</b><small>페이지에 상담창을 켜면 손님과 바로 이야기할 수 있어요</small></span><em>열기</em>'
+ pane.before(c);document.querySelectorAll('.talkGo').forEach(x=>{if(x!==c)x.remove()})
+ fetch((location.hostname==='me.gujo.me'?'https://gujo.me':'')+'/api/talk',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:'{"op":"inbox"}'}).then(r=>r.json()).then(r=>{
+  if(!r.rooms||!c.isConnected)return;const n=r.talks.filter(t=>t.mode==='wait'||t.unread&&t.mode!=='end'||t.want&&!t.want.done).length,on=r.rooms.some(x=>x.kind==='site'||x.conf?.on)
+  c.querySelector('small').textContent=n?'답을 기다리는 상담이 '+n+'건 있어요':on?'새로 기다리는 상담은 없어요':'페이지에 상담창을 켜면 손님과 바로 이야기할 수 있어요';if(!on&&!n){c.href=at+'?tab=set';c.querySelector('em').textContent='켜기'}
+ }).catch(()=>{})
+}
 function setupDash(){syncStudio();
  siteMenu()
  for(const tab of document.querySelectorAll('[data-dash]')){
@@ -2985,7 +2995,7 @@ function setupDash(){syncStudio();
  $('metricPanel').hidden=dashView!=='stats'
  $('ownerTools').hidden=dashView==='stats'
  const pane=document.createElement('div');$('ownerTools').replaceChildren(pane)
- if(dashView==='inbox')businessDashboard(pane,known)
+ if(dashView==='inbox'){businessDashboard(pane,known);talkCard(pane)}
  if(dashView==='growth')growth(pane,known,igChannelBack)
  if(dashView==='team')teamPanel(pane,known)
 }
@@ -3054,6 +3064,15 @@ function paint(s){
  if(s.ink&&root.classList.contains("minimal"))root.querySelector(".hero").style.background="transparent"
  if(s.pop)root.querySelector('.star').style.color=s.pop
  designPaint(root,s)
+}
+// 상담창. 사장님이 상담함에서 켠 페이지에만 단추가 생긴다
+async function talkBox(slug){
+ if(window.top!==window)return
+ try{
+  const r=await(await fetch('/api/talk?me='+encodeURIComponent(slug))).json();if(!r.on)return
+  const m=await import('/maker/bot-view.mjs')
+  m.botRun(window,r.facts,m.botBrain,{color:'#1f62f2',talk:{u:'/api/talk',me:slug,save:'gp-talk:'+slug,photo:r.photo}})
+ }catch{}
 }
 function track(slug){
  if(demo||window.top!==window||/bot\b|crawler|spider|headlesschrome|preview/i.test(navigator.userAgent))return
@@ -3303,7 +3322,7 @@ if(pub){
  }
  const embedded=$('gpDocument')
  ;(embedded?Promise.resolve({doc:JSON.parse(embedded.textContent)}):api('read',{h:slug.toLowerCase()})).then(({doc})=>{
- if(doc){show(doc);track(slug.toLowerCase());marketing(doc,slug.toLowerCase());payReturn()}
+ if(doc){show(doc);track(slug.toLowerCase());marketing(doc,slug.toLowerCase());payReturn();talkBox(slug.toLowerCase())}
  else $('screen').innerHTML='<div class="info"><h2>공개된 프로필이 없어요.</h2><a class="btn wide" href="/me">내 프로필 만들기</a></div>'
  }).catch(()=>{$('screen').innerHTML='<div class="info">불러오지 못했어요. <a href="">다시 시도</a></div>'})
  return
