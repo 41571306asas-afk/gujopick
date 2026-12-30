@@ -84,7 +84,7 @@
   $('form',root).onsubmit=e=>{e.preventDefault();location.href=make(word,pick)}
   size();show(0)
   // 손대기 전에는 한 바퀴만 저절로 바뀐다.
-  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||stage.getBoundingClientRect().bottom<200)return;if(++n>=FIRST.length){clearInterval(auto);return show(0)}show(n)},phone?5600:4800)}
+  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||stage.getBoundingClientRect().bottom<200||!$('.pane.on',screen))return;if(++n>=FIRST.length){clearInterval(auto);return show(0)}show(n)},phone?5600:4800)}
   return stop
  }
 
@@ -160,7 +160,7 @@
   if(!phone&&!still)hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;for(const [k,v] of [['--px',-x*18],['--py',-y*10],['--rx',x*34]])hero.style.setProperty(k,v.toFixed(1)+'px')},{passive:true})
   Promise.all([document.fonts.load('800 80px Pretendard','꽃집').catch(()=>{}),lit.decode().catch(()=>{})]).then(()=>{draw();new ResizeObserver(draw).observe(wall)})
   show(0,true)
-  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||hero.getBoundingClientRect().bottom<260||hero.offsetParent===null)return;if(++n>=6){clearInterval(auto);return show(0)}show(n)},7000)}
+  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||hero.getBoundingClientRect().bottom<260||hero.offsetParent===null||!$('.on',screen))return;if(++n>=6){clearInterval(auto);return show(0)}show(n)},7000)}
   return stop
  }
 
