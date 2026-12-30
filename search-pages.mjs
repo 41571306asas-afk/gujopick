@@ -353,7 +353,7 @@ write('llms-full.txt',read('llms-full.txt')+'\n## 구조픽 ME 실사용 가이�
 GlobalFonts.register(fs.readFileSync('public/mini-title.woff2'),'GpLatin')
 const shareMark=await loadImage('brand/share-mark.png')
 // 아직 public 으로 옮기기 전인 사진은 원본 폴더에서 읽는다. 어디에도 없으면 글자만 있는 카드로 만든다.
-const find=u=>u&&['public'+u,u.slice(1)].find(f=>fs.existsSync(f))
+const find=u=>u&&['public'+u,u.slice(1),u.replace(/^\/sites\/([^/]+)\/card/,'site-cards/$1')].find(f=>fs.existsSync(f))
 for(const page of pages){
  const picture=find(page.photo)
  const c=createCanvas(1200,630),g=c.getContext('2d')

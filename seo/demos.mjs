@@ -9,6 +9,8 @@ import {pageOf,j} from './trades.mjs'
 import {demoURL,pic,phonePic} from './pages.mjs'
 const O='https://gujo.me',X=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const read=f=>fs.readFileSync('public/'+f,'utf8'),write=(f,s)=>fs.writeFileSync('public/'+f,s),full=u=>/^https?:/.test(u)?u:O+u
+// 견본마다 화면을 굴리는 방식이 다르다. 안쪽 상자를 굴리는 견본은 그 상자의 맨 끝에, 나중에 그려지는 견본은 본문 뒤에 안내를 둔다. 다른 화면 안에 끼워 보여 줄 때는 뺀다.
+const PLACE=`(()=>{const a=document.getElementById("gp-about");if(self!==top)return a.remove();const big=e=>{const o=getComputedStyle(e).overflowY;return (o==="auto"||o==="scroll")&&e.clientHeight>innerHeight*.6&&e.clientWidth>innerWidth*.8&&e.scrollHeight>e.clientHeight*2.2};const f=()=>{const d=document.documentElement;if(d.scrollHeight-(a.parentNode===document.body?a.offsetHeight:0)<=innerHeight+40){const box=[...document.querySelectorAll("body *")].find(e=>!a.contains(e)&&big(e));if(box){if(box.lastElementChild!==a)box.append(a);a.style.display="block";return}a.style.display="none";return}a.style.display="block";const l=[...document.body.children].filter(e=>e!==a&&e.offsetHeight>0&&getComputedStyle(e).position!=="fixed").pop();if(l&&a.compareDocumentPosition(l)&4)document.body.append(a)};f();addEventListener("load",()=>{f();for(const t of [400,1200,3000])setTimeout(f,t)})})()`
 export const demoTitle=id=>{const w=wordsOf(id);return w.main+' 사이트 시안 '+CARDS[makerId(id)].name+' · '+w.main+' 홈페이지 제작 | 구조픽'}
 export function installDemos({links=''}={}){
  const rows=[],lines=[]
@@ -34,7 +36,7 @@ export function installDemos({links=''}={}){
   const about='<aside id="gp-about" aria-label="이 시안 안내" style="all:initial;display:block;position:relative;z-index:1;box-sizing:border-box;width:100%;background:#fff;color:#3d4a5f;font:16px/1.7 \'Pretendard Variable\',Pretendard,system-ui,sans-serif;letter-spacing:-.02em;padding:34px max(22px,calc((100vw - 1100px)/2)) 112px;word-break:keep-all">'+
    '<strong style="all:unset;display:block;font-weight:700;font-size:20px;color:#172033;margin-bottom:8px">구조픽이 만든 '+X(w.main)+' 홈페이지 제작 시안입니다</strong>'+
    '<span style="display:block;max-width:760px;margin-bottom:16px">'+X(f.desc+' 상호와 가격, 연락처는 예시이고, '+[w.main,...w.also.slice(0,3)].join(', ')+' 업종에 맞춰 사진과 글을 바꿔 쓸 수 있습니다.')+'</span>'+
-   link('/examples/'+id,'이 시안 자세히 보기')+link('/maker.html#/new/'+makerId(id),'이 디자인으로 만들기')+(T?link(T.url,T.short+' 홈페이지 제작 안내'):'')+link('/examples','견본 '+SAMPLES.length+'종 보기')+'</aside><script>(()=>{const a=document.getElementById("gp-about");if(self!==top)return a.remove();const f=()=>{const l=[...document.body.children].filter(e=>e!==a&&e.offsetHeight>0&&getComputedStyle(e).position!=="fixed").pop();if(l&&a.compareDocumentPosition(l)&4)document.body.append(a)};new MutationObserver(f).observe(document.body,{childList:true});addEventListener("load",f)})()</script>'
+   link('/examples/'+id,'이 시안 자세히 보기')+link('/maker.html#/new/'+makerId(id),'이 디자인으로 만들기')+(T?link(T.url,T.short+' 홈페이지 제작 안내'):'')+link('/examples','견본 '+SAMPLES.length+'종 보기')+'</aside><script>'+PLACE+'</script>'
   const rest=html.slice(end),low=rest.toLowerCase(),at=[low.lastIndexOf('</body>'),low.lastIndexOf('</html>'),rest.length].find(n=>n>0)
   html=head+rest.slice(0,at)+about+rest.slice(at)
   if((html.match(/<title[\s>]/gi)||[]).length!==1||(html.match(/rel="canonical"/g)||[]).length!==1)throw Error('견본 화면 머리말이 겹칩니다: '+file)
