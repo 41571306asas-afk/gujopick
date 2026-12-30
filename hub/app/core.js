@@ -185,7 +185,7 @@ export function makeCore(kind, db, { hold = false } = {}) {
   // ---------- 거래 진행 ----------
   const dealView = async (c, d) => {
     const side = mine(c, d), [v, u, rv] = await Promise.all([db.get('vendors', d.vendor), db.get('members', d.user), db.get('reviews', d.id)]), f = flowOf(d), s = f[d.step], open = d.state !== 'wait' && side, name = u?.name || '탈퇴한 회원'
-    return { ...d, side, flow: f.map(x => ({ k: x.k, n: x.n })), now: d.state === 'on' && s && !d.fight ? { k: s.k, by: s.by, btn: s.btn, need: s.need || [], say: side === 'vendor' ? s.v : s.u, photo: s.photo, file: s.file, re: s.re, auto: s.by === 'user' && d.step === f.length - 1 ? autoAt(d, (await conf()).auto) : 0 } : null, v: card(v), vphone: open ? v?.phone || '' : '', uname: side === 'user' || open ? name : mask(name), uphone: open && side !== 'user' ? u?.phone || '' : '', review: rv && !rv.gone ? rv : null }
+    return { ...d, pt: undefined, side, flow: f.map(x => ({ k: x.k, n: x.n })), now: d.state === 'on' && s && !d.fight ? { k: s.k, by: s.by, btn: s.btn, need: s.need || [], say: side === 'vendor' ? s.v : s.u, photo: s.photo, file: s.file, re: s.re, auto: s.by === 'user' && d.step === f.length - 1 ? autoAt(d, (await conf()).auto) : 0 } : null, v: card(v), vphone: open ? v?.phone || '' : '', uname: side === 'user' || open ? name : mask(name), uphone: open && side !== 'user' ? u?.phone || '' : '', review: rv && !rv.gone ? rv : null }
   }
   const autoAt = (d, n) => n ? (d.up || d.at) + n * DAY : 0
   OPS.deal = async (c, b) => { const d = await get('deals', b.id); need(mine(c, d) && !(c.vid && d.state === 'wait' && !d.pay), '볼 수 없는 거래예요.', 403); return dealView(c, d) }

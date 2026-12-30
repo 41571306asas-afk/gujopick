@@ -7,7 +7,7 @@
   ['활용사례','/me/cases'],['템플릿','/me/templates'],['기능','/me/features'],['요금제','/me/pricing'],['사용 가이드','/me/guide'],['내 페이지 관리','/me/editor#dashboard'],
   ['미니 프로필','/profile'],['실사네컷','/photo'],['홈페이지 제작','/'],['제작 상담','/contact']
  ]:[
-  ['홈페이지 만들기','/maker.html#/new'],['내 홈페이지','/maker.html'],
+  ['홈페이지 만들기','/maker.html#/new'],['내 홈페이지','/maker.html'],['웹플랫폼 만들기','/platform'],
   ['제작 상담','/contact'],['제작 서비스','/services'],['홈페이지 견본','/examples'],['포트폴리오','/portfolio'],['AI 무료진단','/diagnosis'],
   ['네이버 플레이스','/services/place-setup'],['상세페이지','/services/detail-page'],['로고 디자인','/services/logo'],['릴스·쇼츠','/services/reels'],
   ['구조픽 포토','/menu-photo'],['구조픽 ME','/me'],['실사네컷','/photo'],['미니 프로필','/profile'],['가격표','/pricing'],['월 구독','/#subscription'],
