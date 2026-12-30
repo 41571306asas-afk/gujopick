@@ -38,7 +38,7 @@ export async function arrive() {
 }
 // ---------- 위쪽 띠: 무료로 여는 동안의 안내와, 역할이 여럿인 사람의 화면 바꾸기 ----------
 export function bar(role) {
-  const w = S.who || {}, r = [['user', '손님 화면'], w.me?.vid && ['vendor', S.K.w.seller + ' 화면'], w.admin && ['admin', '운영자 화면']].filter(Boolean), trial = !LIVE.look && !LIVE.paid && LIVE.until ? `<p class="trialb">무료로 열어 둔 플랫폼이에요. 남은 시간 <b class="tn" data-until="${Date.parse(LIVE.until)}">${left(Date.parse(LIVE.until))}</b></p>` : ''
+  const w = LIVE.look ? {} : S.who || {}, r = [['user', '손님 화면'], w.me?.vid && ['vendor', S.K.w.seller + ' 화면'], w.admin && ['admin', '운영자 화면']].filter(Boolean), trial = !LIVE.look && !LIVE.paid && LIVE.until ? `<p class="trialb">무료로 열어 둔 플랫폼이에요. 남은 시간 <b class="tn" data-until="${Date.parse(LIVE.until)}">${left(Date.parse(LIVE.until))}</b></p>` : ''
   document.documentElement.classList.toggle('nobar', r.length < 2 && !trial)
   return `${trial}${r.length > 1 ? `<div class="bar"><div class="roles" role="group" aria-label="화면 바꾸기">${r.map(([k, t]) => `<button ${act('role', k)} aria-pressed="${role === k}"${role === k ? ' class="on"' : ''}>${e(t)}</button>`).join('')}</div></div>` : ''}`
 }
