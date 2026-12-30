@@ -160,6 +160,7 @@
           "enum": [
            "wide",
            "duo",
+           "open",
            "plain",
            "trade",
            "lookup",
@@ -232,6 +233,8 @@
          "variant": {
           "enum": [
            "zone",
+           "icons",
+           "ways",
            "tiles"
           ]
          },
@@ -296,6 +299,7 @@
          },
          "variant": {
           "enum": [
+           "tape",
            "flow"
           ]
          },
@@ -349,6 +353,7 @@
            "course",
            "round",
            "grade",
+           "poster",
            "grid",
            "list"
           ]
@@ -561,6 +566,7 @@
          },
          "variant": {
           "enum": [
+           "chat",
            "fold"
           ]
          },

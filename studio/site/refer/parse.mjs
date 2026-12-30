@@ -46,7 +46,7 @@ export function parseCss(css,base,out={rules:[],imports:[]},media=''){
  }
  return out
 }
-const KEEP=/^(--[\w-]+|display|flex(-direction|-wrap|-basis|-grow)?|justify-content|align-items|grid-template-columns|gap|column-gap|grid-gap|grid-column-gap|(min-|max-)?(width|height)|margin(-left|-right|-top|-bottom)?|padding(-left|-right|-top|-bottom)?|background(-color|-image|-attachment|-size)?|color|font(-size|-weight|-family)?|letter-spacing|line-height|text-align|text-transform|border(-radius|-top-left-radius|-color|-width|-style|-top|-bottom|-left|-right)?|box-shadow|position|top|bottom|left|right|z-index|object-fit|aspect-ratio|float|opacity|visibility|animation(-name)?|transition|transform|order|overflow(-x)?|column-count|columns|margin-inline|padding-inline|padding-block)$/
+const KEEP=/^(--[\w-]+|display|flex(-direction|-wrap|-basis|-grow)?|justify-content|align-items|align-self|grid-template-columns|gap|column-gap|grid-gap|grid-column-gap|(min-|max-)?(width|height)|margin(-left|-right|-top|-bottom)?|padding(-left|-right|-top|-bottom)?|background(-color|-image|-attachment|-size)?|color|font(-size|-weight|-family)?|letter-spacing|line-height|text-align|text-transform|border(-radius|-top-left-radius|-color|-width|-style|-top|-bottom|-left|-right)?|box-shadow|position|top|bottom|left|right|inset|z-index|object-fit|aspect-ratio|float|opacity|visibility|animation(-name)?|transition|transform|rotate|order|overflow(-x)?|column-count|columns|margin-inline|padding-inline|padding-block)$/
 export function decls(s){const out=[];for(const p of s.split(/;(?![^(]*\))/)){const c=p.indexOf(':');if(c<1)continue;const k=p.slice(0,c).trim().toLowerCase();if(!KEEP.test(k))continue;let v=p.slice(c+1).trim(),imp=/!\s*important$/i.test(v);if(imp)v=v.replace(/!\s*important$/i,'').trim();if(v)out.push([k,v,imp])}return out}
 export function mediaOk(q,w,print=false){
  if(!q)return true
@@ -59,11 +59,11 @@ export function mediaOk(q,w,print=false){
 }
 // ---- 선택자
 function compile(sel){
- if(/::|:(hover|focus|active|visited|before|after|checked|disabled|target|placeholder|focus-within|focus-visible|lang|selection)/i.test(sel))return null
- const parts=[];let s=sel.trim(),comb=' ';const re=/^(?:([a-z][\w-]*|\*)|#([\w-]+)|\.((?:[\w-]|\\.)+)|\[([\w-]+)\s*(?:([~|^$*]?=)\s*["']?([^"'\]]*)["']?)?\]|:(root|first-child|last-child|only-child|first-of-type|nth-child|not|is|where|empty|last-of-type|nth-of-type)(?:\(([^()]*)\))?)/i
+ if(/::|:(before|after)\b|:(hover|focus|active|visited|checked|disabled|target|placeholder|focus-within|focus-visible|lang|selection)/i.test(sel))return null
+ const parts=[];let s=sel.trim(),comb=' ';const re=/^(?:([a-z][\w-]*|\*)|#([\w-]+)|\.((?:[\w-]|\\.)+)|\[([\w-]+)\s*(?:([~|^$*]?=)\s*["']?([^"'\]]*)["']?)?\]|:(root|first-child|last-child|only-child|first-of-type|nth-child|not|is|where|has|empty|last-of-type|nth-of-type)(?:\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\))?)/i
  let cur={t:'',id:'',c:[],a:[],p:[],comb:' '},any=false,spec=0
  while(s){
-  const m=re.exec(s);if(m){any=true;s=s.slice(m[0].length);if(m[1]){if(m[1]!=='*'){cur.t=m[1].toLowerCase();spec+=1}}else if(m[2]){cur.id=m[2];spec+=10000}else if(m[3]){cur.c.push(m[3].replace(/\\/g,''));spec+=100}else if(m[4]){cur.a.push([m[4].toLowerCase(),m[5],m[6]]);spec+=100}else if(m[7]){const k=m[7].toLowerCase();cur.p.push([k,m[8]]);spec+=k==='not'||k==='is'||k==='where'?0:100}continue}
+  const m=re.exec(s);if(m){any=true;s=s.slice(m[0].length);if(m[1]){if(m[1]!=='*'){cur.t=m[1].toLowerCase();spec+=1}}else if(m[2]){cur.id=m[2];spec+=10000}else if(m[3]){cur.c.push(m[3].replace(/\\/g,''));spec+=100}else if(m[4]){cur.a.push([m[4].toLowerCase(),m[5],m[6]]);spec+=100}else if(m[7]){const k=m[7].toLowerCase();if(/^(not|is|where|has)$/.test(k)){const L=split(m[8]||'').map(x=>({up:/^\s*[>+~]/.exec(x)?.[0].trim()||'',c:compile(x.replace(/^\s*[>+~]\s*/,''))})).filter(x=>x.c);if(!L.length&&k!=='not')return null;cur.p.push([k,L]);if(k!=='where')spec+=Math.max(0,...L.map(x=>x.c.spec))}else{cur.p.push([k,m[8]]);spec+=100}}continue}
   const c=/^\s*([>+~])\s*|^\s+/.exec(s);if(!c||!any)return null;parts.push(cur);comb=c[1]||' ';cur={t:'',id:'',c:[],a:[],p:[],comb};any=false;s=s.slice(c[0].length)
  }
  if(!any)return null;parts.push(cur);return {parts,spec}
@@ -76,9 +76,17 @@ function simple(e,p){
  for(const [k,v] of p.p){
   if(k==='root'){if(e.tag!=='html')return false}else if(k==='first-child'){if(e.i)return false}else if(k==='last-child'){if(e.i!==sibs(e).length-1)return false}else if(k==='only-child'){if(sibs(e).length!==1)return false}else if(k==='nth-child'){if(!nth(v,e.i))return false}
   else if(k==='first-of-type'||k==='nth-of-type'||k==='last-of-type'){const s=sibs(e).filter(x=>x.tag===e.tag),j=s.indexOf(e);if(k==='first-of-type'?j:k==='last-of-type'?j!==s.length-1:!nth(v,j))return false}
-  else if(k==='empty'){if(e.kids.length)return false}else if(k==='not'||k==='is'||k==='where'){const L=String(v||'').split(',').map(x=>compile(x)).filter(Boolean),hit=L.some(x=>x.parts.length===1&&simple(e,x.parts[0]));if(k==='not'?hit:!hit)return false}
+  else if(k==='empty'){if(e.kids.length)return false}else if(k==='has'){if(!v.some(x=>holds(e,x)))return false}else if(k==='not'||k==='is'||k==='where'){const hit=v.some(x=>match(e,x.c.parts));if(k==='not'?hit:!hit)return false}
  }
  return true
+}
+// :has() — 안에 그런 요소가 있는지. 같은 물음이 되풀이되므로 요소마다 답을 적어 둔다.
+const HAD=new WeakMap()
+function holds(e,x){
+ let m=HAD.get(e);if(!m)HAD.set(e,m=new Map());if(m.has(x))return m.get(x);let r=false
+ if(x.up==='+'||x.up==='~'){const s=sibs(e);r=s.slice(e.i+1,x.up==='+'?e.i+2:undefined).some(k=>match(k,x.c.parts))}
+ else if(x.up==='>')r=e.kids.some(k=>k.tag&&match(k,x.c.parts))
+ else walk(e,k=>{if(r)return false;if(match(k,x.c.parts))r=true});m.set(x,r);return r
 }
 function match(e,parts,i=parts.length-1){
  if(!simple(e,parts[i]))return false;if(!i)return true;const c=parts[i].comb
@@ -91,16 +99,16 @@ const UA={h1:[['font-size','2em'],['font-weight','700']],h2:[['font-size','1.5em
 const BLOCK=new Set('div p ul ol dl dt dd section article header footer nav main aside form h1 h2 h3 h4 h5 h6 table figure figcaption blockquote body html fieldset details summary address center hr pre'.split(' ')),GONE=new Set('script style link meta title head template noscript base'.split(' '))
 export function cascade(doc,sheets,w){
  const H={id:new Map(),c:new Map(),t:new Map(),any:[]};let order=0;const put=(m,k,r)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
- for(const s of sheets){if(!mediaOk(s.media,w))continue;for(const r of s.rules){if(!mediaOk(r.media,w))continue;for(const one of r.sel.split(/,(?![^(]*\))/)){const c=compile(one);if(!c)continue;const x={...c,d:r.d,o:order++},l=c.parts.at(-1);if(l.id)put(H.id,l.id,x);else if(l.c[0])put(H.c,l.c[0],x);else if(l.t)put(H.t,l.t,x);else H.any.push(x)}}}
+ for(const s of sheets){if(!mediaOk(s.media,w))continue;for(const r of s.rules){if(!mediaOk(r.media,w))continue;for(const raw of split(r.sel)){const pe=/::?(before|after)\s*$/i.exec(raw),one=pe?raw.slice(0,pe.index)||'*':raw;if(pe&&!r.d.some(d=>/^background/.test(d[0])||d[0]==='inset'))continue;const c=compile(one);if(!c)continue;const x={...c,d:r.d,o:order++,...(pe?{pe:pe[1].toLowerCase()}:{})},l=c.parts.at(-1);if(l.id)put(H.id,l.id,x);else if(l.c[0])put(H.c,l.c[0],x);else if(l.t)put(H.t,l.t,x);else H.any.push(x)}}}
  const vw=w,vh=w>700?900:800;let vars0={}
  const go=(e,P,vars)=>{
   const hit=[];const take=l=>{if(l)for(const r of l)if(match(e,r.parts))hit.push(r)};if(e.id)take(H.id.get(e.id));for(const c of e.cls)take(H.c.get(c));take(H.t.get(e.tag));take(H.any)
-  hit.sort((a,b)=>a.spec-b.spec||a.o-b.o);const s={},imp={};for(const [k,v] of UA[e.tag]||[])s[k]=v
+  hit.sort((a,b)=>a.spec-b.spec||a.o-b.o);const s={},imp={},ps={};for(const [k,v] of UA[e.tag]||[])s[k]=v
   if(e.attrs.width&&/^(img|table|td|th|iframe)$/.test(e.tag))s.width=/%$/.test(e.attrs.width)?e.attrs.width:parseFloat(e.attrs.width)+'px';if(e.attrs.bgcolor)s['background-color']=e.attrs.bgcolor;if(e.attrs.align==='center')s['text-align']='center'
-  for(const r of hit)for(const [k,v,i] of r.d)if(i)imp[k]=v;else s[k]=v;if(e.attrs.style)for(const [k,v,i] of decls(e.attrs.style))if(i)imp[k]=v;else s[k]=v;Object.assign(s,imp)
+  for(const r of hit)for(const [k,v,i] of r.d)if(r.pe)(ps[r.pe]??={})[k]=v;else if(i)imp[k]=v;else s[k]=v;if(e.attrs.style)for(const [k,v,i] of decls(e.attrs.style))if(i)imp[k]=v;else s[k]=v;Object.assign(s,imp)
   let V=vars;for(const k in s)if(k.startsWith('--')){if(V===vars)V={...vars};V[k]=s[k]}
   const sub=(v,d=0)=>d>6||!/var\(/.test(v)?v:sub(v.replace(/var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g,(_,k,f)=>V[k]??f??''),d+1)
-  const c={};for(const k in s)if(!k.startsWith('--'))c[k]=sub(s[k]).trim()
+  const c={};for(const k in s)if(!k.startsWith('--'))c[k]=sub(s[k]).trim();for(const n in ps)for(const k in ps[n])ps[n][k]=sub(ps[n][k]).trim()
   if(c.font){const m=/([\d.]+(?:px|em|rem|%|vw))(?:\s*\/\s*[\w.%]+)?\s+(.+)$/.exec(c.font);if(m){c['font-size']??=m[1];c['font-family']??=m[2]}const b=/\b(bold|[1-9]00)\b/.exec(c.font);if(b)c['font-weight']??=b[1]}
   const pf=P?.fs||16,fs=len(c['font-size']||'',{em:pf,rem:e.tag==='html'?16:REM,vw,vh,pct:pf})??KW[c['font-size']]??pf
   if(e.tag==='html')REM=c['font-size']?/%$/.test(c['font-size'])?parseFloat(c['font-size'])*.16:fs:16
@@ -108,7 +116,7 @@ export function cascade(doc,sheets,w){
   for(const k in S)if(/^(initial|unset|revert)$/.test(S[k]))delete S[k]
   const L=(v,W)=>len(v,{em:fs,rem:REM,vw,vh,pct:W})
   let d=S.display||(GONE.has(e.tag)?'none':BLOCK.has(e.tag)?'block':e.tag==='li'?'list-item':e.tag==='img'?'inline-block':e.tag==='td'||e.tag==='th'?'table-cell':'inline');if('hidden' in e.attrs)d='none'
-  const x={s:S,fs,fw:/bold/.test(S['font-weight'])?700:+S['font-weight']||400,d,hide:d==='none'||S.visibility==='hidden',L,P};x.off=x.hide||!!P?.off
+  const x={s:S,ps,fs,fw:/bold/.test(S['font-weight'])?700:+S['font-weight']||400,d,hide:d==='none'||S.visibility==='hidden',L,P};x.off=x.hide||!!P?.off
   e[w>700?'pc':'m']=x;const PW=P?.w??vw,mw=L(S['max-width'],PW),wd=L(S.width,PW),pos=S.position||'static'
   const pad=box(S,'padding',x,PW),mar=box(S,'margin',x,PW);let W=wd??PW-(mar[1]||0)-(mar[3]||0);if(mw!==undefined)W=Math.min(W,mw);x.box=Math.max(0,W);x.w=Math.max(0,W-pad[1]-pad[3]);x.pad=pad;x.pos=pos;x.h=L(S.height,undefined)??L(S['min-height'],undefined)
   // 가로로 늘어놓는 칸이면 자식의 기준 너비를 나눈다

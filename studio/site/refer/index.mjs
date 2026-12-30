@@ -6,10 +6,10 @@ import {address,budget,Stop,WHY} from './net.mjs'
 import {load,styles,measure} from './analyze.mjs'
 import {shot} from './shot.mjs'
 import {referPackage,features} from '../refer.mjs'
-export const LIMIT={day:20,run:4,ms:12000,keep:7*86400000,again:3*60000}
+export const LIMIT={day:20,run:4,ms:12000,keep:86400000,again:3*60000}
 // 여러 분석이 같은 표를 한꺼번에 고칠 때는 잠깐 물러났다가 다시 적는다.
 const change=async(fn,id)=>{for(let i=0;;i++)try{return await write(fn,id)}catch(e){if(e.message!=='Busy'||i>4)throw e;await new Promise(r=>setTimeout(r,40+Math.random()*160*(i+1)))}}
-const VER=3,run=new Map(),doc=k=>'doc-'+digest(k),RUN=()=>doc('refer-run')
+const VER=4,run=new Map(),doc=k=>'doc-'+digest(k),RUN=()=>doc('refer-run')
 const answer=(key,r)=>r.spec?{ok:true,key,host:r.spec.host,features:features(r.spec),pkg:referPackage(r.spec),at:r.at,...(r.stats?{stats:r.stats}:{})}:{ok:false,code:r.fail,why:WHY[r.fail]||WHY.down}
 export async function analyze(raw,{open,look,ms=LIMIT.ms,note}={}){
  let b=budget({ms,open,look}),url=address(raw),got
