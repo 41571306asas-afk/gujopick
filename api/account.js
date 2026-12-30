@@ -69,7 +69,7 @@ export default async function handler(req,res){
   if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
   if(d.session){
    const linked=sale&&(op==='register'||op==='login')?await follow(req,d.session):''
-   if(op==='register'||op==='login')await adFollow(req,d.session) // 신년 이벤트 링크로 온 고객
+   if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-gpad='))await adFollow(req,d.session) // 신년 이벤트 링크로 온 고객만
    session(d.session);delete d.session
    if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-mevia='))res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),'__Host-mevia=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'])
    if(linked)res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie')].flat().concat(linked))

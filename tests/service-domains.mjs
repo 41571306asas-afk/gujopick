@@ -6,7 +6,7 @@ const {pathToRegexp,match}=createRequire(import.meta.url)('next/dist/compiled/pa
 const cfg=JSON.parse(fs.readFileSync('vercel.json','utf8'))
 function route(host,path,rules,query={}){
  for(const r of rules){
-  if(r.has?.some(h=>(h.type==='host'&&h.value!==host)||(h.type==='query'&&h.value!==query[h.key])))continue
+  if(r.has?.some(h=>(h.type==='host'&&h.value!==host)||(h.type==='query'&&(h.value===undefined?!(h.key in query):h.value!==query[h.key]))||h.type==='header'))continue
   const m=match(r.source)(path);if(!m)continue
   return r.destination.replace(/:([a-zA-Z]+)\*?/g,(_,k)=>Array.isArray(m.params[k])?m.params[k].join('/'):m.params[k]??'')
  }
@@ -51,4 +51,5 @@ for(const api of Object.keys(corsApis))for(const host of [...hosts,'evil.gujo.me
   req.headers['access-control-request-headers']='authorization';assert(serviceCors(req,res,api));assert.equal(res.code,403)
  }
 }
+assert.equal(route('gujo.me','/2027',cfg.rewrites),'/2027.html');assert.equal(route('gujo.me','/2027/i',cfg.rewrites),'/api/tm?ad=i')
 console.log('PASS service roots, legacy routes, payment destination, strict first-party CORS, preflight and untrusted-origin rejection')
