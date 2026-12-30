@@ -25,7 +25,7 @@ export async function api(action,data={}){
 }
 let timer;export function toast(msg,action,fn,ms=4200){clearTimeout(timer);let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.innerHTML='<span>'+h(msg)+'</span>'+(action?'<button type="button">'+h(action)+'</button>':'');t.hidden=false;if(action)$('button',t).onclick=()=>{t.hidden=true;fn()};timer=setTimeout(()=>t.hidden=true,ms)}
 export function dialog(html,cls=''){const d=document.createElement('dialog');d.className=cls;d.innerHTML=html;document.body.append(d);d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});d.showModal();return d}
-export const ask=(title,body,ok)=>new Promise(res=>{const d=dialog(`<div class="dlg"><h2>${h(title)}</h2><p>${h(body)}</p><div class="acts"><button type="button" data-close>취소</button><button type="button" class="go" data-ok>${h(ok)}</button></div></div>`);let v=false;$('[data-ok]',d).onclick=()=>{v=true;d.close()};d.addEventListener('close',()=>res(v))})
+export const ask=(title,body,ok)=>new Promise(res=>{const d=dialog(`<div class="dlg"><h2>${h(title)}</h2><p>${h(body)}</p><div class="acts"><button type="button" data-close>${/취소/.test(ok)?'닫기':'취소'}</button><button type="button" class="go" data-ok>${h(ok)}</button></div></div>`);let v=false;$('[data-ok]',d).onclick=()=>{v=true;d.close()};d.addEventListener('close',()=>res(v))})
 // ---- 사진: 원본은 따로 올려 두고, 보정본을 화면에 쓴다.
 const cache=new Map()
 export const url=src=>/^media:/.test(src)?stockUrl(src.slice(6),false)||'/tpl/media/'+src.slice(6)+'-s.webp':src?cache.get(src)||'/api/studio?id='+src:''
