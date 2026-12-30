@@ -9,9 +9,10 @@ export function defaultsOff(js){
  const start=js.lastIndexOf('function ',at)
  if(at<0||start<0||at-start>5000||at!==js.lastIndexOf(anchor))throw Error('계산기 위치 확인 필요')
  const before=js.slice(start,at)
- const options=[...before.matchAll(/\[([$\w]+),[$\w]+\]=(?:[$\w]+\.)?useState\((!0|true)\)/g)]
- if(options.length!==2)throw Error('플레이스와 리뷰 기본 선택을 확인하세요: '+options.length)
- const changed=before.replace(/(\[[$\w]+,[$\w]+\]=(?:[$\w]+\.)?useState\()(!0|true)\)/g,'$1!1)')
+ const re=/(\[[$\w]+,[$\w]+\]=(?:[$\w]+\.)?useState\()(!0|true)(?=\))/g
+ const options=[...before.matchAll(re)]
+ if(options.length!==2)throw Error('계산기 초기 상태 확인: '+before.slice(-900)+' | '+js.slice(at,at+340))
+ const changed=before.replace(re,'$1!1')
  return js.slice(0,start)+changed+js.slice(at)
 }
 export function homeCopy(js){
