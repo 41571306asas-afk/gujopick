@@ -47,4 +47,11 @@ for (const where of ['기기', '서버']) for (const K of Object.values(KINDS)) 
   if (K.posts) { const t = K.posts.find(p => p.by === 'user'), p = await run(me, 'postSave', { type: t.id, title: '시험 글', t: '내용', photos: [pic] }); await run(me, 'like', { id: p.id }); eq((await run(me, 'like', { id: p.id })).n === 0, K.id + ' 좋아요 끄기'); await run(me, 'comment', { id: p.id, t: '댓글' }); await no(run({ uid: 'u1' }, 'postDel', { id: p.id }), K.id + ' 남의 글 지우기', 403); eq((await run(me, 'scrap', { id: p.id })).list.length === 1, K.id + ' 스크랩'); await run(me, 'report', { on: 'post', id: p.id, n: '시험 글', why: '시험이에요' }); const rp = (await run(adm, 'admReports'))[0]; await run(adm, 'reportSet', { id: rp.id, did: 'hide', why: '광고나 도배' }); eq(!(await run(me, 'posts', {})).some(z => z.id === p.id), K.id + ' 신고로 숨김') }
   eq((await run(me, 'notes')).length > 0, K.id + ' 알림')
 }
+{ // 무료로 여는 동안에는 결제가 켜져 있어도 거래를 결제 없이 시험하고, 구매하면 결제부터 받는다
+  const K = KINDS.room, db = memory(seed(K)), a = { admin: true, uid: 'adm' }, u = { uid: 'me' }, run = makeCore(K, db, { hold: true }); await run(a, 'confSet', { pay: { on: true } }); const b = await run(u, 'boot', {}), ab = await run(a, 'boot', {}); eq(!b.conf.pay.on, '무료 공개: 손님에게 결제가 안 보임'); eq(ab.conf.pay.on && ab.conf.pay.hold, '무료 공개: 운영자에게는 켜 둔 것이 보임')
+  const i = (await run(u, 'items', {}))[0], line = { lines: [{ item: i.id, q: 1, opt: i.opts?.[0] || '' }] }, o = await run(u, 'order', { ...line, to: { name: '이하늘', phone: '01012345678', addr: '서울 중구 1' } }); eq((await run(u, 'deal', { id: o.ids[0] })).state === 'on', '무료 공개: 결제 없이 시작'); await run(a, 'confSet', { pay: { ...ab.conf.pay } }); eq((await db.get('conf', 'main')).pay.hold === undefined, '화면에만 쓰는 값은 저장하지 않음'); eq(await makeCore(K, db)(u, 'order', line).then(() => 'ok', e => e.code) === 409, '구매 뒤: 결제 준비가 안 된 업체는 주문을 받지 않음')
+}
+{ // 지역: 시도 전체를 고른 업체에는 그 안의 모든 시군구 요청이 간다
+  const { REGION, covers, far } = await import('./app/regions.js'); eq(REGION.length > 220 && new Set(REGION).size === REGION.length, '전국 시군구'); eq(covers('서울', '서울 중구') && !covers('서울', '부산 중구') && !covers('서울 중구', '서울 중랑구'), '지역 품기'); eq([far({ region: '서울 중구' }, '서울 중구'), far({ region: '경기 고양시', areas: ['서울'] }, '서울 중구'), far({ region: '서울 강남구' }, '서울 중구'), far({ region: '부산 중구' }, '서울 중구')].join() === '0,1,2,3', '가까운 순')
+}
 console.log(`확인 ${ok}개 통과, ${bad}개 틀림`)

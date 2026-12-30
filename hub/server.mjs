@@ -74,25 +74,27 @@ export const byEmail=async(h,email)=>(await run(h.id,async db=>{const l=await db
 const AUTH={
  async signup(h,req,res,b,conf){
   const email=mailOf(b.email);need(isMail(email),'이메일을 확인해 주세요.');need(b.age===true,'만 14세 이상만 가입할 수 있어요.');need(b.agree===true,'이용약관과 개인정보 이용에 동의해 주세요.');await limit(h.id,'join|'+ipOf(req),30);await limit(h.id,'join|all',600)
-  if(conf.mailCheck){if(!b.code){await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',200);await sendCode(h,email,'가입을 마치는 인증번호예요.');return {code:true}}await useCode(h,email,b.code)}
+  if(conf.mailCheck){if(!b.code){await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',100);await sendCode(h,email,'가입을 마치는 인증번호예요.');return {code:true}}await useCode(h,email,b.code)}
   return open(res,h,await createMember(h,{...b,email,password:b.password??'',sure:!!conf.mailCheck}))
  },
  async login(h,req,res,b){const email=mailOf(b.email);await limit(h.id,'login|'+ipOf(req),120);const l=await tryLogin(h,email,b.password),{r:m}=await run(h.id,db=>db.get('members',l.member));need(m,'이메일이나 비밀번호가 맞지 않아요.',401);return open(res,h,m,m.sv||0)},
  async logout(h,req,res){const t=tokenOf(req,h);if(t)await run(h.id,db=>db.del('sess',digest(t)));put(res,cookie(h,'',0));return true},
- async code(h,req,res,b){const email=mailOf(b.email);need(isMail(email),'이메일을 확인해 주세요.');await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',200);if(await byEmail(h,email))await sendCode(h,email,'비밀번호를 다시 정하는 인증번호예요.');return true},
+ async code(h,req,res,b){const email=mailOf(b.email);need(isMail(email),'이메일을 확인해 주세요.');await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',100);if(await byEmail(h,email))await sendCode(h,email,'비밀번호를 다시 정하는 인증번호예요.');return true},
  async reset(h,req,res,b){const email=mailOf(b.email);pwOk(b.password);await useCode(h,email,b.code);const salt=hex(16),pw=await hash(b.password,salt),{r:m}=await run(h.id,async db=>{const l=await db.get('logins',loginId(email));need(l,'가입한 적이 없는 이메일이에요.',404);delete l.miss;await db.put('logins',{...l,salt,hash:pw});const m=await db.get('members',l.member);m.sv=(m.sv||0)+1;m.sure=true;await db.put('members',m);return m});return open(res,h,m,m.sv)},
  async password(h,req,res,b,conf,me){need(me,'로그인이 필요해요.',401);const {r:l}=await run(h.id,db=>db.get('logins',loginId(me.email)));if(l?.hash)await tryLogin(h,me.email,b.old);pwOk(b.password);const salt=hex(16),pw=await hash(b.password,salt),{r:m}=await run(h.id,async db=>{const x=await db.get('logins',loginId(me.email)),m=await db.get('members',me.id);await db.put('logins',{...x,salt,hash:pw});m.sv=(m.sv||0)+1;await db.put('members',m);return m});return open(res,h,m,m.sv)},
  async social(h,req,res,b){await limit(h.id,'login|'+ipOf(req),120);return (await import('./social.mjs')).begin(h,res,b)},
  async peek(h,req,res,b){return (await import('./social.mjs')).peek(h,b)},
- async finish(h,req,res,b,conf){await limit(h.id,'join|'+ipOf(req),30);return (await import('./social.mjs')).finish(h,res,b,conf,async(email,code)=>{if(!code){await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',200);await sendCode(h,email,'가입을 마치는 인증번호예요.');return {code:true}}await useCode(h,email,code)})},
+ async finish(h,req,res,b,conf){await limit(h.id,'join|'+ipOf(req),30);return (await import('./social.mjs')).finish(h,res,b,conf,async(email,code)=>{if(!code){await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',100);await sendCode(h,email,'가입을 마치는 인증번호예요.');return {code:true}}await useCode(h,email,code)})},
  async tie(h,req,res,b){await limit(h.id,'login|'+ipOf(req),120);return (await import('./social.mjs')).join(h,res,b,(email,pw)=>tryLogin(h,mailOf(email),pw))},
  async leave(h,req,res,b,conf,me){need(me,'로그인이 필요해요.',401);const {r:l}=await run(h.id,db=>db.get('logins',loginId(me.email)));if(l?.hash)await tryLogin(h,me.email,b.password);else need(b.sure===true,'탈퇴할지 다시 확인해 주세요.');await act(h,'leave',{uid:me.id,server:true},{});await run(h.id,async db=>{await db.del('logins',loginId(me.email));for(const t of ['sess','links'])for(const s of await db.list(t,{u:me.id}))await db.del(t,s.id)});put(res,cookie(h,'',0));return true}
 }
 
+// 무료로 여는 하루 동안에는 결제를 받지 않는다. 돈만 받고 사라지는 일을 막기 위해서이고, 고객 홈페이지와 같은 기준이다
+const holdPay=st=>!st.paid&&(!preview||process.env.GP_HUB_HOLD==='1')
 // ---- 거래 엔진을 부른다
 const conf=async db=>(await db.get('conf','main'))||{}
 export async function act(h,op,c,b){
- const {r,wrote}=await run(h.id,async db=>makeCore(shape(KINDS[h.kind],(await conf(db)).custom),db)({...c,server:true},op,b))
+ const {r,wrote}=await run(h.id,async db=>makeCore(shape(KINDS[h.kind],(await conf(db)).custom),db,{hold:!!c.hold})({...c,server:true},op,b))
  const news=[...wrote.values()].filter(x=>x.t==='notices'&&x.body&&!x.body.seen).map(x=>x.body);const over=[...wrote.values()].filter(x=>x.t==='deals'&&x.body?.paid?.order&&x.body.state==='done').map(x=>x.body);if(over.length){const m=await import('./pay.mjs');for(const d of over)await m.after(h,d)}if(news.length)await deliver(h,news);return r
 }
 // ---- 알림. 화면을 닫고 있어도 휴대폰 알림이 가고, 알림을 켜지 않은 사람에게는 꼭 알아야 할 것만 이메일로 보낸다
@@ -108,7 +110,8 @@ async function deliver(h,L){
    const m={title:h.name,body:n.t,url:new URL(link).pathname+new URL(link).search+new URL(link).hash};let got=0
    for(const u of uids)got+=await Promise.race([push(pushId(h,u),m),new Promise(r=>setTimeout(()=>r(0),4000))]).catch(()=>0)
    if(got||MAILS[n.k]===undefined)return;const wait=MAILS[n.k];if(wait)try{await limit(h.id,'mail|'+n.to+'|'+n.k,1,wait)}catch{return}
-   const e=await to();if(isMail(e))await mail({to:e,shop:h.name,subject:n.t.slice(0,60)+' · '+h.name,lines:[n.t,'휴대폰 알림을 켜 두면 메일 없이 바로 알 수 있어요.'],link,label:'열어 보기'})
+   const e=await to();if(!isMail(e))return;try{await limit(h.id,'mailday',(await stateOf(h)).paid?40:10,864e5)}catch{return} // 한 플랫폼이 구조픽 전체의 하루 메일 몫을 다 쓰지 않게 한다
+   await mail({to:e,shop:h.name,subject:n.t.slice(0,60)+' · '+h.name,lines:[n.t,'휴대폰 알림을 켜 두면 메일 없이 바로 알 수 있어요.'],link,label:'열어 보기'})
   }catch(e){console.warn('hub notice',String(e.message).slice(0,80))}
  });await Promise.race([Promise.all(work),new Promise(r=>setTimeout(r,9000))])
 }
@@ -143,6 +146,7 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  if(Object.hasOwn(AUTH,op))return AUTH[op](h,req,res,p,s,me)
  if(as==='admin')need(boss,'운영자만 볼 수 있어요. 구조픽에 로그인해 주세요.',401)
  const c=as==='admin'?{admin:true,uid:''}:as==='vendor'?{uid:me?.id||'',vid:me?.vid||''}:{uid:me?.id||''}
+ c.hold=holdPay(st)
  if(as==='vendor'){need(me,'로그인이 필요해요.',401);need(me.vid,'입점한 업체가 없어요.',403)}
  if(me?.stop&&as!=='admin')need(!LOCKED.has(op),'이용이 멈춘 계정이에요. '+(me.why||'고객센터에 문의해 주세요.'),403)
  need(!SERVER.has(op),'없는 기능이에요.',404)

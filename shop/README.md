@@ -113,3 +113,6 @@
 ## 시험
 - `node --no-warnings shop/test.mjs`
 - `node --no-warnings qa/maker-server.mjs 4173` 을 띄우고 `python3 qa/shop-walk.py http://localhost:4173 site`, `python3 qa/shop-ops.py http://localhost:4173`, `python3 qa/member-flow.py http://localhost:4173`, `python3 qa/shop-terms.py http://localhost:4173`, `python3 qa/social-flow.py http://localhost:4173`, `python3 qa/mall-flow.py http://localhost:4173`, `python3 qa/member-bar.py http://localhost:4173`
+
+## 웹플랫폼 거래
+`hub/` 의 거래도 `/buy.html` 로 받는다. 입점 업체 하나를 판매자 하나(`HV-플랫폼-업체`)로 보고, 플랫폼 수수료는 업체 정산에서 빼서 사장님 정산(`HO-플랫폼`)에 더한다. 진행과 취소는 플랫폼의 거래 화면이 정하고 여기서는 돈만 맡는다.

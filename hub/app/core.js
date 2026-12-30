@@ -26,7 +26,8 @@ const HOURS = { open: '10:00', close: '18:00', rest: ['12:00'], off: [0], days: 
 // 신고와 분쟁에서 고를 수 있는 까닭
 export const WHY = { hide: ['욕설이나 비방', '개인정보 노출', '거래와 관계없는 내용', '광고나 도배', '남의 사진이나 글', '법에 어긋나는 내용'] }
 
-export function makeCore(kind, db) {
+// hold: 무료로 여는 동안에는 결제를 받지 않고 거래만 시험한다
+export function makeCore(kind, db, { hold = false } = {}) {
   const K = kind, OPS = {}
   const stamp = c => c.now ?? Date.now()
   const member = c => { need(c.uid, '로그인이 필요해요.', 401); return c.uid }
@@ -50,7 +51,7 @@ export function makeCore(kind, db) {
   const count = async (t, id, f) => { const x = await db.get(t, id); if (!x) return null; const s = x.stat ||= { sum: 0, n: 0, done: 0 }; f(s, x); await db.put(t, x); return x }
   const flowOf = d => K.flows[d.type]
   const stepOf = d => flowOf(d)[d.step]
-  const payType = (s, t) => !!s.pay?.on && (K.pay || []).includes(t) && s.pay[t] !== false
+  const payType = (s, t) => !hold && !!s.pay?.on && (K.pay || []).includes(t) && s.pay[t] !== false
   const inBox = async (c, id) => { const b = c.uid && (await db.get('members', c.uid))?.blocks; return !!b?.includes(id) }
 
   // ---------- 대화방. 말 한마디가 한 줄이라 양쪽이 동시에 보내도 사라지지 않는다 ----------
@@ -73,7 +74,7 @@ export function makeCore(kind, db) {
   OPS.boot = async c => {
     const who = c.admin ? 'admin' : c.vid ? 'v:' + c.vid : c.uid ? 'u:' + c.uid : '', side = c.vid ? 'vendor' : 'user'
     const [me, v, s, notes, rooms, wait, cart] = await Promise.all([c.uid ? db.get('members', c.uid) : null, c.vid ? db.get('vendors', c.vid) : null, conf(), who ? db.count('notices', { to: who, seen: false }) : 0, c.vid ? db.list('rooms', { vendor: c.vid }, { n: 100 }) : c.uid ? db.list('rooms', { user: c.uid }, { n: 100 }) : [], c.admin ? db.count('vendors', { state: 'wait' }) : 0, c.uid && !c.vid ? db.get('carts', c.uid) : null])
-    return { me: me && { id: me.id, name: me.name, phone: me.phone, email: me.email || '', region: me.region || '', car: me.car || null, addr: me.addr || null, vid: me.vid || '' }, vendor: v && { ...card(v), ...(c.vid ? { rest: !!v.rest, hours: { ...HOURS, ...v.hours }, seats: v.seats || 1, biz: v.biz, ceo: v.ceo, phone: v.phone, address: v.address || '', mail: v.mail || '', shipFee: v.shipFee ?? 3000, shipFree: v.shipFree || 0, quick: v.quick || [], paper: !!v.paper, late: !!v.late, payOk: !!v.payOk } : {}) }, conf: pub(s), notes, chats: rooms.filter(r => (r.un?.[side] || 0) > 0).length, wait, ...(c.admin ? { todo: { vendors: wait, reports: await db.count('reports', { state: 'new' }), fights: await db.count('deals', { fighting: true }), asks: await db.count('asks', { state: 'new' }) } } : {}), cart: sum(cart?.lines || [], l => l.q), scraps: me?.scraps || [], blocks: me?.blocks || [], car: me?.car || null }
+    return { me: me && { id: me.id, name: me.name, phone: me.phone, email: me.email || '', region: me.region || '', car: me.car || null, addr: me.addr || null, vid: me.vid || '' }, vendor: v && { ...card(v), ...(c.vid ? { rest: !!v.rest, hours: { ...HOURS, ...v.hours }, seats: v.seats || 1, biz: v.biz, ceo: v.ceo, phone: v.phone, address: v.address || '', mail: v.mail || '', shipFee: v.shipFee ?? 3000, shipFree: v.shipFree || 0, quick: v.quick || [], paper: !!v.paper, late: !!v.late, payOk: !!v.payOk } : {}) }, conf: hold ? { ...pub(s), pay: { ...s.pay, on: c.admin && !!s.pay?.on, hold: true } } : pub(s), notes, chats: rooms.filter(r => (r.un?.[side] || 0) > 0).length, wait, ...(c.admin ? { todo: { vendors: wait, reports: await db.count('reports', { state: 'new' }), fights: await db.count('deals', { fighting: true }), asks: await db.count('asks', { state: 'new' }) } } : {}), cart: sum(cart?.lines || [], l => l.q), scraps: me?.scraps || [], blocks: me?.blocks || [], car: me?.car || null }
   }
   OPS.join = async (c, b) => {
     const name = clean(b.name, 20), phone = String(b.phone || '').replace(/\D/g, ''); need(name.length > 1, '이름을 두 글자 이상 적어 주세요.'); need(/^01\d{8,9}$/.test(phone), '휴대폰 번호를 확인해 주세요.')
