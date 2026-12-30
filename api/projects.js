@@ -1,3 +1,4 @@
+import {companyBank} from '../studio/company.mjs'
 import {demoBookingAction} from '../studio/public-demo.mjs'
 import {bookingAction} from '../studio/booking.mjs'
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
@@ -58,7 +59,7 @@ export default async function handler(req,res){
   if(b.action==='list'){
    const s=(await read()).value,data=dashboard(s,u,!!preview,u.role==='owner'?b.month:undefined)
    if(!preview&&!data.admin&&data.rows.some(o=>o.profile&&o.status==='입금 대기')){
-    const cfg=(await read('bank')).value
+    const cfg=await companyBank()
     if(cfg?.account)data.depositInfo=[cfg.bank,cfg.account,cfg.holder].join(' ')
    }
    if(data.admin)for(const row of data.rows)if(row.privacy)row.blockers=blockers(s,row.uid)

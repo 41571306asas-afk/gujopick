@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import {original,originals} from '../studio/site/originals.mjs'
 import {SPEC,ASK} from '../studio/site/pay-offers.mjs'
 import {payFor,tieIn} from '../studio/site/pay-hooks.mjs'
+import {memBar} from '../studio/site/member-bar.mjs'
+import {sellDemo} from './mall-demo.mjs'
 const WEAR={fashion:'mono','wear-hood':'hood','wear-knit':'knit','wear-tailor':'tailor','wear-used':'used','wear-denim':'denim'}
 // 금액이 있는 디자인은 모두 공통 결제 화면(/buy.html)에 잇거나, 문의로 받는 까닭을 적어야 한다
 const priced=t=>Object.values(t.l).some(L=>L.f.some(f=>f[2]?.t==='num'&&(/값|가격|금액|비용|요금|수업료/.test(f[1])||f[2].unit==='원')))
@@ -22,5 +24,7 @@ export function installSamples(root='public'){
   if(!WEAR[id]){const x=tieIn(html,id);if(x.miss.length)throw Error(id+' 결제 연결 자리 '+x.miss);html=x.html}
   if(!/<\/head>/i.test(html))throw Error(id+' head 없음');fs.writeFileSync(f,html.replace(/<\/head>/i,()=>pay.head()+'</head>'));n++
  }
+ // 금액을 문의로 받던 디자인: 예약금, 수강료, 이용권 결제 단추를 띄워 보인다
+ for(const id of Object.keys(ASK)){const s=sellDemo(id),f=root+'/samples/'+id+'/index.html';if(!s||!fs.existsSync(f))continue;const html=fs.readFileSync(f,'utf8');if(html.includes('gp-mem'))continue;fs.writeFileSync(f,html.replace(/<\/body>/i,()=>memBar('sample-'+id,'','',{mem:false,sell:s})+'</body>'));n++}
  console.log('PASS 견본 결제 화면 연결 '+n+'종')
 }
