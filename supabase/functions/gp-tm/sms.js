@@ -82,7 +82,7 @@ export async function gateway(op,p,db){
   return db('overview',{})
  }
  if(op!=='smsSend')throw Error()
- const body='(광고) 구조픽 '+c.from+'\n요청하신 홈페이지 제작 안내입니다. 시안 2가지 확인 후 결제 가능하며 제작비는 99,000원입니다. 호스팅·도메인 별도 선택\nhttps://gujopick.com\n무료수신거부 080-500-4233'
+ const body='(광고) 구조픽 '+c.from+'\n요청하신 홈페이지 제작 안내입니다. 직접 만들어 보고 하루 무료로 열어 본 뒤, 마음에 들 때만 결제하세요. 제작비 99,000원 한 번, 월 이용료는 없습니다.\nhttps://gujo.me\n무료수신거부 080-500-4233'
  const r=await db('reserve',{id:p.id,version:p.version,from:c.from,body})
  if(r.error)return r
  if(!r.job||!/^010\d{8}$/.test(r.to))throw Error()
