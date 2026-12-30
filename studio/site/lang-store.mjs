@@ -133,6 +133,6 @@ export async function langFor(req,{id,lang,langs}){
  const h=req.headers||{},want=choose({want:req.query?.lang,accept:h['accept-language'],country:(req.query?.website&&h['x-gp-country'])||h['x-vercel-ip-country']||'',have})
  if(want==='ko')return {now:'ko',have}
  const v=(await read(langDoc(id,want))).value;if(!v?.m)return {now:'ko',have}
- const map={...base(want),...v.m};return {now:want,have,map,say:speak({l:want,m:map})}
+ const map={...base(want),...v.m};return {now:want,have,map,say:speak({l:want,m:map}),still:/^\s*ko\b/i.test(h['accept-language']||'')}
 }
 export {wear}

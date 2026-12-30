@@ -126,8 +126,20 @@ export function dress(html,say){
 // ---- 손님 화면에서 도는 부분. 단추를 누른 뒤 새로 생기는 글, 상담창, 그림으로 그리는 글자(canvas)까지 같은 번역본으로 바꾼다.
 export function langRun(w,T,speak){
  const d=w.document,say=speak(T),A=['alt','title','placeholder','aria-label','aria-valuetext','label'],H=/[가-힣]/,skip=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/
- const text=n=>{const v=n.nodeValue;if(!v||!H.test(v)||n.parentNode&&(skip.test(n.parentNode.nodeName)||n.parentNode.isContentEditable))return;if(n.parentNode?.nodeName==='OPTION'&&!n.parentNode.hasAttribute('value'))n.parentNode.setAttribute('value',n.parentNode.text);const x=say(v);if(x!==null&&x!==v)n.nodeValue=x}
- const attr=(e,k)=>{const v=e.getAttribute(k);if(!v||!H.test(v))return;const x=say(v);if(x!==null&&x.trim()!==v)e.setAttribute(k,x.trim())}
+ // 손님 브라우저의 자동 번역이 우리가 바꾼 글을 다시 한국어로 돌려놓으면 서로 끝없이 고친다. 같은 자리에 같은 글이 자꾸 돌아오면 잠깐 손을 떼고 본다.
+ // 그동안에도 글이 계속 새로 적히면 시안의 움직임(올라가는 숫자)이라 계속 바꾸고, 잠잠하다가 바꿀 때만 돌아오면 다른 번역기라 물러난다. 세 군데가 그러면 모두 멈춘다
+ const back=new WeakMap();let off=0
+ const stuck=(e,v)=>{
+  while(e&&e.nodeName==='FONT')e=e.parentNode
+  if(!e||off>2)return !!e
+  let M=back.get(e);if(!M||M.size>60)back.set(e,M=new Map())
+  const t=Date.now();let h=M.get(v);if(!h||!h.ok&&!h.end&&!h.wait&&t-h.t>10000)M.set(v,h={n:0,r:0,s:t})
+  h.t=t;if(h.ok)return false;if(h.end)return true
+  if(h.wait){if(++h.p<2)return true;w.clearTimeout(h.wait);h.wait=0;h.ok=1;return false}
+  const gap=(t-h.s)/++h.n;if(h.n<(gap<250?7:20))return false
+  h.p=0;h.wait=w.setTimeout(()=>{h.wait=0;h.n-=2;if(++h.r>3){h.end=1;if(++off>2)eye.disconnect()}else go(e)},Math.max(50,gap*4));return true}
+ const text=n=>{const v=n.nodeValue;if(!v||!H.test(v)||n.parentNode&&(skip.test(n.parentNode.nodeName)||n.parentNode.isContentEditable))return;if(n.parentNode?.nodeName==='OPTION'&&!n.parentNode.hasAttribute('value'))n.parentNode.setAttribute('value',n.parentNode.text);const x=say(v);if(x!==null&&x!==v&&!stuck(n.parentNode,v))n.nodeValue=x}
+ const attr=(e,k)=>{const v=e.getAttribute(k);if(!v||!H.test(v))return;const x=say(v);if(x!==null&&x.trim()!==v&&!stuck(e,k+v))e.setAttribute(k,x.trim())}
  const go=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1&&n.nodeType!==11||skip.test(n.nodeName))return
   if(n.nodeType===1){for(const k of A)if(n.hasAttribute(k))attr(n,k);if(n.dataset?.q&&!n.dataset.gpl){n.dataset.gpl=1;w.setTimeout(()=>{n.dataset.q+=' '+n.textContent.toLowerCase()},0)}}
   for(let c=n.firstChild;c;c=c.nextSibling)go(c)}
@@ -197,15 +209,17 @@ const faces=l=>(CJK[l]||[]).map((f,i)=>`@font-face{font-family:${i<2?'GpHan':'Gp
 const STACK=/(?:\\?["'][^"'<>;{}\\,]+\\?["']|(?<![\w"'-])[A-Za-z][\w-]*)(?:\s*,\s*(?:\\?["'][^"'<>;{}\\,]+\\?["']|[A-Za-z-][\w-]*)){0,9}\s*,\s*(sans-serif|serif|cursive)\b/g
 const setFaces=html=>html.replace(STACK,(t,g)=>(g==='serif'?'GpHanSerif,':'GpHan,')+t)
 const css=l=>l==='en'?'html[lang] body,html[lang] body *{word-break:normal!important;overflow-wrap:break-word}':'html[lang] body,html[lang] body *{word-break:normal!important;line-break:strict;overflow-wrap:anywhere}html[lang] body :is(h1,h2,h3,p,li,a,button,span,b,strong,em,small,dt,dd,label,legend,input,select,textarea,td,th,div){letter-spacing:normal!important}@supports(word-break:auto-phrase){html[lang=ja] body,html[lang=ja] body *{word-break:auto-phrase!important}}'
-export function wear(html,{now='ko',have=[],map={},say,url='',nonce='',phone=true}={}){
+export function wear(html,{now='ko',have=[],map={},say,url='',nonce='',phone=true,still=false}={}){
  const n=nonce?` nonce="${nonce}"`:'',L=LANGS[now],to=k=>k==='ko'?'?lang=ko':'?lang='+k,list=['ko',...have]
  let out=html,head=''
  if(L){
   out=dress(html,say).html.replace(/<html\b[^>]*>/i,t=>(/\blang\s*=/i.test(t)?t.replace(/\blang\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i,'lang="'+L.html+'"'):t.replace(/>$/,' lang="'+L.html+'">'))).replace(/(<meta property="og:locale" content=")[^"]*/,'$1'+L.og)
+  // 한국어를 쓰는 사람이 외국어 화면을 골라 열었을 때는 브라우저가 다시 한국어로 번역하지 않게 한다
+  if(still){out=out.replace(/<html\b/i,'<html translate="no"');head+='<meta name="google" content="notranslate">'}
   // 해외에서도 걸리는 번호로 바꾼다
   if(phone)out=out.replace(/(href\s*=\s*["'])(tel|sms):0(\d{8,10})(?=["'])/gi,'$1$2:+82$3')
   if(CJK[now])out=setFaces(out)
-  head=`<style id="gp-lang-css">${faces(now)}${css(now)}</style><script${n}>(${code(langRun)})(window,${js({l:now,m:map})},${code(speak)})</script>`
+  head+=`<style id="gp-lang-css">${faces(now)}${css(now)}</style><script${n}>(${code(langRun)})(window,${js({l:now,m:map})},${code(speak)})</script>`
  }
  // 검색에는 언어마다 다른 주소로 알린다
  if(url){const at=k=>k==='ko'?url:url+'?lang='+k;head+=list.map(k=>`<link rel="alternate" hreflang="${k==='ko'?'ko':LANGS[k].html}" href="${at(k)}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${at(have.includes('en')?'en':'ko')}">`
