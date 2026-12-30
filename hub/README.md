@@ -38,3 +38,14 @@ node --no-warnings hub/server-test.mjs http://localhost:4179   여러 브라우�
 2. 미리보기 배포에서 만들기, 가입, 거래를 확인
 3. 운영 배포
 4. 도메인을 쓰는 플랫폼이 생기면 `customer-host` 도 배포
+
+## 켜고 끄는 값 (Vercel 환경변수)
+| 이름 | 하는 일 | 없을 때 |
+|---|---|---|
+| `NTS_SERVICE_KEY` | 입점 신청 때 국세청에 사업자번호, 대표자, 개업일을 확인한다. 공공데이터포털 ‘국세청_사업자등록정보 진위확인 및 상태조회 서비스’의 일반 인증키(Decoding) | 번호 형식만 보고 운영자가 서류로 확인 |
+| `GP_MAIL_DAY` | 하루 안내 메일 한도. 80%를 쓰면 `GP_ALERT_MAIL`(기본 hello@gujopick.com)로 알린다 | 80통 |
+| `GP_SITES_TOKEN`, `GP_SITES_PROJECT`, `GP_SITES_TEAM` | 사장님 도메인 연결. `customer-host` 를 따로 배포한 프로젝트와 그 열쇠 | 화면에서 도메인 연결을 보여 주지 않는다 |
+| `CRON_SECRET` | 매일 도는 작업의 확인값 | `studio/cron.mjs` 가 정해진 시각에 한 번만 돌린다 |
+
+## 베끼기 막기
+`guard/` 를 본다. 배포할 때 화면 코드를 한 파일로 묶고 이름을 줄인다. 실제 플랫폼에 나가는 파일에는 거래 규칙(`makeCore`)과 예시 자료가 들어가지 않는다.

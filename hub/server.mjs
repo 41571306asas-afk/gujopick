@@ -177,6 +177,7 @@ export async function api(req,res){
  try{
   if(req.method==='GET'&&req.query?.pic)return await pics.serve(req,res)
   if(req.method==='GET'&&req.query?.app!==undefined)return await (await import('./page.mjs')).page(req,res)
+  if(req.method==='GET'&&req.query?.seal){res.setHeader('Access-Control-Allow-Origin','*');return res.json(await (await import('../guard/copies.mjs')).report(req.query))}
   if(req.method==='GET'&&req.query?.tick)return await (await import('./daily.mjs')).daily(req,res)
   const from=req.headers['x-hub-host']||req.headers.host;need(req.method==='POST'&&req.headers.origin==='https://'+from&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인해 주세요.',403)
   const b=req.body&&typeof req.body==='object'?req.body:{};need(JSON.stringify(b).length<(b.op==='pic'?3400000:b.op==='confSet'?300000:120000),'보낸 내용이 너무 커요.',413)

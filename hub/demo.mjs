@@ -3,10 +3,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {tools} from '../guard/tools.mjs'
 const here=path.dirname(fileURLToPath(import.meta.url))
+// 화면 코드를 한 파일로 묶고 이름을 줄인다. 실제 플랫폼에는 거래 규칙과 예시 자료를 넣지 않는다(규칙은 서버에만 있다).
+// 시험하는 곳에서는 고치기 쉽게 원본 그대로 쓰고, HUB_MIN=1 이면 배포와 똑같이 묶는다
+export const small=()=>!!(process.env.VERCEL||process.env.HUB_MIN)
+export function pack(out,{live=false}={}){
+ const T=tools();if(!T){if(process.env.VERCEL)throw Error('esbuild 가 없어 화면 코드를 묶을 수 없습니다');return false}
+ T.buildSync({entryPoints:[here+'/app/app.js'],outfile:out+'/app.js',bundle:true,format:'esm',minify:true,legalComments:'none',charset:'utf8',target:'es2022',banner:{js:'/* (c) 구조픽 gujo.me. 허락 없는 복제, AI 학습, 비슷한 상품 제작을 금지합니다 */'},...(live?{external:['./demo.js','./local.js']}:{})});return true
+}
+export const cssOf=()=>{const s=fs.readFileSync(here+'/app/app.css','utf8'),T=small()&&tools();return T?T.transformSync(s,{loader:'css',minifyWhitespace:true,legalComments:'none',charset:'utf8'}).code:s}
 export function demo(out,{img='',at='',title='웹플랫폼 여섯 개 체험판'}={}){
- fs.mkdirSync(out+'/js',{recursive:true});for(const f of fs.readdirSync(here+'/app'))if(f.endsWith('.js')&&f!=='sw.js')fs.copyFileSync(here+'/app/'+f,out+'/js/'+f)
- fs.copyFileSync(here+'/app/app.css',out+'/app.css');if(!img)fs.cpSync(here+'/img',out+'/img',{recursive:true})
+ fs.rmSync(out+'/js',{recursive:true,force:true});fs.mkdirSync(out+'/js',{recursive:true});if(!(small()&&pack(out+'/js')))for(const f of fs.readdirSync(here+'/app'))if(f.endsWith('.js')&&f!=='sw.js')fs.copyFileSync(here+'/app/'+f,out+'/js/'+f)
+ fs.writeFileSync(out+'/app.css',cssOf());if(!img)fs.cpSync(here+'/img',out+'/img',{recursive:true})
  fs.writeFileSync(out+'/index.html',`<!DOCTYPE html>
 <html lang="ko">
 <head>

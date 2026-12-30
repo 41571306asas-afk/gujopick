@@ -5,12 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
-import {demo} from './demo.mjs'
+import {demo,pack,small,cssOf} from './demo.mjs'
 import {KINDS} from './app/kinds.js'
 import {shape,cleanCustom} from './app/core.js'
 const here=path.dirname(fileURLToPath(import.meta.url))
 export function place(root='public'){
- for(const v of new Set([(process.env.VERCEL_GIT_COMMIT_SHA||'dev').slice(0,12),'dev'])){const to=root+'/hub-app/'+v;fs.mkdirSync(to,{recursive:true});for(const f of fs.readdirSync(here+'/app'))if(f!=='sw.js')fs.copyFileSync(here+'/app/'+f,to+'/'+f)}
+ for(const v of new Set([(process.env.VERCEL_GIT_COMMIT_SHA||'dev').slice(0,12),'dev'])){const to=root+'/hub-app/'+v;fs.rmSync(to,{recursive:true,force:true});fs.mkdirSync(to,{recursive:true});if(small()&&pack(to,{live:true})){fs.writeFileSync(to+'/app.css',cssOf());continue}for(const f of fs.readdirSync(here+'/app'))if(f!=='sw.js')fs.copyFileSync(here+'/app/'+f,to+'/'+f)}
  fs.cpSync(here+'/img',root+'/hub-app/img',{recursive:true});fs.copyFileSync(here+'/app/sw.js',root+'/hub-sw.js')
  fs.mkdirSync(root+'/platform',{recursive:true});fs.writeFileSync(root+'/platform.html',fs.readFileSync(here+'/site/platform.html','utf8').replace('{{fee}}',feeText()));for(const f of ['site.css','site.js'])fs.copyFileSync(here+'/site/'+f,root+'/platform/'+f);fs.cpSync(here+'/site/shots',root+'/platform/shots',{recursive:true})
  demo(root+'/platform/demo',{img:'/hub-app/',at:'/platform/demo/',title:'웹플랫폼 견본 | 구조픽'})
