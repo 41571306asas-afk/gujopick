@@ -10,8 +10,10 @@
  const INK={restaurant:'#5a2a1a',bakery:'#4a2413',cafe:'#3b2c10',bar:'#3b2410',cinematic:'#2a1a12','pension-01':'#2f4a2b','pension-03':'#7d2e20','pension-04':'#a2472a','pension-05':'#1b6295','pension-06':'#12506b','pension-07':'#1f3048','pension-09':'#7a3e22',panels:'#2b2b2b',stay:'#2d4a3e',supercar:'#14233f',towns:'#2a2a2c',class:'#2b3fa0',gym:'#0f3d22',mall:'#1b4f8f',car:'#123a7a','dealer-3d':'#7a2c10','wear-knit':'#23352f','wear-denim':'#2c4a78',fashion:'#3a34a8',nail:'#5b3fb0',look:'#6b4f3a',gauge:'#3b3108',fork:'#2450b8',hair:'#2a1f1a',pilates:'#245c4d',margin:'#4b4640',wave:'#a83470',detailing:'#0c5f59',company:'#0a2a5e',bike:'#7a1d14'}
  let mod=null;const live=()=>mod??=import('/maker/app/home-live.mjs').catch(e=>{mod=null;throw e})
  // 시안 화면을 칸 너비에 맞춰 줄인다. PC 시안은 1280, 휴대폰은 390 너비로 그린다.
- const fitted=(box,W)=>{const f=document.createElement('iframe'),fit=()=>{const k=box.clientWidth/W;f.style.cssText=`width:${W}px;height:${Math.ceil(box.clientHeight/k)}px;transform:scale(${k})`};f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('scrolling','no');fit();new ResizeObserver(fit).observe(box);return f}
- const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=>{clearTimeout(t);setTimeout(ok,ms)}})
+ const fitted=(box,W)=>{const f=document.createElement('iframe'),fit=()=>{const w=W.call?W(box):W,k=box.clientWidth/w;f.style.cssText=`width:${w}px;height:${Math.ceil(box.clientHeight/k)}px;transform:scale(${k})`};f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('scrolling','no');fit();new ResizeObserver(fit).observe(box);return f}
+ // 1안 휴대폰 카드는 화면 높이에 따라 낮아지므로, 시안의 제목까지 들어오는 높이(630)를 지키도록 너비를 정한다.
+const tall=box=>Math.min(560,Math.max(390,Math.round(box.clientWidth*630/(box.clientHeight||630))))
+const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=>{clearTimeout(t);setTimeout(ok,ms)}})
 
  const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
  const strokes=w=>{const out=[];let done='';for(const c of w){const n=c.charCodeAt(0)-0xac00;if(n>=0&&n<11172){out.push(done+CHO[Math.floor(n/588)]);if(n%28)out.push(done+String.fromCharCode(0xac00+n-n%28))}done+=c;out.push(done)}return out}
@@ -51,7 +53,7 @@
   const marks=i=>$$('button',chips).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
   const pane=i=>{
    if(panes.has(i))return panes.get(i);const id=FIRST[i][2];let el
-   if(phone&&!lite){el=document.createElement('div');el.className='pane';screen.append(el);const f=fitted(el,390);f.title=FIRST[i][3]+' 시안';el.ready=wait(f,300);f.src='/samples/'+id+'/';el.append(f)}
+   if(phone&&!lite){el=document.createElement('div');el.className='pane';screen.append(el);const f=fitted(el,tall);f.title=FIRST[i][3]+' 시안';el.ready=wait(f,300);f.src='/samples/'+id+'/';el.append(f)}
    else{const pic=(box,src,alt)=>{const m=new Image();m.alt=alt;m.src=src;m.className='pane';box.append(m);m.ready=m.decode().catch(()=>{});return m};el=pic(screen,'/samples/'+id+'/card.webp',FIRST[i][0]+' 홈페이지 시안 '+FIRST[i][3]);el.small=pic(mini,'/originals/thumbs/'+id+'-m.webp','');const a=el.ready,b=el.small.ready;el.ready=Promise.all([a,b])}
    panes.set(i,el);return el
   }
@@ -71,7 +73,7 @@
     if(!g.pack){stage.classList.remove('busy');say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천에서 횟집';return}
     const [d]=await m.designs(q,1);if(t!==turn)return
     const page=(box,W)=>{const el=document.createElement('div');el.className='pane';el.dataset.once=1;box.append(el);const f=fitted(el,W);f.title=g.label+' 홈페이지 시안';f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;el.append(f);el.ok=ok;return el}
-    const el=page(screen,phone?390:1280),sm=phone?null:page(mini,390);await Promise.all([el.ok,sm?.ok]);if(t!==turn){el.remove();sm?.remove();return}
+    const el=page(screen,phone?tall:1280),sm=phone?null:page(mini,390);await Promise.all([el.ok,sm?.ok]);if(t!==turn){el.remove();sm?.remove();return}
     stage.classList.remove('busy');bg(INK[d.id]||'#26324a');on(el);if(sm)swapIn(mini,sm)
     word=q;pick=d.id;name.textContent=g.label;say.textContent='';caption('적으신 업종으로 방금 만든 시안이에요. 상호와 사진은 예시이고, 다음 화면에서 다른 디자인도 고를 수 있어요.')
    }catch(e){if(t!==turn)return;stage.classList.remove('busy');say.textContent='지금은 바로 보여드리지 못했어요. 아래 단추를 누르면 이어서 만들 수 있어요.';word=q;pick='';name.textContent='우리 가게'}
