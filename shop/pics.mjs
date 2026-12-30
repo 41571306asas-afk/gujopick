@@ -27,5 +27,7 @@ export async function serve(req,res){
  if(!v.d)return res.status(404).end()
  res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','public, max-age=31536000, s-maxage=31536000, immutable');return res.send(Buffer.from(v.d,'base64'))
 }
+// 그 홈페이지에 지금까지 올린 사진의 크기와 장수
+export const used=async site=>{const v=(await read(quota(site))).value||{};return {n:(v.n||0)+(v.c||0),b:v.b||0}}
 // 그 홈페이지에 올린 사진인지
 export const owns=async(site,ids)=>(await Promise.all(ids.map(id=>read(doc('mpic',id))))).every(r=>r.value?.site===site&&!r.value.gone)

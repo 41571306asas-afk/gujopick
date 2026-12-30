@@ -54,7 +54,15 @@ const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/'))
 export const canPush = () => !!LIVE && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 const reg = () => navigator.serviceWorker.register('/hub-sw.js', { scope: LIVE.scope })
 export async function pushState() { if (!canPush()) return { can: false }; const r = await navigator.serviceWorker.getRegistration(LIVE.scope), s = await r?.pushManager.getSubscription(), v = await ask('push', { op: 'state', address: s?.endpoint || '' }).catch(() => null); return { can: true, on: !!(s && v?.on), key: v?.key, block: Notification.permission === 'denied' } }
+// 알림을 아직 안 켠 사람에게 켤 자리에서 한 번 권한다. 켜면 메일 없이 바로 알 수 있다
+let nope = false
+export function bell(why) {
+  if (!LIVE || nope) return ''
+  if (canPush()) return Notification.permission === 'default' ? `<div class="note1 bell">${ic('bell')}<div class="g"><b>${e(why)}</b><p>휴대폰 알림을 켜면 화면을 닫아도 와요.</p></div><button type="button" class="btn sm" ${act('pushOn')}>알림 켜기</button><button type="button" class="icb" aria-label="닫기" ${act('bellOff')}>${ic('x', 16)}</button></div>` : ''
+  return /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? `<div class="note1 bell">${ic('bell')}<div class="g"><b>${e(why)}</b><p>아이폰은 사파리의 공유 단추에서 ‘홈 화면에 추가’를 누르고, 새로 생긴 아이콘으로 열면 알림을 켤 수 있어요.</p></div><button type="button" class="icb" aria-label="닫기" ${act('bellOff')}>${ic('x', 16)}</button></div>` : ''
+}
 export const acts = {
+  bellOff: () => { nope = true; draw() },
   loginOpen: () => login(), joinOpen: () => join(),
   loginGo: async () => { const d = D('au'); try { await send('login', { email: d.email, password: d.password }, 'user') } catch (x) { return fail(x) } await joined('로그인했어요.') },
   joinGo: async () => { const d = D('au'); let r; try { r = await send('signup', { ...d }, 'user') } catch (x) { return fail(x) } if (r.code) return sheet(`<h2>이메일을 확인해 주세요</h2><p>${e(d.email)}로 인증번호 여섯 자리를 보냈어요.</p><form data-submit="joinGo" class="form in">${field({ t: 'code', q: '인증번호' }, 'au.code', '')}${err()}<button class="btn">가입 마치기</button></form>`); await joined('가입했어요. 반가워요.') },

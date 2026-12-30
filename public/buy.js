@@ -20,7 +20,7 @@ const bill=q=>`<dl><div><dt>${q.type==='stay'||q.stay?'예약 금액':q.type==='
 const stay=s=>s?`<section><h2>이용 날짜</h2><dl><div><dt>들어오는 날</dt><dd>${day(s.a)}</dd></div><div><dt>나가는 날</dt><dd>${day(s.b)}</dd></div>${s.guests?`<div><dt>인원</dt><dd>${s.guests}명</dd></div>`:''}</dl></section>`:''
 const REFUND={stay:'예약 취소·환불',pass:'이용권 환불'},policyName=x=>x.pol||REFUND[x.stay?'stay':x.type]||'배송·교환·환불'
 // 판매자 정보는 결제 칸이 아니라 화면 맨 아래에 작게 둔다
-const foot=s=>{$('#ft').innerHTML=s?`<div><p>${h([s.name&&'상호 '+s.name,s.owner&&'대표 '+s.owner,s.reg?'사업자등록번호 '+s.reg:'',s.mail&&'통신판매업신고 '+s.mail,s.address,s.phone&&'전화 '+tel(s.phone),s.email].filter(Boolean).join(' · '))}</p><p>구조픽은 통신판매중개자이며 거래 당사자가 아닙니다. 상품과 배송, 교환과 환불은 판매자가 책임집니다.</p></div>`:''}
+const foot=s=>{$('#ft').innerHTML=s?`<div><p>${h([s.name&&'상호 '+s.name,s.owner&&'대표 '+s.owner,s.reg?'사업자등록번호 '+s.reg:'',s.mail&&'통신판매업신고 '+s.mail,s.address,s.phone&&'전화 '+tel(s.phone),s.email].filter(Boolean).join(' · '))}</p><p>${s.broker?`${h(s.broker)}, 구조픽은 통신판매중개자이며`:'구조픽은 통신판매중개자이며'} 거래 당사자가 아닙니다. 상품과 배송, 교환과 환불은 판매자가 책임집니다.</p></div>`:''}
 const helpBox=o=>`<section class="sell"><p><b style="color:var(--ink)">${h(o.seller.name)}</b>${o.seller.phone?` <a class="in-l" style="min-height:0" href="tel:${h(o.seller.phone.replace(/\D/g,''))}">${h(tel(o.seller.phone))}</a>`:''}</p><p><button type="button" class="see" style="padding-left:0" data-legal="refund">${policyName(o)} 안내 보기</button></p></section>`
 
 // ---- 주문서

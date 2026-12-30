@@ -1,5 +1,7 @@
 import {resolveTxt} from 'node:dns/promises'
 const requireState=(ok,message)=>{if(!ok)throw Object.assign(Error(message),{status:409})}
+// 고객 도메인을 받을 서버(customer-host)와 열쇠가 준비됐는지. 준비되기 전에는 화면에서 도메인 연결을 권하지 않는다
+export const domainReady=(env=process.env)=>env.VERCEL_ENV==='production'?!!(env.GP_SITES_TOKEN&&env.GP_SITES_PROJECT&&env.GP_SITES_TEAM):!!env.GP_TEST_DB
 export async function connectDomain(o,env=process.env,txt=resolveTxt,call=fetch){
  const {host,token}=o.custom||{}
  requireState(host&&token&&!o.custom.active&&o.status==='정식 운영'&&o.paid,'도메인 신청 상태를 확인하세요.')

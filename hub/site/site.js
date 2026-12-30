@@ -15,7 +15,7 @@ try{const d=JSON.parse(sessionStorage.getItem(SAVE)||'null');if(d){for(const k o
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;f.elements.kind.value=b.dataset.kind;keep();$('#make').scrollIntoView();setTimeout(()=>f.elements.name.focus({preventScroll:true}),500)})
 const err=m=>{$('.err').textContent=m;if(m)$('.err').scrollIntoView({block:'center',behavior:'smooth'})},note=(t,c)=>{const p=$('#slugs');p.textContent=t;p.className=c}
 let timer
-f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('한글, 영문, 숫자로 정해요. 나중에 내 도메인도 이을 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
+f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('한글, 영문, 숫자로 정해요. 나중에 바꿀 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
 // 미리보기 배포에서는 시험용 계정으로 바로 들어간다. 운영 서버는 이 요청을 받지 않는다
 const trial=()=>/\.vercel\.app$/.test(location.hostname)?fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).then(r=>r.ok,()=>false):Promise.resolve(false)
 const login=()=>{keep();try{sessionStorage.setItem('gp-login-back',JSON.stringify({to:'/platform#make',at:Date.now()}))}catch{}location.href='/#/login'}

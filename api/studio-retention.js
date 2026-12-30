@@ -7,9 +7,10 @@ import {purgeLeads} from '../studio/site/store.mjs'
 import {clean} from '../studio/r2-photos.mjs'
 import {on as r2On,probe} from '../studio/r2.mjs'
 import {sweep} from '../studio/talk.mjs'
+import {cronOk} from '../studio/cron.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
- if(req.method!=='GET'||!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
+ if(!await cronOk(req,'retention'))return res.status(403).end()
  if(!preview){
   const status=await health()
   if(r2On())await probe().catch(e=>{console.warn('r2 probe',e.message);status.errors.push('사진 저장소')})

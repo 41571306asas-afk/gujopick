@@ -10,7 +10,7 @@ export async function mail({to,shop='',subject,lines=[],link='',label='',reply='
  if(!isMail(to))return false
  const m={to,name:String(shop).replace(/[^0-9A-Za-z가-힣 .&-]/g,'').slice(0,30),subject:String(subject).replace(/[\r\n]+/g,' ').slice(0,120),lines:lines.filter(Boolean).map(x=>String(x).slice(0,400)).slice(0,14),link,label,...(isMail(reply)?{reply}:{})}
  try{
-  if(kind!=='code'){let ok=true;await change(v=>{v=v?.d===day()?v:{d:day(),n:0};ok=v.n<CAP();if(ok)v.n++;return {value:v}},doc('mail|count'));if(!ok){console.warn('mail cap');return false}}
+  if(kind!=='code'){let ok=true,near=0;await change(v=>{v=v?.d===day()?v:{d:day(),n:0};ok=v.n<CAP();if(ok)v.n++;near=ok&&v.n===Math.ceil(CAP()*.8)?v.n:0;return {value:v}},doc('mail|count'));if(near)await mail({to:env.GP_ALERT_MAIL||'hello@gujopick.com',shop:'구조픽',kind:'code',subject:'오늘 안내 메일이 '+near+'통 나갔어요',lines:['하루에 보낼 수 있는 '+CAP()+'통 가운데 '+near+'통을 썼어요. 다 쓰면 오늘은 주문과 견적 안내 메일이 나가지 않아요. 휴대폰 알림과 비밀번호 인증 메일은 계속 나가요.','자주 넘으면 메일 발송 회사(Resend)의 유료 요금제로 바꾸고, Vercel 환경변수 GP_MAIL_DAY 에 새 한도를 넣으면 돼요.']});if(!ok){console.warn('mail cap');return false}}
   if(preview){await change(v=>({value:{list:[{...m,kind,at:new Date().toISOString()},...(v?.list||[])].slice(0,60)}}),box);return true}
   if(env.VERCEL_ENV!=='production')return false
   const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-mail',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await getVercelOidcToken()},body:JSON.stringify(m),signal:AbortSignal.timeout(6000)});return r.ok&&(await r.json()).ok===true

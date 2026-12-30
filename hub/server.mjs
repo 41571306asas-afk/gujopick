@@ -9,8 +9,10 @@ import {live} from '../studio/trial.mjs'
 import {tell as push,alertAction} from '../studio/site/alerts.mjs'
 import * as r2 from '../studio/r2.mjs'
 import {mail,isMail} from '../shop/mail.mjs'
+import * as biz from './biz.mjs'
+import {domainReady} from '../studio/domains.mjs'
 import * as pics from '../shop/pics.mjs'
-import {makeCore,shape,No,PIC,clean,dayOf,cleanCustom} from './app/core.js'
+import {bizOk,makeCore,shape,No,PIC,clean,dayOf,cleanCustom} from './app/core.js'
 import {KINDS} from './app/kinds.js'
 import {run} from './store.mjs'
 const need=(ok,m,code=400)=>{if(!ok)throw new No(m,code)}
@@ -117,19 +119,23 @@ async function deliver(h,L){
 }
 
 // ---- 사진과 파일
+// 990,000원에 들어 있는 자리. 사진과 파일을 합쳐 30GB
+export const ROOM=30*1073741824
+export async function room(h){const [p,{r:f}]=await Promise.all([pics.used('hub-'+h.id),run(h.id,db=>db.get('usage','files'))]);return {photos:p.n,used:p.b+(f?.b||0),cap:ROOM}}
+const fits=async(h,more=0)=>{const x=await room(h);need(x.used+more<=x.cap,'이 플랫폼에 사진과 파일을 더 둘 자리가 없어요. 운영자에게 알려 주세요.',413)}
 async function photo(h,b,c){
- need(c.uid||c.admin,'로그인이 필요해요.',401);await limit(h.id,'pic|'+(c.uid||'admin'),200)
+ need(c.uid||c.admin,'로그인이 필요해요.',401);await fits(h);await limit(h.id,'pic|'+(c.uid||'admin'),200)
  if(b.paper){need(typeof b.src==='string'&&b.src.length<3300000&&/^data:image\/(jpeg|png|webp);base64,/.test(b.src),'JPG, PNG, WebP 사진을 골라 주세요.');const {default:sharp}=await import('sharp');let d;try{d=await sharp(Buffer.from(b.src.split(',')[1],'base64'),{limitInputPixels:4e7}).rotate().resize(1600,2200,{fit:'inside',withoutEnlargement:true}).webp({quality:78}).toBuffer()}catch{need(false,'사진을 읽지 못했어요. 다른 사진을 골라 주세요.')}const id='p'+hex(8);await run(h.id,db=>db.put('papers',{id,by:c.uid,d:d.toString('base64'),at:Date.now()}));return {src:'paper:'+id}}
  const r=await pics.put('hub-'+h.id,b.src,{by:'seller',cap:200000,wide:1600});return {src:'/api/hub?pic='+r.id,w:r.w,h:r.h}
 }
 const TYPES={zip:'application/zip',pdf:'application/pdf',ai:'application/postscript',eps:'application/postscript',psd:'image/vnd.adobe.photoshop',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'application/octet-stream',mp4:'video/mp4',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',txt:'text/plain',docx:'application/octet-stream',xlsx:'application/octet-stream',pptx:'application/octet-stream',hwp:'application/octet-stream'}
 export const filesOn=()=>r2.fileOn()
-async function fileNew(h,b,c){need(filesOn(),'지금은 파일을 올릴 수 없어요.',409);need(c.vid,'업체만 올릴 수 있어요.',403);const n=clean(b.n,80).replace(/[\\/:*?"<>|]/g,' '),ext=(n.split('.').pop()||'').toLowerCase(),type=TYPES[ext],size=Math.round(+b.size);need(type,'올릴 수 없는 파일이에요. 압축(zip)해서 올려 주세요.');need(size>0&&size<=5e8,'파일은 500MB까지 올릴 수 있어요.');await limit(h.id,'file|'+c.vid,40);const id='f'+hex(12);await run(h.id,db=>db.put('files',{id,by:c.vid,n,size,type,at:Date.now()}));return {id,n,size,url:r2.filePut('h/'+h.id+'/'+id,{size,type}),type}}
+async function fileNew(h,b,c){need(filesOn(),'지금은 파일을 올릴 수 없어요.',409);need(c.vid,'업체만 올릴 수 있어요.',403);const n=clean(b.n,80).replace(/[\\/:*?"<>|]/g,' '),ext=(n.split('.').pop()||'').toLowerCase(),type=TYPES[ext],size=Math.round(+b.size);need(type,'올릴 수 없는 파일이에요. 압축(zip)해서 올려 주세요.');need(size>0&&size<=5e8,'파일은 500MB까지 올릴 수 있어요.');await limit(h.id,'file|'+c.vid,40);await fits(h,size);const id='f'+hex(12);await run(h.id,async db=>{const u=await db.get('usage','files')||{id:'files',b:0};await db.put('files',{id,by:c.vid,n,size,type,at:Date.now()});await db.put('usage',{...u,b:u.b+size})});return {id,n,size,url:r2.filePut('h/'+h.id+'/'+id,{size,type}),type}}
 async function fileUrl(h,b,c){const d=await act(h,'deal',c,{id:b.deal});need([...(d.files||[]),...d.log.map(l=>l.file).filter(Boolean)].some(f=>f.id===b.id),'파일을 찾을 수 없어요.',404);const {r:f}=await run(h.id,db=>db.get('files',String(b.id)));need(f&&f.by===d.vendor,'파일을 찾을 수 없어요.',404);return {url:r2.fileGet('h/'+h.id+'/'+f.id,{file:f.n,type:f.type})}}
 
 // ---- 요청 하나. h: 주소에 적힌 이름, as: 손님(user)·업체(vendor)·운영자(admin), op: 할 일
 const LOCKED=new Set(['ask','quote','pick','order','gigBuy','book','postSave','comment','review','talk','apply','itemSave','cartSet']) // 멈춘 회원이 할 수 없는 일
-const SERVER=new Set(['paid','paySeen','refunded','payGone','tick','payOpen','payToken','payDeal','payOk','leave'])
+const SERVER=new Set(['ntsSet','paid','paySeen','refunded','payGone','tick','payOpen','payToken','payDeal','payOk','leave'])
 export async function handle(req,res,b){
  const host=String(req.headers['x-hub-host']||''),h=await find(b.h,host);need(h,'플랫폼을 찾을 수 없어요.',404);const as=['user','vendor','admin'].includes(b.as)?b.as:'user'
  const [st,seen]=await Promise.all([stateOf(h),run(h.id,async db=>{const [me,s]=await Promise.all([whoIs(db,req,h),conf(db)]);return {me,s}}).then(x=>x.r)]),{me,s}=seen
@@ -156,10 +162,14 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  if(op==='staff'){need(owner,'플랫폼 주인만 할 수 있어요.',403);if(p.email){const m=await byEmail(h,mailOf(p.email));need(m,'이 플랫폼에 먼저 가입한 이메일이어야 해요.',404);await run(h.id,async db=>{const x=await conf(db),l=(x.staff||[]).filter(i=>i!==m.id);await db.put('conf',{...x,id:'main',staff:p.off?l:[...l,m.id].slice(0,20)})})}const {r}=await run(h.id,async db=>(await Promise.all(((await conf(db)).staff||[]).map(i=>db.get('members',i)))).filter(Boolean).map(m=>({name:m.name,email:m.email})));return r}
  if(op==='slug'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const to=String(p.slug||'').trim().toLowerCase();need(slugOk(to),'주소는 한글, 영문, 숫자로 3자에서 30자까지 정해 주세요.');await reg(async db=>{need(!(await db.get('slugs',to)),'이미 쓰는 주소예요.',409);const x=await db.get('hubs',h.id);await db.put('slugs',{id:to,hub:h.id,at:Date.now()});x.slug=to;await db.put('hubs',x)});forget();return {slug:to}} // 예전 주소도 계속 이 플랫폼으로 열린다
  const {money}=await import('./pay.mjs');if(op==='buy')return (await import('./make.mjs')).buy({h,u,p});if(op==='dues')return (await import('./make.mjs')).dues({h,u});if(Object.hasOwn(money,op))return money[op]({h,st,c,me,s,req,owner,p,u})
+ if(op==='space'){need(c.admin,'운영자만 볼 수 있어요.',403);return room(h)}
+ if(op==='ntsAgain'){need(c.admin,'운영자만 할 수 있어요.',403);need(biz.on(),'국세청 조회가 아직 켜지지 않았어요.',409);await limit(h.id,'nts|admin',200);const {r:v}=await run(h.id,db=>db.get('vendors',String(p.id||'')));need(v,'찾을 수 없는 업체예요.',404);let x;try{x=await biz.look(v.biz,{ceo:v.ceo,open:v.openDay})}catch{need(false,'국세청이 지금 답하지 않아요. 잠시 뒤에 다시 해 주세요.',409)}return act(h,'ntsSet',{sys:true},{id:v.id,nts:x})}
+ if(op==='apply'){await limit(h.id,'nts|'+c.uid,20);c.nts=await biz.gate(p)}
+ if(op==='confSet'&&p.info?.reg&&biz.on()&&biz.digits(p.info.reg)!==(s.info?.reg||'')&&bizOk(biz.digits(p.info.reg))){const x=await biz.look(p.info.reg).catch(()=>null),m=x&&biz.why(x);need(!m,m)}
  const out=await act(h,op,c,p)
  if(op==='confSet'){if(p.custom)await editHub(h.id,x=>{const k=cleanCustom(p.custom);x.name=k.name||KINDS[h.kind].name;x.desc=k.desc||'';x.icon=k.icon?.src||k.logo?.src||''});return {...out,staff:undefined}}
  if(op==='cancel'||op==='judge')return (await import('./pay.mjs')).giveBack(h,out,c)
- if(op==='boot')return {...out,conf:{...out.conf,custom:s.custom||null,files:filesOn(),...(c.admin?{invite:s.invite||'',bank:s.info?.bank||null}:{})},site:{name:h.name,slug:h.slug,url:urlOf(h),kind:h.kind,paid:st.paid,open:st.open,until:st.until,...(c.admin?{receipt:h.receipt,owner,status:st.status,host:h.host||'',hostWait:h.hostWait||null}:{})}}
+ if(op==='boot')return {...out,conf:{...out.conf,custom:s.custom||null,files:filesOn(),nts:biz.on(),...(c.admin?{invite:s.invite||'',bank:s.info?.bank||null}:{})},site:{name:h.name,slug:h.slug,url:urlOf(h),kind:h.kind,paid:st.paid,open:st.open,until:st.until,...(c.admin?{receipt:h.receipt,owner,status:st.status,dom:domainReady(),host:h.host||'',hostWait:h.hostWait||null}:{})}}
  return out
 }
 export async function api(req,res){

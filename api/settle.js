@@ -6,6 +6,7 @@ import * as payple from '../pay/payple.mjs'
 import * as hub from '../pay/hub.mjs'
 import * as market from '../pay/market.mjs'
 import {user,push} from '../pay/market-db.mjs'
+import {cronOk} from '../studio/cron.mjs'
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const home='https://gujo.me'
 function onward(res,to){res.setHeader('Content-Type','text/html; charset=utf-8');res.status(200).send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>결제 확인 | 구조픽 ME</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font:600 17px system-ui,sans-serif;color:#161a20;background:#f3f4f7"><p>결제 결과를 확인하고 있어요. <a href="'+esc(to)+'">바로 이동</a></p><script>location.replace('+JSON.stringify(to).replaceAll('<','\\u003c')+')</script></body></html>')}
@@ -42,7 +43,7 @@ export default async function handler(req,res){
   }
   if(q.hook==='transfer'){if(req.method==='POST')await market.transferHook(req.body?.distinct_key);return res.status(200).json({ok:true})}
   if(req.method==='GET'){ // 하루 세 번
-   if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
+   if(!await cronOk(req,'settle'))return res.status(403).end()
    const out=await market.daily();if(out.odd||out.payouts?.note)console.error('settle',JSON.stringify(out).slice(0,300));return res.json(out)
   }
   check(req.method==='POST'&&sameOrOfficial(req,'settle')&&req.headers['content-type']?.startsWith('application/json'),'요청 경로를 확인해 주세요.',403)

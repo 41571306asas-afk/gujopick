@@ -9,10 +9,11 @@ import {feeText} from '../shop/fees.mjs'
 import {dueWays} from '../shop/desk.mjs'
 import {mode} from '../pay/payple.mjs'
 import * as engine from '../pay/engine.mjs'
-import {No} from './app/core.js'
+import {No,dayOf} from './app/core.js'
 import {act,hubById,stateOf,urlOf,BASE,editHub} from './server.mjs'
 import {run} from './store.mjs'
 import {legal} from './app/legal.js'
+import {domainReady} from '../studio/domains.mjs'
 const need=(ok,m,code=400)=>{if(!ok)throw Object.assign(new No(m,code),{status:code})}
 const SYS={sys:true},siteV=(h,v)=>'HV-'+h+'-'+v,siteO=h=>'HO-'+h,keyOf=(h,v)=>'hub-'+digest('hubpay|'+h+'|'+v).slice(0,32)
 const status=e=>{if(e.code>=400&&e.code<500&&!e.status)e.status=e.code;throw e}
@@ -23,7 +24,7 @@ export async function shopOf(key){
  const {r}=await run('_',db=>db.get('pays',key));need(r,'지금은 결제할 수 없는 거래예요.',404)
  const h=await hubById(r.hub);need(h,'지금은 결제할 수 없는 거래예요.',404);const st=await stateOf(h);need(st.open,'지금은 문을 닫은 플랫폼이에요.',410)
  const {r:v}=await run(h.id,db=>db.get('vendors',r.vendor));need(v&&v.state==='ok','지금은 주문을 받지 않는 업체예요.',409)
- return {hub:h,vendor:v,key,home:urlOf(h),tpl:null,pack:null,mall:{},mem:false,o:{site:siteV(h.id,v.id),receipt:h.receipt,uid:'hub:'+h.id+':'+v.owner,paid:st.paid,test:st.test,trial:{key},custom:null},doc:{info:{shop:v.name,owner:v.ceo||'',registration:v.biz||'',mailorder:v.mail||'',phone:v.phone||'',address:v.address||'',email:''}},policy:{on:true,can:true,type:'hub',ship:true,pickup:false,fee:v.shipFee??3000,free:v.shipFree||0,far:0,rule:''}}
+ return {hub:h,vendor:v,key,home:urlOf(h),tpl:null,pack:null,mall:{},mem:false,o:{site:siteV(h.id,v.id),receipt:h.receipt,uid:'hub:'+h.id+':'+v.owner,paid:st.paid,test:st.test,trial:{key},custom:null},doc:{info:{shop:v.name,owner:v.ceo||'',registration:v.biz||'',mailorder:v.mail||'',phone:v.phone||'',address:v.address||'',email:v.email||''}},policy:{on:true,can:true,type:'hub',ship:true,pickup:false,fee:v.shipFee??3000,free:v.shipFree||0,far:0,rule:''}}
 }
 // 결제할 금액. 화면이 보낸 값은 쓰지 않고 거래에서 읽는다. 거래 번호와 함께 준 열쇠가 맞아야 보인다
 export async function cost(S,b){
@@ -79,7 +80,7 @@ export const money={
  async moneySave({h,c,owner,p}){need(c.vid||owner,'할 수 없는 일이에요.',403);const site=c.vid?siteV(h.id,c.vid):siteO(h.id);await save(h,site,p,'hub:'+(c.uid||h.owner));if(c.vid)await sysAct(h,'payOk',{id:c.vid,on:payOk(await orders.shopDoc(site))});return money.money({h,c,owner})},
  // ---- 사장의 도메인. 확인과 연결은 고객 홈페이지와 같은 방식을 쓴다
  async domain({h,st,owner,p}){
-  need(owner,'플랫폼 주인만 할 수 있어요.',403);need(st.paid,'구매한 뒤에 도메인을 연결할 수 있어요.',409)
+  need(owner,'플랫폼 주인만 할 수 있어요.',403);need(st.paid,'구매한 뒤에 도메인을 연결할 수 있어요.',409);need(p.off||domainReady(),'도메인 연결은 아직 준비하고 있어요.',409)
   if(p.off){await run('_',async db=>{if(h.host)await db.del('hosts',h.host)});return editHub(h.id,x=>{delete x.host;delete x.hostWait}).then(()=>({ok:true}))}
   if(p.host){const host=String(p.host).trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');need(host.length<250&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)&&!/(^|\.)(gujopick\.com|gujo\.me|vercel\.app|localhost|local|internal)$/.test(host),'가지고 있는 도메인을 적어 주세요. 예: mychak.kr');const x=await editHub(h.id,x=>{x.hostWait={host,token:x.hostWait?.host===host?x.hostWait.token:crypto.randomUUID()}});return x.hostWait}
   need(h.hostWait,'먼저 도메인을 적어 주세요.',409);const {connectDomain}=await import('../studio/domains.mjs'),{host}=h.hostWait
@@ -87,7 +88,15 @@ export const money={
   await run('_',db=>db.put('hosts',{id:host,hub:h.id,at:Date.now()}));await editHub(h.id,x=>{x.host=host;delete x.hostWait});return {host,on:true}
  },
  async legal({h,s}){return legal(h,s)},
- async legalSave({h,s,c,p}){need(c.admin,'운영자만 할 수 있어요.',403);const {saveLegal}=await import('./app/legal.js');await run(h.id,async db=>{const x=(await db.get('conf','main'))||{};saveLegal(x,h,p);await db.put('conf',{...x,id:'main'})});const {r}=await run(h.id,db=>db.get('conf','main'));return legal(h,r)}
+ async legalSave({h,s,c,p}){need(c.admin,'운영자만 할 수 있어요.',403);const {saveLegal}=await import('./app/legal.js');const {r:n}=await run(h.id,async db=>{const n=(await db.list('members',{},{n:1})).length,x=(await db.get('conf','main'))||{};saveLegal(x,h,{...p,people:n>0});await db.put('conf',{...x,id:'main'});return n});const {r}=await run(h.id,db=>db.get('conf','main'));if(n&&p.t!==undefined)await tellLaw(h,p);return legal(h,r)}
+}
+// 약관을 바꾸면 회원마다 따로 알린다. 입점 약관은 업체에만 보낸다. 메일은 쓰지 않고 앱 안의 알림으로 남긴다
+async function tellLaw(h,p){
+ const {TITLES}=await import('./app/legal.js'),k=String(p.k),from=String(p.from||dayOf(Date.now())),vend=k==='vendor',t=`${TITLES[k]}이 ${from}부터 바뀌어요.${p.bad?` 불리해지는 내용이 있으니 꼭 읽어 주세요. ${from} 전까지 동의하지 않는다고 알리거나 탈퇴할 수 있고, 그때까지 뜻을 밝히지 않으면 동의한 것으로 봐요.`:' 바뀔 내용을 미리 볼 수 있어요.'}`
+ let before;for(let i=0;i<60;i++){
+  const {r:L}=await run(h.id,async db=>{const L=await db.list(vend?'vendors':'members',vend?{state:'ok'}:{},{n:200,...(before?{before}:{})});for(const x of L)if(!x.gone)await db.put('notices',{id:crypto.randomUUID(),to:(vend?'v:':'u:')+x.id,t,go:'legal-'+k,k:'law',at:Date.now(),seen:false});return L.map(x=>x.at||0)})
+  if(L.length<200)break;before=Math.min(...L)
+ }
 }
 // 결제 화면 아래의 약관 단추
 export async function legalOf(key){const {r}=await run('_',db=>db.get('pays',String(key)));need(r,'찾을 수 없어요.',404);const h=await hubById(r.hub),{r:s}=await run(h.id,db=>db.get('conf','main')),L=legal(h,s||{});return {...L,docs:L.docs.filter(d=>['use','privacy','refund'].includes(d.k)),url:urlOf(h)}}
