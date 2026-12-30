@@ -59,7 +59,7 @@ for(const [,url,path] of map.matchAll(/<loc>(https:\/\/gujo\.me(\/[^<]*))<\/loc>
   html=html.replace(/(<nav class="gp-links".*?)(<\/nav>)/s,(_,head,end)=>head+footer+end).replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(_,raw)=>{
    const graph=JSON.parse(raw)
    const org=graph['@graph']?.find(x=>x['@type']==='Organization')
-   if(org)Object.assign(org,{legalName:brand.name,taxID:brand.number,telephone:brand.phone||undefined,address:brand.address||undefined,sameAs:brand.social})
+   if(org)Object.assign(org,{legalName:brand.name,taxID:brand.number,telephone:brand.phone||org.telephone,address:brand.address||undefined,sameAs:brand.social})
    return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>'
   })
   write(f,html)
