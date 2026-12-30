@@ -102,12 +102,12 @@
   const up=on=>{if(on)lay();hero.classList.toggle('at',on);form.style.transform=on?`translateY(${FORM()-form.offsetTop}px)`:''}
   const wipe=()=>{const old=$$('iframe',glass);glass.classList.remove('on');delete glass.dataset.tall;setTimeout(()=>old.forEach(x=>x.remove()),600)}
   function put(set){ // 창 자리에 실제 시안을 겹쳐 올린다
-   const f=fitted(glass,small()?390:1120);set(f);const old=$$('iframe',glass);glass.append(f);return wait(f,250).then(()=>{f.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),520)})
+   const f=fitted(glass,small()?390:1060);set(f);const old=$$('iframe',glass);glass.append(f);return wait(f,250).then(()=>{f.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),520)})
   }
   const open=()=>{lay();glass.classList.add('on');if(small())setTimeout(()=>{glass.dataset.tall='1';lay()},650);setTimeout(()=>{if(at&&glass.classList.contains('on'))st?.run(false)},900)}
   function leave(){turn++;clearTimeout(typed);built='';at=null;list=[];wipe();up(false);plate();go.textContent='만들어 보기';say.textContent=keep;if(!st)return;st.run(true);const x=st.focused;st.leave();if(x)setTimeout(()=>st.focused!==x&&st.undress(x),1300)}
   async function shop(x){ // 골목의 가게를 눌렀을 때
-   const t=++turn;clearTimeout(typed);const old=st.focused;wipe();at=x;up(true);next.classList.add('off');input.value=x.trade;built=x.trade;list=[{id:x.id}];pos=0;go.textContent='이 디자인으로 만들기';say.textContent=`${x.name} 앞으로 가고 있어요.`
+   const t=++turn;clearTimeout(typed);const old=st.focused;wipe();at=x;up(true);next.classList.add('off');input.value=x.trade;built=x.trade;list=[{id:x.id}];pos=0;go.textContent='이 시안으로 만들기';say.textContent=`${x.name} 앞으로 가고 있어요.`
    st.run(true);const walk=st.focus(x);if(old&&old!==x)st.undress(old);const ready=put(f=>{f.title=x.name+' 시안';f.src='/samples/'+x.id+'/'});await walk;if(t!==turn)return;await ready;if(t!==turn)return;open();say.textContent=`구조픽 시안 ‘${x.name}’${(x.name.charCodeAt(x.name.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`
   }
   const show=d=>put(f=>{f.title='방금 만든 시안';f.setAttribute('sandbox','allow-scripts');f.srcdoc=d.html})
@@ -119,7 +119,7 @@
     const making=m.designs(q,4);say.textContent=`${g.label} 간판을 달고 있어요.`;go.textContent='만들고 있어요';wipe();up(true);next.classList.remove('off');if(!st)plate(g.label)
     let walk;if(st){st.run(true);const old=st.focused;let x=old;if(old)st.undress(old);else x=st.ahead();at=x;st.dress(x,g.label);walk=old?new Promise(ok=>setTimeout(ok,900)):st.focus(x)}
     list=await making;if(t!==turn)return;pos=0;const d=list[0];if(st)st.glow(at,INK[d.id]||'#26324a');const ready=show(d);await walk;await ready;if(t!==turn)return
-    built=q;open();go.textContent='이 디자인으로 만들기';say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
+    built=q;open();go.textContent='이 시안으로 만들기';say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
    }catch(e){if(t===turn)location.href=make(q)}
   }
   back.onclick=()=>{leave();input.value=''}
@@ -158,7 +158,7 @@
     if(!g.pack){say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천 횟집';return}
     const list=await m.designs(q,3);if(t!==turn)return
     await Promise.all($$('.m3-b',root).map(async(a,i)=>{
-     const d=list[i];if(!d)return;const f=fitted(a,phone?390:1120);f.title=g.label+' 시안 '+(i+1);f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;a.append(f);await ok;if(t!==turn)return f.remove()
+     const d=list[i];if(!d)return;const f=fitted(a,phone?390:1030);f.title=g.label+' 시안 '+(i+1);f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;a.append(f);await ok;if(t!==turn)return f.remove()
      $$('iframe',a).forEach(x=>x!==f&&x.remove());f.classList.add('on');a.href=make(q,d.id);a.removeAttribute('target');a.setAttribute('aria-label',g.label+' '+(i+1)+'번 시안으로 만들기')
     }))
     if(t===turn)say.textContent=`${g.label} 시안이에요. 블록을 누르면 그 디자인으로 시작해요.`
