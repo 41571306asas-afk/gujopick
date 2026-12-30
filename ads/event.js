@@ -48,7 +48,12 @@ dialog[open]{animation:up .42s cubic-bezier(.2,.9,.25,1.08)}dialog[open]::backdr
   root.querySelectorAll('a').forEach(a=>{a.href=link();a.addEventListener('click',keep)})
   const draw=()=>{const off=quiet();pill.hidden=off||box.open;if(off&&box.open)box.close()}
   root.querySelector('.no').onclick=()=>box.close();box.addEventListener('click',e=>{if(e.target===box)box.close()});box.addEventListener('close',()=>{keep();draw()})
-  if(page==='maker')pill.style.setProperty('--b','16px')
+  if(page==='maker'){
+   // 만들기 화면 아래쪽에는 이전·다음 줄이나 질문 칸이 붙어 있다. 그 위로 올려 단추를 가리지 않는다.
+   let wait=0
+   const fit=()=>{wait=0;const H=innerHeight;let b=16;for(const e of document.querySelectorAll('.foot,.ask2')){const r=e.getBoundingClientRect();if(r.height&&r.top<H-8&&r.bottom>H-80)b=Math.max(b,H-r.top+12)}pill.style.setProperty('--b',b+'px')},soon=()=>{wait||=requestAnimationFrame(fit)}
+   new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});addEventListener('scroll',soon,{passive:true});addEventListener('resize',soon);fit()
+  }
   if(page==='home'&&!seen()&&!quiet())box.showModal()
   draw();addEventListener('hashchange',()=>{mark();draw()});addEventListener('pageshow',e=>{if(e.persisted)draw()})
  })
