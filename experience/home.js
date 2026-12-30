@@ -144,6 +144,7 @@
     marks(g.label);say.textContent=`${g.label} 간판을 달고 있어요.`;label('시안을 만들고 있어요');const making=m.designs(q,4),rooms=see(inside(g.pack));making.catch(()=>{})
     dark();await nap(still?0:300);if(t!==turn)return;$$(':scope>*',screen).forEach(x=>x.remove());put(g.label);enter(await rooms);if(t!==turn)return;light()
     list=await making;if(t!==turn)return;pos=0;word=q;called=g.label;await view(list[0]);if(t!==turn)return;built=q;list.more=1;say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
+    if(phone)hero.scrollIntoView({block:'end',behavior:still?'auto':'smooth'}) // 휴대폰에서는 완성된 화면과 단추가 보이게 내려 준다
    }catch(e){if(t===turn)location.href=make(q)}
   }
   const stop=()=>{hand=true;clearInterval(auto)}
