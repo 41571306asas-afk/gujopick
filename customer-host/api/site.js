@@ -15,7 +15,12 @@ export default async function site(req,res){
  else if(/^\/image\/[a-z0-9]+$/.test(path))url.searchParams.set('asset',path.slice(7))
  else if(path==='/robots.txt')return res.setHeader('Content-Type','text/plain').end('User-agent: *\nAllow: /\nSitemap: https://'+host+'/sitemap.xml')
  else if(path!=='/')return res.status(404).end()
- const r=await fetch(url,{method:lead?req.method:'GET',...(lead&&req.method==='POST'?{headers:{'Content-Type':'text/plain'},body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'error',signal:AbortSignal.timeout(12000)})
+ // 외국어 화면(studio/site/lang.mjs): 고른 언어와 휴대폰 언어, 접속한 나라를 함께 넘긴다
+ const q=new URL(req.url,'http://x').searchParams,say=/^(ko|en|ja|zh|tw)$/,far={}
+ if(path==='/'&&say.test(q.get('lang')||''))url.searchParams.set('lang',q.get('lang'))
+ if(lead&&say.test(q.get('l')||''))url.searchParams.set('l',q.get('l'))
+ if(path==='/'){const a=req.headers['accept-language'],c=req.headers['x-vercel-ip-country'];if(a)far['Accept-Language']=String(a).slice(0,200);if(/^[A-Z]{2}$/.test(c||''))far['X-Gp-Country']=c}
+ const r=await fetch(url,{method:lead?req.method:'GET',...(lead?{}:{headers:far}),...(lead&&req.method==='POST'?{headers:{'Content-Type':'text/plain'},body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'error',signal:AbortSignal.timeout(12000)})
  for(const key of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','access-control-allow-origin'])if(r.headers.has(key))res.setHeader(key,r.headers.get(key))
  return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
 }

@@ -15,7 +15,8 @@ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 // 스크립트가 그리는 자리에는 HTML로 읽힐 수 있는 글자를 모양이 같은 다른 글자로 바꿔 넣는다.
 export const flat=v=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'’').replace(/&(?=#|[a-z]+;)/gi,'＆')
 const halves=v=>{const w=v.trim().split(/\s+/);if(w.length>1)return [w[0],w.slice(1).join(' ')];const c=[...v],n=Math.ceil(c.length/2);return [c.slice(0,n).join(''),c.slice(n).join('')]}
-export const words=i=>({...i,shop:i.shop||'업체명',shopHead:[...(i.shop||'업체명')].slice(0,-1).join(''),shopInitial:[...(i.shop||'업')][0],shopSecond:[...(i.shop||'업체명').replace(/\s/g,'')][1]||'',shopTail:[...(i.shop||'업체명')].at(-1),shopA:halves(i.shop||'업체명')[0],shopB:halves(i.shop||'업체명')[1],tel:(i.phone||'').replace(/[^\d+]/g,'')})
+// alias: 외국어 화면에서 쓰는 업체명. 한 글자씩 나눠 꾸미는 자리는 나눈 뒤에는 번역할 수 없어 여기서 바꾼다(lang.mjs)
+export const words=i=>{const n=i.alias||i.shop||'업체명';return {...i,shop:i.shop||'업체명',shopHead:[...n].slice(0,-1).join(''),shopInitial:[...n][0],shopSecond:[...n.replace(/\s/g,'')][1]||'',shopTail:[...n].at(-1),shopA:halves(n)[0],shopB:halves(n)[1],tel:(i.phone||'').replace(/[^\d+]/g,'')}}
 // 비어 있는 업체 정보 자리에 남는 가운뎃점을 정리한다.
 export const say=(v,w)=>{const t=fill(v,w);return t===v?t:t.replace(/(?:\s*[·|]\s*){2,}/g,' · ').replace(/^[ \t]*[·|][ \t]*|[ \t]*[·|][ \t]*$/gm,'').replace(/^(문의|전화|주소|이메일)[ \t]*$/gm,'')}
 // 업체명과 연락처만 넣은 상태에서도 빈칸이 보이지 않게, 아직 없는 정보를 가리키는 말을 바꾼다. 정보를 넣으면 원래 말로 돌아온다. 새로 만든 문서(gap)에만 쓴다.

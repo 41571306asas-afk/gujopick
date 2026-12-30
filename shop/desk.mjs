@@ -6,6 +6,8 @@ import {mode as payMode} from '../pay/payple.mjs'
 import {expired} from '../studio/ops.mjs'
 import {card,docId} from '../studio/site/store.mjs'
 import {bells} from '../studio/site/alerts.mjs'
+import {langOn} from '../studio/site/lang-store.mjs'
+import {planOf} from '../studio/site/plans.mjs'
 import {goods,moreOf} from '../studio/site/pay-offers.mjs'
 import {board,rows,shopDoc,load,picture,stockOf,shown,hide,factsOf} from './orders.mjs'
 import {legalOf} from './terms.mjs'
@@ -17,7 +19,7 @@ export async function dueWays(dues){
 }
 const DAYS=90,LIVE=['asked','bank','paid','ready','sent','done']
 export async function desk(s,site,now=Date.now()){
- const svc=site.order?s.orders.find(x=>x.kind==='service'&&x.receipt===site.order):null,base={id:site.receipt,shop:site.shop||'',industry:site.industry,card:card(s,site),bells:await bells(site.uid)}
+ const svc=site.order?s.orders.find(x=>x.kind==='service'&&x.receipt===site.order):null,base={id:site.receipt,shop:site.shop||'',industry:site.industry,card:card(s,site),bells:await bells(site.uid),...(langOn()?{langs:planOf(svc).langs||[]}:{})}
  const shop=await shopDoc(site.receipt);if(!svc||expired(svc,now))return {...base,none:true,account:hide(shop.account),deposit:shown(shop),deal:shop.deal?.at||''}
  const today=kday(now),first=plus(today,1-DAYS),B=await board(svc),S=await load(svc).catch(()=>null)
  const L=[];for(const m of (shop.months||[]).slice(-13))L.push(...(await rows(site.receipt,m)).filter(r=>r.state!=='wait'))

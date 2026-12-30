@@ -1,12 +1,13 @@
 // 홈페이지 용량 플랜. 화면과 서버가 함께 쓴다. 제작비 99,000원에 기본 1GB가 들어 있고, 더 필요한 곳만 달마다 낸다.
 // talk 는 사장님이 상담함에서 손님과 바로 이야기하는 실시간 상담이다. 정해 둔 답으로 안내하는 자동 상담은 기본에도 들어 있다.
-// 아직 만들지 않은 기능(번역, 문자 알림)은 만든 뒤에 이 표와 화면에 넣는다. 없는 기능을 팔지 않는다.
+// langs 는 고객 홈페이지를 외국어로도 보여 주는 번역이다(lang.mjs). 쓸 수 있는 언어를 적는다.
+// 아직 만들지 않은 기능(문자 알림)은 만든 뒤에 이 표와 화면에 넣는다. 없는 기능을 팔지 않는다.
 export const GB=1073741824
 export const PLANS={
  base:{label:'기본',gb:1,price:0},
- p15:{label:'15GB',gb:15,price:9900,clean:true,video:true},
- p30:{label:'30GB',gb:30,price:15000,clean:true,video:true,talk:true},
- p100:{label:'100GB',gb:100,price:39000,clean:true,video:true,talk:true}
+ p15:{label:'15GB',gb:15,price:9900,clean:true,video:true,langs:['en']},
+ p30:{label:'30GB',gb:30,price:15000,clean:true,video:true,talk:true,langs:['en','ja','zh','tw']},
+ p100:{label:'100GB',gb:100,price:39000,clean:true,video:true,talk:true,langs:['en','ja','zh','tw']}
 }
 export const PAID=['p15','p30','p100']
 export const kday=(at=Date.now())=>new Date(at+32400000).toISOString().slice(0,10)

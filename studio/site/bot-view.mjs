@@ -33,7 +33,10 @@ export function botBrain(F,seed=0){
  }
  const rules=[['person',/사람|직원|사장|상담원|로봇|자동응답|챗봇|ai(?![a-z])/],['book',/예약|자리있|자리가|방문하고|신청/],['hours',/영업|운영시간|몇시|언제열|언제닫|언제까지|몇시까지|오픈|마감|휴무|쉬는|쉬나|쉬세|열려|문여|문닫|주말|일요일|토요일|공휴일|명절|설날|추석|브레이크/],['price',/가격|얼마(?!나(걸|오래|기다|자주|멀|먼))|비용|요금|금액|메뉴|시술표|단가/],['place',/어디|위치|주소|찾아가|가는길|오시는길|지도|몇층|근처|역에서/],['call',/전화|번호|연락|통화|카톡|카카오/],['thanks',/고마|감사|알겠|수고/],['hello',/^(안녕|하이|반가|hi|hello|저기|여보세요|문의(드|좀|요)?)/]]
  const alias=new Map((F.look?.btn||[]).filter(x=>['hours','place','price','book','q'].includes(x.k)).map(x=>[flat(x.t),x]))
+ // 외국어로 적은 물음은 뜻이 같은 한국어 낱말로 바꿔 같은 답을 찾는다. 답은 화면이 그 언어로 번역해 보여 준다(lang.mjs)
+ const far=[['주차',/park|駐車|パーキング|停车|停車/i],['가격 얼마',/price|how much|cost|fee|料金|値段|いくら|价格|價格|多少钱|多少錢|费用|費用/i],['영업시간 몇시',/hours|open|close|what time|営業|何時|定休|营业|營業|几点|幾點|休息/i],['주소 어디',/where|address|location|direction|get there|住所|場所|どこ|アクセス|地址|哪里|哪裡|怎么走|怎麼走/i],['예약',/book|reserv|appointment|予約|预约|預約|订位|訂位/i],['전화번호',/phone|call|number|電話|电话/i],['결제 카드',/card|pay|cash|カード|支払|現金|刷卡|支付|付款|信用卡/i],['포장',/take ?(out|away)|to go|持ち帰り|テイクアウト|外带|外帶|打包/i],['배송',/deliver|shipping|配送|配達|快递|宅配/i],['환불 취소',/refund|cancel|return|キャンセル|返金|退款|取消/i],['반려동물',/\bpets?\b|\bdogs?\b|ペット|犬|宠物|寵物/i],['아이',/kid|child|baby|子ども|子供|赤ちゃん|孩子|儿童|兒童/i],['단체',/group|団体|团体|團體/i],['와이파이',/wi-?fi|ワイファイ|无线|無線/i],['화장실',/toilet|restroom|bathroom|wheelchair|トイレ|洗手间|洗手間|厕所|廁所/i],['고마워요',/thank|ありがとう|谢谢|謝謝/i],['안녕하세요',/^\s*(hi|hello|hey|こんにちは|你好|您好)/i]]
  return q=>{
+  if(!/[가-힣ㄱ-ㅎ]/.test(q)&&/[a-z\u3040-\u30ff\u4e00-\u9fff]/i.test(q)){const k=far.filter(x=>x[1].test(q)).map(x=>x[0]);if(k.length)q=k.slice(0,2).join(' ');else if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(q))q='확인이 필요한 물음'}
   const as=alias.get(flat(q));if(as){if(as.k!=='q')return say[as.k]();q=as.q}
   const t=norm(q),f=flat(q);if(!f)return say.hello()
   // 1. 사장님이 적어 둔 답. 글이 비슷하거나, 같은 주제(주차, 환불 등)를 물으면 그 답을 쓴다

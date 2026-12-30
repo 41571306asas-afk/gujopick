@@ -12,6 +12,7 @@ import {renew,PARTS} from '../renew.mjs'
 import {library} from './library.mjs'
 import {originalEditor,ORIG_TABS} from './edit-original.mjs'
 import {roomBar,planDialog} from './room.mjs'
+import {autoLang} from './lang.mjs'
 import {film,filmFrom,filmBox,sendFilm,stopFilm,filming,pickFilm,dropFilm} from './film.mjs'
 import {FIXBACK,FREE,NOBACK,WAYS as PLANS,span,wayOf,won} from '../price.mjs'
 import {pickMany,manyBox} from './many.mjs'
@@ -368,7 +369,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
    e.preventDefault();const no=e.target.registration?.value.trim();if(no){try{cleanInfo({...E.doc.info,registration:no},true)}catch(x){return toast(x.message)}commit(()=>E.doc.info.registration=no)}
    r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(r)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
-    const x=await send('site.publish',r);d.close();show()
+    const x=await send('site.publish',r);d.close();show();if(got.room?.langs?.length)autoLang(id).catch(()=>{})
     const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}${sales().on?`<p class="bellask"><span>손님이 결제한 주문과 정산은 주문 관리에서 봅니다.</span><a class="btnlike sm sub" href="#/shop/${h(id)}">주문 관리</a></p>`:''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
     copy(q,u);$('[data-bellgo]',q)?.addEventListener('click',()=>{q.close();tab('leads')});$('[data-pay]',q)?.addEventListener('click',()=>{q.close();pay()})
    }catch(x){toast(x.message);b.disabled=false;b.textContent=was}
