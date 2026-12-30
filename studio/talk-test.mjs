@@ -21,3 +21,4 @@ const A=botBrain(F);assert(A('꽃다발 얼마').text.includes('35,000')&&A('주
 console.log('PASS ME 페이지에 보이는 것만으로 답하고, 모르면 지어내지 않음')
 const v=visit({headers:{'user-agent':'Mozilla/5.0 (Linux; Android 15; SM-S928N) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36 KAKAOTALK 11','x-vercel-ip-country':'KR','x-vercel-ip-city':'Seoul'}},{ref:'javascript:1',word:'꽃집\u0000'});assert.deepEqual(v,{word:'꽃집',br:'카카오톡 앱',dv:'안드로이드 휴대폰',city:'Seoul'})
 console.log('PASS 들어온 길과 기기')
+{const {readFileSync}=await import('node:fs');assert(/buy\\\.html\|member\\\.html\|talk\\\.html/.test(readFileSync(new URL('../experience/install.mjs',import.meta.url),'utf8')),'상담함에 공용 메뉴가 붙습니다');console.log('PASS 상담함은 자기 메뉴만 쓴다')}
