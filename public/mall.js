@@ -52,7 +52,8 @@ const ymd=n=>new Date(Date.now()+9*36e5+n*864e5).toISOString().slice(0,10)
 const pickHtml=()=>`${picks.length&&!item.day&&!(pass&&plain())?`<ul class="pick">${picks.map((x,i)=>`<li><span>${h(x.o||item.n)}</span>${plain()?'<i></i>':`<button type="button" class="x" data-rm="${i}" aria-label="빼기">✕</button>`}${D.one||pass?'<i></i>':`<span class="qt"><button type="button" data-q="${i},-1" aria-label="하나 빼기">−</button><span>${x.q}</span><button type="button" data-q="${i},1" aria-label="하나 더">+</button></span>`}<b>${won(x.p*x.q)}</b></li>`).join('')}</ul>`:''}${picks.length?`<div class="sum"><span>합계</span><b>${won(total())}</b></div>`:''}<p class="err" role="alert"></p>`
 const doHtml=()=>sold()?`<div class="do one"><button class="btn" disabled>${pass?'마감됐습니다':'품절됐습니다'}</button></div>`:pass?`<div class="do one"><button type="button" class="btn go" data-buy>결제하기</button></div>`:`<div class="do"><button type="button" class="btn" data-add>장바구니</button><button type="button" class="btn go" data-buy>바로 구매</button></div>`
 const buyHtml=()=>optHtml()+when()+pickHtml()+doHtml()
-const row=(o,q=1)=>({n:item.n,o,q,p:item.p+extra(sel),k:item.k,s:item.s})
+const hue=()=>G().flatMap(g=>g.free?[]:g.v.filter(v=>v.t===sel[g.n]&&v.k&&item.pics.includes(v.k)))[0]?.k||item.k // 고른 색의 사진
+const row=(o,q=1)=>({n:item.n,o,q,p:item.p+extra(sel),k:hue(),s:item.s})
 if(item&&!item.opts.length)picks=[{n:item.n,o:'',q:1,p:item.p,k:item.k,s:item.s}]
 // 옵션 칸은 넓은 화면에서는 상품 옆에, 휴대폰에서는 아래에서 올라오는 창에 둔다. 둘은 같은 값을 쓴다
 function buyOn(el){
