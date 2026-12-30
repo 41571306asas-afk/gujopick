@@ -31,7 +31,7 @@
   async function show(i,quiet){
    const t=++turn;at=i;const [w,c,id,title]=FIRST[i];if(!quiet||document.activeElement!==input){input.value=w;size()}
    marks(i);say.textContent='';stage.classList.remove('busy');name.textContent=word=w;pick=id;bg(c);const el=pane(i);await el.ready;if(t!==turn)return
-   on(el);caption(`위 화면은 구조픽 시안 ‘${title}’이에요. 상호와 사진은 예시입니다.`,'/samples/'+id+'/')
+   on(el);caption(`위 화면은 구조픽 시안 ‘${title}’${(title.charCodeAt(title.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`,'/samples/'+id+'/')
    if(!phone)(window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>pane((i+1)%FIRST.length))
   }
   // 목록에 없는 업종은 실제 만들기와 같은 코드로 그 자리에서 만든다.
