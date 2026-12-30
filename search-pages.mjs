@@ -352,11 +352,14 @@ write('llms-full.txt','# 구조픽 (GUJOPICK) 전체 안내\n\n> 구조픽은 �
 write('llms-full.txt',read('llms-full.txt')+'\n## 구조픽 ME 실사용 가이드\n\n'+meTopics.map(t=>'### '+t.title+'\nhttps://gujo.me/me/'+t.slug+'\n'+t.sections.map(([q,r])=>q+'\n'+r).join('\n\n')+'\n'+t.questions.map(([q,r])=>q+'\n'+r).join('\n')).join('\n\n')+'\n')
 GlobalFonts.register(fs.readFileSync('public/mini-title.woff2'),'GpLatin')
 const shareMark=await loadImage('brand/share-mark.png')
+// 아직 public 으로 옮기기 전인 사진은 원본 폴더에서 읽는다. 어디에도 없으면 글자만 있는 카드로 만든다.
+const find=u=>u&&['public'+u,u.slice(1)].find(f=>fs.existsSync(f))
 for(const page of pages){
+ const picture=find(page.photo)
  const c=createCanvas(1200,630),g=c.getContext('2d')
  g.fillStyle='#1246de';g.fillRect(0,0,1200,630)
- if(page.photo){
-  const img=await loadImage('public'+page.photo)
+ if(picture){
+  const img=await loadImage(picture)
   const ratio=Math.max(445/img.width,630/img.height)
   g.save();g.beginPath();g.rect(755,0,445,630);g.clip()
   g.drawImage(img,755+(445-img.width*ratio)/2,(630-img.height*ratio)/2,img.width*ratio,img.height*ratio);g.restore()
@@ -364,7 +367,7 @@ for(const page of pages){
  g.drawImage(shareMark,56,36,84,84);g.fillStyle='#fff';g.font='38px GpLatin';g.fillText('GUJOPICK',152,92)
  g.font='60px GpHangul, GpLatin, sans-serif'
  let line='',y=200
- const max=page.photo?632:1060
+ const max=picture?632:1060
  for(const word of page.title.split(' ')){
   if(line&&g.measureText(line+' '+word).width>max){g.fillText(line,62,y,max);y+=76;line=''}
   line+=(line?' ':'')+word
