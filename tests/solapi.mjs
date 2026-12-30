@@ -24,6 +24,8 @@ async function provider(url,o){
   const msg=JSON.parse(o.body).messages[0]
   assert.equal(msg.to,'01000000001')
   assert.match(msg.text,/^\(광고\).*구조픽[\s\S]*무료수신거부 080-500-4233$/)
+  // 사이트와 같은 조건을 말한다: 제작비 한 번, 월 이용료 없음. 호스팅과 두 가지 시안은 더 안내하지 않는다
+  assert.match(msg.text,/99,000원 한 번, 월 이용료는 없습니다/);assert.doesNotMatch(msg.text,/호스팅|시안|gujopick\.com/);assert(Buffer.byteLength(msg.text)<2000)
   return Response.json({groupInfo:{groupId:'G1'},failedMessageList:[]})
  }
  if(fail)throw Error()
