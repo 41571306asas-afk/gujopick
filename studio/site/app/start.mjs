@@ -7,8 +7,12 @@ import {FREE,WAYS,won} from '../price.mjs'
 const get=q=>fetch('/api/projects?hot='+q,{credentials:'same-origin',...(q==='edit'?{cache:'no-store'}:{})}).then(r=>r.ok?r.json():null).catch(()=>null)
 let first=null;export const early=()=>first??=get('start')
 // now 지금 화면, kept 서버에 저장된 값
-const now={ids:HOT,phones:PHONES.map(x=>({...x})),order:null},kept={},undo={},busy={};let T=[],owner=false,peek=false,cat='',all=false,fresh=false
+const now={ids:HOT,phones:PHONES.map(x=>({...x})),order:null},kept={},undo={},busy={};let T=[],owner=false,peek=false,cat='',open=false,fresh=false
 const copy=v=>JSON.parse(JSON.stringify(v))
+// 디자인 목록은 앞의 몇 줄만 보이고, 그다음 한 줄이 흐려지며 ‘더 보기’로 이어진다. PC 네 칸 세 줄, 태블릿 세 칸 세 줄, 휴대폰 두 칸 네 줄. 칸 수는 start.css 의 .designs 와 맞춘다.
+const NARROW=[matchMedia('(max-width:700px)'),matchMedia('(max-width:1080px)')]
+const cols=()=>NARROW[0].matches?2:NARROW[1].matches?3:4,front=()=>cols()===2?8:cols()*3
+const long=L=>L.length>front()+cols(),folded=L=>!open&&long(L)
 async function load(list,isOwner){
  T=list.filter(t=>t.engine===2);owner=isOwner
  const v=owner?await get('edit'):await Promise.race([early(),new Promise(r=>setTimeout(r,1500,null))])
@@ -23,7 +27,7 @@ const admin=()=>owner&&!peek
 // 없어진 견본이 섞여 있어도 늘 다섯 칸을 채운다.
 const hot=()=>{const have=id=>!!tpl(makerId(id)),out=now.ids.filter(have);for(const t of T){const s=CARDS[t.id]?.id;if(out.length<HOT.length&&s&&!out.includes(s))out.push(s)}return out.slice(0,HOT.length)}
 export const MARK='<img src="/brand/mark.webp?v=1" alt="">'
-const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',tick='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',left='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',right='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
+const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',tick='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',down='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>',left='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',right='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
 // 세 단계가 함께 쓰는 머리글
 export const top=(n,guest)=>`<header class="mt"><div><a class="mt-logo" href="/">${MARK}구조픽</a><nav aria-label="주 메뉴"><button type="button" data-to="designs">디자인 ${n}종</button><a href="/portfolio">포트폴리오</a><a href="/contact">맡기기</a></nav><a class="mt-my" href="${guest?'/#/login':'#/'}">${guest?'로그인':'내 홈페이지'}</a></div></header>`
 export const pill=t=>`<p class="pill">${MARK}${t}</p>`
@@ -57,7 +61,25 @@ const DRAW={
  ids(){const b=$('.hot5');if(b)b.innerHTML=hot().map(hotCard).join('')},
  order(){const b=$('.designs');if(!b)return;const n=id=>T.filter(t=>card(t).groups.includes(id)).length
   $('.cats').innerHTML=[['','전체',T.length],...GROUPS.map(g=>[g.id,g.emoji+' '+g.label,n(g.id)])].filter(x=>x[2]).map(([id,l,c])=>`<button type="button" data-cat="${id}" aria-pressed="${cat===id}">${h(l)} ${c}</button>`).join('')
-  const L=shown();b.classList.toggle('few',!all&&!admin()&&!cat);b.innerHTML=L.map(design).join('');$('[data-all]').hidden=!b.classList.contains('few')}
+  const L=shown(),cut=folded(L)?front():L.length;b.innerHTML=L.slice(0,cut).map(design).join('')
+  $('.rest').innerHTML=cut<L.length?`<div class="peek"><div class="designs" inert>${L.slice(cut,cut+cols()).map(design).join('')}</div><div class="veil"><i></i><i></i><i></i><i></i><button type="button" class="more" data-all>${L.length-cut}종 더 보기${down}</button></div></div>`:FOLD(L)}
+}
+const FOLD=L=>long(L)?'<button type="button" class="more" data-fold>접기</button>':''
+for(const m of NARROW)m.addEventListener('change',()=>DRAW.order())
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+// 펼치기: 흐린 줄을 그 자리에 두고 덮개만 걷는다. 다음 줄들은 차례로 떠오르고, 아래 내용은 그만큼 부드럽게 밀려난다.
+function unfold(){
+ const box=$('.list'),b=$('.designs',box),veil=$('.veil',box),L=shown(),n=front(),k=cols(),from=box.offsetHeight,a=box.getBoundingClientRect(),v=veil.getBoundingClientRect()
+ const row=[...$('.peek .designs',box).children];open=true;b.append(...row);b.insertAdjacentHTML('beforeend',L.slice(n+k).map(design).join(''));$('.rest',box).innerHTML=FOLD(L)
+ $('a',b.children[n])?.focus({preventScroll:true});if(calm())return
+ Object.assign(veil.style,{top:v.top-a.top+'px',bottom:'auto',height:v.height+'px'});box.append(veil);veil.offsetHeight;veil.classList.add('melt');for(const c of row)c.classList.add('dcnew');setTimeout(()=>{veil.remove();for(const c of row)c.classList.remove('dcnew')},900)
+ for(let i=n+k;i<Math.min(L.length,n+k*6);i++){const c=b.children[i];c.style.setProperty('--r',Math.floor((i-n)/k));c.classList.add('dcrise');c.addEventListener('animationend',()=>c.classList.remove('dcrise'),{once:true})}
+ const to=Math.min(box.offsetHeight,from+innerHeight);box.style.overflowY='clip'
+ box.animate([{height:from+'px'},{height:to+'px'}],{duration:900,easing:'cubic-bezier(.3,.1,.2,1)'}).finished.catch(()=>{}).then(()=>box.style.overflowY='')
+}
+function fold(){
+ open=false;DRAW.order();const p=$('.peek');p.scrollIntoView({block:'center',behavior:'instant'});$('[data-all]',p).focus({preventScroll:true})
+ if(!calm())$('.list').animate([{opacity:.3},{opacity:1}],{duration:450,easing:'ease-out'})
 }
 // ---- 노출 교체 창: 휴대폰과 HOT이 함께 쓴다.
 function pick(k,at){
@@ -86,13 +108,13 @@ export async function startPage({app,templates,me,W,keep,see,make,at,login}){
   <dl><div><dt>고르는 디자인</dt><dd>${n}종</dd></div><div><dt>만들고 고치기</dt><dd>0원</dd></div><div><dt>계속 운영할 때 · 한 번</dt><dd>${price}</dd></div></dl></div>
   <div class="s1-r${admin()?' on':''}">${note('phones')}<div class="ph4"></div></div></section>
   <section class="s1-hot"><div class="hd1"><div><h2>지금 뜨는 HOT 🔥</h2><p>구조픽이 골라 둔 다섯 가지예요. 누르면 실제 화면이 열리고, 업종이 달라도 우리 가게 내용으로 바꿔 드려요.</p></div><button type="button" class="soft" data-to="designs">${n}종 모두 보기</button></div>${note('ids')}<div class="hot5"></div></section>
-  <section class="s1-all" id="designs"><div class="in"><div class="hd1"><h2>아래 시안들도 사용이 가능해요,<br>우리 업체로 바꿔볼까요?</h2><p>화면을 누르면 진짜 홈페이지가 열려요. 셔터도 올려 보고, 옷도 맞춰 보고, 시동도 걸어 보세요. 우리 업종과 달라도 괜찮아요.</p></div>${note('order')}<div class="cats" role="group" aria-label="시안 종류"></div><div class="wrap"><div class="designs"></div><button type="button" class="more" data-all>나머지 ${n-10}종 더 보기</button>${admin()?'':`<div class="ask2"><p>업종만 적으면 이 디자인들이 우리 가게로 바뀝니다</p>${ask('trade2','바꿔 보기')}</div>`}</div></div></section>
+  <section class="s1-all" id="designs"><div class="in"><div class="hd1"><h2>아래 시안들도 사용이 가능해요,<br>우리 업체로 바꿔볼까요?</h2><p>화면을 누르면 진짜 홈페이지가 열려요. 셔터도 올려 보고, 옷도 맞춰 보고, 시동도 걸어 보세요. 우리 업종과 달라도 괜찮아요.</p></div>${note('order')}<div class="cats" role="group" aria-label="시안 종류"></div><div class="wrap"><div class="list"><div class="designs"></div><div class="rest"></div></div>${admin()?'':`<div class="ask2"><p>업종만 적으면 이 디자인들이 우리 가게로 바뀝니다</p>${ask('trade2','바꿔 보기')}</div>`}</div></div></section>
   <section class="s1-how"><p class="eye">만드는 순서</p><h2>세 번이면 우리 가게<br>홈페이지가 나옵니다</h2><ol><li><b>1</b><h3>업종을 적습니다</h3><p>“부천에서 횟집 해요”처럼 말하듯 적으면 됩니다. 지역과 하는 일을 섞어 적어도 알아듣습니다.</p></li><li><b>2</b><h3>디자인을 고릅니다</h3><p>디자인이 우리 업종으로 바뀌어 나옵니다. 원본과 번갈아 보면서 고르면 됩니다.</p></li><li><b>3</b><h3>가게 이름을 넣고 고칩니다</h3><p>사진과 글, 메뉴와 색을 직접 바꿉니다. 사업자가 아닌 개인도 만들고 공개할 수 있습니다.</p></li></ol></section>
   <section class="s1-pay" id="pay"><div class="in"><h2>직접 만들어도 되고,<br>통째로 맡겨도 됩니다</h2><div class="pay2"><article><header><h3>직접 만들기</h3><p>${price} <small>제작비 · 한 번</small></p></header><ul>${[`디자인 ${n}종 중에 고르기`,'사진, 글, 메뉴, 색을 직접 고치기',`공개하고 ${FREE} 무료로 열어 보기`,'계속 운영할 때만 결제'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button type="button" data-to="top">업종 적고 시작하기</button></article><article class="dark"><header><h3>맡기기</h3><p>별도 견적</p></header><ul>${['사진과 글, 가격표 정리부터 대신','원하는 디자인과 기능을 상담으로 정하기','다 만들어서 공개까지 마무리','범위와 일정을 확인한 뒤 견적 안내'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><a href="/contact">맡기기 상담</a></article></div><p class="fee">월 이용료는 없습니다. 도메인(연 29,000원)은 필요할 때만 따로 고릅니다.</p></div></section></main></div>`
   DRAW.phones();DRAW.ids();DRAW.order();wire()
  }
  const type=(v,from)=>{W.industry=v;W.choice='';$$('[data-ask] input').forEach(x=>{if(x!==from)x.value=v});$$('[data-chip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.chip===v.trim()));keep()}
- const goTo=k=>{const el=k==='top'?$('#trade'):$('#'+k);if(!el)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';if(k==='top'){scrollTo({top:0,behavior:calm});el.focus({preventScroll:true})}else el.scrollIntoView({behavior:calm})}
+ const goTo=k=>{const el=k==='top'?$('#trade'):$('#'+k);if(!el)return;const behavior=calm()?'auto':'smooth';if(k==='top'){scrollTo({top:0,behavior});el.focus({preventScroll:true})}else el.scrollIntoView({behavior})}
  function wire(){
   const R=$('.mk');
   R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.elements.q.value.trim();if(!v){f.elements.q.focus();return toast('업종을 적어 주세요. 예: 부천에서 횟집 해요')}type(v,f.elements.q);see()})
@@ -102,19 +124,20 @@ export async function startPage({app,templates,me,W,keep,see,make,at,login}){
    if(d.to)return goTo(d.to)
    if(d.chip){type(d.chip);$('#trade').focus({preventScroll:true});return}
    if(d.make)return make(d.make)
-   if(d.cat!==undefined){cat=d.cat;DRAW.order();$(`[data-cat="${cat}"]`)?.focus({preventScroll:true});return}
-   if(d.all!==undefined){all=true;DRAW.order();$('.designs .dc:nth-child(11) a')?.focus({preventScroll:true});return}
+   if(d.cat!==undefined){cat=d.cat;open=false;DRAW.order();$(`[data-cat="${cat}"]`)?.focus({preventScroll:true});return}
+   if(d.all!==undefined)return unfold()
+   if(d.fold!==undefined)return fold()
    if(!owner)return
    if(d.peek!==undefined){peek=!peek;draw();return}
    if(d.undo&&undo[d.undo])return save(d.undo,copy(undo[d.undo]),true)
    if(d.phone)return pick('phones',+d.phone)
    if(d.hot)return pick('ids',+d.hot)
-   if(d.mv){const id=b.closest('.dc').dataset.id,L=shown(),i=L.indexOf(id)+ +d.mv;if(i<0||i>=L.length)return;move(id,now.order.indexOf(L[i]));const el=$(`.dc[data-id="${CSS.escape(id)}"]`);$(`[data-mv="${d.mv}"]`,el)?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
+   if(d.mv){const id=b.closest('.dc').dataset.id,L=shown(),i=L.indexOf(id)+ +d.mv;if(i<0||i>=L.length)return;if(folded(L)&&i>=front())open=true;move(id,now.order.indexOf(L[i]));const el=$(`.dc[data-id="${CSS.escape(id)}"]`);$(`[data-mv="${d.mv}"]`,el)?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
   })
   R.addEventListener('change',e=>{
    const x=e.target
    if(x.dataset.name){const i=+x.dataset.name,v=phoneName(x.value);if(!v){x.value=now.phones[i].label;return toast('업종 이름을 적어 주세요.')}if(v===now.phones[i].label){x.value=v;return}const n=copy(now.phones);n[i].label=v;return save('phones',n)}
-   if(x.closest('.mv')){const id=x.closest('.dc').dataset.id,v=parseInt(x.value,10);if(!(v>0))return DRAW.order();move(id,v-1)}
+   if(x.closest('.mv')){const id=x.closest('.dc').dataset.id,v=parseInt(x.value,10);if(!(v>0))return DRAW.order();move(id,v-1);if(folded(shown())&&shown().indexOf(id)>=front())toast('뒤쪽으로 옮겼어요. ‘더 보기’를 누르면 보여요.')}
   })
   R.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.target.dataset.name||e.target.closest('.mv input')))e.target.blur()})
   if(!owner)return
