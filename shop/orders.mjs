@@ -11,8 +11,10 @@ import {isOrig} from '../studio/site/orig-model.mjs'
 import {pinned} from '../studio/site/originals.mjs'
 import {tell} from '../studio/site/alerts.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
-import {policy,price,goods,norm,today,isFar} from '../studio/site/pay-offers.mjs'
-import {sealed} from '../studio/site/pay-clean.mjs'
+import {policy,price,goods,norm,today,isFar,sellOf,moreOf} from '../studio/site/pay-offers.mjs'
+import {sealed,memOn} from '../studio/site/pay-clean.mjs'
+import * as perks from './perks.mjs'
+import {writable,mineOf} from './reviews.mjs'
 import {split,direct,month,kday,plus,isFriday,DEAL} from './fees.mjs'
 import {KIND} from '../pay/payapp.mjs'
 import {mail,isMail} from './mail.mjs'
@@ -33,7 +35,8 @@ export async function shopBy(key){
 export async function load(o,key){
  const row=(await read(id_('site',o.site))).value,doc=sealed(row?.live?.doc);check(doc,'공개한 홈페이지가 없습니다.',404)
  const tpl=isOrig(doc)?await pinned(doc.tpl.id,doc.tpl.version):null,pack=tradeOf(doc.ind)||industries.find(p=>p.id===doc.ind.id)||null
- return {o,key:key||o.publicKey||o.trial?.key,doc,tpl,pack,policy:policy(tpl,doc,pack)}
+ const mall=(await read(id_('mall',o.site))).value||{},sell=sellOf(mall) // 관리페이지에서 넣은 상품 정보
+ return {o,key:key||o.publicKey||o.trial?.key,doc,tpl,pack,mall,mem:memOn(doc,sell?.n?sell:null),policy:policy(tpl,doc,pack,sell)}
 }
 // 손님이 돌아갈 사장님 홈페이지 주소. 자기 도메인을 연결했으면 그 주소로 보낸다
 export const homeOf=S=>S.o.custom?.active?'https://'+S.o.custom.host+'/':'/site/'+S.key
@@ -59,8 +62,8 @@ export const cashOk=(S,shop)=>!!(shop.deposit?.on&&shop.deposit.no&&agreed(shop)
 export const phoneOpen=async shop=>shop.phone?.allow===true||(await config()).phone===true
 export const phoneOk=(S,shop)=>!!(S.cell&&shop.phone?.on&&shop.phone.ok&&agreed(shop)&&settled(S)&&!late(shop))
 export const paysOf=(S,shop,g=gate(S,shop))=>[...(g.mode==='off'?[]:['card','kakao','naver']),...(phoneOk(S,shop)?['phone']:[]),...(cashOk(S,shop)?['bank']:[])]
-export const picture=(S,k)=>{const v=k&&typeof k==='object'?k.src:k;if(typeof v!=='string')return '';if(/^img-/.test(v)){const s=v.slice(4,24);return S.o.images?.[s]?'/api/projects?trial='+S.key+'&asset='+s:''}if(/^media:/.test(v))return '/tpl/media/'+v.slice(6)+'.webp';return /^https:\/\/images\.(unsplash|pexels)\.com\//.test(v)||/^\/(?!\/)/.test(v)?v:''}
-const seller=S=>{const i=S.doc.info;return {name:i.shop||'',owner:i.owner||'',reg:i.registration||'',mail:i.mailorder||'',phone:i.phone||'',address:i.address||'',email:i.email||''}}
+export const picture=(S,k)=>{const v=k&&typeof k==='object'?k.src:k;if(typeof v!=='string')return '';if(/^pic-[a-f0-9]{32}$/.test(v))return '/api/shop?pic='+v.slice(4);if(/^img-/.test(v)){const s=v.slice(4,24);return S.o.images?.[s]?'/api/projects?trial='+S.key+'&asset='+s:''}if(/^media:/.test(v))return '/tpl/media/'+v.slice(6)+'.webp';return /^https:\/\/images\.(unsplash|pexels)\.com\//.test(v)||/^\/(?!\/)/.test(v)?v:''}
+export const seller=S=>{const i=S.doc.info;return {name:i.shop||'',owner:i.owner||'',reg:i.registration||'',mail:i.mailorder||'',phone:i.phone||'',address:i.address||'',email:i.email||''}}
 
 // ---- 재고와 예약 날짜
 export const stockOf=(shop,P,n)=>shop.stock?.[n]??(P.one?1:null)
@@ -80,10 +83,15 @@ function release(shop,o){
 const free=(shop,P,o)=>reserve(structuredClone(shop),P,o)
 
 // ---- 주문서
-export async function quote(b){
- const S=await shopBy(b.key),shop=await shopDoc(S.o.site),q=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip:text(b.zip,5)}),g=gate(S,shop);S.cell=await phoneOpen(shop)
+// 배송 조회 주소. 2026-12-30에 하나씩 열어 확인했다. CU 편의점택배는 번호로 바로 여는 주소가 없어 네이버 검색으로 연다
+const TRACE={'CJ대한통운':'https://trace.cjlogistics.com/next/tracking.html?wblNo=','우체국택배':'https://service.epost.go.kr/trace.RetrieveDomRigiTraceList.comm?displayHeader=N&sid1=','한진택배':'https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&schLang=KR&wblnumText2=','롯데택배':'https://www.lotteglogis.com/home/reservation/tracking/linkView?InvNo=','로젠택배':'https://www.ilogen.com/web/personal/trace/','경동택배':'https://kdexp.com/service/delivery/etc/delivery.do?barcode=','대신택배':'https://www.ds3211.co.kr/freight/internalFreightSearch.ht?billno=','GS25 편의점택배':'https://www.cvsnet.co.kr/invoice/tracking.do?invoice_no='}
+export const traceOf=t=>{const no=String(t?.no||'').replace(/-/g,'');return !/^[0-9A-Za-z]{8,}$/.test(no)||['직접 배달','기타'].includes(t.co)?'':TRACE[t.co]?TRACE[t.co]+no:'https://search.naver.com/search.naver?query='+encodeURIComponent(t.co+' '+no)}
+// 예약금처럼 날짜를 정하고 결제하는 항목의 희망 날짜와 시간
+const visitOf=(S,q,b)=>{const need=S.policy.own&&S.policy.day;if(!need)return {};const d=String(b.day||''),t=String(b.time||'');check(/^\d{4}-\d\d-\d\d$/.test(d)&&d>=today()&&d<=plus(today(),180)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t),'오실 날짜와 시간을 골라 주세요.',400);return {visit:{d,t}}}
+export async function quote(b,member=null){
+ const S=await shopBy(b.key),shop=await shopDoc(S.o.site),q0=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip:text(b.zip,5)},Date.now(),S.mall),mine=await perks.choices(S.o.site,member,q0),q=await perks.apply(S.o.site,member,q0,b),g=gate(S,shop);S.cell=await phoneOpen(shop)
  let sold='';try{free(shop,S.policy,{...q,id:''})}catch(e){if(!e.status)throw e;sold=e.message}
- return {...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),sold,mode:g.mode,why:g.why,pays:paysOf(S,shop,g),seller:seller(S),rule:S.policy.rule,ways:{ship:S.policy.ship,pickup:S.policy.pickup},far:q.far,farFee:S.policy.far,free:S.policy.free,url:homeOf(S),mem:S.doc.mem?.on===true,site:S.o.site}
+ return {...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),sold,mode:g.mode,why:g.why,pays:paysOf(S,shop,g),seller:seller(S),rule:S.policy.rule,ways:{ship:S.policy.ship,pickup:S.policy.pickup},far:q.far,farFee:S.policy.far,free:S.policy.free,url:homeOf(S),mem:S.mem,site:S.o.site,day:S.policy.own?S.policy.day:0,perks:mine}
 }
 const METHOD={card:'신용카드',kakao:'카카오페이',naver:'네이버페이',bank:'무통장입금',phone:'휴대폰결제'}
 const wayName=p=>p.kind&&p.kind!==2?KIND[p.kind]||'페이앱 결제':METHOD[p.method]||'카드'
@@ -93,7 +101,7 @@ export const STALE='휴대폰결제는 결제한 달이 지나면 취소할 수 
 const backTo=o=>o.pay?.method==='bank'||stale(o)
 export async function place(b,member=null){
  check(b.agree===true,'주문 내용과 개인정보 전달에 동의해 주세요.',400)
- const S=await shopBy(b.key),zip=text(b.to?.zip,5),q=price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip}),site=S.o.site
+ const S=await shopBy(b.key),zip=text(b.to?.zip,5),site=S.o.site,q=await perks.apply(site,member,price(S.tpl,S.doc,S.pack,{g:b.g,s:b.s,how:b.how,zip},Date.now(),S.mall),b),visit=visitOf(S,q,b)
  check(q.total===b.total,'금액이 바뀌었습니다. 새로고침한 뒤 다시 확인해 주세요.',409)
  const buyer={n:text(b.buyer?.n,30),p:digits(b.buyer?.p).slice(0,12)};check(buyer.n&&/^0\d{8,10}$/.test(buyer.p),'주문하는 분의 이름과 휴대폰 번호를 확인해 주세요.',400)
  let to=null
@@ -104,10 +112,10 @@ export async function place(b,member=null){
  const phone=b.method==='phone';if(phone){S.cell=await phoneOpen(shop);check(phoneOk(S,shop),'지금은 휴대폰결제를 받지 않습니다. 다른 결제 수단을 골라 주세요.',409);check(/^01/.test(buyer.p)&&q.total>=1000,'휴대폰결제는 010으로 시작하는 번호로, 1,000원부터 됩니다. 다른 결제 수단을 골라 주세요.',409)}
  const email=text(b.email,120).toLowerCase()||member?.email||'';check(!email||isMail(email),'이메일 주소를 확인해 주세요. 비워 둬도 됩니다.',400)
  const cash=bank?digits(b.cash).slice(0,14):'';check(!cash||/^\d{10,11}$/.test(cash),'현금영수증 번호는 휴대폰 번호나 사업자등록번호로 적어 주세요.',400)
- const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,...(S.o.custom?.active?{home:homeOf(S)}:{}),uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,...(email?{email}:{}),...(member?{mid:member.id}:{}),...(S.doc.mem?.on===true?{mem:1}:{}),to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':phone?'wait':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':phone?'주문서 작성 (휴대폰결제)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
+ const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,...(S.o.custom?.active?{home:homeOf(S)}:{}),uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:q.lines.map(l=>({...l,k:picture(S,l.k)})),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,...(email?{email}:{}),...(member?{mid:member.id}:{}),...(S.mem?{mem:1}:{}),...visit,...(member?{perk:{...(q.perk||{}),...await perks.plan(site,member)}}:{}),to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':phone?'wait':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':phone?'주문서 작성 (휴대폰결제)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
  free(shop,S.policy,o)
- if(bank)await setShop(site,s=>{reserve(s,S.policy,o)}) // 입금을 기다리는 동안 다른 손님에게 팔리지 않게 잡아 둔다
- try{await change(v=>{check(!v,'다시 시도해 주세요.',409);return {value:o}},orderKey(o.id))}catch(e){if(bank)await setShop(site,s=>release(s,o));throw e}
+ if(bank){await perks.take(o);try{await setShop(site,s=>{reserve(s,S.policy,o)})}catch(e){await perks.back(o);throw e}} // 입금을 기다리는 동안 다른 손님에게 팔리지 않게 잡아 둔다
+ try{await change(v=>{check(!v,'다시 시도해 주세요.',409);return {value:o}},orderKey(o.id))}catch(e){if(bank){await setShop(site,s=>release(s,o));await perks.back(o)}throw e}
  await index(o)
  await change(v=>{v=v||{sites:{}};v.sites[site]={uid:o.uid,shop:o.seller.name,owner:o.seller.owner,reg:o.seller.reg,at};return {value:v}},SHOPS)
  if(o.state==='asked')await alert(o,'새 주문이 들어왔습니다',o.seller.name+' · '+won(o.total)+' · 결제 전')
@@ -120,10 +128,10 @@ export const touch=(id,fn)=>edit(id,v=>{fn(v);return {value:v}})
 const edit=(id,fn)=>change(v=>{check(v?.id,'주문을 찾을 수 없습니다.',404);return fn(v)||{}},orderKey(id))
 const note=(o,by,t)=>{o.log.push({at:now(),by,t});if(o.log.length>120)o.log.splice(1,o.log.length-120)}
 // 판매자 목록과 정산에 쓰는 한 줄. 언제든 주문 문서에서 다시 만들 수 있다.
-const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,g:o.lines.slice(0,12).map(l=>[l.n,l.q,l.p*l.q]),who:o.buyer?.n||'',p:o.buyer?.p||'',...(o.mid?{u:o.mid}:{}),...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||'',w:o.pay.method}:{}),...(o.refunds?.length?{back:o.refunds.map(({at,amount,fee=0,vat=0,pg=0})=>({at,won:amount,fee,vat,pg}))}:{}),...(o.bills?.length?{bill:o.bills.at(-1)}:{}),...(o.state==='bank'?{until:o.bank.until}:{}),...(['bank','phone'].includes(o.pay?.method)?{b:1}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
+const rowOf=o=>({id:o.id,at:o.at,state:o.state,type:o.type,how:o.how,total:o.total,refunded:o.refunded||0,n:o.lines[0]?.n||'',c:o.lines.length,g:o.lines.slice(0,12).map(l=>[l.n,l.q,l.p*l.q]),who:o.buyer?.n||'',p:o.buyer?.p||'',...(o.mid?{u:o.mid}:{}),...(o.claim?{claim:1}:{}),...(o.pay?{paid:o.pay.at,fee:o.fee,out:o.out||0,closeAt:o.closeAt||'',w:o.pay.method}:{}),...(o.refunds?.length?{back:o.refunds.map(({at,amount,fee=0,vat=0,pg=0})=>({at,won:amount,fee,vat,pg}))}:{}),...(o.bills?.length?{bill:o.bills.at(-1)}:{}),...(o.state==='bank'?{until:o.bank.until}:{}),...(['bank','phone'].includes(o.pay?.method)?{b:1}:{}),...(o.visit?{v:o.visit}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b,room:o.stay.room}:{})})
 async function index(o){const m=month(o.at);await change(v=>{v=v?.rows?v:{rows:{}};v.rows[o.id]=rowOf(o);return {value:v}},monthKey(o.site,m));await setShop(o.site,s=>{if(!(s.months??=[]).includes(m))s.months=[...s.months,m].sort()})}
 export async function rows(site,m){return Object.values((await read(monthKey(site,m))).value?.rows||{})}
-const BASE=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
+export const BASE=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
 // 사장님께 알린다. 휴대폰 알림이 한 대에도 닿지 않으면 가입한 이메일로 보낸다
 async function notify(uid,site,m){
  const n=await Promise.race([tell(uid,m),new Promise(r=>setTimeout(()=>r(0),4000))]).catch(()=>0);if(n)return
@@ -150,10 +158,11 @@ export function tellBuyer(o,kind,x={}){
 export function forBuyer(o){
  const g=o.state==='wait'||o.state==='asked',seen=g&&!!o.phone?.back&&Date.now()-Date.parse(o.phone.back)<600000,busy=!!o.paying||seen // seen: 휴대폰결제를 마치고 돌아왔고 페이앱 알림을 기다린다
  return {id:o.id,at:o.at,state:o.state,label:label(o),type:o.type,how:o.how,lines:o.lines,deals:o.deals,sum:o.sum,ship:o.ship,far:o.far,total:o.total,refunded:o.refunded||0,stay:o.stay||null,when:o.when||'',ask:o.ask||'',buyer:o.buyer,to:o.to,seller:o.seller,rule:o.rule,paying:busy,bank:o.state==='bank'?o.bank:null,lapsed:!!o.lapsed,cash:o.cash||'',pay:o.pay?{name:o.pay.name,num:o.pay.num,method:wayName(o.pay),way:o.pay.method,at:o.pay.at,receipt:o.pay.receipt}:null,track:o.track||null,claim:o.claim?{at:o.claim.at,reason:o.claim.reason}:null,refunds:o.refunds.map(r=>({at:r.at,amount:r.amount})),
-  can:{pay:g&&!busy,cancel:!g&&!o.claim&&['paid','ready','sent','done'].includes(o.state),drop:(g||o.state==='bank')&&!busy,back:!g&&backTo(o),confirm:['sent','done'].includes(o.state)&&!o.claim},closeAt:o.closeAt||'',fail:o.fail||'',url:o.home||'/site/'+o.key,test:o.test,email:o.email||'',key:o.key,mem:!!o.mem,own:!!o.mid}
+  can:{pay:g&&!busy,cancel:!g&&!o.claim&&['paid','ready','sent','done'].includes(o.state),drop:(g||o.state==='bank')&&!busy,back:!g&&backTo(o),confirm:['sent','done'].includes(o.state)&&!o.claim},closeAt:o.closeAt||'',fail:o.fail||'',url:o.home||'/site/'+o.key,test:o.test,email:o.email||'',key:o.key,mem:!!o.mem,own:!!o.mid,visit:o.visit||null,trace:traceOf(o.track),write:writable(o),earn:o.perk?.earn&&o.state!=='cancelled'?Math.floor(Math.max(0,o.total-(o.refunded||0)-(o.ship||0)-(o.far||0))*o.perk.earn/100):0}
 }
+export const reviewsIn=o=>mineOf(o)
 // 회원의 주문 목록에 보이는 한 줄
-export const brief=o=>({id:o.id,at:o.at,label:o.claim?'취소 요청 중':label(o),state:o.state,n:goodsOf(o),k:o.lines[0]?.k||'',total:o.total,refunded:o.refunded||0,track:o.track?{co:o.track.co,no:o.track.no}:null,...(o.stay?{a:o.stay.a,b:o.stay.b}:{})})
+export const brief=o=>({id:o.id,at:o.at,label:o.claim?'취소 요청 중':label(o),state:o.state,n:goodsOf(o),k:o.lines[0]?.k||'',total:o.total,refunded:o.refunded||0,track:o.track?{co:o.track.co,no:o.track.no,url:traceOf(o.track)}:null,...(writable(o)&&o.lines.some((l,i)=>!o.reviews?.[i])?{write:1}:{}),...(o.visit?{visit:o.visit}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b}:{})})
 // 주문을 볼 수 있는 열쇠를 새로 하나 준다. 주문의 주인임을 확인한 뒤에만 부른다
 export async function reopen(id){const token=randomBytes(18).toString('base64url');await edit(id,v=>{v.also=[...(v.also||[]).slice(-4),digest(token)]});return token}
 export async function bind(id,mid){const {value}=await edit(id,v=>{check(!v.mid||v.mid===mid,'이미 다른 회원의 주문에 들어 있습니다.',409);v.mid=mid;return {value:v}});await index(value)}
@@ -168,9 +177,9 @@ export function book(p){return {
   const o=await get(p.order);check(['wait','asked'].includes(o.state)&&o.total===p.amount&&(!o.paying||o.paying.oid===p.oid),'주문 금액이나 상태가 바뀌었습니다. 결제하지 않았습니다.',409)
   await openList(p.oid,true)
   await setShop(o.site,s=>{if(s.held?.[p.oid])return;reserve(s,{one:o.one},o);(s.held??={})[p.oid]=o.id})
-  try{await edit(o.id,v=>{check(['wait','asked'].includes(v.state)&&(!v.paying||v.paying.oid===p.oid),'이미 결제하고 있습니다.',409);v.paying={oid:p.oid,at:now()};delete v.fail})}catch(e){await letGo(o,p.oid);throw e}
+  try{await perks.take(o);await edit(o.id,v=>{check(['wait','asked'].includes(v.state)&&(!v.paying||v.paying.oid===p.oid),'이미 결제하고 있습니다.',409);v.paying={oid:p.oid,at:now()};delete v.fail})}catch(e){await letGo(o,p.oid);if(!(await get(o.id)).paying)await perks.back(o);throw e}
  },
- async unlock(r){const o=await get(p.order);await letGo(o,p.oid);const {value}=await edit(o.id,v=>{if(v.paying?.oid===p.oid)delete v.paying;if(r?.msg)v.fail=text(r.msg,120);return {value:v}});await index(value);await openList(p.oid,false)},
+ async unlock(r){const o=await get(p.order);await letGo(o,p.oid);if(!o.pay)await perks.back(o);const {value}=await edit(o.id,v=>{if(v.paying?.oid===p.oid)delete v.paying;if(r?.msg)v.fail=text(r.msg,120);return {value:v}});await index(value);await openList(p.oid,false)},
  async settle(){
   const o=await get(p.order);if(o.pay?.oid===p.oid){await openList(p.oid,false);return}
   check(['wait','asked'].includes(o.state)&&o.total===p.amount,'주문 상태가 바뀌었습니다.',409)
@@ -188,18 +197,18 @@ async function applyRefund(id,r,how='카드 취소',by='자동'){
   const amount=Math.min(r.amount,v.total-(v.refunded||0));if(v.refunds.some(x=>x.ref===r.ref)||amount<=0)return {value:v}
   const was=v.fee;v.refunded=(v.refunded||0)+amount;v.fee=cut(was,v.total-v.refunded);v.refunds.push({ref:r.ref,amount,at:r.at,fee:was.fee-v.fee.fee,vat:was.vat-v.fee.vat,pg:was.pg-v.fee.pg})
   const all=v.refunded>=v.total,back=all&&!['sent','done','closed'].includes(v.state);if(all){v.state='cancelled';delete v.closeAt}delete v.claim;note(v,by,how+' · '+won(amount));return {value:v,full:back,done:amount}})
- if(full)await setShop(value.site,s=>release(s,value));await index(value);if(done)await tellBuyer(value,'back',{won:done,hand:by==='판매자'})
+ if(full)await setShop(value.site,s=>release(s,value));if(value.state==='cancelled')await perks.back(value);await index(value);if(done)await tellBuyer(value,'back',{won:done,hand:by==='판매자'})
 }
 const cut=({base,rate,direct:d,free:f},net)=>({base,rate,...(d?{direct:1}:{}),...(f?{free:1}:{}),...(f?{fee:0,vat:0,pg:0,due:0}:d?direct(base,net):split(base,net,rate))})
 const baseOf=async o=>(await rows(o.site,month(o.at))).filter(r=>r.paid&&r.id!==o.id).reduce((n,r)=>n+r.total-r.refunded,0)
-const endOf=(v,at)=>{if(v.type==='pass')v.closeAt=plus(kday(at),8);if(v.type==='stay')v.closeAt=plus(v.stay.b,1)}
+const endOf=(v,at)=>{if(v.type==='pass')v.closeAt=[plus(kday(at),8),v.visit?plus(v.visit.d,1):''].sort().at(-1);if(v.type==='stay')v.closeAt=plus(v.stay.b,1)}
 async function letGo(o,oid){await setShop(o.site,s=>{if(!s.held?.[oid])return;release(s,o);delete s.held[oid]})}
 export const pending=async()=>Object.keys((await read(OPEN)).value?.oids||{})
 
 // ---- 손님이 하는 일
 export async function buyerAct(o,act,b,refund){
- if(act==='drop'){const {value,held}=await edit(o.id,v=>{check(['wait','asked','bank'].includes(v.state)&&!v.paying,'결제를 확인하고 있어 취소할 수 없습니다.',409);const held=v.state==='bank';v.state='cancelled';note(v,'손님','주문 취소');return {value:v,held}});if(held)await setShop(value.site,s=>release(s,value));return index(value)}
- if(act==='confirm'){const {value}=await edit(o.id,v=>{check(['sent','done'].includes(v.state)&&!v.claim,'지금은 구매를 확정할 수 없습니다.',409);v.state='closed';v.closed=now();delete v.closeAt;note(v,'손님','구매 확정');return {value:v}});return index(value)}
+ if(act==='drop'){const {value,held}=await edit(o.id,v=>{check(['wait','asked','bank'].includes(v.state)&&!v.paying,'결제를 확인하고 있어 취소할 수 없습니다.',409);const held=v.state==='bank';v.state='cancelled';note(v,'손님','주문 취소');return {value:v,held}});if(held){await setShop(value.site,s=>release(s,value));await perks.back(value)}return index(value)}
+ if(act==='confirm'){const {value}=await edit(o.id,v=>{check(['sent','done'].includes(v.state)&&!v.claim,'지금은 구매를 확정할 수 없습니다.',409);v.state='closed';v.closed=now();delete v.closeAt;note(v,'손님','구매 확정');return {value:v}});await index(value);return perks.earn(value)}
  if(act==='cancel'){
   const reason=text(b.reason,200);check(reason,'취소하는 이유를 적어 주세요.',400)
   // 판매자가 준비를 시작하기 전에는 바로 카드 취소까지 한다. 숙소는 취소 규정이 있어 판매자가 확인한다.
@@ -217,9 +226,9 @@ export async function sellerAct(o,act,b,refund){
  const step=(from,fn)=>edit(o.id,v=>{check(from.includes(v.state),'주문 상태가 바뀌었습니다. 새로고침해 주세요.',409);fn(v);return {value:v}}).then(async r=>{await index(r.value);if(act==='sent')await tellBuyer(r.value,'sent');if(act==='keep')await tellBuyer(r.value,'keep',{why:text(b.reason,200)})})
  if(act==='deposit'){ // 입금 확인. 기한이 지나 저절로 취소된 주문도 늦게 들어온 돈을 확인하면 되살린다
   check(o.bank&&!o.pay&&(o.state==='bank'||o.state==='cancelled'&&o.lapsed),'입금을 기다리는 주문이 아닙니다.',409)
-  const at=now(),base=await baseOf(o),free=(await config()).direct===false||!agreed(await shopDoc(o.site)),again=o.state==='cancelled';if(again)await setShop(o.site,s=>{reserve(s,{one:o.one},o)})
+  const at=now(),base=await baseOf(o),free=(await config()).direct===false||!agreed(await shopDoc(o.site)),again=o.state==='cancelled';if(again){await perks.take(o);try{await setShop(o.site,s=>{reserve(s,{one:o.one},o)})}catch(e){await perks.back(o);throw e}}
   try{const {value}=await edit(o.id,v=>{check(v.state===o.state&&!v.pay,'주문 상태가 바뀌었습니다. 새로고침해 주세요.',409);v.pay={oid:'',method:'bank',name:v.bank.bank,num:'',at};v.state='paid';delete v.lapsed;v.fee=cut({base,rate:0,direct:1,free},v.total);v.out=0;endOf(v,at);note(v,'판매자','입금 확인 · '+v.bank.payer+' · '+won(v.total));return {value:v}});await index(value);await tellBuyer(value,'paid');return}
-  catch(e){if(again)await setShop(o.site,s=>release(s,o));throw e}
+  catch(e){if(again){await setShop(o.site,s=>release(s,o));await perks.back(o)}throw e}
  }
  if(act==='ready')return step(['paid'],v=>{v.state='ready';note(v,'판매자',v.type==='stay'?'예약 확정':'주문 확인')})
  if(act==='sent'){
@@ -233,7 +242,7 @@ export async function sellerAct(o,act,b,refund){
   if(o.pay.method==='bank'||o.pay.method==='phone'&&b.sent===true)return applyRefund(o.id,{ref:'D'+randomUUID(),amount,at:now()},(o.pay.method==='bank'?'계좌로 환불':'직접 환불')+(b.reason?' ('+text(b.reason,120)+')':''),'판매자')
   await edit(o.id,v=>note(v,'판매자','환불 '+won(amount)+(b.reason?' · '+text(b.reason,120):'')));return refund(o.pay.oid,amount)
  }
- if(act==='drop'){await step(['asked','wait','bank'],v=>{check(!v.paying,'결제를 확인하고 있습니다.',409);v.state='cancelled';note(v,'판매자','주문 취소')});if(o.state==='bank')await setShop(o.site,s=>release(s,o));return}
+ if(act==='drop'){await step(['asked','wait','bank'],v=>{check(!v.paying,'결제를 확인하고 있습니다.',409);v.state='cancelled';note(v,'판매자','주문 취소')});if(o.state==='bank'){await setShop(o.site,s=>release(s,o));await perks.back(o)}return}
  check(false,'지원하지 않는 작업입니다.',400)
 }
 export const forSeller=o=>({...forBuyer(o),way:o.pay?.method||'',stale:stale(o)?STALE:'',payer:o.bank?.payer||'',...(o.claim?.back?{claim:{at:o.claim.at,reason:o.claim.reason,back:o.claim.back}}:{}),fee:o.fee||null,out:o.out||0,log:o.log,warn:o.warn||'',shippers:SHIPPERS})
@@ -261,12 +270,12 @@ export async function board(o,m){
  const S=await load(o).catch(()=>null),shop=await shopDoc(o.site),months=(shop.months||[]).slice().reverse(),cur=months.includes(m)?m:months[0]||month(now()),L=(await rows(o.site,cur)).filter(r=>r.state!=='wait').sort((a,b)=>b.at.localeCompare(a.at))
  const all=[];for(const k of months.slice(0,14))all.push(...(k===cur?L:await rows(o.site,k)))
  const g=S?gate(S,shop):{mode:'off',why:'soon'},P=S?.policy||{},open=await phoneOpen(shop);if(S)S.cell=open
- return {shop:o.shop,months,thisMonth:month(now()),month:cur,rows:L,todo:all.filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length,mode:g.mode,why:g.why,policy:P,mem:S?.doc.mem?.on===true,account:hide(shop.account),checked:!!shop.account?.key,deposit:shown(shop),deal:shop.deal?.at||'',phoneOpen:open,phone:phoneShown(shop,open),dues:duesShown(shop),late:late(shop),tel:/^01/.test(digits(S?.doc.info.phone))?digits(S.doc.info.phone):'',pays:S?paysOf(S,shop,g):[],bankFee:(await config()).direct!==false,stock:P.type==='cart'?[...new Set(goods(S.tpl,S.doc).map(x=>x.n))].map(n=>({n,q:stockOf(shop,P,n)})):[],rooms:P.type==='stay'?goods(S.tpl,S.doc).map(x=>x.n):[],blocks:(shop.blocks||[]).filter(b=>b.b>=today()).sort((a,b)=>a.a.localeCompare(b.a)),money:{...money(all),paid:all.reduce((n,r)=>n+(r.out||0),0)+(shop.dues||[]).reduce((n,x)=>n+(x.state==='cut'?0:x.won),0)},bills:(await bills()).filter(x=>x.site===o.site).slice(0,20),pg:(await config()).pg||0}
+ return {shop:o.shop,months,thisMonth:month(now()),month:cur,rows:L,todo:all.filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length,mode:g.mode,why:g.why,policy:P,mem:!!S?.mem,account:hide(shop.account),checked:!!shop.account?.key,deposit:shown(shop),deal:shop.deal?.at||'',phoneOpen:open,phone:phoneShown(shop,open),dues:duesShown(shop),late:late(shop),tel:/^01/.test(digits(S?.doc.info.phone))?digits(S.doc.info.phone):'',pays:S?paysOf(S,shop,g):[],bankFee:(await config()).direct!==false,stock:P.type==='cart'?[...new Set([...(P.own?[]:goods(S.tpl,S.doc)),...moreOf(S.mall)].map(x=>x.n))].map(n=>({n,q:stockOf(shop,P,n)})):[],rooms:P.type==='stay'?goods(S.tpl,S.doc).map(x=>x.n):[],blocks:(shop.blocks||[]).filter(b=>b.b>=today()).sort((a,b)=>a.a.localeCompare(b.a)),money:{...money(all),paid:all.reduce((n,r)=>n+(r.out||0),0)+(shop.dues||[]).reduce((n,x)=>n+(x.state==='cut'?0:x.won),0)},bills:(await bills()).filter(x=>x.site===o.site).slice(0,20),pg:(await config()).pg||0}
 }
 // 내 홈페이지 목록에 보일 할 일 수. 결제를 켰거나 주문이 있던 홈페이지만 돌려준다
 export async function counts(uid){
  const out={};for(const o of (await read()).value.orders.filter(x=>x.kind==='service'&&x.site&&x.uid===uid&&!expired(x)).slice(-20)){
-  const shop=await shopDoc(o.site),S=shop.months?.length?null:await load(o).catch(()=>null);if(!shop.months?.length&&!S?.policy.on&&S?.doc.mem?.on!==true)continue
+  const shop=await shopDoc(o.site),S=shop.months?.length?null:await load(o).catch(()=>null);if(!shop.months?.length&&!S?.policy.on&&!S?.mem)continue
   let n=0;for(const m of (shop.months||[]).slice(-3))n+=(await rows(o.site,m)).filter(r=>['paid','asked','bank'].includes(r.state)||r.claim).length
   out[o.site]={todo:n}
  }
@@ -358,8 +367,8 @@ export async function daily(at=Date.now()){
  for(const site of Object.keys(sites)){
   const shop=await shopDoc(site)
   for(const m of (shop.months||[]).slice(-14))for(const r of await rows(site,m)){
-   if(r.closeAt&&r.closeAt<=d&&!r.claim&&['paid','ready','sent','done'].includes(r.state)){const {value}=await edit(r.id,v=>{if(v.closeAt&&v.closeAt<=d&&!v.claim&&['paid','ready','sent','done'].includes(v.state)){v.state='closed';v.closed=now();delete v.closeAt;note(v,'자동','기한이 지나 구매 확정')}return {value:v}});await index(value);out.closed++}
-   if(r.state==='bank'&&r.until<d){const {value,hit}=await edit(r.id,v=>{if(v.state!=='bank')return {value:v};v.state='cancelled';v.lapsed=1;note(v,'자동','입금 기한이 지나 취소');return {value:v,hit:1}});if(hit){await setShop(site,s=>release(s,value));await alert(value,'입금 기한이 지나 주문을 취소했습니다',value.bank.payer+' · '+won(value.total)+' · 이미 입금됐다면 주문에서 입금 확인을 눌러 주세요');await tellBuyer(value,'lapsed');out.lapsed=(out.lapsed||0)+1}await index(value)}
+   if(r.closeAt&&r.closeAt<=d&&!r.claim&&['paid','ready','sent','done'].includes(r.state)){const {value}=await edit(r.id,v=>{if(v.closeAt&&v.closeAt<=d&&!v.claim&&['paid','ready','sent','done'].includes(v.state)){v.state='closed';v.closed=now();delete v.closeAt;note(v,'자동','기한이 지나 구매 확정')}return {value:v}});await index(value);await perks.earn(value).catch(()=>{});out.closed++}
+   if(r.state==='bank'&&r.until<d){const {value,hit}=await edit(r.id,v=>{if(v.state!=='bank')return {value:v};v.state='cancelled';v.lapsed=1;note(v,'자동','입금 기한이 지나 취소');return {value:v,hit:1}});if(hit){await setShop(site,s=>release(s,value));await perks.back(value);await alert(value,'입금 기한이 지나 주문을 취소했습니다',value.bank.payer+' · '+won(value.total)+' · 이미 입금됐다면 주문에서 입금 확인을 눌러 주세요');await tellBuyer(value,'lapsed');out.lapsed=(out.lapsed||0)+1}await index(value)}
    const age=at-Date.parse(r.at);if(!r.paid&&(r.state==='wait'&&age>2*86400000||age>90*86400000)){const o=await get(r.id).catch(()=>null);if(o?.paying)continue;await change(()=>({value:{gone:now()}}),orderKey(r.id));await change(v=>{delete v.rows[r.id];return {value:v}},monthKey(site,m));out.wiped++}
   }
  }

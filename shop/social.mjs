@@ -65,7 +65,7 @@ export async function callback(req,res){
   const email=M.cleanMail(x.email),old=email&&await M.byEmail(s.site,email)
   // 이메일이 확인된 회원이면 바로 잇는다. 확인한 적 없는 이메일로 만든 회원은 남이 먼저 만들어 둔 것일 수 있어 비밀번호를 묻는다
   if(old?.sure){await join(s.site,old,p,x.id);await M.start(res,s.site,old);return send(back(s,'hello'))}
-  if(!old&&!M.memberOn(S.doc))return send(back(s,'closed'))
+  if(!old&&!S.mem)return send(back(s,'closed'))
   const t=hex();await change(()=>({value:{site:s.site,p,id:x.id,email,loose:M.cleanMail(x.loose),name:text(x.name,30),phone:x.phone,ask:!!old,until:Date.now()+1200000}}),pend(t));await change(v=>({value:{list:[...(v?.list||[]),[pend(t),Date.now()+1200000]]}}),PEND);return send(back(s,(old?'link/':'social/')+t))
  }catch(e){console.warn('social',p,String(e.message).slice(0,90));return send(back(s,'oops'))}
 }

@@ -1,3 +1,4 @@
+import {companyBank} from '../studio/company.mjs'
 import {identity} from '../studio/identity.mjs'
 import {read,preview} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
@@ -18,7 +19,7 @@ const page=(p,extra='')=>p?.type==='shop'?'/buy.html?o='+p.order+'&pay='+p.oid+'
 async function tell(p){if(['shop','due'].includes(p?.type))return;if(!preview&&p?.state==='paid'&&p.applied)try{const s=(await read()).value;await broadcast(s,null,true);await broadcast(s,p.uid,false)}catch{console.warn('pay notice')}}
 async function view(u,id){
  const s=(await read()).value,t=ledger.locate(s,id);check(t&&(u.role==='owner'||t.o.uid===u.id),'주문을 찾을 수 없습니다.',404)
- const o=t.o,z=t.type==='order'&&o.plan?cycle(o):null,cfg=t.type==='credit'||o.profile?preview?{bank:'농협',account:'351-****-****-73',holder:'전자마켓'}:(await read('bank')).value:null
+ const o=t.o,z=t.type==='order'&&o.plan?cycle(o):null,cfg=t.type==='credit'||o.profile?await companyBank():null
  return {mode:payple.mode(),owner:u.role==='owner',id,type:t.type,label:t.label,shop:o.shop||'',price:t.price,status:o.status,payable:ledger.payable(t)&&!o.paying,paying:!!o.paying,
   site:o.site||'',url:o.site&&o.paid&&o.publicKey?'/site/'+o.publicKey:'',
   card:o.card?{name:o.card.name,num:o.card.num,at:o.card.at,receipt:o.card.receipt}:null,terms:o.quote?.terms||'',
