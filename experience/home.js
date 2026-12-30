@@ -80,7 +80,7 @@
     const list=await m.designs(q,3);if(t!==turn)return
     await Promise.all($$('.m3-b',root).map(async(a,i)=>{
      const d=list[i];if(!d)return;const f=fitted(a,1280);f.title=g.label+' 시안 '+(i+1);f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;a.append(f);await ok;if(t!==turn)return f.remove()
-     $$('iframe',a).forEach(x=>x!==f&&x.remove());f.classList.add('on');a.href=make(q,d.id);a.removeAttribute('target');a.setAttribute('aria-label',g.label+' 시안 '+(i+1)+'로 만들기')
+     $$('iframe',a).forEach(x=>x!==f&&x.remove());f.classList.add('on');a.href=make(q,d.id);a.removeAttribute('target');a.setAttribute('aria-label',g.label+' '+(i+1)+'번 시안으로 만들기')
     }))
     if(t===turn)say.textContent=`${g.label} 시안이에요. 블록을 누르면 그 디자인으로 시작해요.`
    }catch(e){if(t===turn)say.textContent=keep}
@@ -107,7 +107,7 @@
     const y=scrollY,hero=$('.mv:not([hidden])>:first-child',this),past=!hero||hero.getBoundingClientRect().bottom<innerHeight*.45
     document.body.classList.toggle('mk-top',!past&&this.isConnected)
     bar??=document.querySelector('gp-header');if(!bar?.shadowRoot)return
-    if(!bar.shadowRoot.querySelector('[data-mk]')){const s=document.createElement('style');s.dataset.mk='';s.textContent=':host{transition:top .25s}nav{transition:background .25s,box-shadow .25s}:host([data-clear]) nav{background:none;box-shadow:none}:host([data-clear=light]) nav,:host([data-clear=light]) nav .logo,:host([data-clear=light]) nav .logo[data-off]{color:#fff}:host([data-clear]) nav .brand i{background:currentColor;opacity:.4}:host([data-clear]) nav .apply{background:none;box-shadow:inset 0 0 0 1.5px currentColor}:host([data-clear=light]) nav a:hover,:host([data-clear=light]) nav button:hover{color:#fff;opacity:.8}';bar.shadowRoot.append(s)}
+    if(!bar.shadowRoot.querySelector('[data-mk]')){const s=document.createElement('style');s.dataset.mk='';s.textContent=':host{transition:top .25s}nav{transition:background .25s,box-shadow .25s}:host([data-clear]) nav{background:none;box-shadow:none}:host([data-clear=light]) nav,:host([data-clear=light]) nav .logo,:host([data-clear=light]) nav .logo[data-off]{color:#fff}:host([data-clear]) nav .brand i{background:currentColor;opacity:.4}:host([data-clear]) nav .apply{background:none;box-shadow:inset 0 0 0 1.5px currentColor}:host([data-clear=dark]) nav .apply{color:#14171f}:host([data-clear=light]) nav a:hover,:host([data-clear=light]) nav button:hover{color:#fff;opacity:.8}';bar.shadowRoot.append(s)}
     if(this.isConnected&&y<24)bar.dataset.clear=this.dataset.v==='2'?'dark':'light';else delete bar.dataset.clear
    }
    addEventListener('scroll',tone,{passive:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t);this.tone=tone
