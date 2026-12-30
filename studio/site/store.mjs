@@ -6,7 +6,9 @@ import {room as roomFor,planOf,size as bytes} from './plans.mjs'
 import {films,filmId,filmFile,FILM_MAX,FILM_KEY} from './film.mjs'
 import {on as r2,base as r2Base,presign,peek} from '../r2.mjs'
 // 영상은 저장소(R2)가 열려 있을 때만 편집기에 나온다
-const room=(s,site,o)=>({...roomFor(s,site,o),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{}),...(talkOn()?{talk:!!planOf(o).talk}:{})})
+import {langOn,langAction} from './lang-store.mjs'
+import {isLang} from './lang.mjs'
+const room=(s,site,o)=>({...roomFor(s,site,o),...(langOn()?{langs:planOf(o).langs||[]}:{}),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{}),...(talkOn()?{talk:!!planOf(o).talk}:{})})
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
@@ -165,6 +167,11 @@ export async function siteAction(u,b){
   if(!x||x.size!==slot().size||x.head.toString('latin1',4,8)!=='ftyp'){await end(f=>{f.removing=true;delete f.wait});must(false,'영상이 끝까지 올라오지 않았거나 재생할 수 없는 파일입니다. 다시 올려 주세요.',409)}
   await end(f=>{delete f.wait});return {k,room:room((await read()).value,site,o)}
  }
+ // 외국어로 보여 주기: 언어 켜고 끄기, 번역하기, 번역 고치기
+ if(act==='lang'){
+  const o=service(state,site),row=await load(),{drawSite}=await import('../trial.mjs')
+  return await langAction(b,{id,row,plan:planOf(o),page:()=>drawSite(o,sealed(row.live.doc)),save:async fn=>(await change(r=>{must(r?.uid===u.id&&r.draft,'홈페이지 내용을 찾을 수 없습니다.',404);fn(r);return {value:r}},rowId(id))).value})
+ }
  if(act==='room')return {room:room(state,site,service(state,site)),card:payMode()!=='off'}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
@@ -283,7 +290,7 @@ export async function receiveLead(req,res){
  }
  const at=new Date().toISOString(),id=randomUUID().slice(0,8).toUpperCase()
  const answers=doc.form.map((f,i)=>[f.label,text(b.answers?.['q'+i],80)]).filter(x=>x[1])
- await change(r=>{r=r?.rows?r:{rows:[]};r.rows.push({id,at,name,phone,item:text(b.item,60),answers,message:text(b.message,500),photos,status:'신규'});return {value:r}},leadId(o.site))
+ await change(r=>{r=r?.rows?r:{rows:[]};r.rows.push({id,at,name,phone,...(isLang(req.query.l)?{lang:req.query.l}:{}),item:text(b.item,60),answers,message:text(b.message,500),photos,status:'신규'});return {value:r}},leadId(o.site))
  await change(s=>{const x=s.orders.find(y=>y.receipt===o.receipt),site=s.orders.find(y=>y.receipt===o.site)
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
@@ -295,4 +302,6 @@ export async function receiveLead(req,res){
 const count=(site,k,f)=>change(r=>{const days=r?.days||{},d=today(),old=today(Date.now()-LEAD_DAYS*86400000);for(const x in days)if(x<old)delete days[x];const t=days[d]??={};t[k]=Math.min(1e6,(t[k]||0)+1);if(f){const m=t.from??={};m[f]=Math.min(1e6,(m[f]||0)+1)}return {value:{days}}},hitId(site))
 // 게시 화면에 필요한 문서. 게시본만 읽고, 작성 중인 내용은 내보내지 않는다.
 export async function liveDoc(id){return (await read(rowId(id))).value?.live?.doc||null}
+// 손님 화면을 그릴 때는 켜 둔 언어도 함께 읽는다
+export async function liveSite(id){const v=(await read(rowId(id))).value;return {doc:v?.live?.doc||null,lang:v?.lang||null}}
 export {samples,INFO}
