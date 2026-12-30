@@ -32,6 +32,21 @@ html:has(.gp-unified){scroll-padding-top:94px}
 /* 견본 목록(order.html)도 틀이 고정돼 있어 같은 여백을 첫 화면 안쪽에 준다. */
 .gp-unified[data-gp-layout="order"] [data-generated-space-root] main#top>:first-child::before{content:"";display:block;height:calc(var(--gp-space) - 20px)}
 @media(max-width:650px){.gp-unified[data-gp-layout="order"] [data-generated-space-root] main#top>:first-child::before{height:calc(var(--gp-space) - 8px)}}
+/* 견본 목록 첫 화면: 1024px 아래에서는 휴대폰 견본 네 개가 글 아래로 떨어져 양옆이 비었다(폰의 'PC 버전'이 약 980px). 720px부터 PC와 같이 글 왼쪽, 견본 오른쪽으로 둔다. */
+@media(min-width:720px) and (max-width:1023.98px){
+ body[data-gp-layout="order"] main#top>:first-child>.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(24px,3.4vw,40px);row-gap:0}
+ body[data-gp-layout="order"] main#top>:first-child>.grid>:nth-child(2){grid-column:2;grid-row:1/span 2}
+ body[data-gp-layout="order"] main#top>:first-child>.grid>:nth-child(3){grid-column:1;margin-top:36px}
+ body[data-gp-layout="order"] main#top h1{font-size:clamp(2.6rem,6.1vw,4rem)}
+ body[data-gp-layout="order"] main#top h1+p{font-size:clamp(16px,1.85vw,19px)}
+ body[data-gp-layout="order"] main#top h1~div>a{font-size:16px;padding:14px 20px}
+}
+/* 숫자 세 칸: 좁은 화면에서 "99,000원"이 두 줄로 끊기지 않게 마지막 칸을 넓힌다. */
+@media(max-width:1023.98px){
+ body[data-gp-layout="order"] main#top>:first-child dl{grid-template-columns:1fr 1fr 1.4fr}
+ body[data-gp-layout="order"] main#top>:first-child dl>:last-child{padding-right:0}
+ body[data-gp-layout="order"] main#top>:first-child dd{white-space:nowrap;font-size:clamp(21px,2.7vw,27px)}
+}
 body:has([role=dialog][aria-modal=true],dialog[open]) gp-header{display:none}
 .gp-unified .gp-stage{padding-top:76px}
 .gp-kicker{contain:layout;display:flex;align-items:center;gap:.28em;color:#162547;font-size:clamp(18px,1.55vw,24px);font-weight:700;letter-spacing:-.05em;white-space:nowrap}

@@ -19,7 +19,7 @@ async def shot(g,n,full=False):
  try:await g.screenshot(path=f'{OUT}/{n}.png',full_page=full,timeout=15000)
  except Exception as e:print('shot',n,str(e)[:60])
 async def sheet(g,k):
- await g.evaluate("()=>{const b=document.querySelectorAll('button.it')[0];b.click();document.getElementById('db').click()}");await g.wait_for_timeout(300);await g.click('#of [type=submit]');await g.wait_for_url('**/buy.html*');await g.wait_for_selector('[name=n]')
+ await g.evaluate("()=>document.getElementById('sb').click()");await g.wait_for_timeout(300);await g.click('#of [type=submit]');await g.wait_for_url('**/buy.html*');await g.wait_for_selector('[name=n]')
 async def main():
  async with async_playwright() as p:
   b=await p.chromium.launch();c=await b.new_context();S=json.loads(await(await c.request.get(B+'/qa/shops')).text());K=S['closet'];T=S['pension-01']

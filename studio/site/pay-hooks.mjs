@@ -1,6 +1,6 @@
 // 견본의 주문·예약 단추를 결제 화면(/buy.html)에 잇는다. 견본 원본과 편집 묶음은 고치지 않고, 화면을 내보낼 때만 끼워 넣는다.
 // 그래서 이미 만든 홈페이지도 다시 만들지 않고 결제를 쓸 수 있다. 자리가 바뀌면 shop/test.mjs 가 빌드를 멈춘다.
-import {SPEC,spec,policy} from './pay-offers.mjs'
+import {SPEC,spec,policy,goods} from './pay-offers.mjs'
 import {autoWord} from './orig-auto.mjs'
 const T=s=>'(?:\\$\\{\\$gp\\.t\\("[^"]+",\\s*["\']'+s+'["\']\\)\\}|'+s+')' // 원본 글자와 편집 묶음의 글자 자리를 함께 찾는다
 const back='if(window.$gpPay?.stay('
@@ -8,10 +8,14 @@ const checked=ids=>'['+ids.map(id=>"document.getElementById('"+id+"').checked").
 const cart=(items,who)=>'if(window.$gpPay?.cart('+items+','+who+'))return;'
 const send=(re,items,who='{}')=>[[re,m=>cart(items,who)+m]]
 const bag=send(/SEND\(\{name:\$\('on'\)/,"[...bag].map(([i,n])=>[ITEMS[i].n,'',n,ITEMS[i].p,ITEMS[i].k])","{n:$('on').value,p:$('op').value,a:$('oa').value}")
+const keepBag=[/function drawBag\(\)\{/,m=>m+"if(window.$gpPay)$gpPay.bag=[...bag].map(([i,n])=>[ITEMS[i].n,'',n,ITEMS[i].p,'']);",1] // 상품 화면으로 넘어갈 때 담아 둔 것을 함께 보낸다
 const wear=[
  // 견본에 딸린 주문서를 건너뛰고 장바구니에서 바로 결제 화면으로 간다. 이름과 주소를 두 번 적지 않는다. 금액이 없는 상품이면 원래 주문서로 문의를 받는다.
  [/nav\('#\/order'\)/g,m=>'(window.$gpPay?.cart(cart.map(x=>[x.n,x.o,x.q,x.p,src(x.k)]),{})||'+m+')'],
  [/(O\.querySelector\('form'\)\.onsubmit=e=>\{e\.preventDefault\(\);)/,m=>m+"{const f=e.target,v=[...f.querySelectorAll('input')].map(x=>x.value.trim());if(window.$gpPay?.cart(cart.map(x=>[x.n,x.o,x.q,x.p,src(x.k)]),{n:v[0],p:v[1],a:v[2],m:f.querySelector('[name=py]:checked')?.dataset.m}))return;}"],
+ [/(e\.preventDefault\(\);)nav\(a\.getAttribute\('href'\)\)/,(m,a)=>a+"const gpN=/^#\\/p\\/(\\d+)/.exec(a.getAttribute('href'));if(gpN&&I[gpN[1]]&&window.$gpPay?.item(I[gpN[1]].n))return;nav(a.getAttribute('href'))",1],
+ [/const cnt=\(\)=>\{/,m=>m+"if(window.$gpPay)$gpPay.bag=cart.map(x=>[x.n,x.o,x.q,x.p,'']);",1],
+ [/open:n=>nav\('#\/p\/'\+n\)/,()=>"open:n=>window.$gpPay?.item(I[n]?.n)||nav('#/p/'+n)",1],
  [/(\|\|!cart\.length\?0:)3000/,(m,a)=>a+'(window.$gpPay?.fee??3000)'],
  [new RegExp('<h3>'+T('주문 상품')+'</h3>'),m=>"${window.$gpPay?$gpPay.ways():''}"+m,1],
  [new RegExp('<button class="cta">\\$\\{\\$gp\\.t\\("j\\d+","주문 문의 보내기"\\)\\}</button>'),()=>'<button class="cta">${window.$gpPay?$gpPay.btn(sum()+fee()):$gp.t("pay","주문 문의 보내기")}</button>',1],
@@ -20,7 +24,7 @@ const wear=[
 const roomOnly=(at,n)=>[[/SEND\(\{name:\$\('nm'\)/,m=>back+"{r:(ROOM["+at+"]||ROOM[0]).n,a:'',b:"+n+",o:[],n:$('nm').value,p:$('ph').value,m:$('mm').value,rooms:ROOM.map(r=>[r.n,r.p])}))return;"+m]]
 const HOOK={
  curtain:roomOnly('at',1),keyrack:roomOnly('at',1),lightup:roomOnly('pick','nights'),
- table:bag,grocer:bag,closet:bag,scene:bag,fashion:wear,'wear-hood':wear,'wear-knit':wear,'wear-tailor':wear,'wear-used':wear,'wear-denim':wear,
+ table:[...bag,keepBag],grocer:[...bag,keepBag],closet:[...bag,keepBag],scene:[...bag,keepBag],fashion:wear,'wear-hood':wear,'wear-knit':wear,'wear-tailor':wear,'wear-used':wear,'wear-denim':wear,
  flower:send(/SEND\(\{name:\$\('nm'\)/,"made===null?[...(BASE.p?[[BASE.n,'',1,BASE.p,'']]:[]),...FLOWERS.map((f,i)=>[f.n,'',picked.filter(x=>x===i).length,f.p,f.k]).filter(x=>x[2])]:[[MADE[made].n,'',1,MADE[made].p,MADE[made].k]]","{n:$('nm').value,p:$('ph').value,w:$('when').textContent,c:$('note').value,how:way()?'ship':'pickup'}"),
  engrave:send(/SEND\(\{name:\$\('who'\)/,"[[ITEMS[now].n,'새길 말 '+word()+', '+FONTS[font].n,+$('qn').value,ITEMS[now].p,ITEMS[now].k]]","{n:$('who').value,p:$('tel').value}"),
  classes:send(/SEND\(\{name:\$\('nm'\)/,"[[ITEMS[open_].n,'',1,ITEMS[open_].p,ITEMS[open_].k]]","{n:$('nm').value,p:$('ph').value}"),
@@ -47,6 +51,8 @@ const VIEW={
 // 업종을 바꾸면 '문의' 말로 바뀌는 자리. 결제를 켜면 견본에 있던 주문 말로 되돌린다.
 const WORDS=new Set(['장바구니','장바구니,','주문하기','받는 주소','더 담으면 배송비가 없어요','배송비 없이 보내 드려요','주문','배송비','더 담으면 무료 배송','무료 배송이 적용됐어요','무료','바로 구매','부터 무료 배송','부터 무료 배송이고,','그 아래 금액은 배송비 3,000원이 붙습니다.','주문서','주문 상품','상품 금액','결제 금액','받는 분','이대로\n새겨 주세요','묶음 할인','% 할인','묶어서 신청하기','수강 신청하기'])
 const SHOWN='#sh-k .sh-sm p:not(.t),#sh-o .sh-sm p:not(.t){display:flex!important}#sh-k .sh-sm small{display:block!important}#sh-k .sh-sm .sh-ba{display:block!important}#sh-gd dl>div:nth-child(2){display:block!important}'
+// 누르면 상품 화면으로 가는 곳: [상품 칸, 그대로 둘 단추]
+const OPEN={table:['.it,#ol button','.pl'],grocer:['.it,.dc','button'],closet:['#gd .it,#ln button',''],scene:['#gd .it','.go'],engrave:['#g6 button',''],flower:['#gr button','']}
 export const hooked=id=>Object.hasOwn(HOOK,id)||Object.hasOwn(VIEW,id)
 export function tieIn(html,id){
  const miss=[]
@@ -64,7 +70,7 @@ export function payFor(tpl,doc,pack,o){
   if(P.keys.fee)d.n[P.keys.fee]=P.ship?P.fee:0;if(P.keys.free)d.n[P.keys.free]=P.ship&&P.fee?P.free||1e9:0
  }
  if(orig&&(P.type!=='cart'||P.ship)){if(d===doc)d={...doc,t:{...doc.t}};for(const [k,s] of Object.entries(tpl.t))if(WORDS.has(String(s.v).trim())&&(doc.t[k]===undefined||autoWord(tpl,pack,doc.ind?.label,k)?.includes(doc.t[k])))delete d.t[k]}
- const css=(VIEW[id]?.skip?VIEW[id].skip+'{display:none!important}':'')+(!orig||P.type!=='cart'?'':(P.ship&&/^(fashion|wear-)/.test(id)&&doc.auto?SHOWN:'')+(P.ship&&P.fee&&P.free?'':'#sh-k .sh-sm small,#sh-k .sh-sm .sh-ba,#sh-gd dl>div:nth-child(2),#fr{display:none!important}')),boot={...o,type:P.type,fee:P.ship?P.fee:0,free:P.ship?P.free:0,ship:P.ship,...(VIEW[id]||{}),...(S.block?{shelf:shelf(doc)}:{})}
+ const mall=P.type==='cart',css=(VIEW[id]?.skip?VIEW[id].skip+'{display:none!important}':'')+(!orig||P.type!=='cart'?'':(P.ship&&/^(fashion|wear-)/.test(id)&&doc.auto?SHOWN:'')+(P.ship&&P.fee&&P.free?'':'#sh-k .sh-sm small,#sh-k .sh-sm .sh-ba,#sh-gd dl>div:nth-child(2),#fr{display:none!important}')),boot={...o,type:P.type,fee:P.ship?P.fee:0,free:P.ship?P.free:0,ship:P.ship,...(VIEW[id]||{}),...(S.block?{shelf:shelf(doc)}:{}),...(mall?{mall:orig?OPEN[id]||['','']:['.goods>li,.items li','[data-gp-buy],a.ask'],names:(orig?goods(tpl,doc).filter(x=>!x.part&&!x.base).map(x=>x.n):doc.data.items.map(x=>String(x.name||''))).filter((n,i,a)=>n&&a.indexOf(n)===i).slice(0,200)}:{}),...(orig?{tpl:id}:{})}
  // tie: 견본 코드에 끼워 넣기, head: 견본 코드보다 먼저 도는 결제 연결
  const fix=x=>orig?tieIn(P.ship&&P.fee&&P.fee!==3000?x.replaceAll('배송비 3,000원','배송비 '+P.fee.toLocaleString('ko-KR')+'원'):x,id).html:x
  return {doc:d,policy:P,tie:fix,head:nonce=>(css?'<style>'+css+'</style>':'')+payScript(boot,nonce)}
@@ -100,6 +106,12 @@ export function payBoot(P){
    if(!/^\d{4}-\d\d-\d\d$/.test(a))return false
    return go({s:{r:trim(o.r),a,b:iso(b),g:Number(o.g)||0,o:(o.o||[]).flatMap((v,i)=>v?[i]:[])},...(P.demo?{won:num(o.won)}:{}),b:Object.fromEntries([['n',o.n],['p',o.p]].filter(x=>x[1]))})
   },
+  // 상품 화면 열기. 편집 화면에서는 디자인에 있던 상세 창을 그대로 쓴다
+  item(n,q){
+   n=trim(n);if(P.edit||!P.mall||!n)return false;if(P.demo&&!P.tpl)return false
+   const slug=n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,60)||'item',L=(G.bag||[]).filter(r=>r[2]>0).slice(0,30),to=(P.base||location.origin)+'/mall/'+(P.demo?'sample-'+P.tpl:P.key)+'/'+(q==='cart'?'cart':encodeURIComponent(slug))+(P.demo||L.length?'#'+b64({...(P.demo?{shop:P.shop||'',back:location.protocol==='about:'?'':location.href.split('#')[0],...(q==='cart'?{}:{n,...(q||{})})}:{}),...(L.length?{bag:L}:{})}):'')
+   if(P.frame){parent.postMessage({gpPreview:'buy',to},'*');return true}location.assign(to);return true
+  },
   btn:n=>won(n)+' 결제하기',
   ways:()=>'<h3>결제</h3><div class="py">'+[['card','신용카드'],['kakao','카카오페이'],['naver','네이버페이']].map(([k,t],i)=>'<label><input type="radio" name="py" data-m="'+k+'"'+(i?'':' checked')+'>'+t+'</label>').join('')+'</div>',
   say
@@ -110,6 +122,14 @@ export function payBoot(P){
   if(P.btn){const b=d.querySelector(P.btn[0]),s=d.querySelector(P.btn[1]);if(b&&s){const set=()=>{const n=num(s.textContent),t=n?won(n)+' 결제하기':'결제하기';if(b.textContent!==t)b.textContent=t};set();new MutationObserver(set).observe(s,{childList:true,characterData:true,subtree:true})}}
   if(P.go)for(const b of d.querySelectorAll(P.go)){const set=()=>{if(b.textContent!=='예약하고 결제하기')b.textContent='예약하고 결제하기'};set();new MutationObserver(set).observe(b,{childList:true,characterData:true,subtree:true})}
   if(P.edit)return
+  // 이 화면에서 담은 것이 없으면 장바구니 단추는 상품 화면의 장바구니로 간다
+  if(P.mall&&(!P.demo||P.tpl))d.addEventListener('click',e=>{const c=e.target.closest?.('[data-cart],#sh-bb');if(!c||(G.bag||[]).length||!G.bag&&!P.tpl)return;if(G.item('장바구니','cart')){e.preventDefault();e.stopImmediatePropagation()}},true)
+  if(P.mall?.[0]){ // 상품 칸을 누르면 상품 화면으로 간다. 담기 단추는 그대로 둔다
+   const L=[...(P.names||[])].map(trim).sort((a,b)=>b.length-a.length),nameIn=c=>{const t=trim([c.textContent,c.getAttribute('aria-label'),...[...c.querySelectorAll('img')].map(i=>i.alt)].join(' '));return L.find(n=>t.includes(n))}
+   d.addEventListener('click',e=>{const c=e.target.closest?.(P.mall[0]);if(!c||P.mall[1]&&e.target.closest(P.mall[1]))return;const n=nameIn(c);if(!n)return;const p=/([\d,]{3,})\s*원/.exec(trim((c.querySelector('.pr span,.pc,h3 span')||c).textContent)),i=c.querySelector('img');if(G.item(n,P.demo?{...(p?{p:num(p[1])}:{}),...(i&&/^https?:/.test(i.src)&&i.src.length<400&&!P.same?{k:i.src}:{})}:null)){e.preventDefault();e.stopImmediatePropagation()}},true)
+   const st=d.createElement('style');st.textContent=P.mall[0].split(',').join(',')+'{cursor:pointer}';d.head.append(st)
+  }
+  if(P.pick?.length){const f=G.cart;G.cart=(rows,who)=>{const r=(rows||[]).find(r=>!trim(r[1])&&P.pick.includes(trim(r[0]))&&Number(r[2])>0);if(r){say('‘'+trim(r[0])+'’은(는) 옵션을 먼저 골라 주세요.');setTimeout(()=>G.item(r[0]),900);return true}return f(rows,who)}}
   if(P.card){const deck=()=>{for(const c of d.querySelectorAll(P.card)){if(c.querySelector('[data-gp-buy]'))continue;const n=c.querySelector('h3'),p=c.querySelector('b');if(!n||!num(p?.textContent))continue
     const b=d.createElement('button'),near=d.querySelector('.cta');b.type='button';b.dataset.gpBuy='';b.className=near?'cta':'';{const t=P.term&&d.querySelector(P.term),m=t?Math.max(1,parseInt(t.textContent)||1):1;b.textContent=(m>1?trim(t.textContent)+' '+won(num(p.textContent)*m)+' ':'')+'결제하기'}b.style.cssText='margin-top:16px;width:100%;grid-column:1/-1;justify-self:stretch;cursor:pointer'
     b.onclick=()=>{const t=P.term&&d.querySelector(P.term),o=trim(t?.textContent),m=t?Math.max(1,parseInt(o)||1):1;G.cart([[n.textContent,o,1,num(p.textContent)*m,'']])||say('금액이 정해지지 않은 이용권입니다. 문의해 주세요.')};c.append(b)}};deck();const box=d.querySelector(P.card.split('>')[0]);if(box)new MutationObserver(deck).observe(box,{childList:true})}

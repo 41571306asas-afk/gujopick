@@ -7,12 +7,12 @@ import {check,digest} from '../studio/workflow.mjs'
 import * as O from './orders.mjs'
 import {mail} from './mail.mjs'
 import * as social from './social.mjs'
+import * as perks from './perks.mjs'
 const derive=promisify(scrypt),now=()=>new Date().toISOString(),doc=(k,v)=>'doc-'+digest(k+'|'+v)
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,n),digits=v=>String(v??'').replace(/\D/g,'')
 const mailOf=v=>String(v??'').trim().toLowerCase().slice(0,120),isMail=v=>/^[^\s@"'<>()\\,;:]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)
 const rowKey=(site,email)=>doc('member',site+'|'+email),bucket=(site,id)=>doc('members',site+'|'+id[1]),sess=t=>doc('msess',digest(t))
 export const DAYS=30
-export const memberOn=d=>d?.mem?.on===true
 const cookieName=site=>'__Host-gpm_'+digest('m|'+site).slice(0,10)
 const cookie=(site,t,sec)=>`${cookieName(site)}=${t}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${sec}`
 const tokenOf=(req,site)=>{const n=cookieName(site)+'=';const v=(req.headers.cookie||'').split(/;\s*/).find(c=>c.startsWith(n))?.slice(n.length)||'';return /^[a-f0-9]{64}$/.test(v)?v:''}
@@ -45,9 +45,9 @@ export const prove=(site,email)=>edit(site,email,v=>{v.sure=1})
 export const tie=(site,email,x)=>edit(site,email,v=>{v.seen=now();v.links=[...(v.links||[]).filter(y=>!(y.p===x.p&&y.id===x.id)),x].slice(-6)})
 export async function login(site,email,password){await blocked(site,email);const m=await byEmail(site,email),ok=await good(m,password);await miss(site,email,ok);check(ok,'이메일이나 비밀번호가 맞지 않습니다.',401);await edit(site,email,v=>{v.seen=now()});return m}
 export async function create(site,S,b,{sure=false,password}={}){
- const email=mailOf(b.email);check(memberOn(S.doc),'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);if(password!==undefined)pwOk(password);const {n,p}=person(b),addr=b.addr?place(b.addr):null
+ const email=mailOf(b.email);check(S.mem,'이 홈페이지는 회원가입을 받지 않습니다.',409);check(isMail(email),'이메일을 확인해 주세요.',400);if(password!==undefined)pwOk(password);const {n,p}=person(b),addr=b.addr?place(b.addr):null
  check(b.age===true,'만 14세 이상만 가입할 수 있습니다.',400);check(b.agree===true,'이용약관과 개인정보 이용에 동의해 주세요.',400);await limit('join',site,200)
- const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,...(password!==undefined?{salt,hash:await hashOf(password,salt)}:{}),...(sure?{sure:1}:{}),sv:0,at:now(),agree:{at:now(),...await O.stamp(S)},...(addr?{addr}:{}),...(b.mk===true?{mk:now()}:{}),orders:[]}
+ const salt=randomBytes(16).toString('hex'),m={id:'M'+randomBytes(9).toString('hex'),site,email,name:n,phone:p,...(password!==undefined?{salt,hash:await hashOf(password,salt)}:{}),...(sure?{sure:1}:{}),sv:0,at:now(),agree:{at:now(),...await O.stamp(S)},...(addr?{addr}:{}),...(b.mk===true?{mk:now()}:{}),orders:[],cps:await perks.welcome(site)}
  await change(v=>{check(!v?.id,'이미 가입한 이메일입니다. 이메일로 로그인해 주세요.',409);return {value:m}},rowKey(site,email));await enlist(site,m);return m
 }
 const mine=async(req,site)=>{const m=await who(req,site);check(m,'로그인이 필요합니다.',401);return m}
@@ -56,8 +56,8 @@ async function blocked(site,email){const v=(await read(tries(site,email))).value
 const miss=(site,email,ok)=>change(v=>({value:ok?{n:0,at:0}:{n:v&&Date.now()-v.at<600000?v.n+1:1,at:Date.now()}}),tries(site,email))
 
 export async function memberApi(req,res,b){
- const S=await O.shopBy(b.key),site=S.o.site,shop=S.doc.info.shop||'홈페이지',on=memberOn(S.doc),email=mailOf(b.email)
- if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:O.homeOf(S),me:m?show(m):null,buys:S.policy.can&&S.policy.on,ship:!!(S.policy.can&&S.policy.on&&S.policy.ship),social:await social.ways(site)}}
+ const S=await O.shopBy(b.key),site=S.o.site,shop=S.doc.info.shop||'홈페이지',on=S.mem,email=mailOf(b.email)
+ if(b.op==='m.info'){const m=await who(req,site);return {shop,on,url:O.homeOf(S),me:m?show(m):null,buys:S.policy.can&&S.policy.on,ship:!!(S.policy.can&&S.policy.on&&S.policy.ship),social:await social.ways(site),perk:perks.shown(await perks.ruleOf(site)),mall:S.policy.on&&S.policy.type!=='stay'}}
  if(['m.social','m.peek','m.finish','m.tie'].includes(b.op))return social.socialApi(res,S,b)
  if(b.op==='m.join')return {me:await start(res,site,await create(site,S,b,{password:b.password??''}))}
  if(b.op==='m.login')return {me:await start(res,site,await login(site,email,b.password))}
@@ -85,6 +85,8 @@ export async function memberApi(req,res,b){
   if(me.hash){await blocked(site,me.email);const ok=await good(me,b.password);await miss(site,me.email,ok);check(ok,'비밀번호가 맞지 않습니다.',400)}else check(b.sure===true,'탈퇴할지 다시 확인해 주세요.',400);await erase(site,me);res.setHeader('Set-Cookie',cookie(site,'',0));return {}
  }
  if(b.op==='m.orders'){const L=(await Promise.all((me.orders||[]).slice(-60).reverse().map(id=>O.get(id).catch(()=>null)))).filter(o=>o&&o.site===site&&o.mid===me.id&&!(o.state==='wait'&&Date.now()-Date.parse(o.at)>7200000));return {orders:L.map(o=>O.brief(o))}}
+ if(b.op==='m.perks')return perks.mine(site,me)
+ if(b.op==='m.coupon'){await perks.redeem(site,me,b.code);return perks.mine(site,await byEmail(site,me.email))}
  if(b.op==='m.open'){const o=await O.get(String(b.id||''));check(o.site===site&&o.mid===me.id,'주문을 찾을 수 없습니다.',404);return {id:o.id,token:await O.reopen(o.id)}}
  // 가입하기 전에 한 주문을 내 주문으로 옮긴다. 주문 열쇠나, 주문 번호와 그때 적은 휴대폰 번호를 아는 사람만 할 수 있다
  if(b.op==='m.claim'){
@@ -113,8 +115,8 @@ export async function people(site){
 export async function personOf(site,id){
  const x=(await people(site)).find(x=>x.id===id);check(x,'손님을 찾을 수 없습니다.',404);const shop=await O.shopDoc(site),orders=[]
  for(const L of await Promise.all((shop.months||[]).slice(-36).map(m=>O.rows(site,m))))orders.push(...L.filter(r=>r.state!=='wait'&&cid(r)===id));let addr=null
- if(x.k==='M'){const m=(await read(rowKey(site,x.e))).value;addr=m?.addr||null}
- return {...x,addr,orders:orders.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60)}
+ let pt=null;if(x.k==='M'){const m=(await read(rowKey(site,x.e))).value;addr=m?.addr||null;pt=m?.pt||0}
+ return {...x,addr,pt,orders:orders.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60)}
 }
 export async function memo(site,id,v){check(/^[MG][a-f0-9]{16,18}$/.test(id),'손님을 확인해 주세요.',400);await change(x=>{x=x?.rows?x:{rows:{}};const t=String(v||'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,500);if(t)x.rows[id]={memo:t,at:now()};else delete x.rows[id];check(JSON.stringify(x).length<600000,'메모가 너무 많습니다.',409);return {value:x}},notes(site))}
 // 손님이 탈퇴를 부탁했을 때 사장님이 대신 지운다. 주문 기록은 법에서 정한 동안 남는다

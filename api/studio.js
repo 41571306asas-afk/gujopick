@@ -1,3 +1,4 @@
+import {companyBank} from '../studio/company.mjs'
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomUUID} from 'node:crypto'
 import {details,registrations} from '../studio/ops.mjs'
@@ -20,7 +21,7 @@ export default async function handler(req,res){
   if(preview&&['register','login','logout'].includes(op))return res.json(await qaAuth(req,res,b))
   const user=await identity(req)
   const info={test:!!preview,pay:payMode()!=='off'}
-  const bank=async()=>preview?{account:'351-****-****-73',bank:'농협',holder:'전자마켓'}:(await read('bank')).value
+  const bank=companyBank
   if(op==='ready'){
    const cfg=await bank()
    return res.json({ready:!!cfg?.account&&cfg.bank==='농협'&&cfg.holder==='전자마켓',test:!!preview})
