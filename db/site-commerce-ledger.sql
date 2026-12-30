@@ -54,11 +54,10 @@ begin
  return new;
 end $$;
 create trigger commerce_protect_order before update of state,fulfillment on gp.checkout_requests for each row execute function gp.commerce_protect_order();
--- Keep existing fee curve and original capture base for refunds. New capture
--- volume is per Korean calendar month, per seller and channel. Refunds reduce
--- volume of the original capture month; the cash ledger uses event month.
+-- ME lifetime net by seller. Old orders use original terms on refund.
+alter table gp.checkout_fees add column if not exists shop_flat boolean not null default false;
 create or replace function gp.checkout_post_event() returns trigger language plpgsql security definer set search_path='' as $$
-declare o gp.checkout_requests; before_sum bigint; opening bigint; net bigint; charge bigint; x gp.commerce_stock; capture_month timestamptz; next_month timestamptz;
+declare o gp.checkout_requests; before_sum bigint; opening bigint; net bigint; charge bigint; x gp.commerce_stock;
 begin
  select * into strict o from gp.checkout_requests where id=new.request_id for update;
  if o.channel not in ('me','shop') or o.seller is null or o.state<>'requested' then raise exception 'invalid source';end if;
@@ -66,19 +65,18 @@ begin
  select coalesce(sum(delta),0),min(base) into net,opening from gp.checkout_fees where request_id=o.id;
  if new.amount>0 then
   if opening is not null or new.amount<>o.amount then raise exception 'duplicate or invalid capture';end if;
-  capture_month:=date_trunc('month',new.created at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
-  next_month:=(date_trunc('month',new.created at time zone 'Asia/Seoul')+interval '1 month') at time zone 'Asia/Seoul';
-  select coalesce(sum(f.delta),0) into before_sum from gp.checkout_fees f where f.seller=o.seller and f.channel=o.channel
-   and exists(select 1 from gp.checkout_fees c where c.request_id=f.request_id and c.delta>0 and c.created>=capture_month and c.created<next_month);
+  select coalesce(sum(f.delta),0) into before_sum from gp.checkout_fees f where f.seller=o.seller and f.channel=o.channel;
   opening:=greatest(0,before_sum);
   if o.channel='shop' then
    if not exists(select 1 from gp.commerce_stock where request_id=o.id and state='held') then raise exception 'stock must be held before capture';end if;
    update gp.commerce_stock set state='captured' where request_id=o.id and state='held';
   end if;
  elsif opening is null or net+new.amount<0 then raise exception 'refund exceeds capture';end if;
- charge:=gp.checkout_fee(opening,net+new.amount)-gp.checkout_fee(opening,net);
- insert into gp.checkout_fees(event_id,seller,channel,request_id,base,delta,platform,created)
- values(new.id,o.seller,o.channel,o.id,opening,new.amount,charge,new.created);
+ charge:=case when o.channel='shop' and (new.amount>0 or exists(select 1 from gp.checkout_fees f where f.request_id=o.id and f.delta>0 and f.shop_flat))
+   then round((net+new.amount)::numeric*3/1000)::bigint-round(net::numeric*3/1000)::bigint
+   else gp.checkout_fee(opening,net+new.amount)-gp.checkout_fee(opening,net) end;
+ insert into gp.checkout_fees(event_id,seller,channel,request_id,base,delta,shop_flat,platform,created)
+ values(new.id,o.seller,o.channel,o.id,opening,new.amount,o.channel='shop' and new.amount>0,charge,new.created);
  if new.amount<0 then
   update gp.commerce_refunds set state='completed',event_id=new.id where request_id=o.id and state='approved' and amount=-new.amount;
   -- Full cancellation before dispatch restores the original quantities once.

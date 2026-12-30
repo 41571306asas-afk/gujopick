@@ -129,7 +129,7 @@ grant execute on function public.gp_checkout_v2(text,jsonb) to service_role;
 create table gp.checkout_fees(
  event_id uuid primary key references gp.checkout_events(id),seller uuid not null,channel text not null,
  request_id uuid not null references gp.checkout_requests(id),base bigint not null,delta bigint not null,
- platform bigint not null,created timestamptz not null default now()
+ shop_flat boolean not null default false,platform bigint not null,created timestamptz not null default now()
 );
 alter table gp.checkout_fees enable row level security;
 revoke all on gp.checkout_fees from public,anon,authenticated;
@@ -146,9 +146,11 @@ begin
   if opening is not null or new.amount<>o.amount then raise exception 'duplicate or invalid capture';end if;
   opening:=before_sum;
  elsif net+new.amount<0 then raise exception 'refund exceeds capture';end if;
- charge:=gp.checkout_fee(opening,net+new.amount)-gp.checkout_fee(opening,net);
- insert into gp.checkout_fees(event_id,seller,channel,request_id,base,delta,platform)
- values(new.id,o.seller,o.channel,o.id,opening,new.amount,charge);
+ charge:=case when o.channel='shop' and (new.amount>0 or exists(select 1 from gp.checkout_fees f where f.request_id=o.id and f.delta>0 and f.shop_flat))
+   then round((net+new.amount)::numeric*3/1000)::bigint-round(net::numeric*3/1000)::bigint
+   else gp.checkout_fee(opening,net+new.amount)-gp.checkout_fee(opening,net) end;
+ insert into gp.checkout_fees(event_id,seller,channel,request_id,base,delta,shop_flat,platform)
+ values(new.id,o.seller,o.channel,o.id,opening,new.amount,o.channel='shop' and new.amount>0,charge);
  return new;
 end $$;
 revoke all on function gp.checkout_post_event() from public,anon,authenticated;

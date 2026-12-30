@@ -18,7 +18,7 @@ export async function payWindow(p){
  if(!window.PaypleCpayAuthCheck)throw Error('결제창을 열지 못했습니다. 새로고침 후 다시 시도해 주세요.');window.PaypleCpayAuthCheck(p.form)
 }
 const date=v=>new Date(v+'T12:00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'}),tel=v=>String(v||'').replace(/^(01\d|02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'),ym=m=>Number(m.slice(0,4))+'년 '+Number(m.slice(5))+'월'
-export const FEES='수수료는 한 달 결제 금액 1,000만 원까지 3.5%, 1억 원까지 3%, 10억 원까지 2%, 30억 원까지 1.5%, 그 위는 1%입니다. 부가세와 카드사 수수료는 따로 뺍니다.'
+export const FEES='쇼핑몰은 환불액을 뺀 주문별 결제액의 0.3%입니다. 수수료 부가세 포함 0.33%이며, PG 수수료는 별도입니다.'
 const LABEL={asked:'결제 전 주문',bank:'입금 대기',paid:'결제 완료',ready:'준비 중',sent:'배송 중',done:'배송 완료',closed:'구매 확정',cancelled:'취소됨'}
 export const label=r=>r.claim?'취소 요청':r.type==='stay'&&r.state==='ready'?'예약 확정':r.type==='stay'&&r.state==='closed'?'이용 완료':r.type==='pass'&&r.state==='closed'?'확정됨':r.how==='pickup'&&r.state==='done'?'전달 완료':LABEL[r.state]||''
 const busy=async(b,fn)=>{const t=b.textContent;b.disabled=true;try{return await fn()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=t}}
@@ -102,7 +102,7 @@ export function salesPanel(P,site,live){
  const num=n=>Number(n||0).toLocaleString('ko-KR')
  if(!P.can)return P.why==='design'?'':`<div class="bellbox"><h3>온라인 결제</h3><p class="hint">${P.why==='law'?'온라인 결제가 막힌 업종이라 문의로 받습니다.':'금액이 적힌 상품이 없어 문의로 받습니다. 상품 금액을 원 단위로 적으면 결제를 켤 수 있습니다.'}</p></div>`
  const cart=P.type==='cart'
- return `<div class="bellbox" data-sales><h3>온라인 결제</h3><p class="hint">손님이 홈페이지에서 ${P.type==='stay'?'날짜를 고르고':P.type==='pass'?'이용권을 고르고':'상품을 담고'} 무통장입금, 신용카드, 카카오페이, 네이버페이로 결제합니다. 구조픽 수수료는 결제 금액의 3.5%(부가세 별도)부터이고 많이 팔수록 내려갑니다.</p>
+ return `<div class="bellbox" data-sales><h3>온라인 결제</h3><p class="hint">손님이 홈페이지에서 ${P.type==='stay'?'날짜를 고르고':P.type==='pass'?'이용권을 고르고':'상품을 담고'} 무통장입금, 신용카드, 카카오페이, 네이버페이로 결제합니다. 구조픽 수수료는 결제 금액의 0.3%(수수료 부가세 포함 0.33%)입니다. PG 수수료는 별도입니다.</p>
  <label class="tog"><input type="checkbox" name="on" ${P.on?'checked':''}> 온라인 결제 받기</label>${P.on?`${cart?`<label class="tog"><input type="checkbox" name="ship" ${P.ship?'checked':''}> 택배로 보내기</label><label class="tog"><input type="checkbox" name="pickup" ${P.pickup?'checked':''}> 매장에서 직접 받기</label>${P.ship||P.pickup?'':'<p class="hint" role="status"><b>지금은 손님에게 주소를 받지 않습니다.</b> 상품을 보내려면 택배로 보내기를 켜 주세요.</p>'}`:''}${cart&&P.ship?`<label>배송비 (원)<input name="fee" inputmode="numeric" maxlength="7" value="${num(P.fee)}"></label>${P.keys.nofree?'':`<label>무료배송 기준 (원)<input name="free" inputmode="numeric" maxlength="9" value="${num(P.free)}"><small>0이면 언제나 배송비를 받습니다.</small></label>`}<label>제주·섬 지역 추가 배송비 (원)<input name="far" inputmode="numeric" maxlength="7" value="${num(P.far)}"></label>`:''}${cart?'':`<label>취소와 환불 안내<textarea name="rule" maxlength="400">${h(P.rule)}</textarea></label>`}<p class="hint">이용약관, 개인정보처리방침, ${P.type==='stay'?'예약 취소·환불':P.type==='pass'?'이용권 환불':'배송·교환·환불'} 안내가 홈페이지 맨 아래에 저절로 생깁니다.${live?` 내용은 <a href="#/desk/${h(site)}/set">관리페이지의 설정</a>에서 고칩니다.`:' 공개한 뒤 관리페이지의 설정에서 고칩니다.'}</p>`:''}
  ${P.on?`<h3 style="margin-top:18px">무통장입금 계좌</h3>${site?'<div data-depbox><p class="hint">확인하는 중입니다.</p></div><div data-phonebox></div>':'<p class="hint">내 홈페이지로 저장한 뒤 넣을 수 있습니다.</p>'}`:''}${live?`<div class="acts"><a class="btnlike sm sub" href="#/desk/${h(site)}/orders">주문과 정산 보기</a></div>`:''}</div>`
 }
