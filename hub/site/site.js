@@ -16,10 +16,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if
 const err=m=>{$('.err').textContent=m;if(m)$('.err').scrollIntoView({block:'center',behavior:'smooth'})},note=(t,c)=>{const p=$('#slugs');p.textContent=t;p.className=c}
 let timer
 f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('한글, 영문, 숫자로 정해요. 나중에 내 도메인도 이을 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
+// 미리보기 배포에서는 시험용 계정으로 바로 들어간다. 운영 서버는 이 요청을 받지 않는다
+const trial=()=>/\.vercel\.app$/.test(location.hostname)?fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).then(r=>r.ok,()=>false):Promise.resolve(false)
 const login=()=>{keep();try{sessionStorage.setItem('gp-login-back',JSON.stringify({to:'/platform#make',at:Date.now()}))}catch{}location.href='/#/login'}
 f.addEventListener('submit',async e=>{
  e.preventDefault();const d=read(),b=f.querySelector('.btn');const bad=!d.kind?'어떤 플랫폼을 만들지 골라 주세요.':d.name.length<2?'플랫폼 이름을 두 글자 이상 적어 주세요.':d.slug.length<3?'주소를 세 글자 이상 적어 주세요.':d.owner.length<2?'만드는 분 이름을 적어 주세요.':!/^0\d{8,10}$/.test(d.phone.replace(/\D/g,''))?'전화번호를 확인해 주세요.':!d.agree?'이용약관에 동의해 주세요.':'';if(bad)return err(bad);b.disabled=true;b.textContent='만드는 중'
- try{const r=await api({op:'make',...d});try{sessionStorage.removeItem(SAVE)}catch{}location.href=r.url;return}catch(x){if(x.code===401)return login();err(x.message)}finally{b.disabled=false;b.textContent='하루 무료로 열기'}
+ try{const r=await api({op:'make',...d});try{sessionStorage.removeItem(SAVE)}catch{}location.href=r.url;return}catch(x){if(x.code===401){if(await trial()){b.disabled=false;return f.requestSubmit()}return login()}err(x.message)}finally{b.disabled=false;b.textContent='하루 무료로 열기'}
 })
 const till=v=>{const d=new Date(v);return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d)}
 api({op:'hubs'}).then(r=>{
