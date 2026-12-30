@@ -17,7 +17,7 @@ const lead=(L,n=4)=>L.slice(0,n).join(', ')
 function sample(id){
  const f=facts(id),w=wordsOf(id),c=card(id),T=pageOf(w.trade),k=T.k,type=c.type,form=/형$/.test(type)
  const L=f.lists.filter(l=>l.names.length>1&&!/자주 묻는|오시는/.test(l.label)&&!l.names.some(n=>/^(?:주소|전화|문의)$/.test(n)))
- const others=kinOf(w.trade,12).filter(t=>t.id!==w.trade),turn=seed(id)%Math.max(1,others.length),alt=[...others.slice(turn),...others.slice(0,turn)].slice(0,2).map(t=>trade(t.id))
+ const others=kinOf(w.trade,12).filter(t=>t.id!==w.trade&&!['funeral','temple','church','counsel'].includes(t.id)),turn=seed(id)%Math.max(1,others.length),alt=[...others.slice(turn),...others.slice(0,turn)].slice(0,2).map(t=>trade(t.id))
  const t=pick(form?[x=>w.main+' 홈페이지 시안 '+f.name+': '+type,x=>type+' '+w.main+' 사이트, '+f.name+' 시안 이야기',x=>w.main+' 사이트를 '+type+'으로 만들면: '+f.name+' 시안']:[x=>w.main+' 홈페이지 시안 '+f.name+': '+type,x=>w.main+' 사이트 시안 '+f.name+', '+type,x=>type+'의 '+w.main+' 홈페이지, '+f.name],id)()
  const b=[f.desc+(f.sub&&!f.desc.includes(f.sub)?' '+f.sub.replace(/[.]$/,'')+(/[다요까세죠]$/.test(f.sub.replace(/[.?!]$/,''))?'.':'에 어울리는 구성입니다.'):''),
   ['shot',id],
@@ -32,7 +32,7 @@ function sample(id){
 const demo=id=>{const s=card(id).src;return (s||({fashion:'/wear/mono.html',detailing:'/forge13.html'})[id]||'/demo-'+id+'.html').replace(/index\.html$/,'')}
 const last=w=>{const c=[...clean(w)].reverse().find(x=>/[가-힣]/.test(x));if(!c)return 0;const n=(c.charCodeAt(0)-44032)%28;return n&&n!==8?n:0}
 // ---- 업종별 준비
-const TITLE={buy:p=>p.short+' 홈페이지, 견적 문의가 편해지는 양식 만들기',shop:p=>p.short+' 홈페이지에 먼저 올릴 상품과 사진 고르기',stay:p=>p.short+' 홈페이지 요금표와 사진 순서 정하기',book:p=>p.short+' 예약 홈페이지, 가격표부터 정리하는 법',food:p=>p.short+' 홈페이지 메뉴판, 이렇게 정리하면 고르기 쉽습니다',quote:p=>p.short+' 홈페이지에서 견적 받을 때 꼭 물어볼 것',class:p=>p.short+' 홈페이지에 시간표와 수강료 적는 법',b2b:p=>p.short+' 홈페이지, 하는 일을 한눈에 보이게 적는 법',clinic:p=>p.short+' 홈페이지, 처음 오는 분이 헤매지 않게 만드는 법'}
+const TITLE={buy:p=>p.short+' 홈페이지, 견적 문의가 편해지는 양식 만들기',shop:p=>p.short+' 홈페이지에 먼저 올릴 상품과 사진 고르기',stay:p=>p.short+' 홈페이지 요금표와 사진 순서 정하기',book:p=>p.short+' 예약 홈페이지, 가격표부터 정리하는 법',food:p=>p.short+' 홈페이지 메뉴판, 이렇게 정리하면 고르기 쉽습니다',quote:p=>p.short+' 홈페이지에서 견적 받을 때 꼭 물어볼 것',class:p=>p.short+' 홈페이지에 시간표와 수강료 적는 법',b2b:p=>p.short+' 홈페이지, 하는 일을 한눈에 보이게 적는 법',clinic:p=>p.short+' 홈페이지, 처음 오는 분이 헤매지 않게 만드는 법',play:p=>p.short+' 홈페이지 요금표, 처음 온 손님도 알아보게 적는 법',space:p=>p.short+' 홈페이지에서 크기와 요금을 보여 주는 법',calm:p=>p.short+' 홈페이지, 꼭 필요한 안내만 담는 법',urgent:p=>p.short+' 홈페이지, 급할 때 바로 전화하게 만드는 법'}
 const kindName=x=>Object.keys(KIND).find(k=>KIND[k]===x.k)
 export const tradeTitle=id=>{const x=pageOf(id);return TITLE[kindName(x)](x)}
 function prep(id){
