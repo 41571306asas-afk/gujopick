@@ -11,7 +11,8 @@ export async function announce(posts,{now=Date.now(),send=fetch}={}){
  if(changed.length){try{const r=await send(O+'/seo-changed.json',{signal:AbortSignal.timeout(8000)});near=now-Date.parse((await r.json()).at)<4*3600000}catch{}if(hour===8||near)for(const u of changed)urls.add(u)}
  const urlList=[...urls].filter(u=>{try{return new URL(u).hostname===HOST}catch{return false}}).slice(0,5000)
  if(!urlList.length)return {ok:true,sent:0}
- const body=JSON.stringify({host:HOST,key:KEY,keyLocation:O+'/gujopick-indexnow-key.txt',urlList}),out={}
- for(const e of ENDS)try{out[new URL(e).hostname]=(await send(e,{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body,signal:AbortSignal.timeout(20000)})).status}catch(x){out[new URL(e).hostname]=String(x.message).slice(0,40)}
+ const body=JSON.stringify({host:HOST,key:KEY,keyLocation:O+'/'+KEY+'.txt',urlList}),out={}
+ const post=async e=>{const n=new URL(e).hostname;try{const r=await send(e,{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body,signal:AbortSignal.timeout(20000)});out[n]=r.status;if(r.status>299)out[n+' 답']=String(await r.text?.().catch(()=>'')||'').replace(/\s+/g,' ').slice(0,160);return r.status<300}catch(x){out[n]=String(x.message).slice(0,40);return false}}
+ const [all]=await Promise.all(ENDS.map(post));if(!all)await post('https://www.bing.com/indexnow')
  return {ok:true,sent:urlList.length,out}
 }
