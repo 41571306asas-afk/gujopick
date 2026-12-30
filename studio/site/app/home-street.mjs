@@ -63,7 +63,7 @@ void main(){
   vec3 dark=vec3(.012,.016,.026)+lights(P,N,me)*.02;c=mix(dark,c*(.86+.06*ed),lit);
   vec3 v=normalize(E-P),r=reflect(-v,N);c+=sky(vec3(r.x,abs(r.y),r.z))*.05*(1.-lit*.75);
   o=pk(fog(c,P),.334);return;} // 알파는 번짐의 세기. 창 속 글자는 또렷하게 둔다
- if(mode==2){vec4 s=texture(sgn,vec3(q*vec2(.5,-.5)+.5,float(me)));vec3 c=s.rgb*lit*1.9;c+=s.a*vec3(.03)*(1.-lit);o=pk(c*exp(-pow(length(P-E)*.043,2.1))+(s.a*fog(vec3(0),P)),s.a);return;}
+ if(mode==2){vec4 s=texture(sgn,vec3(q*vec2(.5,-.5)+.5,float(me)));vec3 c=s.rgb/max(s.a,.004)*lit*1.9+vec3(.03)*(1.-lit);o=vec4(pk(fog(c,P),1.).rgb*s.a,s.a);return;}
  if(mode==3){vec4 s=texture(bld,vec3(q*vec2(.5,-.5)+.5,float(me)));vec3 c=mix(s.rgb*(vec3(.05)+lights(P,N,me)*.25),s.rgb*1.35,lit);o=vec4(pk(fog(c,P),1.).rgb*s.a,s.a);return;}
  vec2 w=q*hs; // 벽면(미터). w.y=0 이 판 가운데
  vec2 b=vec2(w.x,P.y);vec3 alb;float mo=0.;
@@ -123,7 +123,7 @@ export async function street(canvas,shops,opt={}){
  function blade(text,[bg,fg,round]){const c=sheet(256,512),x=c.getContext('2d'),m=8;x.fillStyle=bg;x.beginPath();x.roundRect(m,m,256-m*2,512-m*2,round??18);x.fill();const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#ffffff2e');g.addColorStop(.5,'#ffffff00');g.addColorStop(1,'#00000026');x.fillStyle=g;x.fill()
   const ch=[...text.replace(/\s/g,'')].slice(0,6),s=Math.min(158,430/ch.length);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`800 ${s*.94}px ${F}`;ch.forEach((k,i)=>x.fillText(k,128,262+(i-(ch.length-1)/2)*s));return c}
  const rgb=h=>[1,3,5].map(i=>lin(parseInt(h.slice(i,i+2),16)/255))
- const S=shops.map((x,i)=>({...x,i,layer:i,side:i%2?-1:1,s:i*D/2,avg:[.2,.2,.2],on:0,sign:0,want:0,at:0,kind:x.kind??i%4,name:x.sign}))
+ const S=shops.map((x,i)=>({...x,i,layer:i,side:i%2?-1:1,s:i*D/2,avg:[.2,.2,.2],on:0,sign:0,b:1,want:0,at:0,kind:x.kind??i%4,name:x.sign}))
  for(const x of S){put(1,x.i,board(x.name,x.board));put(2,x.i,blade(x.trade,x.blade));x.bc=rgb(x.blade[0])}
  mips(1);mips(2)
  const average=cv=>{const c=sheet(8,6),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,8,6);const d=x.getImageData(0,0,8,6).data,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)a[k]+=lin(d[i+k]/255)/48;return a}
@@ -164,8 +164,8 @@ export async function street(canvas,shops,opt={}){
   // 맞은편 가게 벽 뒤에 서서 볼 때는 그 벽을 걷어 낸다
   const here=walk+push,seen=G.map((o,i)=>({...o,i})).filter(({g})=>(cam.x-g.mid[0])*g.N[0]+(cam.z-g.mid[2])*g.N[2]>.02)
   use(main);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true)
-  for(const {x,g,i} of seen){span(g.rel-6.6,g.rel+6.6);gl.uniform1i(u.me,i);gl.uniform1f(u.tint,((x.i*37)%10)/10);gl.uniform1f(u.kind,x.kind);const c=bp({x,g}),top=7.2+((x.i*53)%7)*.42
-   gl.uniform1i(u.mode,6);quad([g.far[0]-x.side*.06,BY+.3,c[2]],[1,0,0],Y,.07,.018);quad([g.far[0]-x.side*.06,BY-.3,c[2]],[1,0,0],Y,.07,.018);quad([c[0]-x.side*BW/2*.94,BY,c[2]-.06],x.side>0?[0,0,1]:[0,0,-1],Y,.06,BH/2*.95)
+  for(const {x,g,i} of seen){span(g.rel-6.6,g.rel+6.6);gl.uniform1i(u.me,i);gl.uniform1f(u.tint,((x.i*37)%10)/10);gl.uniform1f(u.kind,x.kind);const c=bp({x,g}),bs=x.b,top=7.2+((x.i*53)%7)*.42
+   gl.uniform1i(u.mode,6);quad([g.far[0]-x.side*.06,BY+.3,c[2]],[1,0,0],Y,.07*bs,.018*bs);quad([g.far[0]-x.side*.06,BY-.3,c[2]],[1,0,0],Y,.07*bs,.018*bs);quad([c[0]-x.side*BW/2*.94*bs,BY,c[2]-.06],x.side>0?[0,0,1]:[0,0,-1],Y,.06*bs,BH/2*.95*bs)
    gl.uniform1i(u.me,x.layer);gl.uniform1i(u.mode,1);gl.uniform1f(u.lit,x.on);quad(add(add(g.mid,g.N,.075),Y,CY),g.U,Y,W/2,H/2);gl.uniform1i(u.me,i)
    gl.uniform1i(u.mode,6);quad(add(add(g.mid,g.N,.04),Y,CY),g.U,Y,W/2+.07,H/2+.07)
    gl.uniform1i(u.mode,0);quad(add(g.mid,Y,top/2),g.U,Y,g.len/2,top/2);const d=Math.tan(YAW)*D;gl.uniform1f(u.off,1);quad([x.side*(HW+d/2),top/2,g.far[2]+D],[-1,0,0],Y,d/2,top/2);gl.uniform1f(u.off,0)}
@@ -174,7 +174,7 @@ export async function street(canvas,shops,opt={}){
   {const fw=[-Math.sin(cam.yaw),0,-Math.cos(cam.yaw)],rt=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)];quad([cam.x+fw[0]*60,cam.y,cam.z+fw[2]*60],rt,Y,140,88)}
   seen.reverse()
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)
-  for(const {x,g} of seen){span(g.rel-6.6,g.rel+6.6);gl.uniform1i(u.me,x.layer);gl.uniform1f(u.lit,x.sign);gl.uniform1i(u.mode,2);quad(add(add(g.mid,g.N,.05),Y,SY),g.U,Y,SW/2,SH/2);gl.uniform1i(u.mode,3);quad(bp({x,g}),[1,0,0],Y,BW/2,BH/2)}
+  for(const {x,g} of seen){span(g.rel-6.6,g.rel+6.6);gl.uniform1i(u.me,x.layer);gl.uniform1f(u.lit,x.sign);gl.uniform1i(u.mode,2);quad(add(add(g.mid,g.N,.05),Y,SY),g.U,Y,SW/2,SH/2);gl.uniform1i(u.mode,3);quad(bp({x,g}),[1,0,0],Y,BW/2*x.b,BH/2*x.b)}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,sceneT.f);gl.blitFramebuffer(0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST)
   const pass=(p,src,dst,th)=>{gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,src.x);gl.uniform1i(p.u.s,3);gl.uniform2f(p.u.px,.5/dst.w,.5/dst.h);if(p.u.th)gl.uniform1f(p.u.th,th||0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
@@ -183,7 +183,7 @@ export async function street(canvas,shops,opt={}){
  }
  function step(dt){clock+=dt;px+=(tx-px)*Math.min(1,dt*3);if(!foc&&!from)walk+=speed*dt;else if(from&&!foc)walk+=speed*dt*k
   if(from){k=opt.still?1:Math.min(1,k+dt/(foc?1.9:1.5));if(k>=1){if(!foc)from=null;else if(ready){const r=ready;ready=null;r()}}}
-  for(const x of S){const tgt=x.want&&clock>=x.at?1:0,age=clock-x.at;let v=tgt;if(tgt&&age<.7)v=age<.06?.8:age<.13?.1:age<.2?.65:age<.26?.2:Math.min(1,.5+age);x.sign+=(v-x.sign)*Math.min(1,dt*26);const w=tgt&&age>.28?1:0;x.on+=((x.dark?0:w)-x.on)*Math.min(1,dt*4.2)}}
+  for(const x of S){x.b+=((x===foc?0:1)-x.b)*Math.min(1,dt*2.4);const tgt=x.want&&clock>=x.at?1:0,age=clock-x.at;let v=tgt;if(tgt&&age<.7)v=age<.06?.8:age<.13?.1:age<.2?.65:age<.26?.2:Math.min(1,.5+age);x.sign+=(v-x.sign)*Math.min(1,dt*26);const w=tgt&&age>.28?1:0;x.on+=((x.dark?0:w)-x.on)*Math.min(1,dt*4.2)}}
  // 느린 기기에서는 그림판을 줄여 부드러움을 지킨다. 판단은 다 불러온 뒤 가운데 값으로 하고, 넉넉하면 다시 또렷하게 올린다.
  const cap=opt.scale??Math.min(devicePixelRatio||1,small?1.75:1.5);scale=cap;let gaps=[],lazy=false,calm=0,rise=0
  function tick(now){if(!alive)return;requestAnimationFrame(tick);if(!play||document.hidden){last=now;gaps=[];return}const raw=now-last;last=now;step(Math.min(.05,raw/1000||.016));if(lazy&&!from&&S.every(x=>!x.want||clock-x.at>1.2))return;draw();if(!shown){shown=true;opt.first?.()}
