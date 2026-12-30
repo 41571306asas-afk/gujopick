@@ -20,18 +20,17 @@
  const seen=(el,fn)=>{let on=false;new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!el.dataset.go){el.dataset.go=1;fn(()=>on&&!document.hidden)}},{rootMargin:'80px'}).observe(el)}
  // 아래쪽 설명 그림: 말하듯 적는 칸, 간판이 바뀌는 가게, 눌러 고치는 화면
  function how(root){
-  if(still)return
-  $$('[data-type]',root).forEach(el=>seen(el,async on=>{
+  if(!still)$$('[data-type]',root).forEach(el=>seen(el,async on=>{
    const list=el.dataset.type.split('|'),pics=$$('img',el.closest('[data-turn]')||document.createElement('i'));let i=0
    for(;;){await nap(2600);while(!on())await nap(400);const n=(i+1)%list.length;const typing=spell(x=>el.textContent=x,list[i],list[n]);if(pics.length){await nap(620);pics.forEach((p,k)=>p.classList.toggle('on',k===n))}await typing;i=n}
   }))
   $$('[data-edit]',root).forEach(box=>seen(box,async on=>{
    try{
     const m=await live(),[d]=await m.designs('횟집',1),f=fitted(box,box.clientWidth<420?620:900),ok=wait(f,500);f.title='글자를 고치는 화면';f.srcdoc=d.html;box.append(f);await ok
-    const h=f.contentDocument.querySelector('h1');if(!h)return;const first=h.textContent.replace(/\s+/g,' ').trim();h.style.minHeight=h.offsetHeight+'px';h.textContent=first
+    const h=f.contentDocument.querySelector('h1');if(!h)return;const first=h.textContent.replace(/\s+/g,' ').trim();h.textContent=first
     const sel=document.createElement('div');sel.className='sel';sel.innerHTML='<b>글자 고치기</b>';box.append(sel);f.classList.add('on')
     const fit=()=>{const k=box.clientWidth/parseFloat(f.style.width),r=h.getBoundingClientRect(),g=f.contentDocument.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect(),w=Math.max(t.width,120);Object.assign(sel.style,{left:(r.left*k-10)+'px',top:(r.top*k-8)+'px',width:(Math.min(w,r.width)*k+20)+'px',height:(Math.max(t.height,r.height)*k+16)+'px'})}
-    const words=[first,'방어가 제철입니다','회 한 접시, 매운탕까지'];let i=0;fit()
+    const words=[first,'방어가 제철입니다','회 한 접시, 매운탕까지'];h.style.whiteSpace='nowrap';h.style.fontSize=Math.min(parseFloat(getComputedStyle(h).fontSize),46)+'px';let i=0;fit();if(still)return sel.classList.add('on')
     for(;;){await nap(1500);while(!on())await nap(400);sel.classList.add('on');await nap(700);const n=(i+1)%words.length;await spell(x=>{h.textContent=x||'\u200b';fit()},words[i],words[n]);i=n;await nap(500);sel.classList.remove('on');await nap(1300)}
    }catch{}
   }))
@@ -93,22 +92,23 @@
  // [견본 번호, 간판, 업종, [간판 글자색, 굵기, 자간], [돌출 간판 바탕, 글자], 외벽(0 벽돌 1 노출 콘크리트 2 골강판 3 미장)]
  const SHOPS=[['flower','모아꽃','꽃집',['#fff2d6',800,.02],['#f5f1e6','#1d5b3a'],3],['cupful','컵가득 커피','카페',['#ffffff',700],['#4a2a18','#ffe9c9'],0],['curtain','커튼너머','펜션',['#e9fbff',500,.06],['#17555f','#ffffff'],1],['plates','쇠소리 짐','헬스장',['#ffc21a',900],['#ffc21a','#17130a'],2],['tint','다섯손톱','네일샵',['#ffd9dd',600,.04],['#f6dfe0','#8a3f4a'],3],['spin','문앞세탁','세탁소',['#d6f7ff',800],['#0f6f7c','#ffffff'],0],['table','오늘반상','밥집',['#ff5a3c',900],['#c9301c','#ffffff'],1],['snap','긴오후','사진관',['#ffffff',400,.1],['#17191f','#ffffff'],3],['grocer','야식당번','분식',['#ffd400',900],['#ffd400','#1a1500'],2],['candle','초 하나 스파','스파',['#ffd9a0',400,.06],['#2b1d12','#ffd9a0'],0],['closet','하루옷장','옷가게',['#ffffff',600,.05],['#ffffff','#1b58e8'],1],['spine','곧은선 필라테스','필라테스',['#fbeedd',500,.03],['#e9dfd2','#5b4636'],3],['engrave','새겨드림','공방',['#ffe0ad',700],['#0f4a3a','#ffd9a0'],0],['ember','붉은방 리포머','요가',['#ff8a7a',600],['#8d1512','#ffffff'],2]]
  function two(root){
-  const hero=$('.m2',root),view=$('.m2-v',root),canvas=$('canvas',view),glass=$('.m2-o',root),form=$('form',root),input=$('input',form),go=$('.mk-in button',form),say=$('[role=status]',form),back=$('[data-back]',form),next=$('[data-next]',form),keep=say.textContent
+  const hero=$('.m2',root),view=$('.m2-v',root),canvas=$('canvas',view),glass=$('.m2-o',root),sign=$('.m2-g',root),form=$('form',root),input=$('input',form),go=$('.mk-in button',form),say=$('[role=status]',form),back=$('[data-back]',form),next=$('[data-next]',form),keep=say.textContent
   const small=()=>innerWidth<=700,FORM=()=>small()?88:96
   let st=null,turn=0,typed=0,at=null,list=[],pos=0,built=''
   // 가게 창이 화면 어디에 놓일지. 위에는 적는 칸과 간판 자리를 남긴다.
   const frame=(w,h)=>{const top=FORM()+$('.m2-c',form).offsetHeight+(small()?12:16),ww=small()?w-32:Math.min(w*.62,(h-top)/.905);return {x:(w-ww)/2,y:top+ww*.246,w:ww}}
-  const lay=()=>{const r=frame(hero.clientWidth,hero.clientHeight),h=r.w*854/1200;Object.assign(glass.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:(glass.dataset.tall?Math.min(r.w*1.5,hero.clientHeight-r.y-154):h)+'px'});if(small()){hero.style.setProperty('--fy',(r.y+Math.min(r.w*1.5,hero.clientHeight-r.y-154)+14-form.offsetTop+(form.offsetTop-FORM()))+'px')}}
+  const lay=()=>{const r=frame(hero.clientWidth,hero.clientHeight),h=r.w*854/1200;sign.style.top=(r.y-r.w*.17)+'px';sign.style.fontSize=r.w*.115+'px';Object.assign(glass.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:(glass.dataset.tall?Math.min(r.w*1.5,hero.clientHeight-r.y-154):h)+'px'});if(small()){hero.style.setProperty('--fy',(r.y+Math.min(r.w*1.5,hero.clientHeight-r.y-154)+14-form.offsetTop+(form.offsetTop-FORM()))+'px')}}
+  const plate=x=>{sign.textContent=x||'';sign.classList.toggle('on',!!x)}
   const up=on=>{if(on)lay();hero.classList.toggle('at',on);form.style.transform=on?`translateY(${FORM()-form.offsetTop}px)`:''}
   const wipe=()=>{const old=$$('iframe',glass);glass.classList.remove('on');delete glass.dataset.tall;setTimeout(()=>old.forEach(x=>x.remove()),600)}
   function put(set){ // 창 자리에 실제 시안을 겹쳐 올린다
-   const f=fitted(glass,small()?390:1280);set(f);const old=$$('iframe',glass);glass.append(f);return wait(f,250).then(()=>{f.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),520)})
+   const f=fitted(glass,small()?390:1120);set(f);const old=$$('iframe',glass);glass.append(f);return wait(f,250).then(()=>{f.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),520)})
   }
   const open=()=>{lay();glass.classList.add('on');if(small())setTimeout(()=>{glass.dataset.tall='1';lay()},650);setTimeout(()=>{if(at&&glass.classList.contains('on'))st?.run(false)},900)}
-  function leave(){turn++;clearTimeout(typed);built='';at=null;list=[];wipe();up(false);go.textContent='만들어 보기';say.textContent=keep;if(!st)return;st.run(true);const x=st.focused;st.leave();if(x)setTimeout(()=>st.focused!==x&&st.undress(x),1300)}
+  function leave(){turn++;clearTimeout(typed);built='';at=null;list=[];wipe();up(false);plate();go.textContent='만들어 보기';say.textContent=keep;if(!st)return;st.run(true);const x=st.focused;st.leave();if(x)setTimeout(()=>st.focused!==x&&st.undress(x),1300)}
   async function shop(x){ // 골목의 가게를 눌렀을 때
-   const t=++turn;clearTimeout(typed);const old=st.focused;wipe();at=x;up(true);next.hidden=true;input.value=x.trade;built=x.trade;list=[{id:x.id}];pos=0;go.textContent='이 디자인으로 만들기';say.textContent=`${x.sign} 앞으로 가고 있어요.`
-   st.run(true);const walk=st.focus(x);if(old&&old!==x)st.undress(old);const ready=put(f=>{f.title=x.sign+' 시안';f.src='/samples/'+x.id+'/'});await walk;if(t!==turn)return;await ready;if(t!==turn)return;open();say.textContent=`구조픽 시안 ‘${x.sign}’${(x.sign.charCodeAt(x.sign.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`
+   const t=++turn;clearTimeout(typed);const old=st.focused;wipe();at=x;up(true);next.hidden=true;input.value=x.trade;built=x.trade;list=[{id:x.id}];pos=0;go.textContent='이 디자인으로 만들기';say.textContent=`${x.name} 앞으로 가고 있어요.`
+   st.run(true);const walk=st.focus(x);if(old&&old!==x)st.undress(old);const ready=put(f=>{f.title=x.name+' 시안';f.src='/samples/'+x.id+'/'});await walk;if(t!==turn)return;await ready;if(t!==turn)return;open();say.textContent=`구조픽 시안 ‘${x.name}’${(x.name.charCodeAt(x.name.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`
   }
   const show=d=>put(f=>{f.title='방금 만든 시안';f.setAttribute('sandbox','allow-scripts');f.srcdoc=d.html})
   async function build(q){ // 적은 업종으로 간판을 달고 걸어간다
@@ -116,7 +116,7 @@
    try{
     const m=await live(),g=m.know(q);if(t!==turn)return
     if(!g.pack){say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천 횟집';return}
-    const making=m.designs(q,4);say.textContent=`${g.label} 간판을 달고 있어요.`;go.textContent='만들고 있어요';wipe();up(true);next.hidden=false
+    const making=m.designs(q,4);say.textContent=`${g.label} 간판을 달고 있어요.`;go.textContent='만들고 있어요';wipe();up(true);next.hidden=false;if(!st)plate(g.label)
     let walk;if(st){st.run(true);const old=st.focused;let x=old;if(old)st.undress(old);else x=st.ahead();at=x;st.dress(x,g.label);walk=old?new Promise(ok=>setTimeout(ok,900)):st.focus(x)}
     list=await making;if(t!==turn)return;pos=0;const d=list[0];if(st)st.glow(at,INK[d.id]||'#26324a');const ready=show(d);await walk;await ready;if(t!==turn)return
     built=q;open();go.textContent='이 디자인으로 만들기';say.textContent=`방금 만든 ${g.label} 시안이에요. 상호와 사진은 예시입니다.`
@@ -138,7 +138,7 @@
    }catch(e){console.warn(e)}
    if(!st)return lit()
    new IntersectionObserver(([e])=>{if(!at)st.run(e.isIntersecting)}).observe(hero)
-   addEventListener('scroll',()=>st.push(Math.min(scrollY,1200)*.005),{passive:true})
+   addEventListener('scroll',()=>st.push(Math.max(0,Math.min(-hero.getBoundingClientRect().top,1200))*.005),{passive:true,capture:true})
    addEventListener('resize',()=>{if(at){up(true);lay();st.run(true);setTimeout(()=>at&&glass.classList.contains('on')&&st.run(false),300)}})
    const xy=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
    hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||at)return;st.aim((e.clientX/innerWidth-.5)*2);const [x,y]=xy(e);canvas.style.cursor=e.target===canvas&&st.hit(x,y)?'pointer':''})
@@ -185,13 +185,13 @@
    $('.mk-pick',this).onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.pick,u=new URL(location.href);u.searchParams.set('v',n);history.replaceState(history.state,'',u);go(n);scrollTo({top:0,behavior:still?'auto':'smooth'})}
    // 첫 화면 위에서는 머리글이 바탕에 녹아 있고, 내려가면 원래의 흰 막대로 돌아온다. 떠 있는 단추들도 첫 화면을 지나야 나온다.
    let bar=null;const tone=()=>{
-    const y=scrollY,hero=$('.mv:not([hidden])>:first-child',this),past=!hero||hero.getBoundingClientRect().bottom<innerHeight*.45
+    const y=-this.getBoundingClientRect().top,hero=$('.mv:not([hidden])>:first-child',this),past=!hero||hero.getBoundingClientRect().bottom<innerHeight*.45
     document.body.classList.toggle('mk-top',!past&&this.isConnected)
     bar??=document.querySelector('gp-header');if(!bar?.shadowRoot)return
     if(!bar.shadowRoot.querySelector('[data-mk]')){const s=document.createElement('style');s.dataset.mk='';s.textContent=':host{transition:top .25s}nav{transition:background .25s,box-shadow .25s}:host([data-clear]) nav{background:none;box-shadow:none}:host([data-clear=light]) nav,:host([data-clear=light]) nav .logo,:host([data-clear=light]) nav .logo[data-off]{color:#fff}:host([data-clear]) nav .brand i{background:currentColor;opacity:.4}:host([data-clear]) nav .apply{background:none;box-shadow:inset 0 0 0 1.5px currentColor}:host([data-clear=light]) nav a:hover,:host([data-clear=light]) nav button:hover{color:#fff;opacity:.8}';bar.shadowRoot.append(s)}
     if(this.isConnected&&y<24)bar.dataset.clear='light';else delete bar.dataset.clear
    }
-   addEventListener('scroll',tone,{passive:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t);this.tone=tone
+   addEventListener('scroll',tone,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t);this.tone=tone
    const v=+new URLSearchParams(location.search).get('v');go([1,2,3].includes(v)?v:1)
   }
   disconnectedCallback(){setTimeout(()=>{document.body.classList.remove('mk-top');const b=document.querySelector('gp-header');if(b)delete b.dataset.clear},0)}
