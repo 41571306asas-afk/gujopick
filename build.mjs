@@ -365,6 +365,8 @@ js=js.replace(/(title:"구조마다 보여주는 방식이 다릅니다",sub:)"[
 one('{to:12,suffix:"종",duration:900,label:"고르는 구조"}','{to:'+TOTAL+',suffix:"종",duration:900,label:"고르는 구조"}');
 // 견본에서 누르면 그 디자인으로 바로 만든다(members.js 가 만들기 화면으로 보낸다).
 js=js.replaceAll('이 구조로 신청하기','이 디자인으로 만들기');
+// 가격과 받는 방법 문구는 experience/order-copy.mjs 한 곳에 있다. 용량 플랜은 카드 결제가 켜져 실제로 팔 때만 적는다.
+js=(await import('./experience/order-copy.mjs')).orderCopy(js,{plans:(await import('./pay/payple.mjs')).mode()!=='off'});
 write(order,js)}
 {const js=read('experience/hot.js').replace('/*GROUPS*/[]',()=>JSON.stringify(GROUPS)).replace('/*HOT*/[]',()=>JSON.stringify(HOT)),name='gp-hot-'+createHash('sha256').update(js).digest('hex').slice(0,12)+'.js';
 write('public/'+name,js);execFileSync('node',['--check','public/'+name]);
