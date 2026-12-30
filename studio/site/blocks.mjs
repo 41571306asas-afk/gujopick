@@ -203,7 +203,7 @@ export const blocks={
  faq:{label:'자주 묻는 질문',list:'faq',fields:{title:T('제목',32)},
   variants:{
    // 왼쪽은 손님의 물음, 오른쪽은 가게의 답
-   chat:(c,s)=>`${open(s,'faq-chat')}<div class="wrap two">${head(c,s)}<div class="plate"><ul class="talk">${c.doc.data.faq.slice(0,6).map((x,i)=>`<li data-r>${row(c,'faq',i,'title',{tag:'h3'})}${row(c,'faq',i,'body')}</li>`).join('')}</ul></div></div></section>`,
+   chat:(c,s)=>`${open(s,'faq-chat')}<div class="wrap two">${head(c,s)}<div class="plate"><ul class="talk">${c.doc.data.faq.slice(0,6).map((x,i)=>!c.edit&&!fill(x.body||'',c.w).trim()?'':`<li data-r>${row(c,'faq',i,'title',{tag:'h3'})}${row(c,'faq',i,'body')}</li>`).join('')}</ul></div></div></section>`,
    fold:(c,s)=>`${open(s,'folds')}<div class="wrap two">${head(c,s)}<div>${c.doc.data.faq.map((x,i)=>`<details${c.edit||!i?' open':''}><summary>${row(c,'faq',i,'title',{tag:'h3'})}</summary>${row(c,'faq',i,'body')}</details>`).join('')}</div></div></section>`}},
  story:{label:'업체 소개',fields:{title:T('제목',40,{lines:2}),body:T('소개 글',400),image:I('소개 사진','4:3',[1200,900]),cta:L('버튼')},
   variants:{
