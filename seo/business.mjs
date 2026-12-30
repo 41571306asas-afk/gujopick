@@ -12,7 +12,7 @@ const details=`<details class="gp-company" open>
 <summary><strong>${name.replace('(', ' (')}</strong><span class="gp-toggle">사업자 정보 <span class="gp-hide">접기</span><span class="gp-show">펼치기</span></span></summary>
 <div class="gp-data"><span>대표자 <b>${owner}</b></span><span>사업자등록번호 <b>${number}</b></span><span>사업장 소재지 <b>${address}</b></span></div>
 </details>`
-const css=`<style>
+export const css=`<style>
 .gp-company-wrap{display:block;flex:0 0 100%;max-width:1024px;min-width:0;margin:auto}
 details.gp-company{display:block;text-align:left;color:#526176;background:transparent;border:none;padding:0;margin:14px 0 7px;font:400 14px/1.75 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all}
 .gp-company>summary{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;cursor:pointer;list-style:none;min-height:44px;padding:0;color:#18263d}

@@ -1,0 +1,17 @@
+// 새로 올라온 글과 바뀐 페이지를 네이버, 빙에 알린다(IndexNow). 구글은 이 방식을 받지 않아 사이트맵으로 찾아온다.
+// 하루 다섯 번 api/blog?ping=1 이 부른다. 바뀐 페이지 목록은 빌드가 만든다(seo/changed.mjs).
+export const HOST='gujo.me',KEY='gujopick-indexnow-20261227',ENDS=['https://api.indexnow.org/indexnow','https://searchadvisor.naver.com/indexnow']
+const O='https://'+HOST
+export async function announce(posts,{now=Date.now(),send=fetch}={}){
+ const urls=new Set(),fresh=posts.filter(p=>now-p.at<4*3600000)
+ for(const p of fresh)urls.add(O+'/blog/'+p.slug);if(fresh.length)urls.add(O+'/blog')
+ let changed=[];try{const r=await send(O+'/seo-changed.json',{signal:AbortSignal.timeout(8000)});if(r.ok){const c=await r.json();if(now-Date.parse(c.at)<26*3600000)changed=c.urls}}catch{}
+ // 바뀐 페이지는 배포한 뒤 하루 동안 아침에 한 번, 그리고 배포 직후 차례에 한 번 알린다
+ const hour=new Date(now+32400000).getUTCHours();let near=false
+ if(changed.length){try{const r=await send(O+'/seo-changed.json',{signal:AbortSignal.timeout(8000)});near=now-Date.parse((await r.json()).at)<4*3600000}catch{}if(hour===8||near)for(const u of changed)urls.add(u)}
+ const urlList=[...urls].filter(u=>{try{return new URL(u).hostname===HOST}catch{return false}}).slice(0,5000)
+ if(!urlList.length)return {ok:true,sent:0}
+ const body=JSON.stringify({host:HOST,key:KEY,keyLocation:O+'/gujopick-indexnow-key.txt',urlList}),out={}
+ for(const e of ENDS)try{out[new URL(e).hostname]=(await send(e,{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body,signal:AbortSignal.timeout(20000)})).status}catch(x){out[new URL(e).hostname]=String(x.message).slice(0,40)}
+ return {ok:true,sent:urlList.length,out}
+}

@@ -61,7 +61,7 @@ export function morePages({publish,esc,fee}){
    '<section><h2>다른 업종</h2><p class="tags">'+near.map(t=>a(OWN_PAGE[t.id]||'/homepage/'+t.id,t.label+' 홈페이지')).join('')+a('/industry-homepage','업종 전체 보기')+'</p></section>'
   const mine=bits(body),hold=!first.has(id)&&seen.some(b=>over(mine,b)>.75);if(hold)held++;else seen.push(mine)
   const words=[say.split(' · ')[0],...x.also]
-  publish('/homepage/'+id,title,(say+' 홈페이지 제작 99,000원. '+p.feats.slice(0,2).map(f=>f[0]).join(', ')+' 안내와 '+(x.form.slice(0,2).map(f=>f.label.replace(/ · /g,'·')).join(', ')||'연락처')+'까지 받는 문의 양식을 갖춘 '+phrase+j('','')+'. 먼저 만들어 보고 결제하세요.').replace(/ ?\./g,'.').slice(0,155),body,{raw:true,quiet:true,hold,group:['/industry-homepage','업종별 홈페이지 제작'],photo:local(pic(x.designs[0])),service:{label:short+' 홈페이지 제작',price:'99,000원'},keywords:words.flatMap(t=>[t+' 홈페이지 제작',t+' 사이트 제작']).slice(0,12).join(',')+',홈페이지 만들기,웹제작,구조픽',questions:ask2,quietFaq:true})
+  publish('/homepage/'+id,title,(say+' 홈페이지 제작 99,000원. '+p.feats.slice(0,2).map(f=>f[0]).join(', ')+' 안내와 '+(x.form.slice(0,2).map(f=>f.label.replace(/ · /g,'·')).join(', ')||'연락처')+'까지 받는 문의 양식을 갖춘 '+j(phrase,'을/를')+' 먼저 만들어 보고 결제하세요.').slice(0,155),body,{raw:true,quiet:true,hold,group:['/industry-homepage','업종별 홈페이지 제작'],photo:local(pic(x.designs[0])),service:{label:short+' 홈페이지 제작',price:'99,000원'},keywords:words.flatMap(t=>[t+' 홈페이지 제작',t+' 사이트 제작']).slice(0,12).join(',')+',홈페이지 만들기,웹제작,구조픽',questions:ask2,quietFaq:true})
  }
  console.log('업종 안내 '+list.length+'쪽, 검색에 내는 것 '+(list.length-held)+'쪽')
  keywordPages({publish,esc,a,crumb,frame,design,qa,cost,pay,fee})
