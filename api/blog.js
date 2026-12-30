@@ -2,12 +2,17 @@
 import {live,has,CATS} from '../blog/posts.mjs'
 import {listPage,postPage,rss,sitemap,O} from '../blog/page.mjs'
 import {announce} from '../seo/announce.mjs'
+// 이 작업은 이미 공개된 주소를 검색 회사에 알리기만 한다. 저장하거나 지우는 일이 없어서, CRON_SECRET 을 아직 넣지 않은 동안에는 Vercel 예약 실행의 이름표만 확인하고 십 분에 한 번으로 제한한다.
+let last=0
+const byCron=h=>process.env.CRON_SECRET?h.authorization==='Bearer '+process.env.CRON_SECRET:/^vercel-cron\//.test(h['user-agent']||'')
 export default async function handler(req,res){
  const q=req.query||{}
  if(q.ping){
   res.setHeader('Cache-Control','no-store')
-  if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).end()
-  try{return res.status(200).json(await announce(live()))}catch(e){console.error('indexnow',String(e.message).slice(0,120));return res.status(502).json({ok:false})}
+  if(!byCron(req.headers))return res.status(403).end()
+  if(Date.now()-last<600000)return res.status(200).json({ok:true,sent:0,wait:true})
+  last=Date.now()
+  try{const r=await announce(live());console.log('indexnow',JSON.stringify(r));return res.status(200).json(r)}catch(e){console.error('indexnow',String(e.message).slice(0,120));return res.status(502).json({ok:false})}
  }
  if(req.method!=='GET'&&req.method!=='HEAD')return res.status(405).end()
  // 새 글은 정한 시각에서 늦어도 10분 안에 보인다
