@@ -6,3 +6,5 @@
 - detail-01.jpg ~ detail-13.jpg: 상세페이지 (번호 순서대로)
 - detail-full.jpg: 상세페이지 전체
 - nt901x5l-coupang.zip: 전체 묶음
+
+실제 제품 사진(detail-09): 삼성전자 뉴스룸, NT900X5L.
