@@ -70,7 +70,7 @@ body.mk-top gp-quick,body.mk-top [aria-label="AI 채팅 상담 열기"]{opacity:
  .ms3{grid-template-columns:minmax(0,1fr);gap:36px}.ms3 h3{font-size:22px;margin-top:18px}
  .ms2{grid-template-columns:minmax(0,1fr)}.ms2-a,.ms2 .ms-c{height:330px}.ms2-a p{bottom:18px;font-size:18px;padding:12px 18px}.ms2 h2+p{font-size:17px}
  .m2{height:clamp(620px,100svh,860px)}.m2-h{padding-top:98px}.m2-h h1{font-size:clamp(33px,9.4vw,44px);line-height:1.2}.m2-c{padding:8px;border-radius:18px}.m2 .mk-in input{height:54px;padding:0 12px;font-size:17px}.m2 .mk-in button{height:54px;padding:0 16px;font-size:16px}.m2-h form{margin-top:18px}.m2-c p{font-size:15px;margin-top:7px!important}
- .m2-x{position:absolute;z-index:3;top:var(--fy,0);height:48px;margin:0!important;font-size:16px}.m2-x[data-back]{right:calc(50% + 5px)}.m2-x[data-next]{left:calc(50% + 5px)}
+ .m2-x{position:absolute;z-index:3;top:var(--fy,0);height:48px;margin:0!important;font-size:16px}.m2-x[data-back]{right:calc(50% + 5px)}.m2-x[data-next]{left:calc(50% + 5px)}.m2-f:has([data-next][hidden]) [data-back]{right:50%;transform:translateX(50%)}
  .m3-g{grid-template-columns:minmax(0,1fr)}.m3 .m3-b,.m3-w{order:0!important}.m3-w .mk-in input{padding:0 16px}.m3-w .mk-in button{padding:0 20px}.m3-s li{height:auto;min-height:300px;gap:26px}.m3-s .c2{height:360px}.c2>div{grid-template-columns:repeat(3,minmax(0,1fr))}.c2 img:last-child{display:none}.m3-s .c3{height:432px}.c3>div:last-child{inset:0 0 auto 0;width:auto}.c3 .ms-c{inset:150px 0 0}
  .mk-more{grid-template-columns:minmax(0,1fr)}.mk-more{padding-bottom:60px}
 }
