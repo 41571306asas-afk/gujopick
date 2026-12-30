@@ -8,11 +8,11 @@
  if(!page||!given&&!known){none();return}
  const call=(op,p={})=>fetch('/api/tm',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({op:'ad.'+op,p})}).then(r=>{if(!r.ok)throw Error();return r.json()})
  const ref=(()=>{try{const h=new URL(document.referrer).hostname;return h===location.hostname?'':h}catch{return ''}})()
- let code=''
+ let code='',full=false
  const url=()=>'https://gujo.me/?e='+code
  // 주소창에는 언제나 이 사람의 공유 번호를 둔다. 앱의 공유 단추나 주소 복사로 보내도 공유받아 들어온 것을 알 수 있다.
  const mark=()=>{if(page==='maker')return;const q=new URLSearchParams(location.search);if(q.get('e')===code)return;q.set('e',code);history.replaceState(history.state,'',location.pathname+'?'+q+location.hash)}
- const ready=call('me',{e:given,ref}).then(d=>{if(!d.code){none();return ''}code=d.code;mark();if(page!=='home')call('step',{step:page==='maker'?'start':'detail'}).catch(()=>{});return code},()=>'')
+ const ready=call('me',{e:given,ref}).then(d=>{if(!d.code){none();return ''}code=d.code;full=!!d.full;mark();if(page!=='home')call('step',{step:page==='maker'?'start':'detail'}).catch(()=>{});return code},()=>'')
  async function share(){
   await ready;call('step',{step:'share'}).catch(()=>{})
   const data={title:'2027년, 사장님만 평생 무료',text:'홈페이지도 쇼핑몰도 제작비 0원. 이 링크로 들어와야 적용돼요.',url:url()}
@@ -46,7 +46,7 @@ dialog[open]{animation:up .42s cubic-bezier(.2,.9,.25,1.08)}dialog[open]::backdr
   document.body.append(host)
   const box=root.querySelector('dialog'),pill=root.querySelector('.pill'),link=()=>'/2027?e='+code
   root.querySelectorAll('a').forEach(a=>{a.href=link();a.addEventListener('click',keep)})
-  const draw=()=>{const off=quiet();pill.hidden=off||box.open;if(off&&box.open)box.close()}
+  const draw=()=>{const off=full||quiet();pill.hidden=off||box.open;if(off&&box.open)box.close()}
   root.querySelector('.no').onclick=()=>box.close();box.addEventListener('click',e=>{if(e.target===box)box.close()});box.addEventListener('close',()=>{keep();draw()})
   if(page==='maker'){
    // 만들기 화면 아래쪽에는 이전·다음 줄이나 질문 칸이 붙어 있다. 그 위로 올려 단추를 가리지 않는다.
@@ -54,7 +54,8 @@ dialog[open]{animation:up .42s cubic-bezier(.2,.9,.25,1.08)}dialog[open]::backdr
    const fit=()=>{wait=0;const H=innerHeight;let b=16;for(const e of document.querySelectorAll('.foot,.ask2')){const r=e.getBoundingClientRect();if(r.height&&r.top<H-8&&r.bottom>H-80)b=Math.max(b,H-r.top+12)}pill.style.setProperty('--b',b+'px')},soon=()=>{wait||=requestAnimationFrame(fit)}
    new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});addEventListener('scroll',soon,{passive:true});addEventListener('resize',soon);fit()
   }
-  if(page==='home'&&!seen()&&!quiet())box.showModal()
+  if(page==='home'&&!full&&!seen()&&!quiet())box.showModal()
+  addEventListener('gp-gift',()=>call('me').then(d=>{full=!!d.full;draw()},()=>{})) // 방금 무료를 썼으면 표시를 거둔다
   draw();addEventListener('hashchange',()=>{mark();draw()});addEventListener('pageshow',e=>{if(e.persisted)draw()})
  })
 })()

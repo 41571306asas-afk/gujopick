@@ -9,7 +9,7 @@ const jar={};async function call(who,o={}){
  let status=200,body;const head={},res={getHeader(k){return head[k.toLowerCase()]},setHeader(k,v){head[k.toLowerCase()]=v;if(k==='Set-Cookie')for(const x of [v].flat()){const [n,...r]=x.split(';')[0].split('=');(jar[who]??={})[n]=r.join('=')}},status(v){status=v;return this},send(x){body=x;return this},json(x){body=x;return this},end(){return this}}
  await (o.fn||projects)({method:'POST',query:{},...o,headers:{origin:'https://t.local',host:'t.local','content-type':'application/json','user-agent':'Mozilla/5.0 (iPhone) Instagram 360',cookie:Object.entries(jar[who]||{}).map(([k,v])=>k+'='+v).join('; '),...o.headers}},res);return {status,body,head}}
 const api=async(who,b,ok=200)=>{const r=await call(who,{body:b});assert.equal(r.status,ok,JSON.stringify([b.action,r.body]).slice(0,400));return r.body}
-for(const who of ['owner','a','b','c'])assert.equal((await call(who,{fn:account,body:{op:'register',p:{email:who+who+'@example.invalid',password:randomUUID()}}})).status,200)
+for(const who of ['owner','a','b','c','d'])assert.equal((await call(who,{fn:account,body:{op:'register',p:{email:who+who+'@example.invalid',password:randomUUID()}}})).status,200)
 await change(s=>{s.user.role='owner';return {}},'session-'+digest(jar.owner['__Host-gp-qa']))
 let reg=1e9;const info=shop=>({shop,owner:'시험대표',registration:String(++reg),phone:'0200000000',address:'서울 중구 세종대로 110'})
 const make=async who=>(await api(who,{action:'site.create',industry:'중고노트북 매입',way:'trade',info:info('시험'+reg)})).id,open=(who,id)=>api(who,{action:'site.open',id})
@@ -34,8 +34,15 @@ console.log('PASS 링크로 온 손님은 결제 없이 정식 운영')
 // 하루 무료 공개가 끝난 홈페이지와 결제 신청 중인 홈페이지에도 적용된다
 id=await make('b');await push('b',id);await change(s=>{s.orders.find(o=>o.site===id).trial.end=new Date(Date.now()-1000).toISOString();return {}});await push('b',id,{},409)
 await call('b',{fn:tm,method:'GET',query:{ad:'t'}});x=await push('b',id,{gift:true});assert(x.order.paid&&(await order(id)).status==='정식 운영')
-const id2=await make('b');await push('b',id2,{},200,'order');o=await order(id2);assert(!o.paid&&o.trial.start===null);x=await push('b',id2,{gift:true});o=await order(id2);assert(o.paid&&o.trial.start&&live(o))
+await call('d',{fn:tm,method:'GET',query:{ad:'t'}});const id2=await make('d');await push('d',id2,{},200,'order');o=await order(id2);assert(!o.paid&&o.trial.start===null);x=await push('d',id2,{gift:true});o=await order(id2);assert(o.paid&&o.trial.start&&live(o))
 console.log('PASS 공개가 끝났거나 결제 신청 중이던 홈페이지')
+
+// 무료는 한 아이디에 한 개. 두 번째는 하루 무료와 99,000원으로 간다
+assert.match((await order(id)).quote.terms,/한 아이디에 1개/);const idb=await make('b');assert.equal((await open('b',idb)).gift,undefined);r=await push('b',idb,{gift:true},409);assert.match(r.error,/한 아이디에 1개까지/);assert.equal(await order(idb),undefined)
+x=await push('b',idb);assert(!x.order.paid&&x.order.price===99000&&x.order.tried);assert((await order(id)).paid)
+assert.equal((await call('b',{fn:tm,body:{op:'ad.me',p:{}}})).body.full,true);assert.equal((await call('c',{fn:tm,body:{op:'ad.me',p:{e:code}}})).body.full,undefined);delete jar.c['__Host-gpad'];delete jar.c.gp2027
+await call('owner',{fn:tm,body:{op:'ad.set',p:{per:2}}});assert((await open('b',await make('b'))).gift);await call('owner',{fn:tm,body:{op:'ad.set',p:{per:1}}})
+console.log('PASS 한 아이디에 한 개')
 
 // 링크 없이 gift 를 적어 보내도 통하지 않고, 하루 무료와 99,000원은 그대로다
 const id3=await make('c');assert.equal((await open('c',id3)).gift,undefined);await push('c',id3,{gift:true},409);assert.equal(await order(id3),undefined)

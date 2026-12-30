@@ -7,7 +7,7 @@ alter table gp.me_sites add constraint me_sites_2027_check check(lower(handle)<>
 create table gp.ad_event(
  id text primary key check(id ~ '^[a-z0-9]{1,12}$'), title text not null,
  live boolean not null default true,                         -- 끄면 새로 들어온 사람에게 배너와 혜택을 주지 않는다
- per int not null default 0 check(per between 0 and 100),    -- 한 사람이 무료로 열 수 있는 홈페이지 수. 0은 제한 없음
+ per int not null default 1 check(per between 0 and 100),    -- 한 아이디가 무료로 열 수 있는 홈페이지 수. 0은 제한 없음
  made timestamptz not null default now());
 insert into gp.ad_event(id,title) values('2027','2027 신년 이벤트');
 
@@ -104,7 +104,9 @@ begin
   end if;
   if u.id is not null then perform gp.ad_bind(u.id,v);end if;
   select x.* into e from gp.ad_event x join gp.ad_link t on t.event=x.id where t.code=v.link;
-  return jsonb_build_object('code',v.code,'live',e.live or exists(select 1 from gp.ad_member t where t.member=u.id and t.event=e.id),'way',v.way)||case when token is null then '{}' else jsonb_build_object('ticket',token) end;
+  return jsonb_build_object('code',v.code,'live',e.live or exists(select 1 from gp.ad_member t where t.member=u.id and t.event=e.id),'way',v.way)||case when token is null then '{}' else jsonb_build_object('ticket',token) end
+   -- 이미 무료 개수를 다 쓴 아이디. 화면에서 '평생 무료' 표시를 감춘다.
+   ||case when u.id is not null and e.per>0 and (select count(*) from gp.ad_gift t where t.member=u.id and t.event=e.id and t.opened is not null)>=e.per then '{"full":true}'::jsonb else '{}' end;
  end if;
 
  if op='step' then

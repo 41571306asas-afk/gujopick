@@ -2,7 +2,8 @@
 import {createHash,randomBytes} from 'node:crypto'
 const abc='abcdefghjkmnpqrstuvwxyz23456789',codeOf=t=>[...createHash('sha256').update(t).digest()].slice(0,8).map(n=>abc[n%31]).join('')
 const iso=m=>new Date(Date.now()-m*60000).toISOString(),date=n=>new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,10)
-let live=true,per=0
+let live=true,per=1
+const used=new Map(),sites=t=>used.get(t)||used.set(t,new Set).get(t) // 프리뷰는 회원 대신 브라우저마다 센다
 const links=[{code:'i',channel:'instagram',name:'인스타 광고',active:true},{code:'t',channel:'threads',name:'쓰레드 광고',active:true}]
 const base=[ // 링크, 들어온 방법, 방문, 자세히, 만들기, 가입, 새 가입, 평생 무료, 공유 누름
  ['i','ad',412,171,64,38,36,21,29],['i','share',96,58,31,22,21,14,11],['i','moved',23,9,4,2,2,1,1],['i','plain',31,8,3,1,1,0,0],
@@ -22,9 +23,13 @@ function report(p){
 export function answer(op,p={}){
  if(op==='enter'){
   if(!live||!p.ticket&&!p.share&&!links.some(l=>l.code===p.link&&l.active))return {}
-  const ticket=p.ticket||randomBytes(32).toString('hex');return {code:codeOf(ticket),live:true,way:p.share?'share':'ad',...(p.ticket?{}:{ticket})}
+  const ticket=p.ticket||randomBytes(32).toString('hex');return {code:codeOf(ticket),live:true,way:p.share?'share':'ad',...(p.ticket?{}:{ticket}),...(per&&sites(ticket).size>=per?{full:true}:{})}
  }
- if(op==='mine'||op==='claim')return p.ticket?{gift:true,event:'2027',title:'2027 신년 이벤트',per}:{gift:false}
+ if(op==='mine'||op==='claim'){
+  if(!p.ticket)return {gift:false}
+  const mine=sites(p.ticket),n=[...mine].filter(x=>x!==p.site).length;if(per&&n>=per)return {gift:false,used:n,per}
+  if(op==='claim')mine.add(p.site);return {gift:true,event:'2027',title:'2027 신년 이벤트',per}
+ }
  if(op==='report')return report(p)
  if(op==='set'){if(typeof p.live==='boolean')live=p.live;if(Number.isInteger(p.per))per=p.per}
  if(op==='link'){const code=randomBytes(2).toString('hex');links.push({code,channel:p.channel,name:String(p.name).slice(0,30),active:true});return {code}}

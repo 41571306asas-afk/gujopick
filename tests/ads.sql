@@ -45,9 +45,10 @@ select t.is('대표는 혜택 대상이 아니다',public.gp_ads('mine',jsonb_bu
 select t.is('공개 적용',public.gp_ads('claim','{"site":"ST-00000000-0000-0000-0000-000000000001"}',repeat('b',64))->>'gift'='true');
 select public.gp_ads('done','{"site":"ST-00000000-0000-0000-0000-000000000001"}',repeat('b',64));
 select t.is('공개한 것을 방문에 적는다',(select opened is not null from gp.ad_visit where code=t.cd('ig')));
-select public.gp_ads('set','{"event":"2027","per":1}',repeat('a',64));
-select t.is('한 곳으로 제한하면 두 번째는 안 된다',public.gp_ads('claim','{"site":"ST-00000000-0000-0000-0000-000000000002"}',repeat('b',64))->>'gift'='false');
-select t.is('이미 적용한 홈페이지는 다시 물어도 된다',public.gp_ads('claim','{"site":"ST-00000000-0000-0000-0000-000000000001"}',repeat('b',64))->>'gift'='true');
+select t.is('처음부터 한 아이디에 한 개',(select per=1 from gp.ad_event));
+select t.is('다 쓴 아이디는 표시를 감춘다',public.gp_ads('enter',jsonb_build_object('ticket',t.tk('ig')),repeat('b',64))->>'full'='true' and not public.gp_ads('enter',jsonb_build_object('ticket',t.tk('ig')),'')?'full');
+select t.is('두 번째 홈페이지는 안 된다',public.gp_ads('mine','{"site":"ST-00000000-0000-0000-0000-000000000002"}',repeat('b',64))->>'gift'='false' and public.gp_ads('claim','{"site":"ST-00000000-0000-0000-0000-000000000002"}',repeat('b',64))->>'gift'='false');
+select t.is('이미 적용한 홈페이지는 다시 물어도 된다',public.gp_ads('mine','{"site":"ST-00000000-0000-0000-0000-000000000001"}',repeat('b',64))->>'gift'='true' and public.gp_ads('claim','{"site":"ST-00000000-0000-0000-0000-000000000001"}',repeat('b',64))->>'gift'='true');
 select public.gp_ads('set','{"event":"2027","per":0,"live":false}',repeat('a',64));
 select t.is('끄면 새로 들어온 사람은 받지 않는다',public.gp_ads('enter','{"link":"i","source":"instagram"}','')='{}');
 select t.is('끄기 전에 연결된 회원은 계속 받는다',public.gp_ads('mine','{}',repeat('b',64))->>'gift'='true');

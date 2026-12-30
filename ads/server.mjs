@@ -50,7 +50,7 @@ export async function adFollow(req,sid){
 export const adGuest=req=>!!ticket(req)
 // 홈페이지 편집기에서 쓰는 두 가지: 혜택이 있는지 묻기, 이 홈페이지에 적용하기
 export const adGift=req=>({
- ask:async()=>{try{return await rpc('mine',{ticket:ticket(req)},session(req),4000)}catch{return {gift:false}}},
+ ask:async site=>{try{return await rpc('mine',{ticket:ticket(req),site},session(req),4000)}catch{return {gift:false}}},
  claim:site=>rpc('claim',{ticket:ticket(req),site},session(req)),
  done:site=>rpc('done',{site},session(req)).catch(()=>{console.warn('ad done unavailable')})
 })
@@ -62,7 +62,7 @@ export async function ads(req,res,op,p){
   const from=trace(req);if(typeof p.ref==='string'&&p.ref&&!quiet(req))Object.assign(from,(({source,host})=>({source,host}))(detect({...req.headers,referer:'https://'+p.ref.replace(/[^a-z0-9.-]/gi,'').slice(0,80)+'/'})))
   const d=await rpc('enter',{ticket:t,...(share?{share}:{}),...from},session(req),5000)
   if(!d.code||!d.live)return res.json({})
-  add(res,cookies(hex.test(d.ticket||'')?d.ticket:''));return res.json({code:d.code,live:true})
+  add(res,cookies(hex.test(d.ticket||'')?d.ticket:''));return res.json({code:d.code,live:true,...(d.full?{full:true}:{})})
  }
  if(op==='step'){
   if(ticket(req)&&['detail','start','share'].includes(p.step))await rpc('step',{ticket:ticket(req),step:p.step},'',4000).catch(()=>{})

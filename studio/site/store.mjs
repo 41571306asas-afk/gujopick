@@ -179,8 +179,8 @@ export async function siteAction(u,b,event=null){
  }
  if(act==='room')return {room:room(state,site,service(state,site)),card:payMode()!=='off'}
  if(act==='open'){
-  const [row,box,ev]=await Promise.all([load(),read(leadId(id)),event&&!service(state,site)?.paid?event.ask():null]),leads=box.value?.rows||[],tplNow=isOrig(row.draft)?await tplOf(row.draft):null
-  return {...(tplNow?{tpl:tplNow}:{}),...(ev?.gift&&!isPlatform(row.draft,tplNow)?{gift:ev.title}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  const [row,box,ev]=await Promise.all([load(),read(leadId(id)),event&&!service(state,site)?.paid?event.ask(id):null]),leads=box.value?.rows||[],tplNow=isOrig(row.draft)?await tplOf(row.draft):null
+  return {...(tplNow?{tpl:tplNow}:{}),...(ev?.gift&&!isPlatform(row.draft,tplNow)?{gift:ev.title,giftPer:ev.per||0}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
@@ -199,7 +199,7 @@ export async function siteAction(u,b,event=null){
    must(event&&!isPlatform(doc,tpl),'플랫폼형 견본은 신년 이벤트에서 제외됩니다.')
    how.gift={event:'2027',title:'신년 이벤트'};publishState(structuredClone(state),u,id,doc,now,how) // 먼저 확인하고 적용한다
    const g=await event.claim(id).catch(()=>null);must(g,'이벤트 적용을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',503)
-   must(g.gift,g.per&&g.used>=g.per?`신년 이벤트는 한 분에게 ${g.per}곳까지 적용됩니다.`:'신년 이벤트 대상을 확인하지 못했습니다. 이벤트 링크로 다시 들어와 주세요.');how.gift={event:g.event,title:g.title}
+   must(g.gift,g.per&&g.used>=g.per?`신년 이벤트는 한 아이디에 ${g.per}개까지 적용됩니다.`:'신년 이벤트 대상을 확인하지 못했습니다. 이벤트 링크로 다시 들어와 주세요.');how.gift={event:g.event,title:g.title,per:g.per}
   }
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
