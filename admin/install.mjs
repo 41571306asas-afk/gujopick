@@ -33,5 +33,5 @@ put('index.html','</head>','<script>(()=>{let on;const go=()=>{if(on||location.h
 put('projects.html','</body>','<script src="'+navUrl+'" data-page="projects"></script>')
 put('menu-photo.html','</body>','<script src="'+navUrl+'" data-page="photo"></script>')
 put('maker-admin.html','</body>','<script src="'+navUrl+'" data-page="maker"></script>')
-for(const f of ['tm','sales','me-admin'])put(f+'.html','<script src="/'+f+'.js','<script src="'+navUrl+'"></script>')
+for(const f of ['tm','sales','ads','me-admin'])put(f+'.html','<script src="/'+f+'.js','<script src="'+navUrl+'"></script>')
 console.log('Admin design installed')

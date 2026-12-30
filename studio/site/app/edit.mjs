@@ -332,9 +332,10 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  // ---- 게시와 결제. 금액과 남은 시간은 서버가 돌려준 값만 보여준다.
  const orderLink=o=>location.origin+'/site/'+(o.publicKey||o.key),plan=()=>PLANS[wayOf(E.doc,E.site.way)]
  let skew=0;const seen=o=>{if(o?.now)skew=Date.parse(o.now)-Date.now();E.site.order=o;clock();todo?.later()}
+ const gift=()=>!!got.gift&&!E.site.order?.paid // 신년 이벤트 링크로 온 손님. 결제 없이 바로 정식 운영을 시작한다
  const leftMs=o=>o?.until?Date.parse(o.until)-(Date.now()+skew):0
- function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);el.textContent=ms>0?`무료 공개 ${span(ms)} 남음`:'공개 끝남 · 결제하기';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
- E.tick=setInterval(clock,5000);if(E.site.order)seen(E.site.order)
+ function clock(){const o=E.site.order,el=$('.left');if(!el)return;if(got.gift&&!trial&&!view)$('.go[data-a=publish]').textContent=gift()?'무료 공개':'게시';const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);el.textContent=ms>0?`무료 공개 ${span(ms)} 남음`:gift()?'공개 끝남 · 평생 무료로 열기':'공개 끝남 · 결제하기';o.open=ms>0;$('.go[data-a=publish]').textContent=gift()?'무료 공개':ms>0?'게시':'결제'}
+ E.tick=setInterval(clock,5000);if(E.site.order)seen(E.site.order);else clock()
  // 공개 전 할 일: 사진, 금액, 주소, 사업자 정보 순서. 정식 운영을 시작하면 보이지 않는다.
  const lacks=()=>Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k])
  function todos(){
@@ -358,19 +359,19 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  }
  function publish(){
   endText();X?.closePop();if(trial)return trial.save(()=>clone(E.doc));clock();const r=X?X.review():review(E.doc,pack()),o=E.site.order
-  if(o&&!o.paid&&o.tried&&!o.open)return pay()
+  if(o&&!o.paid&&o.tried&&!o.open&&!gift())return pay()
   if(r.block.length)return needInfo(r,publish)
-  const first=!o||!o.paid&&!o.tried,P=plan(),reg=first&&!E.doc.info.registration&&!askedReg
-  const d=dialog(`<form class="dlg"><h2>${o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
-  ${o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. ${E.doc.info.registration?'상호와 사업자등록번호는':'상호는'} 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
-  ${reg?infoField('registration'):''}${sales().on?'<p class="hint" style="margin-top:14px">온라인 결제를 켠 채로 공개합니다. 끄거나 배송비를 바꾸려면 운영 메뉴를 열어 주세요.</p>':''}${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${first?'무료로 공개하기':'게시'}</button></div></form>`)
+  const free=gift(),first=!free&&(!o||!o.paid&&!o.tried),P=plan(),reg=(first||free)&&!E.doc.info.registration&&!askedReg
+  const d=dialog(`<form class="dlg"><h2>${free?'평생 무료로 공개할까요?':o?.paid?'바뀐 내용을 반영할까요?':first?'어떻게 공개할까요?':'바뀐 내용을 게시할까요?'}</h2>
+  ${free?`<p>${h(got.gift)}가 적용됐습니다. 결제 없이 바로 정식 운영을 시작하고, 주소는 닫히지 않습니다.</p><dl class="bill"><div><dt>${h(P.label)}</dt><dd><s>${won(P.price)}</s></dd></div><div><dt>월 이용료</dt><dd>0원</dd></div><div class="sum"><dt>결제할 금액</dt><dd>0원</dd></div></dl><p class="hint">새 도메인 구매와 온라인 결제 수수료는 따로입니다. ${E.doc.info.registration?'상호와 사업자등록번호는':'상호는'} 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:o?.paid?'<p>정식 운영 중인 홈페이지에 바로 반영됩니다.</p>':first?`<div class="plans" role="radiogroup" aria-label="공개 방법"><label><input type="radio" name="how" value="free" checked><span><b>${FREE} 무료로 공개</b><small>지금 누른 때부터 24시간 열립니다. 한 번만 쓸 수 있고, 다시 게시해도 시간은 늘지 않습니다.</small></span></label><label><input type="radio" name="how" value="pay"><span><b>결제하고 계속 운영</b><small>${won(P.price)} · ${got.card?'카드로 결제하면 바로 열립니다.':'입금을 확인하면 바로 열립니다.'}</small></span></label></div><p class="hint">24시간이 지나면 주소가 자동으로 닫힙니다. 만든 내용은 그대로 남고, 결제하면 같은 주소로 다시 열립니다. ${E.doc.info.registration?'상호와 사업자등록번호는':'상호는'} 공개한 뒤에는 관리자만 바꿀 수 있습니다.</p>`:`<p>공개 중인 주소에 바로 반영됩니다. 남은 시간은 ${span(leftMs(o))}이고 늘어나지 않습니다.</p>`}
+  ${reg?infoField('registration'):''}${sales().on?'<p class="hint" style="margin-top:14px">온라인 결제를 켠 채로 공개합니다. 끄거나 배송비를 바꾸려면 운영 메뉴를 열어 주세요.</p>':''}${checks(r)}<div class="acts"><button type="button" data-close>취소</button><button class="go">${free?'평생 무료로 공개하기':first?'무료로 공개하기':'게시'}</button></div></form>`)
   fixes(d,r);$$('[name=how]',d).forEach(x=>x.onchange=()=>{$('.go',d).textContent=x.value==='free'?'무료로 공개하기':'결제로 넘어가기'})
   $('form',d).onsubmit=async e=>{
    e.preventDefault();const no=e.target.registration?.value.trim();if(no){try{cleanInfo({...E.doc.info,registration:no},true)}catch(x){return toast(x.message)}commit(()=>E.doc.info.registration=no)}
    r.keep=e.target.won?.value==='keep';if(e.target.how?.value==='pay'){d.close();return pay(r)}const b=$('.go',d),was=b.textContent;b.disabled=true;b.textContent='공개하는 중'
    try{
-    const x=await send('site.publish',r);d.close();show();if(got.room?.langs?.length)autoLang(id).catch(()=>{})
-    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}${sales().on?`<p class="bellask"><span>손님이 결제한 주문과 정산은 주문 관리에서 봅니다.</span><a class="btnlike sm sub" href="#/shop/${h(id)}">주문 관리</a></p>`:''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
+    const x=await send('site.publish',{...r,gift:free});d.close();show();if(got.room?.langs?.length)autoLang(id).catch(()=>{})
+    const u=orderLink(x.order);const q=dialog(`<div class="dlg"><h2>${free?'평생 무료로 열렸습니다':x.order.paid?'반영했습니다':'공개했습니다'}</h2><p>${free?'지금부터 이 주소로 손님을 받으시면 됩니다. 내용은 언제든 고칠 수 있습니다.':x.order.paid?'정식 홈페이지에 반영됐습니다.':`${new Date(x.order.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}까지 열려 있습니다. 남은 시간은 화면 위에서 볼 수 있습니다.`}</p>${first||free?'<p class="bellask"><span>손님이 문의를 남기면 이 기기로 바로 알려 드릴까요?</span><button type="button" data-bellgo>문의 알림 켜기</button></p>':''}${sales().on?`<p class="bellask"><span>손님이 결제한 주문과 정산은 주문 관리에서 봅니다.</span><a class="btnlike sm sub" href="#/shop/${h(id)}">주문 관리</a></p>`:''}<label>홈페이지 주소<input readonly value="${h(u)}"></label><div class="acts" style="flex-wrap:wrap"><button type="button" data-copy>주소 복사</button><a class="btnlike sub" href="${h(u)}" target="_blank" rel="noopener">열어보기</a>${x.order.paid?'<button type="button" class="go" data-close>확인</button>':`<button type="button" class="go" data-pay>${won(x.order.price)} 결제하기</button>`}</div></div>`)
     copy(q,u);$('[data-bellgo]',q)?.addEventListener('click',()=>{q.close();tab('leads')});$('[data-pay]',q)?.addEventListener('click',()=>{q.close();pay()})
    }catch(x){toast(x.message);b.disabled=false;b.textContent=was}
   }
@@ -379,10 +380,11 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const checks=r=>`${r.warn.length?`<p style="margin-top:12px;font-weight:600">확인해 주세요</p><ul class="ck">${r.warn.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}${r.facts?.length?`<p style="margin-top:14px;font-weight:600">예시 그대로인 곳 ${r.facts.length}군데</p><p class="hint">누르면 바로 고치는 곳으로 갑니다. 실제 내용으로 바꿔 주세요.</p><ul class="ck fx">${r.facts.slice(0,40).map((f,i)=>`<li><button type="button" class="link" data-fx="${i}">${h(f.text)}</button></li>`).join('')}</ul><label class="tog"><input type="checkbox" required> 위 내용이 우리 업체의 사실과 맞습니다</label>`:''}${(n=>n?`<fieldset class="won"><legend>예시 금액이 ${n}개 남아 있습니다</legend>${sales().on?'<label class="tog"><input type="radio" name="won" value="keep" required> 적힌 금액이 맞아 그대로 팔기</label><label class="tog"><input type="radio" name="won" value="ask"> 금액 대신 ‘문의’로 표시하기. 그 상품은 결제할 수 없습니다</label>':'<label class="tog"><input type="radio" name="won" value="ask" checked> 금액 대신 ‘문의’로 표시하고 공개</label><label class="tog"><input type="radio" name="won" value="keep"> 우리 가격이 맞아 그대로 공개</label>'}</fieldset>`:'')(samplePrices(E.doc,pack(),E.tpl))}${sales().on?'<p class="hint" style="margin-top:12px">온라인 결제를 켠 홈페이지입니다. 손님에게 받은 결제에는 구조픽 수수료가 3.5%(부가세 별도)부터 붙습니다. 계좌를 넣기 전에는 주문만 받고 수수료가 없습니다.</p>':''}<label class="tog"><input type="checkbox" required> 업체 정보와 사진을 공개하는 데 동의합니다</label>`
  const fixes=(d,r)=>$$('[data-fx]',d).forEach(b=>b.onclick=()=>{d.close();if(!X){E.list=r.facts[+b.dataset.fx].kind;return tab('lists')}X.jump(r.facts[+b.dataset.fx])})
  async function send(act,r){
-  await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{}),...(r.keep?{prices:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
+  await settle();const x=await api(act,{id,rev:E.rev,consent:true,...(r.facts?.length?{facts:true}:{}),...(r.keep?{prices:true}:{}),...(r.gift?{gift:true}:{})});E.rev=x.rev;seen(x.order);if(E.live)E.history.unshift(E.live);E.live={v:x.v,at:new Date().toISOString()};E.history=E.history.slice(0,10);E.same=true;return x
  }
  // 결제: 지금 시안을 저장해 두고, 서버가 그 시안으로 다시 구한 금액에 동의를 받는다. 입금 확인은 관리자가 한다.
  async function pay(agreed){
+  if(gift())return publish()
   endText();X?.closePop()
   const r=agreed||(X?X.review():review(E.doc,pack())),o=E.site.order;if(o?.status==='입금 대기')return bank(o) // agreed: 바로 앞 창에서 확인하고 동의한 내용. 같은 확인을 두 번 받지 않는다
   if(r.block.length)return needInfo(r,()=>pay())

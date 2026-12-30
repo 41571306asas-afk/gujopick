@@ -135,7 +135,7 @@ for (const channel of ['서비스 신청 폼 또는 AI 상담', '구조픽 포�
 addContact(file, '명시합니다. 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
   '명시합니다. 고객센터 '+tel+', 이메일 '+support+', 서비스 신청 폼 또는 AI 상담으로 문의해 주세요.');
 addContact(file, '개인정보 관련 문의는 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.',
-  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 고객 홈페이지 안내 · 구조픽으로 만든 홈페이지에 남긴 문의와 예약의 이름과 연락처, 내용은 그 홈페이지 운영자에게 전달하고, 문의는 90일 뒤, 예약 연락처는 예약일에서 90일 뒤 삭제합니다. 분쟁을 조정하거나 민원을 처리할 때 구조픽 관리자가 문의, 예약, 주문 내역을 확인할 수 있고, 열어 본 시각을 기록합니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 Resend를 통해 가입한 이메일로 보냅니다. 소식 메일은 Resend를 통해 구독자의 이메일로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
+  '방문 통계 안내 · 매일 바뀌는 브라우저 식별자, 유입 채널과 캠페인, 페이지 이동 시각, 공유 클릭과 신청 여부를 서비스 분석을 위해 30일간 보관합니다. 영업 링크 안내 · 구조픽 직원이 보낸 링크(gujo.me/r/ 로 시작)로 접속하면 담당 직원, 들어온 앱이나 사이트 이름, 휴대폰과 PC 구분, 접속 시각을 30일짜리 쿠키로 구분해 기록하고 180일 뒤 삭제합니다. 30일 안에 가입하면 담당 직원이 상담과 인센티브 정산을 위해 상호, 이름, 연락처, 진행 단계와 결제금액을 볼 수 있습니다. 브라우저의 추적 거부 설정을 켜면 기록하지 않습니다. 이벤트 링크 안내 · 광고 링크(gujo.me/2027/ 로 시작)나 그 링크를 공유받아 접속하면 혜택을 적용하고 광고 성과를 보기 위해 90일짜리 쿠키로 브라우저를 구분하고, 들어온 앱이나 사이트 이름, 기기 종류, 접속 시각, 공유받은 순서, 이벤트 페이지를 보고 홈페이지를 만들었는지를 기록해 180일 뒤 삭제합니다. 같은 사람이 다시 연 것인지 확인하는 접속 회선 값은 알아볼 수 없게 바꾸어 하루만 보관합니다. 가입하면 회원과 연결되고, 추적 거부 설정을 켜면 혜택만 적용하고 경로는 기록하지 않습니다. 고객 홈페이지 안내 · 구조픽으로 만든 홈페이지에 남긴 문의와 예약의 이름과 연락처, 내용은 그 홈페이지 운영자에게 전달하고, 문의는 90일 뒤, 예약 연락처는 예약일에서 90일 뒤 삭제합니다. 분쟁을 조정하거나 민원을 처리할 때 구조픽 관리자가 문의, 예약, 주문 내역을 확인할 수 있고, 열어 본 시각을 기록합니다. 구조픽 ME 안내 · 페이지에 남긴 문의, 예약, 주문의 이름과 연락처, 내용은 그 페이지 운영자에게 전달하고 30일 뒤 삭제합니다. 비밀번호 재설정 인증번호는 Resend를 통해 가입한 이메일로 보냅니다. 소식 메일은 Resend를 통해 구독자의 이메일로 보냅니다. 새 접수 알림을 켜면 기기의 알림 주소를 보관하고 끄면 바로 삭제합니다. 인스타그램을 연결하면 계정 아이디와 이름, 연결 토큰, 자동 답장 규칙을 답장 발송에만 쓰고, 연결을 해제하거나 삭제를 요청하면 바로 삭제합니다. 개인정보 관련 문의는 '+support+', 서비스 신청 폼 또는 AI 상담으로 접수해 주세요.');
 addContact(order, 'children:"이 페이지의 견본은 가상의 가게 예시입니다."})',
   'children:"이 페이지의 견본은 가상의 가게 예시입니다."}),c("p",{className:"mt-2 text-base",children:["이메일 문의 ", '+contactLink+']})');
 // 구조픽이 직접 파는 것과 회원이 파는 것을 나눠 알린다
@@ -576,7 +576,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
- for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','me-admin.html','menu-photo.html']){
+ for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','ads.html','me-admin.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
  }
@@ -597,12 +597,14 @@ for(const [to,src] of Object.entries(makerAssets())){fs.mkdirSync('public/'+to.s
 write('public/maker/photo-process.mjs',photoModule())
 // 등록된 모든 견본에 편집 기능이 있는지 확인한다. 없거나 원본과 어긋나면 여기서 멈춘다.
 execFileSync('node',['--no-warnings','originals/pack.mjs','--check'],{stdio:'inherit'})
-{const {covered}=await import('./originals/covered.mjs');console.log('PASS 편집할 수 있는 견본 '+covered(directSamples)+'종')}
+const {covered}=await import('./originals/covered.mjs'),sampleTotal=covered(directSamples);console.log('PASS 편집할 수 있는 견본 '+sampleTotal+'종')
 execFileSync(process.execPath,['--no-warnings','tests/try-sample.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
 import {buildPublicDemo} from "./studio/public-demo-pages.mjs";buildPublicDemo()
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/plan-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','studio/site/event-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/ads-source.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/bot-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/lang-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/people-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
@@ -618,6 +620,7 @@ if(process.env.VERCEL_ENV==='preview'){
 {const {installSamples}=await import('./shop/samples.mjs');installSamples('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','shop/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
 await import('./admin/install.mjs')
+{const {install}=await import('./ads/install.mjs');install(sampleTotal)}
 await import('./experience/install.mjs')
 brandLogo.verify()
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})

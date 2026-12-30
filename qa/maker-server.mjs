@@ -14,15 +14,16 @@ if(process.env.GP_REF){
  https.default.request=fake
 }
 const mod=f=>import(pathToFileURL(process.cwd()+'/'+f)),port=+process.argv[2]||4173
-const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default}
+const fns={'/api/projects':(await mod('api/projects.js')).default,'/api/studio':(await mod('api/studio.js')).default,'/api/account':(await mod('api/account.js')).default,'/api/pay':(await mod('api/pay.js')).default,'/api/shop':(await mod('api/shop.js')).default,'/api/tm':(await mod('api/tm.js')).default}
 const {change,read}=await mod('studio/database.mjs'),{digest}=await mod('studio/workflow.mjs'),{assets,photoModule}=await mod('studio/site/assets.mjs')
 const type={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',webp:'image/webp',json:'application/json',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',svg:'image/svg+xml',woff2:'font/woff2',glb:'model/gltf-binary'}
 const server=http.createServer(async(q,r)=>{
  const u=new URL(q.url,'http://localhost:'+port);let path=decodeURIComponent(u.pathname);const query=Object.fromEntries(u.searchParams)
  const m=/^\/site\/([\w-]+)$/.exec(path);if(m){path='/api/projects';query.trial=m[1]}
+ const am=/^\/2027\/([a-z0-9]+)$/.exec(path);if(am){path='/api/tm';query.ad=am[1]} // 신년 이벤트 추적 링크
  const lm=/^\/login\/(kakao|naver|google)$/.exec(path);if(lm){path='/api/shop';query.login=lm[1]}
  const mm=/^\/mall\/([\w-]+)(?:\/(.+))?$/.exec(path);if(mm){path='/api/shop';query.mall=mm[1];if(mm[2])query.item=mm[2]}
- const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gpo=','gpo=').replace(' Secure;',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
+ const put=r.setHeader.bind(r);r.setHeader=(k,v)=>put(k,/^set-cookie$/i.test(k)&&v?(L=>Array.isArray(v)?L:L[0])([].concat(v).map(v=>v.replace('__Host-gp-qa=','qa=').replace('__Host-gpm_','gpm_').replace('__Host-gpo=','gpo=').replace('__Host-gpad=','gpad=').replace(' Secure;','').replace('; Secure',''))):v) // 로컬은 http라 쿠키 이름만 바꾼다
  r.status=c=>{r.statusCode=c;return r};r.json=v=>{r.setHeader('Content-Type','application/json');r.end(JSON.stringify(v))};r.send=v=>{if(!r.getHeader('content-type'))r.setHeader('Content-Type',typeof v==='string'?type.html:'application/octet-stream');r.end(v)}
  try{
   if(path==='/qa/login'){ // 시험 계정 만들기: ?who=customer|owner
@@ -52,7 +53,7 @@ const server=http.createServer(async(q,r)=>{
   if(path==='/qa/state')return r.json((await read()).value.orders)
   if(fns[path]){
    const b=[];for await(const c of q)b.push(c);let body=Buffer.concat(b).toString();if(q.headers['content-type']?.startsWith('application/json'))try{body=JSON.parse(body)}catch{}else if(/urlencoded/.test(q.headers['content-type']||''))body=Object.fromEntries(new URLSearchParams(body))
-   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_').replace(/\bgpo=/,'__Host-gpo=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
+   const headers={...q.headers,cookie:(q.headers.cookie||'').replace(/\bqa=/,'__Host-gp-qa=').replace(/\bgpm_/g,'__Host-gpm_').replace(/\bgpo=/,'__Host-gpo=').replace(/\bgpad=/,'__Host-gpad=')};if(headers.origin==='http://'+headers.host)headers.origin='https://'+headers.host
    return await fns[path]({method:q.method,headers,query,body},r)
   }
   const list=assets(),f=path.slice(1)
@@ -66,6 +67,7 @@ const server=http.createServer(async(q,r)=>{
   r.setHeader('Access-Control-Allow-Origin','*')
   if(!src&&process.env.GP_PUBLIC&&!path.includes('..')){const R=process.env.GP_PUBLIC,g=[path,path+'.html',path+'/index.html'].map(x=>R+x).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(g){r.setHeader('Content-Type',type[g.split('.').at(-1)]||'application/octet-stream');return r.end(fs.readFileSync(g))}} // 빌드한 화면(제작, 견본 목록)까지 이어서 본다
   if(!src)return r.status(404).end('not found')
+  if(f==='maker.html'){r.setHeader('Content-Type',type.html);return r.end(fs.readFileSync(src,'utf8').replace('</head>','<script defer src="/ads/event.js"></script></head>'))}
   r.setHeader('Content-Type',type[src.split('.').at(-1)]||'application/octet-stream');r.end(fs.readFileSync(src))
  }catch(e){console.error(e);if(!r.headersSent)r.status(500).json({error:String(e.message)})}
 })

@@ -14,6 +14,7 @@ import {live} from '../trial.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
 import {FREE,isRefer,wayOf,priceOf,termsOf,WAYS as PLANS} from './price.mjs'
+import {isPlatform,openGift} from './event.mjs'
 import {normalize,compose,switchTemplate,cleanInfo,images,samples,review,INFO} from './model.mjs'
 import {understand,tradeOf} from './trade.mjs'
 import {getPackage,catalog} from './catalog.mjs'
@@ -82,24 +83,26 @@ async function linkPhotos(u,id,row){
  if(want.map(k=>tag(k,!using.has(k))).sort().join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:'',...(using.has(dataUrl)?{}:{old:true})}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',...(o.gift?{gift:true}:{}),version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
 export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
 
 // 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
 // 견적 금액은 언제나 지금 공개하려는 시안에서 다시 구하므로, 결제 뒤 열리는 화면과 금액이 어긋나지 않는다.
-function publishState(s,u,id,doc,now,{open=true}={}){
+// gift: 서버가 확인한 신년 이벤트 손님. 결제와 하루 무료 공개를 거치지 않고 바로 정식 운영을 시작한다.
+function publishState(s,u,id,doc,now,{open=true,gift=null}={}){
  const site=own(s,u,id),info=doc.info,way=wayOf(doc,site.way)
  const photos=checkPhotos(s,u,doc)
  const profile={v2:true,template:doc.tpl.id,shop:info.shop,representative:info.owner,registration:info.registration,phone:info.phone,industry:doc.ind.label}
  const note=(label,note='')=>o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label,note,by:'고객',date:now})
  let o=service(s,site),first=!o
  if(first){
-  o=businessOrder(s,u,profile,!!preview,now,{way,open});o.site=id;o.status='견적 제안'
-  note('견적 제안',open?'홈페이지 '+FREE+' 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
+  o=businessOrder(s,u,profile,!!preview,now,{way,open:open&&!gift});o.site=id;o.status='견적 제안'
+  note('견적 제안',gift?gift.title:open?'홈페이지 '+FREE+' 무료 공개':'공개하지 않고 결제 신청');s.orders.unshift(o);site.order=o.receipt
  }else{
   must(o.status!=='취소됨'&&!expired(o),'취소한 신청입니다. 새 홈페이지로 시작하거나 문의해 주세요.')
   must(o.shop===info.shop&&sameNumber(o.profile,info.registration),'상호와 사업자등록번호는 처음 게시한 뒤에는 바꿀 수 없습니다. 관리자에게 문의하세요.')
-  if(o.paid)must(priceOf(way)<=o.quote.price,`참고 사이트 디자인은 총 ${PLANS.url.price.toLocaleString('ko-KR')}원 상품입니다. 이미 결제한 홈페이지에 적용하려면 문의해 주세요.`)
+  if(o.paid)must(o.gift||priceOf(way)<=o.quote.price,`참고 사이트 디자인은 총 ${PLANS.url.price.toLocaleString('ko-KR')}원 상품입니다. 이미 결제한 홈페이지에 적용하려면 문의해 주세요.`)
+  else if(gift)must(!o.paying,'카드 결제를 확인하는 중입니다. 잠시 후 다시 시도해 주세요.')
   else{
    if(o.quote.price!==priceOf(way))must(o.status!=='입금 대기','입금 확인을 기다리는 동안에는 제작 방식을 바꿀 수 없습니다. 내 프로젝트에서 입금 신청을 되돌린 뒤 다시 시도해 주세요.')
    if(open){
@@ -112,12 +115,14 @@ function publishState(s,u,id,doc,now,{open=true}={}){
   }
   note(open?'홈페이지 수정 게시':'결제할 시안 저장');if(o.log.length>400)o.log.splice(1,o.log.length-400)
  }
+ if(gift&&!o.paid){openGift(o,gift,way,now);note('정식 운영',gift.title+' · 평생 무료')}
  Object.assign(o,{shop:info.shop,profile,edited:now,design:{one:info.shop},request:doc.tpl.title+' · '+doc.ind.label,images:Object.fromEntries(images(doc).map(k=>[short(k),k])),photos:photos.map(dataUrl=>({dataUrl,result:''}))})
  Object.assign(site,{shop:info.shop,industry:doc.ind.label,status:open||o.paid||live(o)?'게시됨':'결제 신청',touched:now,v:(site.v||0)+1})
  record(s,u,o,!open?'서비스 · 홈페이지 결제 신청 준비':first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
  return o
 }
-export async function siteAction(u,b){
+// event: 신년 이벤트 확인(ads/server.mjs). 고객 화면이 보낸 값이 아니라 서버가 쿠키와 로그인으로 확인한 것만 쓴다.
+export async function siteAction(u,b,event=null){
  must(siteOn(),'홈페이지 편집기는 준비 중입니다.',404)
  const act=b.action.slice(5),now=new Date().toISOString()
  if(act==='catalog')return {templates:await catalog(),user:{role:u.role,email:u.email,shop:u.shopName||''}}
@@ -174,8 +179,8 @@ export async function siteAction(u,b){
  }
  if(act==='room')return {room:room(state,site,service(state,site)),card:payMode()!=='off'}
  if(act==='open'){
-  const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  const [row,box,ev]=await Promise.all([load(),read(leadId(id)),event&&!service(state,site)?.paid?event.ask():null]),leads=box.value?.rows||[],tplNow=isOrig(row.draft)?await tplOf(row.draft):null
+  return {...(tplNow?{tpl:tplNow}:{}),...(ev?.gift&&!isPlatform(row.draft,tplNow)?{gift:ev.title}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
@@ -190,10 +195,17 @@ export async function siteAction(u,b){
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
   {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on};doc.mem={on:memOf(doc,P),...(typeof doc.mem?.on==='boolean'?{own:1}:{})}} // 온라인 결제와 손님 회원가입을 켠 채 공개했는지 이때 정해 둔다
+  if(how.open&&b.gift===true&&!service(state,site)?.paid){
+   must(event&&!isPlatform(doc,tpl),'플랫폼형 견본은 신년 이벤트에서 제외됩니다.')
+   how.gift={event:'2027',title:'신년 이벤트'};publishState(structuredClone(state),u,id,doc,now,how) // 먼저 확인하고 적용한다
+   const g=await event.claim(id).catch(()=>null);must(g,'이벤트 적용을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',503)
+   must(g.gift,g.per&&g.used>=g.per?`신년 이벤트는 한 분에게 ${g.per}곳까지 적용됩니다.`:'신년 이벤트 대상을 확인하지 못했습니다. 이벤트 링크로 다시 들어와 주세요.');how.gift={event:g.event,title:g.title}
+  }
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
+  if(how.gift)await event.done(id)
   kick(o)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
  }

@@ -1,6 +1,7 @@
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomBytes,createHash} from 'node:crypto'
 import {follow} from '../sales/server.mjs'
+import {adFollow} from '../ads/server.mjs'
 const legacyHost='gujopick.com',primaryHost='gujo.me'
 const primaryStatePrefix='a17e6e'
 const hosts=new Set([legacyHost,primaryHost])
@@ -54,6 +55,7 @@ export default async function kakao(req,res){
    if(d.linked&&intent==='link')return back('linked','mypage')
    if(intent==='link')return back('conflict','mypage')
    if(valid(d.session)){
+    await adFollow(req,d.session) // 신년 이벤트 링크로 온 고객
     cookies.push(cookie('gp',d.session,604800),cookie('gp-k-signup',''),cookie('mevia',''),...[await follow(req,d.session)].filter(Boolean))
     return back('','mypage')
    }
@@ -68,6 +70,7 @@ export default async function kakao(req,res){
    const referral=req.headers.dnt==='1'||req.headers['sec-gpc']==='1'?'':read('mevia')
    const d=await exchange({intent:'signup',details:{name,phone,shopName,discoverySource,agree:agree===true,ticket:pending},referral})
    if(!valid(d.session))return reply({error:d.error||'unavailable'},400)
+   await adFollow(req,d.session) // 신년 이벤트 링크로 온 고객
    cookies.push(cookie('gp',d.session,604800),cookie('gp-k-signup',''),cookie('mevia',''),...[await follow(req,d.session)].filter(Boolean))
    return reply({success:true})
   }

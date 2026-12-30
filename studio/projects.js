@@ -86,7 +86,7 @@ function card(o,i){
   else if(s==='시안 선택')x+=form('select','선택 확정','<select name="choice"><option value="0">1안</option><option value="1">2안</option></select>')
   if(s==='납품 확인')x+=form('finish','최종 인수 확인')+(o.revisions<q.limit?form('revise','수정 요청',memo('수정할 부분')):'')
   if(s==='완료'&&!o.review)x+=fold('구매 후기 작성',form('review','후기 저장','<select name="rating">'+[5,4,3,2,1].map(x=>'<option value="'+x+'">'+x+'점</option>').join('')+'</select>'+memo('이용 후기')+'<label><input type="checkbox" name="consent"> 후기 공개 허용 (선택)</label>'))
-  if(o.paid&&!o.claim&&s!=='취소됨')x+=fold('환불 요청',form('dispute','환불 검토 요청',text('price','요청 금액 (원)','','number')+memo('사유')))
+  if(o.paid&&!o.gift&&!o.claim&&s!=='취소됨')x+=fold('환불 요청',form('dispute','환불 검토 요청',text('price','요청 금액 (원)','','number')+memo('사유')))
  }
  if(!o.paid&&['신청 접수','견적 제안','입금 대기','시안 선택'].includes(s))x+=fold('입금 전 취소',form('cancel','취소 확정',memo('취소 사유')))
  return `<article data-i="${i}"><span>${s==='시안 선택'&&o.single?(a?'시안 확인 대기':'시안 확인'):s}</span> <small>${date(o.date)} · ${o.test?'시험 · ':''}${h(o.receipt)}</small>

@@ -10,6 +10,7 @@ import {preview,read,readSite,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
 import {hotList,hotAction,startList} from '../studio/hot.mjs'
+import {adGift} from '../ads/server.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 import {peopleAction} from '../studio/site/people.mjs'
@@ -36,7 +37,7 @@ export default async function handler(req,res){
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body
   if(typeof b.action==='string'&&b.action.startsWith('hot.'))return res.json(await hotAction(u,b))
-  if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b))
+  if(typeof b.action==='string'&&b.action.startsWith('site.'))return res.json(await siteAction(u,b,u.role==='customer'?adGift(req):null))
   if(typeof b.action==='string'&&b.action.startsWith('tpl.')){check(siteOn(),'견본 관리는 준비 중입니다.',404);return res.json(await templateAction(u,b))}
   if(typeof b.action==='string'&&b.action.startsWith('own.')){check(siteOn(),'홈페이지 편집기는 준비 중입니다.',404);return res.json(await peopleAction(u,b))}
   if(b.action==='attach'){

@@ -5,6 +5,7 @@ import {account} from '../studio/auth-recovery.mjs'
 import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
 import {follow,followRequest} from '../sales/server.mjs'
+import {adFollow} from '../ads/server.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
 // 비밀번호 재설정은 우리 서버만 부를 수 있는 별도 기능으로 보낸다. 손님의 실제 주소로 시도 횟수를 센다
 const recoverOps={recoverStart:'start',recoverCheck:'check',recoverFinish:'finish',recoverLook:'look',recoverLink:'link'}
@@ -68,6 +69,7 @@ export default async function handler(req,res){
   if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
   if(d.session){
    const linked=sale&&(op==='register'||op==='login')?await follow(req,d.session):''
+   if(op==='register'||op==='login')await adFollow(req,d.session) // 신년 이벤트 링크로 온 고객
    session(d.session);delete d.session
    if((op==='register'||op==='login')&&req.headers.cookie?.includes('__Host-mevia='))res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),'__Host-mevia=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'])
    if(linked)res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie')].flat().concat(linked))
