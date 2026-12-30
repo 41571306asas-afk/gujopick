@@ -44,6 +44,7 @@ Rules:
 - Keep placeholders such as {0} and {1}, digits, phone numbers, times, URLs and emoji unchanged. Write prices as ₩35,000 (35,000원, 3만 5천원).
 - The business name "${shop}" is always written ${name?`exactly as "${name}", with nothing added`:'the same way: romanize or translate it naturally once, then reuse it'}.
 - Never leave any Hangul in the output, not even one letter.
+- Write global brand and product names in their official Latin spelling in every language, never transliterated: iPhone, Galaxy, MacBook, iPad, Apple Watch, AirPods, Dyson, LG gram.
 - Never translate the meaning of a person's name. ${{en:'Romanize it (김하늘 → Kim Ha-neul)',ja:'Write it in katakana (김하늘 → キム・ハヌル)',zh:'Write it in Latin letters (김하늘 → Kim Ha-neul)',tw:'Write it in Latin letters (김하늘 → Kim Ha-neul)'}[l]}.
 - Addresses: the number after the street name is the building number; N층, 지하 N층 and N호 are the floor or unit. Never merge or drop them. ${{en:'Street-level order, e.g. "2F, 1 Yeonmujang-gil, Seongdong-gu, Seoul"',ja:'로 → 路, 길 → ギル, e.g. 「ソウル市城東区ヨンムジャンギル1 2階」',zh:'로 → 路, 길 → 街, 번길 → 番街, e.g. "首尔市城东区练武场街1号 2层"',tw:'로 → 路, 길 → 街, 번길 → 番街, e.g. "首爾市城東區練武場街1號 2樓"'}[l]}.
 - Phrase questions the way a native customer would really ask them. Do not add ingredients, numbers or claims that are not in the source.
