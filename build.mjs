@@ -618,6 +618,7 @@ if(process.env.VERCEL_ENV==='preview'){
 {const {installSamples}=await import('./shop/samples.mjs');installSamples('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','shop/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
 {const {installHub}=await import('./hub/build.mjs');installHub('public')}
+if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','hub/store-check.mjs'],{stdio:'inherit',timeout:120000}) // 진짜 저장소가 시험용과 똑같이 움직이는지
 await import('./admin/install.mjs')
 await import('./experience/install.mjs')
 brandLogo.verify()
