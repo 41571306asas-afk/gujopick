@@ -30,6 +30,7 @@ assert.equal(customer.code,200);assert(!customer.headers.Location)
 const check=await request('gujo.me',{},'POST',{op:'check',h:'admin'})
 assert.deepEqual(check.data,{available:false})
 assert.equal((await request('gujo.me',{},'POST',{op:'save',h:'admin'})).code,400)
+for(const v of [undefined,0,null,'x'])assert.equal((await request('gujo.me',{},'POST',{op:'save',h:'baro',v})).code,400) // 새로 가질 수 없다. 이미 발급된 주인의 저장(v>0)만 저장소로 간다
 const doc=fs.readFileSync('me.html','utf8')
 for(const m of doc.matchAll(/<script(?:\s[^>]*?)?>([\s\S]*?)<\/script>/g))if(m[1].trim()&&!m[0].includes('type="application/json"'))new Function(m[1])
 console.log('Profile route, reserved paths, Unicode, canonical, legacy redirect, custom-domain compatibility and JS syntax passed')
