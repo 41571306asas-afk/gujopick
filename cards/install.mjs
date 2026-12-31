@@ -1,5 +1,7 @@
 // 구조픽 ME 전용 명함. 편집기 블록이 아니라 한 장씩 직접 만든 페이지다. gujo.me/<이름> 으로 열린다
 // 새 명함: cards/<이름>/ 폴더를 만들고 studio/profile-address.mjs 의 cardNames 와 vercel.json 의 rewrites 에 같은 이름을 넣는다
+// 관리자: 이름이 같은 구조픽 ME 페이지(gp.me_sites)를 명함 주인 계정으로 한 줄 만들어 두면, 상담 신청은 '손님'에, 방문은 '성과'에 쌓이고
+// '만들기'에서 고친 이름, 직함, 소개, 전화번호, 주소가 명함에 옮겨진다. 디자인은 이 폴더에서만 바꾼다
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import {cardNames} from '../studio/profile-address.mjs'

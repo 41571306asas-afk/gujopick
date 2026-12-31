@@ -236,7 +236,7 @@ function home(){
   <p class="note" style="color:#8fa0c4">화면 예시 숫자입니다. 실제 통계는 내 페이지 방문 기록으로 집계돼요.</p></div>
  </div></div></section>
  ${casesSection('비슷한 예시를 골라 시작하세요','12개 분류, 36종 예시 템플릿이에요. 완성된 화면을 미리 보고 그 디자인 그대로 편집을 시작할 수 있어요.')}
- <section style="padding-top:0"><div class="wrap"><div class="secHead"><h2>지금은 0원이에요</h2><p>만들기부터 공개, 접수, 통계까지 무료예요. 플러스에서 연출 4종, 프리미엄에서 15종을 공개해요.</p></div>
+ <section style="padding-top:0"><div class="wrap"><div class="secHead"><h2>지금은 0원이에요</h2><p>만들기부터 공개, 접수, 통계까지 무료예요. 플러스에서 연출 4종, 프리미엄에서 16종을 공개해요.</p></div>
  ${pricingHTML()}
  <a class="toSite" href="/"><span><b>가게 홈페이지가 필요하다면 구조픽</b> 업종만 적으면 사진과 메뉴, 문의 양식까지 채워진 홈페이지가 만들어져요. 99,000원부터.</span><i>구조픽 보기</i></a>
  <div class="secHead"><h2>자주 묻는 질문</h2></div>${faqHTML()}
@@ -259,7 +259,7 @@ function pricingHTML(){
  const plans=[
  ['free','무료','0','0','처음 만드는 내 페이지',['페이지 2개 · 서브페이지 2개','블록 30개 · 상품 30개','인스타 1계정 · 활성 규칙 3개','단체 이메일 월 100건','방문 통계 30일 · 수정 이력 3개','움직이는 배경 3종 · 기본 스티커','DM에 구조픽 ME 표시']],
  ['plus','플러스','3,900','24,900','판매와 마케팅을 한곳에서',['페이지 3개 · 서브페이지 10개','블록 60개 · 상품 30개','인스타 2계정 · 활성 규칙 10개','단체 이메일 월 1,000건','방문 통계 무제한 · 수정 이력 10개','연출 4종 · 전체 배경과 스티커','페이지 배지 숨기기 · DM에는 표시','쿠폰 · 스폰서 배너 · 고객 태그','GA4 · 픽셀 · 상세 통계 · CSV · 시트']],
- ['premium','프리미엄','16,900','99,000','브랜드와 팀을 위한 플러스 확장',['페이지 8개 · 서브페이지 무제한','블록 60개 · 상품 50개','인스타 20계정 · 활성 규칙 20개','단체 이메일 무제한','방문 통계 무제한 · 수정 이력 10개','연출 15종 · DM 워터마크 제거','개인 도메인 연결 · 배지 문구 변경','팀원 최대 10명 (소유자 제외)','여러 페이지 통합 보고서']]
+ ['premium','프리미엄','16,900','99,000','브랜드와 팀을 위한 플러스 확장',['페이지 8개 · 서브페이지 무제한','블록 60개 · 상품 50개','인스타 20계정 · 활성 규칙 20개','단체 이메일 무제한','방문 통계 무제한 · 수정 이력 10개','연출 16종 · DM 워터마크 제거','개인 도메인 연결 · 배지 문구 변경','팀원 최대 10명 (소유자 제외)','여러 페이지 통합 보고서']]
  ]
  return `<style>.priceGrid .price{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:28px 24px;word-break:keep-all}.priceGrid .price ul{flex:1;margin:22px 0;line-height:1.65}.priceGrid .price .amt small{font-size:14px;font-weight:500;letter-spacing:0}.priceGrid .price h2{font-size:25px;margin:10px 0 0}.planNote{margin-top:28px;line-height:1.8;font-size:14px;color:var(--dim);word-break:keep-all}</style><div class="priceGrid">${plans.map(([id,name,month,year,desc,items])=>`<article class="price ${id==='plus'?'hot':''}" id="${id}"><small class="eyebrow">${id.toUpperCase()}</small><h2>${name}</h2><p>${desc}</p><div class="amt">${month}원 <small>/ 월</small></div><small>${id==='free'?'기간 제한 없이 무료':'연간 이용권 '+year+'원'}</small><ul>${items.map(t=>'<li>'+t+'</li>').join('')}</ul><a class="btn" href="${id==='free'?'/me/editor?start=1':'mailto:hello@gujopick.com?subject='+encodeURIComponent('구조픽 ME '+name+' 이용 문의')}">${id==='free'?'무료로 시작하기':name+' 이용 문의'}</a></article>`).join('')}</div>
  <div class="planNote"><b>새 접수 알림은 모든 플랜에서 무료예요.</b> 휴대폰과 PC 브라우저로 바로 알려요. 카카오 알림톡과 인스타 자동 DM은 외부 서비스의 승인, 발송 정책과 사용료가 별도로 적용돼요.<br>

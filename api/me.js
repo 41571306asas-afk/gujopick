@@ -113,7 +113,7 @@ async function publicSite(req,res){
  const markup=(details?.ld||'')+'<title>'+title+'</title><link rel="canonical" href="'+url+'"><meta name="robots" content="'+robot+'"><meta name="description" content="'+desc+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="profile"><meta property="og:description" content="'+desc+'"><meta property="og:url" content="'+url+(item?'?item='+item.id:'')+'"><meta property="og:image" content="'+image+'"><meta name="twitter:card" content="summary_large_image">'
  let html=readFileSync(path.join(process.cwd(),'me.html'),'utf8').replace('<title>구조픽 ME</title>',()=>markup).replace('<body>','<body class="public">')
  if(doc)html=html.replace('<div id="screen"></div>',()=>'<div id="screen">'+(details?.body||'<article><h1>'+title+'</h1><p>'+desc+'</p></article>')+'</div><script type="application/json" id="gpDocument"'+(own?' data-show':'')+'>'+JSON.stringify(doc).replaceAll('<','\\u003c')+'</script>')
- if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=7"></script><script src="/me-look.js')
+ if(doc?.style?.look?.act)html=html.replace('<script src="/me-look.js',()=>'<script src="/me-acts.js?v=8"></script><script src="/me-look.js')
  res.setHeader('X-Robots-Tag',robot);res.setHeader('Content-Type','text/html; charset=utf-8')
  return res.status((doc||sample)?200:404).send(html)
 }
@@ -126,8 +126,9 @@ export default async function handler(req,res){
  }
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||!sameOrOfficial(req,'me'))return res.status(403).json({error:'잘못된 접근입니다.'})
  const {op,h,d,v}=req.body||{}
+ // 공식 주소는 새로 가질 수 없다. 이미 발급된 전용 명함(cards)의 주인이 고치는 저장(v>0)만 지나간다
  if(op==='check'&&isReservedHandle(h))return res.json({available:false})
- if(op==='save'&&isReservedHandle(h))return res.status(400).json({error:'공식 서비스에서 사용하는 주소예요. 다른 이름을 선택해 주세요.'})
+ if(op==='save'&&isReservedHandle(h)&&!(v>0))return res.status(400).json({error:'공식 서비스에서 사용하는 주소예요. 다른 이름을 선택해 주세요.'})
  const payload=['igStart','billingStart','billingManage'].includes(op)?{...(d||{}),platformHost:req.headers.host==='gujo.me'?'gujo.me':'gujopick.com'}:d
  if(op==='domainSet'&&/(^|\.)(gujo\.me|gujopick\.com)$/i.test(String(d?.host||'').trim().replace(/\.$/,'')))return res.status(400).json({error:'구조픽 공식 도메인은 개인 페이지에 연결할 수 없어요.'})
  if(op==='importLittly')return importLittly(req,res)

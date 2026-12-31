@@ -35,7 +35,7 @@ export default async function kakao(req,res){
   return res.status(303).end()
  }
  try{
-  if(status)return reply({enabled:(await exchange({intent:'status'})).enabled===true,pending:valid(pending)})
+  if(status){const s=await exchange({intent:'status',sid:valid(sid)?sid:''});return reply({enabled:s.enabled===true,pending:valid(pending),linked:s.linked===true})}
   if(get){
    const [nonce,intent,binding]=read('gp-k-state').split('.')
    const {state,code,error}=req.query
