@@ -3,6 +3,7 @@ import {loopSources} from './loop.mjs'
 import {live,LIVE,tradeCount} from './live.mjs'
 import {homeShelf} from '../hub/site/shelf.mjs'
 import {WAYS,won} from '../studio/site/price.mjs'
+import {FRONT,SAMPLES,frontCard} from '../studio/showcase.mjs'
 import fs from 'node:fs'
 import {links as brandLinks} from '../brand/install.mjs'
 import {createHash} from 'node:crypto'
@@ -15,7 +16,7 @@ function swap(a,b){
  js=js.replace(a,()=>b)
 }
 swap('className:"sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 pt-safe backdrop-blur"','className:"gp-bar"')
-const hero=read('experience/hero.html').replace('<!--웹플랫폼-->',()=>homeShelf()),care=read('experience/film.html')
+const hero=read('experience/hero.html').replace('<!--웹플랫폼-->',()=>homeShelf()).replace(/(<\w+ data-count>)\d+/g,(_,x)=>x+SAMPLES.length),care=read('experience/film.html')
 const made=live('public')
 const a=js.indexOf('n("div",{className:`${tr} grid items-center gap-8 pb-8 pt-8')
 const b=js.indexOf('s("div",{className:tr,children:s("dl"',a)
@@ -53,7 +54,7 @@ const assets=['ui.js','ui.css'].map(f=>{
 })
 // 블로그(api/blog.js)는 서버에서 그리므로 이름이 바뀌지 않는 사본을 쓴다
 fs.mkdirSync('public/blog-assets',{recursive:true});for(const f of assets)fs.copyFileSync('public'+f,'public/blog-assets/ui.'+f.split('.')[1]);fs.copyFileSync('blog/blog.css','public/blog-assets/blog.css')
-const homeAssets=[['home.js',t=>t.replace('/*LIVE*/[]',()=>JSON.stringify(made)).replace('/*TPL*/',LIVE)],['home.css',t=>t]].map(([f,fill])=>{const text=fill(read('experience/'+f)),name='gp-'+hash(text)+'.'+f.split('.')[1];write('public/'+name,text);return '/'+name})
+const homeAssets=[['home.js',t=>t.replace('/*LIVE*/[]',()=>JSON.stringify(made)).replace('/*TPL*/',LIVE).replace('/*FRONT*/[]',()=>JSON.stringify(FRONT.map(([word,ink,ids])=>({word,ink,cards:ids.map(frontCard)})))).replace('/*COUNT*/93',()=>String(SAMPLES.length))],['home.css',t=>t]].map(([f,fill])=>{const text=fill(read('experience/'+f)),name='gp-'+hash(text)+'.'+f.split('.')[1];write('public/'+name,text);return '/'+name})
 const homeInject='<link rel="stylesheet" href="'+homeAssets[1]+'"><script defer src="'+homeAssets[0]+'"></script>'
 const inject='<link rel="stylesheet" href="'+assets[1]+'"><script defer src="'+assets[0]+'"></script>'
 function previewAsset(name,text){

@@ -93,3 +93,27 @@ export function mendPhones(v){
  for(const x of PHONES)if(keep.length<PHONES.length&&!keep.some(k=>k.id===x.id))keep.push({...x})
  return keep
 }
+
+// ---- 메인 첫 화면의 대표 견본. 업종마다 세 자리씩 있고 대표가 메인에서 바로 바꾼다. [업종, 글자색, 기본 견본 세 가지]
+export const FRONT=[
+ ['밥집','#1f4632',['table','restaurant','grocer']],
+ ['카페','#46291c',['cupful','cafe','bakery']],
+ ['펜션','#2f6570',['curtain','pension-04','pension-09']],
+ ['헬스장','#3a2806',['plates','floors','gym']],
+ ['네일샵','#8a4b52',['tint','nail','tone']],
+ ['세탁소','#155a62',['spin','wipe','crew']],
+ ['사진관','#23262e',['snap','cutcut','swipeup']]
+]
+export const FRONT_SEATS=3
+// 견본 첫 화면을 찍은 넓은 그림. 만들기 화면의 목록과 같은 파일이다.
+const PACKED=new Set(['mall','gauge','fork','class','wave','towns','look','margin','panels'])
+export const wide=id=>PACKED.has(id)?'/tpl/'+id+'/pc.webp':'/originals/thumbs/'+id+'.webp'
+export const frontCard=id=>({id,name:CARDS[id].name,type:CARDS[id].type,img:wide(id)})
+const seat=id=>typeof id==='string'&&Object.hasOwn(CARDS,id)
+export const fairFront=(word,ids)=>FRONT.some(x=>x[0]===word)&&Array.isArray(ids)&&ids.length===FRONT_SEATS&&ids.every(seat)&&new Set(ids).size===ids.length
+// 저장된 값에 지금은 없는 견본이 섞여 있으면 그 업종의 기본 견본으로 채운다.
+export const mendFront=saved=>FRONT.map(([word,,base])=>{
+ const keep=[...new Set(Array.isArray(saved?.[word])?saved[word]:[])].filter(seat).slice(0,FRONT_SEATS)
+ for(const x of base)if(keep.length<FRONT_SEATS&&!keep.includes(x))keep.push(x)
+ return {word,cards:keep.map(frontCard)}
+})

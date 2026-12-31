@@ -3,15 +3,14 @@
  const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:700px)').matches,lite=navigator.connection?.saveData
  const make=(q,tpl)=>'/maker.html#/new'+(q?(tpl?'/pick/'+tpl+'/':'/trade/')+encodeURIComponent(q):'')
- // 처음부터 보여 주는 업종과 시안. [업종, 바탕색, 견본 번호, 견본 이름]
- const FIRST=[['밥집','#1f4632','table','오늘반상'],['카페','#46291c','cupful','컵가득 커피'],['펜션','#2f6570','curtain','커튼너머'],['헬스장','#3a2806','plates','쇠소리 짐'],['네일샵','#8a4b52','tint','다섯손톱'],['세탁소','#155a62','spin','문앞세탁'],['사진관','#23262e','snap','긴오후']]
+ // 처음부터 보여 주는 업종과 대표 견본 세 가지. 기본값은 studio/showcase.mjs 의 FRONT, 대표가 바꾼 값은 서버에서 받아 덮는다.
+ const FIRST=/*FRONT*/[],COUNT=/*COUNT*/93
+ const early=fetch('/api/projects?hot=front').then(r=>r.ok?r.json():null).catch(()=>null)
  // 적은 업종에 맞춰 새로 만든 시안의 바탕색. 시안마다 가장 많이 쓰는 색을 어둡게 잡았다(흰 글자 대비 4.5 이상).
  const INK={restaurant:'#5a2a1a',bakery:'#4a2413',cafe:'#3b2c10',bar:'#3b2410',cinematic:'#2a1a12','pension-01':'#2f4a2b','pension-03':'#7d2e20','pension-04':'#a2472a','pension-05':'#1b6295','pension-06':'#12506b','pension-07':'#1f3048','pension-09':'#7a3e22',panels:'#2b2b2b',stay:'#2d4a3e',supercar:'#14233f',towns:'#2a2a2c',class:'#2b3fa0',gym:'#0f3d22',mall:'#1b4f8f',car:'#123a7a','dealer-3d':'#7a2c10','wear-knit':'#23352f','wear-denim':'#2c4a78',fashion:'#3a34a8',nail:'#5b3fb0',look:'#6b4f3a',gauge:'#3b3108',fork:'#2450b8',hair:'#2a1f1a',pilates:'#245c4d',margin:'#4b4640',wave:'#a83470',detailing:'#0c5f59',company:'#0a2a5e',bike:'#7a1d14'}
  let mod=null;const live=()=>mod??=import('/maker/app/home-live.mjs').catch(e=>{mod=null;throw e})
  // 시안 화면을 칸 너비에 맞춰 줄인다. PC 시안은 1280, 휴대폰은 390 너비로 그린다.
  const fitted=(box,W)=>{const f=document.createElement('iframe'),fit=()=>{const w=W.call?W(box):W,k=box.clientWidth/w;f.style.cssText=`width:${w}px;height:${Math.ceil(box.clientHeight/k)}px;transform:scale(${k})`};f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('scrolling','no');fit();new ResizeObserver(fit).observe(box);return f}
- // 휴대폰 카드는 화면 높이에 따라 낮아지므로, 시안의 제목까지 들어오는 높이(630)를 지키도록 너비를 정한다.
-const tall=box=>Math.min(560,Math.max(390,Math.round(box.clientWidth*630/(box.clientHeight||630))))
 const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=>{clearTimeout(t);setTimeout(ok,ms)}})
 
  const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
@@ -120,55 +119,66 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
   line.textContent='';tags.classList.remove('on');new IntersectionObserver(([e])=>{eye=e.isIntersecting;if(eye){if(!page){G[0].style.backgroundImage=`url("${TALE[0].photo}")`;G[2].style.backgroundImage=`url("${URL0(TALE[0])}")`;build(TALE[0])}wake()}},{rootMargin:'60px'}).observe(box)
  }
 
- // ---- 첫 화면: 적은 업종으로 화면 색과 시안이 통째로 바뀐다
+ // ---- 첫 화면: 적은 업종에 어울리는 디자인을 세 가지씩 나란히 보여 준다. 하나만 있는 것처럼 보이지 않게, 모두 몇 종인지 함께 적는다
  function one(root){
-  const stage=$('.m1',root),mini=$('.m1-p',root),input=$('input',root),ghost=$('.m1-w b',root),screen=$('.m1-d',root),chips=$('.m1-t',root),say=$('.m1-say',root),cap=$('.m1-c',root),btn=$('.m1-go button',root),name=$('span',btn)
-  let at=0,turn=0,typed=0,auto=0,hand=false,pick=FIRST[0][2],word=FIRST[0][0];const panes=new Map()
+  const stage=$('.m1',root),input=$('input',root),ghost=$('.m1-w b',root),chips=$('.m1-t',root),say=$('.m1-say',root),head=$('.m1-h b',root),row=$('.m1-s',root),btn=$('.m1-go',root),name=$('span',btn),nums=$$('.m1 [data-count]',root),seen=$('.m1-at',root)
+  let at=0,turn=0,typed=0,auto=0,hand=false,mine=false,word=FIRST[0].word,boss=null
   const bg=c=>stage.style.setProperty('--bg',c),size=()=>{const n=input.value.length;ghost.textContent=input.value||' ';stage.style.setProperty('--z',n>13?.56:n>9?.66:n>5?.82:1)}
-  const swapIn=(box,el)=>{const now=$$(':scope>.pane',box).filter(x=>x!==el);now.forEach(x=>{x.classList.toggle('was',x.classList.contains('on'));x.classList.remove('on')});el.getBoundingClientRect();el.classList.add('on');setTimeout(()=>{if(el.classList.contains('on'))now.forEach(x=>{x.classList.remove('was');if(x.dataset.once)x.remove()})},1050)}
-  const on=el=>swapIn(screen,el)
-  // 카드가 자리 잡으면 그 위에 살아 움직이는 실제 시안을 얹는다(PC). 사진(card.webp)을 찍은 너비와 같아야 겹치는 순간 글자가 두 겹으로 보이지 않는다
-  let alive=0;const quietLive=()=>{clearTimeout(alive);$$('.live',screen).forEach(x=>x.remove())}
-  const wake=id=>{quietLive();if(phone||lite||still)return;alive=setTimeout(()=>{for(const [to,W] of [[screen,1280],[mini,390]]){const box=document.createElement('div');box.className='pane live';to.append(box);const f=fitted(box,W);f.title='';const ok=wait(f,600);f.src='/samples/'+id+'/';box.append(f);ok.then(()=>box.classList.add('on'))}},1500)}
-  const caption=(t,url)=>{cap.innerHTML=t;if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='직접 열어 보기';cap.append(' ',a)}}
-  chips.innerHTML=FIRST.map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('')
+  const ro=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'}
+  row.innerHTML='<article class="m1-k"><a><div class="m1-d"></div><p><b></b><span>고르기</span></p></a></article>'.repeat(3)
+  const cards=$$('.m1-k',row),screens=cards.map(c=>$('.m1-d',c))
+  // 새 화면이 다 준비된 다음 아래에서 위로 갈아 끼운다
+  const swapIn=(box,el)=>{const now=$$(':scope>.pane',box).filter(x=>x!==el);now.forEach(x=>{x.classList.toggle('was',x.classList.contains('on'));x.classList.remove('on')});el.getBoundingClientRect();el.classList.add('on');setTimeout(()=>{if(el.classList.contains('on'))now.forEach(x=>x.remove())},1250)}
+  const label=(i,type,id,w)=>{const a=$('a',cards[i]);$('b',a).textContent=type;a.href=make(w,id);a.setAttribute('aria-label',`${w} 홈페이지를 ${type} 디자인으로 만들기`)}
+  const shot=(i,c)=>{const m=new Image();m.alt='';m.src=c.img;m.className='pane';m.width=880;m.height=660;screens[i].append(m);return {el:m,ok:m.decode().catch(()=>{})}}
+  const ahead=i=>FIRST[i].cards.forEach(c=>{new Image().src=c.img})
+  chips.innerHTML=FIRST.map((x,i)=>`<button type="button" data-i="${i}">${x.word}</button>`).join('')
   const marks=i=>$$('button',chips).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
-  const pane=i=>{
-   if(panes.has(i))return panes.get(i);const id=FIRST[i][2];let el
-   if(phone&&!lite){el=document.createElement('div');el.className='pane';screen.append(el);const f=fitted(el,tall);f.title=FIRST[i][3]+' 시안';el.ready=wait(f,300);f.src='/samples/'+id+'/';el.append(f)}
-   else{const pic=(box,src,alt)=>{const m=new Image();m.alt=alt;m.src=src;m.className='pane';box.append(m);m.ready=m.decode().catch(()=>{});return m};el=pic(screen,'/samples/'+id+'/card.webp',FIRST[i][0]+' 홈페이지 시안 '+FIRST[i][3]);el.small=pic(mini,'/originals/thumbs/'+id+'-m.webp','');const a=el.ready,b=el.small.ready;el.ready=Promise.all([a,b])}
-   panes.set(i,el);return el
-  }
+  const count=n=>nums.forEach(x=>x.textContent=n)
+  // 휴대폰에서는 옆으로 넘기고, 지금 몇 번째인지 알려 준다
+  const where=()=>{const one=cards[1].offsetLeft-cards[0].offsetLeft,all=row.scrollWidth-row.clientWidth;seen.textContent=all<8?3:all-row.scrollLeft<8?3:Math.min(3,Math.round(row.scrollLeft/one)+1)}
+  row.addEventListener('scroll',where,{passive:true});new ResizeObserver(where).observe(row)
   async function show(i,quiet){
-   const t=++turn;at=i;const [w,c,id,title]=FIRST[i],before=input.value;quietLive()
-   marks(i);say.textContent='';stage.classList.remove('busy');name.textContent=word=w;pick=id;const el=pane(i),typing=quiet||still||before===w?(input.value=w,size()):spell(x=>{input.value=x;size()},before,w,()=>t===turn&&document.activeElement!==input);await el.ready;if(t!==turn)return
-   bg(c);on(el);if(el.small)swapIn(mini,el.small);wake(id);await typing;if(t!==turn)return;caption(`위 화면은 구조픽 시안 ‘${title}’${(title.charCodeAt(title.length-1)-0xac00)%28?'이에요':'예요'}. 상호와 사진은 예시입니다.`,'/samples/'+id+'/')
-   if(!phone)(window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>pane((i+1)%FIRST.length))
+   const t=++turn;at=i;mine=false;const {word:w,ink,cards:L}=FIRST[i],before=input.value
+   marks(i);say.textContent='';stage.classList.remove('busy');name.textContent=word=w;count(COUNT);boss?.at(i)
+   const typing=quiet||still||before===w?(input.value=w,size()):spell(x=>{input.value=x;size()},before,w,()=>t===turn&&document.activeElement!==input)
+   const next=L.map((c,n)=>shot(n,c));await Promise.all(next.map(x=>x.ok));if(t!==turn)return next.forEach(x=>x.el.classList.contains('on')||x.el.remove())
+   bg(ink);if(!quiet)row.scrollTo({left:0,behavior:still?'auto':'smooth'});head.textContent=w+'에 어울리는 디자인';next.forEach((x,n)=>{swapIn(screens[n],x.el);label(n,L[n].type,L[n].id,w)})
+   await typing;if(t===turn)(window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>ahead((i+1)%FIRST.length))
   }
-  // 목록에 없는 업종은 실제 만들기와 같은 코드로 그 자리에서 만든다.
+  // 목록에 없는 업종은 실제 만들기와 같은 코드로 그 자리에서 세 가지를 만든다.
   async function build(v){
    const q=v.replace(/\s+/g,' ').trim();if(!q){say.textContent='업종을 적어 주세요. 예: 횟집';return}
-   const i=FIRST.findIndex(x=>x[0]===q);if(i>=0)return show(i,true)
-   const t=++turn;marks(-1);quietLive();stage.classList.add('busy');say.textContent=`${q} 사진과 글로 바꾸고 있어요.`
+   const i=FIRST.findIndex(x=>x.word===q);if(i>=0)return show(i,true)
+   const t=++turn;marks(-1);boss?.at(-1);stage.classList.add('busy');say.textContent=`${q} 사진과 글로 바꾸고 있어요.`
    try{
     const m=await live(),g=m.know(q);if(t!==turn)return
     if(!g.pack){stage.classList.remove('busy');say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천에서 횟집';return}
-    const [d]=await m.designs(q,1);if(t!==turn)return
-    const page=(box,W)=>{const el=document.createElement('div');el.className='pane';el.dataset.once=1;box.append(el);const f=fitted(el,W);f.title=g.label+' 홈페이지 시안';f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;el.append(f);el.ok=ok;return el}
-    const el=page(screen,phone?tall:1280),sm=phone?null:page(mini,390);await Promise.all([el.ok,sm?.ok]);if(t!==turn){el.remove();sm?.remove();return}
-    stage.classList.remove('busy');bg(INK[d.id]||'#26324a');on(el);if(sm)swapIn(mini,sm)
-    word=q;pick=d.id;name.textContent=g.label;say.textContent='';caption('적으신 업종으로 방금 만든 시안이에요. 상호와 사진은 예시이고, 다음 화면에서 다른 디자인도 고를 수 있어요.')
-   }catch(e){if(t!==turn)return;stage.classList.remove('busy');say.textContent='지금은 바로 보여드리지 못했어요. 아래 단추를 누르면 이어서 만들 수 있어요.';word=q;pick='';name.textContent='우리 가게'}
+    name.textContent=g.label;const L=await m.designs(q,3);if(t!==turn)return;if(!L.length)throw Error('none')
+    row.scrollTo({left:0});const put=(d,n)=>{const el=document.createElement('div');el.className='pane';screens[n].append(el);const f=fitted(el,1280);f.title='';f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;el.append(f);return ok.then(()=>{if(t!==turn)return el.remove();label(n,d.type,d.id,q);swapIn(screens[n],el)})}
+    const [first,...rest]=L;await put(first,0);if(t!==turn)return
+    bg(INK[first.id]||'#26324a');word=q;head.textContent=g.label+ro(g.label)+' 바꾼 디자인';count(m.total(q));say.textContent='적으신 업종으로 만들고 있어요.'
+    await Promise.all(rest.map((d,n)=>put(d,n+1)));if(t!==turn)return;stage.classList.remove('busy');say.textContent=''
+   }catch(e){if(t!==turn)return;stage.classList.remove('busy');say.textContent='지금은 바로 보여드리지 못했어요. 단추를 누르면 이어서 볼 수 있어요.';word=q;name.textContent='우리 가게'}
   }
   const stop=()=>{hand=true;clearInterval(auto)}
   chips.onclick=e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.i)}}
+  row.addEventListener('pointerdown',stop,{passive:true});row.addEventListener('focusin',stop)
   input.addEventListener('focus',()=>{stop();live().catch(()=>{});if(word&&strokes(word).includes(input.value))input.value=word;size();input.select()})
-  input.addEventListener('input',()=>{stop();size();clearTimeout(typed);typed=setTimeout(()=>{if(input.value.trim())build(input.value)},900)})
+  input.addEventListener('input',()=>{stop();mine=true;size();clearTimeout(typed);typed=setTimeout(()=>{if(input.value.trim())build(input.value)},900)})
   input.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();clearTimeout(typed);build(input.value);input.blur()})
-  $('form',root).onsubmit=e=>{e.preventDefault();location.href=make(word,pick)}
-  size();show(0)
+  $('form',root).onsubmit=e=>{e.preventDefault();location.href=make(mine&&input.value.trim()||word)} // 저절로 바뀌는 중에 누르면 적다 만 글자 대신 온전한 업종으로 간다
+  // 대표가 정한 견본으로 바꾼다. 바뀐 업종이 지금 보이는 업종이면 그 자리에서 갈아 끼운다.
+  const take=L=>{let now=false;for(const x of L||[]){const i=FIRST.findIndex(f=>f.word===x.word);if(i<0||x.cards?.length!==3||FIRST[i].cards.map(c=>c.id).join()===x.cards.map(c=>c.id).join())continue;FIRST[i].cards=x.cards;if(i===at&&word===x.word)now=true}return now}
+  size();where();let drawn=false;const start=()=>{if(!drawn){drawn=true;show(0)}};setTimeout(start,450);early.then(v=>{const now=take(v?.front);if(!drawn)start();else if(now)show(at,true)})
   // 손대기 전에는 한 바퀴만 저절로 바뀐다.
-  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||stage.getBoundingClientRect().bottom<200||!$('.pane.on',screen))return;if(++n>=FIRST.length){clearInterval(auto);return show(0)}show(n)},phone?5600:4800)}
+  if(!still&&!lite){let n=0;auto=setInterval(()=>{if(hand)return clearInterval(auto);if(document.hidden||stage.getBoundingClientRect().bottom<200||!$('.pane.on',row))return;if(++n>=FIRST.length){clearInterval(auto);return show(0)}show(n)},phone?5600:4800)}
+  // 대표로 로그인했을 때만 바꾸는 도구를 불러온다. 단추를 숨기는 것은 보안이 아니다. 저장할 때 서버가 대표인지 다시 확인한다.
+  const role=async()=>{
+   if(window.gpRole!=='owner'){boss?.off();boss=null;return}
+   if(boss)return;stop();try{const m=await import('/maker/app/home-front.mjs');if(boss||window.gpRole!=='owner')return;boss=await m.edit({cards,row,list:()=>FIRST,apply:v=>{if(take(v))show(at,true)}});if(boss)boss.at(word===FIRST[at].word?at:-1)}catch{boss=null}
+  }
+  addEventListener('gp-role',role);if(window.gpRole)role()
   return stop
  }
 

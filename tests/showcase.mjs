@@ -45,4 +45,18 @@ assert.deepEqual(mendPhones([{id:'사라진견본',label:'가'},{id:'gym',label:
 r=await send({method:'GET',query:{hot:'start'}});assert.equal(r.code,200);assert.deepEqual(Object.keys(r.body),['ids','phones','order']);assert.match(r.head['cache-control'],/s-maxage=60/)
 r=await send({method:'GET',query:{hot:'edit'}});assert.equal(r.code,403);assert.match(r.head['cache-control'],/no-store/)
 for(const body of [{action:'hot.phones',phones:four},{action:'hot.order',ids:all}]){r=await send({method:'POST',headers:{host:'gujo.me',origin:'https://gujo.me','content-type':'application/json'},body});assert.equal(r.code,401)}
+// 메인 첫 화면: 업종마다 대표 견본 세 자리. 누구나 읽고 대표만 바꾼다
+const {FRONT,FRONT_SEATS,wide,fairFront,mendFront}=await import('../studio/showcase.mjs'),{frontList}=await import('../studio/hot.mjs'),{assets}=await import('../studio/site/assets.mjs'),files=assets()
+for(const t of await catalog())if(CARDS[t.id]){assert.equal(wide(t.id),t.thumbs.pc,t.id);assert(files[wide(t.id).slice(1)],'견본 첫 화면 그림이 없습니다: '+wide(t.id))}
+for(const [w,ink,ids] of FRONT){assert(fairFront(w,ids),w);assert.match(ink,/^#[0-9a-f]{6}$/)}assert.equal(new Set(FRONT.map(x=>x[0])).size,FRONT.length)
+let f=(await frontList()).front;assert.deepEqual(f,mendFront(null));assert.deepEqual(f.map(x=>x.word),FRONT.map(x=>x[0]));assert(f.every(x=>x.cards.length===FRONT_SEATS&&x.cards.every(c=>c.name&&c.type&&c.img)))
+const [w1,w2]=FRONT.map(x=>x[0]),three=['bike','gauge','pension-01']
+await assert.rejects(hotAction(guest,{action:'hot.front',word:w1,ids:three}),e=>e.status===403)
+for(const [w,ids] of [[w1,null],[w1,three.slice(1)],[w1,[...three,'gym']],[w1,['bike','bike','gym']],[w1,['constructor','gym','bike']],[w1,[{},'gym','bike']],['없는업종',three],['__proto__',three],[undefined,three]])await assert.rejects(hotAction(owner,{action:'hot.front',word:w,ids}),e=>e.status===400)
+await Promise.all([hotAction(owner,{action:'hot.front',word:w1,ids:three}),hotAction(owner,{action:'hot.front',word:w2,ids:['gym','hair','nail']})])
+f=(await frontList()).front;assert.deepEqual(f[0].cards.map(c=>c.id),three);assert.deepEqual(f[1].cards.map(c=>c.id),['gym','hair','nail'],'두 업종을 함께 바꾸면 하나가 지워집니다.');assert.deepEqual(f[2].cards.map(c=>c.id),FRONT[2][2])
+assert.deepEqual(mendFront({[w1]:['bike','사라진견본','bike']})[0].cards.map(c=>c.id),['bike',...FRONT[0][2].slice(0,2)])
+r=await send({method:'GET',query:{hot:'front'}});assert.equal(r.code,200);assert.deepEqual(Object.keys(r.body),['front']);assert.match(r.head['cache-control'],/s-maxage=60/);assert(!JSON.stringify(r.body).includes('"by"'))
+r=await send({method:'GET',query:{hot:'front-edit'}});assert.equal(r.code,403);assert.match(r.head['cache-control'],/no-store/)
+r=await send({method:'POST',headers:{host:'gujo.me',origin:'https://gujo.me','content-type':'application/json'},body:{action:'hot.front',word:w1,ids:three}});assert.equal(r.code,401)
 console.log('PASS 지금 뜨는 HOT '+HOT.length+'자리, 견본 '+SAMPLES.length+'종 카테고리 '+GROUPS.filter(g=>g.ids.length).length+'개, 대표만 변경')

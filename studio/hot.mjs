@@ -1,7 +1,7 @@
-// '지금 뜨는 HOT' 다섯 자리, 만들기 첫 화면의 휴대폰 네 자리와 디자인 순서 저장. 누구나 읽고, 바꾸는 것은 대표만 한다. 바꾼 기록은 최근 30번까지 남긴다.
+// '지금 뜨는 HOT' 다섯 자리, 만들기 첫 화면의 휴대폰 네 자리와 디자인 순서, 메인 첫 화면의 업종별 대표 견본 저장. 누구나 읽고, 바꾸는 것은 대표만 한다. 바꾼 기록은 최근 30번까지 남긴다.
 import {read,change} from './database.mjs'
 import {check,digest} from './workflow.mjs'
-import {fair,mend,fairPhones,mendPhones,phoneName,arrange} from './showcase.mjs'
+import {fair,mend,fairPhones,mendPhones,phoneName,arrange,fairFront,mendFront} from './showcase.mjs'
 import {catalog} from './site/catalog.mjs'
 const KEY=k=>'doc-'+digest('showcase|'+k),load=async k=>(await read(KEY(k))).value
 const keep=(k,data,u)=>change(old=>({value:{...data,log:[{...data,by:u.id,at:new Date().toISOString()},...(old?.log||[])].slice(0,30)}}),KEY(k))
@@ -11,6 +11,8 @@ export async function startList(){
  const [hot,phones,order,all]=await Promise.all([hotList(),load('phones'),load('order'),catalog()])
  return {ids:hot,phones:mendPhones(phones?.phones),order:arrange(order?.ids,all.map(t=>t.id))}
 }
+// 메인 첫 화면: 업종마다 대표 견본 세 가지
+export async function frontList(){return {front:mendFront((await load('front'))?.front)}}
 export async function hotAction(u,b){
  check(u.role==='owner','대표 전용입니다.',403)
  if(b.action==='hot.phones'){
@@ -21,6 +23,12 @@ export async function hotAction(u,b){
   const have=(await catalog()).map(t=>t.id),ids=b.ids
   check(Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(x=>have.includes(x)),'디자인 목록이 바뀌었어요. 새로고침한 뒤 다시 옮겨 주세요.')
   const order=arrange(ids,have);await keep('order',{ids:order},u);return {order}
+ }
+ if(b.action==='hot.front'){
+  check(fairFront(b.word,b.ids),'업종과 견본 세 개를 다시 골라 주세요.')
+  // 다른 업종을 동시에 바꿔도 서로 지우지 않게, 저장하는 순간의 값에 이 업종만 얹는다.
+  await change(old=>({value:{front:{...old?.front,[b.word]:b.ids},log:[{word:b.word,ids:b.ids,by:u.id,at:new Date().toISOString()},...(old?.log||[])].slice(0,30)}}),KEY('front'))
+  return frontList()
  }
  check(b.action==='hot.save'&&fair(b.ids),'견본 다섯 개를 다시 골라 주세요.')
  await keep('hot',{ids:b.ids},u)

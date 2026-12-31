@@ -66,7 +66,7 @@ async function route(){
   const said=(()=>{try{return decodeURIComponent(more.join('/'))}catch{return ''}})().trim().slice(0,id==='url'?300:40)
   if(id){W=blank();at=''
    if(id==='url'){W.way='url';W.url=said;W.step='url';W.go=said?'url':''}
-   else if(id==='pick'){const v=(()=>{try{return decodeURIComponent(more.slice(1).join('/'))}catch{return ''}})().trim().slice(0,40),x=templates.find(x=>x.id===more[0]&&x.engine===2);W.industry=v;if(x)W.tpl=x.id;if(v)W.go='trade'} // 메인에서 본 시안과 업종을 함께 가져온다
+   else if(id==='pick'){const v=(()=>{try{return decodeURIComponent(more.slice(1).join('/'))}catch{return ''}})().trim().slice(0,40),x=templates.find(x=>x.id===more[0]&&x.engine===2);W.industry=v;if(x)W.tpl=x.id;if(v)W.go=x?'pick':'trade'} // 메인에서 디자인을 고르고 왔으면 업종과 함께 가져와 바로 가게 이름을 묻는다
    else if(id==='trade'||id==='sample'){W.industry=said;if(said)W.go='trade';else if(id==='sample')at='designs'}
    else{const t=templates.find(t=>t.id===id&&t.engine===2),old=await backW();if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.industry=old?.industry||'';W.step='trade'}catch{}}
    history.replaceState(null,'','#/new')
@@ -178,7 +178,7 @@ function back(){if(W.step==='name')readInfo();W.step=W.step==='photos'?'name':W.
 const mark=()=>{const s=history.state?.gp;if(s!==W.step)history[s?'pushState':'replaceState']({gp:W.step},'','#/new')}
 addEventListener('popstate',e=>{const s=e.state?.gp;if(!s||!W||editor||!/^#\/new\/?$/.test(location.hash))return;if(W.step==='name')readInfo();if(s==='name'&&!(W.pkg&&pack())||s==='tpl'&&!pack())return wizard();W.step=s;if(s==='tpl')W.way='sample';wizard()})
 // 적고 온 업종, 주소, 로그인 때문에 멈춘 일을 이어서 한다.
-async function onward(){const go=W.go;W.go='';if(go==='trade')return seeDesigns();wizard();if(go==='url'&&W.step==='url'&&!W.refer)study();if(go==='create'&&W.step==='name'&&!guest())create()}
+async function onward(){const go=W.go;W.go='';if(go==='trade')return seeDesigns();if(go==='pick'){await choose(W.tpl);return W.step==='way'?seeDesigns():undefined}wizard();if(go==='url'&&W.step==='url'&&!W.refer)study();if(go==='create'&&W.step==='name'&&!guest())create()}
 async function seeDesigns(){try{W.way='sample';W.refer=null;if(!await known(true))return;W.step='tpl';wizard()}catch(e){toast(e.message)}}
 // 디자인을 골랐다. 업종을 이미 알면 바로 가게 이름으로, 모르면 업종만 한 번 묻는다.
 async function choose(id){try{Object.assign(W,{way:'sample',refer:null,fail:null,tpl:id,pkg:await pkgOf(id)});if(fitPaper(W.pkg,W.bg)!==W.bg)W.bg='';if(!W.industry.trim()){W.step='trade';return wizard()}if(!await known())return;W.step='name';wizard()}catch(e){toast(e.message)}}
