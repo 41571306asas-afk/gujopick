@@ -76,9 +76,19 @@ export function runtime(win){
  // 시세판: 칸보다 내용이 길 때만 흐르게 한다. 움직임을 끈 기기에서는 직접 넘겨 본다.
  if(motion)$('[data-flow]').forEach(box=>{
   const cols=$('ul',box),side=win.getComputedStyle(box).flexDirection==='column'
+  // 낱말 띠는 넓은 화면에서도 끊기지 않게 화면 폭만큼 먼저 채운다
+  if(box.dataset.flow==='fill')cols.forEach(u=>{const L=[...u.children];for(let i=0;L.length&&u.scrollWidth<box.clientWidth+80&&i<6;i++)L.forEach(x=>{const c=x.cloneNode(true);c.setAttribute('aria-hidden','true');u.append(c)})})
   if(!cols.every(u=>side?u.scrollWidth>box.clientWidth:u.scrollHeight>540))return
   cols.forEach(u=>{const n=u.children.length;[...u.children].forEach(x=>{const c=x.cloneNode(true);c.setAttribute('aria-hidden','true');u.append(c)});u.style.setProperty('--t',n*4.5+'s')});box.classList.add('run')
  })
+ // 참고한 화면에서 저절로 넘어가던 줄: 화면에 보일 때만 한 칸씩 넘기고, 만지거나 가리키는 동안은 멈춘다
+ if(motion)$('[data-x~=auto]').forEach(box=>{
+  const u=$('ul',box).find(x=>!x.closest('[data-flow]')&&x.scrollWidth>x.clientWidth+40);if(!u||u.children.length<3)return
+  let over=false,free=0;const wait=()=>free=Date.now()+8000;u.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')over=true});u.addEventListener('pointerleave',()=>over=false);u.addEventListener('focusin',()=>over=true);u.addEventListener('focusout',()=>over=false);for(const k of ['touchstart','wheel','pointerdown'])box.addEventListener(k,wait,{passive:true})
+  win.setInterval(()=>{const r=u.getBoundingClientRect();if(over||d.hidden||Date.now()<free||r.bottom<120||r.top>win.innerHeight-120)return;const w=u.children[1].offsetLeft-u.children[0].offsetLeft,end=u.scrollWidth-u.clientWidth-4;u.scrollTo({left:u.scrollLeft>=end?0:u.scrollLeft+w,behavior:'smooth'})},3400)
+ })
+ // 첫 화면을 지나면 아래에 떠오르고, 문의 칸과 맨 아래에서는 비켜 주는 두 단추
+ $('[data-fp]').forEach(n=>{const top=d.querySelector('.hero'),off=[d.querySelector('.foot'),d.querySelector('form[data-lead]')].filter(Boolean),see=()=>{const h=win.innerHeight;n.classList.toggle('on',(!top||top.getBoundingClientRect().bottom<h*.72)&&!off.some(x=>{const r=x.getBoundingClientRect();return r.top<h-70&&r.bottom>h*.3}))};win.addEventListener('scroll',see,{passive:true});see()})
  $('[data-compare]').forEach(f=>{const r=f.querySelector('input');if(r)r.oninput=()=>f.style.setProperty('--at',r.value+'%')})
  $('form[data-lead]').forEach(form=>{
   const msg=form.querySelector('.q-msg'),btn=form.querySelector('button[type=submit]'),say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad)}

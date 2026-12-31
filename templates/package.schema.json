@@ -163,6 +163,7 @@
            "open",
            "plain",
            "trade",
+           "flow",
            "lookup",
            "shop",
            "slip",
@@ -300,6 +301,7 @@
          "variant": {
           "enum": [
            "tape",
+           "words",
            "flow"
           ]
          },
@@ -354,6 +356,7 @@
            "round",
            "grade",
            "poster",
+           "roll",
            "grid",
            "list"
           ]
@@ -398,6 +401,31 @@
            },
            "image": {
             "description": "과정 사진 4:5 · hero, process, store, product, product2, product3, scene1, scene2, scene3, detail 또는 올린 사진"
+           }
+          }
+         }
+        }
+       },
+       {
+        "properties": {
+         "type": {
+          "const": "feats"
+         },
+         "variant": {
+          "enum": [
+           "grid"
+          ]
+         },
+         "d": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string",
+            "description": "제목 · 최대 40자"
+           },
+           "body": {
+            "type": "string",
+            "description": "설명 · 최대 90자"
            }
           }
          }
@@ -567,6 +595,7 @@
          "variant": {
           "enum": [
            "chat",
+           "cards",
            "fold"
           ]
          },
@@ -632,6 +661,8 @@
           "enum": [
            "slides",
            "card",
+           "cut",
+           "twin",
            "band"
           ]
          },
@@ -649,6 +680,19 @@
            "cta": {
             "type": "object",
             "description": "버튼",
+            "properties": {
+             "label": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "to": {
+              "type": "string"
+             }
+            }
+           },
+           "cta2": {
+            "type": "object",
+            "description": "둘째 버튼",
             "properties": {
              "label": {
               "type": "string",
