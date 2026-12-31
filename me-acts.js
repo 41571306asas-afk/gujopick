@@ -652,6 +652,165 @@ acts.develop=(host,d,S)=>{
  return {swing:(a,c)=>{x=clamp(x+a,-90,90);swing(a,c)}}
 }
 
+/* ───── 손끝 화보 ─────
+   손가락을 좌우로 문지르면 사람이 돌면서 옷, 색, 글자, 소품이 함께 바뀐다.
+   사진 한 장씩을 얕은 부조로 세워 돌리고, 앞·옆·뒤 사진이 있으면 그 사진으로 실제로 한 바퀴를 돈다 */
+list.turn=['손끝 화보','문지르면 돌면서 옷이 바뀌어요'];css.push(`
+.a-turn{--fg:#111;--bg:#f3f1ec;--gm:#111;--on:#fff;background:var(--bg);color:var(--fg);transition:background .5s}
+.a-turn .st{position:relative;height:var(--h);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-4px}.a-turn .st:active{cursor:grabbing}
+.a-turn .st canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.a-turn .st .tr{opacity:.4}
+.a-turn .hd{position:absolute;z-index:2;left:calc(var(--u)*22);right:calc(var(--u)*22);top:calc(var(--u)*22);display:flex;justify-content:space-between;align-items:baseline;gap:16px;pointer-events:none;transition:color .2s}.a-turn .hd h1{font-size:calc(var(--u)*21);font-weight:800;letter-spacing:-.05em;line-height:1.2;white-space:nowrap}.a-turn .hd p{font-size:calc(var(--u)*13.500);font-weight:600;text-align:right;line-height:1.35}
+.a-turn .ft{position:absolute;z-index:2;left:calc(var(--u)*22);right:calc(var(--u)*22);bottom:calc(var(--u)*20);transition:color .2s}
+.a-turn .nm{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none}.a-turn .nm b{display:block;font-size:calc(var(--u)*25);font-weight:800;letter-spacing:-.05em;line-height:1.15}.a-turn .nm span{display:block;font-size:calc(var(--u)*15);font-weight:600;margin-top:calc(var(--u)*3);font-variant-numeric:tabular-nums;min-height:1.45em}
+.a-turn .dt{display:flex;gap:calc(var(--u)*2);margin-right:calc(var(--u)*-9);pointer-events:auto}.a-turn .dt button{width:calc(var(--u)*32);height:calc(var(--u)*44);display:grid;place-items:center}.a-turn .dt i{display:block;width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:var(--d);box-shadow:0 0 0 1.500px var(--bg),0 0 0 2.500px color-mix(in srgb,var(--fg) 45%,transparent);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}.a-turn .dt [aria-current=true] i{transform:scale(1.42)}
+.a-turn .ct{display:block;width:100%;margin-top:calc(var(--u)*13);height:calc(var(--u)*56);border-radius:calc(var(--u)*28);background:var(--fg);color:var(--on);text-align:center;font-weight:750;font-size:calc(var(--u)*17);transition:background .4s,color .4s,transform .2s}.a-turn .ct:active{transform:scale(.98)}
+.a-turn .in{position:relative;background:#fff;color:#111;padding:calc(var(--u)*44) calc(var(--u)*22) calc(var(--u)*10)}.a-turn .in ul{list-style:none}
+.a-turn .in li button{display:grid;grid-template-columns:calc(var(--u)*26) 1fr auto;align-items:center;width:100%;padding:calc(var(--u)*17) 0;border-bottom:1px solid #e4e4e2;font-size:calc(var(--u)*18);font-weight:700}.a-turn .in li i{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:var(--d);box-shadow:0 0 0 1px rgba(0,0,0,.16)}.a-turn .in li span{font-weight:600;font-variant-numeric:tabular-nums}
+.a-turn .lk{display:flex;flex-direction:column;gap:calc(var(--u)*10);margin-top:calc(var(--u)*30)}.a-turn .lk button{display:flex;align-items:center;gap:calc(var(--u)*13);min-height:calc(var(--u)*62);padding:calc(var(--u)*9) calc(var(--u)*18) calc(var(--u)*9) calc(var(--u)*9);background:#f4f4f2;border-radius:calc(var(--u)*16);font-size:calc(var(--u)*16);font-weight:700}.a-turn .lk button:not(:has(img)){padding-left:calc(var(--u)*18)}.a-turn .lk img{width:calc(var(--u)*46);height:calc(var(--u)*46);border-radius:calc(var(--u)*11);object-fit:cover}.a-turn .lk svg{margin-left:auto;opacity:.5;width:1.2em;height:1.2em}
+.a-turn .sn{display:flex;justify-content:center;gap:calc(var(--u)*10);padding:calc(var(--u)*24) 0 0}.a-turn .sn button{min-width:calc(var(--u)*48);height:calc(var(--u)*48);display:grid;place-items:center;font-weight:700;font-size:calc(var(--u)*14);padding:0 8px}.a-turn .sn img{width:calc(var(--u)*27);height:calc(var(--u)*27)}
+`)
+used.turn=['blackhan']
+// 민무늬 배경에서 찍은 사진은 사람이나 물건만 남긴다. 줄마다 왼쪽 끝과 오른쪽 끝 색을 이어 배경을 짐작하고, 가장자리에서 이어진 배경만 지운다
+const lift3d=(i,max)=>{const k=Math.min(1,max/i.height,1100/i.width),w=Math.max(8,Math.round(i.width*k)),h=Math.max(8,Math.round(i.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h)
+ let q;try{q=g.getImageData(0,0,w,h)}catch{return {c,w,h,x:0,y:0,bw:w,bh:h,flat:true}}
+ const a=q.data;let clear=0;for(let p=3;p<a.length;p+=4*37)if(a[p]<20)clear++
+ let flat=false
+ if(clear<a.length/4/37*.02){
+  const E=Math.max(2,Math.round(w*.02)),L=new Float32Array(h*3),R=new Float32Array(h*3);for(let y=0;y<h;y++)for(let x=0;x<E;x++){const p=(y*w+x)*4,r=(y*w+w-1-x)*4;for(let n=0;n<3;n++){L[y*3+n]+=a[p+n]/E;R[y*3+n]+=a[r+n]/E}}
+  // 양옆 가장자리가 고르지 않으면 배경이 있는 사진이다. 그대로 네모 사진으로 세운다
+  let rough=0;for(let y=2;y<h;y++)for(let n=0;n<3;n++)rough+=Math.abs(L[y*3+n]-L[(y-2)*3+n])+Math.abs(R[y*3+n]-R[(y-2)*3+n]);rough/=h*6;flat=rough>2.6
+  if(!flat){const D=new Float32Array(w*h),Dl=new Float32Array(w*h),Dc=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,t=x/w,d0=a[p]-mix(L[y*3],R[y*3],t),d1=a[p+1]-mix(L[y*3+1],R[y*3+1],t),d2=a[p+2]-mix(L[y*3+2],R[y*3+2],t),l=.3*d0+.59*d1+.11*d2;Dl[y*w+x]=l;Dc[y*w+x]=Math.hypot((d0-l)*1.3,(d2-l)*1.1);D[y*w+x]=Math.hypot(Dc[y*w+x],l*(l<0?.15:.42))}
+   const T=7.5,seen=new Uint8Array(w*h),s=[];for(let x=0;x<w;x++)s.push(x);for(let y=0;y<h;y++)s.push(y*w,y*w+w-1);for(let x=0;x<w;x++)if(D[(h-1)*w+x]<T)s.push((h-1)*w+x)
+   while(s.length){const p=s.pop();if(seen[p]||D[p]>=T)continue;seen[p]=1;const x=p%w;if(x)s.push(p-1);if(x<w-1)s.push(p+1);if(p>=w)s.push(p-w);if(p<w*(h-1))s.push(p+w)}
+   // 잔구멍을 메우고 떨어진 조각을 버린다. 그래도 너덜너덜하면(흰 배경에 흰옷처럼) 지우지 않고 네모 사진으로 쓴다
+   const grow=(m,v,R)=>{for(const [A,B,sa,sb] of [[h,w,w,1],[w,h,1,w]]){const o=m.slice();for(let i=0;i<A;i++){let n=-1e9;for(let j=0;j<B;j++){const p=i*sa+j*sb;if(o[p]===v)n=j;if(j-n<=R)m[p]=v}n=1e9;for(let j=B;j--;){const p=i*sa+j*sb;if(o[p]===v)n=j;if(n-j<=R)m[p]=v}}}};grow(seen,0,3);grow(seen,1,3)
+   const id=new Int32Array(w*h),size=[0];for(let p0=0;p0<w*h;p0++){if(seen[p0]||id[p0])continue;const k=size.length;let c=0;s.push(p0);id[p0]=k;while(s.length){const p=s.pop(),x=p%w;c++;for(const z of [x?p-1:-1,x<w-1?p+1:-1,p>=w?p-w:-1,p<w*(h-1)?p+w:-1])if(z>=0&&!seen[z]&&!id[z]){id[z]=k;s.push(z)}}size.push(c)}
+   const most=Math.max(...size);let area=0,rim=0;for(let p=0;p<w*h;p++){if(!seen[p]&&size[id[p]]<most*.05)seen[p]=1;if(!seen[p]){area++;if(p%w===0||p<w||seen[p-1]||seen[p+1]||seen[p-w]||seen[p+w])rim++}}
+   flat=area<w*h*.03||rim/Math.sqrt(area)>10.5
+   // 가장자리는 부드럽게. 발밑의 바닥 그림자는 배경째 남기지 않고 투명한 그림자로 바꾼다
+   if(!flat){let t0=h,t1=0;for(let p=0;p<w*h;p++)if(!seen[p]){const y=p/w|0;if(y<t0)t0=y;if(y>t1)t1=y}
+    const low=t1-(t1-t0)*.13,M=new Float32Array(w*h),N=new Float32Array(w*h);for(let p=0;p<w*h;p++)M[p]=seen[p]?0:1
+    const shade=p=>p/w>low&&Dc[p]<11&&Dl[p]<0&&Dl[p]>-64;for(let p=0;p<w*h;p++)if(M[p]&&shade(p))M[p]=0
+    for(let k=0;k<2;k++){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;N[p]=(M[p]*2+M[x?p-1:p]+M[x<w-1?p+1:p])/4}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;M[p]=(N[p]*2+N[y?p-w:p]+N[y<h-1?p+w:p])/4}}
+    for(let p=0;p<w*h;p++){const m=clamp((M[p]-.54)/.42);if(m<1&&!seen[p]&&shade(p)){const k=Math.min(.42,-Dl[p]/150)*(1-m);a[p*4]=a[p*4]*m;a[p*4+1]=a[p*4+1]*m;a[p*4+2]=a[p*4+2]*m;a[p*4+3]=255*Math.max(m,k)}else a[p*4+3]=255*m}}
+   if(!flat)g.putImageData(q,0,0)}}
+ let x0=w,x1=0,y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0)return {c,w,h,x:0,y:0,bw:w,bh:h,flat:true}
+ let foot=0;for(let x=x0;x<=x1;x++)if(a[(Math.max(y0,y1-2)*w+x)*4+3]>60)foot++
+ return {c,w,h,x:x0,y:y0,bw:x1-x0+1,bh:y1-y0+1,flat,cut:y1>h-4&&foot>(x1-x0)*.42,data:a}}
+acts.turn=(host,d,S)=>{
+ const o=read(d),T=said(d,'turn',o),G=o.gallery.length?o.gallery:pics(o),rows=o.menu.flatMap(m=>m.rows),form=o.forms[0]||o.goods[0]||o.links[0],round=T.way==='turn'&&G.length>1
+ // 볼거리(옷) 목록. round: 앞·옆·뒤가 한 벌, 4~6번째는 첫 화면에 나올 다른 옷
+ const own=[T.k1,T.k2,T.k3].filter(Boolean),looks=round?[...(G[3]?[{f:3,s:G[4]?4:-1,b:G[5]?5:-1,k:''}]:[]),...['',...own].map(k=>({f:0,s:1,b:G[2]?2:-1,k}))]:G.map((_,i)=>({f:i,s:-1,b:-1,k:''}))
+ const n=looks.length;looks.forEach((l,i)=>{l.label=rows[i]?.label||'';l.price=rows[i]?.price;l.prop=rows[i]?.photo||''})
+ host.innerHTML=`<section class="st" tabindex="0" role="group" aria-label="${esc(o.name)} 화보. 좌우로 문지르거나 화살표 키를 누르면 바뀝니다"><canvas class="gl" aria-hidden="true"></canvas><canvas class="tr" aria-hidden="true"></canvas><header class="hd"><h1>${esc(o.name)}</h1><p>${esc(o.job)}</p></header>
+<div class="ft"><div class="nm"><div aria-live="polite"><b></b><span></span></div><div class="dt">${n>1&&n<8?looks.map((l,i)=>`<button type="button" data-i="${i}" aria-label="${esc(l.label||(i+1)+'번째')} 보기"><i></i></button>`).join(''):''}</div></div>${form?b(form,'ct',esc(form.label)):''}</div></section>
+<section class="in"><ul>${looks.map((l,i)=>l.label?`<li><button type="button" data-i="${i}"><i></i>${esc(l.label)}<span>${won(l.price)}</span></button></li>`:'').join('')}</ul>
+<div class="lk">${o.links.map(x=>b(x,'',`${img(x.photo)}${esc(x.label)}${I.go}`)).join('')}${o.forms.slice(form===o.forms[0]?1:0).map(x=>b(x,'',esc(x.label)+I.go)).join('')}</div>${o.sns.length?`<div class="sn">${o.sns.map(x=>b(x,'',mark(x)||esc(x.label))).join('')}</div>`:''}</section>`
+ const q=s=>host.querySelector(s),st=q('.st'),cv=q('.gl'),name=q('.nm b'),cost=q('.nm span'),dots=[...host.querySelectorAll('.dt button')],items=[...host.querySelectorAll('.in li button')]
+ const gl=cv.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})
+ if(!gl){q('.gl').outerHTML=img(G[0],o.name,'no');return {}}
+ S.on2({addEventListener(){},removeEventListener(){gl.getExtension('WEBGL_lose_context')?.loseContext()}},'x',()=>{})
+ /* 그리개 셋: 바탕, 부조(사람과 소품), 입체 글자 */
+ const make=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,'precision highp float;'+f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};for(let i=0,m=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)||0;i<m;i++){const x=gl.getActiveUniform(p,i).name;u[x]=gl.getUniformLocation(p,x)}return {p,u}}
+ const cam=`uniform vec2 P;uniform vec3 M;uniform vec3 R;uniform vec3 Z;vec3 spin(vec3 v,float a){float s=sin(a),c=cos(a);return vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);}vec4 see(vec3 v){return vec4(v.x/P.x,v.y,0.,(P.y-v.z)/P.y);}`
+ const back=make('attribute vec3 a;varying vec2 v;void main(){v=a.xy*2.-1.;gl_Position=vec4(v,0.,1.);}','varying vec2 v;uniform vec3 A,B;uniform vec4 K;uniform vec2 F;void main(){vec2 q=vec2(v.x*K.x,v.y)-vec2(0.,-.1);float r=length(q)+.035*sin(atan(q.y,q.x)*5.+K.y*9.);float m=smoothstep(K.y,K.y-.012,r);vec3 c=mix(A,B,m);vec2 s=(vec2(v.x*K.x,v.y)-vec2(0.,F.x))/vec2(.36,.05);c*=1.-F.y*exp(-dot(s,s)*1.7);gl_FragColor=vec4(c,1.);}')
+ const body=make('attribute vec3 a;varying vec2 v;varying float h;uniform sampler2D H;uniform float W;uniform vec4 X;'+cam+'void main(){v=vec2(X.x>0.?a.x:1.-a.x,a.y);float e=texture2D(H,v).r;h=e;e=max(0.,e-X.z)/(1.-X.z);vec3 q=vec3((a.x-.5)*Z.x,(.5-a.y)*Z.y,e*Z.z*X.y);q=spin(q,R.x+W*(.5-a.y));float s=sin(R.y),c=cos(R.y);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);gl_Position=see(q+M);}',
+  `varying vec2 v;varying float h;uniform sampler2D I;uniform vec4 X;uniform vec4 B;uniform vec4 K;uniform vec3 C;uniform vec2 T;
+float like(vec4 t){vec3 c=t.rgb/max(t.a,.02);float y=dot(c,vec3(.299,.587,.114));return (1.-smoothstep(.034,.074,length(vec2((c.b-y)*.564,(c.r-y)*.713)-K.xy)))*step(.02,t.a);}
+vec4 tex(vec2 p){vec4 t=texture2D(I,p);if(K.w>0.&&t.a>.01){vec3 c=t.rgb/t.a;float y=dot(c,vec3(.299,.587,.114));float m=like(t);if(B.x<.002)m=(m*2.+like(texture2D(I,p+T))+like(texture2D(I,p-T))+like(texture2D(I,p+vec2(T.x,-T.y)))+like(texture2D(I,p+vec2(-T.x,T.y))))/6.;float l=y/K.z;vec3 n=mix(C*pow(l,1.45),vec3(1.),smoothstep(1.02,1.34,l)*.62);t.rgb=mix(c,clamp(n,0.,1.),m)*t.a;}return t;}
+void main(){vec4 t=vec4(0.);if(B.x>.002){for(int i=0;i<13;i++)t+=tex(v+vec2((float(i)-6.)*.1667*B.x,0.));t/=13.;}else t=tex(v);t.rgb*=mix(1.,.9+.22*h,B.z)*B.w;gl_FragColor=t*B.y;}`)
+ const word=make('attribute vec3 a;varying vec2 v;varying float l;'+cam+'void main(){v=a.xy;l=a.z;vec3 q=vec3((a.x-.5)*Z.x,(.5-a.y)*Z.y,(a.z-.5)*Z.z);float s=sin(R.y),c=cos(R.y);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);q=spin(q,R.x);gl_Position=see(q+M);}','varying vec2 v;varying float l;uniform sampler2D I;uniform vec3 C,E;uniform float A;void main(){vec4 t=texture2D(I,v);vec3 c=l>.97?mix(E*.82,C,t.r):E*(.72+.3*l);gl_FragColor=vec4(c,1.)*(l>.97?t.a:t.g)*A;}')
+ const mesh=(d,k)=>{const x=gl.createBuffer(),y=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,x);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,y);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(k),gl.STATIC_DRAW);return {x,y,n:k.length}}
+ const net=(c,r)=>{const d=[],k=[];for(let y=0;y<=r;y++)for(let x=0;x<=c;x++)d.push(x/c,y/r,0);for(let y=0;y<r;y++)for(let x=0;x<c;x++){const p=y*(c+1)+x;k.push(p,p+1,p+c+1,p+1,p+c+2,p+c+1)}return mesh(d,k)}
+ const LAY=28,many=net(40,96),few=net(26,36),one=net(1,1),pile=(()=>{const d=[],k=[];for(let i=0;i<LAY;i++){const p=i*4,z=i/(LAY-1);d.push(0,0,z,1,0,z,0,1,z,1,1,z);k.push(p,p+1,p+2,p+1,p+3,p+2)}return mesh(d,k)})()
+ gl.enableVertexAttribArray(0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ const tex=c=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t}
+ // 사진 한 장 → 여백을 둔 그림, 두께 그림, 옷 색
+ const solid=(i,max)=>{const s=lift3d(i,max),pad=Math.round(Math.max(10,s.bw*.2)),w=s.bw+pad*2,h=s.bh+8,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(s.c,s.x,s.y,s.bw,s.bh,pad,4,s.bw,s.bh)
+  const W=48,H=96,m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,W,H);const q=g.getImageData(0,0,W,H),a=q.data,dx=w/W/h,dy=1/H,dd=Math.hypot(dx,dy),D=new Float32Array(W*H);for(let p=0;p<D.length;p++)D[p]=a[p*4+3]>110?9:0
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(D[p])D[p]=Math.min(D[p],(x?D[p-1]:0)+dx,(y?D[p-W]:0)+dy,(x&&y?D[p-W-1]:0)+dd,(x<W-1&&y?D[p-W+1]:0)+dd)}
+  for(let y=H;y--;)for(let x=W;x--;){const p=y*W+x;if(D[p])D[p]=Math.min(D[p],(x<W-1?D[p+1]:0)+dx,(y<H-1?D[p+W]:s.cut?9:0)+dy,(x<W-1&&y<H-1?D[p+W+1]:9)+dd,(x&&y<H-1?D[p+W-1]:9)+dd)}
+  const rad=.085;for(let p=0;p<D.length;p++){const e=s.flat?0:Math.sqrt(Math.max(0,1-(1-Math.min(1,D[p]/rad))**2))*255;a[p*4]=a[p*4+1]=a[p*4+2]=e;a[p*4+3]=255}g.putImageData(q,0,0);const z=document.createElement('canvas');z.width=W;z.height=H;const zg=z.getContext('2d');zg.filter='blur(1.2px)';zg.drawImage(m,0,0)
+  // 옷 색: 살색과 무채색을 뺀 나머지 가운데 가장 넓은 색
+  let key=null;if(s.data){const bin=new Map(),A=s.data;let all=0;for(let y=s.y;y<s.y+s.bh;y+=3)for(let x=s.x;x<s.x+s.bw;x+=3){const p=(y*s.w+x)*4;if(A[p+3]<250)continue;all++;const Y=(.299*A[p]+.587*A[p+1]+.114*A[p+2])/255,U=(A[p+2]/255-Y)*.564,V=(A[p]/255-Y)*.713;if(Math.hypot(U,V)<.028||V>.03&&U<.01||Y<.12)continue;const k=Math.round(U*50)+','+Math.round(V*50),b=bin.get(k)||{n:0,u:0,v:0,y:[]};b.n++;b.u+=U;b.v+=V;b.y.push(Y);bin.set(k,b)}
+   const B=[...bin.values()].sort((a,b)=>b.n-a.n)[0];if(B&&B.n>all*.13){B.y.sort((a,b)=>a-b);key=[B.u/B.n,B.v/B.n,B.y[B.y.length*.7|0]]}}
+  return {t:tex(c),h:tex(z),px:[1.7/w,1.7/h],r:w/h,full:s.bh/h,key,cut:s.cut&&!s.flat,flat:s.flat}}
+ const Ph=[],Pr=[];let ready=0,fontOn=false
+ const top=()=>Math.min(1300,Math.round(S.h*Math.min(2,devicePixelRatio||1)*.86))
+ const need=[...new Set(looks.flatMap(l=>[l.f,l.s,l.b]).filter(i=>i>=0))]
+ // 첫 화면에 나올 사진부터 하나씩 준비한다. 한꺼번에 하면 휴대폰이 멈칫한다
+ ;(async()=>{for(const i of need.sort((a,b)=>(a===looks[0].f?-1:0)-(b===looks[0].f?-1:0))){const m=await load(G[i]);if(S.dead)return;if(m)Ph[i]=solid(m,top());ready++;if(i===looks[0].f)paintUI(true);await new Promise(r=>setTimeout(r,16))}
+  for(let i=0;i<n;i++)if(looks[i].prop){const same=looks.findIndex(l=>l.prop===looks[i].prop);if(same<i){Pr[i]=Pr[same];continue}const m=await load(looks[i].prop);if(S.dead)return;if(m)Pr[i]=solid(m,460);await new Promise(r=>setTimeout(r,16))}
+  paintUI(true)})()
+ /* 색: 옷 색에서 가장 먼 바탕색을 고른다 */
+ const hue=h=>{const [r,g,b]=rgb(h),M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m;return c<18?-1:((M===r?(g-b)/c:M===g?2+(b-r)/c:4+(r-g)/c)*60+360)%360}
+ // 옷 색마다 잘 붙는 바탕색을 앞에서부터 고르고, 바로 앞 옷과 같은 바탕은 건너뛴다
+ const wall=(h,last)=>(h<20||h>=325?['#0d7a53','#1f5cff']:h<75?['#1f5cff','#7a45f0']:h<175?['#ff5b34','#ff8fbb']:h<235?['#ff5b34','#ffcb2b']:['#ffcb2b','#0d7a53']).find(x=>x!==last),keyHex=k=>{const [u,v,y]=k,m=Math.max(1,.085/Math.hypot(u,v)),b=y+u*m/.564,r=y+v*m/.713,g=(y-.299*r-.114*b)/.587;return hexOf([r*255,g*255,b*255])}
+ const dye=()=>{let last='';looks.forEach((l,i)=>{const base=Ph[l.f]?.key,c=l.k||(base?keyHex(base):''),h=c?hue(c):-1;l.c=c||'#111111';if(T.bg)l.bg=i?(i%2?blend(T.bg,'#ffffff',.0):lift(T.bg,.16)):T.bg;else if(h<0)l.bg='#f3f1ec';else last=l.bg=wall(h,last)
+  l.ink=h<0?(pale(l.bg)?'#ff4a26':'#ffffff'):lift(l.c,.08);l.fg=pale(l.bg)?'#141414':'#ffffff';l.dot=h<0?'#1a1a1a':l.c})}
+ let now=-1;const paintUI=force=>{const i=((Math.round(th)%n)+n)%n;if(i===now&&!force)return;now=i;dye();const l=looks[i];host.style.setProperty('--fg',l.fg);host.style.setProperty('--on',l.fg==='#ffffff'?l.bg:'#ffffff');host.style.setProperty('--bg',l.bg);name.textContent=l.label||o.name;cost.innerHTML=won(l.price)||'';[dots,items].forEach(a=>a.forEach(e=>{e.style.setProperty('--d',looks[e.dataset.i].dot);e.setAttribute('aria-current',+e.dataset.i===i)}))}
+ /* 글자: 한 자씩 그려 두께를 준다 */
+ const glyph=new Map(),letter=c=>{const k=c;if(glyph.has(k))return glyph.get(k);const s=224,e=document.createElement('canvas');e.width=e.height=s;const g=e.getContext('2d'),t=document.createElement('canvas');t.width=t.height=s;const j=t.getContext('2d');for(const x of [g,j]){x.font=`400 ${s*.8}px "Black Han Sans","Pretendard Variable",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round'}
+  const y=s*.53;j.fillStyle='#0f0';j.strokeStyle='#0f0';j.lineWidth=s*.075;j.strokeText(c,s/2,y);j.fillText(c,s/2,y);g.globalCompositeOperation='source-over';g.drawImage(t,0,0);g.fillStyle='#ff0';g.fillText(c,s/2,y);const o={t:tex(e)};glyph.set(k,o);return o}
+ Promise.race([document.fonts?.load?.('400 40px "Black Han Sans"',(T.w1+T.w2+T.w3+looks.map(l=>l.label).join('')||'가')),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{glyph.clear();fontOn=true})
+ // 글자 자리. 첫 화면은 세 줄로 몸 앞뒤에, 나머지는 머리 위에 둥글게
+ const chars=s=>[...String(s||'').replace(/\s/g,'')]
+ const place=i=>{const l=looks[i],A=S.w/S.h,out=[];if(!T.big)return out;const wide=Math.min(A,.62)
+  if(i===0){[[T.w1,.705,-.3],[T.w2,.17,.36],[T.w3,-.09,.4]].forEach(([s,y,z],r)=>{const c=chars(s).slice(0,6),w=Math.min(r?.19:.235,wide*1.72/Math.max(3,c.length));c.forEach((ch,k)=>out.push({ch,x:(k-(c.length-1)/2)*w*(r?1.02:1.06),y:y+Math.sin(k*2.1+r)*.014,z,s:w*1.14,r:Math.sin(k*3.7+r*2)*.07,q:k*.7+r}))})}
+  else{const c=chars(l.label.split(/[ ·,+/]/)[0]).slice(0,5),m=c.length,w=Math.min(m>2?.27:.31,wide*1.9/Math.max(2.3,m));c.forEach((ch,k)=>{const u=m>1?k/(m-1)*2-1:0;out.push({ch,x:u*(wide-w*.5)*.98,y:.76-Math.abs(u)*(m<3?.17:.21),z:-.24+Math.abs(u)*.3,s:w*1.12,r:-u*.17,q:k})})}
+  return out}
+ const spots=[[-.33,.3,.3,.3,-.5],[.36,.16,.28,.36,.55],[-.36,-.18,.42,.38,-.25],[.34,-.42,.44,.32,.4],[-.24,.02,-.42,.24,.9],[.25,.42,-.4,.22,-.8]]
+ /* 손끝 */
+ let hold=null,th=0,v=0,drag=null,free=0,auto=calm?-1:1.15,run=null,trail=[],born=0
+ const go=(i,ms=900)=>{const f=th;let to=Math.floor(th/n)*n+i;for(const c of [to-n,to+n])if(Math.abs(c-th)<Math.abs(to-th))to=c;run={f,to,t:0,ms:calm?1:ms*Math.min(2.2,Math.max(1,Math.abs(to-f)*.75))};v=0},touch=()=>{auto=-1;free=0}
+ const px=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ S.on2(st,'pointerdown',e=>{if(e.target.closest('button'))return;const [x,y]=px(e);touch();run=null;drag={x,y,id:e.pointerId,t:performance.now(),m:0};if(e.pointerType==='mouse')st.setPointerCapture?.(e.pointerId);trail.push({x,y,a:1,s:1})})
+ S.on2(window,'pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=px(e),dx=x-drag.x,t=performance.now();drag.m+=Math.abs(dx);th+=dx/(S.w*.92);v=mix(v,dx/(S.w*.92)/Math.max(.008,(t-drag.t)/1000),.4);drag.x=x;drag.y=y;drag.t=t;trail.push({x,y,a:1})},{passive:true})
+ for(const k of ['pointerup','pointercancel'])S.on2(window,k,e=>{if(!drag||e.pointerId!==drag.id)return;if(performance.now()-drag.t>90)v=0;if(k==='pointerup'&&drag.m<6)run=null,v=1.5;drag=null;v=clamp(v,-5,5);S.buzz(8)})
+ S.on2(st,'keydown',e=>{if(e.target!==st)return;const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();touch();go((((Math.round(th)+k)%n)+n)%n,700)})
+ S.on2(host,'click',e=>{const x=e.target.closest('[data-i]');if(!x)return;touch();if(x.closest('.in'))S.sc.scrollTo({top:S.top(st),behavior:'smooth'});go(+x.dataset.i)})
+ /* 그리기 */
+ const wire=canvas(q('.tr'),S);S.size(()=>{const r=Math.min(2,devicePixelRatio||1);cv.width=Math.round(st.clientWidth*r);cv.height=Math.round(S.h*r);gl.viewport(0,0,cv.width,cv.height)})
+ const c3=h=>rgb(h).map(x=>x/255),D=3.3,use=(p,m)=>{gl.useProgram(p.p);gl.bindBuffer(gl.ARRAY_BUFFER,m.x);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.y);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)},cast=(i,t,u)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u,i)}
+ const relief=(m,f,o)=>{const u=body.u;cast(0,f.t,u.I);cast(1,f.h,u.H);gl.uniform2f(u.P,S.w/S.h,D);gl.uniform3f(u.M,o.x,o.y,o.z||0);gl.uniform3f(u.R,o.a,o.r||0,0);const h=o.h/f.full;gl.uniform3f(u.Z,h*f.r,h,o.h*(o.d||.1));gl.uniform1f(u.W,o.w||0);const C=o.k&&f.key;gl.uniform4f(u.K,C?f.key[0]:0,C?f.key[1]:0,C?f.key[2]:1,C?1:0);gl.uniform3fv(u.C,c3(o.k||'#ffffff'));gl.uniform2f(u.T,...f.px);for(const s of o.two?(Math.cos(o.a)>0?[-1,1]:[1,-1]):[1]){gl.uniform4f(u.X,o.flip?-1:1,s,o.two?.34:0,0);gl.uniform4f(u.B,o.b||0,o.o??1,f.flat?0:1,o.two&&s*Math.cos(o.a)<0?.8:1);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}}
+ const LOW=-.62,TALL=1.21
+ // 한 바퀴를 넷으로(앞·오른쪽·뒤·왼쪽) 나누거나, 앞모습만 있으면 반 바퀴마다 다음 사진으로
+ const shot=k=>{const M=(x,m)=>((x%m)+m)%m;if(!round){const l=looks[M(k,n)];return {f:Ph[l.f],k:l.k}}
+  const i=Math.floor(k/4),r=M(k,4),A=looks[M(i,n)],B=looks[M(i+1,n)],pick=(l,s,flip)=>({f:Ph[l[s]]||null,k:l.k,flip,l,s})
+  if(!r)return pick(A,'f');if(r===1)return pick(A,'s').f?pick(A,'s'):pick(A,'f');if(r===2)return pick(B,'b').f?pick(B,'b'):pick(A,'b').f?pick(A,'b'):pick(B,'f');return pick(B,'s').f?pick(B,'s',true):pick(B,'f')}
+ const step=round?4:1,arc=round?Math.PI/2:Math.PI
+ S.loop((dt,t)=>{
+  if(!Ph[looks[0].f]){gl.clearColor(...c3('#f3f1ec'),1);gl.clear(gl.COLOR_BUFFER_BIT);return}
+  born=Math.min(1,born+dt*1.4);const was=th;let fade=dt;if(hold){[th,v,t]=hold;fade=hold.new?1/30:0;hold.new=false}
+  // 가만히 있으면 보이지 않는 손가락이 먼저 한 번씩 문질러 보인다
+  if(!hold&&auto>0&&(auto-=dt)<=0&&ready>=need.length&&!run&&!drag){run={f:Math.round(th),to:Math.round(th)+1,t:0,ms:1500,show:true};auto=3.3}
+  if(!hold&&auto<0&&!drag&&!run&&!calm&&(free+=dt)>9)auto=.01
+  if(hold);else if(run){run.t+=dt*1000;const k=clamp(run.t/run.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;th=mix(run.f,run.to,e);if(run.show&&k<.97)trail.push({x:S.w*mix(.14,.9,e),y:S.h*(.62-.1*Math.sin(e*Math.PI*2.2)),a:.9});if(k>=1)run=null;v=(th-was)/Math.max(dt,.001)}
+  else if(!drag){th+=v*dt;v*=Math.pow(.05,dt);if(Math.abs(v)<.9){const to=Math.round(th),K=46;v+=((to-th)*K-v*11)*dt}if(!isFinite(th))th=0}
+  if(!hold&&!drag&&!run&&Math.abs(v)<.002&&Math.abs(th-Math.round(th))<.001){th=Math.round(th);v=0}
+  paintUI()
+  const sway=drag||run||hold?0:Math.sin(t*1.1)*.012*(calm?0:1),at=th+sway,i0=Math.floor(at),fr=at-i0,A=looks[((i0%n)+n)%n],B=looks[(((i0+1)%n)+n)%n],asp=S.w/S.h,sp=Math.abs(v)
+  use(back,one);gl.uniform3fv(back.u.A,c3(A.bg));gl.uniform3fv(back.u.B,c3(B.bg));gl.uniform4f(back.u.K,asp,n>1?ease(clamp((fr-.2)/.37))*1.7-.06:-1,0,0);gl.uniform2f(back.u.F,LOW-.015,.2);gl.drawElements(gl.TRIANGLES,one.n,gl.UNSIGNED_SHORT,0)
+  // 글자와 소품은 지금 옷과 함께 돌아 들어오고 돌아 나간다
+  const sets=[[((i0%n)+n)%n,fr,A],[(((i0+1)%n)+n)%n,fr-1,B]].map(([i,f,l])=>({i,l,ph:f*Math.PI*2,s:ease(clamp(1.3-Math.abs(f)*5.2))*ease(born)})).filter(x=>x.s>.01&&(n>1||x.i===0&&x.ph>-1)),far=[]
+  for(const g of sets){const co=Math.cos(g.ph),si=Math.sin(g.ph),grow=1+(1-g.s)*.55
+   if(fontOn)for(const e of place(g.i)){const X=e.x*grow,Z=e.z*grow;far.push({k:'w',z:Z*co-X*si,x:X*co+Z*si,y:e.y*(1+(1-g.s)*.2)+Math.sin(t*1.3+e.q)*.006,a:g.ph+Math.sin(t*.9+e.q*1.7)*.2,r:e.r,s:e.s*(.55+.45*g.s),g,e})}
+   const f=Pr[g.i];if(f)spots.forEach((p,j)=>{const wide=clamp(asp/.46,1,1.55),X=p[0]*wide*grow,Z=p[2]*grow;far.push({k:'p',z:Z*co-X*si,x:X*co+Z*si,y:p[1]*grow+Math.sin(t*.8+j*1.9)*.014,a:g.ph+p[4]+Math.sin(t*.5+j)*.35+(1-g.s)*2.2,r:p[4]*.9+Math.sin(t*.7+j*2)*.08,h:p[3]*(.35+.65*g.s),g,f})})}
+  far.sort((a,b)=>a.z-b.z);let last='';const paint=e=>{if(e.k==='w'){if(last!=='w')use(word,pile),last='w';const u=word.u,l=e.g.l;cast(0,letter(e.e.ch).t,u.I);gl.uniform2f(u.P,asp,D);gl.uniform3f(u.M,e.x,e.y,e.z);gl.uniform3f(u.R,e.a,e.r,0);gl.uniform3f(u.Z,e.s,e.s,e.s*.34);gl.uniform3fv(u.C,c3(l.ink));gl.uniform3fv(u.E,c3(sink(l.ink,.42)));gl.uniform1f(u.A,clamp(e.g.s*3.5));gl.drawElements(gl.TRIANGLES,pile.n,gl.UNSIGNED_SHORT,0)}else{if(last!=='p')use(body,few),last='p';relief(few,e.f,{x:e.x,y:e.y,z:e.z,a:e.a,r:e.r,h:e.h,d:.12,two:true,b:Math.min(.12,sp*.03),o:clamp(e.g.s*3.5)})}}
+  far.filter(e=>e.z<0).forEach(paint)
+  // 사람. 두 사진이 겹치는 짧은 사이에는 옆으로 흐려 이어 준다
+  use(body,many);last='';const p=at*step,k0=Math.floor(p+.5),f=p-k0,edge=clamp((Math.abs(f)-.45)/.05),twist=clamp(v*.16,-.5,.5),blur=Math.min(.085,Math.max(0,sp-.25)*.022)+edge*.03*(round?1:0)
+  const man=(k,f,o)=>{const s=shot(k);if(!s.f)return;const h=TALL*(s.f.cut?1.06:1),a=clamp(f*arc,-1.5,1.5),low=s.f.cut?-1.02:LOW;relief(many,s.f,{x:0,y:low+h/2+(1-ease(born))*-.05,a:a*(round?.92:1),h,d:.085,w:twist,b:blur,o,k:s.k,flip:s.flip})}
+  if(!round)man(k0,f,1);else{const nx=k0+(f>0?1:-1),nf=f-(f>0?1:-1);if(edge>0)man(nx,nf,ease(clamp(edge*1.5)));man(k0,f,1-ease(clamp(edge*1.5-.9)))}
+  far.filter(e=>e.z>=0).forEach(paint)
+  // 손끝이 지나간 자국
+  const w2=wire;w2.clearRect(0,0,S.w,S.h);trail=trail.filter(p=>(p.a-=fade*1.7)>0).slice(-90);if(trail.length>2){w2.lineCap='round';w2.lineJoin='round';w2.strokeStyle=looks[now<0?0:now].fg;const L=[[]];for(const p of trail){if(p.s)L.push([]);L.at(-1).push(p)}for(const s of L)for(let i=2;i<s.length;i++){w2.lineWidth=1.5+s[i].a*11;w2.beginPath();w2.moveTo((s[i-2].x+s[i-1].x)/2,(s[i-2].y+s[i-1].y)/2);w2.quadraticCurveTo(s[i-1].x,s[i-1].y,(s[i-1].x+s[i].x)/2,(s[i-1].y+s[i].y)/2);w2.stroke()}}
+ })
+ paintUI(true)
+ return {play:()=>{touch();go((((Math.round(th)+1)%n)+n)%n,1300)},to:(x,w=0,t=0,p)=>{hold=[x,w,t];hold.new=true;if(p)trail.push({x:p[0],y:p[1],a:1,s:p[2]})},ready:()=>ready>=need.length&&fontOn}
+}
+
 /* ───── 고객이 바꿀 수 있는 것과 필요한 재료 ─────
    [열쇠, 종류, 이름, 기본값, 조건]  종류: t 글 · p 고르기 · n 숫자 · f 켜고 끄기 · i 그림 · d 직접 그리기 · c 색
    c의 조건은 함께 보일 추천 색. 글자로 적으면 그 고르기 칸(tone)의 색들과 한 줄에 놓인다
@@ -676,6 +835,8 @@ water:{f:[['mode','p','물 만들기','mirror',{mirror:'사진 아래에 물 만
  need:o=>[[!!o.photo,'물 위에 비칠 대표 사진','photo',1],[!!o.forms.length,'아래 단추가 될 예약이나 문의','reservation'],[o.gallery.length>1,'아래에 이어질 갤러리 사진','gallery']]},
 smash:{f:[['say','t','처음 안내','판을 세게 두드려 보세요',18],['w1','t','첫째 판 글자','하나',4],['w2','t','둘째 판 글자','둘',4],['w3','t','셋째 판 글자','셋',4],['w4','t','넷째 판 글자','넷',4],['win','t','다 깨면 나오는 글','성공!',8],['board','p','판','wood',{wood:'나무',dark:'짙은 나무',black:'먹칠한 판',red:'붉은 판'}],['belt','f','태권도 띠 보이기',false],['time','t','시간표 제목','이용 시간',12]],
  need:o=>[[!!o.forms.length,'다 깨면 나올 신청 단추','application',1],[!!o.hours.length,'시간표가 될 영업시간','hours'],[o.gallery.length>1,'아래에 이어질 갤러리 사진','gallery']]},
+turn:{f:[['bg','c','배경색','',['#f3f1ec','#ff5b34','#1f5cff','#ffcb2b','#0d7a53']],['way','p','갤러리 사진 순서','each',{each:'한 장에 옷 한 벌',turn:'앞·옆·뒤가 한 벌'}],['k1','c','같은 옷 둘째 색 (앞·옆·뒤일 때)','',['#ffd451','#ff5f7e','#a88bff','#6fb4ff']],['k2','c','같은 옷 셋째 색','',['#ff5f7e','#ffd451','#a88bff','#6fb4ff']],['k3','c','같은 옷 넷째 색','',['#a88bff','#ffd451','#ff5f7e','#6fb4ff']],['big','f','입체 글자 보이기',true],['w1','t','첫 화면 입체 글 첫 줄','손끝을',6],['w2','t','첫 화면 입체 글 둘째 줄','문질러',6],['w3','t','첫 화면 입체 글 셋째 줄','보세요',6]],
+ need:o=>[[pics(o).length>1,'돌아가며 나올 전신 사진 2장 이상 (민무늬 배경이면 사람만 남겨요)','gallery',1],[!!o.menu.length,'사진 순서대로 붙을 이름과 가격, 떠다닐 소품 사진 (메뉴판)','menuList'],[o.forms.length+o.goods.length+o.links.length>0,'아래 큰 단추가 될 문의나 링크','inquiry']]},
 develop:{f:[['bg','c','조명 색','',['#ff8a2b','#e0457a','#2f7bff','#1fa37a','#8a5cff']],['say','t','첫 화면 안내','사진을 잡고 흔들어 보세요',18],['tip','t','안내 아래 작은 글','흔들수록 빨리 떠올라요',20],['c1','t','사진 1 손글씨','',14],['c2','t','사진 2 손글씨','',14],['c3','t','사진 3 손글씨','',14],['c4','t','사진 4 손글씨','',14]],
  need:o=>[[pics(o).length>1,'떠오를 갤러리 사진 2장 이상','gallery',1],[!!o.forms.length,'아래 단추가 될 예약이나 문의','reservation'],[!!o.menu.length,'가격을 적을 메뉴판','menuList']]},
 fridge:{f:[['bg','c','냉장고 색','','tone'],['tone','p','냉장고 색','yellow',{yellow:'노랑',mint:'민트',red:'빨강',cream:'크림',navy:'남색'}],['say','t','손잡이 옆 글','열어 보세요',10]],
@@ -691,11 +852,11 @@ rest:{f:[['bg','c','배경색','','tone'],['sec','n','쉬는 시간 (초)',10,[3
 const pics=o=>o.gallery.length?o.gallery:o.photo?[o.photo]:[]
 const reel=o=>{const m=o.menu.flatMap(m=>m.rows.filter(r=>r.photo)),g=o.goods.filter(x=>x.photo);const a=[...m,...g];return a.length>2?a:[...a,...[...o.links.filter(x=>x.photo),...pics(o).map((photo,i)=>({label:'',photo}))]].slice(0,8)}
 const shelf=o=>{const g=o.goods.filter(x=>x.photo);if(g.length)return g;const m=o.menu.flatMap(m=>m.rows.map((r,i)=>({id:m.id,i:0,label:r.label,sub:r.body||'',price:r.price,photo:r.photo}))).filter(x=>x.photo);if(m.length)return m;const f=o.forms[0]||o.links[0]||{id:''};return pics(o).slice(0,3).map(photo=>({id:f.id,i:f.i||0,label:o.name,sub:o.job,price:'',photo}))}
-const inks={type:{tone:{mono:['#0a0a0b','#efeeec','#d9261c'],navy:['#10204a','#f4ecdc','#c98f3a'],green:['#0f3d2e','#eef1ea','#e4b429'],pink:['#f7a8c4','#141013','#fbe3ea']}},slot:{tone:{red:['#b3121f'],green:['#146238'],navy:['#18307c'],black:['#1c1c20'],pink:['#d64580']}},run:{tone:{lime:['#d4f522'],pink:['#ff5fa2'],sky:['#4fd8ff'],orange:['#ff8a2b']}},globe:{base:{wine:['#a8485a'],green:['#2c7a58'],navy:['#33508f'],gold:['#c8963a']},bg:['#e3e8ee']},scoop:{tone:{cherry:['#6d0c2e'],forest:['#0f3b2a'],cocoa:['#3a1d10'],sky:['#0f3a66']},tex:{yogurt:['#fbf6ec'],choco:['#7d4a2c'],matcha:['#c3dc7c'],straw:['#ff8fae']}},smash:{board:{wood:['#c79a62'],dark:['#6e4a2a'],black:['#26221f'],red:['#8f2a1c']}},fridge:{tone:{yellow:['#f9dd66'],mint:['#bfe8d6'],red:['#e0453f'],cream:['#f6eedd'],navy:['#2b437f']}},pet:{tone:{sand:['#e6b94c'],mint:['#9ed8c2'],pink:['#f5b3c8'],gray:['#c9cfd8']},ink:{light:['#ffffff'],dark:['#2b2320']}},rest:{tone:{blue:['#0a2aa0','#cde6fb'],brown:['#4a2413','#f6e2c8'],green:['#0f4a35','#d6f1df'],plum:['#5b1140','#fbd6e8']}},plan:{bg:['#e7e2d8']},develop:{bg:['#c2301a']}}
+const inks={turn:{bg:['#f3f1ec'],k1:['#e8e8e6'],k2:['#e8e8e6'],k3:['#e8e8e6']},type:{tone:{mono:['#0a0a0b','#efeeec','#d9261c'],navy:['#10204a','#f4ecdc','#c98f3a'],green:['#0f3d2e','#eef1ea','#e4b429'],pink:['#f7a8c4','#141013','#fbe3ea']}},slot:{tone:{red:['#b3121f'],green:['#146238'],navy:['#18307c'],black:['#1c1c20'],pink:['#d64580']}},run:{tone:{lime:['#d4f522'],pink:['#ff5fa2'],sky:['#4fd8ff'],orange:['#ff8a2b']}},globe:{base:{wine:['#a8485a'],green:['#2c7a58'],navy:['#33508f'],gold:['#c8963a']},bg:['#e3e8ee']},scoop:{tone:{cherry:['#6d0c2e'],forest:['#0f3b2a'],cocoa:['#3a1d10'],sky:['#0f3a66']},tex:{yogurt:['#fbf6ec'],choco:['#7d4a2c'],matcha:['#c3dc7c'],straw:['#ff8fae']}},smash:{board:{wood:['#c79a62'],dark:['#6e4a2a'],black:['#26221f'],red:['#8f2a1c']}},fridge:{tone:{yellow:['#f9dd66'],mint:['#bfe8d6'],red:['#e0453f'],cream:['#f6eedd'],navy:['#2b437f']}},pet:{tone:{sand:['#e6b94c'],mint:['#9ed8c2'],pink:['#f5b3c8'],gray:['#c9cfd8']},ink:{light:['#ffffff'],dark:['#2b2320']}},rest:{tone:{blue:['#0a2aa0','#cde6fb'],brown:['#4a2413','#f6e2c8'],green:['#0f4a35','#d6f1df'],plum:['#5b1140','#fbd6e8']}},plan:{bg:['#e7e2d8']},develop:{bg:['#c2301a']}}
 // 지금 무대에 실제로 나오는 사진들. 편집기가 그 자리에서 바꿔 끼울 수 있게 순서대로 돌려준다
 const shotsIn=(name,d)=>{
  const o=read(d),row=o.menu.flatMap(m=>m.rows).map(r=>r.photo).filter(Boolean)
- const a={lock:()=>[o.photo,...o.gallery],plan:()=>o.photo?[o.photo,...o.gallery]:o.gallery,type:()=>row.length>1?row:pics(o),slot:()=>reel(o).map(r=>r.photo),run:()=>o.links.slice(0,3).map(x=>x.photo),globe:()=>[o.photo],scoop:()=>[o.set.cut?'':o.photo,...o.links.map(x=>x.photo)],water:()=>[o.photo,...o.gallery],smash:()=>[o.gallery[1]||o.photo,...o.gallery],develop:()=>pics(o),fridge:()=>shelf(o).map(x=>x.photo),candle:()=>pics(o).slice(0,3),pet:()=>[o.photo,...o.gallery],rest:()=>[pics(o)[0],...o.gallery.slice(1,3)]}[name]?.()||[]
+ const a={lock:()=>[o.photo,...o.gallery],plan:()=>o.photo?[o.photo,...o.gallery]:o.gallery,type:()=>row.length>1?row:pics(o),slot:()=>reel(o).map(r=>r.photo),run:()=>o.links.slice(0,3).map(x=>x.photo),globe:()=>[o.photo],scoop:()=>[o.set.cut?'':o.photo,...o.links.map(x=>x.photo)],water:()=>[o.photo,...o.gallery],smash:()=>[o.gallery[1]||o.photo,...o.gallery],develop:()=>pics(o),turn:()=>[...pics(o),...row],fridge:()=>shelf(o).map(x=>x.photo),candle:()=>pics(o).slice(0,3),pet:()=>[o.photo,...o.gallery],rest:()=>[pics(o)[0],...o.gallery.slice(1,3)]}[name]?.()||[]
  return [...new Set(a.filter(Boolean))]
 }
 const fields=name=>conf[name]?.f.map(([k,type,label,base,rule])=>({k,type,label,base,rule}))||[]

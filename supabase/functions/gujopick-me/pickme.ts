@@ -279,7 +279,7 @@ const lookChoice:Record<string,string[]>={
  fx:['none','beat','ring','shine','sway','hop'],
  shade:['none','soft','solid','press'],
  hero:['full','round','square','cover','text','edge'],
- act:['lock','plan','type','slot','run','globe','scoop','water','smash','develop','fridge','candle','pet','rest'],
+ act:['lock','plan','type','slot','run','globe','scoop','water','smash','develop','turn','fridge','candle','pet','rest'],
  tone:['all','point','keep','flat'],
  font:['noto','plex','gothica','dodum','myeongjo','serif','batang','hahmlet','song','pen','gaegu','melody','gamja','poor','brush','single','jua','dohyeon','blackhan','bagel','gasoek','dongle','gugi','orbit','yeonsung','diphylleia']
 }
@@ -321,7 +321,7 @@ function cleanLook(x:any){
 }
 
 // 구조픽이 예시로 쓰는 주소
-const showcase=['harin','doyun','mono','bunjive','runday','loopla','mongreek','janwol','gyeolseung','shim','meongsalon','mulnat','seolhwa','ohunesi']
+const showcase=['harin','doyun','mono','bunjive','runday','loopla','mongreek','janwol','gyeolseung','shim','meongsalon','mulnat','seolhwa','ohunesi','bingle']
 // 프리미엄 이용권. 확인하지 못하면 꺼진 것으로 본다
 async function premium(mode:string,sid:string,h:string,d:unknown={}):Promise<any>{
  const k=env('SUPABASE_SERVICE_ROLE_KEY')

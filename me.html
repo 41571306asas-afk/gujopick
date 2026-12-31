@@ -3265,7 +3265,7 @@ function staged(root,d,s){
  if(!s.look?.act)return
  if(window.GP_ME_ACTS)return window.GP_ME_ACTS.apply(root,d)
  const show=()=>{root.style.visibility=''},file=document.createElement('script')
- root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=6'
+ root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=7'
  file.onload=()=>{if(root.isConnected)window.GP_ME_ACTS?.apply(root,d);show()};file.onerror=show
  document.head.append(file)
 }
