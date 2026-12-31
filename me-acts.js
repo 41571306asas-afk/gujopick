@@ -658,7 +658,7 @@ acts.develop=(host,d,S)=>{
 list.turn=['손끝 화보','문지르면 돌면서 옷이 바뀌어요'];css.push(`
 .a-turn{--fg:#111;--bg:#f3f1ec;--gm:#111;--on:#fff;background:var(--bg);color:var(--fg);transition:background .5s}
 .a-turn .st{position:relative;height:var(--h);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-4px}.a-turn .st:active{cursor:grabbing}
-.a-turn .st canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.a-turn .st .tr{opacity:.4}
+.a-turn .st canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.a-turn .st .tr{opacity:.4}.a-turn .st .no{position:absolute;left:50%;top:calc(var(--u)*76);height:calc(100% - var(--u)*240);width:auto;max-width:92%;object-fit:contain;transform:translateX(-50%);pointer-events:none}
 .a-turn .hd{position:absolute;z-index:2;left:calc(var(--u)*22);right:calc(var(--u)*22);top:calc(var(--u)*22);display:flex;justify-content:space-between;align-items:baseline;gap:16px;pointer-events:none;transition:color .2s}.a-turn .hd h1{font-size:calc(var(--u)*21);font-weight:800;letter-spacing:-.05em;line-height:1.2;white-space:nowrap}.a-turn .hd p{font-size:calc(var(--u)*13.500);font-weight:600;text-align:right;line-height:1.35}
 .a-turn .ft{position:absolute;z-index:2;left:calc(var(--u)*22);right:calc(var(--u)*22);bottom:calc(var(--u)*20);transition:color .2s}
 .a-turn .nm{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none}.a-turn .nm b{display:block;font-size:calc(var(--u)*25);font-weight:800;letter-spacing:-.05em;line-height:1.15}.a-turn .nm span{display:block;font-size:calc(var(--u)*15);font-weight:600;margin-top:calc(var(--u)*3);font-variant-numeric:tabular-nums;min-height:1.45em}
@@ -709,7 +709,9 @@ acts.turn=(host,d,S)=>{
 <div class="lk">${o.links.map(x=>b(x,'',`${img(x.photo)}${esc(x.label)}${I.go}`)).join('')}${o.forms.slice(form===o.forms[0]?1:0).map(x=>b(x,'',esc(x.label)+I.go)).join('')}</div>${o.sns.length?`<div class="sn">${o.sns.map(x=>b(x,'',mark(x)||esc(x.label))).join('')}</div>`:''}</section>`
  const q=s=>host.querySelector(s),st=q('.st'),cv=q('.gl'),name=q('.nm b'),cost=q('.nm span'),dots=[...host.querySelectorAll('.dt button')],items=[...host.querySelectorAll('.in li button')]
  const gl=cv.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})
- if(!gl){q('.gl').outerHTML=img(G[0],o.name,'no');return {}}
+ // 입체를 못 그리는 기기: 사진을 넘겨 보는 화면으로 바꾼다
+ if(!gl){const m=document.createElement('img');m.className='no';m.alt='';cv.replaceWith(m);let k=0,x0=null;const show=i=>{k=(i+n)%n;m.src=G[looks[k].f];name.textContent=looks[k].label||o.name;cost.innerHTML=won(looks[k].price);[dots,items].forEach(a=>a.forEach(e=>{e.style.setProperty('--d',looks[e.dataset.i].k||'#1a1a1a');e.setAttribute('aria-current',+e.dataset.i===k)}))};show(0)
+  S.on2(st,'pointerdown',e=>{x0=e.clientX});S.on2(window,'pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>30)show(k+(e.clientX>x0?1:-1));x0=null});S.on2(host,'click',e=>{const b=e.target.closest('[data-i]');if(b){show(+b.dataset.i);if(b.closest('.in'))S.sc.scrollTo({top:S.top(st),behavior:'smooth'})}});return {}}
  S.on2({addEventListener(){},removeEventListener(){gl.getExtension('WEBGL_lose_context')?.loseContext()}},'x',()=>{})
  /* 그리개 셋: 바탕, 부조(사람과 소품), 입체 글자 */
  const make=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,'precision highp float;'+f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};for(let i=0,m=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)||0;i<m;i++){const x=gl.getActiveUniform(p,i).name;u[x]=gl.getUniformLocation(p,x)}return {p,u}}
