@@ -44,18 +44,6 @@
   <div><dt>취소와 환불</dt><dd>손님이 취소하면 결제가 되돌아가고 수수료도 같이 빠져요. 다툼이 생기면 사장님이 얼마를 돌려줄지 정해요.</dd></div>
  </dl>
 </section>
-<section class="make" id="make">
- <div class="mk"><h2>내 플랫폼 만들기</h2><p class="lead">만들면 하루 동안 실제로 열려요. 업체와 손님이 가입하고 거래까지 해 볼 수 있고, 구매하면 그대로 이어져요.</p><ol><li><b>이름과 주소를 정해요</b>누르면 바로 열리고 운영자 화면으로 가요.</li><li><b>꾸미고 업체를 불러요</b>색과 문구, 받는 일을 바꾸고 초대 링크를 보내요.</li><li><b>마음에 들 때 990,000원을 내요</b>그동안 가입한 사람과 거래가 그대로 남아요.</li></ol></div>
- <form id="form" novalidate>
-  <fieldset><legend>어떤 플랫폼인가요?</legend><div class="pick" id="pick"></div></fieldset>
-  <label>플랫폼 이름<input name="name" maxlength="20" autocomplete="off" placeholder="예: 우리동네덴트"></label>
-  <label>주소<span class="addr"><em>gujo.me/app/</em><input name="slug" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dent-seoul"></span><small id="slugs" role="status">한글, 영문, 숫자로 정해요. 나중에 바꿀 수 있어요.</small></label>
-  <div class="two"><label>만드는 분 이름<input name="owner" maxlength="30" autocomplete="name"></label><label>전화번호<input name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel"></label></div>
-  <label class="ck"><input type="checkbox" name="agree"><span><a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에 동의해요</span></label>
-  <p class="err" role="alert"></p>
-  <button class="btn">하루 무료로 열기</button>
- </form>
-</section>
 <section class="faq">
  <h2>자주 묻는 질문</h2>
  <details><summary>990,000원에 무엇이 들어 있나요?</summary><p>고른 플랫폼 한 벌과 주소, 손님과 업체 가입, 견적과 채팅, 결제와 정산, 수수료 청구, 꾸미기까지 모두 들어 있어요. 사진과 파일은 30GB까지 둘 수 있어요.</p></details>
@@ -66,7 +54,21 @@
  <details><summary>약관은 직접 써야 하나요?</summary><p>이용약관, 개인정보처리방침, 취소와 환불 기준, 입점 약관이 설정에 맞춰 채워져 있고 고칠 수 있어요. 참고용 문안이라 문을 열기 전에 전문가에게 한 번 확인받는 것을 권해요.</p></details>
  <details><summary>사고 나서 환불되나요?</summary><p>하루 동안 써 보고 사는 상품이라, 결제한 뒤에는 마음이 바뀌었다는 이유로 환불되지 않아요. 안내한 기능이 움직이지 않으면 고쳐 드리고, 고치지 못하면 모두 돌려드려요.</p></details>
 </section>
+<section class="last"><h2>하루 열어 보고 정하세요</h2><p class="lead">업체와 손님이 가입하고 거래까지 해 볼 수 있어요. 마음에 들면 그대로 이어서 쓰면 돼요.</p><a class="btn" href="#make">내 플랫폼 만들기</a></section>
 </main>
+<!-- 만들기를 누르면 뜨는 창. 주소 끝이 #make 이면 열려 있다 -->
+<dialog class="make" id="mk" aria-labelledby="mk-t">
+ <form id="form" novalidate>
+  <header><h2 id="mk-t" tabindex="-1">내 플랫폼 만들기</h2><button type="button" class="x" aria-label="닫기"></button><p>만들면 하루 동안 실제로 열려요. 마음에 들 때 990,000원을 내면 가입한 사람과 거래가 그대로 이어져요.</p></header>
+  <fieldset><legend>어떤 플랫폼인가요?</legend><div class="pick" id="pick"></div></fieldset>
+  <div class="two"><label>플랫폼 이름<input name="name" maxlength="20" autocomplete="off" placeholder="예: 우리동네덴트"></label>
+  <label>주소<span class="addr"><em>gujo.me/app/</em><input name="slug" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dent-seoul"></span></label>
+  <small id="slugs" role="status">이름을 적으면 저절로 정해져요. 바꿔도 돼요.</small></div>
+  <div class="two"><label>만드는 분 이름<input name="owner" maxlength="30" autocomplete="name"></label><label>전화번호<input name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel"></label></div>
+  <label class="ck"><input type="checkbox" name="agree"><span><a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에 동의해요</span></label>
+  <div class="end"><p class="err" role="alert"></p><button class="btn">하루 무료로 열기</button></div>
+ </form>
+</dialog>
 <footer><p><b>구조픽</b></p><p><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="/contact">문의</a></p></footer>
 <script type="module" src="/platform/site.js"></script>
 </body>

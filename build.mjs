@@ -168,6 +168,8 @@ addContact(file, 'check:"결제 후 구조 교체 1회 무료"', 'check:"완성�
  addContact(file, '["자료 제공과 검수",', '["홈페이지 판매와 수수료","구조픽으로 만든 홈페이지에서 온라인 결제를 켠 경우의 조건입니다. 상품과 이용권, 숙소의 판매자는 그 홈페이지를 운영하는 회원이고, 구조픽은 통신판매중개자로서 거래 당사자가 아닙니다. 상품의 내용과 배송, 교환, 환불은 판매자가 책임지며, 판매자는 손님의 청약철회와 환불 요청을 법에서 정한 기간 안에 처리해야 합니다. 구조픽 수수료는 한 달 결제 금액 '+feeText()+'이고 부가세는 따로 더합니다. 각 구간의 요율은 그 구간에 든 금액에만 적용하고, 환불한 금액에는 수수료를 받지 않습니다. 판매자는 돈을 받을 계좌를 넣을 때 이 조건에 동의하며, 동의하기 전의 주문에는 수수료가 없습니다. '+(card?'카드로 결제된 대금은 구매가 확정된 뒤 수수료와 부가세, 카드사 수수료를 빼고 매주 금요일에 판매자 계좌로 보냅니다. ':'')+'무통장입금처럼 판매자가 바로 받은 대금의 수수료는 '+(card?'카드 정산에서 빼고, 빼지 못한 금액은 ':'')+'매달 1일에 청구합니다. 1,000원보다 적으면 다음 달로 넘깁니다. 10일까지 내지 않으면 판매자가 직접 받는 결제 수단을 멈추고, 내면 바로 다시 엽니다. '+(card?'정산한 뒤 환불된 금액은 다음 정산에서 빼거나 청구합니다. ':'')+'구조픽은 부가가치세법에 따라 판매 내역을 국세청에 제출할 수 있습니다."],["자료 제공과 검수",')
  addContact(file, '["보관과 삭제",', '["홈페이지 주문","구조픽으로 만든 홈페이지에서 주문하면 이름, 휴대폰 번호, 받는 주소, 배송 요청과 남긴 말을 그 홈페이지의 판매자에게 전달합니다. 무통장입금을 고르면 입금하는 분 이름과 현금영수증 번호도 전달합니다. 환불받을 계좌는 판매자가 환불을 처리하면 지웁니다. 결제창만 열고 결제하지 않은 주문은 2일 뒤, 접수만 했거나 입금하지 않은 주문은 90일 뒤 지우고, 결제한 주문은 전자상거래법에 따라 5년간 보관합니다. 판매자가 넣은 계좌는 정산과 입금 안내에만 쓰고, 입금 계좌는 주문한 손님에게만 보여 줍니다.'+(card?' 정산 받을 계좌를 넣으면 계좌번호와 생년월일 또는 사업자등록번호를 계좌 확인을 위해 페이플에 전달하며, 생년월일은 저장하지 않습니다.':'')+' 이메일을 적으면 주문과 배송 안내를 보내며, 메일은 Resend를 통해 보냅니다."],["홈페이지 회원","구조픽으로 만든 홈페이지에 회원으로 가입하면 이메일, 이름, 휴대폰 번호, 배송지, 주문 내역, 광고 수신 동의 여부를 그 홈페이지의 운영자가 회원 관리와 주문 처리에 씁니다. 구조픽은 운영자를 대신해 보관합니다. 회원 정보는 홈페이지마다 따로 두고 다른 홈페이지와 나누지 않습니다. 비밀번호는 알아볼 수 없게 바꿔 보관합니다. 카카오, 네이버, 구글로 로그인하면 그 회사에서 회원번호와 손님이 동의한 이메일, 이름, 휴대폰 번호를 받아 가입과 로그인에만 쓰고, 받은 회원번호는 탈퇴할 때 함께 지웁니다. 탈퇴하면 회원 정보를 바로 지우고, 주문 기록만 전자상거래법에 따라 5년간 보관합니다. 로그인 상태는 30일짜리 쿠키로 기억합니다. 만 14세 미만은 가입할 수 없습니다. 쿠폰과 적립금을 받거나 쓰면 그 내역을 회원 정보와 함께 보관하고 탈퇴할 때 지웁니다."],["홈페이지 상품 후기","구조픽으로 만든 홈페이지에서 산 상품에 후기를 쓰면 가운데를 가린 이름, 별점, 글, 고른 옵션, 올린 사진을 그 상품 화면에 누구나 볼 수 있게 싣습니다. 사진에 들어 있는 촬영 위치 같은 정보는 지웁니다. 후기는 쓴 분이 주문 화면에서 언제든 고치거나 지울 수 있고, 탈퇴해도 남으므로 지우고 싶으면 탈퇴하기 전에 지워 주세요. 예약금을 결제할 때 고른 날짜와 시간은 주문 내용으로 판매자에게 전달합니다. 장바구니는 쓰시는 기기에만 저장합니다."],["보관과 삭제",')
 }
+// 구조픽 회원의 카카오 로그인(supabase/functions/gujopick-kakao). 받는 것은 회원번호와 확인된 이메일뿐이다
+addContact(file, '["보관과 삭제",', '["카카오 로그인","카카오로 구조픽에 가입하거나 로그인하면 카카오에서 회원번호와 확인된 카카오계정 이메일을 받아 가입과 로그인에만 씁니다. 이름과 연락처, 가게 이름은 가입할 때 직접 적은 것을 씁니다. 카카오 동의 화면에 나오는 닉네임은 구조픽 회원 정보에 저장하지 않고, 카카오 비밀번호는 받지 않습니다. 탈퇴를 요청하시면 카카오 회원번호도 함께 지웁니다. 구조픽으로 만든 홈페이지에서 카카오로 로그인하는 경우는 위의 홈페이지 회원 항목을 따릅니다."],["보관과 삭제",');
 // 사진과 영상을 R2에 두기 시작한 배포에만 넣는다
 if (process.env.R2_PUBLIC_URL) addContact(file, '["보관과 삭제",', '["홈페이지 사진과 영상","공개한 홈페이지의 사진과 직접 올린 영상은 손님에게 빠르게 보여 드리려고 클라우드플레어(Cloudflare R2)에 복사해 둡니다. 촬영 위치 같은 사진 속 정보는 지우고 올립니다. 홈페이지에서 빼거나 이용이 끝나면 함께 지웁니다."],["보관과 삭제",');
 addContact(file, '["보관과 삭제",', '["상담 채팅","구조픽 ME 페이지와 홈페이지의 상담창에서 남긴 대화, 사진, 연락처는 그 페이지의 운영자가 답하는 데에만 씁니다. 답할 때 참고하도록 들어온 주소, 광고나 링크에 담긴 검색어, 보던 화면 이름, 기기와 브라우저 종류, 짐작한 접속 지역을 함께 보여 드립니다. 접속 주소(IP)는 그대로 남기지 않고 되돌릴 수 없는 값으로 바꿔, 한꺼번에 많이 보내는 것을 막는 데에만 씁니다. 사진은 공개되지 않는 저장소(Cloudflare R2)에 둡니다. 마지막 대화에서 30일, 연락처를 남긴 상담은 90일이 지나면 지웁니다."],["보관과 삭제",');
@@ -186,7 +188,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
   const [step,go]=y(0),[visible,reveal]=y(false);
   const total=login?2:6, action=login?'로그인':'회원가입', last=step===5;
   const [label,title,hint,name,type,max,auto]=[
-    ['이메일','이메일을 입력해 주세요','name@example.com','email','email',120,'email'],
+    login?['아이디 또는 이메일','아이디나 이메일을 입력해 주세요','','email','text',120,'username']:['이메일','이메일을 입력해 주세요','name@example.com','email','email',120,'email'],
     ['비밀번호','비밀번호를 만들어 주세요','8자 이상 입력해 주세요','password','password',72,'new-password'],
     ['이름','이름을 알려주세요','홍길동','name','text',50,'name'],
     ['연락처','연락처를 입력해 주세요','010-1234-5678','phone','tel',20,'tel'],
@@ -208,7 +210,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       report('');finish();return;
     }
     if(!event.currentTarget.elements.namedItem(name))return;
-    if(!step&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))return report('이메일 주소를 정확히 입력해 주세요.');
+    if(!step&&!(login&&/^[a-z0-9가-힣._-]{2,40}$/i.test(value.trim()))&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))return report(login?'아이디나 이메일을 정확히 입력해 주세요.':'이메일 주소를 정확히 입력해 주세요.');
     if(step===1&&value.length<8)return report('비밀번호는 8자 이상으로 입력해 주세요.');
     if(step===2&&!value.trim())return report('이름을 입력해 주세요.');
     if(step===3&&(!/^[+0-9() -]+$/.test(value.trim())||!/^\d{9,15}$/.test(value.replace(/\D/g,''))))return report('연락처를 정확히 입력해 주세요.');
@@ -220,14 +222,14 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
     s('div',{role:'progressbar','aria-label':action+' 진행 단계','aria-valuenow':step+1,'aria-valuemin':0,'aria-valuemax':total,children:s('div',{style:{width:(step+1)*100/total+'%'}})}),
     !step&&s('gp-kakao',{top:'',word:action}),
     s('h1',{'aria-live':'polite',children:login&&step?"비밀번호를 입력해 주세요":title}),
-    s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 사용한 이메일이에요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
+    s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 쓴 이메일이나 구조픽에서 받은 아이디예요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
     last?n('div',{children:[
       s('div',{className:'gj-options',role:'radiogroup','aria-label':title,children:['네이버 검색','인스타그램','지인 추천','광고','기타'].map(item=>n('label',{children:[s('input',{type:'radio',name:'discoverySource',value:item,checked:source===item,disabled:pending,onChange:()=>{choose(item);report('')}}),item]},item))}),
       n('label',{className:'gj-agree',children:[s('input',{type:'checkbox',checked:agree,disabled:pending,onChange:e=>{consent(e.target.checked);report('')}}),'[필수] 회원 서비스 제공을 위한 개인정보(이메일, 이름, 연락처, 가게명, 구조픽을 찾은 이유) 수집·이용에 동의합니다.']})
     ]}):n('div',{children:[
       s('label',{htmlFor:'gj-'+name,className:'gj-label',children:label+(step===4?' (선택)':'')}),
       n('div',{className:'gj-box',children:[
-        s('input',{id:'gj-'+name,name,type:visible?'text':type,value,maxLength:max,autoComplete:login&&step?'current-password':auto,placeholder:login&&step?'비밀번호':hint,disabled:pending,autoFocus:step>0,enterKeyHint:login&&step?'go':'next',required:step!==4,'aria-invalid':!!error,onChange:e=>{set(e.target.value);report('')}}),
+        s('input',{id:'gj-'+name,name,type:visible?'text':type,value,maxLength:max,autoComplete:login&&step?'current-password':auto,autoCapitalize:'none',spellCheck:false,placeholder:login&&step?'비밀번호':hint,disabled:pending,autoFocus:step>0,enterKeyHint:login&&step?'go':'next',required:step!==4,'aria-invalid':!!error,onChange:e=>{set(e.target.value);report('')}}),
         step===1&&s('button',{type:'button',onClick:()=>reveal(!visible),children:visible?'숨기기':'보기'})
       ]})
     ]},name),
@@ -643,3 +645,5 @@ execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",tim
 execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["--no-warnings","guard/test.mjs"],{stdio:"inherit",timeout:60000})
 {const {guard}=await import('./guard/build.mjs');guard('public')} // 맨 마지막: 공개되는 화면 코드의 설명을 지우고 견본에 출처 표시를 넣는다
+// 전용 명함은 사이트 머리글과 메뉴를 붙이지 않으므로 모든 단계가 끝난 뒤에 넣는다
+;{const {installCards}=await import('./cards/install.mjs');installCards('public');console.log('PASS 전용 명함')}

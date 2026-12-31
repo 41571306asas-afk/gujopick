@@ -1,0 +1,189 @@
+{
+ "manifest": {
+  "id": "refer",
+  "version": "1.1.0",
+  "title": "참고 디자인",
+  "kind": "standard",
+  "summary": "참고 사이트의 디자인 특징을 구조픽 블록으로 다시 구성하는 바탕. 견본 목록에는 나오지 않는다.",
+  "category": "참고 디자인",
+  "industries": [],
+  "style": "refer@1.1.0",
+  "price": "paid",
+  "flags": [],
+  "public": false,
+  "order": 999,
+  "thumbs": {},
+  "required": [
+   "shop",
+   "owner",
+   "registration",
+   "phone"
+  ],
+  "modules": [
+   "inquiry",
+   "search",
+   "price",
+   "photos",
+   "visit",
+   "gallery",
+   "call",
+   "sms",
+   "kakao",
+   "booking",
+   "reviews",
+   "notices",
+   "faq"
+  ],
+  "media": {
+   "required": [],
+   "optional": [],
+   "fallback": "사진이 없으면 색 바탕과 문구로 자리를 채웁니다."
+  },
+  "motion": {
+   "reveal": "참고한 사이트와 비슷한 나타남 효과"
+  }
+ },
+ "schema": {
+  "sections": {
+   "hero": {
+    "move": false,
+    "hide": false,
+    "remove": false
+   },
+   "inquiry": {
+    "remove": false
+   }
+  }
+ },
+ "defaults": {
+  "theme": {
+   "accent": "#2264e6",
+   "font": "pretendard",
+   "motion": false,
+   "keep": false
+  },
+  "menu": [
+   {
+    "label": "{items}",
+    "to": "items"
+   },
+   {
+    "label": "{shop} 소개",
+    "to": "story"
+   },
+   {
+    "label": "{gallery}",
+    "to": "gallery"
+   },
+   {
+    "label": "{steps}",
+    "to": "steps"
+   },
+   {
+    "label": "{visit}",
+    "to": "visit"
+   }
+  ],
+  "sections": [
+   {
+    "id": "hero",
+    "type": "hero",
+    "variant": "wide",
+    "d": {
+     "kicker": "{cKicker}",
+     "title": "{cHeadline}",
+     "body": "{cLead}",
+     "cta": {
+      "label": "{action}",
+      "to": "inquiry"
+     },
+     "cta2": {
+      "label": "{see}",
+      "to": "#items"
+     },
+     "image": "hero"
+    }
+   },
+   {
+    "id": "items",
+    "type": "items",
+    "variant": "course",
+    "d": {
+     "title": "{cItems}",
+     "body": "{cItemsLead}"
+    }
+   },
+   {
+    "id": "story",
+    "type": "story",
+    "variant": "split",
+    "d": {
+     "title": "{cStory}",
+     "body": "{cBody}",
+     "image": "store",
+     "cta": {
+      "label": "{action}",
+      "to": "inquiry"
+     }
+    }
+   },
+   {
+    "id": "gallery",
+    "type": "gallery",
+    "variant": "cards",
+    "d": {
+     "title": "{cGallery}"
+    }
+   },
+   {
+    "id": "steps",
+    "type": "steps",
+    "variant": "row",
+    "d": {
+     "title": "{cSteps}",
+     "image": "process"
+    }
+   },
+   {
+    "id": "banner",
+    "type": "banner",
+    "variant": "band",
+    "d": {
+     "title": "{cBand}",
+     "cta": {
+      "label": "{action}",
+      "to": "inquiry"
+     }
+    }
+   },
+   {
+    "id": "faq",
+    "type": "faq",
+    "variant": "fold",
+    "d": {
+     "title": "자주 묻는 질문"
+    }
+   },
+   {
+    "id": "inquiry",
+    "type": "inquiry",
+    "variant": "form",
+    "d": {
+     "title": "{cInquiry}",
+     "body": "{cInquiryLead}",
+     "done": "접수했습니다. 확인 후 연락드리겠습니다."
+    }
+   },
+   {
+    "id": "visit",
+    "type": "visit",
+    "variant": "split",
+    "d": {
+     "title": "{visit}",
+     "image": "store"
+    }
+   }
+  ],
+  "data": {}
+ }
+}

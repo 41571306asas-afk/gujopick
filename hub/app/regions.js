@@ -24,3 +24,6 @@ export const covers = (area, region) => area === region || String(region || '').
 export const far = (v, region) => !region ? 3 : v.region === region ? 0 : v.areas?.some(a => covers(a, region)) ? 1 : String(v.region || '').split(' ')[0] === region.split(' ')[0] ? 2 : 3
 // 고르는 칸에 넣을 묶음. 시도마다 두 곳 이상이면 묶어서 보여 준다
 export const groups = l => { const m = new Map(); for (const r of l) { const g = r.split(' ')[0]; m.set(g, [...(m.get(g) || []), r]) } return [...m] }
+// 운영자 설정: 목록(시·군·구 하나하나)을 짧게 접고, 저장할 때 다시 편다. 빈 목록은 전국이다
+export const fold = (l, base) => { const has = new Set(l); if (base.every(r => has.has(r)) && l.length === base.length) return []; const G = groups(base), out = []; for (const [g, x] of G) if (x.length > 1 && x.every(r => has.has(r))) { out.push(g); x.forEach(r => has.delete(r)) } else for (const r of x) if (has.delete(r)) out.push(r); return [...out, ...has] }
+export const spread = (l, base) => { const G = new Map(groups(base)); const all = new Set(l.flatMap(r => !base.includes(r) && G.get(r)?.length > 1 ? G.get(r) : [r])); return [...base.filter(r => all.delete(r)), ...all] }

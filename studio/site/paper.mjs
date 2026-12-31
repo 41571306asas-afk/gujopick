@@ -73,5 +73,5 @@ export function pageCss(doc){const c=!doc.ref&&fitPaper(doc,doc.theme?.bg);if(!c
 export function paperRef(ref,color){
  const c=fitPaper({ref},color);if(!c)return ref
  const b=ref.c.bg,near=v=>v&&far(v,b)<70&&lum(v)>.3===lum(b)>.3?move(v,b,c):v
- return {...ref,c:{...ref.c,bg:c,soft:near(ref.c.soft),head:near(ref.c.head),foot:near(ref.c.foot),nav:near(ref.c.nav),...(ref.c.card?{card:near(ref.c.card)}:{}),...(ref.c.hero?{hero:lum(ref.c.hero)>.3&&lum(b)>.3?move(ref.c.hero,b,c):ref.c.hero}:{})}}
+ return {...ref,c:{...ref.c,bg:c,soft:near(ref.c.soft),head:near(ref.c.head),foot:near(ref.c.foot),nav:near(ref.c.nav),...(ref.c.card?{card:near(ref.c.card)}:{}),...(ref.c.tints?{tints:ref.c.tints.map(near)}:{}),...(ref.c.hero?{hero:lum(ref.c.hero)>.3&&lum(b)>.3?move(ref.c.hero,b,c):ref.c.hero}:{})}}
 }

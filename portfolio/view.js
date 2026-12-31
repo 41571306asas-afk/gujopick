@@ -48,10 +48,13 @@ function filter(i){
   delete c.dataset.shown
   if(!c.hidden)io.observe(c)
  }
- $('#empty').hidden=cards.some(c=>!c.hidden)
+ // 웹플랫폼 여섯 가지는 전체와 웹플랫폼 칸에서만 보인다
+ const plat=tabs[i].hasAttribute('data-plat'),shelf=$('.plats');if(shelf){shelf.hidden=!!(industry&&!plat)||!!(i&&!plat);shelf.classList.toggle('all',plat)}
+ $('#empty').hidden=plat||cards.some(c=>!c.hidden)
 }
 tabs.forEach((b,i)=>b.onclick=()=>filter(i))
 $('select').onchange=()=>filter(category)
+if(/^#(platforms|웹플랫폼)$/.test(decodeURIComponent(location.hash))){const i=tabs.findIndex(t=>t.hasAttribute('data-plat'));if(i>0)filter(i)}
 $('#empty button').onclick=()=>{$('select').value='';filter(0)}
 for(const c of cards){
 

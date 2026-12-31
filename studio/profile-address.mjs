@@ -1,8 +1,10 @@
 // Official root paths must never be claimed as ME handles.
 export const routeNames = ["404", "500", "about", "account", "ad", "admin", "ai-homepage", "api", "app", "assets", "auth", "bakery-homepage", "bar-homepage", "bike", "billing", "blog", "cafe-homepage", "callback", "checkout", "company-homepage", "contact", "customer-host", "dashboard", "db", "dealer", "design", "diagnosis", "dm", "easy-web-design", "editor", "examples", "experience", "faq", "favicon", "gp-kakao", "gp-seoul", "guide", "gym-homepage", "hair-salon-homepage", "help", "homepage", "homepage-checklist", "homepage-maker", "index", "industry-homepage", "insights", "landing-page-design", "legal", "llms", "login", "logos", "logout", "manifest", "me", "me-assets", "me-home", "me-service", "me-sitemap", "menu-examples", "menu-layouts", "menu-photo", "menu-photo-ui", "nail-salon-homepage", "oauth", "order", "originals", "pay", "payment", "pension", "pension-homepage", "photo", "pilates-homepage", "platform-making", "portfolio", "pricing", "privacy", "profile", "profile-link-design", "public", "qa", "register", "restaurant-homepage", "robots", "sales", "samples", "search", "seo", "services", "settings", "shop", "signup", "site", "site-cards", "site-making", "sitemap", "static", "stay", "studio", "styles", "supabase", "supercar-homepage", "support", "templates", "terms", "test", "tests", "tm", "used-car-homepage", "verify", "video-making", "wear", "web-design", "web-design-cost", "web-making", "www"]
 export const exampleNames = ["bingle", "bunjive", "demo", "doyun", "gyeolseung", "harin", "janwol", "loopla", "meongsalon", "mongreek", "mono", "mulnat", "ohunesi", "runday", "seolhwa", "shim"]
+// 직접 만든 전용 명함(cards/). 회원이 같은 주소를 쓰지 못하게 막는다
+export const cardNames = ["baro"]
 export const normalizeHandle = h => String(h ?? "").normalize("NFC").toLowerCase()
 export const isHandle = h => /^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(h)
 export const isRouteName = h => routeNames.includes(normalizeHandle(h))
-export const isReservedHandle = h => isRouteName(h) || exampleNames.includes(normalizeHandle(h))
+export const isReservedHandle = h => isRouteName(h) || exampleNames.includes(normalizeHandle(h)) || cardNames.includes(normalizeHandle(h))
 export const profileURL = h => "https://gujo.me/" + (isRouteName(h) ? "@" : "") + encodeURIComponent(normalizeHandle(h))

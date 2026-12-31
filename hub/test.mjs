@@ -53,5 +53,10 @@ for (const where of ['기기', '서버']) for (const K of Object.values(KINDS)) 
 }
 { // 지역: 시도 전체를 고른 업체에는 그 안의 모든 시군구 요청이 간다
   const { REGION, covers, far } = await import('./app/regions.js'); eq(REGION.length > 220 && new Set(REGION).size === REGION.length, '전국 시군구'); eq(covers('서울', '서울 중구') && !covers('서울', '부산 중구') && !covers('서울 중구', '서울 중랑구'), '지역 품기'); eq([far({ region: '서울 중구' }, '서울 중구'), far({ region: '경기 고양시', areas: ['서울'] }, '서울 중구'), far({ region: '서울 강남구' }, '서울 중구'), far({ region: '부산 중구' }, '서울 중구')].join() === '0,1,2,3', '가까운 순')
+  // 거르기: 시도만 골라도, 시군구까지 골라도 그곳에 오는 업체가 나온다. 이웃 구 업체는 나오지 않는다
+  const K = KINDS.hand, db = memory(seed(K)), run = makeCore(K, db), all = await run({ uid: 'me' }, 'vendors', {}), at = async r => (await run({ uid: 'me' }, 'vendors', { region: r })).map(v => v.id), v0 = all.find(v => v.region.includes(' ')), g = v0.region.split(' ')[0], raw = await db.get('vendors', v0.id)
+  eq((await at(g)).includes(v0.id) && (await at(v0.region)).includes(v0.id), '지역 거르기: 시도와 시군구'); await db.put('vendors', { ...raw, region: '제주 제주시', areas: ['경북'] }); eq((await at('경북 영주시')).includes(v0.id) && (await at('경북')).includes(v0.id) && !(await at('경남 진주시')).includes(v0.id), '지역 거르기: 시도 전체로 일하는 업체')
+  // 운영자 설정: 접었다 펴도 같은 목록이고, 전국은 빈 목록이다
+  const { fold, spread } = await import('./app/regions.js'), gg = REGION.filter(r => r.startsWith('경기 ')), some = [...REGION.filter(r => r.startsWith('서울 ')), '경기 고양시', '세종', '판교']; eq(fold(REGION, REGION).length === 0 && fold(gg, REGION).join() === '경기' && fold(some, REGION).join() === '서울,경기 고양시,세종,판교' && spread(fold(some, REGION), REGION).join() === some.join(), '운영자 지역 접고 펴기')
 }
 console.log(`확인 ${ok}개 통과, ${bad}개 틀림`)

@@ -10,7 +10,7 @@ import {REFER} from './price.mjs'
 import {cleanPay,cleanMem} from './pay-clean.mjs'
 import {cleanRef,cleanX} from './refer.mjs'
 export const DOC=2
-export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6}
+export const LIMITS={sections:24,items:60,staff:12,reviews:20,notices:20,faq:20,steps:8,gallery:24,menu:8,banners:4,deals:20,branches:40,stats:6,feats:8}
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n)
 export const fail=(msg,status=409)=>{throw Object.assign(Error(msg),{status})}
 const need=(ok,msg)=>{if(!ok)fail(msg)}
@@ -35,10 +35,11 @@ export const LISTS={
  steps:{label:'진행 과정',max:LIMITS.steps,fields:{title:['단계',26,1],body:['설명',110]}},
  gallery:{label:'갤러리',max:LIMITS.gallery,fields:{image:['사진','4:3'],title:['제목',40],desc:['짧은 설명',60]}},
  compare:{label:'전후 비교',max:8,fields:{before:['전','4:3'],after:['후','4:3'],title:['설명',40]}},
- banners:{label:'첫 화면 추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
+ banners:{label:'추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
  deals:{label:'거래 내역',max:LIMITS.deals,fields:{name:['제품',40,1],price:['금액',24],date:['날짜',12],note:['짧은 설명',30],image:['사진','1:1']}},
  branches:{label:'지점',max:LIMITS.branches,fields:{name:['지점 이름',30,1],group:['지역',12],address:['주소',120],phone:['전화',18],hours:['영업시간',60],note:['안내',40],image:['사진','4:3']}},
- stats:{label:'숫자',max:LIMITS.stats,fields:{value:['숫자',14,1],label:['설명',24],note:['덧붙임',40]}}
+ stats:{label:'숫자',max:LIMITS.stats,fields:{value:['숫자',14,1],label:['설명',24],note:['덧붙임',40]}},
+ feats:{label:'장점',max:LIMITS.feats,fields:{title:['장점',26,1],body:['설명',90]}}
 }
 export const FONTS={
  plex:{label:'기본 (IBM Plex)',css:"'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif"},
@@ -200,6 +201,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
   return {id:s.id,type:s.type,variant:s.variant,...(s.x?{x:s.x}:{}),...(s.hide||skip?{hide:true}:{}),d}
  })
  const copy=Object.fromEntries(Object.entries(pack.copy||{}).map(([k,v])=>['c'+k[0].toUpperCase()+k.slice(1),v])),name=clean(label,30)||pack.label
+ {const L=String(copy.cHeadline||'').split('\n');if(copy.cHeadline)copy.cHeadTwo=L.length<3?copy.cHeadline:[[L[0]+' '+L[1],L.slice(2).join(' ')],[L[0],L.slice(1).join(' ')]].sort((a,b)=>Math.max(...a.map(x=>x.length))-Math.max(...b.map(x=>x.length)))[0].join('\n')}
  if(pack.en)copy.en=pack.en;if(pack.see)copy.see=pack.see
  if(A){m={items:pack.items.map((_,i)=>A.item(i)),gallery:[...new Set([...A.saved,...A.left()])].slice(0,8)};m.gallery.forEach(n=>A.used.add(n));while(m.gallery.length<4){const n=A.get('gallery');if(!n)break;m.gallery.push(n)}const G=pkg.defaults.sections.find(s=>s.type==='gallery')?.x;if(G?.c>1&&!G.s&&m.gallery.length>G.c&&m.gallery.length%G.c===1)m.gallery.pop()}
  // 직접 입력한 업종에 이미 들어 있는 낱말은 소개 줄에서 되풀이하지 않는다. (중고폰 매입 + 매입 · 판매)
@@ -209,7 +211,7 @@ export function compose(pkg,pack,{label,info={},data={},logo}={}){
   ind:{id:pack.id,label:name},vocab:{...pack.vocab,...copy},
   ref:pkg.ref,form:pack.form,schema:pack.schema,logo,info,theme:{...pkg.defaults.theme,...(pack.accent&&!pkg.defaults.theme?.keep?{accent:pack.accent}:{})},menu:pkg.defaults.menu,sections,
   data:{...data,items,steps:own('steps')?data.steps:pack.steps,faq:own('faq')?data.faq:pack.faq,gallery:own('gallery')?data.gallery:(m.gallery||[]).map((n,i)=>({...pack.gallery?.[i],image:shot(n)})),
-  banners}})
+  banners,...(own('feats')?{}:pkg.defaults.sections.some(s=>s.type==='feats')?{feats:(pack.feats||[]).map(([title,body])=>({title,body}))}:{})}})
 }
 // 견본만 바꾸고 콘텐츠는 유지
 export function switchTemplate(doc,pkg,pack){

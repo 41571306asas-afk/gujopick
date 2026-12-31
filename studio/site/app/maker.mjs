@@ -168,8 +168,9 @@ async function desk(id,view){
 let at=''
 const plan=()=>WAYS[W.way==='url'?W.refer?.pkg?.ref?.shot?'shot':'url':'sample'],orig=()=>W?.pkg?.kind==='orig',usable=()=>templates.filter(t=>t.engine===2)
 const page=body=>{app.innerHTML=`<div class="mk">${top(usable().length,guest())}${body}</div>`;$$('.mt [data-to]').forEach(b=>b.onclick=()=>{if(W.step==='name')readInfo();at=b.dataset.to;W.step='way';wizard()})}
-function frame(title,lead,body,{next='다음',ready=true,extra='',wide=false,no=2,label='디자인 고르기'}={}){
- page(`<main class="steps1${wide?' w':''}">${pill(no+'단계 · '+label)}<h1>${title}</h1><p>${lead}</p>${body}</main><div class="foot"><button type="button" class="ghost" data-prev>이전</button>${extra}<button type="button" class="go" data-next ${ready?'':'disabled'}>${next}</button></div>`)
+// 다음 단추는 적는 칸 바로 아래, 같은 너비로 둔다. 넓은 화면에서 구석으로 밀려나지 않게 하고, 비어 있어도 흐리게 만들지 않고 누르면 무엇이 빠졌는지 알려 준다
+function frame(title,lead,body,{next='다음',extra='',wide=false,no=2,label='디자인 고르기'}={}){
+ page(`<main class="steps1${wide?' w':''}">${pill(no+'단계 · '+label)}<h1>${title}</h1><p>${lead}</p>${body}<div class="foot"><button type="button" class="ghost" data-prev>이전</button>${extra}<button type="button" class="go" data-next>${next}</button></div></main>`)
  $('[data-prev]').onclick=back;$('[data-next]').onclick=advance;scrollTo(0,0);keepW()
 }
 function back(){if(W.step==='name')readInfo();W.step=W.step==='photos'?'name':W.step==='name'?W.way==='url'?'url':'tpl':W.step==='url'&&W.industry.trim()&&pack()?'tpl':'way';if(W.step==='tpl')W.way='sample';wizard()}
@@ -196,7 +197,7 @@ async function known(list=false){
 }
 async function advance(){
  try{
-  if(W.step==='trade'){if(!W.industry.trim())throw Error('업종을 입력해 주세요.');if(!await known())return;W.step=W.refer||W.tpl?'name':'tpl';return wizard()}
+  if(W.step==='trade'){if(!W.industry.trim()){$('#ind')?.focus();throw Error('어떤 일을 하시는지 적어 주세요. 예: 카페')}if(!await known())return;W.step=W.refer||W.tpl?'name':'tpl';return wizard()}
   if(W.step==='url'){if(!W.refer)return study();if(!await known())return;W.step='name';return wizard()}
   if(W.step==='photos'){W.step='name';return wizard()}
   if(W.step==='name')return create()
@@ -205,8 +206,8 @@ async function advance(){
 // ---- 참고 사이트
 function pickUrl(){
  const r=W.refer,f=W.fail
- frame('참고할 만한 사이트가 있나요?','주소만 적어도 됩니다. 배치, 색, 글자 크기, 움직임을 참고하고 사진과 글은 우리 업종에 맞게 새로 넣습니다.',`<div class="box one"><input id="ref" class="big" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="예: it49.kr" aria-label="참고 사이트 주소" value="${h(W.url)}"><div id="study" role="status">${r?done(r):f?failed(f):''}</div></div><p class="hint">상대 사이트의 로고, 사진, 문구, 코드는 가져오지 않습니다. 제작비는 기본 제작비를 포함해 총 ${won(WAYS.url.price)}입니다. 분석하지 못하면 이 금액을 받지 않습니다.</p>`,{next:r?'이 디자인으로 계속':'디자인 분석하기',ready:!!W.url.trim()||!!r,label:'참고 사이트'})
- const el=$('#ref');el.oninput=()=>{W.url=el.value;if(W.refer||W.fail){W.refer=W.fail=null;W.pkg=null;$('#study').innerHTML=''}const b=$('[data-next]');b.disabled=!el.value.trim();b.textContent='디자인 분석하기'};el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&el.value.trim()){e.preventDefault();advance()}}
+ frame('참고할 만한 사이트가 있나요?','주소만 적어도 됩니다. 배치, 색, 글자 크기, 움직임을 참고하고 사진과 글은 우리 업종에 맞게 새로 넣습니다.',`<div class="box one"><input id="ref" class="big" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="예: it49.kr" aria-label="참고 사이트 주소" value="${h(W.url)}"><div id="study" role="status">${r?done(r):f?failed(f):''}</div></div><p class="hint">상대 사이트의 로고, 사진, 문구, 코드는 가져오지 않습니다. 제작비는 기본 제작비를 포함해 총 ${won(WAYS.url.price)}입니다. 분석하지 못하면 이 금액을 받지 않습니다.</p>`,{next:r?'이 디자인으로 계속':'디자인 분석하기',label:'참고 사이트'})
+ const el=$('#ref');el.oninput=()=>{W.url=el.value;if(W.refer||W.fail){W.refer=W.fail=null;W.pkg=null;$('#study').innerHTML=''}const b=$('[data-next]');b.disabled=false;b.textContent='디자인 분석하기'};el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&el.value.trim()){e.preventDefault();advance()}}
  wireStudy();if(innerWidth>700&&!r)el.focus()
 }
 const table=F=>`<dl class="feat">${F.map(([k,v])=>`<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>`
@@ -220,7 +221,7 @@ function wireStudy(){
 async function longPhoto(file){if(file.size>20000000)throw Error('20MB 이하 사진을 골라 주세요.');const b=await createImageBitmap(file).catch(()=>{throw Error('사진을 읽지 못했습니다. JPG나 PNG로 올려 주세요.')}),k=Math.min(1,900/b.width,12000/b.height),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);let s=c.toDataURL('image/jpeg',.82);if(s.length>3200000)s=c.toDataURL('image/jpeg',.6);const {putPhoto}=await import('./kit.mjs');return putPhoto(s)}
 function take(r){if(r.ok){W.refer=r;W.pkg=r.pkg;W.fail=null}else{W.refer=null;W.pkg=null;W.fail=r}wizard()}
 async function study(){
- if(!W.url.trim())return toast('주소를 적어 주세요.');if(guest()){W.go='url';login('사이트를 분석하려면 로그인이 필요합니다.',()=>study());W.go='';return}
+ if(!W.url.trim()){$('#ref')?.focus();return toast('참고할 사이트 주소를 적어 주세요. 예: it49.kr')}if(guest()){W.go='url';login('사이트를 분석하려면 로그인이 필요합니다.',()=>study());W.go='';return}
  W.go='';const b=$('[data-next]');b.disabled=true;b.textContent='분석하는 중';$('#study').innerHTML='<p>공개된 첫 화면과 스타일을 읽고 있습니다. 보통 몇 초, 길면 십여 초 걸립니다.</p>'
  try{take(await api('site.refer',{url:W.url}))}catch(e){toast(e.message);if(W?.step==='url')wizard()}
 }
@@ -290,9 +291,9 @@ const HOME={phone:'중고폰 매입',pet:'애견미용',hair:'미용실',cafe:'�
 // 적는 동안 비슷한 업종을 보여준다.
 function hints(v){const q=norm(v);if(q.length<1)return [];const all=trades(),W1=tradeWords();return all.map(t=>{const l=norm(t.label),k=W1.get(t.id)||[];return [t.label,l===q?0:l.startsWith(q)?1:l.includes(q)?2:k.some(x=>x.startsWith(q))?3:9]}).filter(x=>x[1]&&x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])}
 function pickIndustry(){
- const t=W.tpl&&templates.find(t=>t.id===W.tpl);frame('어떤 일을 하시나요',(t?`고른 디자인 <b>${h(t.title)}</b>에 우리 업종을 넣습니다. `:'')+'말하듯 적어도 됩니다. 사진과 문구, 상품, 문의 양식까지 업종에 맞춰 만들어 드려요.',`<div class="box one"><input id="ind" class="big" maxlength="40" autocomplete="off" enterkeyhint="next" value="${h(W.industry)}" placeholder="예: 인천에서 중고노트북 매입해요" aria-label="업종"><div class="chips" id="hot"></div><div id="more"></div></div>`,{ready:!!W.industry.trim(),no:1,label:'업종 적기'})
+ const t=W.tpl&&templates.find(t=>t.id===W.tpl);frame('어떤 일을 하시나요',(t?`고른 디자인 <b>${h(t.title)}</b>에 우리 업종을 넣습니다. `:'')+'말하듯 적어도 됩니다. 사진과 문구, 상품, 문의 양식까지 업종에 맞춰 만들어 드려요.',`<div class="box one"><input id="ind" class="big" maxlength="40" autocomplete="off" enterkeyhint="next" value="${h(W.industry)}" placeholder="예: 인천에서 중고노트북 매입해요" aria-label="업종"><div class="chips" id="hot"></div><div id="more"></div></div>`,{no:1,label:'업종 적기'})
  const el=$('#ind'),hot=()=>{const l=hints(el.value),list=l.length?l:el.value.trim()?[]:HOT;$('#hot').innerHTML=list.map(x=>`<button type="button" data-v="${h(x)}">${h(x)}</button>`).join('')}
- el.oninput=()=>{W.industry=el.value;W.choice='';$('[data-next]').disabled=!el.value.trim();$('#more').innerHTML='';hot()};el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();advance()}}
+ el.oninput=()=>{W.industry=el.value;W.choice='';$('#more').innerHTML='';hot()};el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();advance()}}
  $('#hot').onclick=e=>{const b=e.target.closest('button');if(b){W.industry=b.dataset.v;W.choice='';advance()}}
  hot();if(innerWidth>700)el.focus()
 }

@@ -19,7 +19,11 @@ const need=(ok,m,code=400)=>{if(!ok)throw new No(m,code)}
 const derive=promisify(scrypt),hex=n=>randomBytes(n).toString('hex'),hash=async(p,salt)=>(await derive(String(p),salt,64)).toString('hex')
 export const SLUG=/^[a-z0-9가-힣][a-z0-9가-힣-]{1,28}[a-z0-9가-힣]$/
 const TAKEN=new Set(['admin','api','app','www','gujo','gujopick','구조픽','help','login','new','demo','test','official','관리자','운영자'])
-export const slugOk=v=>SLUG.test(v)&&!TAKEN.has(v)&&!v.includes('--')
+export const slugOf=v=>String(v||'').normalize('NFC').trim().toLowerCase()
+// 주소로 쓸 수 없는 까닭. 쓸 수 있으면 빈 글자
+export const slugWhy=v=>{const lone=/[ㄱ-ㅎㅏ-ㅣ]/.exec(v)?.[0],odd=/[^a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ-]/u.exec(v)?.[0]
+ return !v?'주소를 적어 주세요.':lone?`‘${lone}’처럼 완성되지 않은 글자는 쓸 수 없어요.`:odd?/\s/.test(odd)?'주소에는 띄어쓰기를 넣을 수 없어요.':`‘${odd}’ 글자는 쓸 수 없어요. 한글, 영문, 숫자로 적어 주세요.`:v.length<3?'세 글자 이상 적어 주세요.':v.length>30?'서른 글자까지 쓸 수 있어요.':/^-|-$|--/.test(v)?'줄표(-)는 글자 사이에 하나만 넣을 수 있어요.':TAKEN.has(v)||!SLUG.test(v)?'쓸 수 없는 이름이에요. 다른 이름을 적어 주세요.':''}
+export const slugOk=v=>!slugWhy(v)
 // 서버가 저장한 사진과 우리가 넣어 둔 그림만 받는다
 PIC.ok=s=>/^\/api\/hub\?pic=[a-f0-9]{32}$/.test(s)||/^paper:[a-z0-9]{10,30}$/.test(s)||/^img\/[\w/-]{1,40}\.webp$/.test(s)
 export const BASE=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
@@ -88,7 +92,7 @@ const AUTH={
  async peek(h,req,res,b){return (await import('./social.mjs')).peek(h,b)},
  async finish(h,req,res,b,conf){await limit(h.id,'join|'+ipOf(req),30);return (await import('./social.mjs')).finish(h,res,b,conf,async(email,code)=>{if(!code){await limit(h.id,'code|'+ipOf(req),12);await limit(h.id,'code|all',100);await sendCode(h,email,'가입을 마치는 인증번호예요.');return {code:true}}await useCode(h,email,code)})},
  async tie(h,req,res,b){await limit(h.id,'login|'+ipOf(req),120);return (await import('./social.mjs')).join(h,res,b,(email,pw)=>tryLogin(h,mailOf(email),pw))},
- async leave(h,req,res,b,conf,me){need(me,'로그인이 필요해요.',401);const {r:l}=await run(h.id,db=>db.get('logins',loginId(me.email)));if(l?.hash)await tryLogin(h,me.email,b.password);else need(b.sure===true,'탈퇴할지 다시 확인해 주세요.');await act(h,'leave',{uid:me.id,server:true},{});await run(h.id,async db=>{await db.del('logins',loginId(me.email));for(const t of ['sess','links'])for(const s of await db.list(t,{u:me.id}))await db.del(t,s.id)});put(res,cookie(h,'',0));return true}
+ async leave(h,req,res,b,conf,me){need(me,'로그인이 필요해요.',401);const {r:l}=await run(h.id,db=>db.get('logins',loginId(me.email)));if(l?.hash)await tryLogin(h,me.email,b.password);else need(b.sure===true,'탈퇴할지 다시 확인해 주세요.');await act(h,'leave',{uid:me.id,server:true},{});const {r:tied}=await run(h.id,async db=>{const l=await db.list('links',{u:me.id});await db.del('logins',loginId(me.email));for(const t of ['sess','links'])for(const s of await db.list(t,{u:me.id}))await db.del(t,s.id);return l});if(tied.some(l=>l.x)){const {unlink}=await import('../shop/social.mjs');for(const l of tied)await unlink('hub-'+h.id,{p:l.p,id:l.x,app:l.app})}put(res,cookie(h,'',0));return true}
 }
 
 // 무료로 여는 하루 동안에는 결제를 받지 않는다. 돈만 받고 사라지는 일을 막기 위해서이고, 고객 홈페이지와 같은 기준이다
@@ -160,7 +164,8 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  if(op==='push'){need(c.uid||c.admin,'로그인이 필요해요.',401);const id=pushId(h,c.admin?'admin':'u:'+c.uid);if(p.op==='test')return {sent:await push(id,{title:h.name,body:'알림이 이렇게 와요.',url:new URL(urlOf(h)).pathname})};return alertAction({id},{op:p.op,sub:p.sub,address:p.address})}
  if(op==='paper'){need(c.admin,'운영자만 볼 수 있어요.',403);const {r}=await run(h.id,db=>db.get('papers',String(p.id||'').replace('paper:','')));need(r,'서류를 찾을 수 없어요.',404);return {src:'data:image/webp;base64,'+r.d}}
  if(op==='staff'){need(owner,'플랫폼 주인만 할 수 있어요.',403);if(p.email){const m=await byEmail(h,mailOf(p.email));need(m,'이 플랫폼에 먼저 가입한 이메일이어야 해요.',404);await run(h.id,async db=>{const x=await conf(db),l=(x.staff||[]).filter(i=>i!==m.id);await db.put('conf',{...x,id:'main',staff:p.off?l:[...l,m.id].slice(0,20)})})}const {r}=await run(h.id,async db=>(await Promise.all(((await conf(db)).staff||[]).map(i=>db.get('members',i)))).filter(Boolean).map(m=>({name:m.name,email:m.email})));return r}
- if(op==='slug'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const to=String(p.slug||'').trim().toLowerCase();need(slugOk(to),'주소는 한글, 영문, 숫자로 3자에서 30자까지 정해 주세요.');await reg(async db=>{need(!(await db.get('slugs',to)),'이미 쓰는 주소예요.',409);const x=await db.get('hubs',h.id);await db.put('slugs',{id:to,hub:h.id,at:Date.now()});x.slug=to;await db.put('hubs',x)});forget();return {slug:to}} // 예전 주소도 계속 이 플랫폼으로 열린다
+ if(op==='sns'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const S=await import('../shop/social.mjs'),id='hub-'+h.id;if(p.provider)await S.saveKey(id,p);return {keys:await S.keysShown(id),ways:h.host?[]:await S.ways(id)}} // 이 플랫폼에만 쓰는 간편 로그인 키. 없으면 구조픽 공통 키로 나온다
+ if(op==='slug'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const to=slugOf(p.slug),why=slugWhy(to);need(!why,why);await reg(async db=>{need(!(await db.get('slugs',to)),'이미 쓰는 주소예요.',409);const x=await db.get('hubs',h.id);await db.put('slugs',{id:to,hub:h.id,at:Date.now()});x.slug=to;await db.put('hubs',x)});forget();return {slug:to}} // 예전 주소도 계속 이 플랫폼으로 열린다
  const {money}=await import('./pay.mjs');if(op==='buy')return (await import('./make.mjs')).buy({h,u,p});if(op==='dues')return (await import('./make.mjs')).dues({h,u});if(Object.hasOwn(money,op))return money[op]({h,st,c,me,s,req,owner,p,u})
  if(op==='space'){need(c.admin,'운영자만 볼 수 있어요.',403);return room(h)}
  if(op==='ntsAgain'){need(c.admin,'운영자만 할 수 있어요.',403);need(biz.on(),'국세청 조회가 아직 켜지지 않았어요.',409);await limit(h.id,'nts|admin',200);const {r:v}=await run(h.id,db=>db.get('vendors',String(p.id||'')));need(v,'찾을 수 없는 업체예요.',404);let x;try{x=await biz.look(v.biz,{ceo:v.ceo,open:v.openDay})}catch{need(false,'국세청이 지금 답하지 않아요. 잠시 뒤에 다시 해 주세요.',409)}return act(h,'ntsSet',{sys:true},{id:v.id,nts:x})}
