@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {routeNames,exampleNames,profileURL,isReservedHandle} from '../studio/profile-address.mjs'
+import {routeNames,exampleNames,cardNames,profileURL,isReservedHandle} from '../studio/profile-address.mjs'
 import me from '../api/me.js'
 const routes=JSON.parse(fs.readFileSync('vercel.json','utf8'))
 const matcher=routes.rewrites.find(r=>r.has?.some(h=>h.type==='host'&&h.value==='gujo.me')&&r.destination.includes('mehandle'))
@@ -13,6 +13,7 @@ assert(!rex.test('/robots.txt'));assert(!rex.test('/me/editor'))
 assert.equal(profileURL('한글'),'https://gujo.me/%ED%95%9C%EA%B8%80')
 assert.equal(profileURL('bunjive'),'https://gujo.me/bunjive')
 assert(isReservedHandle('ADMIN'));assert(isReservedHandle('bunjive'));assert(!isReservedHandle('my-shop'))
+for(const h of cardNames){assert(isReservedHandle(h),h);const card=routes.rewrites.findIndex(r=>r.source==='/'+h);assert(card>=0&&card<routes.rewrites.indexOf(matcher),h)}
 async function request(host,query,method='GET',body={}){
  const headers={}
  const res={headers,status(n){this.code=n;return this},setHeader(k,v){headers[k]=v},removeHeader(k){delete headers[k]},send(data){this.data=data;return this},json(data){this.data=data;return this},end(data){this.data=data;return this}}
