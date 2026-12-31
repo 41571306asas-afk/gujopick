@@ -11,7 +11,7 @@
 | `app/*.js`, `app/app.css` | 화면. `user` 손님, `desk` 업체, `boss` 운영자, `live` 가입과 알림, `legal` 약관 |
 | `app/seed.js`, `app/demo.js`, `app/local.js` | 견본에서만 쓰는 예시 자료 |
 | `server.mjs`, `api/hub.js` | 요청 하나하나가 누구의 것인지 확인하고 엔진을 부른다. 가입, 사진, 파일, 알림 |
-| `social.mjs` | 카카오, 네이버, 구글 로그인. 키는 `shop/social.mjs` 와 함께 쓴다 |
+| `social.mjs` | 카카오, 네이버, 구글 로그인. 키는 `shop/social.mjs` 와 함께 쓴다. 주인이 설정에서 넣은 키가 먼저고, 없으면 구조픽 공통 키. 사장님 도메인에서는 나오지 않는다 |
 | `store.mjs`, `db/hub.sql`, `supabase/functions/gp-hub` | 저장소. 읽은 뒤에 아무도 바꾸지 않았을 때만 한꺼번에 쓴다 |
 | `pay.mjs` | 공통 결제 화면(`public/buy.html`), 금요일 정산, 환불, 도메인 |
 | `make.mjs` | 만들기와 구매. 주문은 고객 홈페이지와 같은 장부에 들어간다 |
