@@ -279,7 +279,7 @@ const lookChoice:Record<string,string[]>={
  fx:['none','beat','ring','shine','sway','hop'],
  shade:['none','soft','solid','press'],
  hero:['full','round','square','cover','text','edge'],
- act:['lock','plan','type','slot','run','globe','scoop','water','smash','develop','fridge','candle','pet','rest'],
+ act:['app','lock','plan','type','slot','run','globe','scoop','water','smash','develop','fridge','candle','pet','rest'],
  tone:['all','point','keep','flat'],
  font:['noto','plex','gothica','dodum','myeongjo','serif','batang','hahmlet','song','pen','gaegu','melody','gamja','poor','brush','single','jua','dohyeon','blackhan','bagel','gasoek','dongle','gugi','orbit','yeonsung','diphylleia']
 }

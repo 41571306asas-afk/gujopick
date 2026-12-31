@@ -724,12 +724,12 @@ stage.querySelector('.bar').prepend(viewMode)
 const setMode=v=>{asGuest=v;body.classList.toggle('asGuest',v);for(const b of viewMode.children)b.setAttribute('aria-pressed',!!b.dataset.g===v)}
 viewMode.onclick=e=>{const b=e.target.closest('[data-g]');if(b){setMode(!!b.dataset.g);showAct(!!b.dataset.g)}}
 /* ---------- 연출: 내 글과 사진 그대로 움직이는 무대로 보여준다 (프리미엄) ---------- */
-const acts=[['lock','잠금화면'],['plan','도면이 집으로'],['type','글자 속으로'],['slot','슬롯머신'],['run','달리는 코스'],['globe','스노볼'],['scoop','떠먹기'],['water','수면'],['smash','격파'],['develop','폴라로이드'],['fridge','냉장고'],['candle','촛불'],['pet','쓰다듬기'],['rest','10초 쉼']]
+const acts=[['app','앱 화면'],['lock','잠금화면'],['plan','도면이 집으로'],['type','글자 속으로'],['slot','슬롯머신'],['run','달리는 코스'],['globe','스노볼'],['scoop','떠먹기'],['water','수면'],['smash','격파'],['develop','폴라로이드'],['fridge','냉장고'],['candle','촛불'],['pet','쓰다듬기'],['rest','10초 쉼']]
 let lastDoc=null,actOn=false,actWait=0,actFile=null,actAll=false,actTyping=false
 const actKept={} // 다른 연출을 구경하고 돌아와도 적어 둔 문구가 남는다
 const actView=make('<div id="actView" hidden><div class="acScreen"></div><div class="acBar"><button type="button" class="acSet">꾸미기</button><button type="button" class="acBack">연출 없이 보기</button></div></div>'),actPill=make('<button type="button" id="actPill" hidden>'+svg(P.play)+'연출 보기</button>')
 stage.append(actView,actPill)
-const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=6';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
+const actLoad=()=>actFile??=new Promise((ok,no)=>{if(window.GP_ME_ACTS)return ok();const s=document.createElement('script');s.src='/me-acts.js?v=7';s.onload=ok;s.onerror=()=>{actFile=null;no()};document.head.append(s)})
 const actLater=()=>{clearTimeout(actWait);actWait=setTimeout(drawAct,actTyping?650:260)}
 function drawAct(){
  const k=st().look?.act,box=actView.firstElementChild;if(!actOn||!k||!lastDoc)return
@@ -750,7 +750,7 @@ function showAct(v){actOn=!!v&&!!st().look?.act;actView.hidden=!actOn;fitAct();a
 const premium=()=>X.premium?.on===true||X.premium?.level===1&&['lock','type','develop','globe'].includes(st().look?.act)
 function paintActs(){
  const now=st().look?.act||'',name=acts.find(a=>a[0]===now)?.[1];actPill.hidden=actOn||!now
- $('actPlan').closest('.card').classList.toggle('on',!!now);$('actPlan').innerHTML=premium()?(X.premium.level===1?'<b>플러스 이용 중</b>':'<b>프리미엄 이용 중</b>')+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 플러스는 4종, 프리미엄은 14종을 공개할 수 있어요.'
+ $('actPlan').closest('.card').classList.toggle('on',!!now);$('actPlan').innerHTML=premium()?(X.premium.level===1?'<b>플러스 이용 중</b>':'<b>프리미엄 이용 중</b>')+(X.premium.until?new Date(X.premium.until).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'까지':''):'<b>프리미엄</b>고르고 꾸미고 미리 보는 건 누구나 할 수 있어요. 플러스는 4종, 프리미엄은 15종을 공개할 수 있어요.'
  $('actNow').hidden=!now
  $('actNow').innerHTML=now?'<img alt="" src="/assets/acts/pick-'+now+'.webp"><b>'+name+'</b><button type="button" data-k="all" aria-expanded="'+actAll+'">'+(actAll?'접기':'다른 연출')+'</button><button type="button" data-k="off">빼기</button>':''
  $('actList').hidden=!!now&&!actAll

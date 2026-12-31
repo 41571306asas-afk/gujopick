@@ -1,4 +1,4 @@
-// 연출 14종: 엔진, 편집기, 서버 검사, 예시가 서로 맞는지 본다. 예시는 편집기로 만든 그대로라 재료가 빠지면 안 된다
+// 연출 15종: 엔진, 편집기, 서버 검사, 예시가 서로 맞는지 본다. 예시는 편집기로 만든 그대로라 재료가 빠지면 안 된다
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const read=f=>fs.readFileSync(f,'utf8'),w={}
@@ -7,7 +7,7 @@ new Function('window',read('me-show.js'))(w)
 const {list,fields,needs,has,inks}=w.GP_ME_ACTS,names=Object.keys(list).sort(),show=w.GP_ME_SHOW
 const studio=[...read('me-studio.js').match(/const acts=\[(.+?)\]\]/)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]).sort()
 const server=read('supabase/functions/gujopick-me/look.ts').match(/ act:\[(.+?)\]/)[1].match(/\w+/g).sort()
-assert.equal(names.length,14);assert.deepEqual(studio,names,'편집기 목록');assert.deepEqual(server,names,'서버 목록')
+assert.equal(names.length,15);assert.deepEqual(studio,names,'편집기 목록');assert.deepEqual(server,names,'서버 목록')
 for(const k of names){
  assert.ok(fs.existsSync('me-assets/acts/pick-'+k+'.webp'),k+' 고르기 그림')
  const f=fields(k);assert.ok(f.length>1,k+' 설정')
@@ -26,4 +26,4 @@ for(const [h,d] of Object.entries(show)){
  for(const m of JSON.stringify(d).matchAll(/\/assets\/acts\/([\w.-]+)/g))assert.ok(fs.existsSync('me-assets/acts/'+m[1]),h+' 사진 '+m[1])
  assert.ok(!JSON.stringify(d).includes('data:image'),h+' 사진은 파일로')
 }
-console.log('PASS 연출 14종과 예시 14장')
+console.log('PASS 연출 15종과 예시 14장')
