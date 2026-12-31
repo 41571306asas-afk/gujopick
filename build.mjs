@@ -415,11 +415,12 @@ addContact(order,'children:s(Zg,{})',`children:document.body.dataset.gpDemo?s(yR
  onBack:()=>location.assign('/examples'),
  onApply:id=>location.assign('/order.html?gpForm=1&sample='+encodeURIComponent(id))
 }):s(Zg,{})`)
-for(const script of [order,'public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
+for(const script of [order,'public/gp-pick.js','public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
 fs.copyFileSync('me.html','public/me.html')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[me-commerce]'))execFileSync(process.execPath,['qa/me-commerce.mjs'],{stdio:'inherit'})
 execFileSync(process.execPath,['qa/me-acts.mjs'],{stdio:'inherit'})
+execFileSync(process.execPath,['tests/banner-choice.mjs'],{stdio:'inherit'})
 fs.copyFileSync('me-service.html','public/me-service.html')
 // 카드 판매 안내도 결제 키가 있는 배포에서만 바꾼다
 if((await import('./pay/payple.mjs')).mode()!=='off'){

@@ -28,7 +28,7 @@ export default async function handler(req,res){
     if(/^[a-f0-9]{64}$/.test(d?.ticket||''))res.setHeader('Set-Cookie','__Host-mevia='+d.ticket+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax')
    }catch{}
   }
-  res.setHeader('Location','/me/editor?start=1')
+  res.setHeader('Location',req.query.to==='pick'?'/':'/me/editor?start=1')
   return res.status(302).end()
  }
  const source=req.headers.origin;
