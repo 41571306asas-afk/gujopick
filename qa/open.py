@@ -41,7 +41,7 @@ async def run(br,W,H,tag,q,ref,price):
  t=await p.inner_text('dialog[open]');await shot('publish');ok(n+'공개 전에 하루와 결제 금액 안내','하루 무료로 공개' in t and f'{price:,}원' in t)
  for c in await p.locator('dialog[open] input[type=checkbox][required]').all():await c.check()
  await p.click('dialog[open] .go');await opened(p);link=await p.input_value('dialog[open] input[readonly]');await shot('opened');await p.evaluate("document.querySelector('dialog[open]').close()")
- ok(n+'편집 화면에 남은 시간',('무료 공개' in await p.inner_text('.left')) if await p.locator('.left:visible').count() else False)
+ ok(n+'편집 화면에 남은 시간',(all(x in await p.inner_text('.left') for x in ('무료','남음','결제하기'))) if await p.locator('.left:visible').count() else False)
  o=[x for x in await state(p) if x.get('trial')][0];end=o['trial']['end']
  v=await ctx(br,390,844,None);r=await v.goto(link);await v.wait_for_timeout(1500);body=await v.inner_text('body');await v.screenshot(path=f'{OUT}/{tag}-{"url" if ref else "trade"}-visit.png')
  ok(n+'방문자에게 고친 내용과 남은 시간이 보임',r.status==200 and '제가 고친 제목' in body and '남은 시간' in body);ok(n+'무료 공개는 검색 노출 차단','noindex' in await v.content() or 'noindex' in (r.headers.get('x-robots-tag') or ''))

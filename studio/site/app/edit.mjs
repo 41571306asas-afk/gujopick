@@ -333,7 +333,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const orderLink=o=>location.origin+'/site/'+(o.publicKey||o.key),plan=()=>PLANS[wayOf(E.doc,E.site.way)]
  let skew=0;const seen=o=>{if(o?.now)skew=Date.parse(o.now)-Date.now();E.site.order=o;clock();todo?.later()}
  const leftMs=o=>o?.until?Date.parse(o.until)-(Date.now()+skew):0
- function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);el.dataset.a='pay';el.innerHTML=ms>0?o.status==='입금 대기'?`<i>입금 확인 중 · </i>${span(ms)} 남음`:`<i>무료 공개 </i>${span(ms)} 남음 <b>결제하기</b>`:'공개 끝남 <b>결제하기</b>';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
+ function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);const left=span(ms).replace(/시간 (\d+분)$/,'시간<i> $1</i>');el.dataset.a='pay';el.innerHTML=ms>0?o.status==='입금 대기'?`입금 확인 중<i> · ${span(ms)} 남음</i>`:`무료<i> 공개</i> ${left} 남음 <b>결제하기</b>`:'공개 끝남 <b>결제하기</b>';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
  E.tick=setInterval(clock,5000);if(E.site.order)seen(E.site.order)
  // 공개 전 할 일: 사진, 금액, 주소, 사업자 정보 순서. 정식 운영을 시작하면 보이지 않는다.
  const lacks=()=>Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k])
