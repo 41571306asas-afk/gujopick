@@ -2605,7 +2605,8 @@ async function revenuePanel(root,call){
 
 function sellerControls(s){
  return '<section class="panel"><b class="mePill" data-pushpill>확인 중</b><h2>새 접수 알림</h2><div data-push><p>알림 상태를 확인하고 있어요.</p></div><details><summary>카카오 알림톡으로도 받기</summary><p>본인 SOLAPI 계정과 승인받은 템플릿이 있으면 카카오톡으로도 알려요. 발송 요금은 SOLAPI에 내요.</p><button id="alertSetup" class="btn ghost wide">'+(s.alerts?'수신 설정 변경':'SOLAPI 연결')+'</button>'+(s.alerts?'<button class="warn" id="alertStop">알림톡 중지 및 키 삭제</button>':'')+'</details></section>'+
- '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill" data-settlepill>준비 중</b><h2>카드 결제와 정산</h2><div data-settle><p>손님이 구조픽 결제창에서 결제하면 주문이 자동으로 바뀌고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요. 결제대행사 심사가 끝나면 열려요.</p></div></section>'
+ '<section class="panel" style="overflow-wrap:anywhere"><b class="mePill" data-settlepill>준비 중</b><h2>카드 결제와 정산</h2><div data-settle><p>손님이 구조픽 결제창에서 결제하면 주문이 자동으로 바뀌고, 판매 대금은 다음 주 금요일에 내 계좌로 들어와요. 결제대행사 심사가 끝나면 열려요.</p></div></section>'+
+ '<p style="margin:26px 4px 0;font-size:14px"><a href="https://gujo.me/leave.html" style="color:#6b7684">구조픽 회원 탈퇴</a></p>'
 }
 function wireSeller(s,root,h,bind,call){
  const save=async(op,d)=>{await call(op,d);$('modal').close();toast('설정을 저장했어요.');await growth(root,h)}

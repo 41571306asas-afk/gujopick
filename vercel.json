@@ -1386,7 +1386,7 @@
       ]
     },
     {
-      "source": "/(sales|tm|projects|me-admin|maker-admin|reset|talk).html",
+      "source": "/(sales|tm|projects|me-admin|maker-admin|reset|leave|talk).html",
       "headers": [
         {
           "key": "X-Frame-Options",

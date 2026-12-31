@@ -401,5 +401,7 @@ export async function daily(at=Date.now()){
 export async function hubClose(id){const {value}=await edit(id,v=>{if(v.hub&&['paid','ready','sent','done'].includes(v.state)){v.state='closed';v.closed=now();delete v.closeAt;note(v,'자동','플랫폼에서 거래가 끝나 확정')}return {value:v}});await index(value);return value}
 export const moneyOf=money,shopEdit=setShop
 export const addShop=(site,x)=>change(v=>{v=v||{sites:{}};v.sites[site]={...x,at:now()};return {value:v}},SHOPS)
+// 탈퇴한 판매자를 정산과 청구 명단에서 뺀다. 주문과 정산 기록은 그대로 남는다
+export const dropShops=L=>change(v=>{v=v||{sites:{}};for(const k of L)delete v.sites[k];return {value:v}},SHOPS)
 export const sellers=async()=>Object.entries((await read(SHOPS)).value?.sites||{}).map(([site,x])=>({site,...x}))
 export {isFar,METHOD}

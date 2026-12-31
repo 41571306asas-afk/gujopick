@@ -76,7 +76,7 @@ function card(o,i){
   x+=fold('내부 상담 · 비용',form('manage','기록 저장',text('manager','담당자',m.manager)+(o.production?'<input type="hidden" name="cost" value="'+m.cost+'">':text('cost','직접 원가',m.cost,'number'))+text('follow','다음 연락일',m.follow,'date',false)+memo('내부 메모',m.memo)))
  }else{
   if(!o.cycle&&o.until&&!o.renewal&&s!=='취소됨')x+=form('renew','갱신 문의')
-  if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','처리 요청','<select name="request"><option>개인정보 정정</option><option>회원 탈퇴</option></select><small>관리자 확인 후 처리됩니다.</small>'))
+  if(!o.privacy)x+=fold('개인정보 처리 요청',form('privacy','정정 요청','<input type="hidden" name="request" value="개인정보 정정"><small>잘못 적힌 정보를 고쳐 달라고 요청합니다. 담당자가 확인한 뒤 처리합니다.</small>')+'<p><a href="/leave.html">회원 탈퇴는 여기에서 직접 할 수 있습니다 →</a></p>')
   if(s==='견적 제안'&&!o.profile&&o.service==='홈페이지'&&o.choice==null)x+='<p>시안을 먼저 무료로 보내드립니다. 보시고 확인하신 뒤에 견적을 확정하시면 됩니다.</p>'
   else if(s==='견적 제안')x+=form('accept',o.profile?won(q.price)+' 결제 신청':'서명하고 견적 동의',text('signer','전자서명 · 계약자 성명')+consent('위 견적의 작업 범위, 금액, 환불 기준에 동의합니다.'))
   if(s==='입금 대기'&&o.contract&&(db.pay||!db.test))x+='<p><a class="blue" href="/checkout.html?main='+encodeURIComponent(o.receipt)+'">'+(!db.pay?'주문서와 입금 안내 확인 →':o.paying?'결제 확인하기':'카드로 결제하기')+'</a></p>'

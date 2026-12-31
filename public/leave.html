@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="same-origin"><meta name="robots" content="noindex,nofollow"><title>회원 탈퇴 | 구조픽</title>
+<link rel="icon" href="/favicon.ico"><style>
+@font-face{font-family:Pretendard;src:url(/assets/home/pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#191f28;font:16px/1.6 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+header{padding:18px 24px}header a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:750;font-size:19px}header img{width:26px;height:26px}
+main{max-width:520px;margin:0 auto;padding:36px 24px 80px}h1{margin:0 0 8px;font-size:29px;line-height:1.32;font-weight:760;letter-spacing:-.035em}main>p{margin:0 0 26px;color:#5c6573}
+h2{margin:34px 0 4px;font-size:18px;font-weight:720;letter-spacing:-.025em}
+ul{list-style:none;margin:0;padding:0}.gone li{display:flex;gap:16px;justify-content:space-between;padding:14px 0;border-bottom:1px solid #edf0f4}.gone b{font-weight:650}.gone span{color:#5c6573;text-align:right;flex:0 1 62%}
+.stop li{padding:18px 0;border-bottom:1px solid #edf0f4}.stop b{display:block;font-weight:680}.stop p{margin:2px 0 10px;color:#5c6573;font-size:15px}.stop a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#eaf1ff;color:#184fc6;font-weight:680;font-size:15px;text-decoration:none}
+.note{margin:22px 0 0;color:#4b5563;font-size:15px}.note p{margin:0 0 8px}
+form{margin-top:34px;padding-top:30px;border-top:8px solid #f4f6f9}
+label{display:block;font-size:14px;font-weight:650;color:#4b5563;margin:0 0 18px}input,select{display:block;width:100%;height:58px;margin-top:8px;padding:0 18px;border:0;border-radius:16px;background:#f2f4f7;color:#191f28;font-family:inherit;font-weight:500;font-size:17px}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236b7684' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}input:focus,select:focus{outline:2px solid #1f62f2;background-color:#fff}
+button,.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;background:#1f62f2;color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #9fc0ff;outline-offset:2px}
+.red{background:#d13420}button:disabled{background:#e3c4bf;cursor:default}.soft{margin-top:10px;background:#f2f4f7;color:#333d4b}#say{margin:-4px 0 14px;color:#c8371f;font-weight:600}#say:empty{display:none}
+@media(max-width:480px){main{padding-top:16px}h1{font-size:26px}}
+</style></head><body>
+<header><a href="/"><img src="/brand/mark.webp?v=1" alt="" width="26" height="26">구조픽</a></header>
+<main id="app" aria-live="polite"><p>확인하는 중이에요.</p></main>
+<script>
+(()=>{
+ const app=document.getElementById('app'),$=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),num=n=>Number(n).toLocaleString('ko-KR')
+ const member=/^#m=([0-9a-f-]{36})$/.exec(location.hash)?.[1]||'' // 총관리자가 다른 회원을 처리할 때
+ const back=member?['https://admin.gujo.me/','관리자 화면으로']:['/#/mypage','마이페이지로 돌아가기']
+ const call=async(op,p={})=>{let r;try{r=await fetch('/api/shop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...(member?{member}:{}),...p})});r=await r.json()}catch{throw Error('인터넷 연결을 확인하고 다시 눌러 주세요.')}if(r.login)throw Object.assign(Error(r.error),{login:true});if(r.error)throw Object.assign(Error(r.error),{stops:r.stops});return r}
+ const row=(t,d)=>'<li><b>'+h(t)+'</b><span>'+h(d)+'</span></li>',join=L=>L.slice(0,3).join(', ')+(L.length>3?' 외 '+(L.length-3)+'개':'')
+ const safe=u=>/^(\/(?!\/)|https:\/\/me\.gujo\.me\/)/.test(u)?u:'/'
+ const stopsHTML=L=>'<ul class="stop">'+L.map(s=>'<li><b>'+h(s.t)+'</b><p>'+h(s.d)+'</p>'+(member?'':'<a href="'+h(safe(s.to))+'">'+h(s.go)+'에서 처리하기</a>')+'</li>').join('')+'</ul>'
+ function blocked(v,stops){
+  app.innerHTML='<h1>먼저 마칠 일이 있어요</h1><p>'+h(v.user.email)+(member?' 회원에게 아래 일이 남아 있어요. 모두 끝나면 탈퇴 처리를 할 수 있어요.':' 계정에 아래 일이 남아 있어요. 모두 끝내고 다시 오면 바로 탈퇴할 수 있어요.')+'</p>'+stopsHTML(stops)+'<div style="height:28px"></div><button type="button" id="re">다시 확인하기</button><a class="go soft" href="'+back[0]+'">'+back[1]+'</a>'
+  $('re').onclick=load
+ }
+ function ask(v){
+  const L=[['회원 정보',v.user.name?v.user.name+' · 이메일, 연락처':'이메일, 연락처']]
+  if(v.sites.length)L.push(['홈페이지 '+v.sites.length+'개',join(v.sites.map(s=>s.name))])
+  if(v.hubs.length)L.push(['웹플랫폼 '+v.hubs.length+'개',join(v.hubs.map(x=>x.name+' (회원 '+num(x.members)+'명, 업체 '+num(x.vendors)+'곳)'))])
+  if(v.pages.length)L.push(['구조픽 ME '+v.pages.length+'개',join(v.pages.map(x=>'gujo.me/'+x.handle))])
+  const letters=v.pages.reduce((n,x)=>n+x.n,0);if(letters)L.push(['ME로 받은 접수',num(letters)+'건'])
+  if(v.photos)L.push(['올린 사진과 영상',num(v.photos)+'개']);if(v.asks)L.push(['상담신청',num(v.asks)+'건']);if(v.credits)L.push(['남은 포토 크레딧',num(v.credits)+'장'])
+  if(v.pass)L.push(['ME 이용권','남은 기간이 있어요'])
+  const note=[];if(v.sites.some(s=>s.up)||v.hubs.length||v.pages.length)note.push('지금 열려 있는 주소는 바로 닫혀요. 손님이 들어와도 볼 수 없어요.')
+  if(v.credits||v.pass)note.push((v.credits&&v.pass?'남은 크레딧과 이용권은':v.credits?'남은 크레딧은':'남은 이용권은')+' 환불 없이 사라져요.'+(v.credits?' 크레딧을 환불받으려면 탈퇴하기 전에 신청해 주세요.':''))
+  if(v.kept)note.push('결제한 기록과 주문한 사람을 확인할 이름, 연락처는 전자상거래법에 따라 5년 동안 따로 보관한 뒤 지워요.')
+  const way=member?['회원의 이메일을 똑같이 적어 주세요','text',v.user.email,'off']:v.user.kakao?['확인하려면 ‘탈퇴’라고 적어 주세요','text','탈퇴','off']:['비밀번호','password','','current-password']
+  app.innerHTML='<h1>'+(member?'이 회원을 탈퇴 처리할까요?':'탈퇴하면 모두 지워져요')+'</h1><p>'+h(v.user.email)+' 계정이에요. 지운 자료는 다시 살릴 수 없어요.</p><h2>지워지는 것</h2><ul class="gone">'+L.map(x=>row(...x)).join('')+'</ul>'+(note.length?'<div class="note">'+note.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+
+  '<form novalidate>'+(member?'':'<label>떠나는 이유 (선택)<select id="why"><option value="">고르지 않을래요</option><option>쓸 일이 없어졌어요</option><option>쓰기 어려워요</option><option>가격이 부담돼요</option><option>다른 계정을 쓸 거예요</option><option>기타</option></select></label>')+
+  '<label>'+way[0]+'<input id="key" type="'+way[1]+'" placeholder="'+h(way[2])+'" autocomplete="'+way[3]+'" autocapitalize="none" spellcheck="false" maxlength="200" required></label><div id="say" role="alert"></div><button class="red">'+(member?'탈퇴 처리하기':'탈퇴하기')+'</button><a class="go soft" href="'+back[0]+'">그만두기</a></form>'
+  const f=app.querySelector('form'),b=f.querySelector('button'),label=b.textContent
+  f.onsubmit=async e=>{e.preventDefault();const key=$('key').value;if(!key.trim())return $('say').textContent=way[1]==='password'?'비밀번호를 넣어 주세요.':way[0]+'.'
+   b.disabled=true;b.textContent='지우는 중…';$('say').textContent=''
+   try{const r=await call('leave.go',{...(way[1]==='password'?{password:key}:{word:key}),why:$('why')?.value||''});done(r)}
+   catch(err){if(err.login)return login();if(err.stops)return blocked(v,err.stops);$('say').textContent=err.message;b.disabled=false;b.textContent=label}}
+ }
+ function done(r){app.innerHTML='<h1>'+(member?'탈퇴 처리를 마쳤어요':'탈퇴했어요')+'</h1><p>'+(member?'이 회원의 자료를 모두 지웠어요.':'그동안 구조픽을 써 주셔서 고마워요. 같은 이메일로 언제든 다시 가입할 수 있어요.')+(r.kept?' 결제한 기록은 법에 따라 5년 동안 따로 보관해요.':'')+'</p><a class="go" href="'+(member?back[0]:'/')+'">'+(member?back[1]:'구조픽 첫 화면으로')+'</a>'}
+ function login(){try{sessionStorage.setItem('gp-login-back',JSON.stringify({to:'/leave.html'+location.hash,at:Date.now()}))}catch{}app.innerHTML='<h1>로그인해 주세요</h1><p>탈퇴할 계정으로 로그인하면 이 화면으로 돌아와요.</p><a class="go" href="/#/login">로그인하기</a>'}
+ async function load(){
+  app.innerHTML='<p>확인하는 중이에요.</p>'
+  try{const v=await call('leave.look');v.stops.length?blocked(v,v.stops):ask(v)}
+  catch(e){if(e.login)return login();app.innerHTML='<h1>지금은 볼 수 없어요</h1><p>'+h(e.message)+'</p><button type="button" id="re">다시 하기</button><a class="go soft" href="'+back[0]+'">'+back[1]+'</a>';$('re').onclick=load}
+ }
+ load()
+})()
+</script></body></html>

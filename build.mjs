@@ -46,9 +46,9 @@ const adminCode=read(file)
 .replace('직원(관리자) ${z}명','대표 ${z}명')
 .replace('s("option",{value:"staff",children:"직원(관리자)"})','s("option",{value:"owner",children:"대표"})')
 .replace('T.role==="staff"?s(Re,{cls:"bg-black text-white ring-black",children:"직원 · 관리자 권한"})','T.role==="owner"?s(Re,{cls:"bg-black text-white ring-black",children:"대표 관리자"})')
-.replace(/children:\[T\.role==="customer"\?n\("button",\{hidden:true,.*?T\.active\?s\(Xa,\{label:"사용 중지"/,'children:[T.role==="owner"?null:T.active?s(Xa,{label:"사용 중지"')
+.replace(/children:\[T\.role==="customer"\?n\("button",\{hidden:true,.*?T\.active\?s\(Xa,\{label:"사용 중지"/,'children:[T.role==="owner"?null:s("a",{href:"https://gujo.me/leave.html#m="+T.id,target:"_blank",rel:"noopener",style:{order:1,color:"#c8371f"},className:"inline-flex h-10 items-center rounded-lg border border-[var(--border)] px-4 text-sm font-bold",children:"탈퇴 처리"}),T.role==="owner"?null:T.active?s(Xa,{label:"사용 중지"')
 .replace(" 직원은 '직원 계정 만들기'로 바로 만들 수 있습니다.","")
-.replace('직원 권한을 회수하면 그 계정은 고객 계정으로 돌아가고 관리자 페이지에 들어올 수 없습니다. 담당자 실적과 수수료 기록은 그대로 남습니다.','사용을 중지하면 해당 회원의 모든 로그인 세션이 종료됩니다. 신청 내역은 유지됩니다.');
+.replace('직원 권한을 회수하면 그 계정은 고객 계정으로 돌아가고 관리자 페이지에 들어올 수 없습니다. 담당자 실적과 수수료 기록은 그대로 남습니다.','사용을 중지하면 해당 회원의 모든 로그인 세션이 종료됩니다. 신청 내역은 유지됩니다. 탈퇴 처리는 그 회원의 자료를 모두 지우며 되돌릴 수 없습니다.');
 write(file,adminCode);
 execFileSync('node',['--check',file]);
 
@@ -169,9 +169,13 @@ addContact(file, 'check:"결제 후 구조 교체 1회 무료"', 'check:"완성�
  addContact(file, '["보관과 삭제",', '["홈페이지 주문","구조픽으로 만든 홈페이지에서 주문하면 이름, 휴대폰 번호, 받는 주소, 배송 요청과 남긴 말을 그 홈페이지의 판매자에게 전달합니다. 무통장입금을 고르면 입금하는 분 이름과 현금영수증 번호도 전달합니다. 환불받을 계좌는 판매자가 환불을 처리하면 지웁니다. 결제창만 열고 결제하지 않은 주문은 2일 뒤, 접수만 했거나 입금하지 않은 주문은 90일 뒤 지우고, 결제한 주문은 전자상거래법에 따라 5년간 보관합니다. 판매자가 넣은 계좌는 정산과 입금 안내에만 쓰고, 입금 계좌는 주문한 손님에게만 보여 줍니다.'+(card?' 정산 받을 계좌를 넣으면 계좌번호와 생년월일 또는 사업자등록번호를 계좌 확인을 위해 페이플에 전달하며, 생년월일은 저장하지 않습니다.':'')+' 이메일을 적으면 주문과 배송 안내를 보내며, 메일은 Resend를 통해 보냅니다."],["홈페이지 회원","구조픽으로 만든 홈페이지에 회원으로 가입하면 이메일, 이름, 휴대폰 번호, 배송지, 주문 내역, 광고 수신 동의 여부를 그 홈페이지의 운영자가 회원 관리와 주문 처리에 씁니다. 구조픽은 운영자를 대신해 보관합니다. 회원 정보는 홈페이지마다 따로 두고 다른 홈페이지와 나누지 않습니다. 비밀번호는 알아볼 수 없게 바꿔 보관합니다. 카카오, 네이버, 구글로 로그인하면 그 회사에서 회원번호와 손님이 동의한 이메일, 이름, 휴대폰 번호를 받아 가입과 로그인에만 쓰고, 받은 회원번호는 탈퇴할 때 함께 지웁니다. 탈퇴하면 회원 정보를 바로 지우고, 주문 기록만 전자상거래법에 따라 5년간 보관합니다. 로그인 상태는 30일짜리 쿠키로 기억합니다. 만 14세 미만은 가입할 수 없습니다. 쿠폰과 적립금을 받거나 쓰면 그 내역을 회원 정보와 함께 보관하고 탈퇴할 때 지웁니다."],["홈페이지 상품 후기","구조픽으로 만든 홈페이지에서 산 상품에 후기를 쓰면 가운데를 가린 이름, 별점, 글, 고른 옵션, 올린 사진을 그 상품 화면에 누구나 볼 수 있게 싣습니다. 사진에 들어 있는 촬영 위치 같은 정보는 지웁니다. 후기는 쓴 분이 주문 화면에서 언제든 고치거나 지울 수 있고, 탈퇴해도 남으므로 지우고 싶으면 탈퇴하기 전에 지워 주세요. 예약금을 결제할 때 고른 날짜와 시간은 주문 내용으로 판매자에게 전달합니다. 장바구니는 쓰시는 기기에만 저장합니다."],["보관과 삭제",')
 }
 // 구조픽 회원의 카카오 로그인(supabase/functions/gujopick-kakao). 받는 것은 회원번호와 확인된 이메일뿐이다
-addContact(file, '["보관과 삭제",', '["카카오 로그인","카카오로 구조픽에 가입하거나 로그인하면 카카오에서 회원번호와 확인된 카카오계정 이메일을 받아 가입과 로그인에만 씁니다. 이름과 연락처, 가게 이름은 가입할 때 직접 적은 것을 씁니다. 카카오 동의 화면에 나오는 닉네임은 구조픽 회원 정보에 저장하지 않고, 카카오 비밀번호는 받지 않습니다. 탈퇴를 요청하시면 카카오 회원번호도 함께 지웁니다. 구조픽으로 만든 홈페이지에서 카카오로 로그인하는 경우는 위의 홈페이지 회원 항목을 따릅니다."],["보관과 삭제",');
+addContact(file, '["보관과 삭제",', '["카카오 로그인","카카오로 구조픽에 가입하거나 로그인하면 카카오에서 회원번호와 확인된 카카오계정 이메일을 받아 가입과 로그인에만 씁니다. 이름과 연락처, 가게 이름은 가입할 때 직접 적은 것을 씁니다. 카카오 동의 화면에 나오는 닉네임은 구조픽 회원 정보에 저장하지 않고, 카카오 비밀번호는 받지 않습니다. 탈퇴하면 카카오 회원번호도 함께 지웁니다. 구조픽으로 만든 홈페이지에서 카카오로 로그인하는 경우는 위의 홈페이지 회원 항목을 따릅니다."],["보관과 삭제",');
 // 사진과 영상을 R2에 두기 시작한 배포에만 넣는다
 if (process.env.R2_PUBLIC_URL) addContact(file, '["보관과 삭제",', '["홈페이지 사진과 영상","공개한 홈페이지의 사진과 직접 올린 영상은 손님에게 빠르게 보여 드리려고 클라우드플레어(Cloudflare R2)에 복사해 둡니다. 촬영 위치 같은 사진 속 정보는 지우고 올립니다. 홈페이지에서 빼거나 이용이 끝나면 함께 지웁니다."],["보관과 삭제",');
+// 마이페이지 맨 아래의 회원 탈퇴
+addContact(file, '"변경 중…":"비밀번호 변경"})]})]})})]})', '"변경 중…":"비밀번호 변경"})]})]})}),s("p",{className:"pt-2 text-right text-sm",children:s("a",{href:"/leave.html",className:"inline-flex min-h-11 items-center text-[var(--dim)] underline underline-offset-4",children:"회원 탈퇴"})})]})');
+// 회원 탈퇴(public/leave.html, db/leave-20261231.sql). 지우는 것과 남기는 것이 바뀌면 이 문구도 함께 고친다
+addContact(file, '확인 후 지체 없이 삭제합니다."],["문의"', '확인 후 지체 없이 삭제합니다. 회원은 탈퇴 화면(gujo.me/leave.html)에서 직접 탈퇴할 수 있습니다. 탈퇴하면 회원 정보와 상담신청, 만든 홈페이지와 웹플랫폼, 구조픽 ME 페이지, 받은 문의와 상담을 바로 지우고, 올린 사진과 영상 파일은 7일 안에 저장소에서도 지웁니다. 결제한 적이 있으면 결제와 계약 기록, 그 주문을 한 사람을 확인할 이메일, 이름, 연락처, 가게 이름만 전자상거래법에 따라 5년간 따로 보관한 뒤 지웁니다."],["문의"');
 addContact(file, '["보관과 삭제",', '["상담 채팅","구조픽 ME 페이지와 홈페이지의 상담창에서 남긴 대화, 사진, 연락처는 그 페이지의 운영자가 답하는 데에만 씁니다. 답할 때 참고하도록 들어온 주소, 광고나 링크에 담긴 검색어, 보던 화면 이름, 기기와 브라우저 종류, 짐작한 접속 지역을 함께 보여 드립니다. 접속 주소(IP)는 그대로 남기지 않고 되돌릴 수 없는 값으로 바꿔, 한꺼번에 많이 보내는 것을 막는 데에만 씁니다. 사진은 공개되지 않는 저장소(Cloudflare R2)에 둡니다. 마지막 대화에서 30일, 연락처를 남긴 상담은 90일이 지나면 지웁니다."],["보관과 삭제",');
 // 카드 결제 안내는 결제가 켜진 배포에만 넣는다. 켜지지 않은 운영 화면에 없는 기능을 약속하지 않는다.
 if ((await import('./pay/payple.mjs')).mode() !== 'off') {
@@ -619,6 +623,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/paper.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/leave.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  const {demo}=await import('./studio/site/demo.mjs');demo('public')
  fs.copyFileSync('qa/photos.html','public/qa-photos.html');fs.copyFileSync('qa/photos-list.txt','public/qa-photos-list.txt');fs.copyFileSync('qa/refer.html','public/qa-refer.html');fs.copyFileSync('qa/stock.html','public/qa-stock.html');fs.copyFileSync('qa/see.html','public/qa-see.html')
 }

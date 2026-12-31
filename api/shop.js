@@ -19,6 +19,8 @@ import * as mall from '../shop/mall.mjs'
 import * as pics from '../shop/pics.mjs'
 import * as reviews from '../shop/reviews.mjs'
 import * as perks from '../shop/perks.mjs'
+import {look as leaveLook,leave} from '../studio/leave.mjs'
+import {preview} from '../studio/database.mjs'
 const host=req=>'https://'+req.headers.host
 async function window_(req,o,method,token){
  check(['card','kakao','naver'].includes(method),'결제 수단을 골라 주세요.',400)
@@ -77,6 +79,14 @@ export default async function handler(req,res){
   if(b.op==='find')return res.json(await shop.find(String(b.id||'').trim().toUpperCase(),b.phone))
   if(b.op==='pay'){const o=await open(b),g=await gateOf(o);if(b.method==='phone'){check(g.pays.includes('phone'),'지금은 휴대폰결제를 받지 않습니다.',409);return res.json({pay:await phone.begin(o,b.token,host(req))})}check(g.mode!=='off','아직 카드로 결제할 수 없습니다. 판매자가 연락드립니다.',409);return res.json({pay:await window_(req,o,b.method,b.token)})}
   if(b.op==='act'){const o=await open(b);await shop.buyerAct(o,b.act,b,giveBack);if(b.act==='drop'&&o.phone?.oid)await phone.drop(o.phone.oid);return res.json(await show(await shop.get(o.id)))}
+  // 회원 탈퇴(public/leave.html). 본인 확인과 권한은 데이터베이스가 다시 본다
+  if(b.op==='leave.look'||b.op==='leave.go'){
+   check(!preview,'시험 화면에서는 탈퇴할 수 없어요. gujo.me 에서 해 주세요.',409)
+   const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||'',p={member:String(b.member||''),word:String(b.word||''),password:String(b.password||''),why:String(b.why||'')}
+   const {status,d}=await(b.op==='leave.go'?leave:leaveLook)(p,sid)
+   if(b.op==='leave.go'&&d.ok&&!d.boss)res.setHeader('Set-Cookie','__Host-gp=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax')
+   return res.status(status).json(d)
+  }
   // 여기부터 로그인
   const u=await identity(req);check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   if(['office','close','payout','config','due','bill','books','send','mailtest','social','company'].includes(b.op)){
