@@ -2,6 +2,7 @@ import {standaloneSamples} from '../portfolio/sample-pages.mjs'
 import {loopSources} from './loop.mjs'
 import {live,LIVE,tradeCount} from './live.mjs'
 import {homeShelf} from '../hub/site/shelf.mjs'
+import {WAYS,won} from '../studio/site/price.mjs'
 import fs from 'node:fs'
 import {links as brandLinks} from '../brand/install.mjs'
 import {createHash} from 'node:crypto'
@@ -46,7 +47,7 @@ if(metricsStart<0||metricsEnd<metricsStart)throw Error('Missing home metrics')
 swap(js.slice(metricsStart,metricsEnd),read('experience/film.js').replace('__LOOP_SOURCES__',JSON.stringify(loopSources('public/assets')))+'\n'+read('experience/counter.js'))
 write(file,js)
 const assets=['ui.js','ui.css'].map(f=>{
- const text=read('experience/'+f).replace('/*BAR*/',()=>read('experience/bar.js')),name='gp-'+hash(text)+'.'+f.split('.')[1]
+ const text=read('experience/'+f).replace('/*BAR*/',()=>read('experience/bar.js').replace(/\{\{(trade|hub)\}\}/g,(_,k)=>won(WAYS[k].price))),name='gp-'+hash(text)+'.'+f.split('.')[1]
  write('public/'+name,text)
  return '/'+name
 })

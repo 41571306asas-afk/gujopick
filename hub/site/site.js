@@ -12,12 +12,19 @@ $('#list').innerHTML=K.map(([id,n,t,c])=>`<li class="kd" style="--k:${c}"><div c
 $('#pick').innerHTML=K.map(([id,n])=>`<label><input type="radio" name="kind" value="${id}">${n}</label>`).join('')
 const read=()=>({kind:f.kind.value,name:f.name.value.trim(),slug:f.slug.value.trim().toLowerCase(),owner:f.owner.value.trim(),phone:f.phone.value.trim(),agree:f.agree.checked}),keep=()=>{try{sessionStorage.setItem(SAVE,JSON.stringify(read()))}catch{}}
 try{const d=JSON.parse(sessionStorage.getItem(SAVE)||'null');if(d){for(const k of ['name','slug','owner','phone'])f.elements[k].value=d[k]||'';if(d.kind)f.elements.kind.value=d.kind;f.agree.checked=!!d.agree}}catch{}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;f.elements.kind.value=b.dataset.kind;keep();$('#make').scrollIntoView();setTimeout(()=>f.elements.name.focus({preventScroll:true}),500)})
-const err=m=>{$('.err').textContent=m;if(m)$('.err').scrollIntoView({block:'center',behavior:'smooth'})},note=(t,c)=>{const p=$('#slugs');p.textContent=t;p.className=c}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;f.elements.kind.value=b.dataset.kind;keep();location.hash='make'})
+const err=m=>{$('.err').textContent=m;if(m&&innerWidth<701)document.activeElement?.blur?.()},note=(t,c)=>{const p=$('#slugs');p.textContent=t;p.className=c}
 // 다른 화면에서 종류를 고르고 온 경우(#make-dent)
-{const k=(/^#make-([a-z]+)$/.exec(location.hash)||[])[1];if(k&&K.some(x=>x[0]===k)){f.elements.kind.value=k;keep();history.replaceState(null,'','#make');addEventListener('load',()=>$('#make').scrollIntoView({behavior:'instant'}))}}
+{const k=(/^#make-([a-z]+)$/.exec(location.hash)||[])[1];if(k&&K.some(x=>x[0]===k)){f.elements.kind.value=k;keep();history.replaceState(null,'','#make')}}
+// 만들기 창. 주소 끝의 #make 와 함께 열고 닫아서 휴대폰의 뒤로 가기로도 닫힌다. 적던 내용은 keep 이 지킨다
+const box=$('#mk');let here=false
+const sync=first=>{const on=location.hash==='#make';if(on&&!box.open){here=!first;box.showModal();document.documentElement.classList.add('still');(f.kind.value&&matchMedia('(pointer:fine)').matches?f.elements.name:$('#mk-t')).focus({preventScroll:true})}else if(!on&&box.open)box.close()}
+const shut=()=>{if(location.hash!=='#make')return box.close();if(here)history.back();else{history.replaceState(null,'',location.pathname+location.search);box.close()}}
+box.addEventListener('close',()=>document.documentElement.classList.remove('still'));box.addEventListener('cancel',e=>{e.preventDefault();shut()});$('.x').onclick=shut
+{let on=null;box.addEventListener('pointerdown',e=>{on=e.target});box.addEventListener('click',e=>{if(e.target===box&&on===box)shut()})}
+addEventListener('hashchange',()=>sync());sync(true)
 let timer
-f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('한글, 영문, 숫자로 정해요. 나중에 바꿀 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
+f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('주소는 한글, 영문, 숫자로 정해요. 나중에 바꿀 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
 // 미리보기 배포에서는 시험용 계정으로 바로 들어간다. 운영 서버는 이 요청을 받지 않는다
 const trial=()=>/\.vercel\.app$/.test(location.hostname)?fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'guest',p:{}})}).then(r=>r.ok,()=>false):Promise.resolve(false)
 const login=()=>{keep();try{sessionStorage.setItem('gp-login-back',JSON.stringify({to:'/platform#make',at:Date.now()}))}catch{}location.href='/#/login'}

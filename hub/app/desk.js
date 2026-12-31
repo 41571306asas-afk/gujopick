@@ -1,7 +1,8 @@
 // 업체와 운영자가 쓰는 화면
 import { S, D, drop, ask, call, go, at, link, draw, redraw } from './app.js'
 import { $, e, src, ic, im, won, man, num, ago, left, day, stars, empty, act, toast, sheet, shut } from './ui.js'
-import { screens as U, dealBody, dealRow, reqBody, photos, field, rcard, areaPick } from './user.js'
+import { screens as U, dealBody, dealRow, reqBody, photos, field, rcard } from './user.js'
+import { areaPick } from './place.js'
 import { TIMES } from './core.js'
 import { pushState, bell } from './live.js'
 import { adminNav } from './boss.js'

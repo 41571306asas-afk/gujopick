@@ -9,6 +9,7 @@ import * as More from './more.js'
 import * as Desk from './desk.js'
 import * as Boss from './boss.js'
 import * as Live from './live.js'
+import * as Place from './place.js'
 
 export const S = { id: '', K: null, role: 'user', vid: 'vme', boot: null, D: {}, tops: {}, path: '', dirty: true, who: null, live: LIVE }
 let run, busy = false, Demo = null, Local = null
@@ -68,7 +69,7 @@ export const acts = {
 }
 export const redraw = () => { if (box1.redo) box1.redo(); return draw() }
 export const reg = o => Object.assign(acts, o)
-reg(User.acts); reg(Home.acts); reg(More.acts); reg(Desk.acts); reg(Boss.acts); reg(Live.acts)
+reg(User.acts); reg(Home.acts); reg(More.acts); reg(Desk.acts); reg(Boss.acts); reg(Live.acts); reg(Place.acts)
 const SCREENS = { user: { ...User.screens, ...Home.screens, ...More.screens }, vendor: { ...Desk.screens, ...More.shared }, admin: { ...Boss.screens, ...More.shared } }
 
 // ---------- 그리기 ----------
@@ -81,7 +82,7 @@ export async function draw(top) {
   if (['chat'].includes(scr)) arg = [arg.join('-')] // 대화방 이름에는 - 가 들어 있다
   if (!LIVE) await Local.vendorOf(S, D)
   const K = S.K, role = S.role; let out
-  try { if (LIVE && !S.who) await Live.hello(); if (!S.boot || S.dirty || !LIVE) { S.boot = await ask('boot'); S.dirty = false; if (LIVE && S.boot.conf.custom !== undefined && JSON.stringify(S.boot.conf.custom) !== JSON.stringify(LIVE.custom ?? null)) reshape(S.boot.conf.custom) } if (me !== turn) return; const F = SCREENS[role], f = Object.hasOwn(F, scr || '') ? F[scr] : F[scr = HOME[role]]; out = await f(...arg) }
+  try { if (LIVE && !S.who) await Live.hello(); if (!S.boot || S.dirty || !LIVE) { S.boot = await ask('boot'); S.dirty = false; if (!LIVE) S.boot.conf.custom = Local.custom(id) || null; if (LIVE && S.boot.conf.custom !== undefined && JSON.stringify(S.boot.conf.custom) !== JSON.stringify(LIVE.custom ?? null)) reshape(S.boot.conf.custom) } if (me !== turn) return; const F = SCREENS[role], f = Object.hasOwn(F, scr || '') ? F[scr] : F[scr = HOME[role]]; out = await f(...arg) }
   catch (x) { if (!x.code) console.error(x); out = x.code === 401 && LIVE ? Live.gate(role) : { title: '열 수 없어요', back: true, html: `<div class="empty"><p class="b">${e(x.code ? x.message : '화면을 여는 중에 문제가 생겼어요.')}</p><button class="btn ghost" ${act('back')}>돌아가기</button></div>` } }
   if (me !== turn) return
   S.path = scr; document.title = `${out.title ? out.title + ', ' : ''}${K.name}`; document.body.className = `k-${id} r-${role} m-${K.mode}${LIVE ? ' live' : ''}`

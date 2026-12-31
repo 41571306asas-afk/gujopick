@@ -1,7 +1,8 @@
 // 손님, 업체, 운영자가 함께 쓰는 화면과 조각: 마이, 문의, 공지, 약관, 입점 신청, 거래 화면에 붙는 안내
 import { S, D, drop, call, ask, go, at, link, draw, redraw } from './app.js'
 import { $, e, ic, im, mono, won, ago, day, clock, empty, act, toast, sheet, shut, LIVE, src } from './ui.js'
-import { field, photos, areaPick } from './user.js'
+import { field, photos } from './user.js'
+import { areaPick } from './place.js'
 import { pushState, canPush, bell } from './live.js'
 import { legal as makeLegal, factsOf, infoOf, reviewRule } from './legal.js'
 const tel = v => String(v || '').replace(/\D/g, '').replace(/^(02|0\d\d)(\d{3,4})(\d{4})$/, '$1-$2-$3') || v || '', un = w => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '은' : '는')
