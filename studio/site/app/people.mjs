@@ -8,6 +8,8 @@ const day=t=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',month:'long'
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':m<43200?Math.floor(m/1440)+'일 전':day(t)}
 const chip=(k,n)=>`<span class="ppl-c ${STEP[k][1]}">${STEP[k][0]}${n?' '+n:''}</span>`,who=p=>h(p.email||'이메일 없는 계정')+(p.me?' <small>(내 계정)</small>':'')
 const api=DEMO?sample:call,NOTE=DEMO?'<p class="ppl-x"><b>예시 화면입니다.</b> 고객과 숫자는 모두 지어낸 것이고 실제 고객이 아닙니다.</p>':''
+// 이 화면은 admin.gujo.me 에서 열리고 로그인은 gujo.me 에 남는다. 사진은 gujo.me 주소로 불러야 막히지 않는다.
+const PIC=(/\.gujo\.me$/.test(location.hostname)?'https://gujo.me':'')+'/api/studio?id='
 let find='',step=''
 const fail=(app,bar,e)=>{app.innerHTML=bar('고객별 홈페이지')+`<main class="page box"><h1>${e.status===401?'관리자 로그인이 필요합니다':'열 수 없습니다'}</h1><p>${h(e.message)}</p>${e.status===401?'<p><a class="btnlike" href="/#/login">로그인</a></p>':''}</main>`}
 const won=n=>(n<0?'-':'')+num(Math.abs(n))+'원',time=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}),cards=L=>'<dl class="ppl-t">'+L.map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}</dd>${c?`<small>${c}</small>`:''}</div>`).join('')+'</dl>'
@@ -40,7 +42,7 @@ function sitesTab({sites}){
 }
 async function leadsTab(d,key){
  const {rows}=await api('own.leads',{key});if(!rows.length)return none('받은 문의가 없습니다.')
- return rows.map(r=>`<article class="lead ppl-a"><header><h2>${h(r.name)}</h2>${badge(h(r.status),r.status==='신규'?'wait':r.status==='완료'?'on':'')}</header><p>${h(r.shop||'이름 없는 홈페이지')} · ${time(r.at)}</p><p><a href="tel:${h(r.phone.replace(/[^\d+]/g,''))}">${h(r.phone)}</a></p>${r.item||r.answers.length?`<dl>${[['품목',r.item],...r.answers].filter(x=>x[1]).map(([k,v])=>`<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join('')}</dl>`:''}<p class="ppl-w">${h(r.message)}</p>${r.photos?.length?`<div class="ph">${r.photos.map(k=>`<a href="/api/studio?id=${h(k)}" target="_blank" rel="noopener"><img src="/api/studio?id=${h(k)}" alt="문의 사진"></a>`).join('')}</div>`:''}</article>`).join('')+'<p class="hint">분쟁을 돕거나 문의를 처리할 때만 확인해 주세요. 연 시각이 기록에 남습니다. 처리 상태는 고객만 바꿀 수 있고, 90일이 지난 문의는 지워집니다.</p>'
+ return rows.map(r=>`<article class="lead ppl-a"><header><h2>${h(r.name)}</h2>${badge(h(r.status),r.status==='신규'?'wait':r.status==='완료'?'on':'')}</header><p>${h(r.shop||'이름 없는 홈페이지')} · ${time(r.at)}</p><p><a href="tel:${h(r.phone.replace(/[^\d+]/g,''))}">${h(r.phone)}</a></p>${r.item||r.answers.length?`<dl>${[['품목',r.item],...r.answers].filter(x=>x[1]).map(([k,v])=>`<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join('')}</dl>`:''}<p class="ppl-w">${h(r.message)}</p>${r.photos?.length?`<div class="ph">${r.photos.map(k=>`<a href="${PIC+h(k)}" target="_blank" rel="noopener"><img src="${PIC+h(k)}" alt="문의 사진"></a>`).join('')}</div>`:''}</article>`).join('')+'<p class="hint">분쟁을 돕거나 문의를 처리할 때만 확인해 주세요. 연 시각이 기록에 남습니다. 처리 상태는 고객만 바꿀 수 있고, 90일이 지난 문의는 지워집니다.</p>'
 }
 const phone=v=>String(v||'').replace(/^(01\d|02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'),dial=v=>v?`<a href="tel:${h(String(v).replace(/[^\d+]/g,''))}">${h(phone(v))}</a>`:''
 const mark=r=>r.claim?badge('취소 요청','wait'):r.paid&&r.refunded>=r.total?badge('전액 환불','off'):r.state==='cancelled'?badge('취소됨','off'):r.state==='asked'?badge('결제 전'):badge(h(label(r)),r.refunded?'wait':'on')
