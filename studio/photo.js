@@ -1,7 +1,22 @@
 let db={},user=null,busy=false,attempt=null,planKey=null
 try{for(const k of ['users','user'])localStorage.removeItem('gp-photo-'+k)}catch{}
 const credits=()=>db.credits||0
-const imageUrl=id=>'/api/studio?id='+encodeURIComponent(id)
+// 이 화면은 photo.gujo.me 에 있고 로그인은 gujo.me 에 남는다. 사진을 photo.gujo.me 에서 부르면 로그인하지 않은 것으로 보고 막으므로 gujo.me 주소로 부른다.
+const HOME=/\.gujo\.me$/.test(location.hostname)?'https://gujo.me':''
+const imageUrl=id=>HOME+'/api/studio?id='+encodeURIComponent(id)
+// 주소가 다르면 브라우저가 download 를 무시하고 사진을 화면에 열어 버린다. 사진을 받아 온 뒤 저장한다. 받지 못하면 예전처럼 화면에 연다.
+document.addEventListener('click',async e=>{
+ const a=e.target.closest?.('a[download]')
+ if(!a||!a.href.includes('/api/studio?id='))return
+ e.preventDefault()
+ try{
+  const r=await fetch(a.href,{credentials:'include'})
+  if(!r.ok)throw Error()
+  const b=await r.blob(),url=URL.createObjectURL(b),l=document.createElement('a')
+  l.href=url;l.download=a.download+(b.type==='image/png'?'.png':'.jpg');document.body.append(l);l.click();l.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch{location.assign(a.href)}
+})
 const api=window.studioRequest
 async function refresh(){
  const state=await api({op:'state'})
@@ -31,8 +46,7 @@ window.buyPlan=id=>run(async()=>{
  await api({op:'buy',...planKey});planKey=null
  await refresh();location.hash='#/my';render();window.scrollTo(0,0)
 })
-// 예전 로그인 링크(?next=)로 온 경우 원래 화면으로 돌려보낸다. 이 화면은 photo.gujo.me 에 있고 로그인은 gujo.me 에 남으므로, 돌아갈 곳도 gujo.me 로 적는다.
-const HOME=/\.gujo\.me$/.test(location.hostname)?'https://gujo.me':''
+// 예전 로그인 링크(?next=)로 온 경우 원래 화면으로 돌려보낸다. 돌아갈 곳도 gujo.me 로 적는다.
 function toMaker(){
  const next=new URLSearchParams(location.search).get('next')
  if(next==='hot'){if(user?.role!=='owner')return false;location.replace(HOME+'/order.html?hot=1#structures');return true} // '지금 뜨는 HOT' 바꾸러 온 관리자
