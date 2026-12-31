@@ -2,9 +2,11 @@ import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomBytes,createHash} from 'node:crypto'
 import {follow} from '../sales/server.mjs'
 const legacyHost='gujopick.com',primaryHost='gujo.me'
-const primaryStatePrefix='a17e6e'
+// c17e6e: gujo.me 에서 시작해 gujo.me 로 바로 돌아오는 로그인. a17e6e: 예전 주소(gujopick.com)를 거쳐 오던 로그인. 토큰을 바꿀 때 처음 보낸 주소와 같은 주소를 알려야 해서 구분한다.
+const primaryStatePrefix='a17e6e',directPrefix='c17e6e'
+const direct=state=>typeof state==='string'&&state.startsWith(directPrefix)
 const hosts=new Set([legacyHost,primaryHost])
-const newState=host=>(host===primaryHost?primaryStatePrefix:'b17e6e')+randomBytes(29).toString('hex')
+const newState=host=>(host===primaryHost?directPrefix:'b17e6e')+randomBytes(29).toString('hex')
 const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-kakao'
 const cookie=(key,value,seconds=0)=>'__Host-'+key+'='+value+'; Path=/; Max-Age='+seconds+'; Secure; HttpOnly; SameSite=Lax'
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
@@ -37,7 +39,7 @@ export default async function kakao(req,res){
   if(get){
    const [nonce,intent,binding]=read('gp-k-state').split('.')
    const {state,code,error}=req.query
-   // Kakao's registered callback remains on the old domain. Only forward a new-host
+   // Logins started before the direct callback return to the old domain. Only forward a new-host
    // state to the fixed primary callback; the new host must still validate its own
    // HttpOnly state cookie and session binding before the existing token exchange.
    if(host===legacyHost&&valid(state)&&state.startsWith(primaryStatePrefix)&&read('gp-k-state').split('.')[0]!==state){
@@ -50,7 +52,7 @@ export default async function kakao(req,res){
    cookies.push(cookie('gp-k-state',''))
    if(!valid(nonce)||nonce!==state||!['login','link'].includes(intent)||binding!==hash(sid))return back('state')
    if(error||!code||typeof code!=='string'||code.length>2048)return back('cancel',intent==='link'?'mypage':'login')
-   const d=await exchange({intent,code,sid:intent==='link'?sid:''})
+   const d=await exchange({intent,code,home:direct(state),sid:intent==='link'?sid:''})
    if(d.linked&&intent==='link')return back('linked','mypage')
    if(intent==='link')return back('conflict','mypage')
    if(valid(d.session)){
@@ -73,7 +75,7 @@ export default async function kakao(req,res){
   }
   if(!['login','link'].includes(b.intent)||b.intent==='link'&&!valid(sid))return reply({error:'invalid'},400)
   const state=newState(host)
-  const {url}=await exchange({intent:'start',state})
+  const {url}=await exchange({intent:'start',state,home:direct(state)})
   if(!url||new URL(url).origin!=='https://kauth.kakao.com')return reply({error:'disabled'},503)
   cookies.push(cookie('gp-k-state',[state,b.intent,hash(sid)].join('.'),600),cookie('gp-k-signup',''))
   return reply({url})
