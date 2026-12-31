@@ -33,10 +33,11 @@ section{background:#fff;margin-top:10px;padding:10px 0}h2{padding:14px 24px 6px;
 .b{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;padding:0 20px;border-radius:16px;background:#1b5fe0;color:#fff;font-size:17px;font-weight:700;text-align:center}.b:active{background:#1650c4}.b:disabled{background:#dfe4eb;color:#7b8592;cursor:default}.b.soft{background:#eef1f5;color:#333d4b}.b.soft:active{background:#e1e6ec}.b.ka{background:#fee500;color:#191600}.b.ka:active{background:#f2d900}.b:focus-visible{outline-offset:2px;border-radius:16px}
 .end{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;padding:22px 24px 0;font-size:14px;color:#5b6573}.end :is(a,button){min-height:44px;display:inline-flex;align-items:center}
 .sk{display:block;border-radius:8px;background:#e9edf2}
-/* 로그인 전 */
-.out{display:flex;flex-direction:column;min-height:100svh;background:#fff;padding:90px 24px calc(18px + env(safe-area-inset-bottom))}.out>div{width:100%;max-width:400px;margin:auto}
-.pick{position:relative;width:176px;height:176px;margin:0 0 30px -14px}.pick img{position:absolute;inset:0;width:100%;height:100%}.pick .up{animation:pick .75s .15s cubic-bezier(.3,1.35,.5,1) backwards}@keyframes pick{from{transform:translateY(-46px)}}
-.out h1{font-size:30px;line-height:1.32;font-weight:760;letter-spacing:-.045em}.out p{text-wrap:balance;margin:12px 0 34px;font-size:17px;color:#5b6573}.out .b+.b{margin-top:10px}.join{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;color:#5b6573;font-size:15.5px}.join a{display:inline-flex;align-items:center;min-height:48px;color:#1b5fe0;font-weight:680}.err{margin:12px 0 0!important;font-size:15px!important;color:#c8371f!important;font-weight:600}.err:empty{display:none}
+/* 로그인 전. 구조픽 ME의 커버 모양처럼 배너에 동그란 프로필이 걸친다 */
+.out{display:flex;flex-direction:column;align-items:center;min-height:100svh;background:#fff;padding:0 24px calc(18px + env(safe-area-inset-bottom));text-align:center}.out>div{width:100%;max-width:400px}
+.cover{align-self:stretch;flex:none;height:clamp(150px,27svh,240px);margin:0 -24px;background:#2459dc center/cover}.face{flex:none;width:124px;height:124px;margin:-62px 0 20px;border-radius:50%;box-shadow:0 0 0 5px #fff}
+.out h1{font-size:29px;line-height:1.32;font-weight:760;letter-spacing:-.045em}.out p{text-wrap:balance;margin:9px 0 30px;font-size:17px;color:#5b6573}.out .b+.b{margin-top:10px}.out .end{margin-top:auto;padding-top:20px}
+.join{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;color:#5b6573;font-size:15.5px}.join a{display:inline-flex;align-items:center;min-height:48px;color:#1b5fe0;font-weight:680}.err{margin:12px 0 0!important;font-size:15px!important;color:#c8371f!important;font-weight:600}.err:empty{display:none}
 /* 옆에서 들어오는 화면 */
 dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100vw);height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#fff;color:inherit;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),overlay .3s allow-discrete,display .3s allow-discrete}dialog[open]{transform:none}dialog::backdrop{background:#0b172955}
 @starting-style{dialog[open]{transform:translateX(100%)}}
@@ -51,10 +52,10 @@ dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100vw);height:10
 .st{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:14px}.st i{height:5px;border-radius:3px;background:#e6eaf0}.st .on{background:#1b5fe0}
 details.c{border-radius:16px}details.c summary{display:flex;align-items:center;min-height:52px;cursor:pointer;color:#4e5968;font-weight:600;list-style:none}details.c summary::-webkit-details-marker{display:none}details.c summary::after{content:"";width:8px;height:8px;margin:-4px 0 0 9px;border:solid #8a94a3;border-width:0 2px 2px 0;transform:rotate(45deg)}details[open].c summary::after{transform:rotate(225deg);margin-top:4px}.c p{color:#5b6573;font-size:15.5px}.c .b{margin-top:10px}
 [popover]{position:fixed;inset:auto 0 calc(26px + env(safe-area-inset-bottom)) 0;margin:0 auto;width:max-content;max-width:min(440px,calc(100vw - 40px));padding:15px 20px;border:0;border-radius:16px;background:#2b333f;color:#fff;font-weight:600;font-size:16px;line-height:1.45}
-@media(max-width:360px){.hi,h2,.r,.start{padding-left:20px;padding-right:20px}.m{padding-right:20px}.m>a:first-child{padding-left:20px}.out h1{font-size:27px}}
-@media(min-width:900px){.w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 20px;align-items:start;max-width:980px;padding:112px 20px 60px}.hi,.dock{grid-column:1/-1}.hi{width:auto;justify-self:start;background:none;padding:8px 14px;margin:0 0 10px -14px;border-radius:18px}.hi span{flex:none}.hi b{font-size:34px}.dock{background:none;padding:0 0 20px}.todo{border-radius:24px}.todo a{padding-left:24px;padding-right:20px}.g{display:grid;gap:14px}.g section{margin-top:0;border-radius:24px;padding:14px 0;overflow:hidden}.end{grid-column:1/-1;justify-content:flex-start;padding:16px 14px 0}.out{padding-top:120px}.pick{width:200px;height:200px}}
-@media(prefers-reduced-motion:reduce){dialog{transition:none}.pick .up{animation:none}}`
-let SRC={} // 블록 그림 주소. install.mjs 가 채운다
+@media(max-width:360px){.hi,h2,.r,.start{padding-left:20px;padding-right:20px}.m{padding-right:20px}.m>a:first-child{padding-left:20px}.out h1{font-size:26px}}
+@media(min-width:900px){.w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 20px;align-items:start;max-width:980px;padding:112px 20px 60px}.hi,.dock{grid-column:1/-1}.hi{width:auto;justify-self:start;background:none;padding:8px 14px;margin:0 0 10px -14px;border-radius:18px}.hi span{flex:none}.hi b{font-size:34px}.dock{background:none;padding:0 0 20px}.todo{border-radius:24px}.todo a{padding-left:24px;padding-right:20px}.g{display:grid;gap:14px}.g section{margin-top:0;border-radius:24px;padding:14px 0;overflow:hidden}.end{grid-column:1/-1;justify-content:flex-start;padding:16px 14px 0}.out .end{justify-content:center}.cover{height:260px}.face{width:144px;height:144px;margin-top:-72px}}
+@media(prefers-reduced-motion:reduce){dialog{transition:none}}`
+let SRC={} // 로그인 전 화면의 배너와 프로필 그림 주소. install.mjs 가 채운다
 /*SRC*/
 class My extends HTMLElement{
  static observedAttributes=['at']
@@ -83,14 +84,14 @@ class My extends HTMLElement{
 
  // ---- 로그인 전. 안내만 하고 돌려보내지 않고 여기서 바로 로그인한다
  outside(){
-  this.v.innerHTML='<div class="out"><div><div class="pick"><img src="'+SRC.blocks+'" alt="" width="176" height="176"><img class="up" src="'+SRC.pick+'" alt="" width="176" height="176"></div><h1>로그인하고<br>이어서 하세요</h1><p>내 홈페이지와 주문, 신청한 서비스를 한곳에서 봐요.</p><button type="button" class="b ka" data-kakao="login"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-6.1 0-11 3.8-11 8.5 0 3 2 5.6 5.1 7.1l-1.2 4c-.1.4.3.6.6.4l4.8-3.2 1.7.2c6.1 0 11-3.8 11-8.5S18.1 2.5 12 2.5Z"/></svg>카카오 로그인</button><a class="b soft" href="#/login">이메일로 로그인</a><p class="err" role="alert"></p><div class="join">처음이세요?<a href="#/signup">회원가입</a></div></div><div class="end" style="margin-bottom:0;padding:0"><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></div></div>'
+  this.v.innerHTML='<div class="out"><div class="cover" style="background-image:url('+SRC.cover+');max-width:none;width:auto"></div><img class="face" src="'+SRC.face+'" alt="구조픽" width="124" height="124"><div><h1>로그인하고 이어서 하세요</h1><p>내 홈페이지와 주문, 신청한 서비스를 한곳에서 봐요.</p><button type="button" class="b ka" data-kakao="login"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-6.1 0-11 3.8-11 8.5 0 3 2 5.6 5.1 7.1l-1.2 4c-.1.4.3.6.6.4l4.8-3.2 1.7.2c6.1 0 11-3.8 11-8.5S18.1 2.5 12 2.5Z"/></svg>카카오 로그인</button><a class="b soft" href="#/login">이메일로 로그인</a><p class="err" role="alert"></p><div class="join">처음이세요?<a href="#/signup">회원가입</a></div></div><div class="end"><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a></div></div>'
   fetch('/api/kakao?status=1',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})).then(k=>{if(k.enabled!==true)this.root.querySelector('.ka')?.remove()})
  }
 
  // ---- 로그인한 뒤
  async load(){
   try{this.d=await call('getMyPage')}catch(e){
-   this.v.innerHTML='<div class="out"><div><h1>지금은 불러올 수 없어요</h1><p>'+h(e.message)+'</p><button type="button" class="b" data-again>다시 불러오기</button></div></div>';return
+   this.v.innerHTML='<div class="out" style="justify-content:center"><div><h1>지금은 불러올 수 없어요</h1><p>'+h(e.message)+'</p><button type="button" class="b" data-again>다시 불러오기</button></div></div>';return
   }
   this.boss=this.d.user.role==='owner';this.made=null;this.jobs=[];this.draw()
   const flag=new URLSearchParams(location.search).get('kakao');if(KAKAO[flag]){this.say(KAKAO[flag]);history.replaceState(history.state,'',location.pathname+location.hash)}

@@ -17,7 +17,7 @@ write(file,js);execFileSync('node',['--check',file])
 
 const pic=n=>{const b=fs.readFileSync('my/'+n+'.webp'),u='/my-'+n+'-'+hash(b)+'.webp';fs.writeFileSync('public'+u,b);return u}
 const src=read('my/page.js');if(src.split('/*SRC*/').length!==2)throw Error('Missing my page pictures')
-const page=src.replace('/*SRC*/',()=>'SRC='+JSON.stringify({blocks:pic('blocks'),pick:pic('pick')})),url='/my-page-'+hash(page)+'.js'
+const page=src.replace('/*SRC*/',()=>'SRC='+JSON.stringify({cover:pic('cover'),face:pic('face')})),url='/my-page-'+hash(page)+'.js'
 write('public'+url,page);execFileSync('node',['--check','public'+url])
 // 마이페이지로 들어왔을 때만 받는다
 const html=read('public/index.html');if(html.split('</head>').length!==2)throw Error('My page head')
