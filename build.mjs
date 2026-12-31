@@ -415,6 +415,7 @@ addContact(order,'children:s(Zg,{})',`children:document.body.dataset.gpDemo?s(yR
 }):s(Zg,{})`)
 for(const script of [order,'public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
+(await import('./cards/install.mjs')).installCards('public')
 fs.copyFileSync('me.html','public/me.html')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[me-commerce]'))execFileSync(process.execPath,['qa/me-commerce.mjs'],{stdio:'inherit'})
 execFileSync(process.execPath,['qa/me-acts.mjs'],{stdio:'inherit'})
