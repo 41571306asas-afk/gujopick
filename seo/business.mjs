@@ -8,7 +8,8 @@ export const business={
 const {name,owner,number,address}=business
 const operator='구조픽 운영사 '+name
 // All markup is generated at build time from the fixed registration fields above.
-const details=`<details class="gp-company" open>
+// 대표가 메인 푸터에서 고친 값은 public/foot.js 가 화면에서 덮어쓴다(저장: studio/foot.mjs). 처음에는 접어 둔다.
+const details=`<details class="gp-company">
 <summary><strong>${name.replace('(', ' (')}</strong><span class="gp-toggle">사업자 정보 <span class="gp-hide">접기</span><span class="gp-show">펼치기</span></span></summary>
 <div class="gp-data"><span>대표자 <b>${owner}</b></span><span>사업자등록번호 <b>${number}</b></span><span>사업장 소재지 <b>${address}</b></span></div>
 </details>`
@@ -27,9 +28,10 @@ details.gp-company{display:block;text-align:left;color:#526176;background:transp
 .gp-company .gp-data>span:last-child{flex-basis:100%}
 @media(max-width:560px){details.gp-company{font-size:13px}.gp-company>summary{justify-content:space-between;column-gap:6px}.gp-company>summary strong{font-size:14px}.gp-company .gp-toggle{font-size:12px}.gp-company .gp-data>span:nth-child(2):before{margin:0 8px}}
 </style>`
+export const footScript='<script defer src="/foot.js?v=1"></script>'
 export const companyFooter='<div class="gp-company-wrap">'+details+'</div>'
 export function updateLegal(text){
- return text.replace('</head>',()=>css+'</head>').replaceAll('사업자 정보와 계약 조건은 계약 시 계약서에 명시합니다.',operator+' · 대표자 '+owner+' · 사업자등록번호 '+number+' · 사업장 소재지 '+address+'. 세부 계약 조건은 계약서에 명시합니다.')
+ return text.replace('</head>',()=>css+footScript+'</head>').replaceAll('사업자 정보와 계약 조건은 계약 시 계약서에 명시합니다.',operator+' · 대표자 '+owner+' · 사업자등록번호 '+number+' · 사업장 소재지 '+address+'. 세부 계약 조건은 계약서에 명시합니다.')
  .replaceAll('개인정보 관련 문의는 hello@gujopick.com','개인정보처리자는 '+name+'입니다. 개인정보 관련 문의는 hello@gujopick.com')
 }
 export function updateApp(text){

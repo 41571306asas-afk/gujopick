@@ -9,7 +9,7 @@ import {identity} from '../studio/identity.mjs'
 import {preview,read,readSite,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
-import {hotList,hotAction,startList,frontList} from '../studio/hot.mjs'
+import {hotList,hotAction,startList,frontList,footList,footTool} from '../studio/hot.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 import {peopleAction} from '../studio/site/people.mjs'
@@ -29,6 +29,9 @@ export default async function handler(req,res){
   // 메인 첫 화면의 업종별 대표 견본. 손님 것은 1분 담아 두고, 대표에게는 방금 저장한 값을 준다.
   if(req.method==='GET'&&req.query?.hot==='front'){const v=await frontList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json(v)}
   if(req.method==='GET'&&req.query?.hot==='front-edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await frontList())}
+  // 메인 맨 아래(푸터)에서 대표가 고친 글자. 모든 쪽의 푸터(public/foot.js)가 읽는다
+  if(req.method==='GET'&&req.query?.hot==='foot'){const v=await footList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json(v)}
+  if(req.method==='GET'&&req.query?.hot==='foot-edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await footTool())}
   if(req.method==='GET'&&req.query?.hot==='edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await startList())}
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))

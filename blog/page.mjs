@@ -3,7 +3,7 @@ import {CARDS,SAMPLES,makerId} from '../studio/showcase.mjs'
 import {wordsOf} from '../seo/words.mjs'
 import {pcShot} from '../seo/facts.mjs'
 import {post,CATS,near} from './posts.mjs'
-import {companyFooter,css} from '../seo/business.mjs'
+import {companyFooter,css,footScript} from '../seo/business.mjs'
 export const O='https://gujo.me'
 export const X=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const full=u=>/^https?:/.test(u)?u:O+u
@@ -20,7 +20,7 @@ function shell({title,desc,url,img,robots='index,follow,max-image-preview:large'
  '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/site.webmanifest">'+
  '<meta property="og:type" content="'+type+'"><meta property="og:site_name" content="구조픽"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="'+X(url)+'"><meta property="og:title" content="'+X(title)+'"><meta property="og:description" content="'+X(desc)+'"><meta property="og:image" content="'+X(full(img))+'"><meta name="twitter:card" content="summary_large_image">'+extra+
  '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':ld}).replaceAll('<','\\u003c')+'</script>'+
- '<link rel="stylesheet" href="/blog-assets/blog.css?v='+V+'"><link rel="stylesheet" href="/blog-assets/ui.css?v='+V+'"><script defer src="/blog-assets/ui.js?v='+V+'"></script><script defer src="/site-visits.js"></script>'+css+'</head>'+
+ '<link rel="stylesheet" href="/blog-assets/blog.css?v='+V+'"><link rel="stylesheet" href="/blog-assets/ui.css?v='+V+'"><script defer src="/blog-assets/ui.js?v='+V+'"></script><script defer src="/site-visits.js"></script>'+css+footScript+'</head>'+
  '<body data-gp-layout="simple"><header><a href="/">구조픽</a><a href="/blog">블로그</a><a href="/maker.html#/new">홈페이지 만들기</a></header><main class="bl">'+body+'</main><footer class="bf"><nav aria-label="구조픽 전체 서비스">'+FOOT.map(([u,t])=>'<a href="'+u+'">'+t+'</a>').join('')+'</nav>'+companyFooter+'</footer></body></html>'
 }
 const img=(src,a,c='',eager)=>'<img'+(c?' class="'+c+'"':'')+' src="'+X(src)+'" alt="'+X(a)+'" width="880" height="660" '+(eager?'fetchpriority="high"':'loading="lazy"')+'>'

@@ -59,4 +59,13 @@ assert.deepEqual(mendFront({[w1]:['bike','사라진견본','bike']})[0].cards.ma
 r=await send({method:'GET',query:{hot:'front'}});assert.equal(r.code,200);assert.deepEqual(Object.keys(r.body),['front']);assert.match(r.head['cache-control'],/s-maxage=60/);assert(!JSON.stringify(r.body).includes('"by"'))
 r=await send({method:'GET',query:{hot:'front-edit'}});assert.equal(r.code,403);assert.match(r.head['cache-control'],/no-store/)
 r=await send({method:'POST',headers:{host:'gujo.me',origin:'https://gujo.me','content-type':'application/json'},body:{action:'hot.front',word:w1,ids:three}});assert.equal(r.code,401)
+// 메인 맨 아래(푸터) 글자: 누구나 읽고 대표만 고친다
+const {footList}=await import('../studio/hot.mjs'),{clean,mendFoot,spot}=await import('../studio/foot.mjs'),foot=(key,text)=>hotAction(owner,{action:'hot.foot',key,text})
+assert.deepEqual((await footList()).foot,{});await assert.rejects(hotAction(guest,{action:'hot.foot',key:'owner',text:'가나다'}),e=>e.status===403)
+for(const [k,t] of [['owner',''],['owner','  '],['owner',5],['name','가'.repeat(61)],['number','123'],['number','12345678901'],['email','메일'],['email','a@b.co"onx'],['link:#/terms',''],['없는자리','가'],['__proto__','가'],['constructor','가'],['link:javascript:alert(1)','가'],['link:https://x.kr','가'],[undefined,'가'],['owner',{}]])await assert.rejects(foot(k,t),e=>e.status===400,String(k)+' '+String(t))
+await Promise.all([foot('owner',' 시험\n이름\u200b '),foot('number','1234567890'),foot('link:#checkup','')]);assert.deepEqual((await footList()).foot,{owner:'시험 이름',number:'123-45-67890','link:#checkup':''},'함께 고치면 하나가 지워집니다.')
+await foot('owner',null);assert.equal((await footList()).foot.owner,undefined);assert.deepEqual(mendFoot({owner:'가',없는자리:'나',number:'1',tag:5}),{owner:'가'});assert.equal(spot('link:#/privacy').must,true);assert.equal(clean('copy','© {년} 가'),'© {년} 가')
+r=await send({method:'GET',query:{hot:'foot'}});assert.equal(r.code,200);assert.deepEqual(Object.keys(r.body),['foot']);assert.match(r.head['cache-control'],/s-maxage=60/)
+r=await send({method:'GET',query:{hot:'foot-edit'}});assert.equal(r.code,403);assert.match(r.head['cache-control'],/no-store/)
+r=await send({method:'POST',headers:{host:'gujo.me',origin:'https://gujo.me','content-type':'application/json'},body:{action:'hot.foot',key:'owner',text:'가나다'}});assert.equal(r.code,401)
 console.log('PASS 지금 뜨는 HOT '+HOT.length+'자리, 견본 '+SAMPLES.length+'종 카테고리 '+GROUPS.filter(g=>g.ids.length).length+'개, 대표만 변경')
