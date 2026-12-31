@@ -35,5 +35,5 @@ Deno.serve(async req=>{
   const r=await db(op,op==='sweep'?{}:{sid:String(sid),member:String(p.member||''),...(op==='go'?{word:String(p.word||'').slice(0,200),password:String(p.password||'').slice(0,200),why:String(p.why||'').slice(0,40),docs:list(docs),trim:list(trim)}:{})})
   if(r.kakao){if(env('KAKAO_ADMIN_KEY'))for(const k of r.kakao)await unlink(k.id).catch(e=>console.warn('unlink',e.message));delete r.kakao}
   return say(r)
- }catch(e){console.error('leave',(e as Error).message);return say({error:'지금은 처리할 수 없어요. 지운 자료는 없어요. 잠시 후 다시 해 주세요.'},503)}
+ }catch(e){console.error('leave',(e as Error).message);return say({error:'결과를 확인하지 못했어요. 잠시 후 이 화면을 다시 열어 주세요.'},503)}
 })
