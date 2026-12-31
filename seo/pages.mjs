@@ -1,6 +1,6 @@
 // 검색에서 찾아 들어오는 안내 페이지: 견본마다 한 쪽(/examples/<번호>), 업종마다 한 쪽(/homepage/<업종>), 많이 찾는 말마다 한 쪽.
 // 견본은 studio/showcase.mjs, 업종은 studio/site/trade.mjs 를 그대로 읽으므로 새로 등록하면 저절로 늘어난다.
-import {SAMPLES,CARDS,GROUPS,makerId} from '../studio/showcase.mjs'
+import {SAMPLES,CARDS,GROUPS,groupOf,makerId} from '../studio/showcase.mjs'
 import {stockUrl,stockAlt,creditOf} from '../studio/site/photos.mjs'
 import {wordsOf,samplesFor} from './words.mjs'
 import {facts,pcShot} from './facts.mjs'
@@ -71,4 +71,5 @@ export function tradeIndex(esc){
  const N={buy:'매입 · 견적비교',shop:'매장 · 쇼핑몰',stay:'숙소 · 공간',book:'예약 업종',food:'음식점 · 카페',quote:'시공 · 출장 서비스',class:'학원 · 운동',b2b:'회사 · 전문직'}
  return Object.entries(N).map(([k,t])=>'<h3>'+t+'</h3><p class="tags">'+allTrades().filter(x=>x.kind===k).map(x=>'<a href="'+(OWN_PAGE[x.id]||'/homepage/'+x.id)+'">'+esc(x.label)+' 홈페이지</a>').join('')+'</p>').join('')
 }
-export const sampleIndex=esc=>'<h2>시안별 자세한 설명</h2><p class="tags">'+SAMPLES.map(id=>'<a href="/examples/'+id+'">'+esc(wordsOf(id).main+' 홈페이지, '+CARDS[makerId(id)].name)+'</a>').join('')+'</p>'
+// 견본 화면 아래의 시안 목록. 평소에는 한 줄로 접혀 있고, 누르면 업종별로 묶여 나온다. 접혀 있어도 링크는 문서에 그대로 있다
+export const sampleIndex=esc=>'<details class="sample-index"><summary><h2>시안별 자세한 설명</h2><span>'+SAMPLES.length+'개</span></summary><div>'+GROUPS.map(g=>[g,SAMPLES.filter(id=>groupOf(id)===g)]).filter(([,ids])=>ids.length).map(([g,ids])=>'<section><h3>'+g.label+'</h3><ul>'+ids.map(id=>'<li><a href="/examples/'+id+'">'+esc(wordsOf(id).main+' 홈페이지')+' <span>'+esc(CARDS[makerId(id)].name)+'</span></a></li>').join('')+'</ul></section>').join('')+'</div></details>'
