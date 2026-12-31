@@ -13,7 +13,8 @@
 | `sales/server.mjs` | `/r/코드` 접속, 가입 후 담당자 연결, 화면 요청 |
 | `public/sales.html`, `sales.js` | 직원 화면과 대표 화면(로그인한 사람에 따라 달라진다) |
 | `admin/nav.js` | 대표 전용 화면이 함께 쓰는 메뉴와, 고객과 함께 쓰는 화면을 대표가 볼 때의 모양 |
-| `admin/panel.css`, `admin/install.mjs` | 관리자(`#/admin`) 모양과 설치. 빌드할 때 `public/admin-nav.js`, `public/admin-panel.css` 를 만든다 |
+| `admin/home.js` | 관리자 대시보드. 사장님 관리페이지(`studio/site/app/desk.mjs`)와 같은 틀이고, 자료는 읽기만 한다 |
+| `admin/panel.css`, `admin/install.mjs` | 관리자(`#/admin`) 모양과 설치. 빌드할 때 `public/admin-nav.js`, `public/admin-home.js`, `public/admin-panel.css` 를 만든다 |
 | `sales/sample.mjs` | 프리뷰 배포용 예시. 프리뷰는 운영 DB에 연결하지 않는다. 대표 화면은 `/sales.html?as=owner` |
 
 ## 지킬 것

@@ -26,21 +26,21 @@
  function tracking(root,days){
   const host=document.createElement('section')
   host.innerHTML=`<style>
-   #liveTitle{color:#0a7a53} .paths details{border-bottom:1px solid #eceef2;padding:4px 0;overflow-wrap:anywhere}
+   #liveTitle{color:#0a7a53} .paths details{border-bottom:1px solid #e2e7ef;padding:4px 0;overflow-wrap:anywhere}
    .paths details div{margin:6px 0;color:#4a5463;font-size:14px}
    .paths{max-height:350px;overflow:auto;margin-bottom:18px}.paths summary{font-weight:600}
    #channels td:first-child{white-space:normal;overflow-wrap:anywhere;max-width:220px}
   </style>
-  <header><h2 id="liveTitle">실시간 접속 확인 중</h2><button>새로고침</button></header>
+  <div class="card"><header><h2 id="liveTitle">실시간 접속 확인 중</h2><button>새로고침</button></header>
   <small>15초마다 갱신 · 최근 40초 내 열린 화면 기준 · 최대 100명 표시</small>
-  <div class="paths" id="nowList"></div>
-  <div class="tools"><h2>유입 및 신청 전환</h2><select aria-label="유입 분석 날짜"></select></div>
+  <div class="paths" id="nowList"></div></div>
+  <div class="card"><div class="tools"><h2>유입 및 신청 전환</h2><select aria-label="유입 분석 날짜"></select></div>
   <div id="channelReport"></div>
   <details><summary>최근 방문 경로 30명</summary><div class="paths" id="past"></div></details>
   <details><summary>광고 링크 만들기</summary><p>공유할 공개 페이지와 유입 채널을 골라 주세요.</p>
    <div class="tools"><select aria-label="광고 페이지" id="dest"><option value="/">메인</option><option value="/photo">실사네컷</option><option value="/profile">미니프로필</option><option value="/order.html#/homepage">홈페이지 제작</option></select>
    <select aria-label="광고 채널" id="src"></select><input placeholder="캠페인 코드 예: winter" maxlength="40" style="max-width:100%">
-   <button id="makeUrl">광고 링크 복사</button></div><p style="overflow-wrap:anywhere" id="urlMsg"></p></details><hr style="border:0;border-top:1px solid #eceef2;margin:24px 0">`
+   <button id="makeUrl">광고 링크 복사</button></div><p style="overflow-wrap:anywhere" id="urlMsg"></p></details></div>`
   root.prepend(host)
   const q=s=>host.querySelector(s),dates=q('select'),box=q('#channelReport')
   for(const d of days)dates.add(new Option(d.day,d.day))
@@ -103,24 +103,23 @@
    this.clear()
    const root=this.shadowRoot,v=this.version
    root.innerHTML=`<style>
-    :host{display:block;color:#161a20;font-size:15px;line-height:1.5}
+    :host{display:block;color:#141b27;font-size:15px;line-height:1.5}
     header,.tools{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tools{margin:4px 0}
-    button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#f1f3f6;color:#161a20;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
-    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#5c6573;font-weight:450}p{color:#5c6573}
+    button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:1px solid #d3dae5;min-height:40px;padding:0 14px;border-radius:10px;background:#fff;color:#141b27}button{cursor:pointer;white-space:nowrap}button:hover{border-color:#a9b5c6;background:#fafbfd}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#fff;color:#141b27;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+    h2{font-size:17px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#566173;font-weight:450}p{color:#566173}
     .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
-    .metrics div{background:#f7f8fa;border-radius:16px;padding:14px 16px;font-size:14px;color:#5c6573}strong{display:block;font-size:24px;font-weight:740;letter-spacing:-.045em;color:#161a20}
+    .metrics div{background:#f2f5f9;border-radius:10px;padding:14px 16px;font-size:14px;color:#566173}strong{display:block;font-size:24px;font-weight:740;letter-spacing:-.045em;color:#141b27}
     #gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:14px;margin:14px 0}
     img{display:block;width:100%;border-radius:14px;margin:8px 0}#gallery button{width:100%;font-size:14px}
     .table{max-height:260px;overflow:auto;margin:10px 0 14px}table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-    th{position:sticky;top:0;background:white;font-size:14px;font-weight:600;color:#5c6573}td,th{padding:10px 8px;border-bottom:1px solid #eceef2}:is(td,th):first-child{text-align:left;padding-left:0}:is(td,th):last-child{padding-right:0}
+    th{position:sticky;top:0;background:white;font-size:14px;font-weight:600;color:#566173}td,th{padding:10px 8px;border-bottom:1px solid #e2e7ef}:is(td,th):first-child{text-align:left;padding-left:0}:is(td,th):last-child{padding-right:0}
     summary{cursor:pointer;margin:12px 0;font-weight:650}
-    #visits{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid #eceef2}
+    .card{background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:18px 20px;margin-bottom:14px}
     #bars{display:flex;gap:6px;margin:22px 0 14px;align-items:end}
-    #bars div{flex:1;min-width:0;text-align:center;font-size:13px;color:#5c6573}
-    #bars i{display:block;margin:4px auto;width:60%;max-width:44px;border-radius:5px 5px 0 0;background:#c3d5fc}
-    #bars div:last-child i{background:#1f62f2}
-   </style><header><h2>실사네컷 · 오늘</h2><button>새로고침</button></header>
-   <section id="visits" hidden>
+    #bars div{flex:1;min-width:0;text-align:center;font-size:13px;color:#566173}
+    #bars i{display:block;margin:4px auto;width:60%;max-width:44px;border-radius:5px 5px 0 0;background:#7aa0f3}
+    #bars div:last-child i{background:#2563eb}
+   </style><section id="visits" class="card" hidden>
     <div class="tools"><h2>사이트 방문 통계</h2><button id="reloadStats">새로고침</button></div>
     <div class="metrics"></div><small>한국 시간 · 일별 브라우저 기준 추정치 · 관리자 화면 제외</small>
     <div id="bars"></div>
@@ -128,15 +127,14 @@
     <div class="tools"><b>페이지별 통계</b><select id="visitDate" aria-label="방문 날짜"></select></div>
     <div class="table"><table><thead><tr><th>페이지</th><th>방문자</th><th>조회수</th></tr></thead><tbody id="pages"></tbody></table></div>
     <small>한 브라우저가 여러 페이지를 보면 페이지별로 각각 집계돼요. 집계 시작 전 기록은 없어요.</small>
-   </section>
+   </section><section class="card" id="booth"><header><h2>실사네컷 · 오늘</h2><button>새로고침</button></header>
    <div id="cards" class="metrics"></div><small>한국 시간 · 완성한 브라우저 기준으로 중복을 제외해요. 초대 촬영은 양쪽을 집계해요.</small>
    <details><summary>최근 30일 이용 내역</summary><div class="table"><table><thead><tr><th>날짜</th><th>이용자</th><th>완성</th><th>원본</th><th>초대</th><th>보관 중</th></tr></thead><tbody id="printDays"></tbody></table></div></details>
    <div class="tools"><b>보관 사진 · 7일</b><select aria-label="사진 날짜" hidden></select></div>
-   <p role="status">기록 확인 중…</p><div id="gallery"></div>`
-   const q=s=>root.querySelector(s),status=q('p'),dates=q('select[aria-label="사진 날짜"]')
-   root.prepend(q('#visits'))
+   <p role="status">기록 확인 중…</p><div id="gallery"></div></section>`
+   const q=s=>root.querySelector(s),status=q('#booth>p'),dates=q('select[aria-label="사진 날짜"]')
    q('#reloadStats').onclick=()=>this.load(this.day)
-   q('header button').onclick=()=>this.load()
+   q('#booth header button').onclick=()=>this.load()
    try{
     const data=await call('report',{date:day})
     if(v!==this.version)return
@@ -181,7 +179,7 @@
     dates.hidden=false;dates.onchange=()=>this.load(dates.value)
     status.textContent=data.pictures.length?'보관에 동의한 완성 사진 축소본만 표시해요.':'해당 날짜에 보관 중인 사진이 없어요.'
     let page=0
-    const more=document.createElement('button');more.textContent='더 보기';root.append(more)
+    const more=document.createElement('button');more.textContent='더 보기';q('#booth').append(more)
     const list=async()=>{
      more.disabled=true
      for(const item of data.pictures.slice(page,page+8)){
@@ -215,13 +213,14 @@
    if(this.shadowRoot)return
    const root=this.attachShadow({mode:'open'})
    root.innerHTML=`<style>
-   :host{display:block;font-size:15px;line-height:1.5;color:#161a20}
-   button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#f1f3f6;color:#161a20;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
-    h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#5c6573;font-weight:450}p{color:#5c6573;margin:6px 0 14px}
+   :host{display:block;font-size:15px;line-height:1.5;color:#141b27}
+   button,select,input{font:inherit;font-weight:650;letter-spacing:inherit;border:1px solid #d3dae5;min-height:40px;padding:0 14px;border-radius:10px;background:#fff;color:#141b27}button{cursor:pointer;white-space:nowrap}button:hover{border-color:#a9b5c6;background:#fafbfd}button:disabled{opacity:.45;cursor:default}input{font-weight:550;background:#fff;color:#141b27;min-height:46px}input::placeholder{color:#737c8a}:is(button,select,input,summary):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+    h2{font-size:17px;font-weight:700;letter-spacing:-.025em;margin:0}small{font-size:14px;color:#566173;font-weight:450}p{color:#566173;margin:6px 0 14px}
+   section{background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:18px 20px}
    header,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}input{width:min(320px,100%);margin-bottom:10px}
    strong{font-size:17px;font-weight:700;letter-spacing:-.025em;display:block;margin:14px 0}
    table{min-width:780px;width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
-   th,td{padding:12px 8px;border-bottom:1px solid #eceef2}th{font-size:14px;font-weight:600;color:#5c6573;white-space:nowrap}
+   th,td{padding:12px 8px;border-bottom:1px solid #e2e7ef}th{font-size:14px;font-weight:600;color:#566173;white-space:nowrap}
    :is(th,td):first-child{text-align:left;max-width:260px;overflow-wrap:anywhere;padding-left:0}:is(th,td):last-child{padding-right:0}
    td small{display:block;font-size:13px}nav{margin-top:14px}
    </style><section><header><h2>구조픽 ME · 회원별 추천 가입</h2><button id="refresh">새로고침</button></header>
@@ -255,7 +254,7 @@
     finally{q('#refresh').disabled=false}
    }
    q('#refresh').onclick=refresh;refresh()
-   const plan=document.createElement('gp-me-premium');plan.style.cssText='display:block;margin-top:34px';root.append(plan)
+   const plan=document.createElement('gp-me-premium');plan.style.cssText='display:block;margin-top:14px';root.append(plan)
   }
  }
  // 프리미엄 이용권: 결제가 열리기 전이나 계좌로 받은 회원에게 직접 켜 준다
@@ -264,10 +263,10 @@
    if(this.shadowRoot)return
    const root=this.attachShadow({mode:'open'})
    root.innerHTML=`<style>
-   :host{display:block;font-size:15px;line-height:1.5;color:#161a20}*{box-sizing:border-box}
-   button,select,input{font:inherit;font-weight:650;border:0;min-height:40px;padding:0 14px;border-radius:12px;background:#f1f3f6;color:#38414f}button{cursor:pointer;white-space:nowrap}button:hover{background:#e6e9ee}button:disabled{opacity:.45;cursor:default}button.on{background:#1f62f2;color:#fff}input{font-weight:550;color:#161a20;min-height:46px;flex:1;min-width:200px}:is(button,select,input):focus-visible{outline:2px solid #1f62f2;outline-offset:2px}
-   h2{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}h3{font-size:15px;margin:22px 0 4px}p{color:#5c6573;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
-   .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #eceef2}.row>span{flex:1;min-width:200px;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:#5c6573}
+   :host{display:block;font-size:15px;line-height:1.5;color:#141b27;background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:18px 20px}*{box-sizing:border-box}
+   button,select,input{font:inherit;font-weight:650;border:1px solid #d3dae5;min-height:40px;padding:0 14px;border-radius:10px;background:#fff;color:#141b27}button{cursor:pointer;white-space:nowrap}button:hover{border-color:#a9b5c6;background:#fafbfd}button:disabled{opacity:.45;cursor:default}button.on{border-color:#2563eb;background:#2563eb;color:#fff}input{font-weight:550;color:#141b27;min-height:46px;flex:1;min-width:200px}:is(button,select,input):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+   h2{font-size:17px;font-weight:700;letter-spacing:-.025em;margin:0}h3{font-size:15px;margin:22px 0 4px}p{color:#566173;margin:6px 0 14px}form{display:flex;gap:8px;flex-wrap:wrap}
+   .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e2e7ef}.row>span{flex:1;min-width:200px;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:#566173}
    </style><h2>구조픽 ME 이용권</h2><p>같은 등급은 연장되며 등급 변경 시 지금부터 새 기간을 적용해요. 끄면 페이지는 기본 모습으로 돌아가요. 고객 설정은 지워지지 않아요.</p>
    <form><input type="search" aria-label="회원 찾기" placeholder="이름 · 이메일 · 상호 · @주소" minlength="2" required><button>찾기</button></form><p role="status"></p><div id="hit"></div><h3>이용 중이거나 켜 준 회원</h3><div id="all"></div>`
    const q=x=>root.querySelector(x),say=t=>{q('[role=status]').textContent=t}
