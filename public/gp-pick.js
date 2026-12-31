@@ -33,10 +33,12 @@ addEventListener('click',e=>{
  if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  const a=e.composedPath().find(x=>x.nodeName==='A');if(!a||a.getRootNode().host?.id==='gpPick')return
  let u;try{u=new URL(a.href)}catch{return}
- if(u.pathname!=='/api/account'||!u.searchParams.get('mevia')||u.searchParams.get('src')!=='profile')return
+ const sent=u.pathname==='/api/account'&&u.searchParams.get('mevia')&&u.searchParams.get('src')==='profile'
+ // 견본 페이지의 같은 배너는 소개한 사람이 없어 바로 만들기로 간다. 편집 화면의 미리보기에서는 띄우지 않는다
+ if(!sent&&!(u.pathname==='/me/editor'&&document.body.classList.contains('public')&&a.textContent.includes('나도 무료 페이지 만들기')))return
  try{
   if(!box)make()
-  me.href=u.href;u.searchParams.set('to','pick');pick.href=u.href
+  me.href=u.href;if(sent)u.searchParams.set('to','pick');pick.href=sent?u.href:'https://gujo.me/'
   box.showModal();e.preventDefault();e.stopImmediatePropagation()
  }catch{}
 },true)

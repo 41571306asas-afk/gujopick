@@ -7,5 +7,5 @@ assert.deepEqual(await go({mevia:'baro',src:'profile'}),[302,'/me/editor?start=1
 assert.deepEqual(await go({mevia:'baro',src:'dm'}),[302,'/me/editor?start=1'])
 assert.deepEqual(await go({mevia:'baro',src:'profile',to:'pick'}),[302,'/'])
 assert.deepEqual(await go({mevia:'baro',src:'profile',to:'https://evil.example'}),[302,'/me/editor?start=1'])
-assert.equal(fs.readFileSync('me.html','utf8').split('/gp-pick.js?v=1').length,2)
+assert.equal(fs.readFileSync('me.html','utf8').split('/gp-pick.js?v=2').length,2)
 console.log('구조픽 ME 배너: 구조픽 ME와 구조픽 고르기 확인')
