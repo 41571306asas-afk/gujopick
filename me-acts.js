@@ -951,14 +951,15 @@ void main(){vec4 t=vec4(0.);if(B.x>.002){for(int i=0;i<13;i++)t+=tex(v+vec2((flo
   for(const g of sets){const co=Math.cos(g.ph),si=Math.sin(g.ph),grow=1+(1-g.s)*.55
    if(fontOn)for(const e of place(g.i)){const X=e.x*grow,Z=e.z*grow;far.push({k:'w',z:Z*co-X*si,x:X*co+Z*si,y:e.y*(1+(1-g.s)*.2)+Math.sin(t*1.3+e.q)*.006,a:g.ph+Math.sin(t*.9+e.q*1.7)*.2,r:e.r,s:e.s*(.55+.45*g.s),g,e})}
    const f=Pr[g.i];if(f)spots.forEach((p,j)=>{const wide=clamp(asp/.46,1,1.55),X=p[0]*wide*grow,Z=p[2]*grow;far.push({k:'p',z:Z*co-X*si,x:X*co+Z*si,y:p[1]*grow+Math.sin(t*.8+j*1.9)*.014,a:Math.sin(g.ph+p[4]+Math.sin(t*.5+j)*.35)*.72,r:p[4]*.9+Math.sin(t*.7+j*2)*.08,h:p[3]*(.35+.65*g.s),g,f})})}
-  far.sort((a,b)=>a.z-b.z);let last='';const paint=e=>{if(e.k==='w'){if(last!=='w')use(word,pile),last='w';const u=word.u,l=e.g.l;cast(0,letter(e.e.ch).t,u.I);gl.uniform2f(u.P,asp,D);gl.uniform3f(u.M,e.x,e.y,e.z);gl.uniform3f(u.R,e.a,e.r,0);gl.uniform3f(u.Z,e.s,e.s,e.s*.34);gl.uniform3fv(u.C,c3(l.ink));gl.uniform3fv(u.E,c3(sink(l.ink,.42)));gl.uniform1f(u.A,clamp(e.g.s*3.5));gl.drawElements(gl.TRIANGLES,pile.n,gl.UNSIGNED_SHORT,0)}else{if(last!=='p')use(body,few),last='p';relief(few,e.f,{x:e.x,y:e.y,z:e.z,a:e.a,r:e.r,h:e.h,d:.12,two:true,b:Math.min(.12,sp*.03),o:clamp(e.g.s*3.5)})}}
-  far.filter(e=>e.z<0).forEach(paint)
+  far.sort((a,b)=>a.z-b.z);let last='';const paint=e=>{if(e.k==='w'){if(last!=='w')use(word,pile),last='w';const u=word.u,l=e.g.l;cast(0,letter(e.e.ch).t,u.I);gl.uniform2f(u.P,asp,D);gl.uniform3f(u.M,e.x,e.y,e.z);gl.uniform3f(u.R,e.a,e.r,0);gl.uniform3f(u.Z,e.s,e.s,e.s*.34);gl.uniform3fv(u.C,c3(l.ink));gl.uniform3fv(u.E,c3(sink(l.ink,.42)));gl.uniform1f(u.A,clamp(e.g.s*3.5));gl.drawElements(gl.TRIANGLES,pile.n,gl.UNSIGNED_SHORT,0)}else{if(last!=='p')use(body,few),last='p';relief(few,e.f,{x:e.x,y:e.y,z:e.z,a:e.a,r:e.r,h:e.h,d:.12,two:true,b:Math.min(.045,sp*.014),o:clamp(e.g.s*3.5)})}}
+  // 얼굴 높이를 지나는 글자와 소품은 늘 사람 뒤로 돈다
+  const hide=e=>e.z<0||(e.k==='w'?e.e.y>.5:e.y>.1);far.filter(hide).forEach(paint)
   // 사람. 얼굴이 상하지 않도록 흐리거나 겹치지 않고, 눌려 보이지 않는 각도까지만 돌린 뒤 다음 자세로 한 번에 바꾼다.
   // 바뀌는 움직임은 손끝의 자리가 아니라 시간으로 흘러서, 어디에서 멈춰도 한 장의 또렷한 사진으로 선다
   use(body,many);last='';const p=at*step;if(pose===null)pose=Math.round(p);else if(Math.abs(p-pose)>.54){const nx=Math.round(p),dir=Math.sign(nx-pose);pose=nx;if(!calm){yaw=-dir*FAR;vy=dir*2;hop=1}}
   const f=clamp((p-pose)/.54,-1,1),goal=NEAR*Math.sin(f*Math.PI/2);if(calm)yaw=goal;else for(let k=Math.ceil(fade*120),d=fade/Math.max(1,k);k-->0;){vy+=((goal-yaw)*430-vy*31)*d;yaw+=vy*d}hop*=Math.pow(.0004,fade)
   const s=shot(pose);if(s.f){const h=TALL*(s.f.cut?1.06:1)*(1+hop*.02),low=s.f.cut?-1.02:LOW;relief(many,s.f,{x:0,y:low+h/2+(1-ease(born))*-.05,a:clamp(yaw,-FAR,FAR),h,d:.085,w:clamp(v*.05,-.14,.14),k:s.k,flip:s.flip})}
-  far.filter(e=>e.z>=0).forEach(paint)
+  far.filter(e=>!hide(e)).forEach(paint)
   // 손끝이 지나간 자국
   const w2=wire;w2.clearRect(0,0,S.w,S.h);trail=trail.filter(p=>(p.a-=fade*1.7)>0).slice(-90);if(trail.length>2){w2.lineCap='round';w2.lineJoin='round';w2.strokeStyle=looks[now<0?0:now].fg;const L=[[]];for(const p of trail){if(p.s)L.push([]);L.at(-1).push(p)}for(const s of L)for(let i=2;i<s.length;i++){w2.lineWidth=1.5+s[i].a*11;w2.beginPath();w2.moveTo((s[i-2].x+s[i-1].x)/2,(s[i-2].y+s[i-1].y)/2);w2.quadraticCurveTo(s[i-1].x,s[i-1].y,(s[i-1].x+s[i].x)/2,(s[i-1].y+s[i].y)/2);w2.stroke()}}
  })
