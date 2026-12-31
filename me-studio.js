@@ -829,6 +829,7 @@ function paintSet(){
  const mine=(k,v,known)=>{const own=v&&!known;return '<label class="sw mine" data-on="'+!!own+'"><i style="'+(own?'background:'+v:'')+'">'+(own?'':svg(P.plus))+'</i><input type="color" data-tint="'+k+'" value="'+(v||'#2457ec')+'" aria-label="색 직접 고르기"></label>'}
  const one=f=>{
   const v=actVal(f)
+  if(/^k\d$/.test(f.k)&&val('way')!=='turn')return '' // 옷 색은 앞·옆·뒤 사진이 한 벌일 때만
   if(f.type==='c'){
    const t=typeof f.rule==='string'&&F.find(x=>x.k===f.rule),row=t?Object.entries(t.rule).map(([k,n])=>dot(t.k,k,!v&&actVal(t)===k,ink[t.k][k],n)):[dot(f.k,'',!v,ink[f.k],'처음 색'),...f.rule.map(c=>dot(f.k,c,v===c,[c],'추천 색 '+c))]
    return '<div class="lab">'+f.label+'<small>+에서 원하는 색을 골라요</small></div><div class="sws">'+row.join('')+mine(f.k,v,!t&&f.rule.includes(v))+'</div>'
