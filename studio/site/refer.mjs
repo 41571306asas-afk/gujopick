@@ -28,7 +28,7 @@ export const xAttr=x=>{if(!x)return '';const t=[x.bg&&'bg-'+x.bg,x.al&&'al-c',x.
 // 첫 화면과 머리줄에만 쓰는 색과 모서리. 참고한 화면에서 읽은 값이 있을 때만 붙는다.
 function extraVars(r,accent,soft){
  const {c,t}=r,ink=h=>lum(h)>.35?'#101215':'#ffffff',out={}
- if(c.btn){out.btnc=c.btn;out.btni=ink(c.btn)}if(c.hero){out.heroc=c.hero;out.heroi=lum(c.hero)>.35?mix(c.ink,'#000000',lum(c.ink)<.2?.3:0):'#ffffff'}if(c.card)out.cardc=c.card;if(c.fork)out.forkc=c.fork;if(c.accent2)out.ac2=c.accent2;(c.tints||[]).forEach((v,i)=>out['soft'+(i+2)]=v)
+ if(c.btn){out.btnc=c.btn;out.btni=ink(c.btn)}if(c.hero){out.heroc=c.hero;out.heroi=lum(c.hero)>.35?mix(c.ink,'#000000',lum(c.ink)<.2?.3:0):'#ffffff'}if(c.card)out.cardc=c.card;if(gap(accent,'#ffffff')>=3)out.onw='#ffffff';if(c.fork)out.forkc=c.fork;if(c.accent2)out.ac2=c.accent2;(c.tints||[]).forEach((v,i)=>out['soft'+(i+2)]=v)
  if(r.r.box!==undefined)out.r2=Math.max(r.r.box,r.r.card)+'px';if(r.r.hero!==undefined)out.hbr=r.r.hero+'px';if(r.r.head!==undefined)out.tbr=r.r.head+'px';if(t.lh)out.hl=t.lh;if(r.hero.tilt)out.tilt=r.hero.tilt+'deg';if(r.hero.over)out.over0=r.hero.over+'px'
  return Object.entries(out).map(([k,v])=>`;--${k}:${v}`).join('')
 }

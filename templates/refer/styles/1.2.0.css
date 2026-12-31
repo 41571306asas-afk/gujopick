@@ -130,6 +130,10 @@ body{--col:calc(100vw - var(--pad)*2)}
 @media(min-width:600px) and (max-width:900px){.hero-open h1{font-size:min(76px,calc((100vw - 40px)*var(--fsm)/350))}.hero-open h1+p{font-size:18px}.pk{max-width:480px}.open-p>.pic{aspect-ratio:1.75}.tg{right:28px;top:auto;bottom:12%;width:270px}[data-x~=big] h2{font-size:min(64px,calc((100vw - 40px)*var(--fsm)/350))}.quick-mix .tiles{grid-auto-flow:column}.items-poster .goods{grid-template-columns:repeat(var(--c,2),minmax(0,1fr))!important}.way{grid-template-columns:repeat(2,minmax(0,1fr))}.ico .pic,.ico i{width:66px;height:66px}.ico b{font-size:15px}}
 
 /* ---- 1.2.0: 참고한 화면의 움직임. 흐르는 상품 줄, 떠 있는 단추, 올라오는 구역, 위로 도는 목록 */
+/* 대표색 단추 글자는 참고한 화면처럼 흰색을 먼저 쓴다 */
+body{--on:var(--onw,#14171c)}
+/* 아주 넓은 화면에서 사진이 모두 들어가면 가운데에 놓는다 */
+@media(min-width:2100px){.gallery .shots{justify-content:safe center;padding-inline:var(--pad)}}
 :where(html){--ay:38px;--ad:.7s;--cw:230px;--fp:80px;--forkc:var(--cardc)}
 .mo [data-ref~=an-up] [data-r]{transition:opacity var(--ad) cubic-bezier(.16,1,.3,1) var(--d,0ms),transform var(--ad) cubic-bezier(.16,1,.3,1) var(--d,0ms)}.mo [data-ref~=an-up] [data-r]:not(.in){transform:translateY(var(--ay))}
 [data-ref~=hv-up] :is(.goods>li,.ft>li,.looks>li,.lk-c,.fl-tape li){transition:translate .25s,box-shadow .25s}[data-ref~=hv-zoom] :is(.goods>li,.ft>li,.looks>li,.lk-c){transition:scale .25s}
