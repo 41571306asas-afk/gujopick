@@ -28,7 +28,7 @@ html:has(.gp-unified){scroll-padding-top:94px}
 .gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)){padding-top:var(--gp-space)}
 /* 첫 화면 틀([data-generated-space-root])은 화면에 고정돼 있어 위의 body 여백이 닿지 않는다. 본문 첫 칸 안쪽에 같은 여백을 준다.
    가운데 안내문(.text-center), 가입 화면(.gp-join), 관리자(.min-h-screen)는 스스로 여백이 넉넉하다. */
-.gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)) [data-generated-space-root] main>:first-child:not(.text-center,.gp-join,.min-h-screen)::before{content:"";display:block;height:calc(var(--gp-space) - 20px)}
+.gp-unified[data-gp-layout="overlay"]:has(.gp-bar):not(:has(.gp-stage)) [data-generated-space-root] main>:first-child:not(.text-center,.gp-join,.min-h-screen,gp-my)::before{content:"";display:block;height:calc(var(--gp-space) - 20px)}
 /* 견본 목록(order.html)도 틀이 고정돼 있어 같은 여백을 첫 화면 안쪽에 준다. */
 .gp-unified[data-gp-layout="order"] [data-generated-space-root] main#top>:first-child::before{content:"";display:block;height:calc(var(--gp-space) - 20px)}
 @media(max-width:650px){.gp-unified[data-gp-layout="order"] [data-generated-space-root] main#top>:first-child::before{height:calc(var(--gp-space) - 8px)}}

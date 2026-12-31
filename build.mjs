@@ -18,7 +18,7 @@ for(let i=1;i<=6;i++)execFileSync('tar',['xf','samples'+i+'.tar','-C','public'])
  write(file,code.replace(old,'cafe-vanilla-9qa5cbdj.jpg').replaceAll(alt,'alt:"나무 받침에 놓인 바닐라 라떼"').replace('caption:"만드는 과정",alt:"나무','caption:"신메뉴 소개",alt:"나무'))
  fs.rmSync('public/assets/'+old)
 }
-const scripts='<script defer src="/gp-kakao.js"></script><script defer src="/gp-sites.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
+const scripts='<script defer src="/gp-kakao.js"></script><script src="/delivery.js"></script><script src="/members.js"></script>';
 for(const f of ['delivery.js','members.js'])fs.copyFileSync(f,'public/'+f);
 write('public/index.html',read('main.html').replace('<script src="/connect.js">',scripts+'<script src="/connect.js">'));
 write('public/order.html',read('order-page.html').replace('<script type="module"',scripts+'<script type="module"'));
@@ -172,8 +172,6 @@ addContact(file, 'check:"결제 후 구조 교체 1회 무료"', 'check:"완성�
 addContact(file, '["보관과 삭제",', '["카카오 로그인","카카오로 구조픽에 가입하거나 로그인하면 카카오에서 회원번호와 확인된 카카오계정 이메일을 받아 가입과 로그인에만 씁니다. 이름과 연락처, 가게 이름은 가입할 때 직접 적은 것을 씁니다. 카카오 동의 화면에 나오는 닉네임은 구조픽 회원 정보에 저장하지 않고, 카카오 비밀번호는 받지 않습니다. 탈퇴하면 카카오 회원번호도 함께 지웁니다. 구조픽으로 만든 홈페이지에서 카카오로 로그인하는 경우는 위의 홈페이지 회원 항목을 따릅니다."],["보관과 삭제",');
 // 사진과 영상을 R2에 두기 시작한 배포에만 넣는다
 if (process.env.R2_PUBLIC_URL) addContact(file, '["보관과 삭제",', '["홈페이지 사진과 영상","공개한 홈페이지의 사진과 직접 올린 영상은 손님에게 빠르게 보여 드리려고 클라우드플레어(Cloudflare R2)에 복사해 둡니다. 촬영 위치 같은 사진 속 정보는 지우고 올립니다. 홈페이지에서 빼거나 이용이 끝나면 함께 지웁니다."],["보관과 삭제",');
-// 마이페이지 맨 아래의 회원 탈퇴
-addContact(file, '"변경 중…":"비밀번호 변경"})]})]})})]})', '"변경 중…":"비밀번호 변경"})]})]})}),s("p",{className:"pt-2 text-right text-sm",children:s("a",{href:"/leave.html",className:"inline-flex min-h-11 items-center text-[var(--dim)] underline underline-offset-4",children:"회원 탈퇴"})})]})');
 // 회원 탈퇴(public/leave.html, db/leave-20261231.sql). 지우는 것과 남기는 것이 바뀌면 이 문구도 함께 고친다
 addContact(file, '확인 후 지체 없이 삭제합니다."],["문의"', '확인 후 지체 없이 삭제합니다. 회원은 탈퇴 화면(gujo.me/leave.html)에서 직접 탈퇴할 수 있습니다. 탈퇴하면 회원 정보와 상담신청, 만든 홈페이지와 웹플랫폼, 구조픽 ME 페이지, 받은 문의와 상담을 바로 지우고, 올린 사진과 영상 파일은 7일 안에 저장소에서도 지웁니다. 결제한 적이 있으면 결제와 계약 기록, 그 주문을 한 사람을 확인할 이메일, 이름, 연락처, 가게 이름만 전자상거래법에 따라 5년간 따로 보관한 뒤 지웁니다."],["문의"');
 addContact(file, '["보관과 삭제",', '["상담 채팅","구조픽 ME 페이지와 홈페이지의 상담창에서 남긴 대화, 사진, 연락처는 그 페이지의 운영자가 답하는 데에만 씁니다. 답할 때 참고하도록 들어온 주소, 광고나 링크에 담긴 검색어, 보던 화면 이름, 기기와 브라우저 종류, 짐작한 접속 지역을 함께 보여 드립니다. 접속 주소(IP)는 그대로 남기지 않고 되돌릴 수 없는 값으로 바꿔, 한꺼번에 많이 보내는 것을 막는 데에만 씁니다. 사진은 공개되지 않는 저장소(Cloudflare R2)에 둡니다. 마지막 대화에서 30일, 연락처를 남긴 상담은 90일이 지나면 지웁니다."],["보관과 삭제",');
@@ -541,11 +539,9 @@ for(const name of ['photo','session']){
  write('public/menu-photo.html',read('public/menu-photo.html').replace('/'+key+'"','/'+key+'?v='+createHash('sha256').update(js).digest('hex').slice(0,12)+'"'))
 }
 const target='public/assets/index-vf1xhrg0.js'
-const anchor='n(Zi,{title:"내 신청과 진행 상태"'
 const main=read(target)
-if(main.split(anchor).length!==2||!main.includes('포토 입금 확인'))throw Error('Missing studio links')
-const mainNew=main.replace(anchor,'s("gp-sites",{}),s("gp-kakao",{link:"1"}),s("a",{href:"/menu-photo#/my",className:"block rounded-2xl bg-blue-600 p-4 text-center font-bold text-white",children:"포토 크레딧 충전 · 내 작업 →"}),'+anchor)
-.replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
+if(!main.includes('포토 입금 확인'))throw Error('Missing studio links')
+const mainNew=main.replaceAll('10장 패키지와 월 구독은','10장·50장 팩은').replaceAll('월 50장까지 나눠 추가','50장까지 나눠 추가')
 write(target,mainNew)
 const v=createHash('sha256').update(mainNew).digest('hex').slice(0,12)
 write('public/index.html',read('public/index.html').replace(/index-vf1xhrg0\.js(\?v=\w+)?/g,'index-vf1xhrg0.js?v='+v))
@@ -565,7 +561,7 @@ for(const ext of ['js','html'])fs.copyFileSync('studio/projects.'+ext,'public/pr
 write('public/projects.js',read('public/projects.js').replace('function assessment()',()=>read('studio/self.mjs').replaceAll('export ','')+'\n'+read('studio/photo-process.js')+'\n'+read('studio/editor.js')+'\n'+read('studio/workbench.js')+'\nfunction assessment()'))
 const projectLink='s("a",{href:"/checkout.html",className:"mb-4 block rounded-2xl bg-blue-50 p-5 font-bold text-blue-700",children:"주문·결제 내역 및 쇼핑몰 관리 →"}),s("a",{href:"/projects.html",className:"mb-6 block rounded-2xl bg-blue-600 p-5 text-lg font-bold text-white",children:"셀프 홈페이지 만들기 · 신청 및 납품 관리 →"}),'
 let linked=read(target)
-for(const key of ['s("a",{href:"/tm.html"','s("a",{href:"/menu-photo#/my",className:"block rounded-2xl']){
+for(const key of ['s("a",{href:"/tm.html"']){
  if(!linked.includes(key))throw Error('Project link target missing')
  linked=linked.replace(key,projectLink+key)
 }
@@ -632,6 +628,7 @@ if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warni
 {const {installHub}=await import('./hub/build.mjs');installHub('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','hub/store-check.mjs'],{stdio:'inherit',timeout:120000}) // 진짜 저장소가 시험용과 똑같이 움직이는지
 await import('./admin/install.mjs')
+await import('./my/install.mjs')
 await import('./experience/install.mjs')
 brandLogo.verify()
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[store-check]'))execFileSync(process.execPath,['--no-warnings','qa/store-check.mjs'],{stdio:'inherit',timeout:240000})

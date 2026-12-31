@@ -41,7 +41,7 @@ const gpBack=(()=>{
  window.memberActions=api;
 })();
 
-// Premium white UI for 구조픽 포토 내 작업 + 마이페이지: same blue/white
+// Premium white UI for 구조픽 포토 내 작업: same blue/white
 // system as the main site, Toss/Apple-style spacing and soft filled inputs.
 (()=>{
  const css=`
@@ -62,8 +62,8 @@ const gpBack=(()=>{
  const isOrange=c=>c&&c[0]>180&&c[1]>50&&c[1]<150&&c[2]<90;
  const isWarm=c=>c&&c[0]>245&&c[1]>230&&c[1]<250&&c[2]>215&&c[2]<245;
  function paint(){
-  const photo=location.hash.startsWith('#/photo'),my=location.hash.startsWith('#/mypage');
-  document.body.classList.toggle('gp-premium',photo||my);
+  const photo=location.hash.startsWith('#/photo'); // 마이페이지는 my/page.js 가 따로 그린다
+  document.body.classList.toggle('gp-premium',photo);
   if(!photo)return;
   document.querySelectorAll('body *').forEach(el=>{
    const s=getComputedStyle(el),bg=rgb(s.backgroundColor),fg=rgb(s.color);
