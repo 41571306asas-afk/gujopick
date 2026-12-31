@@ -53,7 +53,8 @@ function mappedLink(raw){
  try{u=new URL(raw,'https://'+apex)}catch{return raw}
  if(![apex,'www.'+apex].includes(u.hostname)||!raw.startsWith('/')&&!raw.startsWith('https://'))return raw
  const decided=urlMap['https://'+apex+u.pathname]|| (owner(u.pathname)?canonicalURL(u.pathname):null)
- if(decided)return decided+u.search+u.hash
+ // new URL() encodes ${t.id} inside inline-script templates; put the slot back or every card links to a 404.
+ if(decided)return (decided+u.search+u.hash).replace(/\$%7B(.*?)%7D/gi,(m,slot)=>'${'+decodeURIComponent(slot)+'}')
  return raw
 }
 for(const p of fs.readdirSync('public',{recursive:true})){
