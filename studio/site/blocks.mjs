@@ -55,9 +55,11 @@ const STYLES={
  panels:{frame:{bar:'hours',dots:true,foot:'thin',dock:'pair'},only:{...COMMON,items:['list','course'],gallery:['look','strip']}}
 }
 // 참고 디자인 새 판에서만 그리는 모양. 꾸밈 규칙이 없는 다른 견본의 편집 화면에는 나오지 않는다.
-const AIR={hero:['open'],quick:['icons','ways'],items:['poster'],board:['tape'],faq:['chat']},AIRY='refer@1.1.0'
+const AIR={hero:['open'],quick:['icons','ways'],items:['poster'],board:['tape'],faq:['chat']},AIRY=/^refer@1\.[12]\.0$/
+// 1.2.0 부터: 흐르는 상품 줄이 있는 첫 화면, 위아래로 도는 목록, 장점 카드, 두 갈래 안내 판, 흐르는 낱말
+const FLOW={hero:['flow'],items:['roll'],feats:['grid'],banner:['twin','cut'],board:['words'],faq:['cards']},FLOWY='refer@1.2.0'
 const styleOf=style=>STYLES[String(style||'').split('@')[0]]
-export const looks=(style,type)=>{const air=AIR[type]||[],mine=style===AIRY?air:[],all=Object.keys(blocks[type].variants),only=styleOf(style)?.only[type];return only?[...mine,...only.filter(v=>all.includes(v)&&!air.includes(v))]:all.filter(v=>!air.includes(v)||mine.includes(v))}
+export const looks=(style,type)=>{const flow=FLOW[type]||[],air=[...flow,...(AIR[type]||[])],mine=AIRY.test(style)?style===FLOWY?air:AIR[type]||[]:[],all=Object.keys(blocks[type].variants),only=styleOf(style)?.only[type];return only?[...mine,...only.filter(v=>all.includes(v)&&!air.includes(v))]:all.filter(v=>!air.includes(v)||mine.includes(v))}
 // 제목을 칸 폭에 맞춘다. 낱말을 끊지 않고 정한 줄 수 안에 드는 가장 큰 글자 크기를 고른다.
 const wideOf=ch=>/[가-힣ㄱ-ㆎ一-龥]/.test(ch)?.85:/\s/.test(ch)?.24:/[.,'’·:!|il]/.test(ch)?.3:/[A-Z0-9%&@]/.test(ch)?.66:.55
 export function fitTitle(t,col,max,lines=3,min=30){
@@ -68,7 +70,11 @@ const cash=v=>{const m=/^([\d,.]+)(\s*(?:만\s*)?원.*)$/.exec(v);return m?`<em>
 export const frameOf=style=>styleOf(style)?.frame
 const PATHS={left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',find:'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20',call:'M5 4h4l2 5-2.6 1.6a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2A2 2 0 0 1 5 4z',home:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',list:'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z',ask:'M4 5h16v11H9l-5 4z',up:'M5 15l7-7 7 7',stop:'M8 5v14M16 5v14',go:'M8 5l11 7-11 7z',won:'M4 6l3.5 12L12 7l4.5 11L20 6M3 11h18',pin:'M12 21s7-6.3 7-11.5a7 7 0 1 0-14 0C5 14.7 12 21 12 21zM12 7.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z',check:'M5 12.5l4.5 4.5L19 7.5',photo:'M4 5.5h16v13H4zM4 16l4.6-4.4 3.4 3 3.2-2.7L20 16M9 9.4v.1',quest:'M4 5h16v11.5H9.5L5 20.5v-4H4zM10 9.2a2.1 2.1 0 1 1 3 1.9c-.7.3-1 .7-1 1.3M12 14.3v.1',clock:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4.4l3 1.8',down:'M6 9.5l6 6 6-6'}
 export const icon=k=>`<svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`
-const head=(c,s,cls='')=>`<header class="head ${cls}">${f(c,s,'title',{tag:'h2'})}${blocks[s.type].fields.body?f(c,s,'body',{cls:'lead'}):''}</header>`
+// 참고한 화면의 제목 버릇: 위의 작은 이름표, 마지막 낱말만 대표색
+const TAG={items:'{items}',price:'{price}',steps:'{steps}',gallery:'{gallery}',board:'{items}',feats:'{shop}',faq:'궁금한 점',inquiry:'{inquiry}',visit:'{visit}'}
+const lit=(c,on,h)=>on?h.replace(/([^<>\n]+)(<\/h[12]>)/,(_,t,end)=>{const w=t.trim().split(/\s+/),all=w.length>2&&/<br>[^<>\n]+<\/h[12]>/.test(h),k=all?0:t.trimEnd().lastIndexOf(w.at(-1));return `${t.slice(0,k)}<em class="hl">${t.slice(k)}</em>${end}`}):h
+const chip=(c,s)=>s.x?.g&&TAG[s.type]?`<span class="chip">${esc(fill(TAG[s.type],c.w))}</span>`:''
+const head=(c,s,cls='')=>`<header class="head ${cls}">${chip(c,s)}${lit(c,s.x?.h,f(c,s,'title',{tag:'h2'}))}${blocks[s.type].fields.body?f(c,s,'body',{cls:'lead'}):''}</header>`
 const row=(c,key,i,k,o={})=>{const spec=LISTS[key].fields[k];return text(c,`d.${key}.${i}.${k}`,c.doc.data[key][i][k],{max:spec[1],ph:spec[0],...o})}
 const price=x=>x.price||'문의'
 const slideNav=(c,n)=>c.edit?'<p class="wrap more-b"><button type="button" class="btn btn-line" data-add="banners">배너 추가</button></p>':n>1?`<div class="sl-n"><button type="button" data-go="-1" aria-label="이전 배너">${icon('left')}</button><span aria-live="off"><b>1</b> / ${n}</span><button type="button" data-go="1" aria-label="다음 배너">${icon('right')}</button><button type="button" data-hold aria-label="자동 넘김 멈추기">${icon('stop')}</button></div>`:''
@@ -114,6 +120,11 @@ export const blocks={
     return `${open(s,'hero hero-trade')}<div class="wrap">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<ul class="tags">${c.doc.data.steps.slice(0,4).map(x=>`<li>${icon('check')}${esc(fill(x.title,c.w))}</li>`).join('')}</ul></div>
     <div class="tape" ${c.edit?'':'data-flow tabindex="0" role="group" aria-label="'+esc(fill('{items}',c.w))+'"'}><ul>${all.slice(0,12).map((x,i)=>`<li>${pic(c,`d.${key}.${i}.image`,x.image,{ratio:'1:1',alt:x.name,name:fill(x.name,c.w).slice(0,4)})}<div>${row(c,key,i,'name',{tag:'h3'})}${c.edit?row(c,key,i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}</div></li>`).join('')}</ul></div>
     <div class="wrap two-b"><div class="b1">${button(c,`s.${s.id}.cta`,s.d.cta,'big')}${icon('right')}</div><div class="b2">${button(c,`s.${s.id}.cta2`,s.d.cta2,'big')}${icon('right')}</div></div></section>`},
+   // 가운데 큰 글 아래로 상품이 저절로 흐르고, 그 아래 두 갈래로 나뉘는 첫 화면. 참고한 화면에 있던 부분만 켠다
+   flow:(c,s)=>{const R=c.doc.ref?.hero||{},all=c.doc.data.items.slice(0,12),i=c.doc.info,ask=c.edit?'':target(c,'inquiry'),two=['cta','cta2'].map((k,n)=>[button(c,`s.${s.id}.${k}`,s.d[k],'lk-a'),fill(n?'{cQuickSee}':'{cQuickAsk}',c.w)]).filter(x=>x[0])
+    return `${open(s,'hero hero-flow')}<div class="wrap fl-t">${f(c,s,'kicker',{cls:'kicker'})}${lit(c,R.hl,f(c,s,'title',{tag:'h1'}))}${f(c,s,'body')}${R.live?`<p class="live"><i aria-hidden="true"></i><span>${esc(fill('{inquiry|을} 받고 있어요',c.w))}</span>${i.hours?`<small>${esc(i.hours)}</small>`:''}</p>`:''}</div>
+    ${R.run!==undefined&&all.length>2||c.edit&&!c.doc.ref?`<div class="tape fl-tape" ${c.edit?'':'data-flow tabindex="0" role="group" aria-label="'+esc(fill('{items}',c.w))+'"'}><ul>${all.map((x,n)=>`<li>${x.group?`<span class="tint">${esc(fill(x.group,c.w))}</span>`:''}${row(c,'items',n,'name',{tag:'h3'})}${pic(c,`d.items.${n}.image`,x.image,{ratio:'1:1',alt:x.name,name:fill(x.name,c.w).slice(0,4)})}${c.edit?row(c,'items',n,'price',{tag:'strong'}):`<strong>${cash(fill(price(x),c.w))}</strong>`}${ask?`<a class="cover" href="${esc(ask)}" data-ask="${esc(fill(x.name,c.w))}" aria-label="${esc(fill(x.name,c.w))} 문의"></a>`:''}</li>`).join('')}</ul></div>`:''}
+    ${!R.fork&&two.length?`<div class="wrap cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-main')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-sub')}</div>`:two.length?`<div class="wrap fl-b">${two.map(([b,t],n)=>`<div class="lk-c c${n+1}"><div>${b}${/^\{/.test(t)||!t?'':`<small>${esc(t)}</small>`}</div><i aria-hidden="true">${icon('right')}</i></div>`).join('')}</div>`:''}</section>`},
    // 품목을 고르면 옵션별 금액이 바로 나오는 첫 화면
    lookup:(c,s)=>{const all=c.doc.data.items
     return `${open(s,'hero hero-lookup')}<div class="wrap lk"><div class="lk-t">${f(c,s,'kicker',{cls:'kicker'})}${f(c,s,'title',{tag:'h1'})}${f(c,s,'body')}<div class="cta">${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-main')}${button(c,`s.${s.id}.cta2`,s.d.cta2,'btn btn-sub')}</div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:10',big:true,eager:true,alt:'{shop} 대표 사진'})}</div>
@@ -153,6 +164,9 @@ export const blocks={
    // 옆으로 흐르는 카드. 거래 내역이 없으면 상품·서비스와 금액을 보여준다.
    tape:(c,s)=>{const key=c.doc.data.deals.length?'deals':'items',all=c.doc.data[key].slice(0,16)
     return `${open(s,'board board-tape')}<div class="wrap">${head(c,s)}</div><div class="tape" ${c.edit?'':'data-flow tabindex="0" role="group" aria-label="'+esc(fill('{items}',c.w))+'"'}><ul>${all.map((x,i)=>`<li>${key==='deals'?row(c,'deals',i,'date',{tag:'time'}):x.group?`<span class="tint">${esc(fill(x.group,c.w))}</span>`:''}${row(c,key,i,'name',{tag:'h3'})}${key==='deals'?row(c,'deals',i,'note'):row(c,'items',i,'desc')}${c.edit?row(c,key,i,'price',{tag:'strong'}):`<strong>${cash(fill(price(x),c.w))}</strong>`}</li>`).join('')}</ul></div></section>`},
+   // 품목 이름이 두 줄로 서로 반대로 흐르는 띠
+   words:(c,s)=>{const L=c.doc.data.items.slice(0,14),line=n=>`<ul${n?' aria-hidden="true"':''}>${L.map((_,k)=>{const x=L[(k+n*Math.ceil(L.length/2))%L.length];return `<li>${pic({...c,edit:false},'',x.image,{ratio:'1:1',name:' '})}<b>${esc(fill(x.name,c.w))}</b></li>`}).join('')}</ul>`
+    return `${open(s,'board board-words')}<div class="wrap">${head(c,s)}</div><div class="tape wd" ${c.edit?'':'data-flow="fill"'}>${line(0)}${line(1)}</div></section>`},
    flow:(c,s)=>{const key=c.doc.data.deals.length?'deals':'items',all=c.doc.data[key],shots=c.edit||all.some(x=>x.image&&c.img(x.image.src))
    const one=(x,i)=>`<li${shots?'':' class="plain"'}>${shots?pic(c,`d.${key}.${i}.image`,x.image,{ratio:'1:1',alt:x.name,name:fill(x.name,c.w).slice(0,2)}):''}<div>${key==='deals'?`<p class="when">${row(c,'deals',i,'date',{tag:'time'})}${row(c,'deals',i,'note',{tag:'span'})}</p>`:x.group?`<p class="when"><span>${esc(fill(x.group,c.w))}</span></p>`:''}${row(c,key,i,'name',{tag:'h3'})}${c.edit?row(c,key,i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}</div></li>`
    const col=n=>`<ul>${all.map((x,i)=>i%2===n?one(x,i):'').join('')}</ul>`
@@ -169,6 +183,9 @@ export const blocks={
    // 사진을 카드 전체에 깔고 글을 위에 얹은 큰 카드
    poster:(c,s)=>{const ask=c.edit?'':target(c,'inquiry')
     return `${open(s,'items items-poster')}<div class="wrap">${head(c,s)}<ul class="goods">${c.doc.data.items.map((x,i)=>`<li data-r>${pic(c,`d.items.${i}.image`,x.image,{ratio:'1:1',big:true,alt:x.name,name:' '})}<div class="g-in">${x.group?`<span class="tint">${esc(fill(x.group,c.w))}</span>`:''}${row(c,'items',i,'name',{tag:'h3'})}${row(c,'items',i,'desc')}${c.edit?row(c,'items',i,'price',{tag:'strong'}):`<strong>${esc(fill(price(x),c.w))}</strong>`}</div>${ask?`<a class="cover" href="${esc(ask)}" data-ask="${esc(fill(x.name,c.w))}" aria-label="${esc(fill(x.name,c.w))} 문의"></a>`:''}</li>`).join('')}</ul></div></section>`},
+   // 판 안에서 위로 천천히 도는 목록
+   roll:(c,s)=>{const all=c.doc.data.items.slice(0,12),ask=c.edit?'':target(c,'inquiry')
+    return `${open(s,'items items-roll')}<div class="wrap">${head(c,s)}<div class="rl"><p class="rl-h">${icon('list')}<span>${esc(fill('{items}',c.w))} 한눈에 보기</span></p><div class="rl-b${c.edit?' flat':''}" ${c.edit?'':'data-flow tabindex="0" role="group" aria-label="'+esc(fill('{items}',c.w))+'"'}><ul>${all.map((x,i)=>`<li>${pic(c,`d.items.${i}.image`,x.image,{ratio:'1:1',alt:x.name,name:fill(x.name,c.w).slice(0,2)})}<div>${row(c,'items',i,'name',{tag:'h3'})}${c.edit?row(c,'items',i,'price',{tag:'strong'}):`<strong>${cash(fill(price(x),c.w))}</strong>`}</div>${x.group?`<span class="tint">${esc(fill(x.group,c.w))}</span>`:''}</li>`).join('')}</ul></div></div>${ask?`<p class="mid-b"><a class="btn btn-main" href="${esc(ask)}">${esc(fill('{action}',c.w))}</a></p>`:''}</div></section>`},
    grid:(c,s)=>items(c,s,'grid'),
    list:(c,s)=>items(c,s,'list')}},
  steps:{label:'진행 과정',list:'steps',fields:{title:T('제목',32),body:T('설명',90),image:I('과정 사진','4:5',[1000,1200])},
@@ -176,6 +193,9 @@ export const blocks={
    cards:(c,s)=>`${open(s,'steps steps-cards')}<div class="wrap">${head(c,s,'mid')}<div class="st"><div class="st-pic">${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:5',big:true,alt:'{steps}'})}</div><ol>${c.doc.data.steps.map((x,i)=>`<li data-r><i aria-hidden="true">${i+1}</i>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></div></section>`,
    bench:(c,s)=>`${open(s,'steps dark')}<div class="wrap steps-in"><div class="steps-pic" data-scan>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:5',alt:'{steps}',name:' '})}<i class="scan" aria-hidden="true"></i></div><div>${head(c,s)}<ol>${c.doc.data.steps.map((x,i)=>`<li data-r>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></div></section>`,
    row:(c,s)=>`${open(s,'steps steps-row')}<div class="wrap">${head(c,s)}<ol>${c.doc.data.steps.map((x,i)=>`<li data-r>${row(c,'steps',i,'title',{tag:'h3'})}${row(c,'steps',i,'body')}</li>`).join('')}</ol></div></section>`}},
+ feats:{label:'장점 카드',list:'feats',fields:{title:T('제목',40,{lines:2}),body:T('설명',90)},
+  variants:{grid:(c,s)=>{const K=['check','clock','ask','pin','won','list','photo','quest']
+   return `${open(s,'feats')}<div class="wrap">${head(c,s)}<ul class="ft">${c.doc.data.feats.map((x,i)=>`<li data-r>${row(c,'feats',i,'title',{tag:'h3'})}${row(c,'feats',i,'body')}<i aria-hidden="true">${icon(K[i%K.length])}</i></li>`).join('')}</ul></div></section>`}}},
  price:{label:'가격표',list:'items',fields:{title:T('제목',32),body:T('설명',90),note:T('가격 안내 문구',140)},
   variants:{sheet:(c,s)=>{
    const all=c.doc.data.items,g=groups(all),sets=g.length?g.map(n=>[n,all.map((x,i)=>[x,i]).filter(([x])=>x.group===n)]):[['',all.map((x,i)=>[x,i])]]
@@ -204,16 +224,23 @@ export const blocks={
   variants:{
    // 왼쪽은 손님의 물음, 오른쪽은 가게의 답
    chat:(c,s)=>`${open(s,'faq-chat')}<div class="wrap two">${head(c,s)}<div class="plate"><ul class="talk">${c.doc.data.faq.slice(0,6).map((x,i)=>!c.edit&&!fill(x.body||'',c.w).trim()?'':`<li data-r>${row(c,'faq',i,'title',{tag:'h3'})}${row(c,'faq',i,'body')}</li>`).join('')}</ul></div></div></section>`,
+   // 물음과 답을 카드로 나란히
+   cards:(c,s)=>{const K=['quest','check','list','clock','ask','pin','photo','won'];return `${open(s,'feats faq-cards')}<div class="wrap">${head(c,s)}<ul class="ft">${c.doc.data.faq.slice(0,8).map((x,i)=>!c.edit&&!fill(x.body||'',c.w).trim()?'':`<li data-r>${row(c,'faq',i,'title',{tag:'h3'})}${row(c,'faq',i,'body')}<i aria-hidden="true">${icon(K[i%K.length])}</i></li>`).join('')}</ul></div></section>`},
    fold:(c,s)=>`${open(s,'folds')}<div class="wrap two">${head(c,s)}<div>${c.doc.data.faq.map((x,i)=>`<details${c.edit||!i?' open':''}><summary>${row(c,'faq',i,'title',{tag:'h3'})}</summary>${row(c,'faq',i,'body')}</details>`).join('')}</div></div></section>`}},
  story:{label:'업체 소개',fields:{title:T('제목',40,{lines:2}),body:T('소개 글',400),image:I('소개 사진','4:3',[1200,900]),cta:L('버튼')},
   variants:{
    half:(c,s)=>{const n=c.doc.sections.filter(x=>x.type==='story'&&x.variant==='half'&&!x.hide).indexOf(s)
     return `${open(s,'story story-half'+(n%2>0?' flip':''))}${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',big:true,alt:'{shop}',name:' '})}<div class="half-t">${f(c,s,'title',{tag:'h2'})}${f(c,s,'body')}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-line')}</div></section>`},
    split:(c,s)=>`${open(s,'story')}<div class="wrap story-in"${s.x?.t?` style="--fs:${fitTitle(fill(s.d.title,c.w),560,s.x.t,3)};--fsm:${fitTitle(fill(s.d.title,c.w),350,48,3,24)}"`:''}><div>${f(c,s,'title',{tag:'h2'})}${f(c,s,'body')}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-line')}</div>${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3',alt:'{shop}'})}</div></section>`}},
- banner:{label:'강조 띠',fields:{title:T('문구',50),body:T('작은 문구',60),cta:L('버튼'),image:I('사진','4:3',[900,700])},
+ banner:{label:'강조 띠',fields:{title:T('문구',50),body:T('작은 문구',60),cta:L('버튼'),cta2:L('둘째 버튼'),image:I('사진','4:3',[900,700])},
   variants:{
    slides:(c,s)=>{const L=c.doc.data.banners;return `${open(s,'events'+(c.edit?' flat':''),' data-rail')}<div class="wrap">${f(c,s,'title',{tag:'h2'})}<ul class="ev"${c.edit?'':' tabindex="0"'}>${L.map((x,i)=>`<li>${pic(c,`d.banners.${i}.image`,x.image,{ratio:'4:3',alt:x.title})}<div>${row(c,'banners',i,'small')}${row(c,'banners',i,'title',{tag:'h3'})}</div></li>`).join('')}</ul>${c.edit?'<button type="button" class="btn btn-line" data-add="banners">배너 추가</button>':''}</div></section>`},
    card:(c,s)=>`${open(s,'trust')}<div class="wrap"><div class="tr"><i class="mark" aria-hidden="true">${icon('check')}</i><div>${f(c,s,'title',{tag:'h2'})}${f(c,s,'body')}</div>${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-pill')}${pic(c,`s.${s.id}.image`,s.d.image,{ratio:'4:3'})}</div></div></section>`,
+   // 본문 폭 안의 둥근 배너. 첫 화면에서 쓰지 않는 추가 배너가 있으면 저절로 넘어간다
+   cut:(c,s)=>{const L=c.doc.sections.some(x=>x.type==='hero'&&/^(wide|shop)$/.test(x.variant))||c.doc.sections.find(x=>x.type==='banner'&&x.variant==='cut')!==s?[]:c.doc.data.banners,go=button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink'),one=(im,t)=>`<article class="ct-i">${im}<div class="ct-t">${t}</div></article>`
+    return `${open(s,'cut'+(c.edit?' flat':''))}<div class="wrap"><div class="ct" data-r data-slides><div class="rail"${L.length&&!c.edit?' tabindex="0" role="group" aria-label="배너"':''}>${one(pic(c,`s.${s.id}.image`,s.d.image,{ratio:'16:9',big:true,alt:s.d.title,name:' '}),f(c,s,'title',{tag:'h2'})+f(c,s,'body')+go)}${L.map((x,i)=>one(pic(c,`d.banners.${i}.image`,x.image,{ratio:'16:9',big:true,alt:x.title,name:' '}),(x.small||c.edit?row(c,'banners',i,'small'):'')+row(c,'banners',i,'title',{tag:'h2'})+(c.edit?'':go))).join('')}</div>${slideNav(c,L.length+1)}</div></div></section>`},
+   // 둥근 판 안에 큰 글과 두 갈래 길
+   twin:(c,s)=>`${open(s,'twin')}<div class="wrap"><div class="tw" data-r>${lit(c,s.x?.h,f(c,s,'title',{tag:'h2'}))}${f(c,s,'body')}<div class="fl-b">${['cta','cta2'].map((k,n)=>[button(c,`s.${s.id}.${k}`,s.d[k],'lk-a'),n]).filter(x=>x[0]).map(([b,n])=>`<div class="lk-c c${n+1}"><div>${b}</div><i aria-hidden="true">${icon('right')}</i></div>`).join('')}</div></div></div></section>`,
    band:(c,s)=>`${open(s,'band')}<div class="wrap">${f(c,s,'title',{tag:'h2'})}${button(c,`s.${s.id}.cta`,s.d.cta,'btn btn-ink')}</div></section>`}},
  video:{label:'홍보 영상',fields:{title:T('제목',32),body:T('설명',90),url:{type:'url',label:'유튜브 주소',hosts:['youtube.com','youtu.be']},image:I('영상 표지','16:9',[1280,720])},
   // 게시 페이지는 보안상 외부 플레이어를 넣지 않는다. 표지를 누르면 유튜브에서 재생된다.
@@ -271,6 +298,9 @@ function items(c,s,mode){
 function gallery(c,s,mode){
  return `${open(s,'gallery gallery-'+mode)}<div class="wrap">${head(c,s)}</div><ul class="shots" tabindex="0">${c.doc.data.gallery.map((x,i)=>`<li>${pic(c,`d.gallery.${i}.image`,x.image,{ratio:'4:3',alt:x.title||'{shop} 사진'})}${row(c,'gallery',i,'title',{tag:'span'})}</li>`).join('')}</ul></section>`
 }
+// 편집 화면에 보이는 구역 이름. 같은 블록이라도 모양이 전혀 다르면 다르게 부른다
+const SHOWN={'banner/cut':'둥근 배너','banner/twin':'두 갈래 안내','board/words':'흐르는 이름 띠','items/roll':'위로 도는 목록'}
+export const nameOf=s=>SHOWN[s.type+'/'+s.variant]||blocks[s.type].label
 // 내용이 없으면 공개 화면에서 숨기는 섹션. 후기·담당자를 임의로 만들지 않기 위한 규칙이다.
 export const isEmpty=(doc,s)=>{const k=s.type==='banner'&&s.variant==='slides'?'banners':blocks[s.type].list;if(s.type==='branches'&&!doc.data.branches.length)return !doc.info.address;return !!k&&!doc.data[k].length||s.type==='video'&&!s.d.url}
 export function renderSection(c,s){

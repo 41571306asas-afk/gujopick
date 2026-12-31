@@ -23,7 +23,7 @@ button,.go{display:flex;align-items:center;justify-content:center;width:100%;min
  function start(){
   app.innerHTML='<form novalidate><h1>비밀번호를 다시 정할게요</h1><p>가입한 이메일로 인증번호를 보내 드려요.</p><label>이메일<input id="mail" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com" required></label><div id="say" role="alert"></div><button>인증번호 받기</button></form>'+help
   $('mail').value=email;$('mail').focus()
-  wire(async()=>{email=$('mail').value.trim();await call('recoverStart',{email});wait=Date.now()+60000;code()},'인증번호 받기')
+  wire(async()=>{email=$('mail').value.trim();if(!email.includes('@')||/@gujo\.me$/i.test(email))throw Error('구조픽에서 받은 아이디는 메일로 인증번호를 받을 수 없어요. 구조픽에 새 비밀번호 링크를 요청해 주세요.');await call('recoverStart',{email});wait=Date.now()+60000;code()},'인증번호 받기')
  }
  function code(){
   app.innerHTML='<form novalidate><h1>인증번호 6자리를 넣어 주세요</h1><p></p><label>인증번호<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label><div id="say" role="alert"></div><button>확인</button><button type="button" class="soft" id="again">인증번호 다시 받기</button></form>'+help

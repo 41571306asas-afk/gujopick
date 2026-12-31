@@ -34,6 +34,9 @@ export default async function handler(req,res){
  const source=req.headers.origin;
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')||(source&&!sameOrOfficial(req,'account')))return res.status(403).json({error:'잘못된 접근입니다.'});
  const {op,p={}}=req.body||{};
+ // 구조픽이 발급한 아이디는 골뱅이 없이 적어도 된다. baro 는 baro@gujo.me 로 확인한다
+ const short=op==='login'&&typeof p?.email==='string'&&/^[a-z0-9가-힣._-]{2,40}$/i.test(p.email.normalize('NFC').trim())
+ if(short)p.email=p.email.normalize('NFC').trim().toLowerCase()+'@gujo.me'
  const cookie='__Host-gp';
  const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||'';
  const session=(s='')=>res.setHeader('Set-Cookie',cookie+'='+s+'; Path=/; Max-Age='+(s?604800:0)+'; Secure; HttpOnly; SameSite=Lax');
@@ -64,6 +67,7 @@ export default async function handler(req,res){
   }
   const r=await account({op,p,sid})
   const {d}=r
+  if(short&&typeof d.error==='string')d.error=d.error.replace(/^이메일과/,'아이디와')
   const sale=!!req.headers.cookie?.includes('__Host-gpsale=') // 영업 링크로 온 고객만
   if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
   if(d.session){
