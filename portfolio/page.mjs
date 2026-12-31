@@ -24,7 +24,7 @@ const categories=[
 const EMOJI=Object.fromEntries(GROUPS.map(g=>[g.label,g.emoji+' ']))
 function galleryCard(esc){
  return w=>`<article id="${w.id}" data-type="${esc((w.groups||[w.type]).join('|'))}" data-kind="${esc(w.kind)}" data-preview="${w.preview||''}" data-url="${w.url||''}">
- <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)} ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt="${esc(w.alt||'')}"><span>${esc(w.caption||w.type)}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
+ <a class="tile" href="${w.url||`/portfolio/${w.id}`}" aria-label="${esc(w.name)}, ${w.type} 크게 보기"><img loading="lazy" src="${w.thumb}" alt="${esc(w.alt||'')}"><span>${esc(w.caption||w.type)}${w.sec?'　'+w.sec+'초':''}</span><h2>${esc(w.name)}</h2><i aria-hidden="true">${w.video?'▶':'↗'}</i></a>
  ${w.edit?`<a class="edit" href="${w.edit}" aria-label="${esc(w.name)} 견본 직접 수정하기">직접 수정하기</a>`:''}<p hidden>${esc(w.text)}</p></article>`
 }
 async function gallery(works,esc,fee,groups){

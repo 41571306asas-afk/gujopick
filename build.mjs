@@ -26,6 +26,8 @@ const order='public/assets/index-e56e1dsf.js';
 let js=read(order).replace('T.notifyStatus==="sent"){jr("sent");return}', 'T.notifyStatus==="sent"){jr("sent");return}if(T.notifyStatus==="failed"){jr("failed");return}').replace('function Zg(){let[e,t]=V("landing"),[i,r]=V(null),[a,n]=V("")','function Zg(){let q=new URLSearchParams(location.search),sample=Ce.find(v=>v.id===q.get("sample")),formOnly=q.has("gpForm");let[e,t]=V(sample&&!formOnly?"preview":"landing"),[i,r]=V(sample||null),[a,n]=V(formOnly&&sample?sample.id:"")').replace('var Li=Fh();','var Li=window.websiteActions(Rp,FR,()=>Jt);')
 .replace('href:"#top","aria-label":"구조픽 홈으로"','href:"/","aria-label":"구조픽 홈으로"');
 if(!js.includes('window.websiteActions('))throw Error('Unexpected order page');
+// 신청 알림은 서버가 보낸다(studio/office.mjs). 손님 브라우저에서 메일을 보내던 옛 코드와 받는 주소를 화면 파일에서 뺀다
+{const old=/var fn="[^"]+@[^"]+",MR=`https:\/\/formsubmit\.co\/ajax\/\$\{fn\}`;async function bg\(e,t\)\{/;if(!old.test(js))throw Error('Unexpected order mail');js=js.replace(old,'var fn="hello@gujopick.com",MR="/";async function bg(e,t){return{status:"failed",detail:""};')}
 write(order,js);
 write(file,read(file).replace('children:[n("div",{children:[s("label",{htmlFor:"auth-email"', 'children:[s("p",{className:"text-sm text-[var(--dim)]",children:"처음 방문하셨다면 회원가입 후 이용해 주세요. 비밀번호는 8자 이상 입력해 주세요."}),n("div",{children:[s("label",{htmlFor:"auth-email"').replace('다른 기기의 로그인은 종료됐습니다.','다른 기기의 로그인은 종료됐습니다.').replace('회원가입 후 내 작업에 아래 연결 코드를 입력하면 이 신청이 내 계정에 연결됩니다.','마이페이지에서 신청 내역을 확인할 수 있습니다.'));
 let app=read('public/app.js');
@@ -409,7 +411,7 @@ for(const name of fs.readdirSync('public',{recursive:true})){
  if(/<\/head>/i.test(page))write(target,page.replace(/<\/head>/i,'<script defer src="/site-visits.js?v=3"></script></head>'))
 }
 
-addContact('public/delivery.js',' try {\n const fields='," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n try {\n const fields=")
+addContact('public/delivery.js',' if(photos?.length&&!await sendExtra('," if(receipt&&!revision&&a.type!=='추가 옵션 문의')window.gpApplied?.(receipt);\n if(photos?.length&&!await sendExtra(")
 addContact(order,'o=At(0);if(e==="admin")','o=At(0);xe(()=>{window.gpScreen?.(e==="preview"&&i?i.layout:e==="admin"?"admin":a?"form":"")},[e,i,a]);if(e==="admin")')
 // Dedicated sample documents mount the existing renderer without the order landing page.
 addContact(order,'children:s(Zg,{})',`children:document.body.dataset.gpDemo?s(yR,{

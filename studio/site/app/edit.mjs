@@ -333,7 +333,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const orderLink=o=>location.origin+'/site/'+(o.publicKey||o.key),plan=()=>PLANS[wayOf(E.doc,E.site.way)]
  let skew=0;const seen=o=>{if(o?.now)skew=Date.parse(o.now)-Date.now();E.site.order=o;clock();todo?.later()}
  const leftMs=o=>o?.until?Date.parse(o.until)-(Date.now()+skew):0
- function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);el.textContent=ms>0?`무료 공개 ${span(ms)} 남음`:'공개 끝남 · 결제하기';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
+ function clock(){const o=E.site.order,el=$('.left');if(!el)return;const ms=leftMs(o);el.hidden=!o||o.paid||!o.tried;if(el.hidden)return;el.classList.toggle('end',ms<=0);el.dataset.a='pay';el.innerHTML=ms>0?o.status==='입금 대기'?`<i>입금 확인 중 · </i>${span(ms)} 남음`:`<i>무료 공개 </i>${span(ms)} 남음 <b>결제하기</b>`:'공개 끝남 <b>결제하기</b>';o.open=ms>0;$('.go[data-a=publish]').textContent=ms>0?'게시':'결제'}
  E.tick=setInterval(clock,5000);if(E.site.order)seen(E.site.order)
  // 공개 전 할 일: 사진, 금액, 주소, 사업자 정보 순서. 정식 운영을 시작하면 보이지 않는다.
  const lacks=()=>Object.keys(INFO).filter(k=>INFO[k].must&&!E.doc.info[k])
@@ -430,7 +430,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  }
  // ---- 이벤트
  const acts={
-  undo:()=>step(E.past,E.next),redo:()=>step(E.next,E.past),mode:()=>{E.mode=E.mode==='m'?'pc':'m';fit()},preview,publish,compare:()=>compareWith(E.live?'live':'base',E.live?'지금 게시 중인 화면':'처음 만든 화면'),
+  undo:()=>step(E.past,E.next),redo:()=>step(E.next,E.past),mode:()=>{E.mode=E.mode==='m'?'pc':'m';fit()},preview,publish,pay:()=>trial?publish():pay(),compare:()=>compareWith(E.live?'live':'base',E.live?'지금 게시 중인 화면':'처음 만든 화면'),
   hide:()=>commit(()=>{const s=sec(E.sel);if(s.hide)delete s.hide;else s.hide=true}),detail:()=>detail(E.sel),
   up:()=>shift(-1),down:()=>shift(1)
  }
@@ -490,7 +490,7 @@ export async function openEditor(app,id,{templates,thumb,trial,first}){
  const hidden=()=>{if(document.hidden){endText();if(E.dirty)flush()}};document.addEventListener('visibilitychange',hidden)
  if(got.tpl){E.tpl=got.tpl;X=originalEditor(E,got.tpl,{again:renewBox,room:roomBox,paper:paperBox,size:Z,sizeBox,many:manyBox,commit,photoForm,tab,show,toast,holder,panel,stage,fit:f=>fit(f),undo:()=>acts.undo(),base:async()=>(await api('site.version',{id,v:'base'})).doc,key:m=>keys({ctrlKey:true,key:m.key,shiftKey:m.shift,target:document.body,preventDefault(){}})});E.doc=X.fit(E.doc);stage.addEventListener('input',e=>{if(e.target.closest('.pop'))X.input(e)});stage.addEventListener('change',e=>{if(e.target.closest('.pop'))X.input(e)})}else bind()
  if(!trial)todo=todoBar($('.todo'),{id,list:todos,go:doTodo})
- fit();paint();show();if(['leads','ops'].includes(first))tab(first)
+ fit();paint();show();if(['leads','ops'].includes(first))tab(first);if(first==='pay'&&!trial&&E.site.order&&!E.site.order.paid)pay() // 운영 화면의 ‘결제하기’에서 바로 온다
  if(!view)try{const b=JSON.parse(localStorage.getItem(KEY)||'null');if(b&&JSON.stringify(b.doc)!==JSON.stringify(E.doc))toast('이 기기에 저장하지 못한 내용이 있습니다.','불러오기',()=>{const d=norm(b.doc);commit(()=>{E.doc=d});paint();show()},15000);else drop()}catch{}
  return {async close(){
   endText();try{if(E.dirty||E.saving)await settle()}catch(e){if(!await ask('저장하지 못한 내용이 있습니다','이 기기에는 보관했습니다. 이 화면을 나갈까요?','나가기')){history.replaceState(null,'',trial?trial.hash||'#/try/'+trial.tpl:'#/edit/'+id);return false}}

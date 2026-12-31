@@ -166,7 +166,7 @@ export function tellBuyer(o,kind,x={}){
   sent:['배송 시작',goodsOf(o)+'을 보냈습니다.','택배사: '+o.track?.co,...(o.track?.no?['송장 번호: '+o.track.no]:[])],
   back:['환불 안내',won(x.won||0)+'을 돌려드렸습니다.',...(o.pay?.method==='bank'||x.hand?['적어 주신 계좌를 확인해 주세요.']:o.pay?.method==='phone'?['휴대폰 요금에서 빠집니다.']:['카드사에 따라 3~5일 안에 취소됩니다.'])],
   lapsed:['주문 취소','입금 기한이 지나 '+goodsOf(o)+' '+what+'이 취소됐습니다.','이미 입금했다면 판매자에게 연락해 주세요.'],
-  keep:['취소 요청 답변','취소나 반품 요청을 판매자가 받지 않았습니다.','이유: '+(x.why||'')]
+  keep:['취소·반품 요청 답변','취소나 반품 요청을 판매자가 받지 않았습니다.','이유: '+(x.why||'')]
  }[kind]
  return mail({to:o.email,shop:s.name,subject:s.name+' '+subject+' · '+o.id,lines:[o.buyer.n+' 님, '+lines[0],...lines.slice(1),'주문 번호: '+o.id,call],link:o.home&&o.hub?o.home:BASE+'/buy.html?o='+o.id,label:what+' 보기',reply:s.email}).catch(()=>false)
 }
@@ -178,7 +178,9 @@ export function forBuyer(o){
 }
 export const reviewsIn=o=>mineOf(o)
 // 회원의 주문 목록에 보이는 한 줄
-export const brief=o=>({id:o.id,at:o.at,label:o.claim?'취소 요청 중':label(o),state:o.state,n:goodsOf(o),k:o.lines[0]?.k||'',total:o.total,refunded:o.refunded||0,track:o.track?{co:o.track.co,no:o.track.no,url:traceOf(o.track)}:null,...(writable(o)&&o.lines.some((l,i)=>!o.reviews?.[i])?{write:1}:{}),...(o.visit?{visit:o.visit}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b}:{})})
+// 보낸 뒤의 요청은 반품, 보내기 전의 요청은 취소라고 부른다. 화면(studio/site/app/shop.mjs)도 같은 말을 쓴다
+const askWord=o=>['sent','done'].includes(o.state)?'반품':'취소'
+export const brief=o=>({id:o.id,at:o.at,label:o.claim?askWord(o)+' 요청 중':label(o),state:o.state,n:goodsOf(o),k:o.lines[0]?.k||'',total:o.total,refunded:o.refunded||0,track:o.track?{co:o.track.co,no:o.track.no,url:traceOf(o.track)}:null,...(writable(o)&&o.lines.some((l,i)=>!o.reviews?.[i])?{write:1}:{}),...(o.visit?{visit:o.visit}:{}),...(o.stay?{a:o.stay.a,b:o.stay.b}:{})})
 // 주문을 볼 수 있는 열쇠를 새로 하나 준다. 주문의 주인임을 확인한 뒤에만 부른다
 export async function reopen(id){const token=randomBytes(18).toString('base64url');await edit(id,v=>{v.also=[...(v.also||[]).slice(-4),digest(token)]});return token}
 export async function bind(id,mid){const {value}=await edit(id,v=>{check(!v.mid||v.mid===mid,'이미 다른 회원의 주문에 들어 있습니다.',409);v.mid=mid;return {value:v}});await index(value)}
@@ -233,7 +235,7 @@ export async function buyerAct(o,act,b,refund){
   const cash=backTo(o),back=cash?{bank:text(b.back?.bank,20),no:digits(b.back?.no).slice(0,20),name:text(b.back?.name,30)}:null;if(cash)check(back.bank&&back.no.length>=8&&back.name,'돌려받을 계좌의 은행, 계좌번호, 예금주를 적어 주세요.',400)
   if(o.state==='paid'&&o.type==='cart'&&!cash){await edit(o.id,v=>{check(v.state==='paid'&&!v.claim,'주문 상태가 바뀌었습니다. 새로고침해 주세요.',409);note(v,'손님','취소 · '+reason)});try{await refund(o.pay.oid,o.total-(o.refunded||0));await alert(o,'주문이 취소됐습니다',o.id+' · '+won(o.total));return}catch(e){if(o.pay.method!=='phone'||!e.status)throw e}} // 페이앱에서 바로 취소되지 않으면 판매자에게 넘긴다
   const {value,off}=await edit(o.id,v=>{if(v.state==='cancelled'&&o.pay?.method==='phone')return {value:v,off:true};check(['paid','ready','sent','done'].includes(v.state)&&!v.claim,'지금은 취소를 요청할 수 없습니다. 판매자에게 연락해 주세요.',409);v.claim={at:now(),reason,...(back?{back}:{})};note(v,'손님',(['sent','done'].includes(v.state)?'반품 요청 · ':'취소 요청 · ')+reason);return {value:v}})
-  if(off)return;await index(value);return alert(value,'취소 요청이 들어왔습니다',o.id+' · '+reason.slice(0,40))
+  if(off)return;await index(value);return alert(value,askWord(value)+' 요청이 들어왔습니다',o.id+' · '+reason.slice(0,40))
  }
  check(false,'지원하지 않는 요청입니다.',400)
 }
@@ -252,7 +254,7 @@ export async function sellerAct(o,act,b,refund){
  if(act==='ready')return step(['paid'],v=>{v.state='ready';note(v,'판매자',v.type==='stay'?'예약 확정':'주문 확인')})
  if(act==='sent'){
   check(o.how==='ship','배송하는 주문이 아닙니다.',409);const co=text(b.co,20),no=text(b.no,30).replace(/[^0-9A-Za-z-]/g,'');check(SHIPPERS.includes(co)&&(no.length>=6||['직접 배달','기타'].includes(co)),'택배사와 송장 번호를 확인해 주세요.',400)
-  return step(['paid','ready','sent'],v=>{check(!v.claim,'취소 요청을 먼저 처리해 주세요.',409);const again=v.state==='sent';v.state='sent';v.track={co,no,at:now()};v.closeAt=plus(kday(),10);note(v,'판매자',(again?'송장 수정 · ':'배송 시작 · ')+co+' '+no)})
+  return step(['paid','ready','sent'],v=>{check(!v.claim,'손님의 '+askWord(v)+' 요청을 먼저 처리해 주세요.',409);const again=v.state==='sent';v.state='sent';v.track={co,no,at:now()};v.closeAt=plus(kday(),10);note(v,'판매자',(again?'송장 수정 · ':'배송 시작 · ')+co+' '+no)})
  }
  if(act==='done')return step(o.how==='ship'?['sent']:['paid','ready'],v=>{check(o.how!=='none','배송이 없는 주문입니다.',409);v.state='done';v.closeAt=plus(kday(),8);note(v,'판매자',v.how==='pickup'?'전달 완료':'배송 완료')})
  if(act==='keep')return step(['paid','ready','sent','done'],v=>{check(v.claim,'처리할 요청이 없습니다.',409);const why=text(b.reason,200);check(why,'손님에게 보일 이유를 적어 주세요.',400);delete v.claim;note(v,'판매자','요청을 받지 않음 · '+why)})

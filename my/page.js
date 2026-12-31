@@ -7,7 +7,7 @@ const post=(url,body)=>fetch(url,{method:'POST',cache:'no-store',headers:{'Conte
 const call=(op,p)=>window.gpCall(op,p),day=t=>new Date(t).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'})
 const svg=(d,c='')=>'<svg class="i '+c+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',GO=svg('M9 5l7 7-7 7','go'),BACK=svg('M15 5l-7 7 7 7'),PLUS=svg('M12 5v14M5 12h14')
 const STEP=[['new','접수됨'],['consulting','상담 중'],['draft_sent','시안 보냄'],['contracted','계약'],['in_progress','제작 중'],['completed','완료']],NAME={...Object.fromEntries(STEP),closed:'종료'}
-const WHAT={homepage:'홈페이지','place-setup':'플레이스','review-care':'리뷰 관리',logo:'로고',reels:'릴스·쇼츠','menu-photo':'메뉴 사진','menu-qr':'메뉴판·QR','instagram-start':'인스타 시작','detail-page':'상세페이지','store-setup':'스토어 입점','season-campaign':'시즌 캠페인',portfolio:'포트폴리오'}
+const WHAT={homepage:'홈페이지','place-setup':'플레이스','review-care':'리뷰 관리',logo:'로고',reels:'릴스·쇼츠','menu-photo':'메뉴 사진','menu-qr':'메뉴판·QR','instagram-start':'인스타 시작','detail-page':'상세페이지','store-setup':'스토어 입점','season-campaign':'시즌 캠페인',portfolio:'제작 상담'}
 const FIX=[['homepage','홈페이지 글과 구성'],['photo','사진'],['price-hours','가격·영업시간'],['place','플레이스'],['other','그 밖의 것']],DID={new:'접수됨',in_progress:'고치는 중',done:'고쳤어요',rejected:'상담이 필요해요'}
 const KAKAO={linked:'카카오를 연결했어요. 다음부터 카카오로 로그인할 수 있어요.',conflict:'다른 계정에 이미 연결된 카카오예요.',cancel:'카카오 연결을 그만뒀어요.',state:'시간이 지났어요. 카카오 연결을 다시 눌러 주세요.',unavailable:'지금은 카카오에 연결할 수 없어요. 잠시 후 다시 해 주세요.'}
 const SCORE=[['placeViews','플레이스 조회','회'],['homepageVisits','홈페이지 방문','회'],['inquiries','문의','건']]
@@ -112,7 +112,7 @@ class My extends HTMLElement{
   return L.slice(0,4)
  }
  things(){
-  const m=this.made,pic=(src,name)=>'<span class="pic">'+h([...name.replace('gujo.me/','')][0]||'구')+(src?'<img src="'+h(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>',one=(src,name,state,on,to,edit)=>'<li class="m"><a href="'+h(to)+'">'+pic(src,name)+'<span class="n"><b>'+h(name)+'</b><small'+(on?' class="on"':'')+'>'+h(state)+'</small></span></a>'+(edit?'<a class="s" href="'+h(edit)+'" aria-label="'+h(name)+' 수정">수정</a>':'')+'</li>'
+  const m=this.made,pic=(src,name)=>'<span class="pic">'+h([...name.replace('gujo.me/','')][0]||'구')+(src?'<img src="'+h(src)+'" alt="" loading="lazy" onerror="this.src.includes(\'/shots/\')?this.src=this.src.replace(\'/maker/app/shots/\',\'/originals/thumbs/\').replace(\'.webp\',\'-m.webp\'):this.remove()">':'')+'</span>',one=(src,name,state,on,to,edit)=>'<li class="m"><a href="'+h(to)+'">'+pic(src,name)+'<span class="n"><b>'+h(name)+'</b><small'+(on?' class="on"':'')+'>'+h(state)+'</small></span></a>'+(edit?'<a class="s" href="'+h(edit)+'" aria-label="'+h(name)+' 수정">수정</a>':'')+'</li>'
   const state=(o,k)=>!o?[k+' 작성 중',0]:o.paid?[k+' 운영 중',1]:o.open?[k+' 무료 공개 중'+(left(o.until)?', '+left(o.until):''),1]:[k+' 닫혀 있음',0]
   return [...m.sites.map(s=>one(/^[a-z0-9-]+$/.test(s.tpl?.id||'')&&s.tpl.id!=='refer'?'/maker/app/shots/'+s.tpl.id+'.webp':'',s.shop||'이름 없는 홈페이지',...state(s.order,'홈페이지'),'/maker.html#/desk/'+enc(s.id),'/maker.html#/edit/'+enc(s.id))),
    ...m.hubs.map(x=>one('',x.name,...state(x,'웹플랫폼'),x.admin)),
@@ -154,7 +154,7 @@ class My extends HTMLElement{
     (old.length?'<details class="c"><summary>지난 기록 '+old.length+'개</summary>'+old.map(x=>'<div class="ol"><h3>'+h(month(x.period))+'</h3><p>'+got(x).map(([k,t,u])=>'<span>'+t+' <b>'+num(x[k])+u+'</b></span>').join('')+'</p>'+(x.memo?'<p>'+h(x.memo)+'</p>':'')+'</div>').join('')+'</details>':'')+'</section>'
   }).join('')
  }
- in_fix(){const L=this.d.revisionRequests;return '<h1>무엇을 고칠까요?</h1><p>구조픽에 맡긴 홈페이지, 플레이스, 사진에서 고칠 것을 말하듯 적어 주세요.</p><form data-f="fix" novalidate><div class="ch" role="radiogroup" aria-label="고칠 곳">'+FIX.map(([k,t],i)=>'<label><input type="radio" name="category" value="'+k+'"'+(i?'':' checked')+'><span>'+t+'</span></label>').join('')+'</div><label class="f">고칠 내용<textarea name="content" rows="5" maxlength="1000" placeholder="일요일은 쉰다고 바꿔 주세요."></textarea></label><p class="no" role="alert"></p><button class="b">보내기</button></form>'+(L.length?'<hr>'+L.map(x=>'<article class="a"><header><h3>'+h(FIX.find(f=>f[0]===x.category)?.[1]||'그 밖의 것')+'</h3><em'+(x.status==='done'?' class="off"':'')+'>'+h(DID[x.status]||x.status)+'</em></header><small>'+day(x.createdAt)+'</small><p>'+h(x.content)+'</p></article>').join(''):'')}
+ in_fix(){const L=this.d.revisionRequests;return '<h1>무엇을 고칠까요?</h1><p>구조픽에 맡긴 홈페이지, 플레이스, 사진에서 고칠 것을 말하듯 적어 주세요.</p><form data-f="fix" novalidate><div class="ch" role="radiogroup" aria-label="고칠 곳">'+FIX.map(([k,t],i)=>'<label><input type="radio" name="category" value="'+k+'"'+(i?'':' checked')+'><span>'+t+'</span></label>').join('')+'</div><label class="f">고칠 내용<textarea name="content" rows="5" maxlength="1000" placeholder="일요일은 쉰다고 바꿔 주세요."></textarea></label><p class="no" role="alert"></p><button class="b">보내기</button></form>'+(L.length?'<hr>'+L.map(x=>'<article class="a"><header><h3>'+h(FIX.find(f=>f[0]===x.category)?.[1]||'그 밖의 것')+'</h3><em'+(x.status==='done'?' class="off"':'')+'>'+h(DID[x.status]||x.status)+'</em></header><small>'+day(x.createdAt)+'</small><p>'+h(x.content)+'</p>'+(x.adminNote?'<p class="say"><b>담당자가 남긴 말</b>'+h(x.adminNote)+'</p>':'')+'</article>').join(''):'')}
 
  async tap(e){
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset

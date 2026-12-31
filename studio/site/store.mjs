@@ -30,6 +30,7 @@ import {ranked,fits} from './pick.mjs'
 import {tryDoc} from './try.mjs'
 import {HITS,FROM,today} from './extra.mjs'
 import {tell,alertAction} from './alerts.mjs'
+import {mail} from '../../shop/mail.mjs'
 import {guest as talkGuest,talkOn} from '../talk.mjs'
 import {botFacts} from './bot.mjs'
 import {sealed} from './pay-clean.mjs'
@@ -295,7 +296,9 @@ export async function receiveLead(req,res){
   for(const k of photos){s.files.push({uid:o.uid,id:k,date:at});site.photos.push({dataUrl:k,result:'',lead:id})}
   record(s,{id:'visitor'},x,'홈페이지 문의 접수');return {}})
  // 알림이 늦거나 실패해도 문의 접수는 그대로 끝낸다.
- await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:'/maker.html#/desk/'+o.site+'/leads'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
+ const link='/maker.html#/desk/'+o.site+'/leads',got=await Promise.race([tell(o.uid,{title:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔어요',body:'눌러서 바로 확인하세요.',url:link}),new Promise(r=>setTimeout(()=>r(0),4000))]).catch(()=>0)
+ // 휴대폰 알림이 한 대에도 닿지 않으면 가입한 이메일로 알린다. 손님 이름과 번호, 내용은 메일에 적지 않는다
+ if(!got&&o.email)await mail({to:o.email,shop:'구조픽',subject:(doc.info.shop||'내 홈페이지')+'에 새 문의가 왔습니다',lines:['홈페이지로 새 문의가 들어왔습니다. 연락처와 내용은 문의함에서 볼 수 있습니다.','휴대폰으로 바로 알림을 받으려면 운영 화면에서 알림을 켜 주세요.'],link:'https://gujo.me'+link,label:'문의 확인하기',kind:'lead'}).catch(()=>{})
  return res.json({ok:true,no:id})
 }
 // 날짜별 횟수만 더한다. 90일이 지난 날은 지운다.

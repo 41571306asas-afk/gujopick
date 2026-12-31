@@ -14,6 +14,7 @@ import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 import {peopleAction} from '../studio/site/people.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
+import {projectMail} from '../studio/office.mjs'
 export default async function handler(req,res){
  if(serviceCors(req,res,'projects'))return
  res.setHeader('Cache-Control','private,no-store')
@@ -102,6 +103,8 @@ export default async function handler(req,res){
     if(row)await broadcast(s,row.uid,u.role!=='owner')
    }catch{console.warn('Project notification unavailable')}
   }
+  // 신청과 입금은 이메일로도 알린다(studio/office.mjs). 메일이 가지 않아도 처리는 끝난 것이다
+  if(result?.id&&typeof b.action==='string')try{await projectMail((await read()).value.orders.find(x=>x.kind==='service'&&x.receipt===result.id),b.action,u.role==='owner',b.note)}catch{console.warn('project mail')}
   return res.json(result)
  }catch(e){
   const ok=e.status>=400&&e.status<500

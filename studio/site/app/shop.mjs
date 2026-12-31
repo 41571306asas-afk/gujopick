@@ -20,7 +20,7 @@ export async function payWindow(p){
 const date=v=>new Date(v+'T12:00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'}),tel=v=>String(v||'').replace(/^(01\d|02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'),ym=m=>Number(m.slice(0,4))+'년 '+Number(m.slice(5))+'월'
 export const FEES='수수료는 한 달 결제 금액 1,000만 원까지 3.5%, 1억 원까지 3%, 10억 원까지 2%, 30억 원까지 1.5%, 그 위는 1%입니다. 부가세와 카드사 수수료는 따로 뺍니다.'
 const LABEL={asked:'결제 전 주문',bank:'입금 대기',paid:'결제 완료',ready:'준비 중',sent:'배송 중',done:'배송 완료',closed:'구매 확정',cancelled:'취소됨'}
-export const label=r=>r.claim?'취소 요청':r.type==='stay'&&r.state==='ready'?'예약 확정':r.type==='stay'&&r.state==='closed'?'이용 완료':r.type==='pass'&&r.state==='closed'?'확정됨':r.how==='pickup'&&r.state==='done'?'전달 완료':LABEL[r.state]||''
+export const label=r=>r.claim?(['sent','done'].includes(r.state)?'반품 요청':'취소 요청'):r.type==='stay'&&r.state==='ready'?'예약 확정':r.type==='stay'&&r.state==='closed'?'이용 완료':r.type==='pass'&&r.state==='closed'?'확정됨':r.how==='pickup'&&r.state==='done'?'전달 완료':LABEL[r.state]||''
 const busy=async(b,fn)=>{const t=b.textContent;b.disabled=true;try{return await fn()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=t}}
 const BANKS=['국민은행','신한은행','우리은행','하나은행','농협은행','기업은행','카카오뱅크','토스뱅크','케이뱅크','새마을금고','우체국','신협','수협은행','SC제일은행','부산은행','대구은행(iM뱅크)','광주은행','전북은행','경남은행','제주은행']
 

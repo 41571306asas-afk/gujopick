@@ -741,8 +741,16 @@ async function pushSend(devices:any[],message:any){
 const pushWords:Record<string,string>={inquiry:'새 문의가 왔어요',reservation:'새 예약 요청이 왔어요',goods:'새 주문이 왔어요',digital:'새 주문이 왔어요',vod:'새 주문이 왔어요',tip:'새 후원이 왔어요',application:'새 신청서가 왔어요',subscribe:'소식 구독자가 늘었어요',guest:'방명록에 새 글이 있어요'}
 async function pushLetter(id:string,title=''){
  const t=await more('pushTargets',{id})
- if(!t.devices?.length)return
- await pushSend(t.devices,{title:title||pushWords[t.kind]||'새 접수가 왔어요',body:[t.name,t.label].filter(Boolean).join(', '),h:t.handle,tag:id})
+ const say=title||pushWords[t.kind]||'새 접수가 왔어요',body=[t.name,t.label].filter(Boolean).join(', ')
+ const got=await pushSend(t.devices,{title:say,body,h:t.handle,tag:id})
+ // 휴대폰 알림이 한 대에도 닿지 않으면 가입한 이메일로 알린다. 손님 이름과 연락처, 내용은 메일에 적지 않는다
+ if(!got.ok&&t.mail)await letterMail(id,t.mail,say,body,t.handle)
+}
+async function letterMail(id:string,to:string,say:string,body:string,handle:string){
+ if(!mailReady()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to))return
+ const link='https://gujo.me/me/dashboard?tab=inbox&h='+encodeURIComponent(handle||'')
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':'letter-'+id},body:JSON.stringify({from:'구조픽 ME <'+mailFrom+'>',to:[to],subject:(say+': '+body).replace(/[\r\n]/g,' ').slice(0,90),text:[say+'.',body,'','손님 연락처와 내용은 접수함에서 볼 수 있어요.',link,'','휴대폰으로 바로 알림을 받으려면 관리 화면에서 알림을 켜 주세요.','','발송: 구조픽 ME, 애디랩컴퍼니'].join('\n')}),signal:AbortSignal.timeout(8000)})
+ if(!r.ok)console.warn('letter mail',r.status);await r.body?.cancel()
 }
 
 // ── 페이앱: 판매자 본인 계정으로 결제받고, 결제 통보를 확인해 접수와 자료를 자동으로 처리한다

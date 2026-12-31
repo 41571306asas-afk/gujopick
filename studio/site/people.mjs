@@ -27,7 +27,7 @@ function group(s,me){
 const day90=()=>Date.now()-90*86400000,when=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))?v:null
 // 고객이 구조픽에 낸 돈: 제작비, 월 관리, 메뉴 사진. 돌려준 돈은 빼기로 적는다. 운영에서는 시험 주문을 뺀다.
 export function moneyOf(s,uid){
- const mine=o=>o.uid===uid&&counted(o),rows=[],plans=[];let wait=0
+ const mine=o=>o.uid===uid&&counted(o),rows=[],plans=[];let wait=0,photo=0
  const put=(at,what,shop,won,how='')=>rows.push({at:when(at),what,shop:shop||'',won,how}),how=o=>o.card?'카드':'계좌이체'
  for(const o of s.orders.filter(o=>o.kind==='service'&&mine(o))){
   if(o.paid&&o.quote?.price)put(o.paid,o.service,o.shop,o.quote.price,how(o));else if(o.status==='입금 대기')wait+=o.quote?.price||0
@@ -37,11 +37,11 @@ export function moneyOf(s,uid){
   if(started(o)&&o.status!=='취소됨')plans.push({name:o.plan.tier?hostName(tierOf(o)):'월 관리',shop:o.shop||'',price:o.plan.price,end:o.plan.end,stop:!!o.plan.stop,auto:!!o.plan.auto?.on})
  }
  for(const o of s.creditOrders.filter(mine)){
-  if(o.paid)put(o.paidAt,'메뉴 사진 '+o.plan,'',o.price,o.card?'카드':o.method||'계좌이체');else if(o.status==='입금 대기')wait+=o.price
+  if(o.paid)put(o.paidAt,'메뉴 사진 '+o.plan,'',o.price,o.card?'카드':o.method||'계좌이체');else if(o.status==='입금 대기'){wait+=o.price;photo+=o.price}
   for(const a of s.audit)if(a.op==='transfer'&&a.receipt===o.receipt)put(a.date,'메뉴 사진 환불','',-a.amount)
  }
  rows.sort((a,b)=>(a.at||'')<(b.at||'')?1:-1)
- const month=today().slice(0,7);return {rows,plans,wait,all:rows.reduce((n,x)=>n+x.won,0),month:rows.filter(x=>x.at&&today(Date.parse(x.at)).startsWith(month)).reduce((n,x)=>n+x.won,0)}
+ const month=today().slice(0,7);return {rows,plans,wait,photo,all:rows.reduce((n,x)=>n+x.won,0),month:rows.filter(x=>x.at&&today(Date.parse(x.at)).startsWith(month)).reduce((n,x)=>n+x.won,0)}
 }
 // 고객 홈페이지에서 들어온 주문(shop/orders.mjs). 결제창만 열었다 닫은 주문(wait)은 세지 않는다. 금액은 주문한 달에 묶고, 판매자 화면과 같은 값을 쓴다.
 const counted=o=>!!preview||!qa(o)
@@ -73,7 +73,7 @@ export async function peopleAction(u,b){
   // 주문이 한 번이라도 있던 홈페이지만 읽는다
   const had=(await read(docId('shops','all'))).value?.sites||{},now=month(new Date().toISOString()),uids=new Map(all(s).map(o=>[key(o.uid),o.uid])),sold=new Map()
   for(const r of await orders(s,all(s).filter(o=>had[o.receipt])))if(r.paid){const k=key(all(s).find(o=>o.receipt===r.site).uid),x=sold.get(k)||{all:0,month:0},n=r.total-r.refunded;x.all+=n;if(month(r.at)===now)x.month+=n;sold.set(k,x)}
-  return {people:group(s,u.id).map(p=>{const m=moneyOf(s,uids.get(p.key));return {...p,fee:{all:m.all,month:m.month,wait:m.wait},sold:sold.get(p.key)||{all:0,month:0}}})}
+  return {people:group(s,u.id).map(p=>{const m=moneyOf(s,uids.get(p.key));return {...p,fee:{all:m.all,month:m.month,wait:m.wait,photo:m.photo},sold:sold.get(p.key)||{all:0,month:0}}})}
  }
  // 검색 성적표를 적을 때 쓰는 한 달 횟수. 방문과 문의는 90일치만 남으므로 그보다 오래된 날이 끼면 whole 이 거짓이다. 손님을 알아볼 수 있는 값은 없다
  if(act==='month'){

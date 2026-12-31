@@ -9,6 +9,7 @@ import {createRequire} from 'node:module'
 import {createCanvas,GlobalFonts,loadImage} from '@napi-rs/canvas'
 const {parseExpressionAt}=createRequire(import.meta.url)('next/dist/compiled/acorn')
 const origin='https://gujo.me',read=p=>fs.readFileSync('public/'+p,'utf8')
+const eul=w=>{const c=(String(w).match(/[가-힣](?=[^가-힣]*$)/)||[''])[0].charCodeAt(0)-44032;return w+(c>=0&&c%28?'을':'를')} // 앞말의 받침에 맞춰 을, 를을 붙인다
 function write(p,x){fs.mkdirSync('public/'+p.split('/').slice(0,-1).join('/'),{recursive:true});fs.writeFileSync('public/'+p,x)}
 const main='assets/index-vf1xhrg0.js',order='assets/index-e56e1dsf.js'
 const bundle=read(order)
@@ -281,7 +282,7 @@ publish('/industry-homepage','업종별 홈페이지 제작 비용과 준비물'
 for(const [slug,kw,alt,core,essentials,prep,sampleUrl,sampleLabel,q,ans] of categoryPages){
  const v=kwVariants(kw)
  publish('/'+slug,kw+' · '+advice[slug.replace(/-homepage$/,'')][0],kw+' 구성·준비물·비용을 정리했어요. '+core+' 기본 제작비 99,000원, 직접 고쳐 보고 결제.',
-  h(kw+', 무엇이 중요한가요?')+p(core)+h(advice[slug.replace(/-homepage$/,'')][0])+p(advice[slug.replace(/-homepage$/,'')][1])+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요. 사진과 문구는 우리 가게 것으로 바꿔 반영합니다.')+h('비용')+p(fee+' 견본 구조를 크게 벗어나는 기능은 상담 후 별도 견적을 받아요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/maker.html#/new',kw+' 만들기','alt')+h('제작 전 확인하기')+a('/industry-homepage','다른 업종 비교')+' · '+a('/web-design-cost','제작비 상세 안내'),
+  h(kw+', 무엇이 중요한가요?')+p(core)+h(advice[slug.replace(/-homepage$/,'')][0])+p(advice[slug.replace(/-homepage$/,'')][1])+h('필수 구성')+list(essentials)+h('준비물')+p(eul(prep)+' 준비하면 시작할 수 있어요. 사진과 문구는 우리 가게 것으로 바꿔 반영합니다.')+h('비용')+p(fee+' 견본 구조를 크게 벗어나는 기능은 상담 후 별도 견적을 받아요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/maker.html#/new',kw+' 만들기','alt')+h('제작 전 확인하기')+a('/industry-homepage','다른 업종 비교')+' · '+a('/web-design-cost','제작비 상세 안내'),
   {group:['/industry-homepage','업종별 홈페이지·사이트·웹 제작'],service:home,keywords:kwList(kw)+','+alt+',홈페이지 제작,웹제작,간편웹제작,사이트제작,웹만들기,홈페이지 만들기,구조픽',questions:[[q,ans],...kwQuestions(kw,'기본 제작비 99,000원을 한 번 내면 되고, 월 이용료는 없어요. 도메인 대행(연 29,000원)은 필요할 때만 선택해요.')]})
 }
 const meCategoryPages=[
@@ -294,7 +295,7 @@ const meCategoryPages=[
 for(const [slug,kw,alt,core,essentials,prep,sampleUrl,sampleLabel] of meCategoryPages){
  const v=kwVariants(kw)
  publish('/'+slug,kw+' · 구성과 시작 방법',kw+' 구성과 시작 방법을 정리했어요. '+core,
-  h(kw+', 어떻게 구성하나요?')+p(core)+h('필수 구성')+list(essentials)+h('준비물')+p(prep+'를 준비하면 시작할 수 있어요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/me','구조픽 ME 무료로 시작하기','alt')+h('업종별 홈페이지·사이트·웹 제작')+categoryLinks+guideLinks,
+  h(kw+', 어떻게 구성하나요?')+p(core)+h('필수 구성')+list(essentials)+h('준비물')+p(eul(prep)+' 준비하면 시작할 수 있어요.')+cta(sampleUrl,sampleLabel+' 보기')+a('/me','구조픽 ME 무료로 시작하기','alt')+h('업종별 홈페이지·사이트·웹 제작')+categoryLinks+guideLinks,
   {group:guideGroup,keywords:kwList(kw)+','+alt+',홈페이지 제작,웹제작,사이트제작,웹만들기,구조픽 ME,구조픽',questions:[[kw+'은 어떻게 시작하나요?',core],...kwQuestions(kw,'구조픽 ME는 무료로 시작할 수 있고, 유료 템플릿·기능은 확정 후 안내합니다.')]})
 }
 

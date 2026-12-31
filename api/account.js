@@ -6,6 +6,7 @@ import {qaAuth,identity} from '../studio/identity.mjs'
 import {preview,change} from '../studio/database.mjs'
 import {follow,followRequest} from '../sales/server.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
+import {inquiryMail,fixMail} from '../studio/office.mjs'
 // 비밀번호 재설정은 우리 서버만 부를 수 있는 별도 기능으로 보낸다. 손님의 실제 주소로 시도 횟수를 센다
 const recoverOps={recoverStart:'start',recoverCheck:'check',recoverFinish:'finish',recoverLook:'look',recoverLink:'link'}
 async function recover(op,p,sid,req){
@@ -70,6 +71,8 @@ export default async function handler(req,res){
   if(short&&typeof d.error==='string')d.error=d.error.replace(/^이메일과/,'아이디와')
   const sale=!!req.headers.cookie?.includes('__Host-gpsale=') // 영업 링크로 온 고객만
   if(sale&&op==='submit'&&r.ok&&d.receipt)await followRequest(req,d.receipt)
+  // 접수한 서버가 바로 우리에게 메일을 보낸다. 손님 브라우저가 막거나 창을 닫아도 알림이 간다
+  if(r.ok&&d.receipt)try{if(op==='submit')await inquiryMail(p,d.receipt);else if(op==='submitRevisionRequest')await fixMail((await account({op:'getViewerAccess',p:{},sid})).d?.user,p,d.receipt)}catch{console.warn('inquiry mail')}
   if(d.session){
    const linked=sale&&(op==='register'||op==='login')?await follow(req,d.session):''
    session(d.session);delete d.session

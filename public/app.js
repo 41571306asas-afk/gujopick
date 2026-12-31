@@ -925,19 +925,6 @@ async function submitApplication(payload){
   const d=await r.json().catch(()=>({}));
   if(d.receipt)receipt=d.receipt;notifyStatus=d.notifyStatus||"failed";
  }catch{}
- if(notifyStatus!=="sent"){
-  // 브라우저에서 직접 발송 (FormSubmit, 수신 isk7136@nate.com)
-  try{
-   const r=await fetch("https://formsubmit.co/ajax/isk7136@nate.com",{method:"POST",
-    headers:{"Content-Type":"application/json",Accept:"application/json"},
-    body:JSON.stringify({_subject:`[구조픽] 새 신청 접수 ${receipt} — ${payload.shop||payload.name}`,
-     _template:"table",접수번호:receipt,신청종류:payload.type,이름:payload.name,연락처:payload.phone,
-     이메일:payload.email||"",가게명:payload.shop||"",업종:payload.industry||"",
-     선택구조:payload.structure||"",예상금액:payload.estimate||"",요청사항:payload.message||""})});
-   const d=await r.json().catch(()=>({}));
-   if(String(d.success)==="true")notifyStatus="sent";
-  }catch{}
- }
  const code=Math.random().toString(36).slice(2,8).toUpperCase();
  const apps=store.get("applications",[]);
  const user=store.get("user",null);

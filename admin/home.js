@@ -101,7 +101,7 @@ class Home extends HTMLElement{
  }
  recent(){
   const {data,steps,label}=this.H,L=data.applications.slice().sort((a,b)=>a.createdAt<b.createdAt?1:-1).slice(0,6)
-  this.at('recent',L.length?'<div class="hq-tw"><table class="hq-t"><thead><tr><th>접수 시각</th><th>업체</th><th>신청한 분</th><th>서비스</th><th>상태</th></tr></thead><tbody>'+L.map(a=>'<tr><td class="t">'+T(a.createdAt)+'</td><td class="p"><button type="button" data-app="'+h(a.receipt||a.shopName)+'"><b>'+h(a.shopName||'이름 없는 업체')+'</b>'+(a.industry?'<small>'+h(a.industry)+'</small>':'')+'</button></td><td class="w">'+h(a.name)+'</td><td class="v">'+h(a.services.map(x=>label[x]||{portfolio:'포트폴리오'}[x]||x).join(', ')||'-')+'</td><td class="s"><span class="hq-p '+(TONE[a.status]||'')+'">'+h(steps.find(s=>s.id===a.status)?.label||a.status)+'</span></td></tr>').join('')+'</tbody></table></div>':none('아직 상담신청이 없습니다.'))
+  this.at('recent',L.length?'<div class="hq-tw"><table class="hq-t"><thead><tr><th>접수 시각</th><th>업체</th><th>신청한 분</th><th>서비스</th><th>상태</th></tr></thead><tbody>'+L.map(a=>'<tr><td class="t">'+T(a.createdAt)+'</td><td class="p"><button type="button" data-app="'+h(a.receipt||a.shopName)+'"><b>'+h(a.shopName||'이름 없는 업체')+'</b>'+(a.industry?'<small>'+h(a.industry)+'</small>':'')+'</button></td><td class="w">'+h(a.name)+'</td><td class="v">'+h(a.services.map(x=>label[x]||{portfolio:'제작 상담'}[x]||x).join(', ')||'-')+'</td><td class="s"><span class="hq-p '+(TONE[a.status]||'')+'">'+h(steps.find(s=>s.id===a.status)?.label||a.status)+'</span></td></tr>').join('')+'</tbody></table></div>':none('아직 상담신청이 없습니다.'))
  }
  // ---- 할 일. 실제로 남은 일만 적고, 누르면 바로 그 자리로 간다.
  todo(){
@@ -110,7 +110,9 @@ class Home extends HTMLElement{
   if(N.length)put('새 상담신청 '+num(N.length)+'건에 연락해 주세요','가장 오래된 신청은 '+h(N[0].shopName||N[0].name)+', '+ago(N[0].createdAt),'확인하기','data-step="new"',1)
   if(R)put('수정 요청 '+num(R)+'건을 확인해 주세요','고객이 답을 기다리고 있습니다.','확인하기','data-tab="revisions"',1)
   const d=kept.sales?.v,n=d?window.gpAdmin.todo(d):0;if(n)put('정산 할 일이 '+num(n)+'건 있습니다','확인하면 적립과 정산이 이어집니다.','확인하기','/sales.html'+(d.sample?'?as=owner':'')+'#todo')
-  const P=(kept.sites?.v?.people||[]).filter(p=>p.fee.wait>0);if(P.length)put('입금 대기 '+won(P.reduce((a,p)=>a+p.fee.wait,0)),'고객 '+num(P.length)+'명의 입금을 확인해 주세요.','보기','/projects.html')
+  // 사진 충전은 포토 관리에서, 나머지는 신청·납품에서 입금을 확인한다
+  const wait=(f,what,to)=>{const P=(kept.sites?.v?.people||[]).filter(p=>f(p)>0);if(P.length)put(what+' 입금 대기 '+won(P.reduce((a,p)=>a+f(p),0)),'고객 '+num(P.length)+'명의 입금을 확인해 주세요.','보기',to,1)}
+  wait(p=>p.fee.wait-(p.fee.photo||0),'홈페이지','/projects.html');wait(p=>p.fee.photo||0,'사진 충전','/menu-photo#/admin')
   const E=kept.me?.v?.plans.ending;if(E)put('ME 이용권이 곧 끝나는 회원 '+num(E)+'명','연장하려면 이용권을 다시 켜 주세요.','보기','data-tab="plans"')
   const head=this.q('.hq-todo header');head.querySelector('.hq-n')?.remove();if(L.length)head.insertAdjacentHTML('beforeend','<span class="hq-n">'+L.length+'</span>')
   this.at('todo',L.length?'<ul>'+L.join('')+'</ul>':none('밀린 일이 없습니다.'))

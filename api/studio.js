@@ -9,6 +9,7 @@ import {check,apply,view,digest,fileAccess} from '../studio/workflow.mjs'
 import sharp from 'sharp'
 import {room,size} from '../studio/site/plans.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
+import {photoMail} from '../studio/office.mjs'
 export default async function handler(req,res){
  if(serviceCors(req,res,'studio'))return
  res.setHeader('Cache-Control','private, no-store')
@@ -98,6 +99,8 @@ export default async function handler(req,res){
    if(op==='paid')cmd={op,id:b.id,method:'입금 확인'}
   }
   const {result}=await change(s=>({result:apply(s,user,cmd)}))
+  // 충전 신청과 사진 신청은 우리에게, 충전 완료와 사진 완성은 고객에게 이메일로 알린다(studio/office.mjs)
+  if(['buy','order','revision','paid','status'].includes(op))try{const s=(await read()).value,id=result?.receipt||b.id;await photoMail([...s.orders.filter(o=>o.kind==='photo'),...s.creditOrders].find(o=>o.receipt===id),op,b.status)}catch{console.warn('photo mail')}
   return res.json(result)
  }catch(e){
   const safe=Number.isInteger(e.status)&&e.status>=400&&e.status<500

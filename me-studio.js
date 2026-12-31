@@ -298,6 +298,8 @@ function buildSkies(){
  }
 }
 const freeSky=new Set(['star','aurora','firefly']) // 무료에서 공개되는 움직이는 배경
+// 추천 시안은 무료 회원에게 유료 배경을 입혀 주지 않는다. 분위기가 비슷한 무료 모습으로 바꾼다(looks 번호)
+const calm=i=>(X.premium?.level||0)||!looks[i][6].scene||freeSky.has(looks[i][6].scene)?i:({3:6,5:11,7:6,10:13,14:12,16:9,17:0}[i]??0)
 function chips(box,list,on,fn){box.innerHTML=list.map(c=>'<button type="button" aria-pressed="'+(c===on)+'">'+c+'</button>').join('');[...box.children].forEach((b,i)=>b.onclick=()=>fn(list[i]))}
 const src=s=>'data:image/svg+xml,'+encodeURIComponent(s)
 function stickerTab(cat){
@@ -1334,7 +1336,7 @@ function branded(k,c){
  ][k]
 }
 function styled(d){
- useLook(d.emblem>=0&&emblem?branded(d.emblem,emblem.color):looks[d.look])
+ useLook(d.emblem>=0&&emblem?branded(d.emblem,emblem.color):looks[calm(d.look)])
  Object.assign(X.style,{grid:d.grid,align:d.align});delete X.style.artwork;X.style.look.hero=d.hero;delete X.style.look.offer;if(d.deal)X.style.look.offer={id:d.deal,who:'all'}
  return JSON.parse(JSON.stringify(X.style))
 }
@@ -1342,7 +1344,7 @@ function show(){
  if(!pick)return
  const v=id=>pick.querySelector(id).value.trim(),me={name:v('#pkName'),job:v('#pkJob'),city:v('#pkCity'),ig:v('#pkIg'),photo:mineShot,logo:!!emblem},key=kindNow||(v('#pkJob')?'store':'creator')
  me.offer=dealPick??['creator','photo'].includes(key);pick.querySelector('#pkDeal .meToggle').setAttribute('aria-checked',me.offer)
- pick.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key||key==='nail'&&b.dataset.k==='beauty'||key==='food'&&b.dataset.k==='cafe'||key==='stay'&&b.dataset.k==='car'))
+ pick.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key||key==='nail'&&b.dataset.k==='beauty'||['food','sea','dish'].includes(key)&&b.dataset.k==='cafe'||key==='stay'&&b.dataset.k==='car'))
  const box=pick.querySelector('.pkPhoto i');box.innerHTML=mineShot?'<img alt="" src="'+mineShot+'">':svg(P.cam);pick.querySelector('.pkPhoto b').textContent=mineShot?'다른 사진으로 바꾸기':'내 사진 넣기'
  const keep=X.style;drawing=true
  try{
