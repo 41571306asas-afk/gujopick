@@ -25,7 +25,7 @@
 
 ## 2. 디자인
 
-관리 > 꾸미기 설정에서 바꿉니다. 완성된 모습은 `design/preview-pc.png`와 똑같아야 합니다.
+관리 > 꾸미기 설정에서 바꿉니다. 타이틀과 버튼 다섯 개는 `design/preview-pc.png`와 같아야 합니다. 게시판 목록은 네이버 기본 모양 그대로 둡니다.
 
 ![완성 모습](https://raw.githubusercontent.com/41571306asas-afk/gujopick/naver-blog-kit/jeonjamarket/design/preview-pc.png)
 
@@ -37,7 +37,7 @@
 | 글자색 / 강조색 | `#0E0F11` / `#86D400` |
 | 프로필 사진 | `design/02-profile.png` |
 | 휴대폰 커버 | `design/03-mobile-cover.png`. 네이버 블로그 앱에서만 바꿀 수 있으니 PC 작업에서는 건너뛰고 보고 |
-| 글 끝 배너 | `design/post-end.png`. 글을 쓸 때 맨 아래에 넣고 링크를 겁니다 |
+| 글 끝 배너 | `design/post-end.png`. 글을 쓸 때 맨 아래에 넣고 https://it49.kr 링크를 겁니다 |
 
 로고 규칙: 로고(jeonja market)와 심볼(동그란 j)을 나란히 붙여 쓰지 않습니다. 형광 라임 `#D6FF3D`는 버튼과 배너 바탕에만 쓰고 흰 바탕의 글자색으로는 쓰지 않습니다.
 
