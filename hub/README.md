@@ -38,7 +38,7 @@ node --no-warnings hub/server-test.mjs http://localhost:4179   여러 브라우�
 1. `db/hub.sql` 적용, `gp-hub` 함수 배포(verify_jwt 끔, 안에서 Vercel 토큰을 확인한다)
 2. 미리보기 배포에서 만들기, 가입, 거래를 확인
 3. 운영 배포
-4. 도메인을 쓰는 플랫폼이 생기면 `customer-host` 도 배포
+4. 고객 도메인 서버는 Vercel 프로젝트 `gujopick-sites`(Root Directory `customer-host`)다. `main` 에 올릴 때 이 폴더가 바뀌었을 때만 새로 배포된다(`customer-host/vercel.json` 의 `ignoreCommand`). 배포 보호는 `Standard Protection` 이어야 한다. `All Deployments` 면 손님에게 Vercel 로그인 화면이 나온다
 
 ## 켜고 끄는 값 (Vercel 환경변수)
 | 이름 | 하는 일 | 없을 때 |
