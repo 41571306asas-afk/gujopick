@@ -75,6 +75,16 @@ export async function peopleAction(u,b){
   for(const r of await orders(s,all(s).filter(o=>had[o.receipt])))if(r.paid){const k=key(all(s).find(o=>o.receipt===r.site).uid),x=sold.get(k)||{all:0,month:0},n=r.total-r.refunded;x.all+=n;if(month(r.at)===now)x.month+=n;sold.set(k,x)}
   return {people:group(s,u.id).map(p=>{const m=moneyOf(s,uids.get(p.key));return {...p,fee:{all:m.all,month:m.month,wait:m.wait},sold:sold.get(p.key)||{all:0,month:0}}})}
  }
+ // 검색 성적표를 적을 때 쓰는 한 달 횟수. 방문과 문의는 90일치만 남으므로 그보다 오래된 날이 끼면 whole 이 거짓이다. 손님을 알아볼 수 있는 값은 없다
+ if(act==='month'){
+  const m=String(b.month||''),now=today();must(/^20\d\d-(0[1-9]|1[0-2])$/.test(m)&&m<=now.slice(0,7),'달을 확인하세요.',400)
+  const end=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),days=Array.from({length:end},(_,i)=>m+'-'+String(i+1).padStart(2,'0')).filter(d=>d<=now)
+  const mine=all(s).filter(o=>o.uid===String(b.uid||'')&&service(s,o)&&!left(s,o)).sort((x,y)=>(x.touched||x.date)<(y.touched||y.date)?1:-1).slice(0,20)
+  return {month:m,whole:days[0]>today(Date.now()-89*86400000),sites:await Promise.all(mine.map(async o=>{
+   const H=(await read(docId('hits',o.receipt))).value?.days||{},R=(await read(docId('leads',o.receipt))).value?.rows||[]
+   return {id:o.receipt,shop:o.shop||'',visits:days.reduce((n,d)=>n+(H[d]?.v||0)+(H[d]?.q||0),0),asks:R.filter(x=>today(Date.parse(x.at)).startsWith(m)).length}
+  }))}
+ }
  if(act==='person'){
   const p=group(s,u.id).find(p=>p.key===b.key);must(p,'고객을 찾을 수 없습니다.')
   const uid=all(s).find(o=>key(o.uid)===p.key).uid,rows=all(s).filter(o=>o.uid===uid).sort((a,b)=>(a.touched||a.date)<(b.touched||b.date)?1:-1).slice(0,40)

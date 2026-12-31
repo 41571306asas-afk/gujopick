@@ -17,15 +17,22 @@ const key=(await api('a',{action:'site.open',id:a1})).site.order.key
 assert.equal((await call('guest',{query:{lead:key},headers:{origin:'null','content-type':'text/plain'},body:JSON.stringify({name:'비밀손님',phone:'010-1234-9876',item:'x',message:'비밀내용',consent:'on'})})).status,200)
 
 // 1. 대표가 아니면 아무것도 열지 못한다.
-for(const who of ['a','b','staff','guest'])for(const x of [{action:'own.list'},{action:'own.person',key:'x'},{action:'own.see',id:a1,do:'open'},{action:'own.leads',id:a1},{action:'own.trade',key:'x'},{action:'own.order',id:'x'},{action:'own.home',key:'x'},{action:'own.board',id:a1},{action:'own.desk',id:a1},{action:'own.sale',id:a1,order:'x'}]){const r=await call(who,{body:x});assert.equal(r.status,who.length===1?403:401,who);assert.deepEqual(Object.keys(r.body),['error'])}
+for(const who of ['a','b','staff','guest'])for(const x of [{action:'own.list'},{action:'own.month',uid:'x',month:'2026-12'},{action:'own.person',key:'x'},{action:'own.see',id:a1,do:'open'},{action:'own.leads',id:a1},{action:'own.trade',key:'x'},{action:'own.order',id:'x'},{action:'own.home',key:'x'},{action:'own.board',id:a1},{action:'own.desk',id:a1},{action:'own.sale',id:a1,order:'x'}]){const r=await call(who,{body:x});assert.equal(r.status,who.length===1?403:401,who);assert.deepEqual(Object.keys(r.body),['error'])}
 // 2. 고객마다 따로 묶인다.
 const {people}=await api('owner',{action:'own.list'}),A=people.find(p=>p.email.startsWith('aa@')),B=people.find(p=>p.email.startsWith('bb@'));assert.equal(people.length,2);assert.equal(A.n,2);assert.equal(B.n,1);assert.deepEqual(A.count,{free:1,draft:1});assert.deepEqual([...A.shops].sort(),['가게둘','가게하나'])
-const dump=async()=>{const {audit,...s}=(await read()).value,rows=[];for(const id of [a1,a2,b1])for(const k of ['site','leads','hits'])rows.push(await read(docId(k,id)));return JSON.stringify([s,rows])},before=await dump(),logs=async()=>(await read()).value.audit.filter(x=>x.op==='see')
+const dump=async()=>{const {audit,...s}=(await read()).value,rows=[];for(const id of [a1,a2,b1])for(const k of ['site','leads','hits'])rows.push(await read(docId(k,id)));return JSON.stringify([s,rows])},logs=async()=>(await read()).value.audit.filter(x=>x.op==='see')
+let before=await dump()
 const P=await api('owner',{action:'own.person',key:A.key});assert.deepEqual(P.sites.map(s=>s.id).sort(),[a1,a2].sort());assert.equal(P.sites.find(s=>s.id===a1).n.fresh,1);await api('owner',{action:'own.person',key:'없음'},404)
 // 3. 관리 화면은 고객이 보는 것과 같고, 연 기록은 한 시간에 한 번만 남는다.
 const see=(d,x={},ok=200)=>api('owner',{action:'own.see',id:a1,do:d,...x},ok),mine=await api('a',{action:'site.open',id:a1}),got=await see('open')
 assert.deepEqual(got.draft,mine.draft);assert.equal(got.leads,1);assert.equal(got.who,A.key);await see('open');assert.equal((await logs()).length,1);assert.equal((await logs())[0].id,a1)
 assert((await see('version',{v:'live'})).doc);assert.equal((await see('stats')).days.length,30);if((await import('qrcode').catch(()=>null))?.default?.toDataURL)assert.match((await see('qr')).src,/^data:image\/png/) // 부품이 없는 기기에서는 건너뛴다
+// 3-1. 검색 성적표에 쓰는 한 달 횟수: 공개한 적 있는 홈페이지만, 횟수만 나간다. 90일이 넘은 달은 반쪽이라고 알려 준다.
+{const uid=(await read('session-'+digest(jar.a.split('=')[1]))).value.user.id,day=n=>new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,10),now=day(0).slice(0,7),keep=(await read(docId('hits',a1))).value
+ await change(()=>({value:{days:{[day(0)]:{v:7,q:2,c:4},[now+'-01']:{v:day(0)===now+'-01'?7:3,q:day(0)===now+'-01'?2:0},'2020-01-01':{v:99}}}}),docId('hits',a1))
+ const M=await api('owner',{action:'own.month',uid,month:now});assert.deepEqual(M,{month:now,whole:true,sites:[{id:a1,shop:'가게하나',visits:day(0)===now+'-01'?9:12,asks:1}]})
+ assert.equal((await api('owner',{action:'own.month',uid,month:day(120).slice(0,7)})).whole,false);for(const month of ['2099-01','2026-13','',undefined])await api('owner',{action:'own.month',uid,month},400)
+ assert.deepEqual((await api('owner',{action:'own.month',uid:'없음',month:now})).sites,[]);await change(()=>({value:keep??{days:{}}}),docId('hits',a1));if(!keep)before=await dump()}
 // 4. 바꾸는 작업과 손님 문의는 통로가 없다.
 for(const d of ['save','publish','order','restore','reset','switch','design','plain','remove','leads','lead','alerts','create','list','','constructor',['save'],undefined])await see(d,{rev:got.rev,doc:got.draft,consent:true,lead:'x',status:'삭제',v:1,mode:'all'},403)
 for(const id of [a1,a2,b1])for(const x of ['site.open','site.save','site.leads','site.remove'])await api('owner',{action:x,id,rev:1,doc:got.draft},404)
