@@ -21,14 +21,14 @@ export function cleanRef(r){
 const BG=['','soft','dark','accent'],ST=['plain','line','up','fill'],KIND=['icons','mix','line','poster','tape','chat']
 export function cleanX(x){
  if(!x||typeof x!=='object')return null;const o={}
- if(BG.includes(x.bg)&&x.bg)o.bg=x.bg;if(x.al==='c')o.al='c';if(x.ca==='c')o.ca='c';if(x.f)o.f=1;if(ST.includes(x.st))o.st=x.st;if(KIND.includes(x.k))o.k=x.k;for(const k of ['b','d','g','h','i','s'])if(x[k])o[k]=1
- for(const [k,a,b] of [['c',1,6],['m',1,3],['p',8,170],['o',20,160],['t',30,110],['hi',60,160],['bh',90,480],['bt',1,3]])if(x[k]!==undefined)o[k]=n(x[k],a,b,undefined);if(/^(16\/9|4\/3|1\/1|4\/5|3\/4)$/.test(x.r))o.r=x.r;return Object.keys(o).length?o:null
+ if(BG.includes(x.bg)&&x.bg)o.bg=x.bg;if(x.al==='c')o.al='c';if(x.ca==='c')o.ca='c';if(x.f)o.f=1;if(ST.includes(x.st))o.st=x.st;if(KIND.includes(x.k))o.k=x.k;for(const k of ['b','d','g','h','i','s','l'])if(x[k])o[k]=1
+ for(const [k,a,b] of [['c',1,6],['m',1,3],['p',8,170],['o',20,160],['t',30,110],['hi',60,160],['bh',90,480],['bw',480,1440],['bt',1,3]])if(x[k]!==undefined)o[k]=n(x[k],a,b,undefined);if(/^(16\/9|4\/3|1\/1|4\/5|3\/4)$/.test(x.r))o.r=x.r;return Object.keys(o).length?o:null
 }
-export const xAttr=x=>{if(!x)return '';const t=[x.bg&&'bg-'+x.bg,x.al&&'al-c',x.ca&&'ca-c',x.f&&'flip',x.st&&'st-'+x.st,x.k&&'k-'+x.k,x.b&&'box',x.d&&'lead-d',x.g&&'tag',x.i&&'ico',x.s&&'auto',x.bt&&'bt-'+x.bt,x.o&&'over',x.t&&'big'].filter(Boolean).join(' '),s=[x.c&&'--c:'+x.c,x.m&&'--m:'+x.m,x.p&&'--p:'+x.p+'px',x.r&&'--xr:'+x.r,x.o&&'--over:'+x.o+'px',x.t&&'--xt:'+x.t+'px',x.hi&&'--hi:'+x.hi/100,x.bh&&'--bh:'+x.bh+'px'].filter(Boolean).join(';');return (t?` data-x="${t}"`:'')+(s?` style="${s}"`:'')}
+export const xAttr=x=>{if(!x)return '';const t=[x.bg&&'bg-'+x.bg,x.al&&'al-c',x.ca&&'ca-c',x.f&&'flip',x.st&&'st-'+x.st,x.k&&'k-'+x.k,x.b&&'box',x.d&&'lead-d',x.g&&'tag',x.i&&'ico',x.s&&'auto',x.l&&'rail',x.bt&&'bt-'+x.bt,x.o&&'over',x.t&&'big'].filter(Boolean).join(' '),s=[x.c&&'--c:'+x.c,x.m&&'--m:'+x.m,x.p&&'--p:'+x.p+'px',x.r&&'--xr:'+x.r,x.o&&'--over:'+x.o+'px',x.t&&'--xt:'+x.t+'px',x.hi&&'--hi:'+x.hi/100,x.bh&&'--bh:'+x.bh+'px',x.bw&&'--bw:'+x.bw+'px'].filter(Boolean).join(';');return (t?` data-x="${t}"`:'')+(s?` style="${s}"`:'')}
 // 첫 화면과 머리줄에만 쓰는 색과 모서리. 참고한 화면에서 읽은 값이 있을 때만 붙는다.
 function extraVars(r,accent,soft){
  const {c,t}=r,ink=h=>lum(h)>.35?'#101215':'#ffffff',out={}
- if(c.btn){out.btnc=c.btn;out.btni=ink(c.btn)}if(c.hero){out.heroc=c.hero;out.heroi=lum(c.hero)>.35?mix(c.ink,'#000000',lum(c.ink)<.2?.3:0):'#ffffff'}if(c.card)out.cardc=c.card;if(c.fork)out.forkc=c.fork;(c.tints||[]).forEach((v,i)=>out['soft'+(i+2)]=v)
+ if(c.btn){out.btnc=c.btn;out.btni=ink(c.btn)}if(c.hero){out.heroc=c.hero;out.heroi=lum(c.hero)>.35?mix(c.ink,'#000000',lum(c.ink)<.2?.3:0):'#ffffff'}if(c.card)out.cardc=c.card;if(c.fork)out.forkc=c.fork;if(c.accent2)out.ac2=c.accent2;(c.tints||[]).forEach((v,i)=>out['soft'+(i+2)]=v)
  if(r.r.box!==undefined)out.r2=Math.max(r.r.box,r.r.card)+'px';if(r.r.hero!==undefined)out.hbr=r.r.hero+'px';if(r.r.head!==undefined)out.tbr=r.r.head+'px';if(t.lh)out.hl=t.lh;if(r.hero.tilt)out.tilt=r.hero.tilt+'deg';if(r.hero.over)out.over0=r.hero.over+'px'
  return Object.entries(out).map(([k,v])=>`;--${k}:${v}`).join('')
 }
@@ -45,7 +45,7 @@ const cta={label:'{action}',to:'inquiry'},TEXT={
  feats:[{title:'{cBannerOne}'}],faqs:[{title:'자주 묻는 질문'}],roll:[{title:'{cPrice}',body:'{cPriceNote}'}],words:[{title:'{cItems}'}],twin:[{title:'{cSceneOne}',body:'{cSceneTwo}',cta,cta2:{label:'{see}',to:'#items'}}],
  story:[{title:'{cStory}',body:'{cBody}',image:'store',cta},{title:'{cBannerOne}',body:'{cTrust}',image:'detail',cta},{title:'{cBannerTwo}',body:'{cSceneTwo}',image:'scene3',cta}],banner:[{title:'{cBand}',cta,image:'scene2'},{title:'{cTrust}',cta,image:'scene3'}],panel:[{title:'{cSceneOne}',body:'{cSceneTwo}',cta,image:'scene2'},{title:'{cBand}',body:'{cTrust}',cta,image:'scene3'}],
  inquiry:[{title:'{cInquiry}',body:'{cInquiryLead}',done:'접수했습니다. 확인 후 연락드리겠습니다.'}],visit:[{title:'{visit}',image:'store'}]}
-const NEXT={items:['items','gallery','price','steps'],gallery:['gallery','items','price'],steps:['steps','quick','faq'],quick:['quick','steps','price'],notices:['notices','faq'],reviews:['reviews','gallery'],board:['board','price'],faq:['faq'],story:['story'],banner:['banner'],feats:['feats','faqs','quick'],roll:['roll','price'],words:['words'],twin:['twin','banner'],panel:['panel','banner'],price:['price','board'],inquiry:['inquiry','banner'],visit:['visit'],video:['panel','story']}
+const NEXT={items:['items','gallery','price','steps'],gallery:['gallery','items','price'],steps:['steps','quick','faq'],quick:['quick','steps','price'],notices:['notices','faq'],reviews:['reviews','gallery'],board:['board','price'],faq:['faq'],story:['story'],banner:['banner'],feats:['feats','faqs','quick'],roll:['roll','story','price'],words:['words'],twin:['twin','banner'],panel:['panel','banner'],price:['price','board'],inquiry:['inquiry','banner'],visit:['visit'],video:['panel','story']}
 const HIDDEN={'banner/band':['image'],'steps/row':['image'],'board/tape':['image'],'quick/tiles':['image'],'quick/zone':['oneImage','twoImage']}
 const EXTRA={icons:{title:'무엇을 찾으시나요?'},ways:{title:'물어볼 게 있다면'}}
 // 모양 이름으로 적은 구역이 실제로 쓰는 블록
@@ -79,7 +79,7 @@ export function referPackage(spec){
   defaults:{theme:{accent:hex(spec.c?.accent)||'#2264e6',font:one(spec.t?.font,FONTS5),motion:ref.an!=='none'||slides,keep:!!hex(spec.c?.accent)},menu,sections,data:slides?{banners:[{small:'{label}',title:'{cBannerOne}',image:'scene1'},{small:'{label}',title:'{cBannerTwo}',image:'scene2'}]}:made.some(s=>s.variant==='cut'&&plan.some(o=>o.t==='banner'&&o.x?.s))&&hero!=='wide'?{banners:['{cBannerTwo}','{cSide}','{cSceneOne}'].filter(x=>!made.some(s=>s.d.title===x)).slice(0,2).map((title,i)=>({title,image:['detail','process'][i]}))}:{}}}
 }
 // ---- 고객에게 보여줄 참고 특징
-const NM={items:'목록',gallery:'사진',steps:'순서 안내',quick:'바로가기',notices:'소식',reviews:'후기',board:'흐르는 현황판',faq:'질문과 답',story:'소개',banner:'강조 띠',panel:'넓은 사진',price:'가격표',inquiry:'문의',visit:'오시는 길',video:'영상',feats:'장점 카드',roll:'위로 도는 목록',words:'흐르는 띠',twin:'두 갈래 안내'}
+const NM={items:'목록',gallery:'사진',steps:'순서 안내',quick:'바로가기',notices:'소식',reviews:'후기',board:'흐르는 현황판',faq:'질문과 답',story:'소개',banner:'강조 띠',panel:'넓은 사진',price:'가격표',inquiry:'문의',visit:'오시는 길',video:'영상',feats:'장점 카드',roll:'위로 도는 목록',words:'흐르는 띠',twin:'두 갈래 안내',cut:'둥근 배너'}
 export function features(spec){
  const r=cleanRef(spec),o=(spec.order||[]),grid=o.filter(s=>s.x?.c>1),g=grid.find(s=>s.t==='items')||grid[0]
  return [
@@ -90,7 +90,7 @@ export function features(spec){
   ['색',[hex(spec.c?.accent)&&'대표색 '+spec.c.accent,r.c.btn&&r.c.btn!==hex(spec.c?.accent)&&'첫 화면 버튼 '+r.c.btn,'배경 '+r.c.bg,r.c.soft&&'구역 배경 '+r.c.soft,o.some(s=>s.x?.bg==='dark')&&r.c.dark&&'어두운 구역 '+r.c.dark].filter(Boolean).join(' · ')],
   ...(g?[['카드 배치',`PC ${g.x.c}칸, 모바일 ${g.x.m||1}칸${g.x.r?' · 사진 '+g.x.r.replace('/','대'):''} · 모서리 ${Math.round(r.r.card)}px${r.sh?' · 그림자':r.ln?' · 테두리':''}`]]:[]),
   ['버튼',`${r.btn==='fill'?'색을 채운':'테두리만 있는'} 버튼 · 모서리 ${Math.round(r.r.btn)}px`],
-  ['구역 순서',o.slice(0,9).map(s=>NM[s.t]||s.t).filter((x,i,a)=>x!==a[i-1]).join(' → ')],
+  ['구역 순서',o.slice(0,12).map(s=>NM[s.t==='banner'&&s.x?.bh?'cut':s.t]||s.t).filter((x,i,a)=>x!==a[i-1]).join(' → ')],
   ['움직임',[{none:'',up:`아래에서 ${Math.round(r.ay)}px 올라오며 나타남`,fade:'서서히 나타남',zoom:'커지며 나타남',side:'옆에서 나타남'}[r.an],(r.hero.run||o.some(s=>/^(words|roll|board)$/.test(s.t)))&&'저절로 흐르는 줄',r.fl&&'아래에 떠서 따라오는 단추',r.hv&&{up:'마우스를 올리면 카드가 떠오름',zoom:'마우스를 올리면 커짐'}[r.hv]].filter(Boolean).join(' · ')||'움직임 없음'],
   ...(spec.shot?[]:[['모바일',spec.m?.view===false?'모바일 화면이 따로 없어 구조픽 기준으로 맞춤':[spec.m?.drawer&&'접히는 메뉴',r.m.dock&&'아래 고정 버튼',g&&`카드 ${g.x.m||1}칸`].filter(Boolean).join(' · ')||'한 줄 배치']])
  ]
