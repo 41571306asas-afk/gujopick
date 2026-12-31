@@ -1,6 +1,7 @@
 // 포트폴리오 페이지(/portfolio). 작업을 추가하려면 portfolio/에 파일을 넣고 아래 categories에 한 줄 더한다.
 // 파일 이름 규칙: <id>.mp4 본편, <id>-preview.mp4 소리 없는 6초 미리보기, <id>.webp 대표 이미지(1280x720)
 // 세로 영상은 tall:true를 붙인다. 대표 이미지는 720x1280, 미리보기는 540x960
+// 우리 광고처럼 콘셉트 시안이 아닌 것은 mark에 구분 이름을 적는다
 import {logos} from './identity.mjs'
 import {GROUPS} from '../studio/showcase.mjs'
 import {sampleIndex} from '../seo/pages.mjs'
@@ -16,6 +17,7 @@ const categories=[
   {id:'g63',name:'벤츠 G 63',kind:'지바겐',sec:16,date:'2026-12-28',style:'세로형 실사 영상',text:'실제 지바겐을 찍은 공개 촬영본을 골라 편집하고, 번호판과 엔진 소리까지 새로 입혔어요.',concept:true,tall:true},
   {id:'osaka',name:'오사카',kind:'여행',sec:17,date:'2026-12-29',style:'실사 시네마틱 영상',text:'오사카에서 찍은 공개 촬영본을 골라 밤에서 낮으로 이어지게 편집하고, 색감과 음악을 새로 입혔어요.',concept:true},
   {id:'hyundaicard',name:'현대카드',kind:'신용카드',sec:22,date:'2026-12-29',style:'세로형 실사 영상',text:'카드 크기 창에 담긴 서울의 밤이 결제하는 순간 화면 전체로 열리며 하루가 시작돼요. 공개 촬영본을 골라 편집하고, 색감과 음악을 새로 입혔어요.',concept:true,tall:true},
+  {id:'gujostart',name:'구조픽',kind:'홈페이지 제작',sec:42,date:'2027-01-01',style:'세로형 화면 연출 영상',text:'시동이 걸리는 오토바이 매장부터 대문이 열리는 주막까지, 실제 구조픽 견본을 휴대폰 화면 그대로 찍어 이었어요. 음악과 효과음도 화면 움직임에 맞춰 새로 만들었어요.',mark:'구조픽 자체 광고',tall:true},
  ]},
 ]
 // 견본 화면의 카테고리 앞에 붙는 그림글자. 표는 studio/showcase.mjs 에 있다.
@@ -111,7 +113,7 @@ export async function portfolio({publish,esc,read,write,origin}){
 
  const title='구조픽 포트폴리오',desc='홈페이지, 상세페이지, 광고영상, 로고 제작 시안을 업종별로 비교하고 원하는 스타일로 상담을 신청하세요.'
  publish('/portfolio',title,desc,body,{photo:all[0].poster,keywords:'구조픽 포트폴리오,광고 영상 제작,홈페이지 제작,상세페이지 제작,로고 디자인'})
- const videos=all.map(t=>({'@type':'VideoObject',name:t.name+' 콘셉트 영상 광고',description:t.text,thumbnailUrl:origin+t.poster,contentUrl:origin+t.video,uploadDate:t.date+'T18:00:00+09:00',duration:'PT'+t.sec+'S',inLanguage:'ko-KR'}))
+ const videos=all.map(t=>({'@type':'VideoObject',name:t.name+(t.mark?' 광고 영상':' 콘셉트 영상 광고'),description:t.text,thumbnailUrl:origin+t.poster,contentUrl:origin+t.video,uploadDate:t.date+'T18:00:00+09:00',duration:'PT'+t.sec+'S',inLanguage:'ko-KR'}))
  const swap=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Portfolio anchor '+a);return s.replace(a,()=>b)}
  let html=read('portfolio.html')
  html=swap(html,'<link rel="stylesheet" href="/search/pages.css">','<style>'+fs.readFileSync('portfolio/style.css','utf8')+'</style>')
@@ -139,7 +141,7 @@ export async function portfolio({publish,esc,read,write,origin}){
    <div class="case wrap"><aside><a href="/portfolio">← 포트폴리오</a>　/　${w.type}
    <h1>${esc(w.name)}<span>.</span></h1><p>${esc(w.text)}</p>
    <dl><dt>업종</dt><dd>${w.kind}</dd><dt>제작 분야</dt><dd>${w.type}${w.style?' · '+w.style:''}</dd>
-   <dt>구분</dt><dd>콘셉트 시안${w.sec?' · '+w.sec+'초':''}</dd></dl>
+   <dt>구분</dt><dd>${w.mark||'콘셉트 시안'}${w.sec?' · '+w.sec+'초':''}</dd></dl>
    <a class="primary" href="/contact?work=${w.id}">이 스타일로 제작 문의 ↗</a>
    <small>${w.concept?'해당 브랜드가 의뢰하거나 집행한 공식 광고가 아닙니다.':w.id==='onda'?'시안에 표시된 병원명과 가격은 예시입니다.':''}</small></aside>
    <div class="piece">${media}</div></div>
