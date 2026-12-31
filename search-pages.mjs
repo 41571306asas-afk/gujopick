@@ -45,7 +45,7 @@ for(const item of services){
 }
 if(!services.every(s=>s.price&&s.detail&&s.includes?.length)||!samples.every(s=>s.desc&&s.structureLabel))throw Error('Incomplete catalog')
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const pages=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',logo:{'@type':'ImageObject',url:origin+'/brand/logo.png',width:1024,height:1024},email:'hello@gujopick.com',telephone:'+82-70-8027-1512',contactPoint:{'@type':'ContactPoint',contactType:'customer service',telephone:'+82-70-8027-1512',email:'hello@gujopick.com',areaServed:'KR',availableLanguage:'ko'},areaServed:'KR',description:'구조픽은 소상공인을 위한 간편 웹제작·홈페이지 제작·사이트 제작, 플랫폼 제작, 영상제작, 광고물 제작·마케팅 서비스입니다. 디자인을 골라 우리 가게로 바꿔 보고, 마음에 들 때 결제합니다.',knowsAbout:['웹제작','웹사이트 제작','사이트 만들기','플랫폼 제작','AI 사이트 제작','AI 홈페이지 제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','영상제작','광고 영상 제작','릴스·쇼츠 영상제작','광고물 제작','광고물제작','인쇄 광고물 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:{'@type':'ImageObject',url:origin+'/icon-512.png',width:512,height:512},image:origin+'/icon-512.png'}
+const pages=[],held=[],org={'@type':'Organization','@id':origin+'/#organization',name:'구조픽',alternateName:'GUJOPICK',url:origin+'/',logo:{'@type':'ImageObject',url:origin+'/brand/logo.png',width:1024,height:1024},email:'hello@gujopick.com',telephone:'+82-70-8027-1512',contactPoint:{'@type':'ContactPoint',contactType:'customer service',telephone:'+82-70-8027-1512',email:'hello@gujopick.com',areaServed:'KR',availableLanguage:'ko'},areaServed:'KR',description:'구조픽은 소상공인을 위한 간편 웹제작·홈페이지 제작·사이트 제작, 플랫폼 제작, 영상제작, 광고물 제작·마케팅 서비스입니다. 디자인을 골라 우리 가게로 바꿔 보고, 마음에 들 때 결제합니다.',knowsAbout:['웹제작','웹사이트 제작','사이트 만들기','플랫폼 제작','AI 사이트 제작','AI 홈페이지 제작','간편웹제작','사이트제작','웹만들기','홈페이지 제작','홈페이지 만들기','웹사이트 제작','소상공인 홈페이지','펜션 홈페이지 제작','중고차 홈페이지 제작','카페 홈페이지 제작','음식점 홈페이지 제작','미용실 홈페이지 제작','필라테스 홈페이지 제작','헬스장 홈페이지 제작','회사 홈페이지 제작','의류 쇼핑몰 홈페이지 제작','업종별 홈페이지 제작','프로필 링크 제작','디지털 명함 제작','랜딩페이지 제작','네이버 플레이스 세팅','로고 제작','영상제작','광고 영상 제작','릴스·쇼츠 영상제작','광고물 제작','광고물제작','인쇄 광고물 제작','상세페이지 제작','QR 메뉴판 제작','중고차 사이트제작','중고차 웹제작','중고차 웹만들기','카페 사이트제작','카페 웹제작','카페 웹만들기','음식점 사이트제작','음식점 웹제작','미용실 사이트제작','미용실 웹제작','펜션 사이트제작','펜션 웹제작','펜션 웹만들기','회사 사이트제작','회사 웹제작','업종별 사이트제작','업종별 웹제작','업종별 웹만들기'],areaServed:{'@type':'Country',name:'대한민국'},contactPoint:{'@type':'ContactPoint',email:'hello@gujopick.com',contactType:'customer support',availableLanguage:['ko']},logo:{'@type':'ImageObject',url:origin+'/icon-512.png',width:512,height:512},image:origin+'/icon-512.png'}
 const website={'@type':'WebSite','@id':origin+'/#website',name:'구조픽',alternateName:['GUJOPICK','gujo.me'],url:org.url,inLanguage:'ko-KR',publisher:{'@id':org['@id']}}
 const a=(url,label,cls='')=>'<a href="'+esc(url)+'" class="'+cls+'">'+esc(label)+'</a>'
 const list=items=>'<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
@@ -144,7 +144,10 @@ function publish(path,title,desc,body,options={}){
  if(options.guide)html=html.replace(a('/#apply','제작 상담 신청 ↗'),a('/services','서비스 선택 ↗')).replace('/search/pages.css','/search/guide.css').replace('</head>','<script defer src="/search/browse.js"></script></head>').replace('<body>',options.post?'<body class="post">':'<body>').replace('<header>'+a('/','구조픽'),'<header>'+a('/','구조픽')+a('/insights','가이드')).replace('서비스 안내</small>','마케팅</small>')
  const target=options.target||file||path.slice(1)+'.html'
  write(target,html)
- if(!options.hold)pages.push({path,title,desc,url,card,photo,target,quiet:!!options.quiet})
+ // 검색에서 뺀 페이지도 링크를 보내면 공유 그림이 떠야 한다
+ const row={path,title,desc,url,card,photo,target,quiet:!!options.quiet}
+ if(options.hold)held.push(row)
+ else pages.push(row)
 }
 const root=/<div\s+data-generated-space-root=""\s*>/
 const directory=h('제작 서비스와 이용 요금')+cards(services)
@@ -356,7 +359,7 @@ GlobalFonts.register(fs.readFileSync('public/mini-title.woff2'),'GpLatin')
 const shareMark=await loadImage('brand/share-mark.png')
 // 아직 public 으로 옮기기 전인 사진은 원본 폴더에서 읽는다. 어디에도 없으면 글자만 있는 카드로 만든다.
 const find=u=>u&&['public'+u,u.slice(1),u.replace(/^\/sites\/([^/]+)\/card/,'site-cards/$1')].find(f=>fs.existsSync(f))
-for(const page of pages){
+for(const page of [...pages,...held]){
  const picture=find(page.photo)
  const c=createCanvas(1200,630),g=c.getContext('2d')
  g.fillStyle='#1246de';g.fillRect(0,0,1200,630)
