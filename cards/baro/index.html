@@ -45,7 +45,8 @@ h1{margin-left:-3px;font-size:60px;line-height:1;font-weight:700;letter-spacing:
 .do a,.do button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;height:76px;font-size:14px;line-height:1.2;font-weight:600}.do svg{width:23px;height:23px}
 .do li:first-child a{background:var(--blue);color:#fff;font-size:15px;font-weight:700}.do :focus-visible{outline-offset:-4px}.do li:first-child :focus-visible{outline-color:#fff}
 @media(hover:hover){.do a:hover,.do button:hover{background:#f0f3f6}.do li:first-child a:hover{background:#0064bd}.over:hover{color:#000}.num:hover,.at:hover{text-decoration:underline;text-underline-offset:4px}}
-.want{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:56px;margin-top:10px;border-radius:18px;background:#fff;box-shadow:0 1px 2px #14142914,0 10px 26px -12px #1414292e;font-size:16px;font-weight:700}.want svg{color:var(--blue)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.shot{width:100%;height:auto;margin-top:18px;border-radius:14px;-webkit-touch-callout:default}#out{margin-top:16px}#out[hidden]{display:none}
+.want,.do a,.do button,.over{-webkit-tap-highlight-color:transparent}.want{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:56px;border-radius:18px;background:#fff;box-shadow:0 1px 2px #14142914,0 10px 26px -12px #1414292e;font-size:16px;font-weight:700}.want svg{color:var(--blue)}
 .over-all{position:fixed;z-index:8;inset:0;display:flex;align-items:flex-end;padding-bottom:var(--kb,0px);background:rgba(20,22,28,.5);animation:dim .25s}.over-all[hidden]{display:none}
 .sheet{position:relative;width:100%;max-height:94%;overflow-y:auto;overscroll-behavior:contain;padding:30px 24px calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;animation:rise .38s cubic-bezier(.2,.8,.2,1)}.sheet:focus,#done:focus{outline:none}
 @keyframes dim{from{opacity:0}}@keyframes rise{from{transform:translateY(100%)}}
@@ -58,7 +59,7 @@ form ::placeholder{color:#767d87;opacity:1}form textarea:focus,form input:not([t
 .send,.alt{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:14px;font-size:17px;font-weight:700}.send{background:var(--blue);color:#fff}.send:disabled{opacity:.6;cursor:default}.alt{margin:14px 0 8px;background:#eef0f4}
 .got{margin-top:20px;padding:15px 16px;border-radius:14px;background:#f6f7fa;font:500 16px/1.6 var(--sys);white-space:pre-line;overflow-wrap:anywhere;max-height:180px;overflow-y:auto}.tip{margin-top:18px;font-size:15px;color:var(--sub)}
 @media(hover:hover){.want:hover{background:#f7f9fb}.send:not(:disabled):hover{background:#0064bd}.alt:hover{background:#e3e6ec}.x:hover{background:#f0f3f6}}
-@media(hover:hover) and (pointer:fine){.tip,.alt{display:none}#ok2{margin-top:20px}}
+@media(hover:hover) and (pointer:fine){.tip,.alt{display:none}#done .send{margin-top:20px}}
 footer{padding:22px 24px calc(30px + env(safe-area-inset-bottom))}
 .me{display:flex;align-items:center;gap:8px;width:fit-content;min-height:46px;margin:0 auto;padding:10px 20px 10px 16px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px #0a10240f,0 4px 16px #0a10241a;color:#14181f;font-size:14px;line-height:1.3;font-weight:650;letter-spacing:-.03em}
 .use{margin-top:16px;font:500 12px/1.6 var(--sys);color:#5f666f;text-align:center}.frame{display:none}
@@ -67,8 +68,8 @@ footer{padding:22px 24px calc(30px + env(safe-area-inset-bottom))}
 .intro.on{animation:none}.intro.on svg{position:absolute;width:auto;max-width:none;transform-origin:0 0}
 .intro path{stroke-dasharray:100;animation:draw 1.200s cubic-bezier(.5,0,.15,1) .1s backwards}@keyframes draw{from{stroke-dashoffset:100}}@keyframes lift{from{clip-path:inset(0)}to{clip-path:inset(0 0 100%);visibility:hidden}}
 .hold .front>:not(.mk),.hold .over,.hold .do,.hold .want{opacity:0}.front>:not(.mk),.over,.do,.want{transition:opacity .5s}
-@media(max-width:350px){.face{padding:22px 22px 20px}.mk{margin-right:-22px}h1{font-size:52px}.num{font-size:23px}.at{font-size:15px}.back h2{font-size:32px}}
-@media(max-height:620px){h1{font-size:48px}.job{margin-top:8px;font-size:17px}.num{font-size:23px}.qr{width:140px;padding:12px 12px 0}.qr svg{width:116px;height:116px}.do a,.do button{height:64px}.over{min-height:42px}.want{height:52px;margin-top:8px}}
+@media(max-width:350px){.want{font-size:15px;gap:6px}.want svg{width:18px}.do a,.do button{font-size:13px}.face{padding:22px 22px 20px}.mk{margin-right:-22px}h1{font-size:52px}.num{font-size:23px}.at{font-size:15px}.back h2{font-size:32px}}
+@media(max-height:620px){h1{font-size:48px}.job{margin-top:8px;font-size:17px}.num{font-size:23px}.qr{width:140px;padding:12px 12px 0}.qr svg{width:116px;height:116px}.do a,.do button{height:64px}.over{min-height:42px}.pair{margin-top:8px}.want{height:52px}}
 /* 넓은 화면은 구조픽 ME와 같다: 휴대폰 틀은 화면에 붙어 있고 안의 내용만 지나간다 */
 @media(min-width:540px){html{background:var(--around)}body{background:none}.page{width:480px;margin-inline:auto;overflow:clip}.intro,.over-all{width:480px;margin-inline:auto}h1{font-size:72px}.face{padding:34px 34px 32px}.mk{margin-right:-34px}.front .logo,.back .logo{width:204px}}
 @media(min-width:540px) and (min-height:600px){
@@ -98,15 +99,16 @@ footer{padding:22px 24px calc(30px + env(safe-area-inset-bottom))}
 <ul class="do" aria-label="바로 연락">
 <li><a href="tel:01065083266" data-tel data-id="b7c1e05a94d21"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.200 3.800h3.300l1.700 4.300-2.200 1.600a12.500 12.500 0 0 0 6.300 6.300l1.600-2.200 4.300 1.700v3.300a1.800 1.800 0 0 1-2 1.800C10.600 20 4 13.400 3.400 5.800a1.800 1.800 0 0 1 1.800-2z"/></svg>전화</a></li>
 <li><a href="sms:01065083266" data-sms data-id="b7c1e05a94d21"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11.500H11L6.500 20v-3.500H4z"/></svg>문자</a></li>
-<li><a href="/assets/cards/baro/dojinseong.vcf?v=__V__" download="dojinseong.vcf" id="save" data-id="b2f8d6310ac71"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.600"/><path d="M3.500 19.500c.6-3.600 3.200-5.600 6.500-5.600 1.600 0 3 .5 4.100 1.300M18 14v6M15 17h6"/></svg>저장</a></li>
+<li><a href="/assets/cards/baro/dojinseong.vcf?v=__V__" download="dojinseong.vcf" id="save" data-id="b2f8d6310ac71"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.600"/><path d="M3.500 19.500c.6-3.600 3.200-5.600 6.500-5.600 1.600 0 3 .5 4.100 1.300M18 14v6M15 17h6"/></svg>연락처 저장</a></li>
 <li><button type="button" id="share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 12.500V20h14v-7.500"/></svg><span>공유</span></button></li>
 </ul>
-<button class="want" type="button" id="want" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H4.500v14.500H19V11M10 14l.8-3L18.300 3.500l2.200 2.200L13 13.200z"/></svg>문의사항 남기기</button>
+<div class="pair"><button class="want" type="button" id="keep"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11.500l4 4 4-4M4.500 15.500V20h15v-4.500"/></svg><span>명함 저장하기</span></button>
+<button class="want" type="button" id="want" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H4.500v14.500H19V11M10 14l.8-3L18.300 3.500l2.200 2.200L13 13.200z"/></svg>문의사항 남기기</button></div>
 </main>
 <footer><a class="me" rel="nofollow" href="/api/account?mevia=baro&amp;src=profile"><img src="/brand/mark.webp?v=1" width="22" height="22" alt="">나도 무료 페이지 만들기 · 구조픽 ME</a><p class="use">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용합니다.</p></footer>
 </div>
 <div class="over-all" id="ask" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ask-t" tabindex="-1">
-<button class="x" type="button" id="x" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<button class="x" type="button" data-shut aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <div id="apply"><h2 id="ask-t">문의사항 남기기</h2><p class="lead">남겨 주시면 도진성 이사가 확인하고 연락드립니다.</p>
 <form id="f" novalidate>
 <div><label for="msg">문의 내용</label><textarea id="msg" rows="4" maxlength="500" placeholder="예: 2018년식 아반떼, 9만 km입니다. 수출 가격이 궁금합니다." aria-describedby="msg-e"></textarea><p class="err" id="msg-e"></p></div>
@@ -115,7 +117,13 @@ footer{padding:22px 24px calc(30px + env(safe-area-inset-bottom))}
 <div><div class="agree"><label><input type="checkbox" id="ok" aria-describedby="ok-e">개인정보 수집에 동의합니다</label><button type="button" id="more" aria-expanded="false" aria-controls="use">내용 보기</button></div><p id="use" hidden>받는 정보는 이름, 연락처, 문의 내용이고 문의 확인과 회신에만 씁니다. 바로수출 도진성 이사가 확인하며 접수 후 최대 30일 보관합니다. 남기신 내용은 구조픽 서버에 저장되고, 접수 알림은 SOLAPI와 카카오를 통해 전달될 수 있습니다. 중복 접수를 막기 위해 임의의 브라우저 식별자를 씁니다. 동의하지 않으셔도 전화나 문자로 문의하실 수 있습니다.</p><p class="err" id="ok-e"></p></div>
 <div><p class="err big" id="fail" role="alert"></p><button class="send" id="send">문의 보내기</button></div>
 </form></div>
-<div id="done" hidden tabindex="-1"><h2>문의를 받았습니다</h2><p class="lead"><span id="dn"></span> 님, 남겨 주신 연락처로 도진성 이사가 연락드리겠습니다.</p><p class="got" id="got"></p><p class="tip">차 사진이 있으면 문자로 함께 보내 주세요.</p><a class="alt" id="photo" href="sms:01065083266" data-id="b7c1e05a94d21">사진 문자로 보내기</a><button class="send" id="ok2" type="button">닫기</button></div>
+<div id="done" hidden tabindex="-1"><h2>문의를 받았습니다</h2><p class="lead"><span id="dn"></span> 님, 남겨 주신 연락처로 도진성 이사가 연락드리겠습니다.</p><p class="got" id="got"></p><p class="tip">차 사진이 있으면 문자로 함께 보내 주세요.</p><a class="alt" id="photo" href="sms:01065083266" data-id="b7c1e05a94d21">사진 문자로 보내기</a><button class="send" data-shut type="button">닫기</button></div>
+</div></div>
+<div class="over-all" id="pic" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pic-t" tabindex="-1">
+<button class="x" type="button" data-shut aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<h2 id="pic-t">명함 저장하기</h2><p class="lead" id="pic-s">명함을 길게 눌러 <b>이미지 저장</b>을 고르세요. 갤러리에 들어갑니다.</p>
+<img class="shot" id="shot" width="1920" height="2180" alt="도진성 이사 명함 앞면과 뒷면">
+<a class="send" id="out" href="kakaotalk://web/openExternal?url=https%3A%2F%2Fgujo.me%2Fbaro" hidden>인터넷 앱에서 열기</a>
 </div></div>
 <div class="frame" aria-hidden="true"></div>
 <script>
@@ -179,6 +187,7 @@ api('read').then(({doc})=>{
   const q=encodeURIComponent(addr);addr=l.data.address;$('addr').textContent=addr
   for(const e of all('[data-map]'))e.href=e.href.replace(q,encodeURIComponent(addr))
  }
+ if([$('n').textContent,no,addr].join()!==was||$('job').textContent!=='바로수출 이사')draw().then(b=>{photo={url:URL.createObjectURL(b),blob:b}}).catch(()=>{})
  if([$('n').textContent,no,addr].join()!==was)$('save').addEventListener('click',e=>{
   e.preventDefault();const t=s=>String(s||'').replace(/[\\;,]/g,'\\$&'),x=document.createElement('a')
   x.href=URL.createObjectURL(new Blob(['BEGIN:VCARD\r\nVERSION:3.0\r\nN:'+t($('n').textContent)+';;;;\r\nFN:'+t($('n').textContent+' ')+t($('job').textContent)+'\r\nORG:'+t(card?.data?.org||'바로수출')+'\r\nTEL;TYPE=CELL:'+digits(no)+'\r\nADR;TYPE=WORK:;;'+t(addr)+';;;;\r\nURL:'+url+'\r\nEND:VCARD\r\n'],{type:'text/vcard'}))
@@ -188,12 +197,14 @@ api('read').then(({doc})=>{
 
 
 // 문의사항 남기기. 구조픽 ME 관리자(손님)에 쌓인다. 휴대폰의 뒤로 가기로도 닫힌다
-const ask=$('ask'),rest=document.querySelector('.page'),room=()=>{const w=window.visualViewport;if(w)ask.style.setProperty('--kb',Math.max(0,innerHeight-w.height-w.offsetTop)+'px')}
-const shut=()=>{if(ask.hidden)return;ask.hidden=true;rest.inert=false;document.documentElement.style.overflow='';$('want').focus({preventScroll:true})}
+const rest=document.querySelector('.page'),room=()=>{const w=window.visualViewport;if(w)document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-w.height-w.offsetTop)+'px')}
+let now=null,from=null
+const open=(e,by)=>{now=e;from=by;e.hidden=false;rest.inert=true;document.documentElement.style.overflow='hidden';room();const t=e.firstElementChild;t.scrollTop=0;t.focus({preventScroll:true});history.pushState({ask:1},'')}
+const shut=()=>{if(!now)return;now.hidden=true;now=null;rest.inert=false;document.documentElement.style.overflow='';from.focus({preventScroll:true})}
 const close=()=>{if(history.state?.ask)history.back();else shut()}
-$('want').onclick=()=>{if(!$('done').hidden){$('done').hidden=true;$('apply').hidden=false}ask.hidden=false;rest.inert=true;document.documentElement.style.overflow='hidden';room();$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});history.pushState({ask:1},'')}
+$('want').onclick=()=>{if(!$('done').hidden){$('done').hidden=true;$('apply').hidden=false}open($('ask'),$('want'))}
 addEventListener('popstate',shut);window.visualViewport?.addEventListener('resize',room)
-$('x').onclick=$('ok2').onclick=close;ask.addEventListener('click',e=>{if(e.target===ask&&!v('msg'))close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!ask.hidden)close()})
+all('[data-shut]').forEach(e=>e.onclick=close);all('.over-all').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&(o.id!=='ask'||!v('msg')))close()}));addEventListener('keydown',e=>{if(e.key==='Escape'&&now)close()})
 if(history.state?.ask)history.replaceState(null,'')
 const wrong=(i,t)=>{$(i+'-e').textContent=t;$(i).setAttribute('aria-invalid',!!t);return !!t}
 form.addEventListener('input',e=>{if($(e.target.id+'-e'))wrong(e.target.id,'');$('fail').textContent=''})
@@ -210,6 +221,48 @@ form.addEventListener('submit',async e=>{
  }catch(x){$('fail').textContent=(x.message&&/[가-힣]/.test(x.message)?x.message:'문의를 보내지 못했습니다.')+' 급하시면 전화나 문자로 연락 주세요. '+no}
  $('send').disabled=false;$('send').textContent='문의 보내기'
 })
+// 명함 저장하기. 앞뒷면을 한 장으로 그린다. card.jpg 는 이 함수로 미리 뽑아 둔 것이고, 관리자에서 내용을 고쳤을 때만 그 자리에서 다시 그린다
+const draw=async()=>{
+ const C=document.createElement('canvas'),c=C.getContext('2d'),F=(w,n)=>w+' '+n+'px Baro,'+getComputedStyle(document.documentElement).getPropertyValue('--sys'),T=(t,x,y,w,n,color,gap=0)=>{c.font=F(w,n);c.fillStyle=color;if('letterSpacing'in c)c.letterSpacing=gap*n+'px';c.fillText(t,x,y);return x+c.measureText(t).width}
+ const get=q=>{const i=new Image();i.src=document.querySelector(q).src;return i.decode().then(()=>i)},[logo,white,yard]=await Promise.all([get('.front .logo'),get('.back .logo'),get('.ph')])
+ await Promise.all([700,600,500].map(w=>document.fonts.load(F(w,30),document.querySelector('.turn').textContent))).catch(()=>{})
+ C.width=1920;C.height=2180;c.fillStyle='#e9ecf0';c.fillRect(0,0,1920,2180)
+ const side=(y,f)=>{c.save();c.translate(60,y);c.scale(2,2);c.beginPath();if(c.roundRect)c.roundRect(0,0,900,500,20);else c.rect(0,0,900,500);c.clip();f();c.restore()}
+ side(60,()=>{
+  c.fillStyle='#fff';c.fillRect(0,0,900,500)
+  c.save();c.translate(510,44);c.scale(540/43,540/43);c.translate(-19.5,-16);c.strokeStyle='#09f';c.lineWidth=3.61;c.lineJoin='round'
+  for(const e of $('mk').querySelectorAll('g path')){c.save();if(e.hasAttribute('clip-path'))c.clip(new Path2D($('mk').querySelector('clipPath path').getAttribute('d')),'evenodd');c.stroke(new Path2D(e.getAttribute('d')));c.restore()}
+  c.restore();c.drawImage(logo,59,62,300,300*176/944)
+  const x=T($('n').textContent,62,315,700,64,'#17191c',-.045);T($('job').textContent,x+16,315,600,27,'#4a5058',-.015)
+  T(no,66,393,700,31,'#17191c',-.01);T($('addr').textContent,66,432,500,25,'#33383e',-.015)
+ })
+ side(1120,()=>{
+  const w=yard.naturalWidth,h=w*5/9;c.drawImage(yard,0,(yard.naturalHeight-h)*.4,w,h,0,0,900,500)
+  const g=c.createLinearGradient(0,0,900,0);g.addColorStop(0,'rgba(12,10,9,.9)');g.addColorStop(.46,'rgba(12,10,9,.62)');g.addColorStop(.78,'rgba(12,10,9,.12)');c.fillStyle=g;c.fillRect(0,0,900,500)
+  c.drawImage(white,58,64,300,300*108/640)
+  T($('en-n').textContent,63,306,700,46,'#fff',-.03);T('Director, used car export',64,356,500,25,'#fff',-.015);T($('intl').textContent,64,394,500,25,'#fff',-.015);T('Incheon, Korea',64,431,500,25,'#fff',-.015)
+  c.fillStyle='#fff';c.beginPath();if(c.roundRect)c.roundRect(646,216,196,226,14);else c.rect(646,216,196,226);c.fill()
+  const q=document.querySelector('.qr svg'),k=158/q.viewBox.baseVal.width;c.save();c.translate(665,235);c.scale(k,k);c.fillStyle='#17191c';c.fill(new Path2D(q.querySelector('path').getAttribute('d')));c.restore()
+  c.textAlign='center';T('gujo.me/baro',744,424,700,21,'#17191c',-.02);c.textAlign='left'
+ })
+ return new Promise((ok,no)=>C.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.92))
+}
+window.gpCardPicture=draw
+let photo={url:'/assets/cards/baro/card.jpg?v=__V__',blob:null}
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,inside=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua),nameOf=()=>$('n').textContent+' 명함.jpg'
+const ready=async()=>{if(!photo.blob)try{const r=await fetch(photo.url);if(r.ok)photo.blob=await r.blob()}catch{}}
+if(ios)setTimeout(ready,3500)
+const show=()=>{$('shot').src=photo.url;$('out').hidden=!/KAKAOTALK/i.test(ua);open($('pic'),$('keep'))}
+$('keep').onclick=async()=>{
+ // 아이폰은 공유 창의 '이미지 저장'으로 사진에 들어간다. 사진을 미리 받아 두어야 누르는 순간 창이 열린다
+ if(ios&&photo.blob){
+  const f=new File([photo.blob],nameOf(),{type:'image/jpeg'})
+  if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+ }
+ if(ios||inside)return show()
+ const a=document.createElement('a'),b=$('keep').lastElementChild;a.href=photo.url;a.download=nameOf();document.body.append(a);a.click();a.remove()
+ b.textContent='저장했습니다';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='명함 저장하기',2600)
+}
 const tell=t=>{const b=$('share').lastElementChild;b.textContent=t;clearTimeout(tell.t);tell.t=setTimeout(()=>b.textContent='공유',2400)}
 $('share').onclick=async()=>{
  if(navigator.share)try{return await navigator.share({title:document.title,text:'바로수출 도진성 이사 명함',url})}catch(e){if(e.name==='AbortError')return}
