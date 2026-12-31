@@ -59,31 +59,31 @@
 **1. 홈페이지 만들기**
 
 ```html
-<a href="https://gujo.me/maker.html#/new" target="_blank"><img src="https://cdn.jsdelivr.net/gh/41571306asas-afk/gujopick@31df7358da1becb9e4bfc8f7849ca1f50cb7ac3f/gujopick/buttons/w1.png" width="170" border="0"></a>
+<a href="https://gujo.me/maker.html#/new" target="_blank"><img src="https://gujo.me/nb/w1.png" width="170" border="0"></a>
 ```
 
 **2. 견본 둘러보기**
 
 ```html
-<a href="https://gujo.me/examples" target="_blank"><img src="https://cdn.jsdelivr.net/gh/41571306asas-afk/gujopick@31df7358da1becb9e4bfc8f7849ca1f50cb7ac3f/gujopick/buttons/w2.png" width="170" border="0"></a>
+<a href="https://gujo.me/examples" target="_blank"><img src="https://gujo.me/nb/w2.png" width="170" border="0"></a>
 ```
 
 **3. 가격 보기**
 
 ```html
-<a href="https://gujo.me/pricing" target="_blank"><img src="https://cdn.jsdelivr.net/gh/41571306asas-afk/gujopick@31df7358da1becb9e4bfc8f7849ca1f50cb7ac3f/gujopick/buttons/w3.png" width="170" border="0"></a>
+<a href="https://gujo.me/pricing" target="_blank"><img src="https://gujo.me/nb/w3.png" width="170" border="0"></a>
 ```
 
 **4. 구조픽 ME**
 
 ```html
-<a href="https://me.gujo.me" target="_blank"><img src="https://cdn.jsdelivr.net/gh/41571306asas-afk/gujopick@31df7358da1becb9e4bfc8f7849ca1f50cb7ac3f/gujopick/buttons/w4.png" width="170" border="0"></a>
+<a href="https://me.gujo.me" target="_blank"><img src="https://gujo.me/nb/w4.png" width="170" border="0"></a>
 ```
 
 **5. 상담 문의**
 
 ```html
-<a href="https://gujo.me/contact" target="_blank"><img src="https://cdn.jsdelivr.net/gh/41571306asas-afk/gujopick@31df7358da1becb9e4bfc8f7849ca1f50cb7ac3f/gujopick/buttons/w5.png" width="170" border="0"></a>
+<a href="https://gujo.me/contact" target="_blank"><img src="https://gujo.me/nb/w5.png" width="170" border="0"></a>
 ```
 
 ## 5. 글
