@@ -18,23 +18,52 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
  const strokes=w=>{const out=[];let done='';for(const c of w){const n=c.charCodeAt(0)-0xac00;if(n>=0&&n<11172){out.push(done+CHO[Math.floor(n/588)]);if(n%28)out.push(done+String.fromCharCode(0xac00+n-n%28))}done+=c;out.push(done)}return out}
  const nap=ms=>new Promise(r=>setTimeout(r,ms))
  async function spell(put,from,to,ok=()=>true){for(let n=from.length;n>0;n--){if(!ok())return false;put(from.slice(0,n-1));await nap(34)}for(const x of strokes(to)){if(!ok())return false;put(x);await nap(52)}return true}
- const seen=(el,fn)=>{let on=false;new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!el.dataset.go){el.dataset.go=1;fn(()=>on&&!document.hidden)}},{rootMargin:'80px'}).observe(el)}
- // 아래쪽 설명 그림: 말하듯 적는 칸, 간판이 바뀌는 가게, 눌러 고치는 화면
- function how(root){
-  if(!still)$$('[data-type]',root).forEach(el=>seen(el,async on=>{
-   const list=el.dataset.type.split('|'),pics=$$('img',el.closest('[data-turn]')||document.createElement('i'));let i=0
-   for(;;){await nap(2600);while(!on())await nap(400);const n=(i+1)%list.length;const typing=spell(x=>el.textContent=x,list[i],list[n]);if(pics.length){await nap(620);pics.forEach((p,k)=>p.classList.toggle('on',k===n))}await typing;i=n}
-  }))
-  $$('[data-edit]',root).forEach(box=>seen(box,async on=>{
-   try{
-    const m=await live(),[d]=await m.designs('횟집',1),f=fitted(box,box.clientWidth<420?620:900),ok=wait(f,500);f.title='글자를 고치는 화면';f.srcdoc=d.html;box.append(f);await ok
-    const h=f.contentDocument.querySelector('h1');if(!h)return;const first=h.textContent.replace(/\s+/g,' ').trim();h.textContent=first
-    const sel=document.createElement('div');sel.className='sel';sel.innerHTML='<b>글자 고치기</b>';box.append(sel);f.classList.add('on')
-    const fit=()=>{const k=box.clientWidth/parseFloat(f.style.width),r=h.getBoundingClientRect(),g=f.contentDocument.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect(),w=Math.max(t.width,120);Object.assign(sel.style,{left:(r.left*k-10)+'px',top:(r.top*k-8)+'px',width:(Math.min(w,r.width)*k+20)+'px',height:(Math.max(t.height,r.height)*k+16)+'px'})}
-    const words=[first,'방어가 제철입니다','회 한 접시, 매운탕까지'];h.style.whiteSpace='nowrap';h.style.fontSize=Math.min(parseFloat(getComputedStyle(h).fontSize),46)+'px';let i=0;fit();if(still)return sel.classList.add('on')
-    for(;;){await nap(1500);while(!on())await nap(400);sel.classList.add('on');await nap(700);const n=(i+1)%words.length;await spell(x=>{h.textContent=x||'\u200b';fit()},words[i],words[n]);i=n;await nap(500);sel.classList.remove('on');await nap(1300)}
-   }catch{}
-  }))
+ // 만드는 순서: 부채처럼 펼친 카드 세 장. 가운데 카드가 할 일을 보여 주고 나면 다음 장을 뽑아 앞에 놓는다. 만지는 순간부터는 손님이 넘긴다
+ function fan(root){
+  const box=$('.mf-c',root),C=$$(':scope>div',box),B=$$('.mf-t button',root),n=C.length,A=1.6;let at=0,run=0,hand=false,left=n*2,eye=false,say=-1,z=0
+  const set=()=>C.forEach((c,i)=>{const p=(i-at+n)%n;c.style.setProperty('--p',p>1?-1:p)}),on=()=>eye&&!document.hidden,ripe=async ms=>{await nap(ms);while(!on())await nap(300)}
+  const go=i=>{
+   if(i===at)return;const el=C[i],old=C[at],p=+el.style.getPropertyValue('--p');at=i;clearTimeout(z);C.forEach(c=>{c.classList.remove('up');c.getAnimations().forEach(a=>a instanceof CSSTransition||a.cancel())})
+   B.forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));const lift=()=>{old.classList.remove('top');el.classList.add('top')}
+   if(still)lift();else{const a=parseFloat(getComputedStyle(box).getPropertyValue('--a'));C.forEach(c=>c===old||c===el||c.classList.remove('top'));el.animate([{transform:`rotate(${p*a}deg)`,easing:'cubic-bezier(.3,0,.3,1)'},{transform:`rotate(${p*a*A}deg) translateY(-3%)`,offset:.36,easing:'cubic-bezier(.3,.1,.2,1)'},{transform:'rotate(0deg)'}],{duration:820});z=setTimeout(lift,300)}
+   set();play()
+  }
+  // 1장: 말하듯 적으면 지역과 업종을 알아듣는다
+  const k1=C[0],line=$('span',k1),tags=$('div',k1),list=line.dataset.say.split('|'),pics=$$('img',k1)
+  const talk=async ok=>{
+   const k=say=(say+1)%list.length,[where,what]=list[k].split(' ');tags.classList.remove('on')
+   if(!await spell(x=>line.textContent=x,line.textContent,list[k],ok))return
+   await nap(260);if(!ok())return;tags.innerHTML='<b></b><b></b>';tags.children[0].textContent=where.replace(/에서$/,'');tags.children[1].textContent=what;tags.getBoundingClientRect();tags.classList.add('on');pics.forEach((x,m)=>x.classList.toggle('on',m===k));await ripe(1700)
+  }
+  // 2장: 시안을 훑어보다 하나를 고른다
+  const k2=C[1],shots=$$('img',k2),mark=k=>shots.forEach((x,m)=>x.classList.toggle('on',m===k))
+  const choose=async ok=>{mark(-1);k2.classList.add('go');await ripe(900);for(const k of [1,3,4]){if(!ok())return;mark(k);await ripe(k===4?2100:620)}}
+  // 3장: 제목을 눌러 고친다. 만들기 화면과 같은 코드로 만든 실제 시안이다
+  const k3=C[2];let page=null,word=0
+  const open=()=>page??=(async()=>{
+   const m=await live(),[d]=await m.designs('횟집',1),f=fitted(k3,390),ok=wait(f,500);f.title='글자를 고치는 화면';f.srcdoc=d.html;k3.append(f);await ok
+   const h=f.contentDocument.querySelector('h1'),first=h.textContent.replace(/\s+/g,' ').trim(),sel=document.createElement('div');h.textContent=first;sel.className='sel';sel.innerHTML='<b>글자 고치기</b>';k3.append(sel)
+   h.style.whiteSpace='nowrap';h.style.fontSize=Math.min(parseFloat(getComputedStyle(h).fontSize),40)+'px'
+   const fit=()=>{const k=k3.clientWidth/390,r=h.getBoundingClientRect(),g=f.contentDocument.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect(),w=Math.max(t.width,120);Object.assign(sel.style,{left:(r.left*k-7)+'px',top:(r.top*k-6)+'px',width:(Math.min(w,r.width)*k+14)+'px',height:(Math.max(t.height,r.height)*k+12)+'px'})}
+   fit();f.classList.add('on');return {h,sel,fit,words:[first,'방어가 제철입니다','회 한 접시 드세요']}
+  })().catch(()=>null)
+  const edit=async ok=>{
+   const p=await Promise.race([open(),nap(4000)]);await ripe(700);if(!ok())return;if(!p)return ripe(1800)
+   const {h,sel,fit,words}=p;fit();sel.classList.add('on');await ripe(650);const k=(word+1)%words.length;if(ok()&&await spell(x=>{h.textContent=x||'\u200b';fit()},words[word],words[k]))word=k;else{h.textContent=words[word];fit()}
+   await nap(500);sel.classList.remove('on');await ripe(1200)
+  }
+  async function play(){
+   const t=++run,ok=()=>t===run;if(C[1]!==C[at])k2.classList.remove('go');if(still)return;await ripe(at?820:420)
+   while(ok()){await [talk,choose,edit][at](ok);if(!ok())return;if(!hand&&left-->0)return go((at+1)%n);await ripe(900)}
+  }
+  const take=i=>{hand=true;go((i+n)%n)};B.forEach((b,i)=>b.onclick=()=>take(i));C.forEach((c,i)=>c.onclick=()=>moved||take(i))
+  // 옆으로 밀어 넘긴다
+  let from=null,moved=false;box.onpointerdown=e=>{from=e.clientX;moved=false;if(e.pointerType==='mouse')e.preventDefault()}
+  addEventListener('pointermove',e=>{if(from===null)return;const d=e.clientX-from;if(Math.abs(d)>6)moved=true;C[at].style.translate=d*.45+'px'})
+  const end=e=>{if(from===null)return;const d=e.type==='pointerup'?e.clientX-from:0;from=null;C[at].style.translate='';if(Math.abs(d)>34)take(at+(d<0?1:-1))};addEventListener('pointerup',end);addEventListener('pointercancel',end)
+  C[0].classList.add('top');if(!still){box.classList.add('shut');line.textContent='';tags.classList.remove('on')}
+  new IntersectionObserver(([e])=>{eye=e.isIntersecting},{threshold:.35}).observe(box)
+  new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();box.classList.remove('shut');open();play()},{threshold:.35}).observe(box)
  }
 
  // ---- 첫 화면: 적은 업종으로 화면 색과 시안이 통째로 바뀐다
@@ -105,7 +134,7 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
     if(this.isConnected&&y<24)bar.dataset.clear='dark';else delete bar.dataset.clear
    }
    addEventListener('scroll',tone,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t)
-   one(this);how(this);shelf(this);tone()
+   one(this);fan(this);shelf(this);tone()
   }
   disconnectedCallback(){setTimeout(()=>{document.body.classList.remove('mk-top');const b=document.querySelector('gp-header');if(b)delete b.dataset.clear},0)}
  }
