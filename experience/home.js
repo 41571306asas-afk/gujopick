@@ -89,6 +89,9 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
   return stop
  }
 
+ // 웹플랫폼: 이름을 누르면 그 설명과 화면만 보인다
+ function shelf(root){const names=$$('.mp-l button',root),views=$$('.mp-v a',root);names.forEach((b,i)=>b.onclick=()=>{names.forEach((x,n)=>x.setAttribute('aria-expanded',n===i));views.forEach((x,n)=>x.classList.toggle('on',n===i));if(innerWidth<1001)b.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest',inline:'center'})})}
+
  class Make extends HTMLElement{
   connectedCallback(){
    if(this.ready)return;this.ready=true
@@ -102,7 +105,7 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
     if(this.isConnected&&y<24)bar.dataset.clear='dark';else delete bar.dataset.clear
    }
    addEventListener('scroll',tone,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(tone,50));for(const t of [0,300,1200])setTimeout(tone,t)
-   one(this);how(this);tone()
+   one(this);how(this);shelf(this);tone()
   }
   disconnectedCallback(){setTimeout(()=>{document.body.classList.remove('mk-top');const b=document.querySelector('gp-header');if(b)delete b.dataset.clear},0)}
  }
