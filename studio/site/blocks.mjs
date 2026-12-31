@@ -72,7 +72,7 @@ const PATHS={left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',find:'M10.5 4a6.5 6.5 0 
 export const icon=k=>`<svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`
 // 참고한 화면의 제목 버릇: 위의 작은 이름표, 마지막 낱말만 대표색
 const TAG={items:'{items}',price:'{price}',steps:'{steps}',gallery:'{gallery}',board:'{items}',feats:'{shop}',faq:'궁금한 점',inquiry:'{inquiry}',visit:'{visit}'}
-const lit=(c,on,h)=>on&&!c.edit?h.replace(/([^<>\n]+)(<\/h[12]>)/,(_,t,end)=>{const w=t.trim().split(/\s+/),all=w.length>2&&/<br>[^<>\n]+<\/h[12]>/.test(h),k=all?0:t.trimEnd().lastIndexOf(w.at(-1));return `${t.slice(0,k)}<em class="hl">${t.slice(k)}</em>${end}`}):h
+const lit=(c,on,h)=>on?h.replace(/([^<>\n]+)(<\/h[12]>)/,(_,t,end)=>{const w=t.trim().split(/\s+/),all=w.length>2&&/<br>[^<>\n]+<\/h[12]>/.test(h),k=all?0:t.trimEnd().lastIndexOf(w.at(-1));return `${t.slice(0,k)}<em class="hl">${t.slice(k)}</em>${end}`}):h
 const chip=(c,s)=>s.x?.g&&TAG[s.type]?`<span class="chip">${esc(fill(TAG[s.type],c.w))}</span>`:''
 const head=(c,s,cls='')=>`<header class="head ${cls}">${chip(c,s)}${lit(c,s.x?.h,f(c,s,'title',{tag:'h2'}))}${blocks[s.type].fields.body?f(c,s,'body',{cls:'lead'}):''}</header>`
 const row=(c,key,i,k,o={})=>{const spec=LISTS[key].fields[k];return text(c,`d.${key}.${i}.${k}`,c.doc.data[key][i][k],{max:spec[1],ph:spec[0],...o})}
@@ -298,6 +298,9 @@ function items(c,s,mode){
 function gallery(c,s,mode){
  return `${open(s,'gallery gallery-'+mode)}<div class="wrap">${head(c,s)}</div><ul class="shots" tabindex="0">${c.doc.data.gallery.map((x,i)=>`<li>${pic(c,`d.gallery.${i}.image`,x.image,{ratio:'4:3',alt:x.title||'{shop} 사진'})}${row(c,'gallery',i,'title',{tag:'span'})}</li>`).join('')}</ul></section>`
 }
+// 편집 화면에 보이는 구역 이름. 같은 블록이라도 모양이 전혀 다르면 다르게 부른다
+const SHOWN={'banner/cut':'둥근 배너','banner/twin':'두 갈래 안내','board/words':'흐르는 이름 띠','items/roll':'위로 도는 목록'}
+export const nameOf=s=>SHOWN[s.type+'/'+s.variant]||blocks[s.type].label
 // 내용이 없으면 공개 화면에서 숨기는 섹션. 후기·담당자를 임의로 만들지 않기 위한 규칙이다.
 export const isEmpty=(doc,s)=>{const k=s.type==='banner'&&s.variant==='slides'?'banners':blocks[s.type].list;if(s.type==='branches'&&!doc.data.branches.length)return !doc.info.address;return !!k&&!doc.data[k].length||s.type==='video'&&!s.d.url}
 export function renderSection(c,s){

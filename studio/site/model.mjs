@@ -35,7 +35,7 @@ export const LISTS={
  steps:{label:'진행 과정',max:LIMITS.steps,fields:{title:['단계',26,1],body:['설명',110]}},
  gallery:{label:'갤러리',max:LIMITS.gallery,fields:{image:['사진','4:3'],title:['제목',40],desc:['짧은 설명',60]}},
  compare:{label:'전후 비교',max:8,fields:{before:['전','4:3'],after:['후','4:3'],title:['설명',40]}},
- banners:{label:'첫 화면 추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
+ banners:{label:'추가 배너',max:LIMITS.banners,fields:{title:['큰 문구',44,1],small:['작은 문구',40],image:['사진','4:3']}},
  deals:{label:'거래 내역',max:LIMITS.deals,fields:{name:['제품',40,1],price:['금액',24],date:['날짜',12],note:['짧은 설명',30],image:['사진','1:1']}},
  branches:{label:'지점',max:LIMITS.branches,fields:{name:['지점 이름',30,1],group:['지역',12],address:['주소',120],phone:['전화',18],hours:['영업시간',60],note:['안내',40],image:['사진','4:3']}},
  stats:{label:'숫자',max:LIMITS.stats,fields:{value:['숫자',14,1],label:['설명',24],note:['덧붙임',40]}},
