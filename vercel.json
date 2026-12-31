@@ -16,6 +16,10 @@
     {
       "path": "/api/hub?tick=1",
       "schedule": "5 15 * * *"
+    },
+    {
+      "path": "/api/blog?ping=1",
+      "schedule": "5 2,5,8,11,23 * * *"
     }
   ],
   "framework": null,
@@ -1118,6 +1122,42 @@
       "destination": "/portfolio.html"
     },
     {
+      "source": "/homepage/:slug",
+      "destination": "/homepage/:slug.html"
+    },
+    {
+      "source": "/homepage-maker",
+      "destination": "/homepage-maker.html"
+    },
+    {
+      "source": "/ai-homepage",
+      "destination": "/ai-homepage.html"
+    },
+    {
+      "source": "/video-making",
+      "destination": "/video-making.html"
+    },
+    {
+      "source": "/platform-making",
+      "destination": "/platform-making.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/rss.xml",
+      "destination": "/api/blog?file=rss"
+    },
+    {
+      "source": "/blog-sitemap.xml",
+      "destination": "/api/blog?file=sitemap"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
       "source": "/insights",
       "destination": "/insights.html"
     },
@@ -1126,7 +1166,7 @@
       "destination": "/insights/:slug.html"
     },
     {
-      "source": "/:handle((?!(?:404|500|about|account|ad|admin|api|app|assets|auth|bakery-homepage|bar-homepage|bike|billing|blog|cafe-homepage|callback|checkout|company-homepage|contact|customer-host|dashboard|db|dealer|design|diagnosis|dm|easy-web-design|editor|examples|experience|faq|favicon|gp-kakao|gp-seoul|guide|gym-homepage|hair-salon-homepage|help|homepage-checklist|index|industry-homepage|insights|landing-page-design|legal|llms|login|logos|logout|manifest|me|me-assets|me-home|me-service|me-sitemap|menu-examples|menu-layouts|menu-photo|menu-photo-ui|nail-salon-homepage|oauth|order|originals|pay|payment|pension|pension-homepage|photo|pilates-homepage|portfolio|pricing|privacy|profile|profile-link-design|public|qa|register|restaurant-homepage|robots|sales|samples|search|seo|services|settings|shop|signup|site|site-cards|site-making|sitemap|static|stay|studio|styles|supabase|supercar-homepage|support|templates|terms|test|tests|tm|used-car-homepage|verify|wear|web-design|web-design-cost|web-making|www)(?:/|$))[a-z0-9가-힣][a-z0-9가-힣_-]{1,19})",
+      "source": "/:handle((?!(?:404|500|about|account|ad|admin|ai-homepage|api|app|assets|auth|bakery-homepage|bar-homepage|bike|billing|blog|cafe-homepage|callback|checkout|company-homepage|contact|customer-host|dashboard|db|dealer|design|diagnosis|dm|easy-web-design|editor|examples|experience|faq|favicon|gp-kakao|gp-seoul|guide|gym-homepage|hair-salon-homepage|help|homepage|homepage-checklist|homepage-maker|index|industry-homepage|insights|landing-page-design|legal|llms|login|logos|logout|manifest|me|me-assets|me-home|me-service|me-sitemap|menu-examples|menu-layouts|menu-photo|menu-photo-ui|nail-salon-homepage|oauth|order|originals|pay|payment|pension|pension-homepage|photo|pilates-homepage|platform-making|portfolio|pricing|privacy|profile|profile-link-design|public|qa|register|restaurant-homepage|robots|sales|samples|search|seo|services|settings|shop|signup|site|site-cards|site-making|sitemap|static|stay|studio|styles|supabase|supercar-homepage|support|templates|terms|test|tests|tm|used-car-homepage|verify|video-making|wear|web-design|web-design-cost|web-making|www)(?:/|$))[a-z0-9가-힣][a-z0-9가-힣_-]{1,19})",
       "has": [
         {
           "type": "host",
@@ -1166,6 +1206,10 @@
     "api/hub.js": {
       "maxDuration": 120,
       "includeFiles": "{originals/dist/*.json,originals/auto/*.json}"
+    },
+    "api/blog.js": {
+      "maxDuration": 60,
+      "includeFiles": "originals/dist/*.json"
     }
   },
   "headers": [

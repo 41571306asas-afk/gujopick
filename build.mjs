@@ -612,6 +612,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/renew-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/blog.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/paper.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
@@ -632,8 +633,11 @@ const botFile='public/robots.txt'
 if(fs.existsSync(botFile)&&!read(botFile).includes('/me-sitemap.xml'))fs.appendFileSync(botFile,'\nSitemap: https://gujo.me/me-sitemap.xml\n')
 execFileSync(process.execPath,['qa/me-growth.mjs'],{stdio:'inherit',timeout:25000})
 
+// 견본 화면마다 업종 이름에 맞는 제목, 설명, 구조화 정보를 붙이고 검색에 열어 둔다(seo/demos.mjs)
+;(await import('./seo/demos.mjs')).installDemos()
 await import('./seo/service-client.mjs')
 await import('./seo/service-domains-build.mjs')
+await import('./seo/changed.mjs')
 
 execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})
