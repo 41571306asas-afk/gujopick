@@ -16,7 +16,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/cards/baro/font.woff2?v=__V__">
 <style>
 @font-face{font-family:Baro;src:url(/assets/cards/baro/font.woff2?v=__V__) format("woff2");font-weight:500 700;font-display:swap}
-:root{--ink:#17191c;--sub:#4a5058;--blue:#0074d9;--line:#dde1e6;--yard:#1c1816;--rule:#6b645e;--pad:24px;--sys:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+:root{--ink:#17191c;--sub:#4a5058;--blue:#0074d9;--line:#dde1e6;--yard:#1c1816;--rule:#6b645e;--around:#0061b8;--rim:#3d97e6;--pad:24px;--sys:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.6 Baro,var(--sys);word-break:keep-all;-webkit-font-smoothing:antialiased}
@@ -51,24 +51,26 @@ footer{padding-block:52px calc(34px + env(safe-area-inset-bottom))}footer>.w>img
 .share{display:block;width:100%;height:60px;margin-top:30px;border:1px solid var(--ink);background:#fff;font-weight:600;cursor:pointer}
 .me{display:flex;align-items:center;gap:8px;width:fit-content;min-height:46px;margin:44px auto 0;padding:10px 20px 10px 16px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px #0a10240f,0 4px 16px #0a10241a;color:#14181f;font-size:14px;line-height:1.3;font-weight:650;letter-spacing:-.03em}
 @media(hover:hover){.call a:hover,.two a:hover,.copy:hover,.share:hover{background:#f0f3f6}.call li:first-child a:hover{background:#0064bd}.send:hover{background:#e8ecf0}.en li a:hover{text-decoration:underline;text-underline-offset:5px}}
-@media(min-width:860px){
-:root{--pad:40px}h2{font-size:46px;line-height:1.2}.hero{min-height:600px}.hero picture img{object-position:50% 30%;transform-origin:18% 52%}.top{top:36px}.top img{width:224px}.top a{font-size:18px}h1{font-size:148px;margin-left:-8px}.who{bottom:52px}.who p{font-size:28px}.who p+p{font-size:20px}
-.no{display:inline;margin-left:6px}.call a{font-size:19px}.call li:first-child a{font-size:20px}
-.say{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;padding-block:120px}.say h2{font-size:64px;line-height:1.16}.say p{font-size:20px}.say svg{margin:0}
-.ask{padding-block:110px}.ask form{grid-template-columns:1fr 1fr;gap:34px 72px;align-items:start;margin-top:56px}.fields{display:grid;gap:34px}.msg{margin:0 0 0 44px;font-size:19px;padding:26px 30px}
-.way{display:grid;grid-template-columns:1fr 1fr;gap:72px;padding-block:110px}.way address{font-size:28px}.way p{font-size:18px}.two{margin-top:0}.two>*,.copy{height:72px;font-size:18px}
-.en{padding-block:110px}.en .w{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end}.en h2{font-size:64px;line-height:1.05}.en li a{height:88px;font-size:26px}
-footer .row{display:flex;justify-content:space-between;align-items:center}footer .row img{width:300px;height:auto;margin-left:-8px}.share{width:280px;margin:0}
+.fields{display:grid;gap:26px}footer .row img{width:236px;height:auto;margin-left:-6px}.frame{display:none}
+/* 넓은 화면은 구조픽 ME와 같다: 휴대폰 틀은 화면에 붙어 있고 안의 내용만 지나간다 */
+@media(min-width:540px){
+html{background:var(--around)}body{background:none}.page{width:480px;margin-inline:auto;background:#fff;overflow:clip}
+.call ul{grid-template-columns:2fr 1fr 1fr}.no{display:inline}.call li:first-child a{font-size:17px}
 }
-@media(max-width:859px){.fields{display:grid;gap:26px}footer .row img{width:236px;height:auto;margin-left:-6px}}
+@media(min-width:540px) and (min-height:500px){
+html{scroll-padding-top:104px}.page{margin-block:32px;min-height:calc(100vh - 64px)}.hero{height:calc(100vh - 136px)}.call{top:32px}
+.frame{display:block;position:fixed;z-index:9;inset:32px 0;width:480px;margin:auto;border-radius:48px;pointer-events:none;box-shadow:0 0 0 12px var(--rim),0 20px 65px 12px #0003,0 0 0 200vmax var(--around)}
+.frame:before,.frame:after{content:"";position:absolute;left:0;right:0;height:32px;pointer-events:auto}.frame:before{bottom:100%}.frame:after{top:100%}
+}
 @media(max-width:350px){h1{font-size:64px}.say h2{font-size:33px}h2{font-size:28px}.call a{gap:5px;font-size:16px}.en li a{font-size:19px}.pick label{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero picture img{animation:none}.say.go path{transition:none}}
-@media print{.call{position:static}}
+@media print{.call{position:static}.frame{display:none}}
 </style>
 </head>
 <body>
+<div class="page">
 <header class="hero">
-<picture><source media="(min-width:860px)" srcset="/assets/cards/baro/hero-w.webp?v=__V__"><img src="/assets/cards/baro/hero-m.webp?v=__V__" alt="차량 수백 대가 줄지어 선 야적장을 위에서 본 사진" fetchpriority="high"></picture>
+<picture><img src="/assets/cards/baro/hero-m.webp?v=__V__" alt="차량 수백 대가 줄지어 선 야적장을 위에서 본 사진" fetchpriority="high"></picture>
 <div class="top"><div class="w"><img src="/assets/cards/baro/logo-white.png?v=__V__" width="640" height="108" alt="바로중고차수출"><a href="#en" lang="en">English</a></div></div>
 <div class="who"><div class="w"><h1>도진성</h1><div><p>바로수출 이사</p><p>중고차 수출, 인천</p></div></div></div>
 </header>
@@ -97,6 +99,8 @@ footer .row{display:flex;justify-content:space-between;align-items:center}footer
 </main>
 <footer><div class="w"><div class="row"><img src="/assets/cards/baro/logo.png?v=__V__" width="944" height="176" alt="바로중고차수출, Best Auto Return Opportunity"><button class="share" type="button" id="share">명함 공유하기</button></div>
 <a class="me" rel="nofollow" href="/api/account?mevia=baro&amp;src=profile"><img src="/brand/mark.webp?v=1" width="22" height="22" alt="">나도 무료 페이지 만들기 · 구조픽 ME</a></div></footer>
+</div>
+<div class="frame" aria-hidden="true"></div>
 <script>
 {
 const $=i=>document.getElementById(i),form=$('f'),url='https://gujo.me/baro'
