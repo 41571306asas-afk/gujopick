@@ -35,7 +35,7 @@ section{background:#fff;margin-top:10px;padding:10px 0}h2{padding:14px 24px 6px;
 .sk{display:block;border-radius:8px;background:#e9edf2}
 /* 로그인 전. 구조픽 ME의 커버 모양처럼 배너에 동그란 프로필이 걸친다 */
 .out{display:flex;flex-direction:column;align-items:center;min-height:100svh;background:#fff;padding:0 24px calc(18px + env(safe-area-inset-bottom));text-align:center}.out>div{width:100%;max-width:400px}
-.cover{align-self:stretch;flex:none;height:clamp(150px,27svh,240px);margin:0 -24px;background:#2459dc center/cover}.face{flex:none;width:124px;height:124px;margin:-62px 0 20px;border-radius:50%;box-shadow:0 0 0 5px #fff}
+.cover{align-self:stretch;flex:none;height:clamp(150px,27svh,240px);margin:0 -24px;background:#eff1f4 center/cover}.face{flex:none;width:124px;height:124px;margin:-62px 0 20px;border-radius:50%;box-shadow:0 0 0 5px #fff,0 10px 30px 4px #2a3a5524}
 .out h1{font-size:29px;line-height:1.32;font-weight:760;letter-spacing:-.045em}.out p{text-wrap:balance;margin:9px 0 30px;font-size:17px;color:#5b6573}.out .b+.b{margin-top:10px}.out .end{margin-top:auto;padding-top:20px}
 .join{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;color:#5b6573;font-size:15.5px}.join a{display:inline-flex;align-items:center;min-height:48px;color:#1b5fe0;font-weight:680}.err{margin:12px 0 0!important;font-size:15px!important;color:#c8371f!important;font-weight:600}.err:empty{display:none}
 /* 옆에서 들어오는 화면 */
