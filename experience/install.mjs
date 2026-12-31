@@ -1,6 +1,7 @@
 import {standaloneSamples} from '../portfolio/sample-pages.mjs'
 import {loopSources} from './loop.mjs'
 import {live,LIVE,tradeCount} from './live.mjs'
+import {homeShelf} from '../hub/site/shelf.mjs'
 import fs from 'node:fs'
 import {links as brandLinks} from '../brand/install.mjs'
 import {createHash} from 'node:crypto'
@@ -13,7 +14,7 @@ function swap(a,b){
  js=js.replace(a,()=>b)
 }
 swap('className:"sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 pt-safe backdrop-blur"','className:"gp-bar"')
-const hero=read('experience/hero.html'),care=read('experience/film.html')
+const hero=read('experience/hero.html').replace('<!--웹플랫폼-->',()=>homeShelf()),care=read('experience/film.html')
 const made=live('public')
 const a=js.indexOf('n("div",{className:`${tr} grid items-center gap-8 pb-8 pt-8')
 const b=js.indexOf('s("div",{className:tr,children:s("dl"',a)

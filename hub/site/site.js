@@ -14,6 +14,8 @@ const read=()=>({kind:f.kind.value,name:f.name.value.trim(),slug:f.slug.value.tr
 try{const d=JSON.parse(sessionStorage.getItem(SAVE)||'null');if(d){for(const k of ['name','slug','owner','phone'])f.elements[k].value=d[k]||'';if(d.kind)f.elements.kind.value=d.kind;f.agree.checked=!!d.agree}}catch{}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;f.elements.kind.value=b.dataset.kind;keep();$('#make').scrollIntoView();setTimeout(()=>f.elements.name.focus({preventScroll:true}),500)})
 const err=m=>{$('.err').textContent=m;if(m)$('.err').scrollIntoView({block:'center',behavior:'smooth'})},note=(t,c)=>{const p=$('#slugs');p.textContent=t;p.className=c}
+// 다른 화면에서 종류를 고르고 온 경우(#make-dent)
+{const k=(/^#make-([a-z]+)$/.exec(location.hash)||[])[1];if(k&&K.some(x=>x[0]===k)){f.elements.kind.value=k;keep();history.replaceState(null,'','#make');addEventListener('load',()=>$('#make').scrollIntoView({behavior:'instant'}))}}
 let timer
 f.addEventListener('input',e=>{keep();$('.err').textContent='';if(e.target.name==='slug'){clearTimeout(timer);const s=f.slug.value.trim();if(!s)return note('한글, 영문, 숫자로 정해요. 나중에 바꿀 수 있어요.','');timer=setTimeout(()=>api({op:'slugFree',slug:s}).then(r=>{if(f.slug.value.trim()===s)note(r.ok?'쓸 수 있는 주소예요.':r.why,r.ok?'ok':'no')}).catch(()=>{}),350)}})
 // 미리보기 배포에서는 시험용 계정으로 바로 들어간다. 운영 서버는 이 요청을 받지 않는다
