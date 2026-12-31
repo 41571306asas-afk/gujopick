@@ -781,7 +781,8 @@ void main(){vec4 t=vec4(0.);if(B.x>.002){for(int i=0;i<13;i++)t+=tex(v+vec2((flo
  const shot=k=>{const M=(x,m)=>((x%m)+m)%m;if(!round){const l=looks[M(k,n)];return {f:Ph[l.f],k:l.k}}
   const i=Math.floor(k/4),r=M(k,4),A=looks[M(i,n)],B=looks[M(i+1,n)],pick=(l,s,flip)=>({f:Ph[l[s]]||null,k:l.k,flip,l,s})
   if(!r)return pick(A,'f');if(r===1)return pick(A,'s').f?pick(A,'s'):pick(A,'f');if(r===2)return pick(B,'b').f?pick(B,'b'):pick(A,'b').f?pick(A,'b'):pick(B,'f');return pick(B,'s').f?pick(B,'s',true):pick(B,'f')}
- const step=round?4:1,arc=round?Math.PI/2:Math.PI
+ // 사람이 도는 각도: 손끝을 따라 도는 만큼(NEAR)과 새 자세가 돌아 들어오기 시작하는 각도(FAR)
+ const step=round?4:1,NEAR=.42,FAR=round?.6:.8;let pose=null,yaw=0,vy=0,hop=0
  S.loop((dt,t)=>{
   if(!Ph[looks[0].f]){gl.clearColor(...c3('#f3f1ec'),1);gl.clear(gl.COLOR_BUFFER_BIT);return}
   born=Math.min(1,born+dt*1.4);const was=th;let fade=dt;if(hold){[th,v,t]=hold;fade=hold.new?1/30:0;hold.new=false}
@@ -798,13 +799,14 @@ void main(){vec4 t=vec4(0.);if(B.x>.002){for(int i=0;i<13;i++)t+=tex(v+vec2((flo
   const sets=[[((i0%n)+n)%n,fr,A],[(((i0+1)%n)+n)%n,fr-1,B]].map(([i,f,l])=>({i,l,ph:f*Math.PI*2,s:ease(clamp(1.3-Math.abs(f)*5.2))*ease(born)})).filter(x=>x.s>.01&&(n>1||x.i===0&&x.ph>-1)),far=[]
   for(const g of sets){const co=Math.cos(g.ph),si=Math.sin(g.ph),grow=1+(1-g.s)*.55
    if(fontOn)for(const e of place(g.i)){const X=e.x*grow,Z=e.z*grow;far.push({k:'w',z:Z*co-X*si,x:X*co+Z*si,y:e.y*(1+(1-g.s)*.2)+Math.sin(t*1.3+e.q)*.006,a:g.ph+Math.sin(t*.9+e.q*1.7)*.2,r:e.r,s:e.s*(.55+.45*g.s),g,e})}
-   const f=Pr[g.i];if(f)spots.forEach((p,j)=>{const wide=clamp(asp/.46,1,1.55),X=p[0]*wide*grow,Z=p[2]*grow;far.push({k:'p',z:Z*co-X*si,x:X*co+Z*si,y:p[1]*grow+Math.sin(t*.8+j*1.9)*.014,a:g.ph+p[4]+Math.sin(t*.5+j)*.35+(1-g.s)*2.2,r:p[4]*.9+Math.sin(t*.7+j*2)*.08,h:p[3]*(.35+.65*g.s),g,f})})}
+   const f=Pr[g.i];if(f)spots.forEach((p,j)=>{const wide=clamp(asp/.46,1,1.55),X=p[0]*wide*grow,Z=p[2]*grow;far.push({k:'p',z:Z*co-X*si,x:X*co+Z*si,y:p[1]*grow+Math.sin(t*.8+j*1.9)*.014,a:Math.sin(g.ph+p[4]+Math.sin(t*.5+j)*.35)*.72,r:p[4]*.9+Math.sin(t*.7+j*2)*.08,h:p[3]*(.35+.65*g.s),g,f})})}
   far.sort((a,b)=>a.z-b.z);let last='';const paint=e=>{if(e.k==='w'){if(last!=='w')use(word,pile),last='w';const u=word.u,l=e.g.l;cast(0,letter(e.e.ch).t,u.I);gl.uniform2f(u.P,asp,D);gl.uniform3f(u.M,e.x,e.y,e.z);gl.uniform3f(u.R,e.a,e.r,0);gl.uniform3f(u.Z,e.s,e.s,e.s*.34);gl.uniform3fv(u.C,c3(l.ink));gl.uniform3fv(u.E,c3(sink(l.ink,.42)));gl.uniform1f(u.A,clamp(e.g.s*3.5));gl.drawElements(gl.TRIANGLES,pile.n,gl.UNSIGNED_SHORT,0)}else{if(last!=='p')use(body,few),last='p';relief(few,e.f,{x:e.x,y:e.y,z:e.z,a:e.a,r:e.r,h:e.h,d:.12,two:true,b:Math.min(.12,sp*.03),o:clamp(e.g.s*3.5)})}}
   far.filter(e=>e.z<0).forEach(paint)
-  // 사람. 두 사진이 겹치는 짧은 사이에는 옆으로 흐려 이어 준다
-  use(body,many);last='';const p=at*step,k0=Math.floor(p+.5),f=p-k0,edge=clamp((Math.abs(f)-.45)/.05),twist=clamp(v*.16,-.5,.5),blur=Math.min(.085,Math.max(0,sp-.25)*.022)+edge*.03*(round?1:0)
-  const man=(k,f,o)=>{const s=shot(k);if(!s.f)return;const h=TALL*(s.f.cut?1.06:1),a=clamp(f*arc,-1.5,1.5),low=s.f.cut?-1.02:LOW;relief(many,s.f,{x:0,y:low+h/2+(1-ease(born))*-.05,a:a*(round?.92:1),h,d:.085,w:twist,b:blur,o,k:s.k,flip:s.flip})}
-  if(!round)man(k0,f,1);else{const nx=k0+(f>0?1:-1),nf=f-(f>0?1:-1);if(edge>0)man(nx,nf,ease(clamp(edge*1.5)));man(k0,f,1-ease(clamp(edge*1.5-.9)))}
+  // 사람. 얼굴이 상하지 않도록 흐리거나 겹치지 않고, 눌려 보이지 않는 각도까지만 돌린 뒤 다음 자세로 한 번에 바꾼다.
+  // 바뀌는 움직임은 손끝의 자리가 아니라 시간으로 흘러서, 어디에서 멈춰도 한 장의 또렷한 사진으로 선다
+  use(body,many);last='';const p=at*step;if(pose===null)pose=Math.round(p);else if(Math.abs(p-pose)>.54){const nx=Math.round(p),dir=Math.sign(nx-pose);pose=nx;if(!calm){yaw=-dir*FAR;vy=dir*2;hop=1}}
+  const f=clamp((p-pose)/.54,-1,1),goal=NEAR*Math.sin(f*Math.PI/2);if(calm)yaw=goal;else for(let k=Math.ceil(fade*120),d=fade/Math.max(1,k);k-->0;){vy+=((goal-yaw)*430-vy*31)*d;yaw+=vy*d}hop*=Math.pow(.0004,fade)
+  const s=shot(pose);if(s.f){const h=TALL*(s.f.cut?1.06:1)*(1+hop*.02),low=s.f.cut?-1.02:LOW;relief(many,s.f,{x:0,y:low+h/2+(1-ease(born))*-.05,a:clamp(yaw,-FAR,FAR),h,d:.085,w:clamp(v*.05,-.14,.14),k:s.k,flip:s.flip})}
   far.filter(e=>e.z>=0).forEach(paint)
   // 손끝이 지나간 자국
   const w2=wire;w2.clearRect(0,0,S.w,S.h);trail=trail.filter(p=>(p.a-=fade*1.7)>0).slice(-90);if(trail.length>2){w2.lineCap='round';w2.lineJoin='round';w2.strokeStyle=looks[now<0?0:now].fg;const L=[[]];for(const p of trail){if(p.s)L.push([]);L.at(-1).push(p)}for(const s of L)for(let i=2;i<s.length;i++){w2.lineWidth=1.5+s[i].a*11;w2.beginPath();w2.moveTo((s[i-2].x+s[i-1].x)/2,(s[i-2].y+s[i-1].y)/2);w2.quadraticCurveTo(s[i-1].x,s[i-1].y,(s[i-1].x+s[i].x)/2,(s[i-1].y+s[i].y)/2);w2.stroke()}}
