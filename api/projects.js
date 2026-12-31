@@ -9,7 +9,7 @@ import {identity} from '../studio/identity.mjs'
 import {preview,read,readSite,change} from '../studio/database.mjs'
 import {check} from '../studio/workflow.mjs'
 import {dashboard,project} from '../studio/projects.mjs'
-import {hotList,hotAction,startList} from '../studio/hot.mjs'
+import {hotList,hotAction,startList,frontList} from '../studio/hot.mjs'
 import {siteAction,receiveLead,siteOn} from '../studio/site/store.mjs'
 import {templateAction} from '../studio/site/catalog.mjs'
 import {peopleAction} from '../studio/site/people.mjs'
@@ -26,6 +26,9 @@ export default async function handler(req,res){
   if(req.method==='GET'&&req.query?.hot==='me'){const u=await identity(req);return res.json(u?.role==='owner'?{admin:true,ids:await hotList()}:{admin:false,user:!!u})}
   // 홈페이지 만들기 첫 화면: 휴대폰 네 자리, HOT 다섯 자리, 디자인 순서. 손님 것은 1분 담아 두고, 대표가 고칠 때는 방금 저장한 값을 준다.
   if(req.method==='GET'&&req.query?.hot==='start'){const v=await startList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json(v)}
+  // 메인 첫 화면의 업종별 대표 견본. 손님 것은 1분 담아 두고, 대표에게는 방금 저장한 값을 준다.
+  if(req.method==='GET'&&req.query?.hot==='front'){const v=await frontList();res.setHeader('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=600');return res.json(v)}
+  if(req.method==='GET'&&req.query?.hot==='front-edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await frontList())}
   if(req.method==='GET'&&req.query?.hot==='edit'){const u=await identity(req);check(u?.role==='owner','대표 전용입니다.',403);return res.json(await startList())}
   check(req.method==='POST'&&sameOrOfficial(req,'projects')&&req.headers['content-type']?.startsWith('application/json'),'잘못된 요청입니다.',403)
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))

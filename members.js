@@ -24,6 +24,8 @@ const gpBack=(()=>{
   const r=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,p}),credentials:'same-origin',cache:'no-store'});
   const d=await r.json();
   if(!r.ok||d.error)throw Error(d.error||'처리하지 못했습니다. 다시 시도해 주세요.');
+  // 메인 첫 화면(experience/home.js)이 대표인지 알고 ‘노출 교체’를 보일 수 있게 알린다. 권한은 저장할 때 서버가 다시 확인한다.
+  if(op==='getViewerAccess'||op==='logout'){window.gpRole=d.user?.role||'guest';dispatchEvent(new Event('gp-role'))}
   return d;
  }
  window.gpCall=call;
