@@ -182,7 +182,7 @@ export function measure(doc,css,url,note){
  // ---- 위쪽 줄
  const HD={k:'row',h:80,menu:'c',fix:0,top:0,tone:'l',call:0,n:0}
  if(header){
-  const L=[];walk(header,e=>{if(!seen(e))return false;L.push(e)});const nav=L.find(e=>e.tag==='nav')||((M=>M.find(e=>!/(^|[\s_-])(h-?)?(top|util|tnb|quick|my|sns|lang)[_-]?(menu|nav|link)/.test(name(e)))||M[0])(L.filter(e=>/(gnb|menu|nav)/.test(name(e))&&mass(e)>8))),bars=kids(header).filter(k=>seen(k)&&mass(k)>0),logo=L.find(e=>/logo/.test(name(e)))||L.find(e=>e.tag==='img')
+  const L=[];walk(header,e=>{if(!seen(e))return false;L.push(e)});const nav=L.find(e=>e.tag==='nav')||((M=>{const small=e=>{for(let x=e;x&&x!==header;x=x.up)if(/(^|[\s_-])(h-?)?(top|util|tnb|quick|my|cs|sns|lang)[_-]?(menu|nav|link)/.test(name(x)))return true};return M.find(e=>!small(e))||M[0]})(L.filter(e=>/(gnb|menu|nav)/.test(name(e))&&mass(e)>8))),bars=kids(header).filter(k=>seen(k)&&mass(k)>0),logo=L.find(e=>/logo/.test(name(e)))||L.find(e=>e.tag==='img')
   HD.fix=[header,...L.slice(0,4)].some(e=>/fixed|sticky/.test(e.pc.pos))||/sticky|scroll.{0,80}(fixed|sticky)/i.test(html)&&/(fixed|sticky)/.test(html)?1:0;HD.top=/tnb|top_?bar|util|topmenu/.test(L.map(name).join(' '))?1:0
   const inNav=e=>{for(let x=e;x&&x!==header;x=x.up)if(x===nav)return true},b=bgOf(header)||L.slice(0,6).filter(e=>!inNav(e)&&!/tnb|top_?bar|util/.test(name(e))&&e.pc.box>700).map(e=>bgOf(e)).find(Boolean);const pull=/^-/.test((h0.e.pc.s['margin-top']||'').trim())&&-(px(h0.e,'pc','margin-top',PC)||0)>=40;HD.tone=([header,...L.slice(0,5)].some(e=>/absolute|fixed/.test(e.pc.pos)&&e.pc.box>700)||pull)&&!b&&(h0.photo||h0.wide||h0.video||h0.bg)?'x':b&&lum(b)<.3?'d':'l'
   const hb=L.find(e=>shiny(e)&&!inNav(e));if(hb){HD.btn=bgOf(hb);HD.br=px(hb,'pc','border-radius',44)||0}
@@ -229,8 +229,9 @@ export function measure(doc,css,url,note){
    if(G&&G.c===1&&G.n>=5&&G.img>=.6&&(G.down||G.slide&&G.size&&G.size<=130)&&d.G.e.pc.box<900&&/^(quick|items|notices|board|gallery|price)$/.test(k))return 'roll'
    // 글 없이 넓적한 그림만 넘기는 줄은 사진 구역이 아니라 배너다
    if(G&&G.c===1&&G.n<=8&&G.text<3&&d.t.length<20&&/^(gallery|panel|items|quick)$/.test(k)){const b=boxOf(d.e);if(b&&b.h<=360&&b.w/b.h>=2)return 'banner'}
-   if(fork&&/^(banner|panel|story|quick)$/.test(k)&&(!G||G.n<4))return 'twin'
-   if(G&&!G.slide&&G.n>=3&&G.n<=9&&G.c>=2&&G.text>=9&&(!G.size||G.size<=130)&&/^(quick|items|steps)$/.test(k)&&(G.fill||G.shadow||G.line)&&!WORD.steps.test(d.n)&&!/\d\s*(만\s*)?원|\d,\d{3}/.test(says(G.list[0])))return 'feats';if(k==='panel'&&d.t.length<40&&(boxOf(d.e)?.h||999)<=360)return 'banner';return k})(kind(d)),x={};let bg=d.bg;if(d.photo&&t!=='panel')x.bg='dark';else if(bg&&bg!==page){const L=lum(bg),S=hsl(bg).s;x.bg=L<.25?'dark':S>.3&&L<.72?'accent':'soft'}
+   if(fork?.n===2&&/^(banner|panel|story|quick)$/.test(k)&&(!G||G.n<4&&G.shape!=='line'))return 'twin'
+   if(k==='items'&&G?.shape==='tape'&&WORD.board.test(d.n+' '+(d.head?.t||'')))return 'board'
+   if(G&&!G.slide&&!/^(mix|line|poster|chat)$/.test(G.shape)&&G.n>=3&&G.n<=9&&G.c>=2&&G.text>=9&&(!G.size||G.size<=130)&&/^(quick|items|steps)$/.test(k)&&(G.fill||G.shadow||G.line)&&!WORD.steps.test(d.n)&&!/\d\s*(만\s*)?원|\d,\d{3}/.test(says(G.list[0])))return 'feats';if(k==='panel'&&d.t.length<40&&(boxOf(d.e)?.h||999)<=360)return 'banner';return k})(kind(d)),x={};let bg=d.bg;if(d.photo&&t!=='panel')x.bg='dark';else if(bg&&bg!==page){const L=lum(bg),S=hsl(bg).s;x.bg=L<.25?'dark':S>.3&&L<.72?'accent':'soft'}
   x.al=d.al==='c'?'c':'l';if(d.pad>8)x.p=clampN(d.pad,16,170)
   if(G&&!/^(story|banner|panel|visit|inquiry)$/.test(t)){x.c=clampN(G.slide&&G.c>6?4:G.c,1,6);x.m=clampN(G.m,1,3);if(t==='items'&&x.c===1)x.c=3;if(G.r>.3&&G.r<4)x.r=G.r>1.65?'16/9':G.r>1.2?'4/3':G.r>.88?'1/1':G.r>.7?'4/5':'3/4';if(G.slide)x.s=1;x.st=G.fill?'fill':G.shadow?'up':G.line?'line':'plain';x.ca=G.al;x.n=G.n}
   if(t==='story'&&d.split)x.f=d.split.side==='l'?1:0
