@@ -19,7 +19,7 @@ export function installCards(out='public'){
   for(const f of files)fs.copyFileSync(from+f,to+f)
   const html=fs.readFileSync(from+'index.html','utf8').replaceAll('__V__',hash.digest('hex').slice(0,10))
   for(const [,f] of html.matchAll(new RegExp('/assets/cards/'+name+'/([\\w.-]+)','g')))if(!files.includes(f))throw Error(name+' 명함에 없는 파일: '+f)
-  if(!html.includes('나도 무료 페이지 만들기 · 구조픽 ME'))throw Error(name+' 명함에 구조픽 ME 배너가 없습니다')
+  if(!html.includes('나도 무료 페이지 만들기 · 구조픽 ME')||!html.includes('/gp-pick.js'))throw Error(name+' 명함에 구조픽 ME 배너가 없습니다')
   fs.writeFileSync(out+'/cards/'+name+'.html',html)
  }
 }
