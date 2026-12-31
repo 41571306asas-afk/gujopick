@@ -227,6 +227,16 @@ console.log('PASS 손님 회원, 손님 관리, 이메일 안내')
  r=await m('s8','finish',{t:nt,email:'nv@example.invalid',name:'이네이버',phone:'01033334444',age:true,agree:true});assert.equal(r.me.name,'이네이버')
  // 비밀번호 정하기, 탈퇴하면 연결도 끊긴다
  r=await m('s8','save',{password:'mypass12'});assert(r.me.pw);await m('s9','login',{email:'nv@example.invalid',password:'mypass12'});await m('s1','leave',{},400);await m('s1','leave',{sure:true});assert(/#\/social\//.test(await home('s1','kakao',await away('s1','kakao'),kk(1,'Kakao@example.invalid'))),'탈퇴한 뒤에는 새로 가입')
+ // 어드민 키를 넣으면 탈퇴할 때 카카오에 남은 연결도 끊는다. 다른 앱의 회원번호로는 부르지 않고, 카카오가 답하지 않아도 탈퇴는 된다
+ {const AK='a1'.repeat(16),real=globalThis.fetch,calls=[];let down=false;globalThis.fetch=async(u,o)=>{calls.push([String(u),o.headers.Authorization,String(o.body)]);if(down)throw Error('down');return {ok:true,json:async()=>({id:77})}}
+  const come=async(who,id)=>{const t=(await home(who,'kakao',await away(who,'kakao'),kk(id,`k${id}@example.invalid`))).split('/').pop();return m(who,'finish',{t,name:'김탈퇴',phone:'01012340000',age:true,agree:true})}
+  try{await api('d',{op:'social',provider:'kakao',act:'admin',admin:AK},403);await api('owner',{op:'social',provider:'kakao',act:'admin',admin:'짧음'},400);await api('owner',{op:'social',provider:'naver',act:'admin',admin:AK},400)
+   await come('u1',71);await m('u1','leave',{sure:true});assert.equal(calls.length,0,'어드민 키가 없으면 부르지 않음')
+   let k=(await api('owner',{op:'social',provider:'kakao',act:'admin',admin:AK})).keys[0];assert(k.on&&k.adm);assert(!JSON.stringify(k).includes(AK));k=(await api('owner',{op:'social',provider:'kakao',...K.kakao})).keys[0];assert(k.adm,'같은 앱의 키를 다시 넣어도 어드민 키는 남음')
+   await come('u2',72);await m('u2','leave',{sure:true});assert.deepEqual(calls,[['https://kapi.kakao.com/v1/user/unlink','KakaoAK '+AK,'target_id_type=user_id&target_id=72']])
+   down=true;await come('u3',73);await m('u3','leave',{sure:true});assert.equal((await m('u3','info')).me,null,'카카오가 멈춰도 탈퇴는 됨');down=false;calls.length=0
+   await come('u4',74);assert(!(await api('owner',{op:'social',provider:'kakao',id:'1'.repeat(32),secret:'other-secret'})).keys[0].adm,'다른 앱으로 바꾸면 어드민 키는 지움');await api('owner',{op:'social',provider:'kakao',act:'admin',admin:AK});await m('u4','leave',{sure:true});assert.equal(calls.length,0,'다른 앱의 회원번호로는 부르지 않음')
+  }finally{globalThis.fetch=real;await api('owner',{op:'social',provider:'kakao',act:'remove'});await api('owner',{op:'social',provider:'kakao',...K.kakao})}}
  // 가입을 끝내지 않고 가면 받아 온 이름과 번호가 다음 날 지워진다
  {const t3=(await home('t3','naver',await away('t3','naver'),{response:{id:'n3',name:'안한이'}})).split('/').pop();assert.equal((await m('t3','peek',{t:t3})).name,'안한이');assert.equal(await SO.sweep(),0);assert((await SO.sweep(Date.now()+86400000))>=1);await m('t3','peek',{t:t3},409)}
  // 로그인한 뒤 돌아갈 곳은 사장님 홈페이지. 도메인을 연결했으면 그 주소

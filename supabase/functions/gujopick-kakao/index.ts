@@ -1,5 +1,6 @@
 // The app secret and the service role stay in Edge Function secrets.
-const redirect_uri='https://gujopick.com/api/kakao'
+// 카카오에 등록한 돌아오는 주소는 두 개다. 받은 값은 새 주소를 쓸지 고르는 데만 쓰고, 주소 자체는 받지 않는다.
+const backTo=(b:{home?:unknown})=>b.home===true?'https://gujo.me/api/kakao':'https://gujopick.com/api/kakao'
 const valid=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)
 const json=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 const post=(url:string,init:RequestInit)=>fetch(url,{...init,redirect:'error',signal:AbortSignal.timeout(9000)})
@@ -10,6 +11,7 @@ Deno.serve(async(req:Request)=>{
  try{
   const b=await req.json()
   if(b.intent==='status')return json({enabled:ready})
+  const redirect_uri=backTo(b)
   if(!key||!secret)return json({error:'disabled'},503)
   if(b.intent==='start'){
    if(!valid(b.state))return json({error:'invalid'},400)
