@@ -27,7 +27,7 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
  function fan(root){
   const box=$('.mf-c',root),deck=$('.mf-d',box),C=$$(':scope>div',deck),L=$$('.mf-t li',root),B=$$('.mf-t button',root),G=$$('.mg i',box),[k1,k2,k3]=C,n=3,DEG=17
   const line=$('span',k1),tags=$('div',k1),head=$('.kq',k2),shots=$$('img',k2),URL0=t=>'/maker/app/shots/'+t.shot+'.webp';TALE[0].photo=$('img',k1).src
-  C.forEach(c=>{const g=document.createElement('div');g.className='gl';c.append(g)})
+  const glare=C.map(c=>{const g=document.createElement('div');g.className='gl';g.innerHTML='<i></i>';c.append(g);return g.firstChild})
   let at=0,run=0,hand=false,left=n*TALE.length-1,eye=false,k=0,drag=0,tx=0,ty=0,z=0,open=0
   const seat=i=>{const p=(i-at+n)%n;return p>1?-1:p},on=()=>eye&&!document.hidden,ripe=async ms=>{await nap(ms);while(!on())await nap(300)}
 
@@ -46,7 +46,7 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
    const top=box.getBoundingClientRect().top;open=Math.max(open,Math.min(1,Math.max(0,(innerHeight*.9-top)/(innerHeight*.45))));if(open>.75&&!run)play()
    for(;dt>0;dt-=.0125){const h=Math.min(dt,.0125);C.forEach((_,i)=>{const g=goal(i),{v,d}=P[i];for(const q of KEY){d[q]+=((g[q]-v[q])*(q==='z'?210:150)-d[q]*(q==='z'?26:16))*h;v[q]+=d[q]*h}});for(const q of ['x','y']){T.d[q]+=(((q==='x'?tx:ty)-T.v[q])*60-T.d[q]*13)*h;T.v[q]+=T.d[q]*h}}
    C.forEach((_,i)=>put(i));const ry=T.v.x*13+Math.sin(t*.0009)*2.6,rx=T.v.y*-9+Math.cos(t*.0007)*1.4;deck.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
-   deck.style.setProperty('--gx',(50+ry*4.5).toFixed(1)+'%');deck.style.setProperty('--gy',(6-rx*4).toFixed(1)+'%');raf=requestAnimationFrame(tick)
+   glare[at].style.transform=`translate3d(${(ry*2.4).toFixed(2)}%,${(rx*-2).toFixed(2)}%,0)`;raf=requestAnimationFrame(tick)
   }
   const wake=()=>{if(!raf&&!still){last=performance.now();raf=requestAnimationFrame(tick)}}
   const shine=c=>{c.classList.remove('shine');c.getBoundingClientRect();c.classList.add('shine');setTimeout(()=>c.classList.remove('shine'),1100)}
@@ -73,7 +73,7 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
   }
   // 이야기가 바뀌면 세 장이 함께 그 업종으로 갈아입는다
   const swap=(old,src)=>{if(old.getAttribute('src')===src)return;const m=old.cloneNode();m.src=src;old.after(m);m.decode().catch(()=>{}).then(()=>{old.style.opacity=0;setTimeout(()=>old.remove(),500)})}
-  const wear=t=>{const [,what]=t.say.split(' ');swap($$('img',k1).at(-1),t.photo);shots[4].src=URL0(t);$('b',head).textContent=what;if(page?.t!==t){k3.querySelectorAll('iframe,.sel').forEach(x=>x.remove());swap($$('img',k3).at(-1),URL0(t));build(t)}G[0].style.backgroundImage=`url("${t.photo}")`;G[2].style.backgroundImage=`url("${URL0(t)}")`}
+  const wear=t=>{const [,what]=t.say.split(' ');swap($$('img',k1).at(-1),t.photo);shots[4].src=URL0(t);$('b',head).textContent=what;if(page?.t!==t){k3.querySelectorAll('iframe,.sel').forEach(x=>x.remove());swap($$('img',k3).at(-1),URL0(t));page={t,i:0,ready:new Promise(ok=>setTimeout(()=>ok(build(t).ready),2700))}}G[0].style.backgroundImage=`url("${t.photo}")`;G[2].style.backgroundImage=`url("${URL0(t)}")`}
   // 1장: 말하듯 적으면 지역과 업종을 알아듣는다
   const talk=async ok=>{
    const t=TALE[k],[where,what]=t.say.split(' ');tags.classList.remove('on')
