@@ -51,6 +51,7 @@ const server=http.createServer(async(q,r)=>{
   }
   if(path==='/qa/social'){const m=await mod('shop/social.mjs');await m.saveKey('all',{provider:'kakao',id:'0'.repeat(32),secret:'mocksecret1'});return r.json({ok:1})} // 모의 카카오 로그인 켜기
   if(path==='/qa/host'){const {find,forget}=await mod('hub/server.mjs'),{run}=await mod('hub/store.mjs'),h=await find(query.slug);await run('_',async db=>{const x=await db.get('hubs',h.id);x.host=query.host;await db.put('hubs',x);await db.put('hosts',{id:query.host,hub:h.id})});forget();return r.json({ok:1})} // 시험용 도메인 잇기
+  if(path==='/qa/paid'){const {find,forget}=await mod('hub/server.mjs'),h=await find(query.slug);await change(s=>{const o=s.orders.find(o=>o.receipt===h.receipt);o.paid=new Date().toISOString();o.status='정식 운영';o.publicKey=o.trial.key;return {}});forget();return r.json({ok:1})} // 플랫폼을 구매한 것으로 만들기
   if(path==='/qa/nts'){if(query.on)process.env.NTS_SERVICE_KEY='mock';else delete process.env.NTS_SERVICE_KEY;return r.json({ok:1})} // 모의 국세청 조회 켜고 끄기
   if(path==='/qa/conf'){const {find,forget}=await mod('hub/server.mjs'),{run}=await mod('hub/store.mjs'),h=await find(query.slug);await run(h.id,async db=>{const x=await db.get('conf','main');Object.assign(x,JSON.parse(query.set));await db.put('conf',x)});forget();return r.json({ok:1})} // 날짜가 지난 것처럼 설정 바꾸기
   if(path==='/qa/tick'){const {sweepAll}=await mod('hub/daily.mjs');return r.json(await sweepAll())} // 매일 아침 정리를 바로 돌린다

@@ -13,7 +13,7 @@ export function send(op, b, as) { if (['pic', 'fileNew'].includes(op) || AUTH.ha
 async function flush() {
   const L = wait; wait = []; timer = 0; for (const as of new Set(L.map(x => x.as))) { const G = L.filter(x => x.as === as); for (let i = 0; i < G.length; i += 10) { const g = G.slice(i, i + 10); if (g.length === 1) post({ op: g[0].op, b: g[0].b, as }).then(d => g[0].ok(d.r), g[0].no); else post({ as, batch: g.map(x => ({ op: x.op, b: x.b })) }).then(d => g.forEach((x, n) => d.batch[n].error ? x.no(Object.assign(Error(d.batch[n].error), { code: d.batch[n].code })) : x.ok(d.batch[n].r)), er => g.forEach(x => x.no(er))) } }
 }
-const AUTH = new Set(['signup', 'login', 'logout', 'code', 'reset', 'password', 'leave', 'social', 'peek', 'finish', 'tie'])
+const AUTH = new Set(['signup', 'login', 'logout', 'code', 'reset', 'password', 'leave', 'social', 'hand', 'peek', 'finish', 'tie'])
 export async function hello() { S.who = await send('me', {}, 'user'); S.vid = S.who.me?.vid || '' }
 
 // ---------- 가입과 로그인 ----------
@@ -30,8 +30,10 @@ export const gate = role => role === 'admin' ? { title: '운영자 화면', html
 // 간편 로그인에서 돌아왔을 때. 처음이면 빈 곳만 채우고, 같은 이메일로 가입한 적이 있으면 비밀번호로 한 번만 잇는다
 const KEEP = 'hub-draft-' + H
 export const draft = () => { try { const v = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); sessionStorage.removeItem(KEEP); if (v && typeof v === 'object') S.D = v } catch { } }
+// 도메인을 연결한 플랫폼은 gujo.me 에서 받은 표를 들고 온다. 화면을 그리기 전에 표를 내고 로그인한다
+export async function hand() { const [, t] = /^hand-([a-f0-9]{64})$/.exec(LIVE?.so || '') || []; if (t) try { const r = await send('hand', { t }, 'user'); LIVE.so = r.to === 'hello' ? '' : r.to } catch (x) { LIVE.so = 'no:' + x.message } }
 export async function arrive() {
-  const s = LIVE?.so || ''; if (!s) return; LIVE.so = ''; if (s === 'login') return login(); const [, k, t] = /^(new|link)-([a-f0-9]{64})$/.exec(s) || []; if (!k) return login('로그인을 마치지 못했어요. 다시 해 주세요.')
+  const s = LIVE?.so || ''; if (!s) return; LIVE.so = ''; if (s.startsWith('no:')) return login(s.slice(3)); if (s === 'login') return login(); const [, k, t] = /^(new|link)-([a-f0-9]{64})$/.exec(s) || []; if (!k) return login('로그인을 마치지 못했어요. 다시 해 주세요.')
   let v; try { v = await send('peek', { t }, 'user') } catch (x) { return login(x.message) } S.so = t; const d = D('au'); Object.assign(d, { name: v.name, phone: v.phone, email: v.email || v.loose })
   if (v.ask) return sheet(`<h2>${e(v.by)} 계정 잇기</h2><p>${e(v.email)}로 이미 가입했어요. 비밀번호를 한 번만 넣으면 다음부터 바로 로그인돼요.</p><form data-submit="tieGo" class="form in">${field({ t: 'pw', q: '비밀번호' }, 'au.password', '')}${err()}<button class="btn">잇기</button></form><div class="alt"><button type="button" class="lk" ${act('codeOpen')}>비밀번호 찾기</button></div>`)
   sheet(`<h2>조금만 더 적어 주세요</h2><form data-submit="finishGo" class="form in">${v.email ? `<p class="mut">${e(v.by)} 이메일 ${e(v.email)}</p>` : field({ t: 'email', q: '이메일' }, 'au.email', d.email)}${field({ t: 'text', q: '이름', hint: '업체를 고르기 전에는 가운데를 가려요.', max: 20 }, 'au.name', d.name, 'autocomplete="name"')}${field({ t: 'tel', q: '휴대폰 번호', hint: '고른 업체에만 보여요.' }, 'au.phone', d.phone, 'autocomplete="tel"')}${agree(d)}${err()}<button class="btn">가입하기</button></form>`)

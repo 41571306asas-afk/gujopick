@@ -98,5 +98,5 @@ setInterval(() => { for (const t of $$('[data-until]')) { const m = +t.dataset.u
 if (LIVE?.look) { addEventListener('message', x => { if (x.origin !== location.origin || !x.data?.look) return; reshape(x.data.look); S.boot && (S.boot.conf.custom = x.data.look); draw() }); parent !== window && parent.postMessage({ ready: 1 }, location.origin) }
 // 견본: 새 판이 올라와도 적던 내용을 잃지 않는다
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ D: JSON.parse(JSON.stringify(S.D, (k, v) => k === 'src' && String(v).length > 2e5 ? undefined : v)), role: S.role, vid: S.vid }))
-const start = d => { if (d?.D) S.D = d.D; if (d?.role) S.role = d.role; if (d?.vid) S.vid = d.vid; if (LIVE) { Live.draft(); paint(shape(KINDS[LIVE.kind], LIVE.custom)); if (LIVE.go && !location.hash) history.replaceState(null, '', '#' + LIVE.go) } ready.then(() => draw()).then(() => LIVE?.so && Live.arrive()) }
+const start = d => { if (d?.D) S.D = d.D; if (d?.role) S.role = d.role; if (d?.vid) S.vid = d.vid; if (LIVE) { Live.draft(); paint(shape(KINDS[LIVE.kind], LIVE.custom)); if (LIVE.go && !location.hash) history.replaceState(null, '', '#' + LIVE.go) } ready.then(() => LIVE?.so && Live.hand()).then(() => draw()).then(() => LIVE?.so && Live.arrive()) }
 if (hot?.ready) hot.ready(start); else start(hot?.data)

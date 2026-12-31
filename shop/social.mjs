@@ -43,11 +43,13 @@ async function profile(p,k,code,state){
 }
 // ---- 로그인
 const BIND='__Host-gpo',bound=req=>(/(?:^|;\s*)__Host-gpo=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')||[])[1]||'',put=(res,c)=>{const v=res.getHeader?.('Set-Cookie');res.setHeader('Set-Cookie',v?[].concat(v,c):c)}
-const hubBack=(s,to)=>'/app/'+encodeURIComponent(s.key)+(to==='hello'?'':'?so='+encodeURIComponent(to))+(s.hub.back||''),back=(s,to)=>s.hub?hubBack(s,to):'/member.html?s='+encodeURIComponent(s.key)+(s.cart?'&back=cart':'')+(s.o?'&o='+encodeURIComponent(s.o):'')+'#/'+to
+// 사장님이 자기 앱을 쓰면 카카오 회원번호가 그 앱의 번호라, 구조픽 앱의 같은 번호와 다른 사람이다. 그래서 앱까지 함께 적어 찾는다
+export const whose=x=>(x.own&&x.app?x.app+'|':'')+x.id
+const hubBack=(s,to)=>(s.hub.host?'https://'+s.hub.host+'/':'/app/'+encodeURIComponent(s.key))+(to==='hello'?'':'?so='+encodeURIComponent(to))+(s.hub.back||''),back=(s,to)=>s.hub?hubBack(s,to):'/member.html?s='+encodeURIComponent(s.key)+(s.cart?'&back=cart':'')+(s.o?'&o='+encodeURIComponent(s.o):'')+'#/'+to
 export async function begin(res,S,b){
  const p=String(b.provider||''),k=NAMES[p]&&await pick(S.o.site,p);check(k,'지금은 쓸 수 없는 로그인입니다.',409)
- const state=hex(),tie=hex();await change(()=>({value:{site:S.o.site,key:S.key,p,scope:k.scope,tie:digest(tie),at:Date.now(),cart:b.back==='cart',o:O.orderId(b.o)?b.o:'',...(S.hub?{hub:S.hub}:{})}}),doc('ostate',digest(state)));put(res,`${BIND}=${tie}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600`)
- if(preview&&/^mock|^0{32}$|^000/.test(k.id))return {go:'/api/shop?login='+p+'&mock=1&state='+state}
+ const state=hex(),tie=hex();await change(()=>({value:{site:S.o.site,key:S.key,p,scope:k.scope,tie:digest(tie),at:Date.now(),cart:b.back==='cart',o:O.orderId(b.o)?b.o:'',...(S.hub?{hub:S.hub}:{})}}),doc('ostate',digest(state)));if(S.bind)S.bind(tie);else put(res,`${BIND}=${tie}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600`)
+ if(preview&&/^mock|^0{32}$|^000/.test(k.id))return {go:(S.hub?.host?HOST:'')+'/api/shop?login='+p+'&mock=1&state='+state}
  return {go:AUTH[p][0]+'?'+new URLSearchParams({response_type:'code',client_id:k.id,redirect_uri:HOST+'/login/'+p,state,...AUTH[p][1]})}
 }
 const link=(site,p,id)=>doc('mlink',site+'|'+p+'|'+id),pend=t=>doc('mpend',digest(t)),PEND=doc('social','pending')
@@ -59,32 +61,33 @@ export async function callback(req,res){
  if(!NAMES[p]||!/^[a-f0-9]{64}$/.test(q.state||''))return send('/member.html')
  if(q.mock)return mock(req,res,p)
  let s;await change(v=>{s=v?.p&&!v.used?{...v}:null;return {value:v?{...v,used:1}:{used:1}}},doc('ostate',digest(q.state)))
- if(!s||s.p!==p||Date.now()-s.at>600000||digest(bound(req))!==s.tie)return send(s?back(s,'oops'):'/member.html')
+ const far=!!s?.hub?.host // 사장님 도메인에서 시작한 로그인. 쿠키가 그 도메인에 있어 같은 브라우저인지는 거기로 돌아가서 확인한다(hub/social.mjs hand)
+ if(!s||s.p!==p||Date.now()-s.at>600000||!far&&digest(bound(req))!==s.tie)return send(s?back(s,'oops'):'/member.html')
  if(q.error||!q.code)return send(back(s,q.error==='access_denied'?'login':'oops'))
  try{
-  const k=(await keys(s.scope))[p];check(k,'키 없음',409);const x=await profile(p,k,String(q.code),q.state);check(x.id,'회원번호 없음',409);x.app=digest(k.id)
-  if(s.hub)return send(back(s,await (await import('../hub/social.mjs')).arrive(res,s.hub,p,x))) // 웹플랫폼 회원
+  const k=(await keys(s.scope))[p];check(k,'키 없음',409);const x=await profile(p,k,String(q.code),q.state);check(x.id,'회원번호 없음',409);x.app=digest(k.id);x.own=p==='kakao'&&s.scope!=='all'
+  if(s.hub){const H=await import('../hub/social.mjs');return send(back(s,far?await H.hold(s.hub,p,x,s.tie):await H.arrive(res,s.hub,p,x)))} // 웹플랫폼 회원
   const S=await O.shopBy(s.key)
-  const L=(await read(link(s.site,p,x.id))).value,m=L?.email&&await M.byEmail(s.site,L.email);if(m&&m.id===L.id){await M.start(res,s.site,m);return send(back(s,'hello'))}
+  const L=(await read(link(s.site,p,whose(x)))).value,m=L?.email&&await M.byEmail(s.site,L.email);if(m&&m.id===L.id){await M.start(res,s.site,m);return send(back(s,'hello'))}
   const email=M.cleanMail(x.email),old=email&&await M.byEmail(s.site,email)
   // 이메일이 확인된 회원이면 바로 잇는다. 확인한 적 없는 이메일로 만든 회원은 남이 먼저 만들어 둔 것일 수 있어 비밀번호를 묻는다
-  if(old?.sure){await join(s.site,old,p,x.id,x.app);await M.start(res,s.site,old);return send(back(s,'hello'))}
+  if(old?.sure){await join(s.site,old,p,x);await M.start(res,s.site,old);return send(back(s,'hello'))}
   if(!old&&!S.mem)return send(back(s,'closed'))
-  const t=hex();await change(()=>({value:{site:s.site,p,id:x.id,app:x.app,email,loose:M.cleanMail(x.loose),name:text(x.name,30),phone:x.phone,ask:!!old,until:Date.now()+1200000}}),pend(t));await change(v=>({value:{list:[...(v?.list||[]),[pend(t),Date.now()+1200000]]}}),PEND);return send(back(s,(old?'link/':'social/')+t))
+  const t=hex();await change(()=>({value:{site:s.site,p,id:x.id,app:x.app,...(x.own?{own:true}:{}),email,loose:M.cleanMail(x.loose),name:text(x.name,30),phone:x.phone,ask:!!old,until:Date.now()+1200000}}),pend(t));await change(v=>({value:{list:[...(v?.list||[]),[pend(t),Date.now()+1200000]]}}),PEND);return send(back(s,(old?'link/':'social/')+t))
  }catch(e){console.warn('social',p,String(e.message).slice(0,90));return send(back(s,'oops'))}
 }
-async function join(site,m,p,id,app){await change(()=>({value:{email:m.email,id:m.id,at:now()}}),link(site,p,id));await M.tie(site,m.email,{p,id,...(app?{app}:{})})}
+async function join(site,m,p,x){await change(()=>({value:{email:m.email,id:m.id,at:now()}}),link(site,p,whose(x)));await M.tie(site,m.email,{p,id:x.id,...(x.app?{app:x.app}:{}),...(x.own?{own:true}:{})})}
 const waiting=async(site,t)=>{const v=/^[a-f0-9]{64}$/.test(t||'')?(await read(pend(t))).value:null;check(v?.site===site&&v.until>Date.now(),'시간이 지났습니다. 로그인을 다시 해 주세요.',409);return v}
 export async function socialApi(res,S,b){
  const site=S.o.site
  if(b.op==='m.social')return begin(res,S,b)
  const v=await waiting(site,b.t),done=()=>change(()=>({value:{until:0}}),pend(b.t))
  if(b.op==='m.peek')return {name:v.name,phone:v.phone,email:v.email,loose:v.loose||'',by:NAMES[v.p],ask:v.ask}
- if(b.op==='m.finish'){check(!v.ask,'이미 가입한 이메일입니다. 비밀번호로 연결해 주세요.',409);const m=await M.create(site,S,{...b,email:v.email||b.email},{sure:!!v.email});await join(site,m,v.p,v.id,v.app);await done();return {me:await M.start(res,site,await M.byEmail(site,m.email))}}
- if(b.op==='m.tie'){const m=await M.login(site,v.email||M.cleanMail(b.email),b.password);await join(site,m,v.p,v.id,v.app);if(v.email)await M.prove(site,v.email);await done();return {me:await M.start(res,site,await M.byEmail(site,m.email))}}
+ if(b.op==='m.finish'){check(!v.ask,'이미 가입한 이메일입니다. 비밀번호로 연결해 주세요.',409);const m=await M.create(site,S,{...b,email:v.email||b.email},{sure:!!v.email});await join(site,m,v.p,v);await done();return {me:await M.start(res,site,await M.byEmail(site,m.email))}}
+ if(b.op==='m.tie'){const m=await M.login(site,v.email||M.cleanMail(b.email),b.password);await join(site,m,v.p,v);if(v.email)await M.prove(site,v.email);await done();return {me:await M.start(res,site,await M.byEmail(site,m.email))}}
  check(false,'지원하지 않는 요청입니다.',400)
 }
-export async function forget(site,links){for(const x of links||[]){await change(()=>({value:{gone:now()}}),link(site,x.p,x.id));await unlink(site,x)}}
+export async function forget(site,links){for(const x of links||[]){await change(()=>({value:{gone:now()}}),link(site,x.p,whose(x)));await unlink(site,x)}}
 // 탈퇴한 사람의 카카오 연결을 끊는다. 어드민 키를 넣었을 때만 하고, 실패해도 탈퇴는 그대로 끝난다.
 // 회원번호는 앱마다 다르므로 가입할 때 쓴 앱의 키가 지금도 있을 때만 부른다. 다른 앱의 키로 부르면 남의 연결을 끊을 수 있다.
 // 같은 앱으로 다른 홈페이지에도 가입한 사람은 다음 로그인 때 동의 화면을 한 번 더 볼 뿐, 회원번호가 그대로라 그 가입은 유지된다.
