@@ -243,6 +243,7 @@ body.meStudio{background:#f2f4f7;color:#172234;--blue:#2457ec;--edge:#e1e6ed;--s
 .meStudio #options .pick button{background:#f3f6fa;border:1px solid #edf0f7;color:#263851;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px;font-size:13px}
 .meStudio #options .pick button b{color:var(--blue);margin:0}
 .meStudio #modal{padding:22px;border-radius:23px}
+.goSearch{display:flex!important;gap:12px;align-items:flex-start;margin:16px 0 18px!important;padding:15px 16px;border-radius:14px;background:#f3f5f9;cursor:pointer;text-align:left}.goSearch input{flex:none;width:21px!important;height:21px;margin:1px 0 0;accent-color:#2457ec}.goSearch b{display:block;font-size:15px;line-height:1.4;color:#14181f}.goSearch small{display:block;margin:3px 0 0;font-size:13px;line-height:1.5;color:#5b6675}
 @media(max-width:780px){
 .meStudio>header{height:55px;padding:0 14px}
 .meStudio .tools{gap:3px}.meStudio .tools>button{padding:0 10px}
@@ -2477,6 +2478,7 @@ const pickName=()=>['무료','플러스','프리미엄'][pickLevel()]
 const pickPages=()=>[2,3,8][premium?.ownLevel??pickLevel()]
 const pickBlocks=()=>pickLevel()?60:30
 const configKeys=['title','summary','ga','meta','tt']
+let searchSet=false // 검색 노출을 이 페이지에서 직접 정한 적이 있는지
 function settings(){
  const cfg={index:$('allowIndex').checked}
  for(const k of configKeys)cfg[k]=$('cfg-'+k).value.trim()
@@ -2514,7 +2516,7 @@ async function changeSite(next,clone,dash){
  if(siteRole!=='owner')premium=await api('premium',{h:'',d:{mode:'mine'}})
  blocks=data?data.blocks:legacy({links:[]});style=data?.style||freshStyle()
  for(const k of fields)$(k).value=data?.[k]||''
- photo=data?.photo||'';gallery=data?.gallery||[];known='';rev=0;siteRole='owner';published=false
+ photo=data?.photo||'';gallery=data?.gallery||[];known='';rev=0;searchSet=false;siteRole='owner';published=false
  $('handle').value='';$('handle').readOnly=false
  $('status').textContent='새로운 공개 주소를 입력해 주세요.'
  $('manage').hidden=true;$('save').textContent=$('start').textContent='공개하기 ↗'
@@ -3603,8 +3605,8 @@ function login(){
  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'로그인을 확인해 주세요.');await after()
  }catch(e){$('error').textContent=e.message}}
 }
-function confirmAction(title,desc,action){
- modal(title,'<p>'+esc(desc)+'</p><button class="btn wide" id="confirm">'+title+'</button>')
+function confirmAction(title,desc,action,more=''){
+ modal(title,'<p>'+esc(desc)+'</p>'+more+'<button class="btn wide" id="confirm">'+title+'</button>')
  $('confirm').onclick=async e=>{
  if(saving)return;saving=true;e.target.disabled=true
  try{await action()}catch(err){$('error').textContent=err.message}finally{saving=false;e.target.disabled=false}
@@ -3629,9 +3631,12 @@ async function mutate(op,d){
  if(!published&&op==='save')return toast('비공개 상태로 저장했어요.')
  if(op==='hide')return toast('비공개로 변경했어요.')
  const url='https://gujo.me/'+encodeURIComponent(known)
- modal('내 사이트가 공개됐어요','<p>기본 주소는 DNS 설정 없이 바로 공유할 수 있어요.</p><a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujo.me/'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
+ modal('내 사이트가 공개됐어요','<p>기본 주소는 DNS 설정 없이 바로 공유할 수 있어요.'+(siteRole==='owner'?$('allowIndex').checked?' 네이버·구글 검색에는 며칠에서 몇 주 뒤부터 나올 수 있어요.':' 검색에는 나오지 않게 해 두었어요.':'')+'</p><a class="btn wide" href="'+esc(url)+'" target="_blank" rel="noopener">gujo.me/'+esc(known)+' ↗</a><div class="row"><button class="btn ghost wide" id="copy">주소 복사</button><button class="btn ghost wide" id="share">공유하기</button></div>')
  $('copy').onclick=()=>copy(url);$('share').onclick=()=>share(url)
 }
+// 검색 노출은 공개하는 순간에 고르게 한다. 처음 공개할 때는 켜진 채로 보여 주고, 직접 정한 적이 있으면 그 값을 따른다
+$('allowIndex').addEventListener('change',()=>{searchSet=true})
+const searchPick=()=>'<label class="goSearch"><input type="checkbox" id="goSearch"'+(!rev&&!searchSet||$('allowIndex').checked?' checked':'')+'><span><b>네이버·구글 검색에도 나오게 하기</b><small>가게나 홍보 페이지면 켜 두세요. 연락처가 든 개인 명함이면 꺼도 돼요.</small></span></label>'
 async function publish(){
  if(initial||loading||pageBusy||saving||siteRole==='analyst')return toast('불러오는 중이에요. 잠시 후 시도해 주세요.')
  if(UI&&!$('en').value.trim())$('en').value=($('ig').value||$('name').value).trim().slice(0,36)
@@ -3649,7 +3654,7 @@ async function publish(){
  if(!rev&&!(await api('check',{h})).available)throw Error('이미 선점된 주소예요.')
  if($('handle').value!==h)return
  if(!published&&siteRole==='editor')return confirmAction('수정사항 저장','이 페이지는 비공개 상태로 유지돼요.',()=>mutate('save',read()))
- confirmAction(rev?'수정하고 공개하기':'사이트 공개하기','gujo.me/'+h+'에서 누구나 입력한 정보와 사진을 볼 수 있어요. 공개할 권한이 있는 사진만 올려 주세요. 주소는 첫 등록 후 고정돼요.',()=>mutate('save',read()))
+ confirmAction(rev?'수정하고 공개하기':'사이트 공개하기','gujo.me/'+h+'에서 누구나 입력한 정보와 사진을 볼 수 있어요. 공개할 권한이 있는 사진만 올려 주세요. 주소는 첫 등록 후 고정돼요.',()=>{if($('goSearch')){$('allowIndex').checked=$('goSearch').checked;searchSet=true}return mutate('save',read())},siteRole==='owner'?searchPick():'')
  }catch(e){toast(e.message)}
 }
 $('hide').onclick=()=>confirmAction('비공개로 전환','공유 주소로 들어와도 볼 수 없어요. 나중에 다시 공개할 수 있어요.',()=>mutate('hide'))
@@ -3763,7 +3768,7 @@ $('quickME').onclick=()=>{
   if(!name||!job)return $('error').textContent='상호와 업종을 모두 입력하세요.'
   if(blocks.length>54)return $('error').textContent='블록을 55개 이하로 줄인 후 다시 시도하세요.'
   pushUndo()
-  $('name').value=name;$('job').value=job;$('allowIndex').checked=$('quickIndex').checked
+  $('name').value=name;$('job').value=job;$('allowIndex').checked=$('quickIndex').checked;searchSet=true
   if(!$('en').value.trim())$('en').value=name.toUpperCase().slice(0,36)
   if(!photo)photo=letterCover(name,classifyJob(job)[1])
   $('modal').close();await composeME(true)

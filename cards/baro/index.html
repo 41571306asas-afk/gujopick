@@ -33,16 +33,22 @@ h2{font-size:32px;line-height:1.28;font-weight:700;letter-spacing:-.035em}
 .who{bottom:34px}h1{margin:0 0 14px -3px;font-size:76px;line-height:1;font-weight:700;letter-spacing:-.045em}
 .who div div{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.who p{font-size:20px;line-height:1.4;font-weight:600}.who p+p{font-size:16px;font-weight:500;color:#ddd6cf}
 .call{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-.call ul{display:grid;grid-template-columns:1.3fr 1fr 1fr;list-style:none;margin:0}
-.call a{display:flex;align-items:center;justify-content:center;gap:8px;height:72px;font-weight:600}.call li+li a{border-left:1px solid var(--line)}.call li:first-child a{background:var(--blue);color:#fff;font-size:18px;font-weight:700}
+.call ul{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;list-style:none;margin:0}
+.call a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:72px;font-size:14px;line-height:1.2;font-weight:600}.call svg{width:22px;height:22px}.call li+li a{border-left:1px solid var(--line)}.call li:first-child a{background:var(--blue);color:#fff;font-weight:700}
 .no{display:none;font-variant-numeric:tabular-nums}.say{padding-block:76px 60px}.say h2{font-size:38px;line-height:1.24;letter-spacing:-.04em}.say p{margin-top:22px;font-size:18px;line-height:1.65;color:var(--sub);max-width:26em;text-wrap:balance}.say svg{width:100%;height:auto;margin-top:48px;max-width:640px}
 .say path{stroke-dasharray:100}.say.wait path{stroke-dashoffset:100}.say.go path{transition:stroke-dashoffset 2.200s cubic-bezier(.5,0,.15,1);stroke-dashoffset:0}
 .ask{background:var(--yard);color:#fff;padding-block:72px 76px}form{display:grid;gap:26px;margin-top:38px}label,legend{font-size:15px;color:#c9c2bb;padding:0}
-input[type=text]{display:block;width:100%;height:52px;padding:0;border:0;border-bottom:1px solid var(--rule);background:none;font:500 18px/1.2 var(--sys)}input[type=text]:focus{outline:none;border-color:#09f;box-shadow:0 1px 0 #09f}input::placeholder{color:#9c948c;opacity:1}
+form input:not([type=radio],[type=checkbox]){display:block;width:100%;height:52px;padding:0;border:0;border-bottom:1px solid var(--rule);background:none;font:500 18px/1.2 var(--sys)}form input:not([type=radio],[type=checkbox]):focus{outline:none;border-color:#09f;box-shadow:0 1px 0 #09f}input::placeholder{color:#9c948c;opacity:1}
 fieldset{margin:0;padding:0;border:0;min-width:0}.pick{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border:1px solid var(--rule)}.pick label{position:relative;display:grid;place-items:center;height:52px;font-size:16px;font-weight:600;color:#fff;cursor:pointer}.pick label+label{border-left:1px solid var(--rule)}
 .pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.pick label:has(:checked){background:#fff;color:var(--ink)}.pick label:has(:focus-visible){outline:3px solid #0099ff;outline-offset:2px}
-.msg{margin:40px 0 0 44px;padding:18px 20px;background:var(--blue);border-radius:20px 20px 4px 20px;font:500 17px/1.6 var(--sys);white-space:pre-line;overflow-wrap:anywhere}
-.send{display:flex;align-items:center;justify-content:center;height:64px;margin-top:22px;background:#fff;color:var(--ink);font-size:18px;font-weight:700}.tip{margin-top:14px;font-size:15px;color:#c9c2bb}
+.lead{margin-top:16px;font-size:18px;line-height:1.65;color:#ddd6cf;text-wrap:balance}
+.err{margin-top:8px;font-size:15px;line-height:1.5;color:#ffb4a8}.err:empty{display:none}.err.big{margin:0 0 16px}[aria-invalid=true]{border-color:#ffb4a8!important}
+.agree label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;color:#fff;cursor:pointer}.agree input{flex:none;width:22px;height:22px;margin:0;accent-color:#0099ff}
+summary{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#c9c2bb;text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}details p{font:500 15px/1.7 var(--sys);color:#c9c2bb}
+.send,.alt{display:flex;align-items:center;justify-content:center;width:100%;height:64px;border:0;font-size:18px;font-weight:700;cursor:pointer}.send{background:var(--blue);color:#fff}.send:disabled{opacity:.6;cursor:default}.alt{height:58px;margin-top:12px;border:1px solid var(--rule);background:none;color:#fff;font-size:17px;font-weight:600}
+#done:focus{outline:none}dl{margin:34px 0 0;border-top:1px solid var(--rule);font-family:var(--sys)}dl div{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--rule)}dt{flex:none;width:86px;color:#c9c2bb}dd{margin:0;overflow-wrap:anywhere}#dn{font-weight:700}#done .tip{margin:26px 0 18px;font-size:16px;line-height:1.65}.pcno{display:none;font-size:24px}
+@media(hover:hover) and (pointer:fine){#sms,#photo{display:none}.pcno{display:block}}
+.tip{margin-top:14px;font-size:15px;color:#c9c2bb}
 .way{padding-block:72px 76px}.way address{font-style:normal;margin-top:20px;font-size:21px;line-height:1.5;font-weight:600}.way p{margin-top:8px;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;margin-top:28px;border:1px solid var(--ink)}.two>*{display:grid;place-items:center;height:58px;font-weight:600}.two>*+*{border-left:1px solid var(--ink)}
 .copy{display:block;width:100%;height:58px;margin-top:-1px;border:1px solid var(--ink);background:#fff;font-weight:600;cursor:pointer}
@@ -50,19 +56,19 @@ fieldset{margin:0;padding:0;border:0;min-width:0}.pick{display:grid;grid-templat
 footer{padding-block:52px calc(34px + env(safe-area-inset-bottom))}footer>.w>img{width:236px;height:auto;margin-left:-6px}
 .share{display:block;width:100%;height:60px;margin-top:30px;border:1px solid var(--ink);background:#fff;font-weight:600;cursor:pointer}
 .me{display:flex;align-items:center;gap:8px;width:fit-content;min-height:46px;margin:44px auto 0;padding:10px 20px 10px 16px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px #0a10240f,0 4px 16px #0a10241a;color:#14181f;font-size:14px;line-height:1.3;font-weight:650;letter-spacing:-.03em}
-@media(hover:hover){.call a:hover,.two a:hover,.copy:hover,.share:hover{background:#f0f3f6}.call li:first-child a:hover{background:#0064bd}.send:hover{background:#e8ecf0}.en li a:hover{text-decoration:underline;text-underline-offset:5px}}
-.fields{display:grid;gap:26px}footer .row img{width:236px;height:auto;margin-left:-6px}.frame{display:none}
+@media(hover:hover){.call a:hover,.two a:hover,.copy:hover,.share:hover{background:#f0f3f6}.call li:first-child a:hover{background:#0064bd}.send:not(:disabled):hover{background:#0064bd}.alt:hover{background:#2b2623}.en li a:hover{text-decoration:underline;text-underline-offset:5px}}
+.fields{display:grid;gap:26px}footer .row img{width:236px;height:auto;margin-left:-6px}.use{margin-top:18px;font:500 12px/1.6 var(--sys);color:#6b727b;text-align:center}.frame{display:none}
 /* 넓은 화면은 구조픽 ME와 같다: 휴대폰 틀은 화면에 붙어 있고 안의 내용만 지나간다 */
 @media(min-width:540px){
 html{background:var(--around)}body{background:none}.page{width:480px;margin-inline:auto;background:#fff;overflow:clip}
-.call ul{grid-template-columns:2fr 1fr 1fr}.no{display:inline}.call li:first-child a{font-size:17px}
+.call ul{grid-template-columns:174px}.ko{display:none}.no{display:inline}.call li:first-child a{font-size:16px}
 }
 @media(min-width:540px) and (min-height:500px){
 html{scroll-padding-top:104px}.page{margin-block:32px;min-height:calc(100vh - 64px)}.hero{height:calc(100vh - 136px)}.call{top:32px}
 .frame{display:block;position:fixed;z-index:9;inset:32px 0;width:480px;margin:auto;border-radius:48px;pointer-events:none;box-shadow:0 0 0 12px var(--rim),0 20px 65px 12px #14142924,0 0 0 200vmax var(--around)}
 .frame:before,.frame:after{content:"";position:absolute;left:0;right:0;height:32px;pointer-events:auto}.frame:before{bottom:100%}.frame:after{top:100%}
 }
-@media(max-width:350px){h1{font-size:64px}.say h2{font-size:33px}h2{font-size:28px}.call a{gap:5px;font-size:16px}.en li a{font-size:19px}.pick label{font-size:15px}}
+@media(max-width:350px){h1{font-size:64px}.say h2{font-size:33px}h2{font-size:28px}.call a{font-size:13px}.en li a{font-size:19px}.pick label{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero picture img{animation:none}.say.go path{transition:none}}
 @media print{.call{position:static}.frame{display:none}}
 </style>
@@ -72,44 +78,107 @@ html{scroll-padding-top:104px}.page{margin-block:32px;min-height:calc(100vh - 64
 <header class="hero">
 <picture><img src="/assets/cards/baro/hero-m.webp?v=__V__" alt="차량 수백 대가 줄지어 선 야적장을 위에서 본 사진" fetchpriority="high"></picture>
 <div class="top"><div class="w"><img src="/assets/cards/baro/logo-white.png?v=__V__" width="640" height="108" alt="바로중고차수출"><a href="#en" lang="en">English</a></div></div>
-<div class="who"><div class="w"><h1>도진성</h1><div><p>바로수출 이사</p><p>중고차 수출, 인천</p></div></div></div>
+<div class="who"><div class="w"><h1 id="n">도진성</h1><div><p id="job">바로수출 이사</p><p>중고차 수출, 인천</p></div></div></div>
 </header>
 <nav class="call" aria-label="바로 연락"><ul>
-<li><a href="tel:01065083266"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.200 3.800h3.300l1.700 4.300-2.200 1.600a12.500 12.500 0 0 0 6.300 6.300l1.600-2.200 4.300 1.700v3.300a1.800 1.800 0 0 1-2 1.800C10.600 20 4 13.400 3.400 5.800a1.800 1.800 0 0 1 1.800-2z"/></svg>전화<span class="no">010-6508-3266</span></a></li>
-<li><a href="sms:01065083266"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11.500H11L6.500 20v-3.500H4z"/></svg>문자</a></li>
-<li><a href="/assets/cards/baro/dojinseong.vcf?v=__V__" download="dojinseong.vcf"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.600"/><path d="M3.500 19.500c.6-3.600 3.200-5.600 6.500-5.600 1.600 0 3 .5 4.100 1.300M18 14v6M15 17h6"/></svg>저장</a></li>
+<li><a href="tel:01065083266" data-tel data-id="b7c1e05a94d21"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.200 3.800h3.300l1.700 4.300-2.200 1.600a12.500 12.500 0 0 0 6.300 6.300l1.600-2.200 4.300 1.700v3.300a1.800 1.800 0 0 1-2 1.800C10.600 20 4 13.400 3.400 5.800a1.800 1.800 0 0 1 1.800-2z"/></svg><span class="ko">전화</span><span class="no" data-no>010-6508-3266</span></a></li>
+<li><a href="sms:01065083266" data-sms data-id="b7c1e05a94d21"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11.500H11L6.500 20v-3.500H4z"/></svg>문자</a></li>
+<li id="go"><a href="#ask" data-id="b50be8f7263d1"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.800h12v16.400H6zM9.500 8.500h5M9.500 12h5M9.500 15.500h2.500"/></svg>상담 신청</a></li>
+<li><a href="/assets/cards/baro/dojinseong.vcf?v=__V__" download="dojinseong.vcf" id="save" data-id="b2f8d6310ac71"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.600"/><path d="M3.500 19.500c.6-3.600 3.200-5.600 6.500-5.600 1.600 0 3 .5 4.100 1.300M18 14v6M15 17h6"/></svg>저장</a></li>
 </ul></nav>
 <main>
-<section class="say w"><div><h2>중고차 수출,<br>인천에서 바로<br>보냅니다.</h2><p>차를 보내려는 분도, 한국 차를 찾는 바이어도 도진성 이사에게 바로 연락하세요.</p></div>
+<section class="say w"><div><h2>중고차 수출,<br>인천에서 바로<br>보냅니다.</h2><p id="bio">차를 보내려는 분도, 한국 차를 찾는 바이어도 도진성 이사에게 바로 연락하세요.</p></div>
 <svg viewBox="19.500 16 43 26.500" aria-hidden="true"><defs><clipPath id="k"><path clip-rule="evenodd" d="M0,0H200V55H0Z M53.40,34.69V36.81H80V34.69Z"/></clipPath></defs><g fill="none" stroke="#09f" stroke-width="3.61" stroke-linejoin="round"><path pathLength="100" d="M52.22,18.75 41.90,18.75 33.72,25.54 29.19,25.54 28.59,25.57 28.01,25.64 27.43,25.75 26.86,25.92 26.31,26.13 25.77,26.38 25.26,26.68 24.77,27.01 24.32,27.39 23.89,27.80 23.50,28.24 23.14,28.71 22.83,29.21 22.55,29.74 22.32,30.28 22.13,30.84 21.99,31.42 21.90,32.00 21.85,32.59 21.85,33.18 21.90,33.77 21.99,34.35 22.13,34.93 22.32,35.49 22.55,36.03 22.83,36.56 23.14,37.06 23.50,37.53 23.89,37.97 24.32,38.38 24.77,38.75 25.26,39.09 25.77,39.39 26.31,39.64 26.86,39.85 27.43,40.01 28.01,40.13 28.59,40.20 29.19,40.23 29.31,40.23 29.44,40.22 29.57,40.22 29.70,40.21 29.83,40.20 29.96,40.19 30.09,40.17 30.21,40.16 30.34,40.14 30.47,40.11 30.60,40.09 30.72,40.07 30.85,40.04 30.97,40.01 31.10,39.97 31.22,39.94 31.35,39.90 31.47,39.86 31.59,39.82 31.71,39.78 31.83,39.73 31.95,39.69 32.07,39.64 32.19,39.59 32.31,39.53 32.42,39.48 32.54,39.42 32.65,39.36 32.77,39.30 32.88,39.23 32.99,39.17 33.10,39.10 33.21,39.03 33.31,38.96 33.42,38.88 33.52,38.81 33.63,38.73 33.73,38.65 33.83,38.57 47.76,27.20 48.09,26.94 48.44,26.70 48.81,26.48 49.18,26.28 49.57,26.11 49.97,25.96 50.37,25.83 50.78,25.72 51.20,25.64 51.62,25.58 52.04,25.55 52.47,25.54 52.89,25.56 53.32,25.60 53.74,25.66 54.15,25.75 54.56,25.87 54.96,26.00 55.36,26.16 55.74,26.34 56.11,26.55 56.47,26.77 56.82,27.02 57.15,27.28 57.47,27.57 57.77,27.87 58.05,28.19 58.31,28.52 58.55,28.87 58.77,29.23 58.97,29.61 59.15,29.99 59.31,30.39 59.44,30.79 59.55,31.20 59.63,31.62 59.70,32.04 59.73,32.46 59.75,32.88 59.75,32.88 50.30,32.88"/><path pathLength="100" d="M21.84,32.88 40.79,32.88"/><path pathLength="100" clip-path="url(#k)" d="M59.75,32.88 50.30,32.88 46.58,35.92 46.58,35.92 46.55,35.95 46.51,35.99 46.48,36.02 46.45,36.06 46.42,36.09 46.40,36.13 46.37,36.17 46.35,36.21 46.33,36.25 46.31,36.30 46.30,36.34 46.28,36.39 46.27,36.43 46.26,36.48 46.26,36.52 46.25,36.57 46.25,36.62 46.25,36.66 46.26,36.71 46.26,36.76 46.27,36.80 46.28,36.85 46.30,36.89 46.31,36.94 46.33,36.98 46.35,37.02 46.37,37.06 46.39,37.10 46.42,37.14 46.42,37.14 46.64,37.44 46.88,37.72 47.13,37.99 47.39,38.25 47.67,38.50 47.95,38.73 48.25,38.94 48.56,39.14 48.88,39.33 49.21,39.50 49.54,39.65 49.89,39.78 50.24,39.90 50.59,40.00 50.95,40.08 51.32,40.15 51.68,40.19 52.05,40.22 52.42,40.23 52.79,40.22 53.15,40.19 53.52,40.14 53.88,40.08 54.24,39.99 54.60,39.89 54.95,39.77 55.29,39.64 55.62,39.48 55.95,39.31 56.27,39.13 56.58,38.93 56.88,38.71 57.16,38.48 57.44,38.23 57.70,37.97 57.95,37.70 58.18,37.41 58.40,37.12 58.61,36.81 58.76,36.56 58.90,36.30 59.03,36.04 59.15,35.77 59.26,35.50 59.36,35.22 59.45,34.94"/></g></svg></section>
-<section class="ask"><div class="w"><h2>차 정보만 적으면<br>문의 문자가 완성됩니다.</h2>
-<form id="f" autocomplete="off"><div class="fields">
-<div><label for="car">차종과 연식</label><input id="car" type="text" maxlength="40" placeholder="예: 아반떼 2018년식"></div>
-<div><label for="km">주행거리</label><input id="km" type="text" maxlength="20" placeholder="예: 9만 km"></div>
-<fieldset><legend>차 상태</legend><div class="pick"><label><input type="radio" name="s" value="이상 없음" checked>이상 없음</label><label><input type="radio" name="s" value="사고 있음">사고 있음</label><label><input type="radio" name="s" value="고장 있음">고장 있음</label></div></fieldset>
-<div><label for="at">차가 있는 곳</label><input id="at" type="text" maxlength="40" placeholder="예: 경기 부천"></div></div>
-<div><p class="msg" id="msg" aria-live="polite">중고차 수출 문의합니다.
-상태: 이상 없음</p><a class="send" id="send" href="sms:01065083266">이 내용으로 문자 보내기</a><p class="tip">문자 앱이 열리면 차 사진도 함께 붙여 보내 주세요.</p></div>
-</form></div></section>
-<section class="way w"><div><h2>오시는 길</h2><address>인천 연수구<br>능허대로79번길 30</address><p>중고차 수출단지. 오시기 전에 전화 주세요.</p></div>
-<div><div class="two"><a href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">네이버 지도</a><a href="https://map.kakao.com/?q=%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">카카오맵</a></div><button class="copy" type="button" data-copy="인천 연수구 능허대로79번길 30">주소 복사</button></div></section>
-<section class="en" id="en" lang="en"><div class="w"><div><h2>Used cars from Incheon, Korea</h2><p><b>Jinseong Do</b>, Director<br>30, Neungheodae-ro 79beon-gil,<br>Yeonsu-gu, Incheon</p></div>
-<ul><li><a href="tel:+821065083266">+82 10-6508-3266<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.200 3.800h3.300l1.700 4.300-2.200 1.600a12.500 12.500 0 0 0 6.300 6.300l1.600-2.200 4.300 1.700v3.300a1.800 1.800 0 0 1-2 1.800C10.600 20 4 13.400 3.400 5.800a1.800 1.800 0 0 1 1.800-2z"/></svg></a></li>
-<li><a href="https://www.google.com/maps/search/?api=1&amp;query=%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">Google Maps<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16.500 7.500M9.500 7.500h7v7"/></svg></a></li></ul></div></section>
+<section class="ask" id="ask"><div class="w">
+<div id="apply"><h2>중고차 수출<br>상담 신청</h2><p class="lead" id="lead">차 정보와 연락처를 남겨 주시면 확인 후 연락드립니다.</p>
+<form id="f" novalidate><div class="fields">
+<div><label for="car">차종과 연식</label><input id="car" type="text" maxlength="40" placeholder="예: 아반떼 2018년식" autocomplete="off" aria-describedby="car-e"><p class="err" id="car-e"></p></div>
+<div><label for="km">주행거리 (선택)</label><input id="km" type="text" maxlength="20" placeholder="예: 9만 km" autocomplete="off"></div>
+<fieldset><legend>차 상태 (선택)</legend><div class="pick"><label><input type="radio" name="s" value="이상 없음">이상 없음</label><label><input type="radio" name="s" value="사고 있음">사고 있음</label><label><input type="radio" name="s" value="고장 있음">고장 있음</label></div></fieldset>
+<div><label for="at">차가 있는 곳 (선택)</label><input id="at" type="text" maxlength="40" placeholder="예: 경기 부천" autocomplete="off"></div>
+<div><label for="who">이름</label><input id="who" type="text" maxlength="30" autocomplete="name" aria-describedby="who-e"><p class="err" id="who-e"></p></div>
+<div><label for="tel">연락처</label><input id="tel" type="tel" maxlength="22" placeholder="예: 010-1234-5678" autocomplete="tel" aria-describedby="tel-e"><p class="err" id="tel-e"></p></div></div>
+<div class="agree"><label><input type="checkbox" id="ok" aria-describedby="ok-e"><span>개인정보 수집과 이용에 동의합니다</span></label><p class="err" id="ok-e"></p>
+<details><summary>동의 내용 보기</summary><p>받는 정보는 이름, 연락처, 차 정보이고 중고차 수출 상담과 회신에만 씁니다. 바로수출 도진성 이사가 확인하며 접수 후 최대 30일 보관합니다. 신청 내용은 구조픽 서버에 저장되고, 접수 알림은 SOLAPI와 카카오를 통해 전달될 수 있습니다. 중복 접수를 막기 위해 임의의 브라우저 식별자를 씁니다. 동의하지 않으셔도 전화나 문자로 상담하실 수 있습니다.</p></details></div>
+<div><p class="err big" id="fail" role="alert"></p><button class="send" id="send">상담 신청하기</button><a class="alt" id="sms" href="sms:01065083266" data-id="b7c1e05a94d21">문자로 보내기</a></div>
+</form></div>
+<div id="done" hidden tabindex="-1"><h2>신청이<br>접수됐습니다.</h2><p class="lead"><span id="dn"></span> 님, 남겨 주신 연락처로 도진성 이사가 연락드리겠습니다.</p><dl id="sum"></dl>
+<p class="tip">앞뒤와 양옆, 계기판, 흠집 난 곳 사진이 있으면 문자로 함께 보내 주세요.</p><p class="pcno"><b data-no>010-6508-3266</b></p><a class="send" id="photo" href="sms:01065083266" data-id="b7c1e05a94d21">차 사진 문자로 보내기</a><button class="alt" id="again" type="button">다른 차 신청하기</button></div>
+</div></section>
+<section class="way w"><div><h2>오시는 길</h2><address id="addr">인천 연수구<br>능허대로79번길 30</address><p id="note">중고차 수출단지. 오시기 전에 전화 주세요.</p></div>
+<div><div class="two"><a data-map data-id="b9a4037ce51f1" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">네이버 지도</a><a data-map data-id="b9a4037ce51f1" href="https://map.kakao.com/?q=%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">카카오맵</a></div><button class="copy" type="button" id="copy" data-copy="인천 연수구 능허대로79번길 30">주소 복사</button></div></section>
+<section class="en" id="en" lang="en"><div class="w"><div><h2>Used cars from Incheon, Korea</h2><p><b id="en-n">Jinseong Do</b>, Director<br><span id="en-a">30, Neungheodae-ro 79beon-gil,<br>Yeonsu-gu, Incheon</span></p></div>
+<ul><li><a href="tel:+821065083266" id="intl" data-id="b7c1e05a94d21"><span>+82 10-6508-3266</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.200 3.800h3.300l1.700 4.300-2.200 1.600a12.500 12.500 0 0 0 6.300 6.300l1.600-2.200 4.300 1.700v3.300a1.800 1.800 0 0 1-2 1.800C10.600 20 4 13.400 3.400 5.800a1.800 1.800 0 0 1 1.800-2z"/></svg></a></li>
+<li><a data-map data-id="b9a4037ce51f1" href="https://www.google.com/maps/search/?api=1&amp;query=%EC%9D%B8%EC%B2%9C%20%EC%97%B0%EC%88%98%EA%B5%AC%20%EB%8A%A5%ED%97%88%EB%8C%80%EB%A1%9C79%EB%B2%88%EA%B8%B8%2030" target="_blank" rel="noopener">Google Maps<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16.500 7.500M9.500 7.500h7v7"/></svg></a></li></ul></div></section>
 </main>
 <footer><div class="w"><div class="row"><img src="/assets/cards/baro/logo.png?v=__V__" width="944" height="176" alt="바로중고차수출, Best Auto Return Opportunity"><button class="share" type="button" id="share">명함 공유하기</button></div>
-<a class="me" rel="nofollow" href="/api/account?mevia=baro&amp;src=profile"><img src="/brand/mark.webp?v=1" width="22" height="22" alt="">나도 무료 페이지 만들기 · 구조픽 ME</a></div></footer>
+<a class="me" rel="nofollow" href="/api/account?mevia=baro&amp;src=profile"><img src="/brand/mark.webp?v=1" width="22" height="22" alt="">나도 무료 페이지 만들기 · 구조픽 ME</a><p class="use">방문·클릭 통계용 식별자와 추천 링크의 가입 출처 쿠키를 최대 30일 사용합니다.</p></div></footer>
 </div>
 <div class="frame" aria-hidden="true"></div>
 <script>
 {
-const $=i=>document.getElementById(i),form=$('f'),url='https://gujo.me/baro'
+const $=i=>document.getElementById(i),all=q=>document.querySelectorAll(q),form=$('f'),url='https://gujo.me/baro',ME='baro'
 const sep=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?'
-const write=()=>{
- const v=i=>$(i).value.trim(),t=['중고차 수출 문의합니다.',v('car')&&'차종: '+v('car'),v('km')&&'주행거리: '+v('km'),'상태: '+form.elements.s.value,v('at')&&'위치: '+v('at')].filter(Boolean).join('\n')
- $('msg').textContent=t;$('send').href='sms:01065083266'+sep+'body='+encodeURIComponent(t)
+let block='b50be8f7263d1',no='010-6508-3266',addr='인천 연수구 능허대로79번길 30'
+const api=(op,p={})=>fetch('/api/me',{method:'POST',keepalive:op==='click',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,h:ME,...p})}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{if(r.error)throw Error(r.error);return r})
+const digits=t=>t.replace(/[^\d+]/g,''),v=i=>$(i).value.trim(),state=()=>form.elements.s.value
+const rows=()=>[['차종',v('car')],['주행거리',v('km')],['차 상태',state()],['위치',v('at')]].filter(r=>r[1])
+const text=()=>rows().map(r=>r.join(': ')).join('\n')
+const sms=t=>'sms:'+digits(no)+sep+'body='+encodeURIComponent(t)
+const write=()=>{$('sms').href=sms(['중고차 수출 문의합니다.',text()].filter(Boolean).join('\n'))}
+const wrong=(i,t)=>{$(i+'-e').textContent=t;$(i).setAttribute('aria-invalid',!!t);return !!t}
+form.addEventListener('input',e=>{write();if($(e.target.id+'-e'))wrong(e.target.id,'');$('fail').textContent=''});write()
+
+// 방문과 누른 단추를 구조픽 ME 관리자(성과)에 센다. 구조픽 ME 공개 페이지와 같은 방식이다
+const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('')
+let visitor=rand()
+try{const k='gp-me-id:'+ME,old=JSON.parse(localStorage.getItem(k)||'null');if(old&&Date.now()-old.at<2592e6&&/^[a-f0-9]{32}$/.test(old.id))visitor=old.id;else localStorage.setItem(k,JSON.stringify({id:visitor,at:Date.now()}))}catch{}
+if(window.top===window&&!/bot\b|crawler|spider|headlesschrome|preview/i.test(navigator.userAgent)){
+ const q=new URLSearchParams(location.search),source=(q.get('utm_source')||'').toLowerCase();let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch{}
+ const channel=['instagram','threads','kakao','naver','google','youtube','share'].includes(source)?source:/instagram/i.test(navigator.userAgent+ref)?'instagram':/kakaotalk/i.test(navigator.userAgent)?'kakao':['threads','kakao','naver','google','youtube'].find(k=>ref.includes(k+'.'))||(ref&&ref!==location.hostname?'other':'direct')
+ const send=(op,link='')=>api(op,{d:{visitor,channel,link,campaign:q.get('utm_campaign')||''}}).catch(()=>{}),seen=send('view')
+ document.addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a)seen.then(()=>send('click',a.dataset.id))})
 }
-form.addEventListener('input',write);form.addEventListener('submit',e=>{e.preventDefault();location.href=$('send').href});write()
+
+// 구조픽 ME 관리자(만들기)에서 고친 이름, 직함, 소개, 전화번호, 주소를 이 명함에 옮긴다. 못 불러오면 적혀 있는 내용 그대로 쓴다
+const put=(i,t)=>{if(t&&$(i).textContent!==t)$(i).textContent=t}
+api('read').then(({doc})=>{
+ if(!doc)return
+ const get=k=>(doc.blocks||[]).find(b=>b.kind===k),c=get('contact'),l=get('location'),a=get('application'),card=get('vcard'),was=[$('n').textContent,no,addr].join()
+ $('ask').hidden=$('go').hidden=!a;if(a){block=a.id;put('lead',a.data?.description)}
+ put('n',doc.name);put('job',doc.job);put('bio',doc.bio);put('en-n',doc.en)
+ if(c?.data?.phone&&c.data.phone!==no){
+  no=c.data.phone;for(const e of all('[data-no]'))e.textContent=no
+  for(const e of all('[data-tel]'))e.href='tel:'+digits(no);for(const e of all('[data-sms]'))e.href='sms:'+digits(no)
+  $('intl').href='tel:'+digits(no).replace(/^0/,'+82');$('intl').firstElementChild.textContent=no.replace(/^0/,'+82 ');write()
+ }
+ put('note',l?.data?.body)
+ if(l?.data?.address&&l.data.address!==addr){
+  const q=encodeURIComponent(addr);addr=l.data.address;$('addr').textContent=addr;$('copy').dataset.copy=addr;$('en-a').textContent='Incheon, Korea'
+  for(const e of all('[data-map]'))e.href=e.href.replace(q,encodeURIComponent(addr))
+ }
+ if([$('n').textContent,no,addr].join()!==was)$('save').addEventListener('click',e=>{
+  e.preventDefault();const t=s=>String(s||'').replace(/[\\;,]/g,'\\$&'),x=document.createElement('a')
+  x.href=URL.createObjectURL(new Blob(['BEGIN:VCARD\r\nVERSION:3.0\r\nN:'+t($('n').textContent)+';;;;\r\nFN:'+t($('n').textContent+' ')+t($('job').textContent)+'\r\nORG:'+t(card?.data?.org||'바로수출')+'\r\nTEL;TYPE=CELL:'+digits(no)+'\r\nADR;TYPE=WORK:;;'+t(addr)+';;;;\r\nURL:'+url+'\r\nEND:VCARD\r\n'],{type:'text/vcard'}))
+  x.download='baro.vcf';x.click();setTimeout(()=>URL.revokeObjectURL(x.href),9000)
+ })
+}).catch(()=>{})
+
+// 상담 신청. 구조픽 ME 관리자(손님)에 쌓인다
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if($('send').disabled)return
+ const tel=v('tel'),bad=[wrong('car',v('car')?'':'차종과 연식을 적어 주세요.')&&'car',wrong('who',v('who')?'':'이름을 적어 주세요.')&&'who',wrong('tel',/^\+?[0-9 -]{8,22}$/.test(tel)&&/^\d{8,15}$/.test(tel.replace(/\D/g,''))?'':'연락받을 전화번호를 확인해 주세요.')&&'tel',wrong('ok',$('ok').checked?'':'동의하셔야 신청할 수 있습니다.')&&'ok'].filter(Boolean)
+ if(bad.length)return $(bad[0]).focus()
+ $('send').disabled=true;$('send').textContent='보내는 중';$('fail').textContent=''
+ try{
+  const r=await api('submit',{d:{block,visitor,name:v('who'),contact:tel,address:'',phone:'',answers:[],message:text(),choice:'',date:'',qty:1,coupon:'',consent:true}});if(!r.ok)throw Error()
+  $('dn').textContent=v('who');$('sum').replaceChildren(...[...rows(),['연락처',tel]].map(([k,t])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=t;d.append(a,b);return d}))
+  $('photo').href=sms('방금 상담 신청한 '+v('who')+'입니다. 차 사진 보냅니다.\n'+text())
+  $('apply').hidden=true;$('done').hidden=false;$('ask').scrollIntoView();$('done').focus({preventScroll:true})
+ }catch(x){$('fail').textContent=(x.message&&/[가-힣]/.test(x.message)?x.message:'신청을 보내지 못했습니다.')+' 급하시면 전화나 문자로 연락 주세요. '+no}
+ $('send').disabled=false;$('send').textContent='상담 신청하기'
+})
+$('again').onclick=()=>{for(const i of ['car','km','at'])$(i).value='';for(const r of form.elements.s)r.checked=false;write();$('done').hidden=true;$('apply').hidden=false;$('ask').scrollIntoView();$('car').focus({preventScroll:true})}
 const tell=(b,t)=>{b.dataset.was??=b.textContent;b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=b.dataset.was,2400)}
 const copy=async(b,t)=>{
  try{await navigator.clipboard.writeText(t)}catch{

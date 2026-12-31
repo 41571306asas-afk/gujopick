@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {schedule,post,live,has} from '../blog/posts.mjs'
 import {ORDER} from '../blog/order.mjs'
 import {SAMPLES} from '../studio/showcase.mjs'
-import {announce} from '../seo/announce.mjs'
+import {announce,announceProfiles} from '../seo/announce.mjs'
 import handler from '../api/blog.js'
 const S=schedule();assert.equal(new Set(S.map(x=>x.slug)).size,S.length);assert(S.every((x,i)=>!i||x.at>=S[i-1].at));assert(S.every(x=>has(x.slug)))
 for(const id of SAMPLES)assert(S.some(x=>x.slug==='sample-'+id),'시안 글이 없는 견본 '+id)
@@ -21,4 +21,11 @@ try{
  const seen=[],r=await announce(live(),{send:async(u,o)=>{if(!o.body)return {ok:true,json:async()=>({at:new Date(at).toISOString(),urls:['https://gujo.me/','https://evil.example/']})};seen.push(JSON.parse(o.body));return {status:200}}})
  assert(r.sent&&seen.length===2&&seen[0].urlList.includes('https://gujo.me/blog/'+done)&&seen[0].urlList.every(u=>u.startsWith('https://gujo.me/')))
 }finally{Date.now=real}
+{// ME 프로필: 지난 한 시간 사이에 바뀐 것만, 우리 주소만 알린다
+ const now=Date.parse('2027-01-02T03:20:00Z'),row=(h,min)=>'<url><loc>'+h+'</loc><lastmod>'+new Date(now-min*60000).toISOString()+'</lastmod></url>',sent=[]
+ const send=async(u,o)=>{if(!o.body){assert.equal(u,'https://gujo.me/profiles-sitemap.xml');return {ok:true,text:async()=>'<urlset>'+row('https://gujo.me/new',5)+row('https://gujo.me/%EA%B0%80%EA%B2%8C',50)+row('https://gujo.me/old',120)+row('https://evil.example/x',1)+'</urlset>'}}sent.push(JSON.parse(o.body));return {status:200}}
+ const r=await announceProfiles({now,send});assert.equal(r.sent,2);assert.equal(sent.length,2);assert.deepEqual(sent[0].urlList,['https://gujo.me/new','https://gujo.me/%EA%B0%80%EA%B2%8C'])
+ const none=await announceProfiles({now:now+9*3600000,send});assert.equal(none.sent,0);assert.equal(sent.length,2,'바뀐 것이 없으면 보내지 않는다')
+ assert.equal((await call({ping:'me'})).code,403)
+}
 console.log('PASS 블로그',S.length,'편, 하루 5편, 마지막 날',day(S.at(-1).at))
