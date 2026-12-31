@@ -18,52 +18,106 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
  const strokes=w=>{const out=[];let done='';for(const c of w){const n=c.charCodeAt(0)-0xac00;if(n>=0&&n<11172){out.push(done+CHO[Math.floor(n/588)]);if(n%28)out.push(done+String.fromCharCode(0xac00+n-n%28))}done+=c;out.push(done)}return out}
  const nap=ms=>new Promise(r=>setTimeout(r,ms))
  async function spell(put,from,to,ok=()=>true){for(let n=from.length;n>0;n--){if(!ok())return false;put(from.slice(0,n-1));await nap(34)}for(const x of strokes(to)){if(!ok())return false;put(x);await nap(52)}return true}
- // 만드는 순서: 부채처럼 펼친 카드 세 장. 가운데 카드가 할 일을 보여 주고 나면 다음 장을 뽑아 앞에 놓는다. 만지는 순간부터는 손님이 넘긴다
+ // 만드는 순서: 부채처럼 펼친 카드 세 장. 업종을 적으면 그 말이 날아가 시안을 부르고, 고른 시안이 커져 고치는 화면이 된다.
+ // 카드는 용수철로 움직여 손가락, 마우스, 휴대폰 기울기에 따라 살짝 흔들린다. 만지는 순간부터는 손님이 넘긴다
+ const TALE=[
+  {say:'부천에서 횟집 해요',photo:'',shot:'trade-fish',words:['방어가 제철입니다','회 한 접시 드세요']},
+  {say:'성수에서 미용실 해요',photo:'/tpl/media/hair-iron.webp',shot:'trade-hair',words:['오늘 예약됩니다','펌 상담부터 해요']},
+  {say:'강남에서 네일샵 해요',photo:'/assets/nail-gel-r3mhqasb.jpg',shot:'nail',words:['겨울 네일 나왔어요','오늘 손끝까지 예쁘게']}]
  function fan(root){
-  const box=$('.mf-c',root),C=$$(':scope>div',box),B=$$('.mf-t button',root),n=C.length,A=1.6;let at=0,run=0,hand=false,left=n*2,eye=false,say=-1,z=0
-  const set=()=>C.forEach((c,i)=>{const p=(i-at+n)%n;c.style.setProperty('--p',p>1?-1:p)}),on=()=>eye&&!document.hidden,ripe=async ms=>{await nap(ms);while(!on())await nap(300)}
-  const go=i=>{
-   if(i===at)return;const el=C[i],old=C[at],p=+el.style.getPropertyValue('--p');at=i;clearTimeout(z);C.forEach(c=>{c.classList.remove('up');c.getAnimations().forEach(a=>a instanceof CSSTransition||a.cancel())})
-   B.forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));const lift=()=>{old.classList.remove('top');el.classList.add('top')}
-   if(still)lift();else{const a=parseFloat(getComputedStyle(box).getPropertyValue('--a'));C.forEach(c=>c===old||c===el||c.classList.remove('top'));el.animate([{transform:`rotate(${p*a}deg)`,easing:'cubic-bezier(.3,0,.3,1)'},{transform:`rotate(${p*a*A}deg) translateY(-3%)`,offset:.36,easing:'cubic-bezier(.3,.1,.2,1)'},{transform:'rotate(0deg)'}],{duration:820});z=setTimeout(lift,300)}
-   set();play()
+  const box=$('.mf-c',root),deck=$('.mf-d',box),C=$$(':scope>div',deck),L=$$('.mf-t li',root),B=$$('.mf-t button',root),G=$$('.mg i',box),[k1,k2,k3]=C,n=3,DEG=17
+  const line=$('span',k1),tags=$('div',k1),head=$('.kq',k2),shots=$$('img',k2),URL0=t=>'/maker/app/shots/'+t.shot+'.webp';TALE[0].photo=$('img',k1).src
+  C.forEach(c=>{const g=document.createElement('div');g.className='gl';c.append(g)})
+  let at=0,run=0,hand=false,left=n*TALE.length-1,eye=false,k=0,drag=0,tx=0,ty=0,z=0,open=0
+  const seat=i=>{const p=(i-at+n)%n;return p>1?-1:p},on=()=>eye&&!document.hidden,ripe=async ms=>{await nap(ms);while(!on())await nap(300)}
+
+  // ---- 용수철
+  const KEY=['a','x','y','z','r','s'],body=()=>({a:0,x:0,y:0,z:0,r:0,s:1}),P=C.map(()=>({v:body(),d:Object.fromEntries(KEY.map(q=>[q,0])),lift:null})),T={v:{x:0,y:0},d:{x:0,y:0}}
+  const goal=i=>{
+   const w=C[0].offsetWidth,p=seat(i),q=P[i];if(q.lift)return {a:q.lift*DEG*1.8,x:q.lift*w*.2,y:-w*.07,z:120,r:-q.lift*16,s:1.05}
+   if(!p)return {a:drag/w*15,x:drag*.75,y:0,z:0,r:drag/w*-14,s:1}
+   return {a:p*(2.5+(DEG-2.5)*open)+p*Math.abs(drag)/w*6,x:p*w*.05*open,y:0,z:-70,r:-p*9*open,s:.97}
   }
+  const put=i=>{const v=P[i].v;C[i].style.transform=`translate3d(${v.x.toFixed(2)}px,${v.y.toFixed(2)}px,${v.z.toFixed(1)}px) rotate(${v.a.toFixed(3)}deg) rotateY(${v.r.toFixed(2)}deg) scale(${v.s.toFixed(4)})`}
+  const jump=i=>{Object.assign(P[i].v,goal(i));KEY.forEach(q=>P[i].d[q]=0);put(i)}
+  let last=0,raf=0
+  const tick=t=>{
+   raf=0;if(!eye)return;let dt=Math.min(.05,(t-last)/1000||.016);last=t
+   const top=box.getBoundingClientRect().top;open=Math.max(open,Math.min(1,Math.max(0,(innerHeight*.9-top)/(innerHeight*.45))));if(open>.75&&!run)play()
+   for(;dt>0;dt-=.0125){const h=Math.min(dt,.0125);C.forEach((_,i)=>{const g=goal(i),{v,d}=P[i];for(const q of KEY){d[q]+=((g[q]-v[q])*(q==='z'?210:150)-d[q]*(q==='z'?26:16))*h;v[q]+=d[q]*h}});for(const q of ['x','y']){T.d[q]+=(((q==='x'?tx:ty)-T.v[q])*60-T.d[q]*13)*h;T.v[q]+=T.d[q]*h}}
+   C.forEach((_,i)=>put(i));const ry=T.v.x*13+Math.sin(t*.0009)*2.6,rx=T.v.y*-9+Math.cos(t*.0007)*1.4;deck.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+   deck.style.setProperty('--gx',(50+ry*4.5).toFixed(1)+'%');deck.style.setProperty('--gy',(6-rx*4).toFixed(1)+'%');raf=requestAnimationFrame(tick)
+  }
+  const wake=()=>{if(!raf&&!still){last=performance.now();raf=requestAnimationFrame(tick)}}
+  const shine=c=>{c.classList.remove('shine');c.getBoundingClientRect();c.classList.add('shine');setTimeout(()=>c.classList.remove('shine'),1100)}
+
+  // ---- 카드 넘기기
+  const seen=()=>{L.forEach((l,i)=>l.classList.toggle('past',i<at));B.forEach((b,i)=>i===at?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));C.forEach((c,i)=>c.classList.toggle('top',i===at));G.forEach((g,i)=>g.classList.toggle('on',i===at))}
+  const go=(i,how)=>{
+   if(i===at)return;const p=seat(i);at=i;clearTimeout(z);P.forEach(q=>q.lift=null);seen();if(still){C.forEach((_,m)=>jump(m));return}
+   if(how!=='grow'){P[i].lift=p;z=setTimeout(()=>{P[i].lift=null;setTimeout(()=>shine(C[i]),240)},270)}play()
+  }
+  const ghost=(cls,node)=>{const g=document.createElement('div');g.className=cls;g.append(...node);box.append(g);return g},rect=el=>{const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
+  // 알아들은 업종이 2번 카드의 이름표 자리로 날아간다
+  const fly=()=>{
+   const chip=tags.children[1],a=rect(chip),w=k2.offsetWidth,b=$('b',head),to={x:(box.clientWidth-w)/2+b.offsetLeft,y:b.offsetTop},g=ghost('fly',[chip.textContent]);head.classList.remove('got');tags.classList.add('gone')
+   Object.assign(g.style,{height:a.h+'px',borderRadius:a.h+'px',fontSize:getComputedStyle(chip).fontSize,padding:'0 '+getComputedStyle(chip).paddingLeft});const s=b.offsetHeight/a.h
+   g.animate([{transform:`translate(${a.x}px,${a.y}px) scale(1)`,easing:'cubic-bezier(.3,0,.5,1)'},{transform:`translate(${(a.x+to.x)/2+w*.34}px,${a.y*.46}px) scale(1.35) rotate(-7deg)`,offset:.5,easing:'cubic-bezier(.4,0,.2,1)'},{transform:`translate(${to.x}px,${to.y}px) scale(${s})`}],{duration:780,fill:'forwards'}).finished.finally(()=>{g.remove();head.classList.add('got');tags.classList.remove('gone')});g.style.transformOrigin='0 0'
+  }
+  // 고른 시안이 카드만큼 커져 3번 카드가 된다
+  const grow=async()=>{
+   const pick=shots[4],a=rect(pick),w=k3.offsetWidth,h=k3.offsetHeight,m=new Image();m.src=pick.src;const g=ghost('grow',[m]);tx=ty=0
+   Object.assign(g.style,{left:a.x+'px',top:a.y+'px',width:a.w+'px',height:a.h+'px',borderRadius:w*.04+'px'});pick.style.visibility='hidden';k3.style.opacity=0
+   const move=g.animate([{},{left:(box.clientWidth-w)/2+'px',top:'0px',width:w+'px',height:h+'px',borderRadius:w*.085+'px'}],{duration:680,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'});setTimeout(()=>{if(at===1)go(2,'grow')},180);await move.finished.catch(()=>{})
+   jump(2);P[2].d.s=1.1;k3.style.opacity='';pick.style.visibility='';shine(k3);await nap(60);g.remove()
+  }
+  // 이야기가 바뀌면 세 장이 함께 그 업종으로 갈아입는다
+  const swap=(old,src)=>{if(old.getAttribute('src')===src)return;const m=old.cloneNode();m.src=src;old.after(m);m.decode().catch(()=>{}).then(()=>{old.style.opacity=0;setTimeout(()=>old.remove(),500)})}
+  const wear=t=>{const [,what]=t.say.split(' ');swap($$('img',k1).at(-1),t.photo);shots[4].src=URL0(t);$('b',head).textContent=what;if(page?.t!==t){k3.querySelectorAll('iframe,.sel').forEach(x=>x.remove());swap($$('img',k3).at(-1),URL0(t));build(t)}G[0].style.backgroundImage=`url("${t.photo}")`;G[2].style.backgroundImage=`url("${URL0(t)}")`}
   // 1장: 말하듯 적으면 지역과 업종을 알아듣는다
-  const k1=C[0],line=$('span',k1),tags=$('div',k1),list=line.dataset.say.split('|'),pics=$$('img',k1)
   const talk=async ok=>{
-   const k=say=(say+1)%list.length,[where,what]=list[k].split(' ');tags.classList.remove('on')
-   if(!await spell(x=>line.textContent=x,line.textContent,list[k],ok))return
-   await nap(260);if(!ok())return;tags.innerHTML='<b></b><b></b>';tags.children[0].textContent=where.replace(/에서$/,'');tags.children[1].textContent=what;tags.getBoundingClientRect();tags.classList.add('on');pics.forEach((x,m)=>x.classList.toggle('on',m===k));await ripe(1700)
+   const t=TALE[k],[where,what]=t.say.split(' ');tags.classList.remove('on')
+   if(!await spell(x=>line.textContent=x,line.textContent,t.say,ok))return
+   await nap(240);if(!ok())return;tags.innerHTML='<b></b><b></b>';tags.children[0].textContent=where.replace(/에서$/,'');tags.children[1].textContent=what;tags.getBoundingClientRect();tags.classList.add('on');wear(t);shine(k1);P[0].d.s=.5;await ripe(1500)
   }
-  // 2장: 시안을 훑어보다 하나를 고른다
-  const k2=C[1],shots=$$('img',k2),mark=k=>shots.forEach((x,m)=>x.classList.toggle('on',m===k))
-  const choose=async ok=>{mark(-1);k2.classList.add('go');await ripe(900);for(const k of [1,3,4]){if(!ok())return;mark(k);await ripe(k===4?2100:620)}}
+  // 2장: 어울리는 시안이 한 장씩 놓이고, 훑어보다 하나를 고른다
+  const mark=m=>shots.forEach((x,i)=>x.classList.toggle('on',i===m))
+  const choose=async ok=>{
+   mark(-1);k2.classList.add('go');shots.forEach((x,i)=>x.animate([{opacity:0,transform:`translateY(${k2.offsetWidth*.22}px) scale(.82)`},{opacity:1,transform:'none'}],{duration:560,delay:180+[0,2,4,1,3,5][i]*80,easing:'cubic-bezier(.2,1.1,.3,1)',fill:'backwards'}));await ripe(1150)
+   for(const m of [3,1,4]){if(!ok())return;mark(m);await ripe(m===4?700:430)}
+   if(!ok())return;shots[4].classList.add('hit');await nap(150);shots[4].classList.remove('hit');await ripe(420)
+  }
   // 3장: 제목을 눌러 고친다. 만들기 화면과 같은 코드로 만든 실제 시안이다
-  const k3=C[2];let page=null,word=0
-  const open=()=>page??=(async()=>{
-   const m=await live(),[d]=await m.designs('횟집',1),f=fitted(k3,390),ok=wait(f,500);f.title='글자를 고치는 화면';f.srcdoc=d.html;k3.append(f);await ok
+  let page=null;const ok3=document.createElement('div');ok3.className='ok';ok3.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#12a150"/><path d="M7 12.4l3.4 3.4L17 9.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>홈페이지가 열렸어요';k3.append(ok3)
+  const build=t=>{page={t,i:0,ready:(async()=>{
+   const m=await live(),[d]=await m.designs(t.say.split(' ')[1],1);if(page.t!==t)return null;const f=fitted(k3,390),ok=wait(f,500);f.title='글자를 고치는 화면';f.srcdoc=d.html;k3.insertBefore(f,ok3);await ok;if(page.t!==t)return null
    const h=f.contentDocument.querySelector('h1'),first=h.textContent.replace(/\s+/g,' ').trim(),sel=document.createElement('div');h.textContent=first;sel.className='sel';sel.innerHTML='<b>글자 고치기</b>';k3.append(sel)
-   h.style.whiteSpace='nowrap';h.style.fontSize=Math.min(parseFloat(getComputedStyle(h).fontSize),40)+'px'
-   const fit=()=>{const k=k3.clientWidth/390,r=h.getBoundingClientRect(),g=f.contentDocument.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect(),w=Math.max(t.width,120);Object.assign(sel.style,{left:(r.left*k-7)+'px',top:(r.top*k-6)+'px',width:(Math.min(w,r.width)*k+14)+'px',height:(Math.max(t.height,r.height)*k+12)+'px'})}
-   fit();f.classList.add('on');return {h,sel,fit,words:[first,'방어가 제철입니다','회 한 접시 드세요']}
-  })().catch(()=>null)
+   h.style.whiteSpace='nowrap';h.style.fontSize=Math.min(parseFloat(getComputedStyle(h).fontSize),38)+'px'
+   const fit=()=>{const k=k3.clientWidth/390,r=h.getBoundingClientRect(),g=f.contentDocument.createRange();g.selectNodeContents(h);const b=g.getBoundingClientRect(),w=Math.max(b.width,90),x=Math.max(b.left,10);Object.assign(sel.style,{left:(x*k-7)+'px',top:(r.top*k-6)+'px',width:(Math.min(w,374-x)*k+14)+'px',height:(Math.max(b.height,r.height)*k+12)+'px'})}
+   fit();f.classList.add('on');return {h,sel,fit,words:[first.length>14?t.words[1]:first,...t.words.slice(0,first.length>14?1:2)]}
+  })().catch(()=>null)};return page}
   const edit=async ok=>{
-   const p=await Promise.race([open(),nap(4000)]);await ripe(700);if(!ok())return;if(!p)return ripe(1800)
-   const {h,sel,fit,words}=p;fit();sel.classList.add('on');await ripe(650);const k=(word+1)%words.length;if(ok()&&await spell(x=>{h.textContent=x||'\u200b';fit()},words[word],words[k]))word=k;else{h.textContent=words[word];fit()}
-   await nap(500);sel.classList.remove('on');await ripe(1200)
+   const now=page,p=await Promise.race([now.ready,nap(3500)]);await ripe(500);if(!ok())return;if(!p)return ripe(1600)
+   const {h,sel,fit,words}=p,from=h.textContent,to=words.find((x,i)=>x!==from&&i===(now.i+1)%words.length)||words[1];now.i=words.indexOf(to);fit();sel.classList.add('on');await ripe(620)
+   if(ok()&&!await spell(x=>{h.textContent=x||'\u200b';fit()},from,to,ok)){h.textContent=to;fit()}await nap(380);sel.classList.remove('on');if(!ok())return;ok3.classList.add('on');shine(k3);P[2].d.s=.7;await ripe(1500);ok3.classList.remove('on');await ripe(300)
   }
   async function play(){
-   const t=++run,ok=()=>t===run;if(C[1]!==C[at])k2.classList.remove('go');if(still)return;await ripe(at?820:420)
-   while(ok()){await [talk,choose,edit][at](ok);if(!ok())return;if(!hand&&left-->0)return go((at+1)%n);await ripe(900)}
+   const t=++run,ok=()=>t===run;if(at!==1)k2.classList.remove('go');if(at!==2)ok3.classList.remove('on');if(still)return;await ripe(at===1?200:at?420:520)
+   while(ok()){
+    await [talk,choose,edit][at](ok);if(!ok())return
+    if(!hand&&left>0){left--;if(at===0){fly();return go(1)}if(at===1)return grow();k=(k+1)%TALE.length;return go(0)}
+    if(at===0)k=(k+1)%TALE.length;await ripe(1100)
+   }
   }
+  // ---- 손님이 만질 때
   const take=i=>{hand=true;go((i+n)%n)};B.forEach((b,i)=>b.onclick=()=>take(i));C.forEach((c,i)=>c.onclick=()=>moved||take(i))
-  // 옆으로 밀어 넘긴다
   let from=null,moved=false;box.onpointerdown=e=>{from=e.clientX;moved=false;if(e.pointerType==='mouse')e.preventDefault()}
-  addEventListener('pointermove',e=>{if(from===null)return;const d=e.clientX-from;if(Math.abs(d)>6)moved=true;C[at].style.translate=d*.45+'px'})
-  const end=e=>{if(from===null)return;const d=e.type==='pointerup'?e.clientX-from:0;from=null;C[at].style.translate='';if(Math.abs(d)>34)take(at+(d<0?1:-1))};addEventListener('pointerup',end);addEventListener('pointercancel',end)
-  C[0].classList.add('top');if(!still){box.classList.add('shut');line.textContent='';tags.classList.remove('on')}
-  new IntersectionObserver(([e])=>{eye=e.isIntersecting},{threshold:.35}).observe(box)
-  new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();box.classList.remove('shut');open();play()},{threshold:.35}).observe(box)
+  addEventListener('pointermove',e=>{if(from!==null){drag=e.clientX-from;if(Math.abs(drag)>6)moved=true}else if(e.pointerType==='mouse'&&eye){const r=box.getBoundingClientRect();tx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.9)));ty=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height*.9)))}},{passive:true})
+  const end=e=>{if(from===null)return;const d=e.type==='pointerup'?e.clientX-from:0;from=null;drag=0;if(Math.abs(d)>34)take(at+(d<0?1:-1))};addEventListener('pointerup',end);addEventListener('pointercancel',end)
+  let b0=null,g0=0;if(phone&&!still)addEventListener('deviceorientation',e=>{if(!eye||e.beta===null)return;b0??=(g0=e.gamma,e.beta);b0+=(e.beta-b0)*.03;g0+=(e.gamma-g0)*.03;tx=Math.max(-1,Math.min(1,(e.gamma-g0)/16));ty=Math.max(-1,Math.min(1,(e.beta-b0)/16))},{passive:true})
+
+  G[1].style.backgroundImage='url("/maker/app/shots/supercar.webp")';seen();open=still?1:0;C.forEach((_,i)=>jump(i));if(still)return
+  line.textContent='';tags.classList.remove('on');new IntersectionObserver(([e])=>{eye=e.isIntersecting;if(eye){if(!page){G[0].style.backgroundImage=`url("${TALE[0].photo}")`;G[2].style.backgroundImage=`url("${URL0(TALE[0])}")`;build(TALE[0])}wake()}},{rootMargin:'60px'}).observe(box)
  }
 
  // ---- 첫 화면: 적은 업종으로 화면 색과 시안이 통째로 바뀐다
