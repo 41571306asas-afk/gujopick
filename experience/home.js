@@ -154,10 +154,10 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
    try{
     const m=await live(),g=m.know(q);if(t!==turn)return
     if(!g.pack){stage.classList.remove('busy');say.textContent='어떤 업종인지 조금만 더 적어 주세요. 예: 부천에서 횟집';return}
-    const L=await m.designs(q,3);if(t!==turn)return;if(!L.length)throw Error('none')
+    name.textContent=g.label;const L=await m.designs(q,3);if(t!==turn)return;if(!L.length)throw Error('none')
     row.scrollTo({left:0});const put=(d,n)=>{const el=document.createElement('div');el.className='pane';screens[n].append(el);const f=fitted(el,1280);f.title='';f.setAttribute('sandbox','allow-scripts');const ok=wait(f);f.srcdoc=d.html;el.append(f);return ok.then(()=>{if(t!==turn)return el.remove();label(n,d.type,d.id,q);swapIn(screens[n],el)})}
     const [first,...rest]=L;await put(first,0);if(t!==turn)return
-    bg(INK[first.id]||'#26324a');word=q;name.textContent=g.label;head.textContent=g.label+ro(g.label)+' 바꾼 디자인';count(m.total(q));say.textContent='적으신 업종으로 만들고 있어요.'
+    bg(INK[first.id]||'#26324a');word=q;head.textContent=g.label+ro(g.label)+' 바꾼 디자인';count(m.total(q));say.textContent='적으신 업종으로 만들고 있어요.'
     await Promise.all(rest.map((d,n)=>put(d,n+1)));if(t!==turn)return;stage.classList.remove('busy');say.textContent=''
    }catch(e){if(t!==turn)return;stage.classList.remove('busy');say.textContent='지금은 바로 보여드리지 못했어요. 단추를 누르면 이어서 볼 수 있어요.';word=q;name.textContent='우리 가게'}
   }

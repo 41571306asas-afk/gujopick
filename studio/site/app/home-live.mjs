@@ -11,6 +11,8 @@ const pkgs=new Map(),pkgOf=id=>{if(!pkgs.has(id))pkgs.set(id,api('site.template'
 export const know=text=>understand(text)
 // 이 업종에서 고를 수 있는 디자인 수
 export const total=text=>{const {pack}=understand(text);return Object.keys(CARDS).filter(id=>fits(pack,id)).length}
+// 다른 업종으로 바꾼 화면에서는 원래 업종 이름을 뺀다(만들기 화면의 kindName 과 같다)
+const kind=(v,pack)=>{if(pack.kind!=='stay')v=v.replace(/^펜션 /,'');return pack.id==='bakery'?v:v.replace('대표빵','대표상품')}
 // 첫 화면이 비슷하게 생긴 견본끼리 묶는다. 나란히 보여 줄 때는 한 묶음에서 하나만 먼저 고른다.
 const ALIKE=[['restaurant','bakery','bar','gym','company','stay','towns','panels','detailing','supercar','car','bike','cinematic','pension-01','pension-03','pension-06','pension-07'],['nail','pilates','look','margin','hair','pension-09'],['class','wave','mall','car'],['gauge','fork']]
 const mixed=(L,n)=>{const out=[];for(const id of L)if(out.length<n&&!ALIKE.some(g=>g.includes(id)&&out.some(x=>g.includes(x))))out.push(id);for(const id of L)if(out.length<n&&!out.includes(id))out.push(id);return out}
@@ -30,6 +32,6 @@ export async function designs(text,n){
  return Promise.all(pkgs.map((pkg,i)=>{
   const make=p=>{const P=turned(pack,p);return pkg.kind==='orig'?composeOrig(pkg,{label,info:SAMPLE,pack:P}):compose(pkg,P,{label,info:SAMPLE})}
   let doc=make(0);if(i)for(let p=1;p<9&&used.has(lead(doc,pkg));p++){const d=make(p);if(!used.has(lead(d,pkg)))doc=d}
-  const pic=lead(doc,pkg);used.add(pic);return pageOf(doc,{tpl:pkg}).then(html=>({id:L[i],type:CARDS[L[i]]?.type||'',pic,html}))
+  const pic=lead(doc,pkg);used.add(pic);return pageOf(doc,{tpl:pkg}).then(html=>({id:L[i],type:kind(CARDS[L[i]]?.type||'',pack),pic,html}))
  }))
 }
