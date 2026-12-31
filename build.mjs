@@ -188,7 +188,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
   const [step,go]=y(0),[visible,reveal]=y(false);
   const total=login?2:6, action=login?'로그인':'회원가입', last=step===5;
   const [label,title,hint,name,type,max,auto]=[
-    ['이메일','이메일을 입력해 주세요','name@example.com','email','email',120,'email'],
+    login?['아이디 또는 이메일','아이디나 이메일을 입력해 주세요','','email','text',120,'username']:['이메일','이메일을 입력해 주세요','name@example.com','email','email',120,'email'],
     ['비밀번호','비밀번호를 만들어 주세요','8자 이상 입력해 주세요','password','password',72,'new-password'],
     ['이름','이름을 알려주세요','홍길동','name','text',50,'name'],
     ['연락처','연락처를 입력해 주세요','010-1234-5678','phone','tel',20,'tel'],
@@ -210,7 +210,7 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
       report('');finish();return;
     }
     if(!event.currentTarget.elements.namedItem(name))return;
-    if(!step&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))return report('이메일 주소를 정확히 입력해 주세요.');
+    if(!step&&!(login&&/^[a-z0-9가-힣._-]{2,40}$/i.test(value.trim()))&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))return report(login?'아이디나 이메일을 정확히 입력해 주세요.':'이메일 주소를 정확히 입력해 주세요.');
     if(step===1&&value.length<8)return report('비밀번호는 8자 이상으로 입력해 주세요.');
     if(step===2&&!value.trim())return report('이름을 입력해 주세요.');
     if(step===3&&(!/^[+0-9() -]+$/.test(value.trim())||!/^\d{9,15}$/.test(value.replace(/\D/g,''))))return report('연락처를 정확히 입력해 주세요.');
@@ -222,14 +222,14 @@ function StepJoin({login,fields,source,choose,agree,consent,pending,error,report
     s('div',{role:'progressbar','aria-label':action+' 진행 단계','aria-valuenow':step+1,'aria-valuemin':0,'aria-valuemax':total,children:s('div',{style:{width:(step+1)*100/total+'%'}})}),
     !step&&s('gp-kakao',{top:'',word:action}),
     s('h1',{'aria-live':'polite',children:login&&step?"비밀번호를 입력해 주세요":title}),
-    s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 사용한 이메일이에요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
+    s('p',{className:'gj-sub',children:login?(step?fields[0][0].trim():'가입할 때 쓴 이메일이나 구조픽에서 받은 아이디예요.'):['로그인할 때 사용할 이메일이에요.','나만 아는 비밀번호로 설정해 주세요.','상담 시 불러드릴 이름이에요.','신청한 서비스에 대해 안내해 드릴 번호예요.','아직 정하지 않았다면 건너뛰어도 돼요.','어디에서 구조픽을 알게 되셨나요?'][step]}),
     last?n('div',{children:[
       s('div',{className:'gj-options',role:'radiogroup','aria-label':title,children:['네이버 검색','인스타그램','지인 추천','광고','기타'].map(item=>n('label',{children:[s('input',{type:'radio',name:'discoverySource',value:item,checked:source===item,disabled:pending,onChange:()=>{choose(item);report('')}}),item]},item))}),
       n('label',{className:'gj-agree',children:[s('input',{type:'checkbox',checked:agree,disabled:pending,onChange:e=>{consent(e.target.checked);report('')}}),'[필수] 회원 서비스 제공을 위한 개인정보(이메일, 이름, 연락처, 가게명, 구조픽을 찾은 이유) 수집·이용에 동의합니다.']})
     ]}):n('div',{children:[
       s('label',{htmlFor:'gj-'+name,className:'gj-label',children:label+(step===4?' (선택)':'')}),
       n('div',{className:'gj-box',children:[
-        s('input',{id:'gj-'+name,name,type:visible?'text':type,value,maxLength:max,autoComplete:login&&step?'current-password':auto,placeholder:login&&step?'비밀번호':hint,disabled:pending,autoFocus:step>0,enterKeyHint:login&&step?'go':'next',required:step!==4,'aria-invalid':!!error,onChange:e=>{set(e.target.value);report('')}}),
+        s('input',{id:'gj-'+name,name,type:visible?'text':type,value,maxLength:max,autoComplete:login&&step?'current-password':auto,autoCapitalize:'none',spellCheck:false,placeholder:login&&step?'비밀번호':hint,disabled:pending,autoFocus:step>0,enterKeyHint:login&&step?'go':'next',required:step!==4,'aria-invalid':!!error,onChange:e=>{set(e.target.value);report('')}}),
         step===1&&s('button',{type:'button',onClick:()=>reveal(!visible),children:visible?'숨기기':'보기'})
       ]})
     ]},name),
