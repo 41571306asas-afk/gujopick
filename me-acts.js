@@ -1,7 +1,7 @@
 // 구조픽 ME 연출: 같은 글과 사진을 전혀 다른 방식으로 보여 주는 한 장짜리 무대
 // 원래 페이지는 그대로 만들어 두고 가린다. 연출 안의 단추는 가려 둔 원래 단추를 눌러 주므로 신청, 저장, 통계가 똑같이 동작한다
 ;(()=>{
-const list={app:['앱 화면','아래 탭과 앱 홈 화면으로 보여요'],lock:['잠금화면','링크가 알림으로 쌓여요'],plan:['도면','명함이 집으로 일어서요'],type:['글자 속으로','글자를 통과하면 사진이 열려요'],slot:['슬롯머신','손잡이를 당겨 메뉴를 뽑아요'],run:['달리는 코스','스크롤한 만큼 달려요'],scoop:['떠먹기','손가락으로 떠먹으면 아래가 보여요'],fridge:['냉장고','문을 열면 상품이 나와요'],candle:['촛불','손끝에 불을 들고 둘러봐요'],smash:['격파','송판을 깨면 띠가 올라가요'],rest:['10초 쉼','아무것도 안 하면 열려요'],pet:['쓰다듬기','천천히 쓰다듬으면 열려요'],water:['수면','해를 끌면 저녁이 돼요']}
+const list={app:['앱 화면','아래 탭과 앱 홈 화면으로 보여요'],card:['명함','종이 명함과 연락처가 한 화면에 나와요'],lock:['잠금화면','링크가 알림으로 쌓여요'],plan:['도면','명함이 집으로 일어서요'],type:['글자 속으로','글자를 통과하면 사진이 열려요'],slot:['슬롯머신','손잡이를 당겨 메뉴를 뽑아요'],run:['달리는 코스','스크롤한 만큼 달려요'],scoop:['떠먹기','손가락으로 떠먹으면 아래가 보여요'],fridge:['냉장고','문을 열면 상품이 나와요'],candle:['촛불','손끝에 불을 들고 둘러봐요'],smash:['격파','송판을 깨면 띠가 올라가요'],rest:['10초 쉼','아무것도 안 하면 열려요'],pet:['쓰다듬기','천천히 쓰다듬으면 열려요'],water:['수면','해를 끌면 저녁이 돼요']}
 const acts={},css=[]
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const src=v=>/^(data:image\/(jpeg|png|webp);base64,|\/assets\/|\/_blob\/|\/x\/|https:\/\/)/.test(v||'')?v:''
@@ -19,7 +19,7 @@ const logos={Instagram:'instagram',Threads:'threads',YouTube:'youtube',TikTok:'t
 const mark=x=>Object.hasOwn(logos,x.label)?`<img class="lg" src="/assets/ic1/sns/${logos[x.label]}.svg" alt="" draggable="false">`:''
 // 문서에서 연출이 쓸 재료만 골라낸다
 function read(d){
- const o={name:d.name||'',en:d.en||'',job:d.job||'',city:d.city||'',photo:src(d.photo),gallery:(d.gallery||[]).map(src).filter(Boolean),links:[],menu:[],goods:[],forms:[],sns:[],hours:[],line:[],stats:[],texts:[],vcard:null,place:null,logo:src(d.style?.extra?.logo),set:d.style?.look?.set&&typeof d.style.look.set==='object'?d.style.look.set:{}}
+ const o={name:d.name||'',en:d.en||'',job:d.job||'',city:d.city||'',photo:src(d.photo),gallery:(d.gallery||[]).map(src).filter(Boolean),links:[],menu:[],goods:[],forms:[],sns:[],hours:[],line:[],stats:[],texts:[],vcard:null,place:null,tel:null,talk:null,logo:src(d.style?.extra?.logo),set:d.style?.look?.set&&typeof d.style.look.set==='object'?d.style.look.set:{}}
  for(const b of d.blocks||[]){
   if(b.hidden)continue
   const x=b.data||{},id=b.id,rows=x.items||[]
@@ -33,6 +33,8 @@ function read(d){
   else if(b.kind==='timeline')o.line=rows
   else if(b.kind==='statsBox')o.stats=rows
   else if(b.kind==='vcard')o.vcard={id,i:0,label:b.label,...x}
+  else if(b.kind==='contact')o.tel={id,i:0,...x}
+  else if(b.kind==='kakao')o.talk={id,i:0,label:'카톡'}
   else if(b.kind==='location')o.place={id,i:0,label:b.label,...x}
   else if(b.kind==='text')o.texts.push(b.label||x.body)
  }
@@ -181,6 +183,51 @@ ${pages.length>1?`<nav class="tb" role="tablist">${pages.map((k,i)=>`<button typ
  pn.onpointermove=e=>{if(y0!=null)pn.style.setProperty('--dy',Math.max(0,e.clientY-y0)+'px')}
  pn.onpointerup=pn.onpointercancel=e=>{if(y0==null)return;const far=e.clientY-y0>70;y0=null;pn.classList.remove('drag');if(far){if(!back())shut()}else pn.style.setProperty('--dy','0px')}
  return {foot:views,demo:[[1.4,()=>open(sheets[0]||{},null)],[3,()=>shut()],[3.8,()=>tab(1,true)],[6,()=>tab(0,true)]]}
+}
+
+/* ───── 명함 ───── */
+// 빈 명함 그림 위에 고객의 로고, 이름, 번호를 종이 기울기에 맞춰 얹는다. 옆면 색만 따로 물들인다
+css.push(`
+.a-card{--ink:#14171c;--sub:#5b616c;color:var(--ink);background:#fff}
+.a-card .pic{--ph:calc(var(--w)*.9487px);position:relative;width:100%;height:clamp(250px,calc(var(--h) - 452px),var(--ph));overflow:hidden;background:#eceded}
+.a-card .pl{position:absolute;left:0;top:calc((100% - var(--ph))*.52);width:1170px;height:1110px;transform-origin:0 0;transform:scale(calc(var(--w)/1170));animation:cdIn .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes cdIn{from{opacity:0;transform:scale(calc(var(--w)/1170*1.045))}}
+.a-card .pl>img{width:1170px;height:1110px;max-width:none}.a-card .eg{position:absolute;inset:0;background:var(--edge);mix-blend-mode:multiply;-webkit-mask:url(/assets/acts/card-edge.webp) 0 0/100% 100%;mask:url(/assets/acts/card-edge.webp) 0 0/100% 100%}.a-card .eg.hi{mix-blend-mode:normal;opacity:.42}
+.a-card .fc{position:absolute;left:0;top:0;width:900px;height:500px;transform-origin:0 0;color:#23272e;white-space:nowrap;mix-blend-mode:multiply}
+.a-card .f1{transform:matrix3d(0.93439179,-0.0714245,0,0.00003124,-0.03927847,0.58821684,0,-0.0002573,0,0,1,0,116.476,418.664,0,1)}.a-card .f2{transform:matrix3d(0.68169953,0.16048831,0,-0.0000702,-0.36870021,0.46407356,0,-0.00020299,0,0,1,0,796.885,68.593,0,1)}
+.a-card .f2 img{position:absolute;left:96px;top:120px;width:250px;height:260px;object-fit:contain}
+.a-card .f1 .lo{position:absolute;left:62px;top:58px;max-width:270px;height:74px;object-fit:contain;object-position:0 50%}.a-card .f1 .co{position:absolute;left:62px;top:62px;font-size:38px;font-weight:720;letter-spacing:-.04em;line-height:1.3}
+.a-card .f1 .nm{position:absolute;left:62px;bottom:56px;font-size:var(--n);line-height:1;font-weight:720;letter-spacing:-.045em}.a-card .f1 .nm small{font-size:27px;font-weight:560;letter-spacing:-.03em;margin-left:14px}
+.a-card .f1 .at{position:absolute;right:62px;bottom:58px;text-align:right;font-size:21.5px;line-height:1.62;font-weight:520;letter-spacing:-.02em}
+.a-card .in{padding:26px 22px 0}
+.a-card h1{font-size:36px;line-height:1.15;font-weight:760;letter-spacing:-.05em;margin:0 2px}.a-card .jb{margin:5px 2px 0;font-size:17px;color:var(--sub)}
+.a-card dl{margin:18px 2px 0}.a-card dl>div{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 0;border-top:1px solid #e7e9ec}.a-card dl>div:last-child{border-bottom:1px solid #e7e9ec}.a-card dt{flex:none;width:68px;color:#6b717c;font-size:15px}.a-card dd{margin:0;flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.a-card .tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:18px}
+.a-card .tl button{height:92px;border-radius:20px;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:650;white-space:nowrap;transition:transform .16s,background .16s}.a-card .tl button:active{transform:scale(.96);background:#e8eaed}.a-card .tl img{width:36px;height:36px;object-fit:contain}
+.a-card .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:0 18px;margin-top:8px;border-radius:18px;background:#f3f4f6;font-size:16px;font-weight:650}.a-card .rw svg{width:18px;height:18px;color:#9aa0a9;flex:none}
+.a-card .bt{position:sticky;bottom:0;z-index:2;padding:10px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,#fff 16px)}
+.a-card .sv{display:block;width:100%;height:60px;border-radius:20px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;text-align:center;transition:transform .16s}.a-card .sv:active{transform:scale(.98)}
+.a-card .made{padding:6px 20px 26px}
+@media(max-height:700px){.a-card .pic{height:clamp(210px,calc(var(--h) - 398px),var(--ph))}.a-card .in{padding-top:18px}.a-card h1{font-size:32px}.a-card .jb{font-size:16px;margin-top:3px}.a-card dl{margin-top:12px}.a-card dl>div{min-height:44px;padding:8px 0}.a-card .tl{margin-top:12px}.a-card .tl button{height:78px;gap:5px;border-radius:18px}.a-card .tl img{width:31px;height:31px}.a-card .bt{padding:8px 22px calc(12px + env(safe-area-inset-bottom))}.a-card .sv{height:54px;border-radius:18px}}
+@media(prefers-reduced-motion:reduce){.a-card .pl{animation:none}}
+`)
+acts.card=(host,d)=>{
+ const o=read(d),T=said(d,'card',o),phone=o.vcard?.phone||o.tel?.phone||'',place=o.place?[o.place.address,o.place.body].filter(Boolean):[],only=o.tel?.method||''
+ host.style.setProperty('--edge',T.bg||'#2b62ff');host.style.setProperty('--n',clamp(330/Math.max(1,[...o.name].length*.92),34,66)+'px')
+ const pic=n=>`<img src="/assets/ic1/${n}.webp" alt="">`,tile=(x,i,ic,t)=>b({id:x.id,i},'',ic+esc(t))
+ const tiles=[]
+ if(o.tel&&only!=='문자만')tiles.push(tile(o.tel,0,pic('call'),'전화'))
+ if(o.tel&&only!=='전화만')tiles.push(tile(o.tel,only==='문자만'?0:1,pic('chat'),'문자'))
+ if(o.place)tiles.push(tile(o.place,o.place.mode==='Google 지도'?1:0,pic('pin'),'지도'))
+ const rest=[];for(const x of o.links){if(tiles.length<4&&[...x.label].length<6)tiles.push(tile(x,x.i,pic(/스토어|쇼핑|상점|몰$/.test(x.label)?'shop':/예약/.test(x.label)?'cal':'globe'),x.label));else rest.push(x)}
+ if(o.talk)tiles.length<4?tiles.push(tile(o.talk,0,'<img src="/assets/ic1/sns/kakaotalk.svg" alt="">','카톡')):rest.push({...o.talk,label:'카카오톡으로 상담하기'})
+ const rows=[[/^\+?(82)?0?1[016-9]/.test(phone.replace(/\D/g,''))?'휴대전화':'전화',phone],['이메일',o.vcard?.email],['주소',place.join('\n')]].filter(x=>x[1])
+ host.innerHTML=`<div class="pic" role="img" aria-label="${esc(o.name)} 종이 명함"><div class="pl" aria-hidden="true"><img src="/assets/acts/card-stack.webp" alt=""><i class="eg"></i><i class="eg hi"></i>
+<div class="fc f2">${img(T.cut)}</div>
+<div class="fc f1">${o.logo?`<img class="lo" src="${esc(o.logo)}" alt="">`:T.co?`<span class="co">${esc(T.co)}</span>`:''}<b class="nm">${esc(o.name)}${T.post?`<small>${esc(T.post)}</small>`:''}</b><span class="at">${[phone,...place].filter(Boolean).map(esc).join('<br>')}</span></div></div></div>
+<div class="in"><h1>${esc(o.name)}</h1><p class="jb">${esc([o.job,o.city].filter(Boolean).join(' · '))}</p>
+<dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+${tiles.length?`<div class="tl">${tiles.join('')}</div>`:''}${rest.map(x=>b(x,'rw',esc(x.label)+A.next)).join('')}</div>
+${o.vcard?`<div class="bt">${b(o.vcard,'sv',esc(T.save))}</div>`:''}`
 }
 
 /* ───── 잠금화면 ───── */
@@ -625,7 +672,7 @@ acts.rest=(host,d,S)=>{
  })
  return {skip:()=>{t=T-.05}}
 }
-const used={app:[],lock:[],plan:[],type:[],slot:['dohyeon'],run:['dohyeon'],scoop:['jua'],fridge:['jua'],candle:['song'],smash:['brush'],rest:['dodum'],pet:['jua'],water:['diphylleia']}
+const used={app:[],card:[],lock:[],plan:[],type:[],slot:['dohyeon'],run:['dohyeon'],scoop:['jua'],fridge:['jua'],candle:['song'],smash:['brush'],rest:['dodum'],pet:['jua'],water:['diphylleia']}
 
 /* ───── 사진 위에 물리를 얹는 바탕 ───── */
 const gl0=(c,frag,S)=>{const g=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)return null;const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x},p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));g.attachShader(p,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;'+frag));g.linkProgram(p);g.useProgram(p);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);const U={},u=n=>U[n]??=g.getUniformLocation(p,n)
@@ -764,6 +811,8 @@ const hues=o=>Object.fromEntries(Object.entries(o))
 const conf={
 app:{f:[['cut','i','왼쪽 위 로고 (배경 없는 PNG가 좋아요)',''],['title','t','첫 화면 큰 글','{이름}',24],['sub','t','큰 글 아래 작은 글','',40],['bg','c','포인트 색','',['#d6ff3d','#2b62ff','#ff5a36','#12b886','#191f28']],['tone','p','바탕','light',{light:'밝게',dark:'어둡게'}]],
  need:o=>[[!!o.photo,'첫 화면 카드에 들어갈 대표 사진','photo',1],[o.links.length+o.forms.length>0,'큰 단추가 될 링크','link'],[o.menu.some(m=>m.rows.some(r=>r.photo)),'아이콘 격자가 될 메뉴판 (사진 있는 것)','menuList']]},
+card:{f:[['post','t','명함에 찍히는 직함','',14],['co','t','로고가 없을 때 명함 위쪽 글','',16],['save','t','큰 단추 글','연락처 저장',12],['bg','c','명함 옆면 색','',['#d6ff3d','#ff5a36','#12b886','#c9a24b','#14171c']],['cut','i','뒤쪽 명함에 찍힐 그림 (배경 없는 PNG가 좋아요)','']],
+ need:o=>[[!!o.vcard,'큰 단추와 번호가 될 연락처 저장','vcard',1],[!!o.tel,'전화, 문자 단추가 될 전화·문자','contact'],[!!o.place,'주소와 지도 단추가 될 오시는 길','location'],[!!o.links.length,'홈페이지 단추가 될 링크','link'],[!!o.logo,'명함에 찍힐 로고','logo']]},
 lock:{f:[['swipe','t','첫 화면 아래 안내','밀어서 {이름} 폰 구경하기',24],['news','t','SNS 알림 글','{이름}님이 새 게시물을 올렸어요',30],['reply','t','문의 칸 작은 글','{이름}에게 답장하기',20]],
  need:o=>[[!!o.photo,'배경이 될 대표 사진','photo',1],[o.links.length+o.sns.length+o.forms.length>1,'알림으로 뜰 링크나 SNS 2개','group',1],[o.gallery.length>1,'넘겨 볼 갤러리 사진 2장','gallery']]},
 plan:{f:[['bg','c','배경색','',['#cfe0ee','#dfe8d8','#f3d9d2','#23314f','#1d1f24']],['shape','p','건물 모양','home',{home:'집',shop:'가게',studio:'작업실'}],['r1','t','첫째 방 (연락처)','',8],['r2','t','둘째 방 (대표 링크)','',8],['r3','t','셋째 방 (이력)','',8],['r4','t','넷째 방 (오시는 길)','',8],['r5','t','다섯째 방 (문의)','',8],['r6','t','여섯째 방 (SNS)','',8],['hint','t','첫 화면 아래 안내','내리면 명함이 집이 돼요',24],['code','t','오른쪽 위 작은 글','도면번호 A-01',16],['title','t','아래 구역 제목','지금까지 걸어온 길',20]],
@@ -797,11 +846,11 @@ rest:{f:[['bg','c','배경색','','tone'],['sec','n','쉬는 시간 (초)',10,[3
 const pics=o=>o.gallery.length?o.gallery:o.photo?[o.photo]:[]
 const reel=o=>{const m=o.menu.flatMap(m=>m.rows.filter(r=>r.photo)),g=o.goods.filter(x=>x.photo);const a=[...m,...g];return a.length>2?a:[...a,...[...o.links.filter(x=>x.photo),...pics(o).map((photo,i)=>({label:'',photo}))]].slice(0,8)}
 const shelf=o=>{const g=o.goods.filter(x=>x.photo);if(g.length)return g;const m=o.menu.flatMap(m=>m.rows.map((r,i)=>({id:m.id,i:0,label:r.label,sub:r.body||'',price:r.price,photo:r.photo}))).filter(x=>x.photo);if(m.length)return m;const f=o.forms[0]||o.links[0]||{id:''};return pics(o).slice(0,3).map(photo=>({id:f.id,i:f.i||0,label:o.name,sub:o.job,price:'',photo}))}
-const inks={app:{bg:['#2b62ff'],tone:{light:['#f2f4f6'],dark:['#101214']}},type:{tone:{mono:['#0a0a0b','#efeeec','#d9261c'],navy:['#10204a','#f4ecdc','#c98f3a'],green:['#0f3d2e','#eef1ea','#e4b429'],pink:['#f7a8c4','#141013','#fbe3ea']}},slot:{tone:{red:['#b3121f'],green:['#146238'],navy:['#18307c'],black:['#1c1c20'],pink:['#d64580']}},run:{tone:{lime:['#d4f522'],pink:['#ff5fa2'],sky:['#4fd8ff'],orange:['#ff8a2b']}},globe:{base:{wine:['#a8485a'],green:['#2c7a58'],navy:['#33508f'],gold:['#c8963a']},bg:['#e3e8ee']},scoop:{tone:{cherry:['#6d0c2e'],forest:['#0f3b2a'],cocoa:['#3a1d10'],sky:['#0f3a66']},tex:{yogurt:['#fbf6ec'],choco:['#7d4a2c'],matcha:['#c3dc7c'],straw:['#ff8fae']}},smash:{board:{wood:['#c79a62'],dark:['#6e4a2a'],black:['#26221f'],red:['#8f2a1c']}},fridge:{tone:{yellow:['#f9dd66'],mint:['#bfe8d6'],red:['#e0453f'],cream:['#f6eedd'],navy:['#2b437f']}},pet:{tone:{sand:['#e6b94c'],mint:['#9ed8c2'],pink:['#f5b3c8'],gray:['#c9cfd8']},ink:{light:['#ffffff'],dark:['#2b2320']}},rest:{tone:{blue:['#0a2aa0','#cde6fb'],brown:['#4a2413','#f6e2c8'],green:['#0f4a35','#d6f1df'],plum:['#5b1140','#fbd6e8']}},plan:{bg:['#e7e2d8']},develop:{bg:['#c2301a']}}
+const inks={app:{bg:['#2b62ff'],tone:{light:['#f2f4f6'],dark:['#101214']}},card:{bg:['#2b62ff']},type:{tone:{mono:['#0a0a0b','#efeeec','#d9261c'],navy:['#10204a','#f4ecdc','#c98f3a'],green:['#0f3d2e','#eef1ea','#e4b429'],pink:['#f7a8c4','#141013','#fbe3ea']}},slot:{tone:{red:['#b3121f'],green:['#146238'],navy:['#18307c'],black:['#1c1c20'],pink:['#d64580']}},run:{tone:{lime:['#d4f522'],pink:['#ff5fa2'],sky:['#4fd8ff'],orange:['#ff8a2b']}},globe:{base:{wine:['#a8485a'],green:['#2c7a58'],navy:['#33508f'],gold:['#c8963a']},bg:['#e3e8ee']},scoop:{tone:{cherry:['#6d0c2e'],forest:['#0f3b2a'],cocoa:['#3a1d10'],sky:['#0f3a66']},tex:{yogurt:['#fbf6ec'],choco:['#7d4a2c'],matcha:['#c3dc7c'],straw:['#ff8fae']}},smash:{board:{wood:['#c79a62'],dark:['#6e4a2a'],black:['#26221f'],red:['#8f2a1c']}},fridge:{tone:{yellow:['#f9dd66'],mint:['#bfe8d6'],red:['#e0453f'],cream:['#f6eedd'],navy:['#2b437f']}},pet:{tone:{sand:['#e6b94c'],mint:['#9ed8c2'],pink:['#f5b3c8'],gray:['#c9cfd8']},ink:{light:['#ffffff'],dark:['#2b2320']}},rest:{tone:{blue:['#0a2aa0','#cde6fb'],brown:['#4a2413','#f6e2c8'],green:['#0f4a35','#d6f1df'],plum:['#5b1140','#fbd6e8']}},plan:{bg:['#e7e2d8']},develop:{bg:['#c2301a']}}
 // 지금 무대에 실제로 나오는 사진들. 편집기가 그 자리에서 바꿔 끼울 수 있게 순서대로 돌려준다
 const shotsIn=(name,d)=>{
  const o=read(d),row=o.menu.flatMap(m=>m.rows).map(r=>r.photo).filter(Boolean)
- const a={app:()=>[o.photo,...o.links.map(x=>x.photo)],lock:()=>[o.photo,...o.gallery],plan:()=>o.photo?[o.photo,...o.gallery]:o.gallery,type:()=>row.length>1?row:pics(o),slot:()=>reel(o).map(r=>r.photo),run:()=>o.links.slice(0,3).map(x=>x.photo),globe:()=>[o.photo],scoop:()=>[o.set.cut?'':o.photo,...o.links.map(x=>x.photo)],water:()=>[o.photo,...o.gallery],smash:()=>[o.gallery[1]||o.photo,...o.gallery],develop:()=>pics(o),fridge:()=>shelf(o).map(x=>x.photo),candle:()=>pics(o).slice(0,3),pet:()=>[o.photo,...o.gallery],rest:()=>[pics(o)[0],...o.gallery.slice(1,3)]}[name]?.()||[]
+ const a={app:()=>[o.photo,...o.links.map(x=>x.photo)],card:()=>[],lock:()=>[o.photo,...o.gallery],plan:()=>o.photo?[o.photo,...o.gallery]:o.gallery,type:()=>row.length>1?row:pics(o),slot:()=>reel(o).map(r=>r.photo),run:()=>o.links.slice(0,3).map(x=>x.photo),globe:()=>[o.photo],scoop:()=>[o.set.cut?'':o.photo,...o.links.map(x=>x.photo)],water:()=>[o.photo,...o.gallery],smash:()=>[o.gallery[1]||o.photo,...o.gallery],develop:()=>pics(o),fridge:()=>shelf(o).map(x=>x.photo),candle:()=>pics(o).slice(0,3),pet:()=>[o.photo,...o.gallery],rest:()=>[pics(o)[0],...o.gallery.slice(1,3)]}[name]?.()||[]
  return [...new Set(a.filter(Boolean))]
 }
 const fields=name=>conf[name]?.f.map(([k,type,label,base,rule])=>({k,type,label,base,rule}))||[]

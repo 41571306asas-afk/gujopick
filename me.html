@@ -631,7 +631,7 @@ body.meStudio{--edge:#e6e8ef;--blue:#3656e8;--shadow:none;background:#fff;color:
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="dialogContent"></div><p id="error" class="warn" role="alert"></p></dialog>
 <dialog id="light"><button>닫기 ✕</button><img alt="확대한 사진"></dialog><div id="toast" role="status" hidden></div>
 <script src="/me-look.js?v=7"></script><script src="/me-goods.js?v=3"></script><script src="/me-templates.js?v=me6"></script>
-<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=18"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=21"><\/script>')</script>
+<script data-studio>if(!document.body.classList.contains('public')&&!decodeURIComponent(location.pathname).startsWith('/@'))document.write('<link rel="stylesheet" href="/me-studio.css?v=18"><script src="/me-stickers.js?v=1"><\/script><script src="/me-drafts.js?v=4"><\/script><script src="/me-studio.js?v=22"><\/script>')</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -3265,7 +3265,7 @@ function staged(root,d,s){
  if(!s.look?.act)return
  if(window.GP_ME_ACTS)return window.GP_ME_ACTS.apply(root,d)
  const show=()=>{root.style.visibility=''},file=document.createElement('script')
- root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=7'
+ root.style.visibility='hidden';setTimeout(show,4000);file.src='/me-acts.js?v=8'
  file.onload=()=>{if(root.isConnected)window.GP_ME_ACTS?.apply(root,d);show()};file.onerror=show
  document.head.append(file)
 }
