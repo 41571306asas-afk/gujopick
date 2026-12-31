@@ -32,7 +32,7 @@ const HOME = {
     const [r, w] = await Promise.all([ask('reviews', { n: 7 }), ask('wall', { n: 6 })])
     return { html: `${link('ask', `<h1>${line('내 명품,<br>값부터 견줘 보고<br>파세요')}</h1><span class="go">${cta('견적 받기')}${ic('next', 15)}</span>${S.K.cover ? im(S.K.cover, '', 'pic3') : pic('c_watch')}`, 'hw')}${banners()}${first()}
 ${sec('어떤 명품을 파시나요?', cats(S.K.fields, f => ['ask', f.id], '', link('help', `<span class="tile">${pic('pick')}</span><span>이용 안내</span>`)))}
-${sec('이렇게 팔았어요', rcar(r.list) + rvRule(), all('reviews'))}
+${sec('이렇게 팔았어요', r.list.length ? rcar(r.list) + rvRule() : '', all('reviews'))}
 ${sec('지금 올라온 견적', wall(w.list), `<span class="mut">모두 ${num(w.total)}건</span>`, 'band')}
 <div class="bans hs">${ban('ask', '파는 사람은', '수수료 0원', 'zero')}${ban('ask', '가지러 갈게요', '퀵, 택배, 매장 방문', 'scoot')}${ban('help', '궁금한 점', '자주 묻는 질문', 'ask')}</div>${join('명품을 사시나요?', '사고 싶은 물건에만 값을 불러요.')}`, fab: `<div class="fab">${link('ask', `${ic('plus', 19, 2.2)}${S.K.w.ask}`, 'btn')}</div>` }
   },
@@ -42,7 +42,7 @@ ${sec('지금 올라온 견적', wall(w.list), `<span class="mut">모두 ${num(w
     return { html: `<section class="hd"><h1>${line('어디를 다쳤나요?')}</h1><p>${sub('다친 곳을 누르면 정비소가 수리비를 보내요.')}</p>${carPick(sel, true, d.v || 0).replaceAll('data-do="many"', 'data-do="panelGo"')}${sel.length ? `<p class="sel" aria-live="polite">${e(sel.join(', '))}</p>` : ''}${link(['ask', 'body'], cta(e(S.K.w.ask)), 'btn')}</section>${banners()}${first()}
 <div class="tri">${S.K.fields.filter(f => f.ask === false).map(f => link(['prices', f.id], `<b>${e(f.n)}</b><span class="tn">${Number.isFinite(low(f.id)) ? man(low(f.id)) + '원부터' : ''}</span>${pic(f.pic)}`)).join('')}</div>
 <div class="hs t0">${ban('help', '맡긴 뒤에 수리비가 늘면', '허락해야만 붙어요', 'shield', 'ti')}</div>
-${sec('이만큼 아꼈어요', rcar(r.list) + rvRule(), all('reviews'))}
+${sec('이만큼 아꼈어요', r.list.length ? rcar(r.list) + rvRule() : '', all('reviews'))}
 ${sec('차 주인이 알면 좋은 것', `<div class="guide">${S.K.guide.map(([t, , p], i) => `<button ${act('guide', i)}><span>${e(t)}</span>${p?.src ? im(p) : pic(['zero', 'roller', 'cam'][i % 3])}</button>`).join('')}</div>`)}
 ${sec((!LIVE || S.boot.me?.region ? '가까운' : '추천') + ' 정비소', any(vs, l => `<div class="list">${l.sort(nearBy).slice(0, 3).map(vcard).join('')}</div>`), all('vendors'))}
 ${sec('자주 묻는 질문', faq())}${join('정비소를 하시나요?', '사진을 보고 할 수 있는 차에만 값을 불러요.')}` }
