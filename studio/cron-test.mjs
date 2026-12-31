@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {TIMES,slot,cronOk} from './cron.mjs'
 const list=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url))).crons,NAME={'/api/studio-retention':'retention','/api/pay':'pay','/api/settle':'settle','/api/hub?tick=1':'hub'}
-assert.equal(list.length,4)
-for(const c of list){const [m,h]=c.schedule.split(' ');assert.deepEqual(TIMES[NAME[c.path]],h.split(',').map(x=>x.padStart(2,'0')+':'+m.padStart(2,'0')),c.path)}
+// 블로그 알림은 공개된 주소를 검색 회사에 알리기만 하고 스스로 문을 지킨다(api/blog.js)
+const mine=list.filter(c=>!c.path.startsWith('/api/blog'));assert.equal(mine.length,4)
+for(const c of mine){const [m,h]=c.schedule.split(' ');assert.deepEqual(TIMES[NAME[c.path]],h.split(',').map(x=>x.padStart(2,'0')+':'+m.padStart(2,'0')),c.path)}
 let doc=null;const save=async fn=>{doc=fn(doc).value},live={VERCEL_ENV:'production'},req=(ua,more={})=>({method:'GET',headers:{'user-agent':ua,...more}}),at=t=>Date.parse('2027-01-02T'+t+'Z')
 const go=(name,t,ua='vercel-cron/1.0',env=live,more)=>cronOk(req(ua,more),name,{now:at(t),env,save})
 assert.equal(await go('hub','15:05:20'),true);assert.equal(await go('hub','15:05:40'),false) // 같은 회차는 한 번만

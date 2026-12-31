@@ -1428,6 +1428,18 @@
       "permanent": false
     },
     {
+      "source": "/sites/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:GPTBot|ClaudeBot|anthropic-ai|Claude-Web|Google-Extended|Applebot-Extended|CCBot|Bytespider|Amazonbot|meta-externalagent|FacebookBot|cohere-ai|cohere-training-data-crawler|Diffbot|ImagesiftBot|Omgilibot|omgili|Timpibot|AI2Bot|PanguBot|YouBot|Webzio-Extended|DeepSeekBot|ICC-Crawler|img2dataset|Kangaroo Bot|VelenPublicWebCrawler|ChatGPT-User|Claude-User|Perplexity-User|PerplexityBot|meta-externalfetcher|MistralAI-User|DuckAssistBot|Gemini-Deep-Research|GoogleAgent-Mariner|Google-NotebookLM|v0bot|FirecrawlAgent|bedrockbot|QuillBot|Andibot|PhindBot|HTTrack|WebCopier|WebZIP|SiteSucker|Teleport|Offline Explorer|WebReaper|Cyotek|wget|Wget|python-requests|python-httpx|aiohttp|Scrapy|Go-http-client|libwww-perl|HeadlessChrome|PhantomJS|SaveWeb2ZIP|SingleFile).*"
+        }
+      ],
+      "destination": "/notice-ai.txt",
+      "permanent": false
+    },
+    {
       "source": "/wear/:path*",
       "has": [
         {
