@@ -91,7 +91,7 @@ export async function openDesk(app,opt){
   if(out.length)go(`${h(out[0].n)}${out.length>1?' 외 '+(out.length-1)+'개':''} 품절`,'수량을 넣어야 다시 팔 수 있습니다.',url('goods')+'/out','재고 넣기')
   else if(low.length)go(`${h(low[0].n)}${low.length>1?' 외 '+(low.length-1)+'개':''} 곧 품절`,'3개 이하로 남았습니다.',url('goods'),'재고 보기')
   if(st&&!st.paid&&!st.open)go('홈페이지가 닫혀 있습니다','결제하면 같은 주소로 다시 열립니다.',edit('pay'),'다시 열기',1)
-  else if(st&&!st.paid&&st.open)go('무료 공개가 곧 끝납니다',span(Date.parse(st.until)-Date.parse(st.now))+' 뒤에 닫힙니다. 결제하면 닫히지 않고 계속 열려 있습니다.',edit('pay'),'결제하기')
+  else if(st&&!st.paid&&st.open)go('무료 공개가 곧 끝납니다',span(Date.parse(st.until)-Date.parse(st.now))+' 뒤에 닫힙니다. 결제하면 계속 열려 있습니다.',edit('pay'),'결제하기')
   if(unsigned())go('판매 조건에 동의해 주세요','동의해야 결제를 받을 수 있습니다. 지금은 손님이 주문만 할 수 있습니다.',url('money'),'확인하기',1)
   if(sells&&!X.account&&!X.deposit)go('돈 받을 계좌를 넣어 주세요','무통장입금과 카드 정산에 함께 씁니다.',url('money'),'계좌 넣기')
   else if(sells&&!X.deposit)go('무통장입금도 받아 보세요','입금 받을 계좌를 넣으면 손님이 고를 수 있습니다.',url('money'),'계좌 넣기')
