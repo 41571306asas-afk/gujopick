@@ -415,7 +415,6 @@ addContact(order,'children:s(Zg,{})',`children:document.body.dataset.gpDemo?s(yR
 }):s(Zg,{})`)
 for(const script of [order,'public/delivery.js','public/paint.js','public/booth-admin.js','public/site-visits.js'])execFileSync('node',['--check',script])
 
-(await import('./cards/install.mjs')).installCards('public')
 fs.copyFileSync('me.html','public/me.html')
 if(process.env.VERCEL_GIT_COMMIT_MESSAGE?.includes('[me-commerce]'))execFileSync(process.execPath,['qa/me-commerce.mjs'],{stdio:'inherit'})
 execFileSync(process.execPath,['qa/me-acts.mjs'],{stdio:'inherit'})
@@ -644,3 +643,5 @@ execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",tim
 execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["--no-warnings","guard/test.mjs"],{stdio:"inherit",timeout:60000})
 {const {guard}=await import('./guard/build.mjs');guard('public')} // 맨 마지막: 공개되는 화면 코드의 설명을 지우고 견본에 출처 표시를 넣는다
+// 전용 명함은 사이트 머리글과 메뉴를 붙이지 않으므로 모든 단계가 끝난 뒤에 넣는다
+;{const {installCards}=await import('./cards/install.mjs');installCards('public');console.log('PASS 전용 명함')}
