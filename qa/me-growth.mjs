@@ -28,10 +28,10 @@ const detail=publicDetails({name:'가게',job:'공방',blocks:[{kind:'text',labe
 assert.ok(!detail.body.includes('secret')&&!detail.ld.includes('pending')&&!detail.body.includes('<script>'))
 assert.equal(JSON.parse(detail.ld.split('json">')[1].split('</script>')[0]).name,'가게')
 const account=file('api/account.js')
-const buildHandler=new Function('account','preview','serviceCors','sameOrOfficial',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
+const buildHandler=new Function('account','preview','serviceCors','sameOrOfficial','visitor','LIMITED',account.replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
 let payload
 const mock=async data=>{payload=data;return {ok:true,status:200,d:data.op==='meRefer'?{ticket:'f'.repeat(64)}:{session:'a'.repeat(64)}}}
-const handler=buildHandler(mock,false,serviceCors,sameOrOfficial)
+const handler=buildHandler(mock,false,serviceCors,sameOrOfficial,async()=>null,new Set(['register']))
 const res={headers:{},getHeader(k){return this.headers[k]},setHeader(k,v){this.headers[k]=v},status(i){this.code=i;return this},end(){},json(){}}
 await handler({method:'GET',headers:{},query:{mevia:'test',src:'dm'}},res)
 assert.equal(res.code,302);assert.equal(payload.p.channel,'dm')
