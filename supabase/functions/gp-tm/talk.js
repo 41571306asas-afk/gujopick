@@ -28,7 +28,8 @@ export async function setup(op,p,db){
   const {channelList:L}=await sol(c,'/kakao/v2/channels?limit=20')
   if(!Array.isArray(L))throw Error('provider')
   if(!L.length)return {error:'솔라피에 연결된 카카오톡 채널이 없습니다. 솔라피의 카카오톡 채널 메뉴에서 구조픽 채널을 먼저 연결해 주세요.'}
-  const ch=L.find(x=>x.channelId===p.channel)||(L.length===1?L[0]:L.find(x=>x.channelName==='구조픽'))
+  // 이름이 구조픽인 채널만 저절로 고른다. 다른 가게 채널로 안내가 나가지 않게, 그 밖에는 대표가 직접 고른다
+  const ch=L.find(x=>x.channelId===p.channel)||L.find(x=>x.channelName==='구조픽')
   if(!ch)return {choose:L.map(x=>({id:x.channelId,name:x.channelName||x.searchId}))}
   step='알림톡 문구 목록'
   let T=await look(c,ch.channelId)

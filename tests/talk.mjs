@@ -25,6 +25,7 @@ const api=({path,body,method})=>{
 let job
 global.fetch=async(url,o)=>{const d=JSON.parse(o.body);if(url.endsWith('/gp_seoul_enqueue')){job=d.payload;assert(/signature=[a-f0-9]{64}$/.test(job.auth));return Response.json('job')}return Response.json({ok:true,value:api(job)})}
 assert.match((await setup('talkLink',{},db)).error,/구조픽 채널을 먼저 연결/);assert.match((await setup('talkSwitch',{on:'yes'},db)).error,/먼저 연결/)
+channels=[{channelId:'KA01PF1',channelName:'다른 가게'}];assert.equal((await setup('talkLink',{},db)).choose.length,1);assert.equal(S.channel,null) // 하나뿐이어도 구조픽이 아니면 묻는다
 channels=[{channelId:'KA01PF1',channelName:'다른 가게'},{channelId:'KA01PF2',channelName:'전자마켓'}];assert.equal((await setup('talkLink',{},db)).choose.length,2)
 channels.push({channelId:'KA01PF300000',channelName:'구조픽'});let r=await setup('talkLink',{},db)
 assert.equal(r.channel,'구조픽');assert.deepEqual(Object.values(r.templates).map(x=>x.status),['INSPECTING','INSPECTING']);assert.equal(asked.filter(x=>x.startsWith('PUT')).length,2)
