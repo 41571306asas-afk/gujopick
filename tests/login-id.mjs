@@ -2,11 +2,12 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
-const make=new Function('account','preview','serviceCors','sameOrOfficial',fs.readFileSync('api/account.js','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
+const make=new Function('account','preview','serviceCors','sameOrOfficial','visitor','LIMITED',fs.readFileSync('api/account.js','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','return async function handler'))
 let sent,reply={session:'a'.repeat(64),user:{}}
-const handler=make(async x=>{sent=x;return {ok:!reply.error,status:200,d:{...reply}}},false,serviceCors,sameOrOfficial)
+let who;const handler=make(async(x,f,w)=>{sent=x;who=w;return {ok:!reply.error,status:200,d:{...reply}}},false,serviceCors,sameOrOfficial,async()=>({ip:'1.2.3.4',headers:{Authorization:'Bearer t'}}),new Set(['login','register']))
 const call=async(op,p)=>{sent=null;const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v},getHeader(k){return this.headers[k]},status(n){this.code=n;return this},json(d){this.data=d;return this},end(){return this}};await handler({method:'POST',headers:{host:'gujo.me',origin:'https://gujo.me','content-type':'application/json'},body:{op,p}},res);return res}
-for(const [typed,want] of [['baro','baro@gujo.me'],[' BARO ','baro@gujo.me'],['바로수출','바로수출@gujo.me'],['baro@gujo.me','baro@gujo.me'],['Kim@Naver.com','Kim@Naver.com'],['a','a'],['두 단어','두 단어'],['x@','x@'],['','']]){await call('login',{email:typed,password:'12345678'});assert.equal(sent.p.email,want,typed);assert.equal(sent.p.password,'12345678')}
+for(const [typed,want] of [['baro','baro@gujo.me'],[' BARO ','baro@gujo.me'],['바로수출','바로수출@gujo.me'],['baro@gujo.me','baro@gujo.me'],['Kim@Naver.com','Kim@Naver.com'],['a','a'],['두 단어','두 단어'],['x@','x@'],['','']]){await call('login',{email:typed,password:'12345678'});assert.equal(sent.p.email,want,typed);assert.equal(sent.p.password,'12345678');assert.equal(who.ip,'1.2.3.4')} // 로그인 횟수는 손님 주소로 센다
+await call('getViewerAccess',{});assert.equal(who,null)
 await call('register',{email:'baro',password:'12345678',name:'x'});assert.equal(sent.p.email,'baro') // 가입은 이메일만
 for(const p of [{},{email:null},{email:7}])await call('login',p)
 reply={error:'이메일과 비밀번호를 확인해 주세요.'}
