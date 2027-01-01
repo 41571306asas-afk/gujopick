@@ -1,3 +1,20 @@
+import {createRemoteJWKSet, jwtVerify} from "npm:jose@6"
+// 가입 횟수는 손님 주소마다 센다. 우리 사이트 서버가 서명과 함께 보낸 주소만 믿는다
+const globalIssuer="https://oidc.vercel.com"
+const issuers=[globalIssuer+"/itpick",globalIssuer].map(issuer=>({issuer,jwks:createRemoteJWKSet(new URL(issuer+"/.well-known/jwks"))}))
+async function ours(req:Request){
+ const token=req.headers.get("authorization")?.replace(/^Bearer /,"")||""
+ if(!token||token.length>8192)return false
+ for(const {issuer,jwks} of issuers){
+  try{
+   const {payload}=await jwtVerify(token,jwks,{issuer,audience:"https://vercel.com/itpick",subject:"owner:itpick:project:gujopick:environment:production",algorithms:["RS256"],requiredClaims:["exp","iat"]})
+   if(payload.owner_id==="team_HsgS6KzU3AllegPdh6AGdhD8"&&payload.project==="gujopick"&&payload.environment==="production")return true
+  }catch{}
+ }
+ return false
+}
+// IPv6 는 한 사람이 뒷자리를 마음대로 바꿀 수 있어 앞 네 칸만 쓴다
+const spot=(ip:unknown)=>typeof ip==='string'&&/^[0-9a-f.:]{3,45}$/i.test(ip)?(ip.includes(':')?ip.split(':').slice(0,4).join(':'):ip):''
 // The app secret and the service role stay in Edge Function secrets.
 // 카카오에 등록한 돌아오는 주소는 두 개다. 받은 값은 새 주소를 쓸지 고르는 데만 쓰고, 주소 자체는 받지 않는다.
 const backTo=(b:{home?:unknown})=>b.home===true?'https://gujo.me/api/kakao':'https://gujopick.com/api/kakao'
@@ -38,8 +55,9 @@ Deno.serve(async(req:Request)=>{
    sub_id=String(id)
    if(k?.is_email_valid===true&&k?.is_email_verified===true&&typeof k.email==='string')verified_mail=k.email
   }else if(b.intent!=='signup'||!valid(b.details?.ticket)||JSON.stringify(b.details).length>2500)return json({error:'invalid'},400)
+  const seen=b.intent==='signup'?spot(b.ip):'',request_source=seen&&await ours(req)?'kakao:'+seen:'kakao'
   const r=await rpc('gp_kakao_exchange',{
-    app_hash,sub_id,verified_mail,intent:b.intent,current_sid:b.intent==='link'?b.sid:'',referral:valid(b.referral)?b.referral:'',request_source:'kakao',details:b.intent==='signup'?b.details:{}
+    app_hash,sub_id,verified_mail,intent:b.intent,current_sid:b.intent==='link'?b.sid:'',referral:valid(b.referral)?b.referral:'',request_source,details:b.intent==='signup'?b.details:{}
   })
   if(!r.ok)return json({error:'unavailable'},503)
   const d=await r.json()

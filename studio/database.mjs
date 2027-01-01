@@ -71,13 +71,25 @@ export async function readSite({key,host}){
  }catch{}
  return siteOf((await read()).value.orders,{key,host})
 }
-export async function change(fn,id='state'){
- for(let i=0;i<6;i++){
-  const {value,rev}=await read(id)
-  const result=fn(value)
-  if(await storage('write',{id,rev,data:JSON.stringify(result.value??value)}))return result
- }
- throw Error('Busy')
+// 여러 사람이 같은 순간에 같은 문서를 저장하면 먼저 쓴 사람만 성공하고, 나머지는 다시 읽어 써야 한다.
+// 같은 서버에 들어온 저장은 한 줄로 세워 서로 부딪치지 않게 하고, 다른 서버와 부딪치면 조금씩 다르게 쉬었다가 다시 한다.
+const lanes=new Map()
+function inLine(id,job){
+ const mine=(lanes.get(id)||Promise.resolve()).then(job),tail=mine.then(()=>{},()=>{})
+ lanes.set(id,tail);tail.then(()=>{if(lanes.get(id)===tail)lanes.delete(id)})
+ return mine
+}
+export function change(fn,id='state'){
+ const until=Date.now()+15000
+ return inLine(id,async()=>{
+  for(let i=0;i<6||Date.now()<until;i++){
+   if(i)await new Promise(r=>setTimeout(r,Math.random()*Math.min(40*2**i,900)))
+   const {value,rev}=await read(id)
+   const result=fn(value)
+   if(await storage('write',{id,rev,data:JSON.stringify(result.value??value)}))return result
+  }
+  throw Error('Busy')
+ })
 }
 export async function saveImage(id,src){
  const ok=await storage('write',{id,rev:0,data:JSON.stringify(src)})

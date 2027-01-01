@@ -1,6 +1,7 @@
 import {serviceCors,sameOrOfficial} from '../studio/service-domains.mjs'
 import {randomBytes,createHash} from 'node:crypto'
 import {follow} from '../sales/server.mjs'
+import {visitor} from '../studio/visitor.mjs'
 const legacyHost='gujopick.com',primaryHost='gujo.me'
 // c17e6e: gujo.me 에서 시작해 gujo.me 로 바로 돌아오는 로그인. a17e6e: 예전 주소(gujopick.com)를 거쳐 오던 로그인. 토큰을 바꿀 때 처음 보낸 주소와 같은 주소를 알려야 해서 구분한다.
 const primaryStatePrefix='a17e6e',directPrefix='c17e6e'
@@ -11,8 +12,8 @@ const endpoint='https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick-k
 const cookie=(key,value,seconds=0)=>'__Host-'+key+'='+value+'; Path=/; Max-Age='+seconds+'; Secure; HttpOnly; SameSite=Lax'
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
 const hash=s=>createHash('sha256').update(s).digest('hex')
-async function exchange(body){
- const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000),redirect:'error'})
+async function exchange(body,who=null){
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...who?.headers},body:JSON.stringify(who?{...body,ip:who.ip}:body),signal:AbortSignal.timeout(20000),redirect:'error'})
  const d=await r.json()
  return r.ok?d:{error:d.error||'unavailable'}
 }
@@ -68,7 +69,7 @@ export default async function kakao(req,res){
    if(!valid(pending))return reply({error:'expired'},400)
    const {name,phone,shopName,discoverySource,agree}=b
    const referral=req.headers.dnt==='1'||req.headers['sec-gpc']==='1'?'':read('mevia')
-   const d=await exchange({intent:'signup',details:{name,phone,shopName,discoverySource,agree:agree===true,ticket:pending},referral})
+   const d=await exchange({intent:'signup',details:{name,phone,shopName,discoverySource,agree:agree===true,ticket:pending},referral},await visitor(req))
    if(!valid(d.session))return reply({error:d.error||'unavailable'},400)
    cookies.push(cookie('gp',d.session,604800),cookie('gp-k-signup',''),cookie('mevia',''),...[await follow(req,d.session)].filter(Boolean))
    return reply({success:true})

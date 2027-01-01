@@ -26,12 +26,30 @@ function login(first=false){
  $('form').onsubmit=run(async e=>{await api(first?'activate':'login',Object.fromEntries(new FormData(e.target)));await load()})
 }
 async function load(){
- try{const smsInfo=await api('smsOverview').catch(e=>({error:e.message}));db=await api('list');db.gateway=smsInfo}catch(e){if(!db&&$('form.login'))return; if(!db)login();throw e}
+ try{const [d,g]=await Promise.all([api('list'),api('smsStatus').catch(e=>({error:e.message}))]);db=d;db.gateway=g;turn++}catch(e){if(!db&&$('form.login'))return; if(!db)login();throw e}
  if(db.owner&&window.gpAdmin)gpAdmin.mount('tm')
  if(!db.staff?.some(s=>s.id===who))who=''
  $('#user').innerHTML=esc(db.who)+(db.owner?'　<a href="/#/admin">대표 관리자</a>':'　<button id="logout">로그아웃</button>')
  if(!db.owner)$('#logout').onclick=run(async()=>{await api('logout');login()})
- list()
+ list();sync()
+}
+// 솔라피 수신거부 목록은 확인에 몇 초 걸린다. 목록을 먼저 보여 주고 뒤에서 확인한다.
+// 문자를 보낼 때는 서버가 그때마다 다시 확인하므로, 확인이 끝나기 전에도 수신거부 번호로는 나가지 않는다.
+let syncing=false,turn=0,after=()=>{}
+async function sync(){
+ if(syncing||!db?.gateway?.enabled)return
+ syncing=true;gate()
+ const began=turn,info=await api('smsOverview').catch(e=>({error:e.message})),fresh=info.error?null:await api('list').catch(()=>null)
+ syncing=false;if(!db)return
+ db.gateway=info
+ const mark=d=>d.rows.map(r=>r.id+r.version).sort().join(),moved=fresh&&began===turn&&mark(fresh)!==mark(db)
+ if(moved){db=fresh;db.gateway=info}
+ after(moved)
+}
+// 수신거부 확인 상태 한 칸. 이 칸만 바꿔서 입력하던 내용이 지워지지 않게 한다
+function gate(){
+ const g=db.gateway,box=$('#gate');if(!box)return
+ box.innerHTML=g.error?esc(g.error):'솔라피 · '+(g.enabled?'연결됨':'발송 꺼짐')+'　'+esc(g.month)+' 한도 사용 '+Number(g.used).toLocaleString()+' / 50,000원<br><small>장문 1건 50원 기준 · 실패 및 결과 미확인 포함 · 공용 080-500-4233<br>차단 목록 확인 '+esc(syncing?'하는 중…':time(g.sync)||'대기')+'</small>'
 }
 // 담당 직원. 대표에게만 직원 목록이 온다. 직원 화면에는 서버가 본인 업체만 보낸다.
 const many=()=>db.owner&&(db.staff?.length||0)>1,name=id=>db.staff?.find(s=>s.id===id)?.label||id||'미지정'
@@ -98,13 +116,13 @@ function list(){
  (many()?'<div class="who" role="group" aria-label="담당 직원">'+[{id:'',label:'모든 직원',leads:db.rows.length},...db.staff].map(s=>'<button data-who="'+esc(s.id)+'" aria-pressed="'+(who===s.id)+'">'+esc(s.label)+' '+Number(s.leads).toLocaleString()+'</button>').join('')+'</div>':'')+
  '<div class="stats">'+['전체 업체','오늘 재통화','기한 지남','계약·입금'].map((v,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'active':'')+'">'+v+'<strong>'+groups[i].length+'</strong></button>').join('')+'</div>'+
  '<p><small>한국 시간 기준 · 계약 및 입금 합계 '+groups[3].reduce((n,r)=>n+Number(r.data.amount),0).toLocaleString()+'원 · 수동 기록</small></p>'+
- '<p class="panel">'+(g.error?esc(g.error):'솔라피 · '+(g.enabled?'연결됨':'발송 꺼짐')+'　'+esc(g.month)+' 한도 사용 '+Number(g.used).toLocaleString()+' / 50,000원<br><small>장문 1건 50원 기준 · 실패 및 결과 미확인 포함 · 공용 080-500-4233<br>차단 목록 확인 '+esc(time(g.sync)||'대기')+'</small>')+'</p>'+
+ '<p class="panel" id="gate"></p>'+
  '<div class="filters"><input id="q" placeholder="업체명, 번호, 업종, 지역" value="'+esc(query)+'"><select id="call">'+opt(['통화 전체',...calls],call)+'</select><select id="deal">'+opt(['계약 전체',...deals],deal)+'</select><select id="sms">'+opt(['문자 전체','미동의','1회 동의','발송 기록','수신거부'],sms)+'</select></div><section class="panel" id="rows"></section>'+
  (db.owner?'<details><summary>직원 계정 및 문자 설정</summary>'+(db.staff||[]).map(s=>'<div class="person"><span><b>'+esc(s.label)+'</b><small>사번 '+esc(s.id)+', '+esc(s.account)+', 담당 '+Number(s.leads).toLocaleString()+'곳</small></span><span><button data-issue="'+esc(s.id)+'">일회용 코드 발급</button> <button data-stop="'+esc(s.id)+'">로그인 정지</button></span></div>').join('')+'<p id="code"></p><p><small>직원 추가와 퇴사일은 <a href="/sales.html#staff">직원별 실적</a>에서 합니다.</small></p><form class="grid" autocomplete="off"><label>솔라피 등록 발신번호<input required name="from" pattern="0[0-9]{8,10}" value="'+esc(g.from)+'"></label><label>API Key<input required type="password" name="key" autocomplete="off"></label><label>API Secret<input required type="password" name="secret" autocomplete="off"></label><button>인증 확인 후 자동 발송 켜기</button></form><button id="off">자동 발송 중지</button></details>':'')
  function render(){
   let rows=groups[mode].filter(({data:d})=>(!call||call===d.call)&&(!deal||deal===d.deal)&&(!sms||sms===d.sms)&&[d.name,d.phone,d.industry,d.region].join(' ').toLowerCase().includes(query.trim().replaceAll('-','').toLowerCase()))
   if(mode===1||mode===2)rows.sort((a,b)=>a.data.next.localeCompare(b.data.next))
-  $('#rows').innerHTML=rows.map(({data:d},i)=>'<button class="line" data-row="'+i+'"><span>'+esc(d.name)+'<small>'+esc(d.phone)+' · '+esc(d.industry)+(many()&&!who?' · 담당 '+esc(name(rows[i].staff)):'')+'</small></span><span>'+esc(d.call)+'<small>문자 '+esc(d.sms)+' · '+esc(g.log?.[rows[i].id]?.state||'발송 이력 없음')+'</small></span><span>'+esc(d.deal)+'<small>'+Number(d.amount).toLocaleString()+'원</small></span><span class="'+(d.next&&d.next<now?'red':'')+'"><small>다음 통화</small>'+esc(d.next?.replace('T',' ')||'미정')+'</span></button>').join('')||'<p>표시할 업체가 없습니다.</p>'
+  $('#rows').innerHTML=rows.map(({data:d},i)=>'<button class="line" data-row="'+i+'"><span>'+esc(d.name)+'<small>'+esc(d.phone)+' · '+esc(d.industry)+(many()&&!who?' · 담당 '+esc(name(rows[i].staff)):'')+'</small></span><span>'+esc(d.call)+'<small>문자 '+esc(d.sms)+' · '+esc(db.gateway.log?.[rows[i].id]?.state||'발송 이력 없음')+'</small></span><span>'+esc(d.deal)+'<small>'+Number(d.amount).toLocaleString()+'원</small></span><span class="'+(d.next&&d.next<now?'red':'')+'"><small>다음 통화</small>'+esc(d.next?.replace('T',' ')||'미정')+'</span></button>').join('')||'<p>표시할 업체가 없습니다.</p>'
   document.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>edit(rows[b.dataset.row]))
  }
  $('#q').oninput=e=>{query=e.target.value;render()}
@@ -125,7 +143,8 @@ function list(){
   $('form').onsubmit=run(async e=>{await api('smsSetup',Object.fromEntries(new FormData(e.target)));await load()})
   $('#off').onclick=run(async()=>{await api('smsSetup',{off:'yes'});await load()})
  }
- render()
+ render();gate()
+ after=moved=>{gate();if(!moved)return render();const at=document.activeElement;if(at?.closest('#app details'))return render();const q=at?.id==='q';list();if(q){const f=$('#q');f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 }
 function edit(r={}){
  const d=r.data||{}, ref={id:r.id,version:r.version}, blocked=d.sms==='수신거부'
@@ -153,10 +172,10 @@ function edit(r={}){
   if(staff&&r.id&&staff!==r.staff){await api('move',{staff,ids:[r.id]});msg+=', 담당을 '+name(staff)+' 직원으로 변경'}
   await load();edit(db.rows.find(x=>x.id===saved.id));err.textContent=msg
  })
- const f=$('form'),g=db.gateway
- const eligible=()=>!!g.enabled&&f.elements.sms.value==='1회 동의'&&['통화 완료','자료 요청','재통화','관심'].includes(f.elements.call.value)&&/^010[0-9]{8}$/.test(f.elements.phone.value.replace(/[^0-9]/g,''))&&f.elements.proof.value.trim().length>=3
+ const f=$('form')
+ const eligible=()=>!!db.gateway.enabled&&f.elements.sms.value==='1회 동의'&&['통화 완료','자료 요청','재통화','관심'].includes(f.elements.call.value)&&/^010[0-9]{8}$/.test(f.elements.phone.value.replace(/[^0-9]/g,''))&&f.elements.proof.value.trim().length>=3
  const update=()=>{
-  const yes=eligible()
+  const g=db.gateway,yes=eligible()
   $('#hint').style.display=yes?'block':'none'
   if(!yes)$('#auto').checked=false
   else if(d.sms!=='1회 동의'&&!$('#auto').dataset.changed)$('#auto').checked=true
@@ -166,6 +185,8 @@ function edit(r={}){
  $('#auto').onchange=()=>{$('#auto').dataset.changed='1';update()}
  f.oninput=e=>{if(e.target.id==='auto')e.target.dataset.changed='1';update()}
  update()
+ // 보고 있던 업체가 방금 수신거부로 확인되면 전화도 걸지 않게 바로 알린다
+ after=()=>{const now=db.rows.find(x=>x.id===r.id);if(now&&!blocked&&now.data.sms==='수신거부'){$('a[href^="tel:"]')?.remove();err.textContent='방금 수신거부로 확인된 번호입니다. 연락하지 마세요.'}update()}
  if(!r.id)return
  const h=$('#history')
  api('history',ref).then(({events})=>{

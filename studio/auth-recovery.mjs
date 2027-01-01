@@ -1,8 +1,9 @@
-export async function account(payload,send=fetch){
+// who: 손님의 실제 주소와 우리 서버 서명(studio/visitor.mjs). 없으면 부르는 서버의 주소로 횟수를 센다
+export async function account(payload,send=fetch,who=null){
  const register=payload.op==='register'
  for(let i=0;i<(register?2:1);i++){
   try{
-   const r=await send('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(register?9000:20000)})
+   const r=await send('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gujopick',{method:'POST',headers:{'Content-Type':'application/json',...who?.headers},body:JSON.stringify(who?{...payload,ip:who.ip}:payload),signal:AbortSignal.timeout(register?9000:20000)})
    if(register&&[502,503,504].includes(r.status))throw Error('temporary')
    const d=await r.json()
    if(i&&(!r.ok||d.error))break

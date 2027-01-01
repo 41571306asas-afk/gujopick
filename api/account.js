@@ -7,10 +7,11 @@ import {preview,change} from '../studio/database.mjs'
 import {follow,followRequest} from '../sales/server.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
 import {inquiryMail,fixMail} from '../studio/office.mjs'
+import {visitor,ipOf,LIMITED} from '../studio/visitor.mjs'
 // 비밀번호 재설정은 우리 서버만 부를 수 있는 별도 기능으로 보낸다. 손님의 실제 주소로 시도 횟수를 센다
 const recoverOps={recoverStart:'start',recoverCheck:'check',recoverFinish:'finish',recoverLook:'look',recoverLink:'link'}
 async function recover(op,p,sid,req){
- const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'').split(',')[0].trim()
+ const ip=ipOf(req)
  const r=await fetch('https://glwjgiqoozvvdztflwfp.supabase.co/functions/v1/gp-recover',{method:'POST',headers:{Authorization:'Bearer '+await getVercelOidcToken(),'Content-Type':'application/json'},body:JSON.stringify({op:recoverOps[op],p,sid,ip}),signal:AbortSignal.timeout(12000),redirect:'error'})
  return {status:r.status,d:await r.json()}
 }
@@ -25,7 +26,7 @@ export default async function handler(req,res){
   if(!preview&&human&&req.headers.dnt!=='1'&&req.headers['sec-gpc']!=='1'&&['dm','profile'].includes(channel)&&/^[a-z0-9가-힣][a-z0-9가-힣_-]{1,19}$/.test(handle)){
    try{
     const sid=(req.headers.cookie||'').match(/(?:^|; *)__Host-gp=([a-f0-9]{64})(?:;|$)/)?.[1]||''
-    const {d}=await account({op:'meRefer',sid,p:{handle,channel}},(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(3000)}))
+    const {d}=await account({op:'meRefer',sid,p:{handle,channel}},(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(3000)}),await visitor(req))
     if(/^[a-f0-9]{64}$/.test(d?.ticket||''))res.setHeader('Set-Cookie','__Host-mevia='+d.ticket+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax')
    }catch{}
   }
@@ -66,7 +67,7 @@ export default async function handler(req,res){
    const ticket=(req.headers.cookie||'').match(/(?:^|; *)__Host-mevia=([a-f0-9]{64})(?:;|$)/)?.[1]
    if(ticket&&req.headers.dnt!=='1'&&req.headers['sec-gpc']!=='1')p.meTicket=ticket
   }
-  const r=await account({op,p,sid})
+  const r=await account({op,p,sid},fetch,LIMITED.has(op)?await visitor(req):null)
   const {d}=r
   if(short&&typeof d.error==='string')d.error=d.error.replace(/^이메일과/,'아이디와')
   const sale=!!req.headers.cookie?.includes('__Host-gpsale=') // 영업 링크로 온 고객만
