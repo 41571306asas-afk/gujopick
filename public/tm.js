@@ -118,7 +118,7 @@ function list(){
  '<p><small>한국 시간 기준 · 계약 및 입금 합계 '+groups[3].reduce((n,r)=>n+Number(r.data.amount),0).toLocaleString()+'원 · 수동 기록</small></p>'+
  '<p class="panel" id="gate"></p>'+
  '<div class="filters"><input id="q" placeholder="업체명, 번호, 업종, 지역" value="'+esc(query)+'"><select id="call">'+opt(['통화 전체',...calls],call)+'</select><select id="deal">'+opt(['계약 전체',...deals],deal)+'</select><select id="sms">'+opt(['문자 전체','미동의','1회 동의','발송 기록','수신거부'],sms)+'</select></div><section class="panel" id="rows"></section>'+
- (db.owner?'<details><summary>직원 계정 및 문자 설정</summary>'+(db.staff||[]).map(s=>'<div class="person"><span><b>'+esc(s.label)+'</b><small>사번 '+esc(s.id)+', '+esc(s.account)+', 담당 '+Number(s.leads).toLocaleString()+'곳</small></span><span><button data-issue="'+esc(s.id)+'">일회용 코드 발급</button> <button data-stop="'+esc(s.id)+'">로그인 정지</button></span></div>').join('')+'<p id="code"></p><p><small>직원 추가와 퇴사일은 <a href="/sales.html#staff">직원별 실적</a>에서 합니다.</small></p><form class="grid" autocomplete="off"><label>솔라피 등록 발신번호<input required name="from" pattern="0[0-9]{8,10}" value="'+esc(g.from)+'"></label><label>API Key<input required type="password" name="key" autocomplete="off"></label><label>API Secret<input required type="password" name="secret" autocomplete="off"></label><button>인증 확인 후 자동 발송 켜기</button></form><button id="off">자동 발송 중지</button></details>':'')
+ (db.owner?'<details><summary>직원 계정 및 문자 설정</summary>'+(db.staff||[]).map(s=>'<div class="person"><span><b>'+esc(s.label)+'</b><small>사번 '+esc(s.id)+', '+esc(s.account)+', 담당 '+Number(s.leads).toLocaleString()+'곳</small></span><span><button data-issue="'+esc(s.id)+'">일회용 코드 발급</button> <button data-stop="'+esc(s.id)+'">로그인 정지</button></span></div>').join('')+'<p id="code"></p><p><small>직원 추가와 퇴사일은 <a href="/sales.html#staff">직원별 실적</a>에서 합니다.</small></p><form class="grid" autocomplete="off"><label>솔라피 등록 발신번호<input required name="from" pattern="0[0-9]{8,10}" value="'+esc(g.from)+'"></label><label>API Key<input required type="password" name="key" autocomplete="off"></label><label>API Secret<input required type="password" name="secret" autocomplete="off"></label><button>인증 확인 후 자동 발송 켜기</button></form><button id="off">자동 발송 중지</button><section id="talk"><h2>구조픽 카톡 안내</h2><p id="talkState"></p></section></details>':'')
  function render(){
   let rows=groups[mode].filter(({data:d})=>(!call||call===d.call)&&(!deal||deal===d.deal)&&(!sms||sms===d.sms)&&[d.name,d.phone,d.industry,d.region].join(' ').toLowerCase().includes(query.trim().replaceAll('-','').toLowerCase()))
   if(mode===1||mode===2)rows.sort((a,b)=>a.data.next.localeCompare(b.data.next))
@@ -142,9 +142,23 @@ function list(){
   })
   $('form').onsubmit=run(async e=>{await api('smsSetup',Object.fromEntries(new FormData(e.target)));await load()})
   $('#off').onclick=run(async()=>{await api('smsSetup',{off:'yes'});await load()})
+  $('#talk').closest('details').ontoggle=e=>{if(e.target.open&&!$('#talk').dataset.on){$('#talk').dataset.on='1';talk()}}
  }
  render();gate()
  after=moved=>{gate();if(!moved)return render();const at=document.activeElement;if(at?.closest('#app details'))return render();const q=at?.id==='q';list();if(q){const f=$('#q');f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
+}
+// 무료 공개가 끝나기 전과 끝난 뒤에 고객에게 가는 카톡. 문구는 카카오 심사를 통과해야 나간다
+const KIND={soon:'끝나기 전 안내',end:'끝난 뒤 안내'},STEP={PENDING:'심사 요청 전',INSPECTING:'카카오 심사 중',APPROVED:'승인됨',REJECTED:'반려됨'}
+async function talk(op='talkLook',p={}){
+ const box=$('#talkState');if(!box)return
+ box.textContent=op==='talkLink'?'솔라피와 카카오에 확인하는 중입니다. 20초쯤 걸립니다.':'불러오는 중…'
+ let d;try{d=await api(op,p)}catch(e){box.innerHTML=esc(e.message)+'<br><button id="talkLink">다시 확인</button>';$('#talkLink').onclick=()=>talk('talkLink');return}
+ if(!$('#talkState'))return
+ if(d.choose){box.innerHTML='안내를 보낼 채널을 고르세요.<br>'+d.choose.map(x=>'<button data-ch="'+esc(x.id)+'">'+esc(x.name)+'</button> ').join('');box.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>talk('talkLink',{channel:b.dataset.ch}));return}
+ const T=Object.keys(KIND),ok=T.every(k=>d.templates?.[k]?.status==='APPROVED')
+ box.innerHTML=(d.channel?'<b>'+esc(d.channel)+'</b> 채널 연결됨<br>'+T.map(k=>KIND[k]+': '+esc(STEP[d.templates?.[k]?.status]||'등록 전')+(d.templates?.[k]?.why?' ('+esc(d.templates[k].why)+')':'')).join('<br>')+'<br>이번 달 '+Number(d.used)+'건 발송, 한 달 최대 '+Number(d.cap).toLocaleString()+'건 (1건 13원, 부가세 별도)<br>지금 상태: '+(d.enabled?ok?'보내는 중':'켜 둠. 심사가 끝나면 저절로 보내기 시작합니다':'꺼짐'):'아직 연결하지 않았습니다. 지금은 이메일로만 안내합니다.')+
+ '<br><button id="talkLink">'+(d.channel?'심사 상태 새로 확인':'구조픽 채널 연결하기')+'</button> '+(d.channel?'<button id="talkSwitch">'+(d.enabled?'카톡 안내 끄기':'카톡 안내 켜기')+'</button>':'')
+ $('#talkLink').onclick=()=>talk('talkLink');if(d.channel)$('#talkSwitch').onclick=()=>talk('talkSwitch',{on:d.enabled?'no':'yes'})
 }
 function edit(r={}){
  const d=r.data||{}, ref={id:r.id,version:r.version}, blocked=d.sms==='수신거부'

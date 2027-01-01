@@ -5,11 +5,13 @@ import {change} from './database.mjs'
 import {digest} from './workflow.mjs'
 import {timingSafeEqual} from 'node:crypto'
 // 시각은 vercel.json 과 같은 UTC. 시험(studio/cron-test.mjs)이 두 곳이 같은지 확인한다
-export const TIMES={retention:['18:00'],pay:['01:00'],settle:['01:10','04:10','08:10'],hub:['15:05']}
+export const TIMES={retention:['18:00'],pay:['01:00'],settle:['01:10','04:10','08:10'],hub:['15:05'],trial:Array.from({length:24},(_,h)=>String(h).padStart(2,'0')+':40')}
 const HOUR=36e5,same=(a,b)=>{const x=Buffer.from(String(a||'')),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
 export function slot(name,now=Date.now()){
- for(const t of TIMES[name]||[]){const [h,m]=t.split(':').map(Number),d=new Date(now);d.setUTCHours(h,m,0,0);const gap=now-d.getTime();if(gap>=-6e4&&gap<HOUR)return d.toISOString()}
- return ''
+ // 매시간 도는 작업은 앞뒤 회차가 맞닿는다. 가장 가까운 회차로 본다
+ let best=null
+ for(const t of TIMES[name]||[]){const [h,m]=t.split(':').map(Number),d=new Date(now);d.setUTCHours(h,m,0,0);const gap=now-d.getTime();if(gap>=-6e4&&gap<HOUR&&(!best||Math.abs(gap)<Math.abs(now-best)))best=d}
+ return best?best.toISOString():''
 }
 export async function cronOk(req,name,{now=Date.now(),env=process.env,save=change}={}){
  if(req.method!=='GET')return false

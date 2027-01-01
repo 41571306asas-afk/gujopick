@@ -5,7 +5,7 @@ export async function previewLeads(req,res,op,p){
  const u=await identity(req)
  const error=error=>res.status(400).json({error})
  if(u?.role!=='owner')return res.status(403).json({error:'프리뷰 대표 계정으로 먼저 로그인하세요.'})
- if(op==='smsOverview'||op==='smsStatus')return res.json({enabled:false,error:'프리뷰 전용 · 가상 업체만 등록하세요. 문자 발송은 차단됩니다.'})
+ if(op==='smsOverview'||op==='smsStatus'||String(op).startsWith('talk'))return res.json({enabled:false,error:'프리뷰 전용 · 가상 업체만 등록하세요. 문자 발송은 차단됩니다.'})
  if(op==='list'||op==='history'){
   const {value}=await read()
   const events=value.audit.filter(e=>e.op==='lead')

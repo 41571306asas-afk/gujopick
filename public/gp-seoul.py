@@ -9,8 +9,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args):
         return None
 http=urllib.request.build_opener(NoRedirect(),urllib.request.ProxyHandler({}))
-def request(url,data,headers,wait=5):
-    req=urllib.request.Request(url,None if data is None else json.dumps(data).encode(),{'Content-Type':'application/json',**headers})
+def request(url,data,headers,wait=5,method=None):
+    req=urllib.request.Request(url,None if data is None else json.dumps(data).encode(),{'Content-Type':'application/json',**headers},method=method)
     with http.open(req,timeout=wait) as r:
         return json.loads(r.read(2000000))
 # 페이플 정산지급대행. 페이플은 등록한 고정 주소에서 온 요청만 받는다. 정해 둔 주소로만 보낸다
@@ -29,11 +29,31 @@ def hub(job):
     except urllib.error.HTTPError as e:
         # 거절도 답이다. 까닭(result, message)을 그대로 돌려준다
         return json.loads(e.read(200000))
+# 구조픽 카톡(알림톡). 정해 둔 문구 두 가지를 등록하고 심사를 요청하고, 심사를 통과한 문구로만 한 건씩 보낸다
+TALK=('구조픽 무료 공개 종료 예정','구조픽 무료 공개 종료')
+def talk(path,data,method):
+    if method is not None:
+        return method=='PUT' and data is None and re.fullmatch('/kakao/v2/templates/[A-Za-z0-9]{8,60}/inspection',path) is not None
+    if path=='/kakao/v2/templates':
+        return isinstance(data,dict) and data.get('name') in TALK and str(data.get('content')).startswith('[구조픽] 무료 공개 종료')
+    if path!='/messages/v4/send-many/detail' or not isinstance(data,dict) or list(data)!=['messages'] or len(data['messages'])!=1:
+        return False
+    m=data['messages'][0]
+    k=m.get('kakaoOptions')
+    return (m.get('type')=='ATA' and set(m)=={'type','to','from','kakaoOptions'} and re.fullmatch('010[0-9]{8}',m['to']) is not None
+        and set(k)=={'pfId','templateId','disableSms','variables'} and k['disableSms'] is True
+        and re.fullmatch('[A-Za-z0-9]{8,60}',k['pfId']) is not None and re.fullmatch('[A-Za-z0-9]{8,60}',k['templateId']) is not None
+        and 8<=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).hour<21)
 def send(job):
     if 'hub' in job:
         return hub(job)
     path=job['path']
     data=job.get('body')
+    method=job.get('method')
+    if method is not None or path=='/kakao/v2/templates' or (data is not None and data.get('messages') and data['messages'][0].get('type')=='ATA'):
+        if not talk(path,data,method):
+            raise ValueError()
+        return request('https://api.solapi.com'+path,data,{'Authorization':job['auth']},9,method)
     if data is not None:
         if path!='/messages/v4/send-many/detail' or list(data)!=['messages'] or len(data['messages'])!=1:
             raise ValueError()
@@ -45,7 +65,7 @@ def send(job):
                 raise ValueError()
             if not 9<=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).hour<20:
                 raise ValueError()
-    elif path.split('?')[0] not in ('/senderid/v1/numbers/active','/iam/v1/black/','/messages/v4/list'):
+    elif path.split('?')[0] not in ('/senderid/v1/numbers/active','/iam/v1/black/','/messages/v4/list','/kakao/v2/channels','/kakao/v2/templates/','/kakao/v2/templates/categories'):
         raise ValueError()
     return request('https://api.solapi.com'+path,data,{'Authorization':job['auth']})
 def run():

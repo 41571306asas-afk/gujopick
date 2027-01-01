@@ -19,7 +19,7 @@ export async function tellOffice({subject,lines,url,label='관리자에서 보�
  subject='[구조픽] '+subject;const m={to:officeMail(),shop:'구조픽',subject,lines,link:HOME+url,label,reply,kind:'office',files}
  const ok=await mail(m).catch(()=>false)||await spare(subject,lines,files);if(!ok&&!preview)console.warn('office mail failed');return ok
 }
-export const tellCustomer=({to,subject,lines,url,label='열어 보기'})=>mail({to,shop:'구조픽',subject,lines,link:HOME+url,label,kind:'service'}).catch(()=>false)
+export const tellCustomer=({to,subject,lines,url,label='열어 보기',kind='service'})=>mail({to,shop:'구조픽',subject,lines,link:HOME+url,label,kind}).catch(()=>false)
 
 // 상담신청과 수정 요청(api/account.js)
 export const inquiryMail=(p,receipt)=>tellOffice({subject:'새 상담신청 · '+(p.shop||p.shopName||p.name||''),reply:p.email,url:'/#/admin',lines:[

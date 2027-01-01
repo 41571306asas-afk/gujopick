@@ -8,8 +8,14 @@ import {clean} from '../studio/r2-photos.mjs'
 import {on as r2On,probe} from '../studio/r2.mjs'
 import {sweep} from '../studio/talk.mjs'
 import {cronOk} from '../studio/cron.mjs'
+import {expiryNotices} from '../studio/site/expiry.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
+ // 매시간 40분: 무료 공개가 끝나는 고객에게 알린다
+ if(req.query?.job==='trial'){
+  if(!await cronOk(req,'trial'))return res.status(403).end()
+  const r=await expiryNotices();if(r.sent||r.failed)console.log('expiry',JSON.stringify(r));return res.status(200).json(r)
+ }
  if(!await cronOk(req,'retention'))return res.status(403).end()
  if(!preview){
   const status=await health()

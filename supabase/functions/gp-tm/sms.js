@@ -6,12 +6,13 @@ async function rpc(method,data){
  if(!r.ok)throw Error('gateway')
  return r.json()
 }
-async function sol(c,path,body){
+// 솔라피는 등록한 주소에서 온 요청만 받아서 서울 서버(public/gp-seoul.py)를 거쳐 보낸다
+export async function sol(c,path,body,method){
  const date=new Date().toISOString(),salt=crypto.randomUUID().replaceAll('-','')
  const key=await crypto.subtle.importKey('raw',enc(c.secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
  const signature=hex(await crypto.subtle.sign('HMAC',key,enc(date+salt)))
  const auth='HMAC-SHA256 apiKey='+c.key+', date='+date+', salt='+salt+', signature='+signature
- const task=await rpc('gp_seoul_enqueue',{payload:{path,body,auth}})
+ const task=await rpc('gp_seoul_enqueue',{payload:{path,body,auth,...(method?{method}:{})}})
  if(!task)throw Error('offline')
  const until=Date.now()+15000
  while(Date.now()<until){

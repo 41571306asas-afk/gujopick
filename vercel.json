@@ -6,6 +6,10 @@
       "schedule": "0 18 * * *"
     },
     {
+      "path": "/api/studio-retention?job=trial",
+      "schedule": "40 * * * *"
+    },
+    {
       "path": "/api/pay",
       "schedule": "0 1 * * *"
     },
@@ -1199,6 +1203,9 @@
     },
     "api/settle.js": {
       "maxDuration": 300
+    },
+    "api/studio-retention.js": {
+      "maxDuration": 120
     },
     "api/mini.js": {
       "maxDuration": 180,
