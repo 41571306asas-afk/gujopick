@@ -11,18 +11,19 @@ export function naming(tpl,doc){
  const auto=!!(doc.auto&&tpl.auto),R=tpl.auto||{},W=words(doc.info||{}),off=new Set(auto?R.hide||[]:[])
  const heads={};if(auto)for(const [k,s] of Object.entries(tpl.t))if(s.h&&!s.a&&!s.off&&!s.g&&s.s>=0&&!heads[s.s]){const v=flat(say(textOf(tpl,doc,k),W));if([...v].length>1)heads[s.s]=short(v)}
  const first={};if(auto)for(const [k,s] of Object.entries(tpl.t))if(!s.a&&!s.off&&!s.blank&&!s.g&&s.s>=0&&!heads[s.s]&&!first[s.s]){const v=flat(say(textOf(tpl,doc,k),W));if([...v].length>5&&/[가-힣]/.test(v))first[s.s]=short(v)}
+ const wash=auto&&tpl.id==='detailing'&&doc.ind?.id==='carcare'&&doc.auto.x?.wash==='1'
  const N={auto,
   // 이 업종에 쓰지 않는 구역과 목록은 메뉴에 올리지 않는다.
   zoneOn:i=>!off.has(i),
-  listOn:k=>!auto||!!R.l?.[k]||!!doc.l[k],
+  listOn:k=>!(wash&&k==='colors')&&(!auto||!!R.l?.[k]||!!doc.l[k]),
   zone(i){const s=tpl.s[i];if(!s)return '';if(!auto)return s.label
    const pre=/^(맨 위|메뉴|맨 아래|첫 화면|열리는 창)/.exec(s.label)?.[0];if(pre&&pre!=='첫 화면')return pre
    const head=heads[i]||Object.keys(tpl.l).filter(k=>tpl.l[k].s===i&&R.l?.[k]).map(N.kind)[0]||first[i];return pre?pre+(head?' · '+head:''):head||(KEEP.test(s.label)?s.label:'안내 문구')},
-  kind(k){const L=tpl.l[k],src=R.l?.[k]?.[0];return !auto||!src||KEEP.test(L.label)?L.label:LIST[src]||'짧은 안내'},
+  kind(k){if(wash&&k==='jobs')return '세차 항목과 가격';const L=tpl.l[k],src=R.l?.[k]?.[0];return !auto||!src||KEEP.test(L.label)?L.label:LIST[src]||'짧은 안내'},
   list(k){const me=N.kind(k);if(!auto)return me;const same=Object.keys(tpl.l).filter(x=>N.listOn(x)&&off.has(tpl.l[x].s)===false&&N.kind(x)===me);if(same.length<2)return me
    const z=heads[tpl.l[k].s],twin=same.filter(x=>heads[tpl.l[x].s]===z);return z&&twin.length<2?me+' · '+z:me+' '+(same.indexOf(k)+1)},
   // 칸 이름. null 이면 이 업종에서 쓰지 않는 칸이다.
-  field(k,rule,name,s,v){if(!auto)return name||TYPE[s.t]||([...String(v??'')].length>14?'설명':'제목');if(rule===undefined&&v===undefined)return null
+  field(k,rule,name,s,v){if(wash&&k==='jobs'&&s.t==='nums')return '차종별 가격(만원)';if(!auto)return name||TYPE[s.t]||([...String(v??'')].length>14?'설명':'제목');if(rule===undefined&&v===undefined)return null
    const src=R.l?.[k]?.[0],hit=typeof rule==='string'&&FIELD.find(([re])=>re.test(rule))?.[1]
    if(/수량/.test(hit)&&!doc.auto.one)return hit.replace('기본 수량','기준 인원').replace('수량','인원')
    if(hit)return s.t==='strs'?TYPE.strs:s.t==='num'&&!/가격|수량/.test(hit)?TYPE.num:src==='faq'&&hit==='이름'?'질문':src==='faq'&&hit==='설명'?'답변':hit==='이름'&&!/^(items|opts|gallery|groups)$/.test(src)?(src==='points'?'문구':'제목'):hit

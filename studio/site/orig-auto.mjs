@@ -139,7 +139,24 @@ export function autoOrig(tpl,pack,{label='',force}={}){
  }
  for(const [k,L] of Object.entries(tpl.l))if(!l[k]&&/후기/.test(L.label)){const long=L.f.filter(([,,s])=>s.t==='text').sort((a,b)=>String(L.rows[0]?.[b[0]]||'').length-String(L.rows[0]?.[a[0]]||'').length)[0]?.[0];l[k]=L.rows.slice(0,L.fix?L.rows.length:Math.max(3,L.min||0)).map((r,j)=>({$:j,...Object.fromEntries(L.f.map(([c,,s])=>[c,c===long?ASK:s.t==='text'?'고객':r[c]]))}))}
  const x=R.x?Object.fromEntries(Object.entries(R.x).map(([k,v])=>[k,cut(pour(v,W),300)])):null
+ // 세차 시안에서만 차종과 세차 항목을 사용한다. 예시 가격은 원 단위까지 유지한다.
+ const wash=tpl.id==='detailing'&&pack.id==='carcare'&&l.jobs?.length
+ if(wash){
+  Object.assign(t,{h47:'차종',h48:'세단 · 쿠페',h49:'중형 SUV',h50:'대형 SUV',h51:'세차 항목',h65:'세차장 안내 ↓',h81:'차종 · 세차 항목 변경 ↑',j6:'예상 작업 시간'})
+  // 고정 길이의 원본 색상 목록은 비워 두고, 세차 편집기에는 작업 목록만 노출한다.
+  l.colors=tpl.l.colors.rows.map((_,j)=>({$:j,0:''}))
+  for(const row of l.jobs){
+   const item=pack.items.find(v=>v.name===row[0])
+   if(item)row[2]=row[2].map(()=>item.won/10000)
+  }
+  // 포지 사례의 차종은 대형, 세단, 세단. 세차와 무관한 정비소 옵션은 쓰지 않는다.
+  const models=[t.h50,t.h48,t.h48],kinds=[1,2,0]
+  for(const row of l.cases||[]){
+   const job=l.jobs[kinds[row.$]]||l.jobs[0]
+   Object.assign(row,{0:models[row.$]||'차량',5:job[1],6:'작업 예시',7:''})
+  }
+ }
  const single=pack.kind!=='stay',nums={...(single?R.n0:{}),...R.n}
  for(const [k,v] of Object.entries(nums))if(tpl.n[k])n[k]=typeof v==='string'?Number(pour(v,W).replace(/[^\d.]/g,''))||0:v
- return {t,l,i,n,m,hide:[...new Set([...(tpl.off||[]),...(R.hide||[])])],auto:{id:pack.id,...(x?{x}:{}),...(single?{one:1}:{}),...(pack.items.every(x=>!x.won)?{free:1}:{}),l:Object.fromEntries(Object.entries(l).filter(([k])=>tpl.l[k].f.some(([,,s])=>s.t==='num')||JSON.stringify(l[k]).includes('원')).map(([k,v])=>[k,1]))}}
+ return {t,l,i,n,m,hide:[...new Set([...(tpl.off||[]),...(R.hide||[])])],auto:{id:pack.id,...(wash?{x:{...x,wash:'1'}}:x?{x}:{}),...(single?{one:1}:{}),...(pack.items.every(x=>!x.won)?{free:1}:{}),l:Object.fromEntries(Object.entries(l).filter(([k])=>wash&&k==='jobs'||tpl.l[k].f.some(([,,s])=>s.t==='num')||JSON.stringify(l[k]).includes('원')).map(([k,v])=>[k,1]))}}
 }

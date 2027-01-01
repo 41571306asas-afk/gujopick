@@ -109,13 +109,46 @@ function swap(html,doc,o){
  return html.replace(re,(_,k,q='')=>{const u=at.get(k);return k.startsWith(HOST)&&u.startsWith(HOST)&&q?u.split('?')[0]+q:u})
 }
 export function render(tpl,doc,o={}){const html=page(tpl,doc,o),c=creditHtml(html,doc);return html.replace('<!--gp-credit-->',()=>c&&`<style>${CREDIT_CSS}</style>`+c)}
+// 포지의 신규 세차 시안에만 적용한다. 편집 가능한 작업 목록 하나로
+// 상단 선택, 견적, 작업 예시와 예약 요약을 모두 연결한다.
+function washScript(p){
+ if(!p.includes('const jobs=$gp.l("jobs"'))return p
+ const start=p.indexOf('function update(){',p.indexOf("let booking=''")),end=p.indexOf('jobs.forEach((j,i)=>',start)
+ if(start<0||end<0)return p
+ const before=p.slice(0,start).replace('service.selectedIndex=1;color.innerHTML=opts(colors)',"service.selectedIndex=0;color.disabled=true;$('#colorLabel').hidden=true")
+ const after=p.slice(end)
+  .replace("const modal=$('#caseView')",`// 순서를 바꿔도 같은 작업을 가리킨다. 삭제된 작업은 첫 항목으로 대체한다.
+cases.forEach(c=>{c[4]=Math.max(0,jobs.findIndex(j=>j.$===[1,2,0][c.$]))})
+const modal=$('#caseView')`)
+  .replace("if(k===1)color.selectedIndex=i===1?3:6;","")
+  .replace(/^colors[.]push[(].*$/m,"")
+  .replace(`material+' · '+j[3]+$gp.t("j12",'')+j[2][m]+$gp.t("j7",'만원')`,"j[0]+' · '+washPrice(j,m)")
+ return before+`const washPrice=(j,m)=>Math.round(j[2][m]*10000).toLocaleString('ko-KR')+'원'
+function update(){
+ const k=service.selectedIndex,j=jobs[k],amount=washPrice(j,model.selectedIndex)
+ const desc=model.value+' · '+j[0],car=$('#car')
+ mark('#palette',k);$('#shade').textContent=j[0];car.setAttribute('aria-label',j[0])
+ car.style.backgroundImage=typeof j[4]==='string'&&j[4]?'url('+JSON.stringify(j[4])+')':''
+ car.style.backgroundSize='cover';car.style.backgroundPosition='center'
+ $('#summary').textContent=desc;$('#total').textContent=amount
+ $('#duration').textContent=$gp.t("j6",'예상 작업 시간')+' '+j[3]
+ booking=desc+' · '+amount;$('#bookingSummary').textContent=booking;out.textContent=''
+}
+function quote(i){service.selectedIndex=i;update();location.hash='quote'}
+buttons('#palette',jobs,j=>j[0],i=>{service.selectedIndex=i;update()})
+$('#paintQuote').onclick=()=>quote(service.selectedIndex)
+model.onchange=service.onchange=update
+`+after
+}
 function page(tpl,doc,o={}){
  o=withMedia(o);if(o.pay)doc=o.pay.doc // 결제를 켠 홈페이지(pay-hooks.mjs)
  const gap=gaps(doc),view=doc.gap?{...doc,l:{...doc.l,...Object.fromEntries(Object.keys(tpl.l).flatMap(k=>{const own=rowsOf(tpl,doc,k),v=filled(tpl,doc,k,own);return v===own?[]:[[k,v]]}))}}:doc
  const w=words(doc.info),C=colors(tpl,doc),D=data(tpl,doc,o),nonce=o.nonce?` nonce="${o.nonce}"`:'',out=[],m=meta(tpl,doc,o),A=o.base||'',root=u=>A&&/^\/(?!\/)/.test(u)?A+u:u
  // 업종 자동 구성에서 숨긴 구역(후기 등)은 편집 화면이 아니면 견본 글과 사진을 아예 싣지 않는다.
  const mute=s=>doc.auto&&!o.edit&&(s.s>=0&&doc.hide?.includes(s.s)||s.off&&!s.a&&doc.auto.one&&/\d박|\d[인명]|\d원/.test(s.v))
- for(const p of tpl.parts){
+ const wash=tpl.id==='detailing'&&doc.ind?.id==='carcare'&&doc.auto?.x?.wash==='1'
+ for(const part of tpl.parts){
+  const p=wash&&typeof part==='string'?washScript(part):part
   if(typeof p==='string'){out.push(!o.edit&&!o.pay&&o.tail&&/^(fashion|wear-)/.test(tpl.id)?p.replaceAll("nav('#/order')","(window.$gpCommerce?.cart(cart)||nav('#/order'))"):p);continue}
   if(p.t&&mute(tpl.t[p.t]))continue
   if(p.i&&!p.full&&mute(tpl.i[p.i])){out.push('data:,');continue}
