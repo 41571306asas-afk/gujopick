@@ -54,7 +54,9 @@ function source(name,p){
  S.mix=()=>[...S.groups(),...S.points()];S.mixed=()=>[...S.feats(),...S.opts()].map((x,i)=>({...x,g:p.points[i]||p.label}));S.gallery=()=>[...S.points()];S.things=()=>[...S.items(),...S.opts().map((x,i)=>({...x,g:p.items[i%p.items.length].group}))]
  return S[name]()
 }
-export function native(tpl,pack,label=''){const n=tpl.auto?.native;return !!n&&(n.packs||[]).includes(pack.id)&&(!n.words||new RegExp(n.words).test(label))}
+// 랩핑은 시공 상품과 무관한 원본의 차종·필름 색상표와 차량 사진을 함께 쓴다.
+export const wrapStudio=(tpl,pack)=>tpl.id==='detailing'&&pack?.id==='carwrap'
+export function native(tpl,pack,label=''){if(wrapStudio(tpl,pack))return true;const n=tpl.auto?.native;return !!n&&(n.packs||[]).includes(pack.id)&&(!n.words||new RegExp(n.words).test(label))}
 // 업종이 같으면 원본 문구와 사진을 그대로 쓴다. 다만 견본 상표, 견본 업체의 실적·연혁·평점·할인·직원·동네 이름처럼 새 업체의 사실일 수 없는 자리는 업종에 맞춘 말로 바꾼다.
 const CLAIM=/\d+\s*%\s*(?:성장|증가|달성|만족)|할인|쿠폰|무료|무상|환불|무첨가|방부제|\d+개 항목|특허|인증받|당일|보증|since|평점|별점|만족도|재방문|재계약|누적|1위|수상|한정|경력|텀블러|가장 많|가장 잘|\d+명의|(?:19|20)\d\d(?:년(?!식)|\.|\s|$)|\d+\s*(?:년째|년 동안|년간|명으로)/i
 const TOWN=/분당|정자동|성수|연남|합정|홍대|북촌|종로|강남|논현|테헤란|마포|상암|송도|판교|용인|수원|성남|양평|가평|포천|강릉|속초|양양|태안|남해|거제|여수|제주|담양|서울|경기|강원/
@@ -80,6 +82,13 @@ export function brand(tpl,pack,label){
  }
  for(const [k,s] of Object.entries(tpl.t)){if(s.a&&!TOWN.test(s.v)||s.off||s.g)continue;const name=N.some(x=>s.v.includes(x));if(!name&&!(R.soft?TOWN.test(s.v):odd(s.v)||zones.has(s.s)))continue
   const x=R.soft||name||zones.has(s.s)||!/대여|주차/.test(s.v)?'':free(s.v);if(x)t[k]=x;else if(A.t[k]!==undefined)t[k]=A.t[k];else if(name)t[k]=N.reduce((x,y)=>x.split(y).join('{shop}'),s.v)}
+ if(wrapStudio(tpl,pack)){
+  // 포지의 작업 사례는 0번 세차, 팔레트와 견적은 1번 랩핑을 참조한다.
+  // 시공명, 사진, 금액은 같은 행을 옮기고 colors에는 상품을 넣지 않는다.
+  const jobs=A.l.jobs||[],wrap=jobs.find(row=>row[0]==='전체 랩핑')
+  const wash=tpl.l.jobs?.rows[0]
+  if(wrap&&wash)l.jobs=[wash,wrap,...jobs.filter(row=>row!==wrap)].map((row,j)=>({...row,$:j%tpl.l.jobs.rows.length}))
+ }
  for(const [k,v] of Object.entries(R.n||{}))if(v===0&&tpl.n[k])n[k]=0
  return {t,l,n,hide:[...new Set([...(tpl.off||[]),...(R.own||[])])]}
 }

@@ -6,7 +6,7 @@ import {cleanPay,cleanMem} from './pay-clean.mjs'
 import {cleanPop,cleanBot,cleanOrd,cleanFace} from './extra.mjs'
 import {cleanClip} from './film.mjs'
 import {allot,FACE,stockAlt} from './photos.mjs'
-import {autoOrig,mark,ASK,brand} from './orig-auto.mjs'
+import {autoOrig,mark,ASK,brand,wrapStudio} from './orig-auto.mjs'
 import {naming} from './orig-names.mjs'
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),KEY=/^[\w$가-힣:.-]{1,120}$/,PIC=v=>v&&typeof v==='object'&&typeof v.src==='string'
 // {shop} 같은 자리표는 글자 수에 넣지 않는다. 짧은 자리에서 자리표가 잘려 화면에 그대로 보이는 일을 막는다.
@@ -95,6 +95,8 @@ export function reviewOrig(doc,tpl,{paid=false}={}){
  for(const [k,s] of Object.entries(tpl.t)){if(s.a||s.off||s.blank||!shown(s)||s.g)continue;const v=doc.t[k]??s.v;if(hit(v))left.push(say('t',k,v));if(doc.t[k]===undefined&&FACT.test(v)&&v.length>5)facts.push(say('t',k,v))}
  for(const [k,L] of Object.entries(tpl.l)){
   if(!shown(L)||!L.rows.length)continue;if(doc.auto?.l[k]&&doc.l[k]&&mark(doc.l[k])===doc.auto.l[k])facts.push({...say('l',k,N.list(k)+' ('+doc.l[k].length+'개) 확인하고 고치기'),list:1});const same=!doc.l[k];if(L.fact&&same){facts.push({...say('l',k,L.label+' '+L.rows.length+'개'),list:1,must:L.mz!==undefined?!doc.hide.includes(L.mz):/후기/.test(L.label)});continue}
+  // 원본 색상표를 쓰는 랩핑 시안도 공개 전에 작업별 가격을 확인한다.
+  if(!same&&!doc.auto&&k==='jobs'&&wrapStudio(tpl,doc.ind))facts.push({...say('l',k,L.label+' 확인하기'),list:1})
   if(same&&(L.main!==undefined||L.rows.length>2&&L.f.some(([,,s])=>s.t==='num')))facts.push({...say('l',k,L.label+' '+L.rows.length+'개가 견본 내용 그대로입니다'),list:1})
   const now=doc.l[k]||L.rows;for(const [c,,s] of L.f)if(s.t==='text')for(const r of now)if(typeof r[c]==='string'&&hit(r[c])){left.push(say('l',k,r[c]));break}
  }
