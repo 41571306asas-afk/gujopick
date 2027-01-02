@@ -15,7 +15,9 @@ import {templateAction} from '../studio/site/catalog.mjs'
 import {peopleAction} from '../studio/site/people.mjs'
 import {mode as payMode} from '../pay/payple.mjs'
 import {projectMail} from '../studio/office.mjs'
+import {addrReady} from '../studio/site/address.mjs'
 export default async function handler(req,res){
+ await addrReady()
  if(serviceCors(req,res,'projects'))return
  res.setHeader('Cache-Control','private,no-store')
  try{

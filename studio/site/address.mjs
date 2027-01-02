@@ -3,10 +3,17 @@
 import {domainToASCII,domainToUnicode} from 'node:url'
 import {apex,names} from '../service-domains.mjs'
 const env=process.env,end='.'+apex
-// 운영에서만 켠다. 미리보기와 시험 서버에는 이 주소가 없어 예전 주소를 그대로 쓴다
-export const addrOn=()=>env.VERCEL_ENV==='production'||env.GP_ADDR==='1'
+// 운영에서, 로그인하지 않은 손님에게 *.gujo.me 가 실제로 열릴 때만 쓴다. 고객 주소 서버가 멈췄거나 막혀 있으면 예전 주소(gujo.me/site/열쇠)로 그대로 연다.
+// 요청을 받는 곳(api/)에서 addrReady 를 먼저 부른다. 열려 있으면 10분, 막혀 있으면 1분 동안 기억한다. 미리보기와 시험 서버에는 이 주소가 없다
+let seen={at:0,on:false},job=null
+export const addrOn=()=>env.GP_ADDR==='1'||env.VERCEL_ENV==='production'&&seen.on
+export async function addrReady(get=fetch){
+ if(env.VERCEL_ENV!=='production'||Date.now()-seen.at<(seen.on?600000:60000))return
+ job||=(async()=>{let on=false;try{const r=await get('https://open-check.gujo.me/robots.txt',{redirect:'manual',signal:AbortSignal.timeout(2500)});on=r.status===200&&/Sitemap: https:\/\/open-check\./.test(await r.text())}catch{}seen={at:Date.now(),on};job=null})()
+ if(!seen.at)await job
+}
 export const MAX=5
-const kept=new Set([...names,'www','ww','api','app','apps','mail','email','smtp','imap','pop','ftp','ns','ns1','ns2','dns','cdn','img','image','images','static','assets','media','files','file','link','send','blog','news','help','support','cs','docs','status','login','auth','account','accounts','sso','pay','payment','checkout','billing','order','orders','partner','partners','sales','tm','crm','erp','hub','site','sites','platform','maker','dashboard','manager','root','system','security','test','dev','qa','stage','staging','preview','demo','sample','new','home','index','official','gujo','gujopick','owner','staff','team','about','terms','privacy','naver','kakao','kakaopay','google','apple','facebook','instagram','youtube','tiktok','samsung','toss','tosspay','payple','coupang','vercel','supabase','bank','gov','police','admin-gujo'])
+const kept=new Set([...names,'www','ww','api','app','apps','mail','email','smtp','imap','pop','ftp','ns','ns1','ns2','dns','cdn','img','image','images','static','assets','media','files','file','link','send','blog','news','help','support','cs','docs','status','login','auth','account','accounts','sso','pay','payment','checkout','billing','order','orders','partner','partners','sales','tm','crm','erp','hub','site','sites','platform','maker','dashboard','manager','root','system','security','test','dev','qa','stage','staging','preview','demo','sample','open-check','new','home','index','official','gujo','gujopick','owner','staff','team','about','terms','privacy','naver','kakao','kakaopay','google','apple','facebook','instagram','youtube','tiktok','samsung','toss','tosspay','payple','coupang','vercel','supabase','bank','gov','police','admin-gujo'])
 export const clean=v=>String(v??'').normalize('NFKC').trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0].replace(/\.gujo\.me$/,'').slice(0,60)
 // 쓸 수 없는 까닭. 쓸 수 있으면 빈 글자
 export function why(a){

@@ -95,7 +95,7 @@ async function linkPhotos(u,id,row){
  if(want.map(k=>tag(k,!using.has(k))).sort().join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:'',...(using.has(dataUrl)?{}:{old:true})}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null,addr:A.addrOf(o),url:A.homeUrl(o)}:null
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null,addr:A.addrOf(o),addrOn:A.addrOn(),url:A.homeUrl(o)}:null
 export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o)),...(giving(o)?{give:giving(o)}:{})})
 
 // 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
@@ -205,7 +205,7 @@ export async function siteAction(u,b){
  if(act==='room')return {room:room(state,site,service(state,site)),card:payMode()!=='off'}
  if(act==='open'){
   const row=await load(),leads=(await read(leadId(id))).value?.rows||[]
-  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
+  return {...(isOrig(row.draft)?{tpl:await tplOf(row.draft)}:{}),plain:!!row.plain,card:payMode()!=='off',addr:A.addrOn(),room:room(state,site,service(state,site)),site:card(state,site),rev:row.rev,draft:row.draft,schema:row.schema,live:row.live?{v:row.live.v,at:row.live.at}:null,history:row.history.map(({v,at})=>({v,at})).reverse(),leads:leads.filter(x=>x.status==='신규').length,same:!!row.live&&(row.live.of?row.live.of===digest(JSON.stringify(row.draft)):JSON.stringify(row.live.doc)===JSON.stringify(row.draft))}
  }
  if(act==='save'){
   const doc=await tidy(b.doc);checkPhotos(state,u,doc)
@@ -220,7 +220,7 @@ export async function siteAction(u,b){
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
   {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on};doc.mem={on:memOf(doc,P),...(typeof doc.mem?.on==='boolean'?{own:1}:{})}} // 온라인 결제와 손님 회원가입을 켠 채 공개했는지 이때 정해 둔다
-  if(!site.addrs?.length)how.addr=b.addr?await pickAddr(state,id,b.addr):await firstAddr(state,id,doc.info.shop)
+  if(A.addrOn()&&!site.addrs?.length)how.addr=b.addr?await pickAddr(state,id,b.addr):await firstAddr(state,id,doc.info.shop)
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
@@ -230,6 +230,7 @@ export async function siteAction(u,b){
  }
  // 홈페이지 주소(아이디.gujo.me): 써도 되는지 보기(check)와 바꾸기. 예전 주소로 와도 새 주소로 이어진다
  if(act==='addr'){
+  must(A.addrOn(),'주소를 잠시 바꿀 수 없습니다. 조금 뒤 다시 해 주세요.')
   if(b.check){if(b.name===undefined)return {name:A.addrOf(site)||await firstAddr(state,id,b.shop||site.shop)};const a=A.clean(b.name);try{return {ok:true,name:await pickAddr(state,id,a)}}catch(e){return {ok:false,name:a,why:e.message}}}
   const a=await pickAddr(state,id,b.name);must(a!==A.addrOf(site),'지금 쓰는 주소입니다.')
   let o;await change(s=>{const x=own(s,u,id),L=(x.addrs||[]).filter(k=>k!==a);must(!A.taken(s,a,id),USED);must(L.length<A.MAX,'주소를 더 바꿀 수 없습니다. 구조픽에 문의해 주세요.');x.addrs=[...L,a];o=service(s,x);if(o)o.addrs=[...x.addrs];return {}})

@@ -11,7 +11,7 @@ import * as r2 from '../studio/r2.mjs'
 import {mail,isMail} from '../shop/mail.mjs'
 import * as biz from './biz.mjs'
 import {domainReady} from '../studio/domains.mjs'
-import {idOf,subHost,taken} from '../studio/site/address.mjs'
+import {addrReady,idOf,subHost,taken} from '../studio/site/address.mjs'
 import * as pics from '../shop/pics.mjs'
 import {bizOk,makeCore,shape,No,PIC,clean,dayOf,cleanCustom} from './app/core.js'
 import {KINDS} from './app/kinds.js'
@@ -185,6 +185,7 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  return out
 }
 export async function api(req,res){
+ await addrReady()
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
  try{
   if(req.method==='GET'&&req.query?.pic)return await pics.serve(req,res)

@@ -12,7 +12,7 @@ import * as phone from '../shop/phone.mjs'
 import {auto as shopPayout} from '../shop/payout.mjs'
 import {sweep as loginSweep} from '../shop/social.mjs'
 import {cronOk} from '../studio/cron.mjs'
-import {homeUrl} from '../studio/site/address.mjs'
+import {addrReady,homeUrl} from '../studio/site/address.mjs'
 import {nightly as leaveRest} from '../studio/leave.mjs'
 const host=req=>'https://'+req.headers.host
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -50,6 +50,7 @@ async function mockPhone(req,res){
  res.setHeader('Content-Type','text/html; charset=utf-8');return res.status(200).send(sham(p,[['ok','결제하기'],['close','창 닫기로 시험']]))
 }
 export default async function handler(req,res){
+ await addrReady()
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
  const q=req.query||{}
  try{

@@ -20,6 +20,7 @@ import * as pics from '../shop/pics.mjs'
 import * as reviews from '../shop/reviews.mjs'
 import * as perks from '../shop/perks.mjs'
 import {look as leaveLook,leave} from '../studio/leave.mjs'
+import {addrReady} from '../studio/site/address.mjs'
 import {preview} from '../studio/database.mjs'
 const host=req=>'https://'+req.headers.host
 async function window_(req,o,method,token){
@@ -51,6 +52,7 @@ async function save(site,b,u){
  if(was('deposit')||was('account'))await Promise.race([tell(site.uid,{title:'돈 받는 계좌가 바뀌었습니다',body:(site.shop||'홈페이지')+' · 직접 바꾸지 않았다면 바로 확인해 주세요',url:'/maker.html#/desk/'+site.receipt+'/money'}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})
 }
 export default async function handler(req,res){
+ await addrReady()
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('X-Content-Type-Options','nosniff')
  try{
   if(req.method==='GET'&&req.query?.login)return await social.callback(req,res) // 카카오, 네이버, 구글에서 돌아온 손님

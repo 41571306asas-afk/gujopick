@@ -57,4 +57,9 @@ await change(s=>{s.orders.find(o=>o.site===b).trial.end=new Date(Date.now()-1000
 await change(s=>{Object.assign(s.orders.find(o=>o.site===a),{custom:{host:'store.example.com',active:true}});return {}});assert.equal((await visit({website:'isk0309.gujo.me'})).head.location,'https://store.example.com/');assert.equal((await visit({website:'store.example.com'})).status,200)
 // 7. 꺼진 곳(미리보기)에서는 예전 주소를 그대로 쓴다
 delete process.env.GP_ADDR;assert.equal((await visit({trial:q.order.key})).status,410);assert.equal((await api('b',{action:'site.list'})).sites[0].order.url,'')
+// 8. 운영에서는 손님에게 실제로 열리는지 보고 켠다. 막혀 있거나 오류면 예전 주소를 쓴다
+{const reply=(status,t='')=>async()=>({status,text:async()=>t}),good='User-agent: *\nSitemap: https://open-check.gujo.me/sitemap.xml',o={addrs:['isk0309']};process.env.VERCEL_ENV='production'
+ const real=Date.now;let t=real();Date.now=()=>t;assert.equal(A.homeUrl(o),'');await A.addrReady(reply(302));assert.equal(A.homeUrl(o),'');await A.addrReady(reply(200,good));assert.equal(A.homeUrl(o),'') // 1분 동안은 다시 묻지 않는다
+ t+=61000;await A.addrReady(reply(200,good));await new Promise(r=>setTimeout(r,20));assert.equal(A.homeUrl(o),'https://isk0309.gujo.me/');t+=601000;await A.addrReady(async()=>{throw Error('down')});await new Promise(r=>setTimeout(r,20));assert.equal(A.homeUrl(o),'')
+ t+=61000;await A.addrReady(reply(200,'<html>login'));await new Promise(r=>setTimeout(r,20));assert.equal(A.homeUrl(o),'');Date.now=real;delete process.env.VERCEL_ENV}
 await cleanup?.(()=>false).catch?.(()=>{});console.log('PASS 주소 정하기, 겹침 막기, 바꾸기, 예전 주소 이어 주기, 문의, QR, 웹플랫폼과 겹침, 내 도메인');process.exit(0)
