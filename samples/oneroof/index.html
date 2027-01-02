@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한지붕사진관 · 가족사진 상담 랜딩 견본</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f1f1ef;--ink:#17201c;--dim:#56605b;--pt:#14523b;--line:#17201c24;--g:clamp(20px,5vw,80px)}
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font:18px/1.7 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;font-weight:450;letter-spacing:-.025em;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}ul,ol{list-style:none;padding:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.055em;line-height:1.2;text-wrap:balance}h2{font-size:clamp(36px,4.5vw,70px)}:focus-visible{outline:3px solid #2f8f6b;outline-offset:3px}.w{max-width:1440px;margin:auto;padding-inline:var(--g)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:0 34px;border-radius:12px;background:var(--pt);color:#fff;font-weight:750;font-size:19px;transition:filter .2s}.bt:hover{filter:brightness(1.18)}
+
+header{position:absolute;z-index:6;inset:0 0 auto}header .w{display:flex;align-items:center;gap:26px;height:92px}header b{margin-right:auto;font-weight:850;font-size:25px;letter-spacing:-.06em}header a{font-weight:650;font-size:17px}
+
+/* 첫 화면: 실제 벽에 걸린 나무 액자. 무슨 날인지 고르면 액자 속 사진이 바뀐다 */
+#top{position:relative;height:clamp(640px,100svh - 84px,1040px);overflow:hidden;background:#eeeeec}
+.wl{position:absolute;right:-8vw;top:50%;height:max(100%,54vw);aspect-ratio:2720/1350;transform:translateY(-50%)}.wl>img{width:100%;height:100%}
+.fr{position:absolute;left:50.77%;top:22.81%;width:27.06%;height:56.97%;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #0000001a,0 1px 5px #0003}.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fr .in{animation:put .9s cubic-bezier(.3,.8,.2,1)}@keyframes put{from{transform:translate3d(101%,0,0)}}.fr .li{z-index:3;mix-blend-mode:multiply;pointer-events:none}
+.tx{position:absolute;z-index:4;left:max(var(--g),calc((100% - 1440px)/2 + var(--g)));top:50%;transform:translateY(-46%);width:min(42vw,680px)}.tx h1{font-size:clamp(50px,5.9vw,98px);line-height:1.1}.tx>p{margin-top:22px;font-size:clamp(18px,1.4vw,21px);font-weight:550;color:#38423d;max-width:25em}
+.dy{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 26px}.dy button{min-height:50px;padding:0 19px;border-radius:10px;background:#ffffffc9;box-shadow:inset 0 0 0 1.5px #17201c26;font-weight:650;font-size:17px;transition:background .2s,color .2s}.dy button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}.dy [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+
+/* 값 */
+#cost{background:var(--pt);color:#fff;padding:clamp(34px,4vw,60px) 0}#cost .w{display:grid;grid-template-columns:minmax(0,1.1fr) auto auto;gap:24px clamp(30px,5vw,80px);align-items:center}#cost h2{font-size:clamp(30px,3.2vw,48px)}#cost .d{font-weight:500;color:#ffffffd9;margin-top:8px}
+.st{display:flex;align-items:center;gap:6px}.st button{width:54px;height:54px;border-radius:12px;background:#ffffff1f;font-size:27px;text-align:center;line-height:1}.st button:disabled{opacity:.35}.st output{min-width:86px;text-align:center;font-weight:750;font-size:25px}.st+p{font-size:16px;color:#ffffffc4;margin-top:8px;text-align:center}
+#cost strong{display:block;font-size:clamp(44px,5.2vw,80px);font-weight:850;letter-spacing:-.06em;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right;min-width:5.6em}
+
+/* 들어 있는 것 */
+#inc{padding:clamp(90px,11vw,180px) 0}.ic{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(46px,5vw,84px) clamp(16px,2vw,32px);margin-top:clamp(40px,5vw,80px)}.ic li{grid-column:span 5}.ic li:nth-child(4n+1),.ic li:nth-child(4n){grid-column:span 7}.ic img{width:100%;height:clamp(280px,33vw,520px);object-fit:cover;border-radius:6px}.ic h3{font-size:clamp(25px,2.2vw,35px);margin:22px 0 7px}.ic p{color:var(--dim);max-width:30em}
+
+/* 흐르는 사진 */
+#day{padding:0 0 clamp(90px,11vw,180px);overflow:hidden}.ru{display:flex;gap:clamp(10px,1vw,16px);margin-top:clamp(36px,4.4vw,70px);overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-user-select:none;user-select:none}.ru::-webkit-scrollbar{display:none}.ru.dr{cursor:grabbing}.ru figure{flex:none;position:relative}.ru img{height:clamp(330px,42vw,620px);width:auto;max-width:none;border-radius:6px;pointer-events:none}.ru figcaption{margin-top:13px;font-weight:600;font-size:18px}
+
+/* 보정 전후 */
+#fix{background:#0f1613;color:#fff;padding:clamp(90px,10vw,160px) 0}#fix .hd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px 60px;align-items:end;margin-bottom:clamp(34px,4vw,64px)}#fix p{color:#b9c4be}
+.cp{--x:50%;position:relative;border-radius:8px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none}.cp img{width:100%;aspect-ratio:1500/790;object-fit:cover;pointer-events:none}.cp .b{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}.cp i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff}.cp i::after{content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317201c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:0 4px 20px #0005}.cp b{position:absolute;bottom:22px;font-weight:700;font-size:17px;line-height:1.4;padding:7px 14px;border-radius:8px;background:#0f1613b8}.cp b:nth-of-type(1){left:22px}.cp b:nth-of-type(2){right:22px}.cp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cp:has(input:focus-visible){outline:3px solid #58c79b;outline-offset:4px}
+
+/* 지점 */
+#spot{padding:clamp(90px,11vw,180px) 0}#spot .g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px clamp(34px,5vw,90px);margin-top:clamp(36px,4.4vw,70px)}#sp{position:relative;height:clamp(380px,45vw,660px);border-radius:6px;overflow:hidden;background:#d9dbd8}#sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#sp .in{animation:fade .5s}@keyframes fade{from{opacity:0}}
+#sl{align-self:center}#sl button{display:block;width:100%;padding:25px 0;border-top:1px solid var(--line)}#sl li:last-child button{border-bottom:1px solid var(--line)}#sl b{font-size:clamp(23px,2vw,31px);font-weight:750;letter-spacing:-.05em;color:#7c8681;transition:color .2s}#sl button:hover b,#sl [aria-pressed=true] b{color:var(--ink)}#sl span{display:none;color:var(--dim);margin-top:5px}#sl [aria-pressed=true] span{display:block}
+
+/* 신청서 */
+#ask{background:#fff;padding:clamp(90px,10vw,160px) 0}#ask .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:50px clamp(40px,6vw,110px)}#ask h2+p{margin-top:20px;color:var(--dim)}.sum{margin-top:36px;padding-top:22px;border-top:2px solid var(--ink);display:grid;gap:9px}.sum div{display:flex;justify-content:space-between;gap:20px}.sum span{color:var(--dim)}.sum b{font-weight:700;text-align:right}.sum div:last-child b{font-size:30px;font-weight:850;letter-spacing:-.05em}
+form .l{display:block;font-weight:700;margin:30px 0 11px}form .l:first-child{margin-top:0}.fld{width:100%;min-height:62px;border:1.5px solid #17201c30;border-radius:10px;padding:0 18px;background:#fff;font-size:18px;outline:0}.fld:focus{border-color:var(--pt)}.fld::placeholder{color:#6f7974}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rd{display:flex;flex-wrap:wrap;gap:8px}.rd label{position:relative;cursor:pointer}.rd input{position:absolute;opacity:0;inset:0}.rd span{display:flex;align-items:center;min-height:54px;padding:0 20px;border-radius:10px;box-shadow:inset 0 0 0 1.5px #17201c30;font-weight:600}.rd input:checked+span{background:var(--pt);color:#fff;box-shadow:none}.rd input:focus-visible+span{outline:3px solid #2f8f6b;outline-offset:2px}
+.ag{display:flex;gap:12px;align-items:flex-start;margin:26px 0 22px;font-size:16.5px;cursor:pointer}.ag input{width:25px;height:25px;flex:none;margin:1px 0 0;accent-color:var(--pt)}.ag small{display:block;font-size:15px;color:var(--dim);line-height:1.55}form .bt{width:100%;min-height:72px;font-size:21px}#ok,#qo{min-height:1.7em;font-weight:600}#ok{margin-top:14px;color:var(--pt)}
+
+#faq{padding:clamp(90px,10vw,160px) 0}#faq .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px 60px}details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;cursor:pointer;padding:25px 0;font-weight:700;font-size:20px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:28px;font-weight:350;line-height:1}details[open] summary::after{content:"−"}details p{padding:0 40px 28px 0;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding:46px 0 60px;font-size:15.5px;color:var(--dim)}footer b{display:block;color:var(--ink);font-size:20px;font-weight:800;margin-bottom:10px}
+
+/* 아래에 늘 붙어 있는 신청 막대 */
+#bar{position:fixed;z-index:30;left:0;right:0;bottom:0;background:#0f1613;color:#fff;transition:transform .35s}#bar.off{transform:translateY(105%)}#bar form{display:flex;gap:10px;align-items:center;height:84px}#bar .fld{flex:0 1 210px;width:auto}#bar select.fld{flex-basis:150px}#bar .now{flex:1;font-size:16px;line-height:1.35;color:#b9c4be}#bar .now b{display:block;color:#fff;font-weight:750;font-size:19px}#bar .fld{min-height:54px;border:0;font-size:17px;color:#17201c}#bar .bt{min-height:54px;width:auto;padding:0 28px;font-size:18px;background:#fff;color:#0f1613}#bar .ag{margin:0 6px;align-items:center;gap:8px;font-size:15.5px;color:#d5ddd9;white-space:nowrap}#bar .ag input{width:21px;height:21px;margin:0;accent-color:#58c79b}#bar .go,#bar .te{display:none}#qo{position:absolute;left:0;right:0;bottom:100%;background:#fff;color:#17201c;text-align:center;padding:12px 20px;min-height:0;box-shadow:0 -8px 24px #0002}#qo:empty{display:none}
+
+@media(max-width:900px){body{font-size:17px;padding-bottom:76px}header .w{height:66px}header b{font-size:21px}header a{font-size:16px}
+ #top{height:auto;padding-bottom:44px}.wl{position:relative;right:auto;top:auto;transform:none;height:auto;width:222vw;margin-left:-97.6vw;-webkit-mask:linear-gradient(#000 84%,#0000);mask:linear-gradient(#000 84%,#0000)}.tx{position:relative;left:auto;top:auto;transform:none;width:auto;padding:0 20px;margin-top:-13vw}.tx h1{font-size:clamp(44px,13.4vw,76px)}.tx>p{margin-top:14px;font-size:17px}.dy{margin:22px -20px 22px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:20px}.dy::-webkit-scrollbar{display:none}.dy button{flex:none;font-size:16px;min-height:48px;padding:0 16px}.tx .bt{width:100%}
+ #cost .w{grid-template-columns:minmax(0,1fr) auto;gap:20px}#cost .w>div:first-child{grid-column:1/-1}#cost strong{order:2;text-align:left;min-width:0;font-size:clamp(36px,10.4vw,52px)}.st{order:3}.st button{width:46px;height:46px}.st output{min-width:62px;font-size:21px}.st+p{display:none}
+ .ic li,.ic li:nth-child(4n+1),.ic li:nth-child(4n){grid-column:1/-1}.ic{display:block}.ic li+li{margin-top:38px}.ic img{height:62vw}.ic h3{margin-top:16px}#fix .hd,#spot .g,#ask .w,#faq .w{grid-template-columns:minmax(0,1fr);gap:22px}.cp img{aspect-ratio:1/1;object-position:50% 50%}.cp b{font-size:15.5px;bottom:12px;padding:5px 11px}.cp b:nth-of-type(1){left:12px}.cp b:nth-of-type(2){right:12px}#sp{height:84vw}#sl button{padding:19px 0}.ru img{height:86vw}
+ .two{grid-template-columns:1fr}.rd{gap:7px}.rd span{padding:0 15px;min-height:50px;font-size:16.5px}summary{font-size:18px;padding:21px 0}details p{padding-right:10px}
+ #bar form{display:flex;height:76px;gap:8px}#bar .fld,#bar .ag,#bar form>.bt:not(.go){display:none}#bar .now{flex:1;font-size:14.5px}#bar .now b{font-size:17px}#bar .go{display:inline-flex;padding:0 20px;font-size:17px}#bar .te{display:inline-flex;align-items:center;min-height:54px;padding:0 15px;border-radius:12px;background:#ffffff1f;font-weight:700;font-size:16px}}
+@media(max-width:360px){#bar .te{display:none}}
+@media(prefers-reduced-motion:reduce){.fr .in,#sp .in{animation:none}#bar{transition:none}}
+</style>
+</head>
+<body data-gp-sample="oneroof">
+<header><div class="w"><b>한지붕사진관</b><a href="tel:0000-0000">0000-0000</a></div></header>
+<main>
+<section id="top"><div class="wl"><img src="img/wall.webp" alt=""><div class="fr" id="fr"><img class="li" src="img/light.webp" alt=""></div></div>
+<div class="tx"><h1>올해도 모였을 때<br>한 장 찍어요</h1><p>헤어와 메이크업, 입을 옷, 거실에 걸 액자까지 준비해 둡니다. 식구만 모여서 오세요.</p><div class="dy" id="dy" role="group" aria-label="무슨 날인가요"></div><a class="bt" href="#ask">상담 신청하기</a></div></section>
+<section id="cost"><div class="w"><div><h2 id="kn"></h2><p class="d" id="kd"></p></div><div><div class="st" id="st"></div><p id="mt"></p></div><strong id="won"></strong></div></section>
+<section id="inc"><div class="w"><h2>몸만 오셔도 되게<br>다 넣어 두었습니다</h2><ul class="ic" id="ic"></ul></div></section>
+<section id="day"><div class="w"><h2>막내가 울어도<br>그날의 우리 집입니다</h2></div><div class="ru" id="ru"></div></section>
+<section id="fix"><div class="w"><div class="hd"><h2>얼굴은 그대로 두고<br>빛만 다듬습니다</h2><p>주름과 흰머리는 지우지 않습니다. 얼굴이 환하게 보이도록 밝기와 색만 맞춰 드려요. 가운데 손잡이를 밀어 보세요.</p></div>
+<div class="cp" id="cp"><img src="img/after.webp" alt="밝기와 색을 맞춘 노부부 사진"><div class="b"><img src="img/before.webp" alt="보정하기 전의 노부부 사진"></div><i></i><b>찍은 그대로</b><b>보정한 뒤</b><input type="range" min="0" max="100" value="50" id="cr" aria-label="보정 전과 뒤 견주어 보기"></div></div></section>
+<section id="spot"><div class="w"><h2>가까운 곳으로 오세요</h2><div class="g"><div id="sp"></div><ul id="sl"></ul></div></div></section>
+<section id="ask"><div class="w"><div><h2>날짜만 알려 주시면<br>전화드리겠습니다</h2><p>확인 전화는 낮 11시부터 저녁 7시 사이에 드려요. 신청만으로 돈을 받지 않습니다.</p><div class="sum"><div><span>무슨 날</span><b id="s1"></b></div><div><span>오시는 분</span><b id="s2"></b></div><div><span>가실 곳</span><b id="s3"></b></div><div><span>예상 금액</span><b id="s4"></b></div></div></div>
+<form id="form"><span class="l">무슨 날인가요?</span><div class="rd" id="rk" role="radiogroup" aria-label="무슨 날인가요"></div><span class="l">어디로 오시겠어요?</span><div class="rd" id="rs" role="radiogroup" aria-label="가실 곳"></div><label class="l" for="dt">언제쯤 찍고 싶으세요?</label><input class="fld" id="dt" maxlength="60" autocomplete="off" placeholder="예: 2월 셋째 주 토요일 오후"><span class="l">연락받으실 분</span><div class="two"><input class="fld" id="nm" required maxlength="20" autocomplete="name" placeholder="이름" aria-label="이름"><input class="fld" id="ph" type="tel" required maxlength="18" autocomplete="tel" placeholder="연락처" aria-label="연락처"></div>
+<label class="ag"><input type="checkbox" required id="ag"><span>이름과 연락처를 상담에 쓰는 데 동의합니다<small>적어 주신 내용은 상담에만 쓰고 90일 뒤에 지웁니다.</small></span></label><button class="bt" type="submit">상담 신청하기</button><p id="ok" role="status"></p></form></div></section>
+<section id="faq"><div class="w"><h2>많이 물으시는 것</h2><div>
+<details open><summary>그날 돈이 더 들지는 않나요?</summary><p>안내해 드린 금액에 촬영, 헤어와 메이크업, 옷, 액자가 들어 있습니다. 액자나 보정본을 더 원하실 때만 따로 계산하고 먼저 말씀드립니다.</p></details>
+<details><summary>몇 명까지 찍을 수 있나요?</summary><p>스무 명까지 한 화면에 들어갑니다. 그보다 많으면 두 번에 나누어 찍어 드려요.</p></details>
+<details><summary>거동이 불편한 부모님도 괜찮을까요?</summary><p>문턱이 없고 휠체어가 그대로 들어옵니다. 계단이 없는 지점으로 안내해 드릴게요.</p></details>
+<details><summary>반려동물도 같이 찍을 수 있나요?</summary><p>네. 미리 알려 주시면 바닥과 소품을 준비해 두겠습니다.</p></details>
+<details><summary>날짜를 바꾸거나 취소할 수 있나요?</summary><p>촬영 사흘 전까지는 몇 번이든 그냥 바꿔 드립니다. 그 뒤에는 준비한 비용만 빼고 돌려드립니다.</p></details>
+<details><summary>사진은 언제 받나요?</summary><p>원본은 그날 바로 보내 드리고, 보정본과 액자는 2주 안에 댁으로 보내 드립니다.</p></details>
+</div></div></section>
+</main>
+<footer><div class="w"><b>한지붕사진관</b><p>대표 홍길동 · 사업자등록번호 000-00-00000 · 서울시 예시구 한지붕길 12 · 0000-0000</p><p>구조픽이 만든 상담 랜딩 견본입니다. 상호, 가격, 지점, 사업자 정보는 예시이고 신청은 접수되지 않습니다.</p></div></footer>
+<div id="bar" class="off"><form class="w" id="quick"><p class="now"><b id="q1"></b><span id="q2"></span></p><input class="fld" id="qn" required maxlength="20" autocomplete="name" placeholder="이름" aria-label="이름"><input class="fld" id="qp" type="tel" required maxlength="18" autocomplete="tel" placeholder="연락처" aria-label="연락처"><select class="fld" id="qs" aria-label="가실 곳"></select><label class="ag"><input type="checkbox" required><span>개인정보 이용 동의</span></label><button class="bt" type="submit">상담 신청</button><a class="te" href="tel:0000-0000">전화</a><a class="bt go" href="#ask">상담 신청</a></form><p id="qo" role="status"></p></div>
+
+<script>
+{
+// 무슨 날. k 는 액자에 들어가는 사진
+const KIND=[
+ {n:'가족사진',d:'정장 한 벌, 편한 옷 한 벌로 두 번 찍습니다',p:120000,k:'img/all.webp'},
+ {n:'칠순 · 팔순',d:'부모님 두 분 사진을 따로 한 장 더 찍어 드려요',p:180000,k:'img/seventy.webp'},
+ {n:'백일 · 첫돌',d:'상차림과 한복을 아이 크기에 맞춰 준비합니다',p:150000,k:'img/first.webp'},
+ {n:'리마인드 웨딩',d:'드레스와 턱시도를 입고 다시 찍는 두 분의 사진',p:220000,k:'img/again.webp'},
+ {n:'만삭',d:'편히 앉을 자리와 갈아입을 방이 따로 있어요',p:130000,k:'img/soon.webp'}
+];
+const MORE={n:6,p:10000}; // n 명까지는 그대로, 넘으면 한 사람마다 p 원. n 이 0 이면 인원을 묻지 않는다
+// 처음부터 들어 있는 것
+const INCL=[
+ {n:'부모님 헤어와 메이크업',d:'한 분에 사십 분씩, 평소 모습이 남게 만져 드립니다.',k:'img/makeup.webp'},
+ {n:'정장과 드레스, 한복',d:'아이 옷부터 큰 치수까지 걸어 두었습니다. 그날 입어 보고 고르세요.',k:'img/dress.webp'},
+ {n:'상차림과 꽃',d:'돌상, 생신상, 꽃다발을 날에 맞춰 차려 둡니다.',k:'img/set.webp'},
+ {n:'거실에 걸 액자 하나',d:'가로세로 50cm 참나무 액자에 넣어 댁으로 보내 드립니다.',k:'img/framed.webp'}
+];
+// 흐르는 사진
+const SHOT=[{t:'할머니 여든 살 되던 봄',k:'img/field.webp'},{t:'막내가 운 날',k:'img/bed.webp'},{t:'셋이서 처음',k:'img/three.webp'},{t:'할아버지와 손자',k:'img/grandpa.webp'},{t:'결혼 십 년',k:'img/dress.webp'},{t:'다섯 살 생일',k:'img/screen.webp'},{t:'토요일 저녁',k:'img/table.webp'}];
+// 지점
+const SPOT=[{n:'가람점',d:'서울시 예시구 가람길 8, 1층. 계단 없이 들어오고 차는 다섯 대 댈 수 있어요.',k:'img/room1.webp'},{n:'나래점',d:'경기도 예시시 나래로 31, 2층. 스무 명까지 들어가는 가장 넓은 방이 있습니다.',k:'img/room2.webp'},{n:'다온점',d:'인천시 예시구 다온길 5, 1층. 병풍과 돌상을 늘 차려 두는 방입니다.',k:'img/screen.webp'}];
+const SEND=(v,ok)=>ok(); // 접수 연결 자리
+const $=i=>document.getElementById(i),won=n=>n.toLocaleString('ko-KR')+'원',el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let kind=0,men=Math.min(4,MORE.n||4),spot=0,shown=0,raf=0,tm=0;
+const total=()=>KIND[kind].p+(MORE.n?Math.max(0,men-MORE.n)*MORE.p:0);
+
+// 액자: 새 사진이 옆에서 미끄러져 들어온다
+function frame(first){const m=el('<img alt="">'),f=$('fr'),k=KIND[kind];m.src=k.k;m.alt=k.n+' 사진';const go=()=>{if(KIND[kind]!==k)return;if(!first)m.className='in';f.insertBefore(m,f.querySelector('.li'));setTimeout(()=>{const L=[...f.querySelectorAll('img:not(.li)')];if(L.at(-1)===m)L.slice(0,-1).forEach(x=>x.remove())},950)};first?go():m.decode().then(go,go)}
+function place(first){const b=$('sp'),m=el('<img alt="">');m.src=SPOT[spot].k;m.alt=SPOT[spot].n;if(!first)m.className='in';b.append(m);setTimeout(()=>{while(b.children.length>1)b.firstChild.remove()},520)}
+
+if(SPOT.length<2){$('rs').hidden=$('rs').previousElementSibling.hidden=$('qs').hidden=true}
+// 고른 것이 바뀌면 값, 신청서, 아래 막대가 함께 바뀐다
+function draw(){const k=KIND[kind],t=total();[...$('dy').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===kind));[...$('sl').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===spot));
+ $('rk').querySelectorAll('input').forEach((x,i)=>x.checked=i===kind);$('rs').querySelectorAll('input').forEach((x,i)=>x.checked=i===spot);$('qs').value=spot;
+ $('kn').textContent=k.n;$('kd').textContent=k.d;$('s1').textContent=k.n;$('s2').textContent=men+'명';$('s2').parentNode.hidden=!MORE.n;$('s3').parentNode.hidden=SPOT.length<2;$('s3').textContent=SPOT[spot]?.n||'';$('s4').textContent=won(t);$('q1').textContent=won(t);$('q2').textContent=k.n+(MORE.n?', '+men+'명':'');
+ cancelAnimationFrame(raf);const from=shown,t0=performance.now(),f=n=>{const x=calm?1:Math.min(1,(n-t0)/480),e=1-(1-x)**3;shown=x===1?t:Math.round((from+(t-from)*e)/1000)*1000;$('won').textContent=won(shown);if(x<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const day=i=>{if(i===kind)return;kind=i;frame();draw()},go=i=>{if(i===spot)return;spot=i;place();draw()};
+$('dy').append(...KIND.map((k,i)=>{const b=el('<button type="button"></button>');b.textContent=k.n;b.onclick=()=>{clearInterval(tm);day(i)};return b}));
+const radio=(name,L,f)=>L.map((x,i)=>{const l=el(`<label><input type="radio" name="${name}"><span></span></label>`);l.lastChild.textContent=x.n;l.firstChild.onchange=()=>{clearInterval(tm);f(i)};return l});
+$('rk').append(...radio('kind',KIND,day));$('rs').append(...radio('spot',SPOT,go));$('qs').append(...SPOT.map((x,i)=>new Option(x.n,i)));$('qs').onchange=e=>go(+e.target.value);
+$('sl').append(...SPOT.map((x,i)=>{const l=el('<li><button type="button"><b></b><span></span></button></li>');l.querySelector('b').textContent=x.n;l.querySelector('span').textContent=x.d;l.firstChild.onclick=()=>go(i);return l}));
+{const a=el('<button type="button" aria-label="한 명 줄이기">−</button>'),o=el('<output></output>'),b=el('<button type="button" aria-label="한 명 늘리기">+</button>'),f=()=>{o.textContent=men+'명';a.disabled=men<=1;b.disabled=men>=20};a.onclick=()=>{men--;f();draw()};b.onclick=()=>{men++;f();draw()};$('st').append(a,o,b);f();$('st').hidden=!MORE.n;$('mt').textContent=MORE.n&&MORE.p?MORE.n+'명 넘으면 한 분에 '+won(MORE.p):''}
+frame(true);place(true);draw();
+// 손대기 전에는 액자 속 사진이 한 바퀴만 저절로 바뀐다
+if(!calm){let n=0;tm=setInterval(()=>{if(document.hidden||scrollY>innerHeight*.6)return;if(++n>KIND.length)return clearInterval(tm);day((kind+1)%KIND.length)},3400)}
+
+$('ic').append(...INCL.map(x=>{const l=el('<li><img alt="" loading="lazy"><h3></h3><p></p></li>');l.firstChild.src=x.k;l.firstChild.alt=x.n;l.querySelector('h3').textContent=x.n;l.querySelector('p').textContent=x.d;return l}));
+
+// 흐르는 사진: 저절로 흐르고, 끌면 손을 따라온다
+{const r=$('ru'),set=c=>SHOT.map(x=>{const f=el('<figure><img alt=""><figcaption></figcaption></figure>');f.firstChild.src=x.k;f.firstChild.alt=c?'':x.t;f.lastChild.textContent=x.t;if(c)f.setAttribute('aria-hidden','true');return f});r.append(...set(0),...set(1));
+ let pos=0,down=null,held=0,on=false;new IntersectionObserver(([e])=>on=e.isIntersecting).observe(r);const half=()=>r.children[SHOT.length]?.offsetLeft-r.children[0].offsetLeft||1;
+ r.onpointerdown=e=>{held=1;if(e.pointerType==='mouse'){down={x:e.clientX,s:r.scrollLeft};r.setPointerCapture(e.pointerId);r.classList.add('dr')}};r.onpointermove=e=>{if(down)r.scrollLeft=down.s-(e.clientX-down.x)};const up=()=>{down=null;r.classList.remove('dr');held=performance.now()+1400};r.onpointerup=up;r.onpointercancel=up;r.addEventListener('wheel',()=>held=performance.now()+1400,{passive:true});
+ let was=0;const step=t=>{const dt=Math.min(40,t-was);was=t;if(on&&!calm&&!document.hidden){if(held===1||t<held)pos=r.scrollLeft;else{held=0;pos+=dt*.045;if(pos>=half())pos-=half();r.scrollLeft=pos}if(r.scrollLeft>=half())r.scrollLeft=pos=r.scrollLeft-half()}requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// 보정 전후
+$('cr').oninput=e=>$('cp').style.setProperty('--x',e.target.value+'%');
+
+// 신청서와 아래 막대는 같은 내용을 보낸다
+const note=more=>['촬영 상담 신청',KIND[kind].n+(MORE.n?', '+men+'명':''),SPOT.length>1&&SPOT[spot].n,'예상 금액 '+won(total()),more].filter(Boolean).join('\n');
+const sent='견본이라 실제로 접수되지는 않아요. 사진관에 맞춰 만들면 문의가 바로 들어옵니다.';
+$('form').onsubmit=e=>{e.preventDefault();SEND({name:$('nm').value,phone:$('ph').value,message:note($('dt').value&&'원하는 날 '+$('dt').value)},()=>{$('ok').textContent=sent},m=>{$('ok').textContent=m})};
+$('quick').onsubmit=e=>{e.preventDefault();SEND({name:$('qn').value,phone:$('qp').value,message:note('아래 막대에서 신청')},()=>{$('qo').textContent=sent;setTimeout(()=>$('qo').textContent='',6000)},m=>{$('qo').textContent=m})};
+document.querySelectorAll('a[href="#ask"]').forEach(a=>a.onclick=e=>{e.preventDefault();$('ask').scrollIntoView({behavior:calm?'auto':'smooth'})});
+const tick=()=>{const a=$('ask').getBoundingClientRect();$('bar').classList.toggle('off',a.top<innerHeight*.75&&a.bottom>innerHeight*.35||scrollY<innerHeight*.25&&innerWidth>900)};addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});addEventListener('resize',tick);tick();
+}
+</script>
+<script src="/paint.js?v=2"></script>
+</body>
+</html>
