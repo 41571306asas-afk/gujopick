@@ -12,7 +12,7 @@ f.onsubmit=async e=>{
  e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('.btn')
  if(!live){ok.textContent='미리보기 화면이라 접수되지 않아요. 정식으로 열면 이 내용이 구조픽 메일로 들어옵니다.';return}
  b.disabled=true;ok.textContent=''
- try{const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'구조픽 파트너 신청',name:v.name,phone:v.phone,industry:v.job,message:[v.link&&'만들어 본 것: '+v.link,v.memo].filter(Boolean).join(' / ')})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'신청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');f.reset();ok.textContent='신청을 받았습니다. 이틀 안에 전화드릴게요.'}
+ try{const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'구조픽 파트너 신청',name:v.name,phone:v.phone,industry:v.job,message:[v.link&&'만들어 본 것: '+v.link,v.memo].filter(Boolean).join(' / ')})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'신청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');f.reset();ok.textContent='신청을 받았습니다. 내용을 보고 전화로 연락드릴게요.'}
  catch(x){ok.textContent=x.message||'인터넷 연결을 확인해 주세요.'}
  b.disabled=false
 }

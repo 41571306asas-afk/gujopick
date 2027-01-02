@@ -1,4 +1,4 @@
-// 총관리자가 고객별 홈페이지, 문의, 주문, 매출을 보는 자리. 읽기만 한다. 고객이 쓰는 처리기에 정해진 읽기 작업만 넘기므로 여기서 고객 자료가 바뀌지 않는다.
+// 총관리자가 고객별 홈페이지, 문의, 주문, 매출을 보는 자리. 파트너로 정하는 일 말고는 읽기만 한다. 고객이 쓰는 처리기에 정해진 읽기 작업만 넘기므로 여기서 고객 자료가 바뀌지 않는다.
 // 손님 이름과 연락처가 들어 있는 문의와 주문은 누를 때만 읽고, 언제 열어 보았는지 기록을 남긴다.
 import {read,change,preview} from '../database.mjs'
 import {qa,expired} from '../ops.mjs'
@@ -12,6 +12,7 @@ import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
 import {siteAction,card,docId} from './store.mjs'
 import {bells} from './alerts.mjs'
+import {partnerIds,setPartner} from './partners.mjs'
 import {HITS,today} from './extra.mjs'
 import {started,tierOf,hostName} from './plans.mjs'
 const must=(ok,m,c=404)=>check(ok,m,c),SEE=['open','version','stats','qr']
@@ -73,7 +74,8 @@ export async function peopleAction(u,b){
   // 주문이 한 번이라도 있던 홈페이지만 읽는다
   const had=(await read(docId('shops','all'))).value?.sites||{},now=month(new Date().toISOString()),uids=new Map(all(s).map(o=>[key(o.uid),o.uid])),sold=new Map()
   for(const r of await orders(s,all(s).filter(o=>had[o.receipt])))if(r.paid){const k=key(all(s).find(o=>o.receipt===r.site).uid),x=sold.get(k)||{all:0,month:0},n=r.total-r.refunded;x.all+=n;if(month(r.at)===now)x.month+=n;sold.set(k,x)}
-  return {people:group(s,u.id).map(p=>{const m=moneyOf(s,uids.get(p.key));return {...p,fee:{all:m.all,month:m.month,wait:m.wait,photo:m.photo},sold:sold.get(p.key)||{all:0,month:0}}})}
+  const mates=await partnerIds()
+  return {people:group(s,u.id).map(p=>{const m=moneyOf(s,uids.get(p.key));return {...p,partner:mates.has(uids.get(p.key)),fee:{all:m.all,month:m.month,wait:m.wait,photo:m.photo},sold:sold.get(p.key)||{all:0,month:0}}})}
  }
  // 검색 성적표를 적을 때 쓰는 한 달 횟수. 방문과 문의는 90일치만 남으므로 그보다 오래된 날이 끼면 whole 이 거짓이다. 손님을 알아볼 수 있는 값은 없다
  if(act==='month'){
@@ -89,8 +91,13 @@ export async function peopleAction(u,b){
   const p=group(s,u.id).find(p=>p.key===b.key);must(p,'고객을 찾을 수 없습니다.')
   const uid=all(s).find(o=>key(o.uid)===p.key).uid,rows=all(s).filter(o=>o.uid===uid).sort((a,b)=>(a.touched||a.date)<(b.touched||b.date)?1:-1).slice(0,40)
   const [L,book]=await Promise.all([orders(s,rows),books(s,uid)]),B=x=>{const r=book.filter(r=>x.includes(r.status));return {n:r.length,won:r.reduce((n,r)=>n+r.amount,0)}},ids=new Set([p.key,...rows.map(o=>o.receipt)])
-  return {person:{...p,bells:await bells(uid)},fee:moneyOf(s,uid),shop:sales(L),book:{wait:B(['requested']),on:B(['confirmed']),done:B(['completed']),off:B(['cancelled'])},
+  return {person:{...p,bells:await bells(uid),partner:(await partnerIds()).has(uid)},fee:moneyOf(s,uid),shop:sales(L),book:{wait:B(['requested']),on:B(['confirmed']),done:B(['completed']),off:B(['cancelled'])},
    logs:s.audit.filter(x=>x.op==='see'&&ids.has(x.id)).slice(-12).reverse().map(x=>({at:x.date,what:x.what||'site',shop:rows.find(o=>o.receipt===x.id)?.shop||''})),sites:await Promise.all(rows.map(async o=>({...card(s,o),step:step(s,o),shut:left(s,o),n:await counts(o.receipt)})))}
+ }
+ // 파트너로 정하거나 거둔다. 거두어도 이미 넘긴 홈페이지와 사장님 계정은 그대로다.
+ if(act==='partner'){
+  const o=all(s).find(o=>key(o.uid)===b.key);must(o,'고객을 찾을 수 없습니다.');must(typeof b.on==='boolean','켤지 끌지 정해 주세요.',400)
+  await setPartner(o.uid,b.on,u.id);await change(s=>{s.audit.push({op:'partner',id:b.key,on:b.on,uid:u.id,date:new Date().toISOString()});return {}});return {partner:b.on}
  }
  // 손님 문의. 고객이 보는 문의함과 같은 내용이고, 처리 상태는 고객만 바꾼다. 90일이 지난 문의는 보여 주지 않는다.
  if(act==='leads'){

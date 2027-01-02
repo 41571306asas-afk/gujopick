@@ -35,6 +35,7 @@ import {guest as talkGuest,talkOn} from '../talk.mjs'
 import {botFacts} from './bot.mjs'
 import {sealed} from './pay-clean.mjs'
 import {ticket,byKey,look,move,canGive,given,giving,shared} from './give.mjs'
+import {isPartner} from './partners.mjs'
 import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
@@ -141,7 +142,7 @@ export async function siteAction(u,b){
  must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
  if(act==='take')return await take(u,text(b.k,60),now)
  if(act==='alerts')return await alertAction(u,b)
- if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o)),given:given(s,u.id)}}
+ if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o)),given:given(s,u.id),partner:await isPartner(u)}}
  // 참고 사이트 분석. 실패하면 이유를 그대로 돌려주고 아무것도 만들지 않는다.
  if(act==='refer'&&b.trace&&process.env.VERCEL_ENV==='preview'){const n=[];try{const r=await analyze(text(b.url,500),{note:x=>n.push(x)});return {...n[0],spec:r.spec,stats:r.stats}}catch(e){return {fail:e.code||'오류',...n[0]}}}
  if(act==='refer')return b.image?await referShot(u,(k=>{must(/^img-[a-f0-9]{64}$/.test(k),'화면 사진을 다시 올려 주세요.');return k})(b.image)):await refer(u,text(b.url,500))
@@ -232,6 +233,7 @@ export async function siteAction(u,b){
  }
  // 사장님에게 넘기기: 링크 만들기(give), 거두기(keep). 새로 만들면 앞서 만든 링크는 쓸 수 없다.
  if(act==='give'){
+  must(await isPartner(u),'파트너로 등록된 계정에서만 넘길 수 있습니다.',403)
   canGive(service(state,site),(await (await import('../../shop/orders.mjs')).shopDoc(id)));const t=ticket(now)
   await change(s=>{const o=own(s,u,id);canGive(service(s,o));o.give=t.give;return {}});return {k:t.k,until:t.give.until}
  }

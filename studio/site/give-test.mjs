@@ -14,6 +14,13 @@ const shot=(await call('a',studio,{body:{op:'file',src:'data:image/png;base64,'+
 const uid=async who=>(await read()).value.orders.find(o=>o.kind==='site'&&o.email===who+who+'@example.invalid')?.uid
 const A=await api('a','create',{template:'mall',industry:'카페',info}),B=await api('a','create',{template:'mall',industry:'카페',info:{...info,shop:'남길곳'}})
 for(const x of [A,B]){const o=await api('a','open',{id:x.id});o.draft.logo={src:shot};await api('a','save',{id:x.id,rev:o.rev,doc:o.draft})}
+// 파트너로 정한 계정만 넘길 수 있다. 정하는 일은 대표만 한다
+const own=async(who,action,b={},ok=200)=>{const r=await call(who,projects,{body:{action:'own.'+action,...b}});assert.equal(r.status,ok,JSON.stringify([action,r.body]).slice(0,300));return r.body}
+assert.equal((await api('a','list')).partner,false);await api('a','give',{id:A.id},403);await own('a','list',{},403);await own('a','partner',{key:'x',on:true},403)
+assert.equal((await call('o',account,{body:{op:'register',p:{email:'oo@example.invalid',password:randomUUID()}}})).status,200);await change(s=>{s.user.role='owner';return {}},'session-'+digest(jar.o.split('=')[1]))
+const P=(await own('o','list')).people.find(p=>p.email==='aa@example.invalid');assert.equal(P.partner,false);await own('o','partner',{key:P.key,on:'y'},400);await own('o','partner',{key:'x',on:true},404)
+await own('o','partner',{key:P.key,on:true});assert.equal((await own('o','person',{key:P.key})).person.partner,true);assert.equal((await api('a','list')).partner,true);assert.equal((await api('b','list')).partner,false)
+await own('o','partner',{key:P.key,on:false});await api('a','give',{id:A.id},403);await own('o','partner',{key:P.key,on:true})
 // 링크는 열쇠를 아는 사람만 열고, 저장소에는 열쇠가 남지 않는다
 const g=await api('a','give',{id:A.id});assert.match(g.k,/^[\w-]{43}$/);assert(!JSON.stringify((await read()).value).includes(g.k));assert((await api('a','list')).sites.find(s=>s.id===A.id).give.until)
 const l=await api('guest','look',{k:g.k});assert.equal(l.shop,'넘김시험');assert(!/example\.invalid|만든이|020000/.test(JSON.stringify(l)),'만든 사람의 연락처는 보이지 않는다')
@@ -37,5 +44,5 @@ if(pub.status===200){
  const key=(await read()).value.orders.find(x=>x.site===B.id).trial.key,g5=await api('a','give',{id:B.id}),to=won==='b'?'c':'b';await api(to,'take',{k:g5.k})
  const s=(await read()).value,site=s.orders.find(x=>x.receipt===B.id);assert(!site.order&&site.status==='작성 중');assert(s.orders.some(x=>x.kind==='service'&&x.trial?.key===key&&x.status==='취소됨'));assert.notEqual((await call('guest',projects,{method:'GET',query:{trial:key}})).status,200)
 }else console.log('공개 단계 건너뜀',pub.body)
-await change(s=>{const x=s.orders.find(x=>x.receipt===A.id);x.order='PJ-pay';s.orders.push({kind:'service',receipt:'PJ-pay',uid:x.uid,paid:1,status:'완료',photos:[],log:[]});return {}});await api(won,'give',{id:A.id},409);assert.equal((await api('a','list')).given.find(x=>x.shop==='넘김시험').paid,true)
+await change(s=>{const x=s.orders.find(x=>x.receipt===A.id);x.order='PJ-pay';s.orders.push({kind:'service',receipt:'PJ-pay',uid:x.uid,paid:1,status:'완료',photos:[],log:[]});return {}});await own('o','partner',{key:(await own('o','list')).people.find(p=>p.email===won+won+'@example.invalid').key,on:true});await api(won,'give',{id:A.id},409);assert.equal((await api('a','list')).given.find(x=>x.shop==='넘김시험').paid,true)
 console.log('PASS 사장님에게 넘기기')
