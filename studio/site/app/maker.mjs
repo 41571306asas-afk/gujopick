@@ -1,4 +1,5 @@
 // 고객 시작 화면: 내 홈페이지 목록 → 업종 적기 → 디자인 고르기 → 가게 이름 넣고 바로 보기 → 편집. 첫 화면은 start.mjs 에 있다. 사진은 원하는 고객만 먼저 넣는다.
+import {giveable,giveBox,takePage} from './give.mjs'
 import {$,$$,h,ic,api,toast,dialog,ask,addPhoto,url,pageOf,fullscreen,thumb,infoField,paperPick,paperAsk,holdPhotos,heldPhotos,sendPhotos,dropPhotos,LOGIN,JOIN,TRYHOST} from './kit.mjs'
 import {DEMO,Q,sample} from './people-sample.mjs'
 import {INFO,compose,cleanInfo,fill,words} from '../model.mjs'
@@ -53,6 +54,7 @@ async function route(){
  const [,page,id,...more]=location.hash.split('/')
  if(page==='try'&&id)return tryOut(id)
  if(page==='see'&&id)return see(id)
+ if(page==='take'&&id)return takePage(app,id,{bar,me,thumb:t=>'/originals/thumbs/'+t+'.webp',enter,again:route})
  if(page==='boss'&&id)return boss(id,more[0]||'',more[1])
  if(guest()&&!location.hash)return location.replace('#/new')
  if(guest()&&page!=='new')return loginPage()
@@ -146,12 +148,13 @@ async function keepTry(id,pkg,get,close){
  }
 }
 async function home(sites){
- W=null;dropW()
- sites||=(await api('site.list').catch(e=>{toast(e.message);return {sites:[]}})).sites
+ W=null;dropW();let given=[]
+ if(!sites)({sites,given=[]}=await api('site.list').catch(e=>{toast(e.message);return {sites:[]}}))
  const state=s=>{const o=s.order;if(!o)return '작성 중 · 아직 공개 전';if(o.paid)return '정식 운영'+(o.domain?' · '+o.domain:'');if(o.open)return '무료 공개 중 · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음';return o.status==='입금 대기'?'결제를 기다리는 중':o.tried?'무료 공개 끝남 · 내용은 저장되어 있습니다':'결제 전 · 내용은 저장되어 있습니다'}
  const link=o=>o&&o.open&&(o.publicKey||o.key)&&'/site/'+(o.publicKey||o.key)
  app.innerHTML=bar('홈페이지 만들기',sites.length?'#/':'')+`<main class="page"><h1>내 홈페이지</h1><p>업종만 적어도 홈페이지가 구성됩니다. 처음 공개하면 ${FREE} 동안 무료로 열립니다.</p>
- <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm sub" href="#/edit/${h(s.id)}">수정하기</a><a class="btnlike sm" href="#/desk/${h(s.id)}">관리하기</a>${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}</main>`
+ <p><a class="btnlike" href="#/new">새 홈페이지 만들기</a>${me.role==='owner'?' <a class="btnlike sub" href="/maker-admin.html">견본 관리</a> <a class="btnlike sub" href="/maker-admin.html#/people">고객별 홈페이지</a> <a class="btnlike sub" href="#/settle">판매 정산</a>':''}</p>${sites.length?`<ul class="sites">${sites.map(s=>`<li><div><b>${h(s.shop||'이름 없는 홈페이지')}</b><br><small>${h(s.industry)} · ${h(s.tpl.title)} · ${state(s)}</small></div>${link(s.order)?`<a href="${h(link(s.order))}" target="_blank" rel="noopener">열어보기</a>`:''}${s.order?.paid?'<a href="/checkout.html?manageBooking='+h(s.order.receipt)+'">예약 관리</a>':`<small>${won(s.order?.price||s.price)}</small>`}<a class="btnlike sm sub" href="#/edit/${h(s.id)}">수정하기</a><a class="btnlike sm" href="#/desk/${h(s.id)}">관리하기</a>${giveable(s)?`<button type="button" class="link" data-give="${h(s.id)}">${s.give?'넘기는 중':'사장님에게 넘기기'}</button>`:''}${s.order?'':`<button type="button" class="link bad" data-del="${h(s.id)}">삭제</button>`}</li>`).join('')}</ul>`:''}${given.length?`<h2 class="gv-h">넘긴 홈페이지</h2><ul class="sites">${given.map(g=>`<li><div><b>${h(g.shop||'이름 없는 홈페이지')}</b><br><small>${h(g.industry)} · ${new Date(g.at).toLocaleDateString('ko-KR')}에 넘김</small></div><small>${g.paid?'사장님이 결제했어요':'아직 결제 전이에요'}</small></li>`).join('')}</ul>`:''}</main>`
+ $$('[data-give]').forEach(b=>b.onclick=()=>giveBox(sites.find(s=>s.id===b.dataset.give),keep=>{if(!keep)return home();b.textContent='넘기는 중';sites.find(s=>s.id===b.dataset.give).give={until:new Date(Date.now()+6048e5)}}))
  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('작성 중인 홈페이지를 삭제할까요?','입력한 내용과 사진 연결이 지워지고 되돌릴 수 없습니다.','삭제'))api('site.remove',{id:b.dataset.del}).then(()=>home()).catch(e=>toast(e.message))})
 }
 // 사장님 관리페이지. 홈페이지가 여러 개면 마지막에 보던 것을 연다.

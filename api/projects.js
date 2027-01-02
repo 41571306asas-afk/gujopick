@@ -38,7 +38,7 @@ export default async function handler(req,res){
   if(req.body?.project==="gp-demo-stay"&&typeof req.body.action==="string"&&req.body.action.startsWith("booking."))return res.json(await demoBookingAction(req.body))
   const u=await identity(req)
   // 견본 목록과 견본은 로그인 전에도 볼 수 있다. 만들기, 저장, 분석은 로그인이 필요하다.
-  if(!u&&['site.catalog','site.template'].includes(req.body?.action))return res.json(await siteAction({id:'',role:'guest',email:''},req.body))
+  if(!u&&['site.catalog','site.template','site.look'].includes(req.body?.action))return res.json(await siteAction({id:'',role:'guest',email:''},req.body))
   if(typeof req.body?.action==='string'&&req.body.action.startsWith('booking.'))return res.json(await bookingAction(u,req.body))
   check(u&&['customer','owner'].includes(u.role),'로그인 후 이용하세요.',401)
   const b=req.body

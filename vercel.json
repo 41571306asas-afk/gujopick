@@ -62,6 +62,10 @@
       "destination": "/platform.html"
     },
     {
+      "source": "/partner",
+      "destination": "/partner.html"
+    },
+    {
       "source": "/platform/demo",
       "destination": "/platform/demo/index.html"
     },
