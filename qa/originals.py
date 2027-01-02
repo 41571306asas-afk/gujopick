@@ -42,7 +42,7 @@ async def one(br,id):
  L=[(k,l) for k,l in T['l'].items() if k!='gym:menu' and l['rows'] and not l.get('fix') and not (l.get('max') and l.get('min')==l['max']) and any(s['t']=='text' and not s.get('html') for _,_,s in l['f'])];L.sort(key=lambda x:x[1].get('main') is None)
  if L:
   k,l=L[0];c=l.get('main',next(c for c,_,s in l['f'] if s['t']=='text'));n=len(l['rows']);await pg.click('[data-tab=lists]');await pg.select_option('[data-xlist]',k)
-  await pg.click('.rows li[data-i="0"] summary');sel=json.dumps(['l',k,0,c],ensure_ascii=False,separators=(',',':'));await pg.fill(f"[data-x='{sel}']",'새 이름 하나');await pg.wait_for_timeout(2600);t=await body();vis=await fr().evaluate("document.body.textContent.includes('새 이름 하나')");check(id,'목록 이름이 화면에 반영',vis,k)
+  await pg.evaluate("document.querySelector('.rows li[data-i=\"0\"] details').open=true");sel=json.dumps(['l',k,0,c],ensure_ascii=False,separators=(',',':'));await pg.fill(f"[data-x='{sel}']",'새 이름 하나');await pg.wait_for_timeout(2600);t=await body();vis=await fr().evaluate("document.body.textContent.includes('새 이름 하나')");check(id,'목록 이름이 화면에 반영',vis,k)
   # 처음부터 가장 많이 담긴 목록은 추가 단추가 없어야 맞다. 하나 지워 자리를 만든 뒤 추가를 시험한다
   if l.get('max') and n>=l['max']:
    check(id,'한도에서는 추가 단추 없음',await pg.locator('[data-xadd]').count()==0)

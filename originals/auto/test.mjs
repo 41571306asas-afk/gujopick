@@ -36,7 +36,7 @@ const info={shop:'바람결상회',phone:'02-000-0000',address:'서울 중구 �
 const packs=[...trades().map(t=>[t.label,trade(t.id)]),...['침대 매입','요트 대여','사주','애견용품 판매','커피 원두 납품','노트북 수리','타투 학원','노트북 만드는 공장','애견 수영장','식물 카페','가방 공장','타일 시공','딸기 농장','자전거 대여','도어락 수리','소파 청소','드론 학원','볼펜 공장','의료기기 납품','닭발집'].map(q=>[q,understand(q).pack])].filter(x=>x[1])
 const DEEP=new Set(['미용실','법률사무소','인테리어','중고 노트북 매입','카페','캠핑장','학원','꽃집'])
 let made=0,deep=0
-for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json')){
+for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&f!=='_index.json'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(f.slice(0,-5))))){
  const tpl={kind:'orig',...JSON.parse(fs.readFileSync(new URL(f,D),'utf8'))};tpl.auto=rules(tpl.id,tpl);if(!tpl.auto){say(tpl.id,'업종 연결 규칙이 없습니다');continue}
  const [kind,[,word]]=Object.entries(FAMILY).find(([,[re]])=>re.test(tpl.id))||[0,[0,null]]
  for(const [label,pack] of packs){
