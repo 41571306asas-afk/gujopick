@@ -19,7 +19,7 @@ const ok=(url,o)=>{const p=open(url,o);assert.equal(p.added.length,1,'켜져야 
 
 for(const u of ['https://gujo.me/','https://www.gujo.me/','https://me.gujo.me/','https://ad.gujo.me/','https://photo.gujo.me/','https://shop.gujo.me/','https://dm.gujo.me/','https://gujo.me/site-making','https://gujo.me/pricing','https://gujo.me/platform','https://gujo.me/portfolio/a','https://gujo.me/blog/a','https://gujo.me/maker.html#/new','https://me.gujo.me/me/editor','https://gujo.me/2027'])ok(u)
 // 만들기와 웹플랫폼 화면은 ga.js만 쓴다
-for(const u of ['https://gujo.me/maker.html#/new/trade/카페','https://gujo.me/platform','https://gujo.me/platform/demo#worth-home'])assert.doesNotMatch(JSON.stringify(ok(u,{run:ga}).sent()),/카페|worth-home/)
+for(const u of ['https://gujo.me/maker.html#/new/trade/카페','https://gujo.me/platform','https://gujo.me/platform/demo#worth-home','https://gujo.me/partner','https://gujo.me/maker.html?give=TOKEN-SECRET','https://gujo.me/maker.html#/give/TOKEN-SECRET'])assert.doesNotMatch(JSON.stringify(ok(u,{run:ga}).sent()),/카페|worth-home|TOKEN-SECRET/)
 ok('https://gujo.me/gujo',{customer:true}) // 구조픽 공식 프로필
 off('https://gujo.me/it49',{customer:true});off('https://gujo.me/@someone',{customer:true});off('https://shop.example.com/')
 for(const p of ['admin','ads.html','sales.html','tm.html','me-admin.html','maker-admin.html','reset.html?token=a','p/abc','mall/abc','site/abc','app/abc','r/abc','talk.html'])off('https://gujo.me/'+p)

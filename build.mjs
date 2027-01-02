@@ -660,9 +660,9 @@ await import('./seo/changed.mjs')
 execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["--no-warnings","guard/test.mjs"],{stdio:"inherit",timeout:60000})
-// 만들기와 웹플랫폼 화면은 방문 집계를 넣는 단계보다 늦게 설치된다. 구글 애널리틱스만 여기서 넣는다
+// 만들기, 웹플랫폼, 파트너 모집 화면은 방문 집계를 넣는 단계보다 늦게 설치된다(파트너 화면은 정산 비율을 정하기 전에는 없다). 구글 애널리틱스만 여기서 넣는다
 {const tag='<script defer src="/ga.js?v='+createHash('sha256').update(read('ga.js')).digest('hex').slice(0,12)+'"></script>'
- for(const f of ['maker.html','platform.html','platform/demo/index.html']){const h=read('public/'+f);if(h.split('</head>').length!==2||/\/(?:ga|site-visits)\.js/.test(h))throw Error('애널리틱스 넣을 자리 '+f);write('public/'+f,h.replace('</head>',()=>tag+'</head>'))}
+ for(const f of ['maker.html','platform.html','platform/demo/index.html','partner.html']){if(f==='partner.html'&&!fs.existsSync('public/'+f))continue;const h=read('public/'+f);if(h.split('</head>').length!==2||/\/(?:ga|site-visits)\.js/.test(h))throw Error('애널리틱스 넣을 자리 '+f);write('public/'+f,h.replace('</head>',()=>tag+'</head>'))}
  for(const f of ['_service/root/index.html','me-home.html','services.html','booth.html','order.html','pricing.html','examples.html','maker.html','platform.html'])if((read('public/'+f).match(/\/(?:ga|site-visits)\.js/g)||[]).length!==1)throw Error('애널리틱스가 없거나 두 번 들어간 화면 '+f)
  console.log('PASS 애널리틱스 들어간 화면')}
 {const {guard}=await import('./guard/build.mjs');guard('public')} // 맨 마지막: 공개되는 화면 코드의 설명을 지우고 견본에 출처 표시를 넣는다
