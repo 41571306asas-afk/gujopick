@@ -29,7 +29,8 @@ function assessment(){
   const missing=[...panel.querySelectorAll('input')].flatMap((x,i)=>x.checked?[]:[checks[i][1]])
   panel.querySelector('p:last-child').textContent=missing.join('\n')||'기본 항목을 모두 확인했습니다. 실제 문의와 예약 건수를 비교해 보세요.'
  }
- root.prepend(panel)
+ // 진행 중인 신청이 있는 고객에게는 내 신청을 먼저 보여 준다
+ if(db&&!db.admin&&db.rows.length)root.append(panel);else root.prepend(panel)
 }
 
 async function api(data){
@@ -129,6 +130,7 @@ function render(){
  (db.maker?'<section><h2>새 홈페이지 편집기</h2><p>견본을 고르고 글자와 사진을 화면에서 바로 고칠 수 있습니다. 처음 공개하면 하루 동안 무료로 열립니다.</p><a href="/maker.html">홈페이지 만들기 →</a></section>':'')+'<section>'+editor(null)+'</section><section>'+form('create','서비스 신청',text('shop','업체명')+'<label>서비스<select name="service">'+db.services.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+text('campaign','쿠폰 · 추천 코드 (담당자 확인 후 적용)','','text',false)+memo('요청 내용')+consent('신청 처리에 계정 이메일, 업체명 및 요청 내용을 사용합니다.'))+'</section>'}
  <p><a href="/checkout.html">주문·결제 내역 및 쇼핑몰 상품 관리 →</a></p>
  <input type="search" placeholder="업체명, 이메일, 담당자, 상태, 접수번호" aria-label="신청 검색" id="filter" value="${h(filter)}"><div id="rows"></div>`
+ if(!a&&db.rows.length){const f=root.querySelector('#filter');f.hidden=db.rows.length<4;root.querySelector('h1').after(f,root.querySelector('#rows'))}
  if(db.pushKey&&'serviceWorker' in navigator&&'PushManager' in window){
   const button=document.createElement('button')
   button.textContent='이 기기 알림 설정'
