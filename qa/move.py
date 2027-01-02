@@ -56,8 +56,15 @@ with sync_playwright() as p:
                         g.wait_for_timeout(200);q=el.evaluate(POINT,kind);H=fr().evaluate(HIT,q)
                         if not H['m'] or not(H['m'][0]<=q[0]<=H['m'][0]+H['m'][2] and H['m'][1]<=q[1]<=H['m'][1]+H['m'][3]):continue
                     a=el.evaluate(INK,kind);W=fr().evaluate('innerWidth');dx=(1 if a[5]+a[2]<W-(46 if m else 95) else -1)*(37 if m else 83);dy=23
-                    way=el.evaluate(PATH);pull(q[0],q[1],dx,dy,kind);z=el.evaluate(INK,kind);H=fr().evaluate(HIT,q)
+                    way=el.evaluate(PATH);was=el.evaluate('e=>e.textContent');pull(q[0],q[1],dx,dy,kind);H=fr().evaluate(HIT,q)
+                    for _ in range(8): # 저장은 조금 뒤에 되므로 기다린다. 기다리지 않으면 이미 옮겨진 것을 한 번 더 끌게 된다
+                        if H['p'] or doc()!=old:break
+                        g.wait_for_timeout(200);H=fr().evaluate(HIT,q)
                     if doc()==old and not H['p']:continue
+                    if not el.evaluate('e=>e.isConnected'):el=fr().query_selector(way) # 저절로 넘어가는 첫 화면은 글을 새로 그린다
+                    if not el:continue
+                    z=el.evaluate(INK,kind)
+                    if el.evaluate('e=>e.textContent')!=was:z[1:4]=[a[1]+dy]+a[2:4] # 글이 넘어가 줄 수가 달라졌으면 옆으로 옮겨진 것만 본다
                     ex,ey=z[0]-a[0]-dx,z[1]-a[1]-dy
                     # 맞춤선에 붙거나(5px) 구역 끝에서 멈춘 것은 끈 거리보다 짧을 수 있다. 반대로 가거나 더 가면 안 된다.
                     free=abs(z[0]-a[0])>8 or abs(z[1]-a[1])>8
