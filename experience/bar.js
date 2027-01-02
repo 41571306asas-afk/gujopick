@@ -13,7 +13,7 @@
   ['맡겨서 만들기','/services','',[['네이버 플레이스','/services/place-setup'],['로고','/services/logo'],['상세페이지','/services/detail-page'],['릴스·쇼츠','/services/reels']]],
   ['구조픽 포토','/menu-photo','',[['메뉴 사진','/menu-photo'],['실사네컷','/photo'],['미니 프로필','/profile']]]
  ]
- const small=isME?[['홈페이지 제작','/'],['제작 상담','/contact'],['실사네컷','/photo'],['미니 프로필','/profile']]:[['홈페이지 견본','/examples',1],['포트폴리오','/portfolio',1],['가격표','/pricing'],['제작 상담','/contact'],['AI 무료진단','/diagnosis'],['자주 묻는 질문','/faq']]
+ const small=isME?[['홈페이지 제작','/'],['제작 상담','/contact'],['실사네컷','/photo'],['미니 프로필','/profile']]:[['홈페이지 견본','/examples',1],['포트폴리오','/portfolio',1],['가격표','/pricing'],['제작 상담','/contact'],['AI 무료진단','/diagnosis'],['자주 묻는 질문','/faq'],['파트너 모집','/partner']]
  const own=isME?['내 페이지 관리','/me/editor#dashboard']:['내 홈페이지','/maker.html']
  topRoot.innerHTML=`<style>
  :host{all:initial;position:fixed;top:16px;left:50%;transform:translateX(-50%);display:block;width:min(1300px,calc(100% - 40px));z-index:48;font:650 14px/1.35 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.04em;color:#141d30}

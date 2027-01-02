@@ -4,8 +4,8 @@ import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 import {CARDS} from '../studio/showcase.mjs'
 // 대표가 정하는 값. rate 는 사장님이 낸 99,000원에서 파트너에게 주는 비율(%), day 는 매달 정산하는 날, close 는 그달 정산에 넣는 마지막 결제일.
-// 2027-01-02 대표 결정: 19일까지 결제된 금액을 매달 20일에 정산. 비율은 아직 정하지 않았다.
-export const PARTNER={rate:null,close:19,day:20}
+// 2027-01-02 대표 결정: 19일까지 결제된 금액을 매달 20일에 정산하고 비율은 30%. 건수가 늘면 40%로 올리기로 했으나 몇 건부터인지 정하지 않아 화면에는 적지 않는다.
+export const PARTNER={rate:30,close:19,day:20}
 const here=path.dirname(fileURLToPath(import.meta.url)),PRICE=99000
 export function installPartner(root='public',{live=process.env.VERCEL_ENV==='production'}={}){
  const set=PARTNER.rate!==null&&PARTNER.day!==null;if(live&&!set){console.log('파트너 모집 화면은 정산 비율을 정한 뒤 연다');return false}
