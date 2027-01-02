@@ -5,7 +5,7 @@ import {mode} from './payple.mjs'
 import {TIERS} from '../shop/fees.mjs'
 export const on=()=>mode()==='live'
 const top=TIERS[0][2]/100,low=TIERS.at(-1)[2]/100
-export const short=()=>'PG사 가입 없이 무료'+(on()?'':' (준비 중)')
+export const short=()=>'PG사 가입 없이 무료'+(on()?'':' (준비\u00a0중)')
 export const FEE=`가입비와 월 이용료는 0원이고, 손님이 결제한 금액에서만 구조픽 수수료 ${top}%(한 달 거래액이 늘면 ${low}%까지 내려가요, 부가세 별도)와 카드사 수수료를 빼고 보내 드려요.`
 export const long=()=>'온라인 결제는 PG사에 따로 가입하지 않아도 돼요. 구조픽이 계약한 결제사(페이플)로 받아 드려요. '+FEE+(on()?'':' 지금은 여는 준비를 하고 있고, 열리면 바로 쓸 수 있어요.')
 // 첫 화면 묶음: 월 구독 비교표에 한 줄, 확인할 것에 한 줄, 세 상품의 포함 내용에 한 줄
