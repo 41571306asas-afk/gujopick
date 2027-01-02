@@ -1,7 +1,7 @@
 // Dedicated tenant host. Never forward customer cookies or expose account endpoints.
 // 웹플랫폼(hub/)만 예외다. 그 플랫폼의 로그인 쿠키(__Host-gph_ 로 시작) 하나만 주고받고, 다른 쿠키는 넘기지 않는다.
 const HUB='https://gujo.me',own=v=>/^__Host-gph_[a-f0-9]{10}=/.test(v.trim())
-async function hub(req,res,host,path){
+async function hub(req,res,host,path,none){
  const u=new URL(HUB+(path==='/'||path==='/sitemap.xml'?'/api/hub':path)),q=new URL(req.url,'http://x').searchParams
  if(path==='/'||path==='/sitemap.xml'){u.searchParams.set('app','');if(path!=='/')u.searchParams.set('file','sitemap')}
  for(const k of ['pic','file','v','i','p','look','so','invite','size'])if(q.has(k))u.searchParams.set(k,q.get(k).slice(0,120))
@@ -9,6 +9,7 @@ async function hub(req,res,host,path){
  const post=req.method==='POST',cookie=(req.headers.cookie||'').split(';').filter(own).join(';'),head={'x-hub-host':host,'x-hub-ip':String(req.headers['x-real-ip']||'').slice(0,45),...(cookie?{Cookie:cookie}:{})}
  if(post){head['Content-Type']='application/json';head.Origin=String(req.headers.origin||'')}
  const r=await fetch(u,{method:post?'POST':'GET',headers:head,...(post?{body:typeof req.body==='string'?req.body:JSON.stringify(req.body??{})}:{}),redirect:'manual',signal:AbortSignal.timeout(28000)})
+ if(r.status===404&&none)return none() // 웹플랫폼도 아니면 홈페이지 쪽 안내를 보여 준다
  for(const k of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','x-frame-options','cache-control','etag','location'])if(r.headers.has(k))res.setHeader(k,r.headers.get(k))
  const set=(r.headers.getSetCookie?.()||[]).filter(own);if(set.length)res.setHeader('Set-Cookie',set)
  return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
@@ -39,7 +40,9 @@ export default async function site(req,res){
  // 주소를 바꾼 홈페이지는 새 주소로 보낸다
  if(r.status===302&&/^https:\/\//.test(r.headers.get('location')||''))return res.redirect(302,r.headers.get('location'))
  if(r.status>300&&r.status<400)return res.status(502).end()
- if(r.status===404&&req.method==='GET'&&['/','/sitemap.xml'].includes(path))return hub(req,res,host,path) // 홈페이지가 아니면 웹플랫폼인지 본다
+ const show=async()=>{
  for(const key of ['content-type','content-security-policy','x-robots-tag','referrer-policy','x-content-type-options','access-control-allow-origin'])if(r.headers.has(key))res.setHeader(key,r.headers.get(key))
  return res.status(r.status).end(Buffer.from(await r.arrayBuffer()))
+ }
+ return r.status===404&&req.method==='GET'&&['/','/sitemap.xml'].includes(path)?hub(req,res,host,path,show):show() // 홈페이지가 아니면 웹플랫폼인지 본다
 }

@@ -29,7 +29,7 @@ with sync_playwright() as p:
   key=g.evaluate(P,{'action':'site.list'})['sites'][0]['order']['key'];s.goto('https://gujo.me/site/'+key+'?from=qr');s.wait_for_timeout(800);ok(name+' 예전 주소는 새 주소로 넘어감',s.url==u+'?from=qr',s.url)
   # 주소 바꾸기
   g.goto(B+'/maker.html#/desk/'+id+'/set');g.wait_for_selector('[data-addr]');ok(name+' 설정에 주소가 보임',want+'.gujo.me' in g.inner_text('.dk-body'));g.screenshot(path=O+f'addr-{name}-6.png');g.click('[data-addr]');g.wait_for_selector('dialog .adr input');nxt=want+'-new';g.fill('.adr input',nxt);g.wait_for_selector('.adr-say.ok');g.wait_for_timeout(200);g.screenshot(path=O+f'addr-{name}-7.png');g.click('dialog .go');g.wait_for_function(f"document.querySelector('.dk-body')?.innerText.includes('{nxt}.gujo.me')",timeout=9000);ok(name+' 바꾼 주소가 바로 보임',True);ok(name+' 설정 화면 넘침 없음',wide(g))
-  s.goto(u);s.wait_for_timeout(800);ok(name+' 바꾸기 전 주소도 새 주소로 이어짐',s.url==f'https://{nxt}.gujo.me/',s.url);r=s.goto('https://nobody-here.gujo.me/');ok(name+' 없는 주소는 404',r.status==404,r.status)
+  s.goto(u);s.wait_for_timeout(800);ok(name+' 바꾸기 전 주소도 새 주소로 이어짐',s.url==f'https://{nxt}.gujo.me/',s.url);r=s.goto('https://nobody-here.gujo.me/');ok(name+' 없는 주소는 안내 화면',r.status==404 and '공개 중인 홈페이지가 없어요' in s.inner_text('body'),s.inner_text('body')[:80])
   ok(name+' 오류 없음',not g.er+s.er,g.er+s.er)
   c.close()
  b.close()
