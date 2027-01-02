@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&display=swap">
 <style>
-:root{--bg:#0f141c;--ink:#ffffff;--dim:#a8afbb;--line:#ffffff26;--gold:#d3b27c;--g:clamp(20px,4.4vw,72px);--sf:"Noto Serif KR","Noto Serif CJK KR",serif}
+:root{--bg:#0f141c;--ink:#ffffff;--dim:#a8afbb;--line:#ffffff26;--gold:#d3b27c;--p:clamp(20px,4.4vw,72px);--g:max(var(--p),calc((100vw - 1720px)/2));--sf:"Noto Serif KR","Noto Serif CJK KR",serif}
 *{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{font:17px/1.7 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;letter-spacing:-.02em;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;padding:0}ol,ul{list-style:none;padding:0}
 h1,h2,h3{font-family:var(--sf);font-weight:400;letter-spacing:-.045em;text-wrap:balance}
-:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.w{max-width:1440px;margin:auto;padding-inline:var(--g)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.w{padding-inline:var(--g)}
 
 header{position:fixed;z-index:30;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:84px;padding-inline:var(--g);color:#fff;transition:background .4s}header.on{background:#0f141cd9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #mb{display:flex;align-items:center;gap:14px;height:48px;font-weight:600;font-size:16px}#mb i{display:block;width:30px;height:9px;border-block:1.5px solid currentColor;transition:height .3s}#mb:hover i{height:13px}
@@ -46,7 +46,7 @@ header b{font-family:var(--sf);font-weight:500;font-size:27px;letter-spacing:-.0
 /* 견적 */
 #quote{position:relative;z-index:3;background:var(--bg)}
 .gt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:max(560px,78svh)}.gt button{position:relative;overflow:hidden;text-align:left;color:#fff;display:flex;align-items:flex-end}.gt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale 1.4s cubic-bezier(.2,.7,.2,1),filter .6s}.gt button::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a0e15e0,#0a0e1526 62%)}.gt button:hover img{scale:1.05}.gt [aria-pressed=false] img{filter:grayscale(1) brightness(.62)}
-.gt div{position:relative;z-index:2;padding:clamp(24px,3.4vw,56px) var(--g)}.gt strong{display:block;font:400 clamp(30px,3.9vw,62px)/1.2 var(--sf);letter-spacing:-.05em}.gt span{display:block;margin-top:10px;font-weight:500}
+.gt div{position:relative;z-index:2;padding:clamp(24px,3.4vw,56px) var(--g)}.gt button+button div{padding-left:var(--p)}.gt strong{display:block;font:400 clamp(30px,3.9vw,62px)/1.2 var(--sf);letter-spacing:-.05em}.gt span{display:block;margin-top:10px;font-weight:500}
 .cal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(40px,6vw,110px);padding-block:clamp(70px,8vw,130px)}
 .row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px 24px;align-items:center;padding:26px 0;border-top:1px solid var(--line)}.row:last-child{border-bottom:1px solid var(--line)}.row>b{font-weight:600;font-size:18px}
 .st{display:flex;align-items:center;gap:18px}.st button{width:52px;height:52px;border:1px solid var(--line);font-size:24px;line-height:1;transition:background .2s,color .2s}.st button:hover:not(:disabled){background:var(--ink);color:var(--bg)}.st button:disabled{opacity:.3;cursor:default}.st output{min-width:3.2em;text-align:center;font:400 30px/1 var(--sf)}
@@ -66,7 +66,7 @@ footer{position:relative;z-index:3;background:#090c12;color:#ffffffb3;padding:56
 #pill{position:fixed;z-index:20;right:var(--g);bottom:24px;min-height:56px;padding:0 26px;display:flex;align-items:center;background:var(--gold);color:#15120b;font-weight:700;transition:translate .35s,opacity .35s}#pill.off{translate:0 90px;opacity:0;pointer-events:none}
 
 @media(max-width:820px){body{font-size:16px}header{height:66px}header b{font-size:22px}
- #top>img{object-position:68% 20%}#top::after{background:linear-gradient(0deg,#0b1018f2,#0b101880 38%,#0b101800 68%)}#top h1{font-size:clamp(36px,12vw,72px)}.bt{min-height:58px}
+ #top{background:#0b1018}#top>img{height:74%;object-position:66% 20%;transform-origin:50% 0}#top::after{background:linear-gradient(0deg,#0b1018 26%,#0b1018b3 38%,#0b101800 60%)}#top h1{font-size:clamp(36px,12vw,72px)}.bt{min-height:58px}
  .ph{bottom:34%}.sc::after{background:linear-gradient(0deg,#0b0f16 34%,#0b0f1600 62%),linear-gradient(180deg,#0b0f1680,#0b0f1600 22%)}.sc .w{justify-content:flex-end;gap:16px;padding-bottom:84px}.hd i{font-size:20px}.hd h2{margin-top:6px;font-size:clamp(35px,10vw,52px)}.hd p{margin-top:8px}.now{min-height:0;flex-wrap:wrap;gap:2px 12px}.now strong{font-size:22px}.now span{font-size:15px}
  .ls{display:flex;gap:10px;margin:4px calc(var(--g)*-1) 0;padding-inline:var(--g);overflow-x:auto;scrollbar-width:none}.ls::-webkit-scrollbar{display:none}.ls li{flex:0 0 auto}.ls button{width:auto;min-width:104px;min-height:48px;padding:11px 4px 0 0;white-space:nowrap}
  .gt{height:auto;grid-template-columns:1fr 1fr}.gt button{height:300px}.gt div{padding:18px}.gt strong{font-size:25px}.gt span{font-size:14.5px;line-height:1.45}
@@ -78,7 +78,7 @@ footer{position:relative;z-index:3;background:#090c12;color:#ffffffb3;padding:56
 <body data-gp-sample="formal">
 <header id="hd"><button type="button" id="mb"><i></i>메뉴</button><b>바른정면</b></header>
 <main>
-<section id="top"><img src="img/hero.webp" alt="유리 회의실에서 정면을 보는 사람"><div class="w"><h1><span><em>처음 보는 사람이</em></span><span><em>먼저 믿는 얼굴</em></span></h1><p>명함과 기사, 병원과 회사 소개에 쓰는 비즈니스 프로필만 찍습니다.</p><a class="bt" href="#quote">내 촬영 견적 보기</a></div></section>
+<section id="top"><img src="img/hero.webp" alt="검은 재킷을 입고 반쪽 빛 속에서 정면을 보는 사람"><div class="w"><h1><span><em>처음 보는 사람이</em></span><span><em>먼저 믿는 얼굴</em></span></h1><p>명함과 기사, 병원과 회사 소개에 쓰는 비즈니스 프로필만 찍습니다.</p><a class="bt" href="#quote">내 촬영 견적 보기</a></div></section>
 <div id="sc"></div>
 <section id="use"><div class="w"><h2>한 번 찍어서<br>오래, 여러 곳에 씁니다</h2></div><div class="rn" id="rn"></div></section>
 <section id="quote"><div class="gt" id="gt" role="group" aria-label="촬영 장소"></div>
@@ -97,7 +97,7 @@ footer{position:relative;z-index:3;background:#090c12;color:#ffffffb3;padding:56
 </main>
 <footer><div class="w"><b>바른정면</b><p>대표 홍길동 · 사업자등록번호 000-00-00000 · 서울시 예시구 정면로 9, 7층 · 0000-0000</p><p>구조픽이 만든 프로필 사진관 견본입니다. 상호, 가격, 사업자 정보는 예시이고 문의는 접수되지 않습니다.</p></div></footer>
 <a id="pill" class="off" href="#quote">견적 보기</a>
-<dialog id="mn" aria-label="메뉴"><button type="button" class="x">닫기</button><div class="w"><nav id="nv"></nav><img src="img/ed1.webp" alt=""></div></dialog>
+<dialog id="mn" aria-label="메뉴"><button type="button" class="x">닫기</button><div class="w"><nav id="nv"></nav><img src="img/menu.webp" alt=""></div></dialog>
 
 <script>
 {
@@ -110,24 +110,24 @@ const SCENE=[
 ];
 // g 는 위의 촬영 종류 이름
 const SHOT=[
- {g:'검은 배경 프로필',n:'정면',d:'가장 오래 쓰는 기본 컷',k:'img/dark1.webp',f:'42% 30%'},
- {g:'검은 배경 프로필',n:'손을 얹은 자세',d:'생각이 깊어 보이는 컷',k:'img/dark2.webp',f:'50% 30%'},
- {g:'검은 배경 프로필',n:'비스듬히',d:'턱선이 살아나는 컷',k:'img/dark3.webp',f:'45% 30%'},
- {g:'검은 배경 프로필',n:'시선 옆으로',d:'기사 옆에 놓기 좋은 컷',k:'img/dark4.webp',f:'43% 35%'},
- {g:'밝은 배경 프로필',n:'가까이',d:'눈을 맞추는 명함 컷',k:'img/white1.webp',f:'51% 30%'},
- {g:'밝은 배경 프로필',n:'고개 들어',d:'자신 있어 보이는 소개 컷',k:'img/white2.webp',f:'50% 30%'},
- {g:'밝은 배경 프로필',n:'반쪽 빛',d:'분위기를 남기는 컷',k:'img/white3.webp',f:'41% 30%'},
- {g:'찾아가는 촬영',n:'사무실',d:'일하는 자리 그대로',k:'img/site1.webp',f:'57% 30%'},
- {g:'찾아가는 촬영',n:'연구실',d:'하는 일이 보이는 컷',k:'img/site2.webp',f:'45% 30%'},
- {g:'찾아가는 촬영',n:'건물 앞',d:'자연광으로 밝게',k:'img/site3.webp',f:'57% 30%'},
- {g:'화보 인터뷰',n:'낡은 벽 앞에서',d:'질감이 남는 배경',k:'img/ed1.webp',f:'71% 40%'},
- {g:'화보 인터뷰',n:'서재',d:'좋아하는 물건과 함께',k:'img/ed2.webp',f:'31% 50%'},
- {g:'화보 인터뷰',n:'창가의 빛',d:'해 질 무렵의 색',k:'img/ed3.webp',f:'55% 30%'}
+ {g:'검은 배경 프로필',n:'정면',d:'가장 오래 쓰는 기본 컷',k:'img/dark1.webp',f:'64% 30%'},
+ {g:'검은 배경 프로필',n:'앉아서',d:'몸의 선까지 담는 컷',k:'img/dark2.webp',f:'66% 30%'},
+ {g:'검은 배경 프로필',n:'시선 옆으로',d:'기사 옆에 놓기 좋은 컷',k:'img/dark3.webp',f:'67% 30%'},
+ {g:'검은 배경 프로필',n:'가까이',d:'표정만 남기는 컷',k:'img/dark4.webp',f:'75% 35%'},
+ {g:'밝은 배경 프로필',n:'고개 기울여',d:'힘을 뺀 소개 컷',k:'img/white1.webp',f:'74% 30%'},
+ {g:'밝은 배경 프로필',n:'의자에 앉아',d:'차림까지 보이는 컷',k:'img/white2.webp',f:'60% 30%'},
+ {g:'밝은 배경 프로필',n:'반듯하게',d:'눈을 맞추는 명함 컷',k:'img/white3.webp',f:'62% 30%'},
+ {g:'찾아가는 촬영',n:'사무실',d:'일하는 자리 그대로',k:'img/site1.webp',f:'72% 30%'},
+ {g:'찾아가는 촬영',n:'창가 자리',d:'들어오는 빛만으로',k:'img/site2.webp',f:'74% 30%'},
+ {g:'찾아가는 촬영',n:'건물 앞',d:'하늘을 배경으로 밝게',k:'img/site3.webp',f:'78% 30%'},
+ {g:'화보 인터뷰',n:'콘크리트 벽',d:'질감이 남는 흑백',k:'img/ed1.webp',f:'42% 30%'},
+ {g:'화보 인터뷰',n:'그림 배경 앞',d:'깊은 색이 남는 컷',k:'img/ed2.webp',f:'58% 30%'},
+ {g:'화보 인터뷰',n:'푸른 조명',d:'저녁의 색을 입힌 컷',k:'img/ed3.webp',f:'62% 30%'}
 ];
 const USE=['명함','기사 인터뷰','병원 홈페이지','강연 포스터','책날개','회사 소개서','사원증','프로필 링크'];
 const PLACE=[
- {n:'스튜디오에서',d:'배경 네 가지와 탈의실이 있어요',p:180000,k:'img/white1.webp',f:'51% 30%'},
- {n:'찾아가서',d:'장비를 모두 들고 갑니다',p:350000,k:'img/site1.webp',f:'57% 30%'}
+ {n:'스튜디오에서',d:'배경 네 가지와 탈의실이 있어요',p:180000,k:'img/white1.webp',f:'74% 30%'},
+ {n:'찾아가서',d:'장비를 모두 들고 갑니다',p:350000,k:'img/site1.webp',f:'72% 30%'}
 ];
 const MORE={p:70000,c:60000}; // 한 사람 더, 배경 하나 더
 const ADD=[{n:'헤어 · 메이크업',p:80000},{n:'당일 보정',p:50000},{n:'원본 전체',p:100000},{n:'가로 배너 컷',p:60000}];

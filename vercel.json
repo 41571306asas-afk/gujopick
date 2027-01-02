@@ -3504,6 +3504,31 @@
       "permanent": true
     },
     {
+      "source": "/samples/voids",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/samples/voids/",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/samples/voids/index.html",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/examples/voids",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/examples/voids.html",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
       "source": "/examples/:slug.html",
       "destination": "/examples/:slug",
       "permanent": true
