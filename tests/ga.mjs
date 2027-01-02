@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-const code=fs.readFileSync('site-visits.js','utf8')
-function open(url,{referrer='',customer=false,frame=false,nav={},title='시험 화면'}={}){
+const ga=fs.readFileSync('ga.js','utf8'),code=fs.readFileSync('site-visits.js','utf8')+ga // build.mjs가 내보내는 것과 같다
+function open(url,{referrer='',customer=false,frame=false,nav={},title='시험 화면',run=code}={}){
  const u=new URL(url),on={},added=[],store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}
  const location={href:u.href,origin:u.origin,hostname:u.hostname,pathname:u.pathname,search:u.search,hash:u.hash}
  const listen=(n,f)=>(on[n]||=[]).push(f),window={};window.top=frame?{location:{origin:'https://other.example'}}:window
  const document={referrer,title,hidden:false,addEventListener:listen,querySelector:()=>null,body:{classList:{contains:c=>customer&&c==='public'}},head:{append:e=>added.push(e)},createElement:()=>({})}
  const ctx={window,document,location,crypto,URL,URLSearchParams,TextEncoder,navigator:{userAgent:'Mozilla/5.0 Chrome/142',...nav},localStorage:storage,sessionStorage:storage,addEventListener:listen,setInterval(){},MutationObserver:class{observe(){}},fetch:async()=>({})}
- vm.runInNewContext(code,ctx)
+ vm.runInNewContext(run,ctx)
  const sent=()=>Array.from(window.dataLayer||[]).map(a=>JSON.parse(JSON.stringify([...a])))
  return {window,added,sent,views:()=>sent().filter(a=>a[0]==='event'&&a[1]==='page_view').map(a=>a[2]),events:()=>sent().filter(a=>a[0]==='event').map(a=>a[1]),
   go(hash){location.hash=hash;on.hashchange.forEach(f=>f())},click(target){on.click.forEach(f=>f({target}))}}
@@ -18,6 +18,8 @@ const off=(url,o)=>{const p=open(url,o);assert.equal(p.added.length,0,'켜지면
 const ok=(url,o)=>{const p=open(url,o);assert.equal(p.added.length,1,'켜져야 하는 화면: '+url);assert.equal(p.added[0].src,'https://www.googletagmanager.com/gtag/js?id=G-17EE7DBDWH');assert.equal(p.views().length,1);return p}
 
 for(const u of ['https://gujo.me/','https://www.gujo.me/','https://me.gujo.me/','https://ad.gujo.me/','https://photo.gujo.me/','https://shop.gujo.me/','https://dm.gujo.me/','https://gujo.me/site-making','https://gujo.me/pricing','https://gujo.me/platform','https://gujo.me/portfolio/a','https://gujo.me/blog/a','https://gujo.me/maker.html#/new','https://me.gujo.me/me/editor','https://gujo.me/2027'])ok(u)
+// 만들기와 웹플랫폼 화면은 ga.js만 쓴다
+for(const u of ['https://gujo.me/maker.html#/new/trade/카페','https://gujo.me/platform','https://gujo.me/platform/demo#worth-home','https://gujo.me/partner','https://gujo.me/maker.html?give=TOKEN-SECRET','https://gujo.me/maker.html#/give/TOKEN-SECRET'])assert.doesNotMatch(JSON.stringify(ok(u,{run:ga}).sent()),/카페|worth-home|TOKEN-SECRET/)
 ok('https://gujo.me/gujo',{customer:true}) // 구조픽 공식 프로필
 off('https://gujo.me/it49',{customer:true});off('https://gujo.me/@someone',{customer:true});off('https://shop.example.com/')
 for(const p of ['admin','ads.html','sales.html','tm.html','me-admin.html','maker-admin.html','reset.html?token=a','p/abc','mall/abc','site/abc','app/abc','r/abc','talk.html'])off('https://gujo.me/'+p)

@@ -171,7 +171,7 @@ addContact(file, 'check:"결제 후 구조 교체 1회 무료"', 'check:"완성�
  addContact(file, '["자료 제공과 검수",', '["홈페이지 판매와 수수료","구조픽으로 만든 홈페이지에서 온라인 결제를 켠 경우의 조건입니다. 상품과 이용권, 숙소의 판매자는 그 홈페이지를 운영하는 회원이고, 구조픽은 통신판매중개자로서 거래 당사자가 아닙니다. 상품의 내용과 배송, 교환, 환불은 판매자가 책임지며, 판매자는 손님의 청약철회와 환불 요청을 법에서 정한 기간 안에 처리해야 합니다. 구조픽 수수료는 한 달 결제 금액 '+feeText()+'이고 부가세는 따로 더합니다. 각 구간의 요율은 그 구간에 든 금액에만 적용하고, 환불한 금액에는 수수료를 받지 않습니다. 판매자는 돈을 받을 계좌를 넣을 때 이 조건에 동의하며, 동의하기 전의 주문에는 수수료가 없습니다. '+(card?'카드로 결제된 대금은 구매가 확정된 뒤 수수료와 부가세, 카드사 수수료를 빼고 매주 금요일에 판매자 계좌로 보냅니다. ':'')+'무통장입금처럼 판매자가 바로 받은 대금의 수수료는 '+(card?'카드 정산에서 빼고, 빼지 못한 금액은 ':'')+'매달 1일에 청구합니다. 1,000원보다 적으면 다음 달로 넘깁니다. 10일까지 내지 않으면 판매자가 직접 받는 결제 수단을 멈추고, 내면 바로 다시 엽니다. '+(card?'정산한 뒤 환불된 금액은 다음 정산에서 빼거나 청구합니다. ':'')+'구조픽은 부가가치세법에 따라 판매 내역을 국세청에 제출할 수 있습니다."],["자료 제공과 검수",')
  addContact(file, '["보관과 삭제",', '["홈페이지 주문","구조픽으로 만든 홈페이지에서 주문하면 이름, 휴대폰 번호, 받는 주소, 배송 요청과 남긴 말을 그 홈페이지의 판매자에게 전달합니다. 무통장입금을 고르면 입금하는 분 이름과 현금영수증 번호도 전달합니다. 환불받을 계좌는 판매자가 환불을 처리하면 지웁니다. 결제창만 열고 결제하지 않은 주문은 2일 뒤, 접수만 했거나 입금하지 않은 주문은 90일 뒤 지우고, 결제한 주문은 전자상거래법에 따라 5년간 보관합니다. 판매자가 넣은 계좌는 정산과 입금 안내에만 쓰고, 입금 계좌는 주문한 손님에게만 보여 줍니다.'+(card?' 정산 받을 계좌를 넣으면 계좌번호와 생년월일 또는 사업자등록번호를 계좌 확인을 위해 페이플에 전달하며, 생년월일은 저장하지 않습니다.':'')+' 이메일을 적으면 주문과 배송 안내를 보내며, 메일은 Resend를 통해 보냅니다."],["홈페이지 회원","구조픽으로 만든 홈페이지에 회원으로 가입하면 이메일, 이름, 휴대폰 번호, 배송지, 주문 내역, 광고 수신 동의 여부를 그 홈페이지의 운영자가 회원 관리와 주문 처리에 씁니다. 구조픽은 운영자를 대신해 보관합니다. 회원 정보는 홈페이지마다 따로 두고 다른 홈페이지와 나누지 않습니다. 비밀번호는 알아볼 수 없게 바꿔 보관합니다. 카카오, 네이버, 구글로 로그인하면 그 회사에서 회원번호와 손님이 동의한 이메일, 이름, 휴대폰 번호를 받아 가입과 로그인에만 쓰고, 받은 회원번호는 탈퇴할 때 함께 지웁니다. 탈퇴하면 회원 정보를 바로 지우고, 주문 기록만 전자상거래법에 따라 5년간 보관합니다. 로그인 상태는 30일짜리 쿠키로 기억합니다. 만 14세 미만은 가입할 수 없습니다. 쿠폰과 적립금을 받거나 쓰면 그 내역을 회원 정보와 함께 보관하고 탈퇴할 때 지웁니다."],["홈페이지 상품 후기","구조픽으로 만든 홈페이지에서 산 상품에 후기를 쓰면 가운데를 가린 이름, 별점, 글, 고른 옵션, 올린 사진을 그 상품 화면에 누구나 볼 수 있게 싣습니다. 사진에 들어 있는 촬영 위치 같은 정보는 지웁니다. 후기는 쓴 분이 주문 화면에서 언제든 고치거나 지울 수 있고, 탈퇴해도 남으므로 지우고 싶으면 탈퇴하기 전에 지워 주세요. 예약금을 결제할 때 고른 날짜와 시간은 주문 내용으로 판매자에게 전달합니다. 장바구니는 쓰시는 기기에만 저장합니다."],["보관과 삭제",')
 }
-// 구글 애널리틱스(site-visits.js 아래쪽). 보내는 항목, 쿠키 기간, 제외하는 화면이 바뀌면 이 문구도 함께 고친다. 보관 기간은 애널리틱스 관리 화면의 데이터 보관 설정과 같아야 한다
+// 구글 애널리틱스(ga.js). 보내는 항목, 쿠키 기간, 제외하는 화면이 바뀌면 이 문구도 함께 고친다. 보관 기간은 애널리틱스 관리 화면의 데이터 보관 설정과 같아야 한다
 addContact(file, '["보관과 삭제",', '["구글 애널리틱스와 국외 이전","어디에서 들어와 어떤 화면을 보는지 알아보고 서비스를 고치려고 구글 애널리틱스를 씁니다. 받는 곳은 미국의 Google LLC(개인정보 문의 https://support.google.com/policies/contact/general_privacy_form)이고, 구조픽 화면을 볼 때마다 암호화한 통신으로 보냅니다. 보내는 항목은 본 화면의 주소와 제목, 들어온 사이트와 광고 이름, 기기와 브라우저 종류, 접속 주소(IP)로 짐작한 대략의 지역, 신청과 문의 단추를 눌렀는지 여부, 브라우저를 구분하는 무작위 번호입니다. 이름, 연락처, 이메일, 입력한 내용과 접수번호는 보내지 않습니다. 번호는 쿠키(_ga)에 1년간 두고, 구글에 쌓인 기록은 마지막 방문에서 최대 14개월 뒤 지워집니다. 맞춤 광고에는 쓰지 않습니다. 고객이 만든 홈페이지와 구조픽 ME 페이지의 방문은 이 기록에 넣지 않습니다. 원하지 않으면 브라우저에서 추적 거부를 켜거나 구글이 주는 차단 프로그램(https://tools.google.com/dlpage/gaoptout)을 설치하시면 보내지 않습니다. 쿠키를 지우거나 막으면 이전 방문과 이어지지 않습니다. 어느 쪽이든 서비스는 똑같이 쓸 수 있습니다."],["보관과 삭제",');
 // 구조픽 회원의 카카오 로그인(supabase/functions/gujopick-kakao). 받는 것은 회원번호와 확인된 이메일뿐이다
 addContact(file, '["보관과 삭제",', '["카카오 로그인","카카오로 구조픽에 가입하거나 로그인하면 카카오에서 회원번호와 확인된 카카오계정 이메일을 받아 가입과 로그인에만 씁니다. 이름과 연락처, 가게 이름은 가입할 때 직접 적은 것을 씁니다. 카카오 동의 화면에 나오는 닉네임은 구조픽 회원 정보에 저장하지 않고, 카카오 비밀번호는 받지 않습니다. 탈퇴하면 카카오 회원번호도 함께 지웁니다. 구조픽으로 만든 홈페이지에서 카카오로 로그인하는 경우는 위의 홈페이지 회원 항목을 따릅니다."],["보관과 삭제",');
@@ -406,7 +406,8 @@ for(const f of ['index.html','01-forest-stay.html','02-pool-villa.html','03-hano
 for(const dir of ['dealer','bike','stay','wear','samples'])fs.cpSync(dir,'public/'+dir,{recursive:true});
 execFileSync('node',['templates/pack.mjs','--check'],{stdio:'inherit'});
 writeSites('public');
-fs.copyFileSync('site-visits.js','public/site-visits.js')
+write('public/site-visits.js',read('site-visits.js')+read('ga.js'))
+fs.copyFileSync('ga.js','public/ga.js')
 for(const name of fs.readdirSync('public',{recursive:true})){
  if(!name.endsWith('.html')||name.startsWith('_next/')||name==='404.html')continue
  const target='public/'+name
@@ -588,6 +589,7 @@ if(process.env.VERCEL_ENV==='preview'){
  write(order,read(order).replace(marker,'T.notifyStatus==="preview"){jr("failed");return}if('+marker))
  execFileSync('node',['--check',order])
  write('public/site-visits.js','// Preview traffic is excluded.\n')
+ write('public/ga.js','// Preview traffic is excluded.\n')
  for(const f of ['index.html','order.html','projects.html','tm.html','sales.html','me-admin.html','menu-photo.html']){
   const path='public/'+f
   write(path,read(path).replace(/<head[^>]*>/i,'$&<meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">'))
@@ -658,6 +660,11 @@ await import('./seo/changed.mjs')
 execFileSync(process.execPath,["tests/service-domains.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["tests/service-seo-runtime.mjs"],{stdio:"inherit",timeout:20000})
 execFileSync(process.execPath,["--no-warnings","guard/test.mjs"],{stdio:"inherit",timeout:60000})
+// 만들기, 웹플랫폼, 파트너 모집 화면은 방문 집계를 넣는 단계보다 늦게 설치된다(파트너 화면은 정산 비율을 정하기 전에는 없다). 구글 애널리틱스만 여기서 넣는다
+{const tag='<script defer src="/ga.js?v='+createHash('sha256').update(read('ga.js')).digest('hex').slice(0,12)+'"></script>'
+ for(const f of ['maker.html','platform.html','platform/demo/index.html','partner.html']){if(f==='partner.html'&&!fs.existsSync('public/'+f))continue;const h=read('public/'+f);if(h.split('</head>').length!==2||/\/(?:ga|site-visits)\.js/.test(h))throw Error('애널리틱스 넣을 자리 '+f);write('public/'+f,h.replace('</head>',()=>tag+'</head>'))}
+ for(const f of ['_service/root/index.html','me-home.html','services.html','booth.html','order.html','pricing.html','examples.html','maker.html','platform.html'])if((read('public/'+f).match(/\/(?:ga|site-visits)\.js/g)||[]).length!==1)throw Error('애널리틱스가 없거나 두 번 들어간 화면 '+f)
+ console.log('PASS 애널리틱스 들어간 화면')}
 {const {guard}=await import('./guard/build.mjs');guard('public')} // 맨 마지막: 공개되는 화면 코드의 설명을 지우고 견본에 출처 표시를 넣는다
 // 전용 명함은 사이트 머리글과 메뉴를 붙이지 않으므로 모든 단계가 끝난 뒤에 넣는다
 ;{const {installCards}=await import('./cards/install.mjs');installCards('public');console.log('PASS 전용 명함')}
