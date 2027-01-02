@@ -621,6 +621,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','tests/blog.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/showcase.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/modules.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','tests/pick.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/paper.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/site-commerce.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','tests/leave.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
