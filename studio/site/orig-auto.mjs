@@ -89,7 +89,7 @@ export function brand(tpl,pack,label){
   const wash=tpl.l.jobs?.rows[0]
   if(wrap&&wash)l.jobs=[wash,wrap,...jobs.filter(row=>row!==wrap)].map((row,j)=>({...row,$:j%tpl.l.jobs.rows.length}))
  }
- for(const [k,v] of Object.entries(R.n||{}))if(v===0&&tpl.n[k])n[k]=0
+ for(const [k,v] of Object.entries(R.n||{}))if(v===0&&tpl.n[k]&&!(R.keep||[]).includes(k))n[k]=0
  return {t,l,n,hide:[...new Set([...(tpl.off||[]),...(R.own||[])])]}
 }
 // 다른 업종의 견본 후기를 보이지 않게, 후기 목록은 안내 문구로 비워 둔다. 안내 문구가 남은 채로는 게시되지 않는다.

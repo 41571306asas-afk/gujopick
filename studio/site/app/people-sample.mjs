@@ -61,6 +61,7 @@ export async function sample(action,b={}){
  const key=+b.key,known=k=>{if(!mine(k).length)throw Error('예시 고객을 찾을 수 없습니다.')},find=id=>{const o=ORDERS.find(o=>o.id===id);if(!o)throw Error('예시 주문을 찾을 수 없습니다.');return o}
  if(action==='own.list')return {people:[1,2,3].map(p=>({...person(p),fee:{all:fee(p).all,month:fee(p).month,wait:0},sold:sold(p)})).sort((a,b)=>a.last<b.last?1:-1)}
  if(action==='own.person'){known(key);const k=st=>{const r=BOOKS.filter(r=>r.p===key&&r.status===st);return {n:r.length,won:add(r,r=>r.amount)}};return {person:{...person(key),bells:BELL[key]},sites:mine(key).map(card),fee:fee(key),shop:shop(key),book:{wait:k('requested'),on:k('confirmed'),done:k('completed'),off:k('cancelled')},logs:key===1?[{at:at(1),what:'leads',shop:'예시 반찬가게'},{at:at(26),what:'home',shop:''}]:[]}}
+ if(action==='own.partner')return {partner:!!b.on}
  if(action==='own.leads')return {rows:LEADS.filter(l=>b.id?l.site===b.id:of(l.site).p===key).map(l=>({...l,shop:of(l.site).shop})).sort((a,b)=>a.at<b.at?1:-1)}
  if(action==='own.order')return sale(find(b.id))
  if(action==='own.trade')return {orders:ORDERS.filter(o=>o.p===key).slice(0,300).map(row),books:BOOKS.filter(r=>r.p===key).sort((a,b)=>b.created-a.created)}

@@ -13,7 +13,7 @@
   ['맡겨서 만들기','/services','',[['네이버 플레이스','/services/place-setup'],['로고','/services/logo'],['상세페이지','/services/detail-page'],['릴스·쇼츠','/services/reels']]],
   ['구조픽 포토','/menu-photo','',[['메뉴 사진','/menu-photo'],['실사네컷','/photo'],['미니 프로필','/profile']]]
  ]
- const small=isME?[['홈페이지 제작','/'],['제작 상담','/contact'],['실사네컷','/photo'],['미니 프로필','/profile']]:[['홈페이지 견본','/examples',1],['포트폴리오','/portfolio',1],['가격표','/pricing'],['제작 상담','/contact'],['AI 무료진단','/diagnosis'],['자주 묻는 질문','/faq']]
+ const small=isME?[['홈페이지 제작','/'],['제작 상담','/contact'],['실사네컷','/photo'],['미니 프로필','/profile']]:[['홈페이지 견본','/examples',1],['포트폴리오','/portfolio',1],['가격표','/pricing'],['제작 상담','/contact'],['AI 무료진단','/diagnosis'],['자주 묻는 질문','/faq'],['파트너 모집','/partner']]
  const own=isME?['내 페이지 관리','/me/editor#dashboard']:['내 홈페이지','/maker.html']
  topRoot.innerHTML=`<style>
  :host{all:initial;position:fixed;top:16px;left:50%;transform:translateX(-50%);display:block;width:min(1300px,calc(100% - 40px));z-index:48;font:650 14px/1.35 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.04em;color:#141d30}
@@ -29,7 +29,7 @@
  section{position:absolute;top:70px;left:0;width:min(392px,100%);padding:10px;max-height:calc(100dvh - 110px);overflow:auto;background:white;border-radius:24px;box-shadow:0 12px 50px #17294626}
  .row{position:relative;padding:13px 14px;border-radius:14px}.row:hover{background:#f2f6ff}.row>a{height:auto;justify-content:space-between;font-size:17px;font-weight:750;line-height:1.4}.row>a:after{content:"";position:absolute;inset:0;border-radius:inherit}
  .row em{font-style:normal;font-size:14px;font-weight:600;color:#5b6a85}.row p{display:flex;flex-wrap:wrap;gap:0 13px;margin:3px 0 0;font-size:14px;font-weight:500;line-height:1.5;color:#5b6a85}.row p a{position:relative;z-index:1;height:auto;padding:2px 0;font-weight:500}.row p a:hover{text-decoration:underline;text-underline-offset:3px}
- .few,footer{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px;padding:8px 14px 0;border-top:1px solid #e3eaf5}.few a{height:36px;font-weight:600;color:#33415a}.few a:hover{color:#205ef4}.few [data-m]{display:none}
+ .few,footer{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px;padding:8px 14px 0;border-top:1px solid #e3eaf5}.few{column-gap:13px}.few a{height:36px;font-weight:600;color:#33415a}.few a:hover{color:#205ef4}.few [data-m]{display:none}
  footer{padding-bottom:2px;color:#1754da}
  @media(max-width:850px){nav{gap:16px;padding-left:17px}.home{display:none}.apply{margin-left:auto;padding:0 15px}}
  @media(max-width:1040px){nav{gap:18px}}

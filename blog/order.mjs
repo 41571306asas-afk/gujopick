@@ -27,7 +27,6 @@ export const ORDER={
   "trade-law",
   "sample-oneroof",
   "sample-formal",
-  "sample-voids",
   "sample-inkroom",
   "sample-trio",
   "platform-first",

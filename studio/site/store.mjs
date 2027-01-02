@@ -34,6 +34,8 @@ import {mail} from '../../shop/mail.mjs'
 import {guest as talkGuest,talkOn} from '../talk.mjs'
 import {botFacts} from './bot.mjs'
 import {sealed} from './pay-clean.mjs'
+import {ticket,byKey,look,move,canGive,given,giving,shared} from './give.mjs'
+import {isPartner} from './partners.mjs'
 import {mode as payMode} from '../../pay/payple.mjs'
 // 운영에서 급히 꺼야 하면 환경변수 GP_TEMPLATES=disabled 로 두고 다시 배포한다. 작성한 내용은 남는다.
 export const siteOn=()=>!!preview||process.env.GP_TEMPLATES!=='disabled'
@@ -84,7 +86,7 @@ async function linkPhotos(u,id,row){
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:'',...(using.has(dataUrl)?{}:{old:true})}))];o.touched=new Date().toISOString();return {}})
 }
 const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
-export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o))})
+export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o)),...(giving(o)?{give:giving(o)}:{})})
 
 // 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
 // 견적 금액은 언제나 지금 공개하려는 시안에서 다시 구하므로, 결제 뒤 열리는 화면과 금액이 어긋나지 않는다.
@@ -118,14 +120,29 @@ function publishState(s,u,id,doc,now,{open=true}={}){
  record(s,u,o,!open?'서비스 · 홈페이지 결제 신청 준비':first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
  return o
 }
+// 내용(row)을 먼저 옮기고 목록(state)을 옮긴다. 중간에 끊기면 같은 링크로 다시 눌러 이어 간다.
+async function take(u,k,now){
+ const s=(await read()).value,o=byKey(s,k),id=o.receipt;must(o.uid!==u.id,'내가 만든 홈페이지입니다. 받을 사장님의 계정으로 로그인해 주세요.')
+ canGive(service(s,o),(await (await import('../../shop/orders.mjs')).shopDoc(id)))
+ const was=o.uid,old=(await read(rowId(id))).value;must(old?.draft,'홈페이지 내용을 찾을 수 없습니다.',404)
+ // 만든 사람의 다른 홈페이지도 쓰는 사진은 복사해 둔다. 어느 쪽이 지워져도 다른 쪽에 영향이 없다
+ const twins=old.uid===was?shared(s,o,keepPhotos({...old,live:null,history:[]})):[];must(twins.every(k=>/^img-/.test(k)),'만든 분의 다른 홈페이지와 함께 쓰는 영상이 있어 받을 수 없습니다. 만든 분에게 영상을 다시 올려 달라고 부탁해 주세요.')
+ const copy=new Map();for(const k of twins){const src=(await read(k)).value;if(!src)continue;const n='img-'+digest(u.id+'|'+randomUUID());await saveImage(n,src);copy.set(k,n)}
+ const {value:row}=await change(r=>{must(r?.draft&&(r.uid===was||r.uid===u.id),'홈페이지 내용을 찾을 수 없습니다.',404);if(copy.size)r=JSON.parse([...copy].reduce((t,[a,b])=>t.replaceAll(a,b),JSON.stringify(r)));r.uid=u.id;r.live=null;r.history=[];r.rev++;r.at=now;return {value:r}},rowId(id))
+ await change(s=>{move(s,u,k,keepPhotos(row),now,record);return {}})
+ return {id}
+}
 export async function siteAction(u,b){
  must(siteOn(),'홈페이지 편집기는 준비 중입니다.',404)
  const act=b.action.slice(5),now=new Date().toISOString()
  if(act==='catalog')return {templates:await catalog(),user:{role:u.role,email:u.email,shop:u.shopName||''}}
  if(act==='template'){const pkg=await getPackage(text(b.template,40));must(pkg,'견본을 다시 선택해 주세요.');return {pkg}}
+ // 넘겨받는 링크는 로그인하기 전에도 무엇인지 볼 수 있다
+ if(act==='look')return look(byKey((await read()).value,b.k),u)
  must(['customer','owner'].includes(u.role),'로그인 후 이용하세요.',403)
+ if(act==='take')return await take(u,text(b.k,60),now)
  if(act==='alerts')return await alertAction(u,b)
- if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o))}}
+ if(act==='list'){const s=(await read()).value;return {sites:s.orders.filter(o=>o.kind==='site'&&o.uid===u.id&&!o.expired).map(o=>card(s,o)),given:given(s,u.id),partner:await isPartner(u)}}
  // 참고 사이트 분석. 실패하면 이유를 그대로 돌려주고 아무것도 만들지 않는다.
  if(act==='refer'&&b.trace&&process.env.VERCEL_ENV==='preview'){const n=[];try{const r=await analyze(text(b.url,500),{note:x=>n.push(x)});return {...n[0],spec:r.spec,stats:r.stats}}catch(e){return {fail:e.code||'오류',...n[0]}}}
  if(act==='refer')return b.image?await referShot(u,(k=>{must(/^img-[a-f0-9]{64}$/.test(k),'화면 사진을 다시 올려 주세요.');return k})(b.image)):await refer(u,text(b.url,500))
@@ -214,6 +231,13 @@ export async function siteAction(u,b){
   await change(s=>{const o=own(s,u,id);o.tpl={id:r.draft.tpl.id,version:r.draft.tpl.version,title:r.draft.tpl.title};o.way=wayOf(r.draft,way);return {}})
   return {rev:r.rev,draft:r.draft,schema:r.value.schema||null,way:wayOf(r.draft,way)}
  }
+ // 사장님에게 넘기기: 링크 만들기(give), 거두기(keep). 새로 만들면 앞서 만든 링크는 쓸 수 없다.
+ if(act==='give'){
+  must(await isPartner(u),'파트너로 등록된 계정에서만 넘길 수 있습니다.',403)
+  canGive(service(state,site),(await (await import('../../shop/orders.mjs')).shopDoc(id)));const t=ticket(now)
+  await change(s=>{const o=own(s,u,id);canGive(service(s,o));o.give=t.give;return {}});return {k:t.k,until:t.give.until}
+ }
+ if(act==='keep'){await change(s=>{delete own(s,u,id).give;return {}});return {}}
  if(act==='remove'){
   must(!service(state,site)||['취소됨','완료'].includes(service(state,site).status),'게시한 홈페이지는 취소 처리한 뒤 삭제할 수 있습니다.')
   await change(s=>{const o=own(s,u,id);o.expired=true;o.wiped=true;o.photos=[];return {}})

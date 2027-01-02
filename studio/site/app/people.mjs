@@ -1,5 +1,5 @@
 // 총관리자 화면: 고객별 홈페이지. 누가 무엇을 만들었는지, 문의와 주문, 매출이 어떤지 보고, 그 고객의 관리 화면을 보기 전용으로 연다.
-import {$,$$,h,api as call} from './kit.mjs'
+import {$,$$,h,ask,toast,api as call} from './kit.mjs'
 import {DEMO,Q,sample} from './people-sample.mjs'
 import {label} from './shop.mjs'
 import {span} from '../price.mjs'
@@ -24,7 +24,7 @@ export async function peoplePage(app,bar){
  const draw=()=>{
   const q=find.trim().toLowerCase(),L=people.filter(p=>(!step||p.count[step])&&(!q||[p.email,...p.shops].join(' ').toLowerCase().includes(q)))
   $$('[data-s]',app).forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===step))
-  $('.ppl-l').innerHTML=L.map(p=>`<li><a href="#/person/${h(p.key)}"><span class="ppl-m"><b>${who(p)}</b><span>${h(p.shops.slice(0,3).join(', ')||'업체 이름 없음')}${p.shops.length>3?' 외 '+(p.shops.length-3)+'곳':''}</span><small>홈페이지 ${p.n}개 · 마지막 작업 ${ago(p.last)}</small>${p.sold.all||p.fee.all||p.fee.wait?`<small>${[p.sold.all?'고객 매출 '+won(p.sold.all):'',p.fee.all?'구조픽에 낸 돈 '+won(p.fee.all):'',p.fee.wait?'입금 대기 '+won(p.fee.wait):''].filter(Boolean).join(' · ')}</small>`:''}</span><span class="ppl-s">${Object.keys(STEP).filter(k=>p.count[k]).map(k=>chip(k,p.count[k]>1?p.count[k]:'')).join('')}</span></a></li>`).join('')||`<li class="ppl-0">${people.length?'찾는 고객이 없습니다.':'아직 홈페이지를 만든 고객이 없습니다.'}</li>`
+  $('.ppl-l').innerHTML=L.map(p=>`<li><a href="#/person/${h(p.key)}"><span class="ppl-m"><b>${who(p)}${p.partner?' <em class="ppl-c on">파트너</em>':''}</b><span>${h(p.shops.slice(0,3).join(', ')||'업체 이름 없음')}${p.shops.length>3?' 외 '+(p.shops.length-3)+'곳':''}</span><small>홈페이지 ${p.n}개 · 마지막 작업 ${ago(p.last)}</small>${p.sold.all||p.fee.all||p.fee.wait?`<small>${[p.sold.all?'고객 매출 '+won(p.sold.all):'',p.fee.all?'구조픽에 낸 돈 '+won(p.fee.all):'',p.fee.wait?'입금 대기 '+won(p.fee.wait):''].filter(Boolean).join(' · ')}</small>`:''}</span><span class="ppl-s">${Object.keys(STEP).filter(k=>p.count[k]).map(k=>chip(k,p.count[k]>1?p.count[k]:'')).join('')}</span></a></li>`).join('')||`<li class="ppl-0">${people.length?'찾는 고객이 없습니다.':'아직 홈페이지를 만든 고객이 없습니다.'}</li>`
  }
  draw();$('.tools input').oninput=e=>{find=e.target.value;draw()};$('.chips').onclick=e=>{const b=e.target.closest('[data-s]');if(b){step=b.dataset.s;draw()}}
 }
@@ -68,11 +68,15 @@ function moneyTab({shop,book,fee}){
 export async function personPage(app,bar,key,tab){
  let d;const now=location.hash;try{d=await api('own.person',{key})}catch(e){return fail(app,bar,e)}
  if(location.hash!==now)return;const {person:p,sites,fee,shop,book,logs}=d,fresh=sites.reduce((n,s)=>n+s.n.fresh,0),at=TABS.some(t=>t[0]===tab)?tab:'sites',t=shop.total,M=new Date(Date.now()+32400000).toISOString().slice(0,7),mon=shop.months.find(m=>m.month===M),near=book.wait.n+book.on.n+book.done.n
- app.innerHTML=bar('고객별 홈페이지')+`<main class="page ppl one">${NOTE}<p class="ppl-b"><a href="#/people">← 고객 목록</a></p><h1>${who(p)}</h1><p>처음 만든 날 ${day(p.first)} · 마지막 작업 ${ago(p.last)} · 문의 알림 받는 기기 ${p.bells}대</p>
- ${sites.every(s=>s.shut)?'':`<p class="ppl-go"><a class="btnlike" href="/maker.html${Q}#/boss/${h(key)}">사장님 관리페이지 보기</a></p>`}
+ app.innerHTML=bar('고객별 홈페이지')+`<main class="page ppl one">${NOTE}<p class="ppl-b"><a href="#/people">← 고객 목록</a></p><h1>${who(p)}${p.partner?' <em class="ppl-c on">파트너</em>':''}</h1><p>처음 만든 날 ${day(p.first)} · 마지막 작업 ${ago(p.last)} · 문의 알림 받는 기기 ${p.bells}대</p>
+ ${sites.every(s=>s.shut)?'':`<p class="ppl-go"><a class="btnlike" href="/maker.html${Q}#/boss/${h(key)}">사장님 관리페이지 보기</a> <button type="button" class="btnlike sub" data-mate>${p.partner?'파트너에서 빼기':'파트너로 정하기'}</button></p>`}
  ${cards([['고객 매출 이번 달',won(mon?mon.gross-mon.refunds:0),'누적 '+won(t.gross-t.refunds)],['주문',num(t.orders)+'건',t.claims?'취소·반품 요청 '+num(t.claims)+'건':t.todo?'처리할 주문 '+num(t.todo)+'건':near?'날짜 예약 '+num(near)+'건':''],['새 문의',num(fresh)+'건'],['구조픽에 낸 돈',won(fee.all),fee.wait?'입금 대기 '+won(fee.wait):'']])}
  <nav class="ppl-n" aria-label="고객 정보">${TABS.map(([k,l])=>`<a href="#/person/${h(key)}/${k}" ${k===at?'aria-current="page"':''}>${l}${k==='leads'&&fresh?`<em aria-label="새 문의 ${fresh}건">${fresh}</em>`:''}</a>`).join('')}</nav><section class="ppl-v"><p class="ppl-0">불러오는 중입니다.</p></section>
  ${logs.length?`<details class="ppl-g"><summary>관리자가 열어 본 기록</summary><ul>${logs.map(x=>`<li>${time(x.at)} · ${x.what==='leads'?'문의함':x.what==='trade'?'주문·예약':x.what==='home'?'사장님 관리페이지':'관리 화면'}${x.shop?' · '+h(x.shop):''}</li>`).join('')}</ul></details>`:''}</main>`
+ $('[data-mate]',app)?.addEventListener('click',async e=>{
+  const on=!p.partner,b=e.target;if(!await ask(on?'이 고객을 파트너로 정할까요?':'파트너에서 뺄까요?',on?'이 계정에 사장님에게 넘기기 단추가 나타나요. 만든 홈페이지를 링크로 다른 계정에 넘길 수 있습니다.':'넘기기 단추가 사라져요. 이미 넘긴 홈페이지는 그대로입니다.',on?'파트너로 정하기':'빼기'))return
+  b.disabled=true;try{await api('own.partner',{key,on});toast(on?'파트너로 정했습니다.':'파트너에서 뺐습니다.');if(DEMO){p.partner=on;b.textContent=on?'파트너에서 빼기':'파트너로 정하기';b.disabled=false}else personPage(app,bar,key,tab)}catch(x){b.disabled=false;toast(x.message)}
+ })
  const box=$('.ppl-v');let html;try{html=await ({sites:sitesTab,leads:leadsTab,orders:ordersTab,money:moneyTab})[at](d,key)}catch(e){html=none(h(e.message))}
  if(box.isConnected)box.innerHTML=html
 }

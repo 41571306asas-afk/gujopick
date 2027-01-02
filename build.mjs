@@ -620,6 +620,7 @@ if(process.env.VERCEL_ENV==='preview'){
  execFileSync(process.execPath,['--no-warnings','studio/site/bot-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/lang-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/people-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
+ execFileSync(process.execPath,['--no-warnings','studio/site/give-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','studio/site/renew-test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
  execFileSync(process.execPath,['--no-warnings','originals/auto/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
@@ -637,6 +638,7 @@ if(process.env.VERCEL_ENV==='preview'){
 {const {installSamples}=await import('./shop/samples.mjs');installSamples('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','shop/test.mjs'],{env:{PATH:process.env.PATH},stdio:'inherit'})
 {const {installHub}=await import('./hub/build.mjs');installHub('public')}
+{const {installPartner}=await import('./partner/build.mjs');installPartner('public')}
 if(process.env.VERCEL_ENV==='preview')execFileSync(process.execPath,['--no-warnings','hub/store-check.mjs'],{stdio:'inherit',timeout:120000}) // 진짜 저장소가 시험용과 똑같이 움직이는지
 await import('./admin/install.mjs')
 await import('./my/install.mjs')

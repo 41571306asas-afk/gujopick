@@ -62,6 +62,10 @@
       "destination": "/platform.html"
     },
     {
+      "source": "/partner",
+      "destination": "/partner.html"
+    },
+    {
       "source": "/platform/demo",
       "destination": "/platform/demo/index.html"
     },
@@ -3497,6 +3501,31 @@
     {
       "source": "/services/:slug.html",
       "destination": "/services/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/samples/voids",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/samples/voids/",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/samples/voids/index.html",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/examples/voids",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/examples/voids.html",
+      "destination": "/examples",
       "permanent": true
     },
     {
