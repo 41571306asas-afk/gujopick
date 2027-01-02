@@ -14,12 +14,15 @@ const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+paths[n]+'
 // 유입 경로 이름. 앞의 여덟 곳은 링크를 보낼 때 고를 수 있다(링크 끝에 붙는 글자).
 const ways={kakao:['카카오톡','chat','k'],sms:['문자','msg','m'],instagram:['인스타그램','photo','i'],blog:['블로그','pen','b'],daangn:['당근','pin','d'],cafe:['카페','cup','c'],qr:['QR·명함','qr','q'],email:['이메일','mail','e'],naver:['네이버 검색','find'],google:['구글 검색','find'],daum:['다음','find'],youtube:['유튜브','play'],threads:['스레드','chat'],facebook:['페이스북','people'],band:['밴드','people'],web:['다른 사이트','globe'],direct:['경로 확인 안 됨','link'],phone:['전화번호로 연결','phone'],manual:['직접 지정','person']}
 const way=(s,host)=>(['web','blog','cafe'].includes(s)&&host?(s==='web'?'':ways[s][0]+' ')+host:(ways[s]||ways.web)[0])
-let me,tab,person='',range='now',own={},picked='kakao',timer,part2='deals',only='all'
+let me,turn=0,tab,person='',range='now',own={},picked='kakao',timer,part2='deals',only='all'
 const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('on'),2600)}
 async function call(op,p={}){const r=await fetch('/api/tm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,p})});return [r.ok,await r.json()]}
 const tm=async(op,p)=>{const [ok,d]=await call(op,p);if(!ok||d.error)throw Error(d.error||'요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.');return d}
+// 불러오는 사이에 다른 화면으로 옮겼으면 늦게 온 답은 버린다
+const reads=/^(customers|leads|sources|ledger|qr|partner\.(board|report))$/,fresh=()=>{const a=$('#box'),b=a.cloneNode(false);a.replaceWith(b);return b}
 async function api(op,p){
- const [ok,d]=await call('sales.'+op,p)
+ const now=turn,[ok,d]=await call('sales.'+op,p)
+ if(now!==turn&&reads.test(op))throw Error('')
  if(d.auth===false){login();throw Error('')}
  if(!ok||d.error)throw Error(d.error||'요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.')
  return d
@@ -86,6 +89,7 @@ async function load(){
 async function open(t,p=''){tab=t;person=p;history.pushState(null,'','#'+t+(p?'/'+p:''));await draw();scrollTo(0,0)}
 addEventListener('popstate',()=>{if(!me)return;[tab,person='']=location.hash.slice(1).split('/');if(!tabs().some(t=>t[0]===tab))[tab,person]=[me.owner?'staff':'home',''];if(dlg.open)dlg.close();run(draw)()})
 async function draw(){
+ turn++
  if(me.owner){
   if(!['staff','partner'].includes(tab))person=''
   const go=t=>()=>run(()=>open(t))()
@@ -384,7 +388,7 @@ async function mate(id){
  on('#back',()=>open('partner'));$('#cp')&&on('#cp',async()=>{await navigator.clipboard.writeText('https://'+url);say('링크를 복사했습니다')})
  const paint=async()=>{
   for(const b of all('[data-seg]'))b.setAttribute('aria-pressed',b.dataset.seg===part2)
-  const box=$('#box');if(part2==='deals'||part2==='who')return deals(box,id,n,part2)
+  const box=fresh();if(part2==='deals'||part2==='who')return deals(box,id,n,part2)
   if(part2==='pay'){box.innerHTML=card('정산 '+mine.length+'번',mine.length?payRows(mine,by,false):none('doc','첫 정산서는 '+said(n.payday)+'에 만들어집니다'));return bindPays(mine,by)}
   box.innerHTML=card('정보',lines([['구분',p.kind==='biz'?'사업자, '+esc(p.biz_name)+' '+bizNo(p.biz_no):'개인'],['연락처',phone(p.phone)],['이메일',esc(p.email||'탈퇴한 계정')],['계좌',bank(p)],['전용 링크',n.link?esc(url):'꺼짐'],['링크 클릭',num(n.clicks)+'회'],['가입한 손님',num(n.joined)+'명'],['세금',p.kind==='biz'?'떼지 않음':String(Math.round(n.percent*10)/10)+'%'],['지금까지 보낸 돈',won(n.paidOut)],['등록한 날',day(local(p.agreed||p.made))]])+'<div class="btns" style="margin-top:16px">'+(p.kind==='biz'?'':btn('세율 바꾸기','data-k="tax"','g'))+(p.state==='on'?btn('파트너 종료','data-k="off"','g'):btn('다시 시작','data-k="on"','g'))+'</div>')
   on('[data-k]',c=>{
@@ -402,9 +406,9 @@ async function worker(s){
  on('#back',()=>open('staff'));$('#tm').onclick=()=>location.assign('/tm.html?staff='+encodeURIComponent(s.id))
  const paint=async()=>{
   for(const b of all('[data-seg]'))b.setAttribute('aria-pressed',b.dataset.seg===at)
-  const box=$('#box'),mine=me.statements.filter(x=>x.staff===s.id)
+  const box=fresh(),mine=me.statements.filter(x=>x.staff===s.id)
   if(at==='deals')await deals(box,s.id,s);else if(at==='ledger')await ledger(box,s,{staff:s.id});else if(at==='source')await sources(box,s,{staff:s.id})
-  else if(at==='who'){const {rows,guests:g}=await api('customers',{staff:s.id});box.innerHTML=guests(g)+card('유치 고객 '+rows.length+'명',people(rows));bindPeople(rows,app)}
+  else if(at==='who'){const {rows,guests:g}=await api('customers',{staff:s.id});box.innerHTML=guests(g)+card('유치 고객 '+rows.length+'명',people(rows));bindPeople(rows,box)}
   else{box.innerHTML=card('',mine.length?'<div class="rows">'+mine.map(x=>sheetRow(x,{on:'data-sheet="'+x.id+'"'})).join('')+'</div>':none('doc','아직 정산서가 없습니다'));on('[data-sheet]',b=>sheet(Number(b.dataset.sheet)))}
  }
  on('[data-seg]',async b=>{at=b.dataset.seg;await paint()});await paint()
