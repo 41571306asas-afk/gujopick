@@ -25,6 +25,7 @@ export const ORDER={
   "trade-academy",
   "sample-brush",
   "trade-law",
+  "sample-oneroof",
   "sample-formal",
   "sample-voids",
   "sample-inkroom",
