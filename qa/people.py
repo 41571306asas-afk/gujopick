@@ -66,7 +66,7 @@ with sync_playwright() as p:
             acts={(x.get('action'),x.get('do')) for x in sent};ok(N+'서버에는 읽기만 부탁함',acts<={('own.leads',None),('own.see','version'),('own.see','stats'),('own.see','qr'),('site.template',None),('site.catalog',None)},acts);ok(N+'이 기기에 고객 내용을 남기지 않음',not g.evaluate("Object.keys(localStorage).filter(k=>/see-/.test(k)).length"))
             g.locator('.bar a.ic').click();g.wait_for_selector('.ppl-a');ok(N+'뒤로 누르면 고객별 화면','#/person/' in g.url,g.url)
         # 사장님 관리페이지: 고객이 로그인해서 보는 화면과 글자가 같고, 무엇을 눌러도 바뀌지 않는다
-        CL=lambda t:[x for x in t.split('\n') if x.strip() and '남음' not in x and '뒤에 닫힙니다' not in x]
+        CL=lambda t:[x for x in t.split('\n') if x.strip() and '남음' not in x and '뒤에 닫힙니다' not in x and x.strip()!='주소 바꾸기'] # 대표가 볼 때는 바꾸기 단추가 없다
         def see(x):x.wait_for_selector('.dk-body>*');x.wait_for_function("()=>{const b=document.querySelector('.dk-body');return b&&!/불러오는 중/.test(b.innerText)}");x.wait_for_timeout(350)
         cu.set_viewport_size(k['viewport']);g.locator('.ppl-go a').click();see(g);ok(mode+' 누구 화면인지 표시',mail in g.inner_text('.trying'));base=g.url.split('#')[1].split('/')[2];sent.clear()
         for v in ('','/orders','/goods','/leads','/money','/visits','/set'):
