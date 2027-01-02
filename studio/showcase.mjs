@@ -102,7 +102,7 @@ export const FRONT=[
  ['헬스장','#3a2806',['plates','floors','gym']],
  ['네일샵','#8a4b52',['tint','nail','tone']],
  ['세탁소','#155a62',['spin','wipe','crew']],
- ['사진관','#23262e',['snap','cutcut','swipeup']]
+ ['사진관','#23262e',['trio','formal','snap']]
 ]
 export const FRONT_SEATS=3
 // 견본 첫 화면을 찍은 넓은 그림. 만들기 화면의 목록과 같은 파일이다.

@@ -63,11 +63,13 @@ async function route(){
  if(page==='settle')return openSettle(app,{bar})
  if(page==='new'){
   // 메인 화면에서 업종이나 주소를 적고 온 경우: #/new/trade/미용실, #/new/sample/카페, #/new/url/it49.kr, #/new/<견본 번호>. 업종을 적고 왔으면 바로 디자인을, 주소를 적고 왔으면 바로 분석을 시작한다.
-  const said=(()=>{try{return decodeURIComponent(more.join('/'))}catch{return ''}})().trim().slice(0,id==='url'?300:40)
+  // 뜻이 여럿인 업종은 메인에서 고른 뜻을 물결표 뒤에 붙여 온다: 스튜디오~pack:studio
+  const open=a=>{let v='';try{v=decodeURIComponent(a.join('/'))}catch{}const m=/~((?:pack|kind|word):[^~]{1,40})$/.exec(v);return [(m?v.slice(0,m.index):v).trim(),m?m[1]:'']}
+  const [whole,mean]=open(more),said=whole.slice(0,id==='url'?300:40)
   if(id){W=blank();at=''
    if(id==='url'){W.way='url';W.url=said;W.step='url';W.go=said?'url':''}
-   else if(id==='pick'){const v=(()=>{try{return decodeURIComponent(more.slice(1).join('/'))}catch{return ''}})().trim().slice(0,40),x=templates.find(x=>x.id===more[0]&&x.engine===2);W.industry=v;if(x)W.tpl=x.id;if(v)W.go=x?'pick':'trade'} // 메인에서 디자인을 고르고 왔으면 업종과 함께 가져와 바로 가게 이름을 묻는다
-   else if(id==='trade'||id==='sample'){W.industry=said;if(said)W.go='trade';else if(id==='sample')at='designs'}
+   else if(id==='pick'){const v=open(more.slice(1))[0].slice(0,40),x=templates.find(x=>x.id===more[0]&&x.engine===2);W.industry=v;W.choice=mean;if(x)W.tpl=x.id;if(v)W.go=x?'pick':'trade'} // 메인에서 디자인을 고르고 왔으면 업종과 함께 가져와 바로 가게 이름을 묻는다
+   else if(id==='trade'||id==='sample'){W.industry=said;W.choice=mean;if(said)W.go='trade';else if(id==='sample')at='designs'}
    else{const t=templates.find(t=>t.id===id&&t.engine===2),old=await backW();if(t)try{W.pkg=await pkgOf(t.id);W.tpl=t.id;W.industry=old?.industry||'';W.step='trade'}catch{}}
    history.replaceState(null,'','#/new')
   }else if(!W)W=await backW()||blank()
