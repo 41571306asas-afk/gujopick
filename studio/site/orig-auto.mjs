@@ -44,7 +44,7 @@ export function lexicon(p,label){
 }
 const INFO=/\{(shop|shopHead|shopInitial|shopSecond|shopTail|shopA|shopB|owner|registration|phone|email|address|hours|closed|slogan|intro|tel)(\|[가-힣]{1,2})?\}/g
 // 업체 정보 자리를 남겨 두고 업종 낱말만 채운다.
-export function pour(v,W){const keep=[];const x=String(v).replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`);const y=fill(x,Object.fromEntries(Object.entries(W).map(([k,s])=>[k,typeof s==='string'?s.replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`):s])));return y.replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[i])}
+export function pour(v,W){const keep=[];const x=String(v).replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`);const y=fill(x,Object.fromEntries(Object.entries(W).map(([k,s])=>[k,typeof s==='string'?s.replace(INFO,m=>`\u0001${keep.push(m)-1}\u0002`):s])));return y.replace(/보기 (?:먼저 |다시 )?보기/g,'보기').replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[i])}
 // 금액이 정해지지 않은 업종에서는 금액을 계산해 준다는 말 대신 상담을 안내한다.
 const FREE=[[/^(\S+ )?(예상 )?금액 계산기$/,'상담 신청서'],[/^예상 금액 계산$/,'상담 신청'],[/^(예상 )?금액 (보기|살펴보기|계산하기)$/,'상담 신청하기'],[/로 (계산하기|견적 보기)/g,'로 상담하기'],[/^날짜 골라 금액 보기$/,'날짜 골라 상담하기'],[/^날짜를 고르면,?\n(예상 )?금액이 바로 \S+$/,'편한 날짜를\n알려 주세요'],[/^표에 적으면\n금액이 나옵니다$/,'표에 적으면\n상담을 준비합니다'],[/계산기에 바로 반영됩니다/g,'신청서에 바로 담깁니다'],[/[^.\n]*(금액|총액|합계)[^.\n]*(계산|비교|반영|바뀝|보입|나옵|확인해 보|표시)[^.\n]*\.?/g,'고른 내용으로 상담을 준비합니다.']]
 export const noPrice=v=>FREE.reduce((x,[a,b])=>x.replace(a,b),v)
