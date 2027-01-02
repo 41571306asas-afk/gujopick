@@ -81,7 +81,7 @@ export const money={
  // ---- 사장의 도메인. 확인과 연결은 고객 홈페이지와 같은 방식을 쓴다
  async domain({h,st,owner,p}){
   need(owner,'플랫폼 주인만 할 수 있어요.',403);need(st.paid,'구매한 뒤에 도메인을 연결할 수 있어요.',409);need(p.off||domainReady(),'도메인 연결은 아직 준비하고 있어요.',409)
-  if(p.off){await run('_',async db=>{if(h.host)await db.del('hosts',h.host)});return editHub(h.id,x=>{delete x.host;delete x.hostWait}).then(()=>({ok:true}))}
+  if(p.off){await run('_',async db=>{if(h.dom)await db.del('hosts',h.dom)});return editHub(h.id,x=>{delete x.host;delete x.hostWait}).then(()=>({ok:true}))}
   if(p.host){const host=String(p.host).trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');need(host.length<250&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)&&!/(^|\.)(gujopick\.com|gujo\.me|vercel\.app|localhost|local|internal)$/.test(host),'가지고 있는 도메인을 적어 주세요. 예: mychak.kr');const x=await editHub(h.id,x=>{x.hostWait={host,token:x.hostWait?.host===host?x.hostWait.token:crypto.randomUUID()}});return x.hostWait}
   need(h.hostWait,'먼저 도메인을 적어 주세요.',409);const {connectDomain}=await import('../studio/domains.mjs'),{host}=h.hostWait
   await run('_',async db=>{const t=await db.get('hosts',host);need(!t||t.hub===h.id,'이미 다른 플랫폼이 쓰는 도메인이에요.',409)});await connectDomain({custom:{...h.hostWait,active:false},status:'정식 운영',paid:true,test:st.test}).catch(status)

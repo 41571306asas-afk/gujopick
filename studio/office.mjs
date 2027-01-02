@@ -2,6 +2,7 @@
 // 휴대폰 알림은 켜 둔 기기에만 가므로 이메일을 함께 보낸다. 보내지 못해도 접수와 처리는 그대로 끝난다.
 import {mail} from '../shop/mail.mjs'
 import {preview} from './database.mjs'
+import {homeUrl} from './site/address.mjs'
 export const officeMail=()=>process.env.GP_ALERT_MAIL||process.env.NOTIFY_EMAIL||'isk7136@nate.com'
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원',HOME='https://gujo.me'
 const now=t=>Date.now()-Date.parse(t||0)<90000 // 방금 일어난 일만 알린다. 같은 단추를 다시 눌러도 메일이 또 가지 않는다
@@ -19,7 +20,7 @@ export async function tellOffice({subject,lines,url,label='관리자에서 보�
  subject='[구조픽] '+subject;const m={to:officeMail(),shop:'구조픽',subject,lines,link:HOME+url,label,reply,kind:'office',files}
  const ok=await mail(m).catch(()=>false)||await spare(subject,lines,files);if(!ok&&!preview)console.warn('office mail failed');return ok
 }
-export const tellCustomer=({to,subject,lines,url,label='열어 보기',kind='service'})=>mail({to,shop:'구조픽',subject,lines,link:HOME+url,label,kind}).catch(()=>false)
+export const tellCustomer=({to,subject,lines,url,label='열어 보기',kind='service'})=>mail({to,shop:'구조픽',subject,lines,link:/^https:/.test(url)?url:HOME+url,label,kind}).catch(()=>false)
 
 // 상담신청과 수정 요청(api/account.js)
 export const inquiryMail=(p,receipt)=>tellOffice({subject:'새 상담신청 · '+(p.shop||p.shopName||p.name||''),reply:p.email,url:'/#/admin',lines:[
@@ -39,7 +40,7 @@ export async function projectMail(o,action,admin,text=''){
  }
  if(admin&&action==='paid'&&o.email){
   const open=o.publicKey&&(o.site||o.profile)
-  return tellCustomer({to:o.email,subject:'입금을 확인했습니다 · '+(o.shop||'구조픽'),url:open?'/site/'+o.publicKey:'/projects.html',label:open?'홈페이지 열기':'신청 내역 보기',lines:[
+  return tellCustomer({to:o.email,subject:'입금을 확인했습니다 · '+(o.shop||'구조픽'),url:open?homeUrl(o)||'/site/'+o.publicKey:'/projects.html',label:open?'홈페이지 열기':'신청 내역 보기',lines:[
    won(o.quote?.price)+' 입금을 확인했습니다. 고맙습니다.',open?'홈페이지가 정식으로 열렸습니다. 손님에게 아래 주소를 알려 주세요.':'이제 제작을 시작합니다. 진행 상황은 신청 내역에서 볼 수 있습니다.','접수번호: '+o.receipt]})
  }
  return false

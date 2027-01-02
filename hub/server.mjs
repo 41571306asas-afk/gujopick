@@ -11,6 +11,7 @@ import * as r2 from '../studio/r2.mjs'
 import {mail,isMail} from '../shop/mail.mjs'
 import * as biz from './biz.mjs'
 import {domainReady} from '../studio/domains.mjs'
+import {idOf,subHost,taken} from '../studio/site/address.mjs'
 import * as pics from '../shop/pics.mjs'
 import {bizOk,makeCore,shape,No,PIC,clean,dayOf,cleanCustom} from './app/core.js'
 import {KINDS} from './app/kinds.js'
@@ -27,17 +28,22 @@ export const slugOk=v=>!slugWhy(v)
 // 서버가 저장한 사진과 우리가 넣어 둔 그림만 받는다
 PIC.ok=s=>/^\/api\/hub\?pic=[a-f0-9]{32}$/.test(s)||/^paper:[a-z0-9]{10,30}$/.test(s)||/^img\/[\w/-]{1,40}\.webp$/.test(s)
 export const BASE=preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me'
-export const bossUrl=(h,to='',shut=false)=>BASE+'/app/'+encodeURIComponent(h.slug)+(h.host||shut?'?boss=1':'')+'#adm-'+to // 운영 화면은 구조픽 로그인이 있는 gujo.me 에서만 열린다
-export const urlOf=h=>h.host?'https://'+h.host+'/':BASE+'/app/'+encodeURIComponent(h.slug)
+// 손님이 들어오는 주소: 연결한 도메인, 없으면 이름.gujo.me. 저장된 플랫폼의 host 는 직접 연결한 도메인뿐이라, 찾아 준 플랫폼(dress)에는 dom 에 그것을 따로 적는다
+const hostOf=h=>h.host||subHost(h.slug),dress=h=>h&&{...h,host:hostOf(h),dom:h.host||''}
+export const bossUrl=(h,to='',shut=false)=>BASE+'/app/'+encodeURIComponent(h.slug)+(hostOf(h)||shut?'?boss=1':'')+'#adm-'+to // 운영 화면은 구조픽 로그인이 있는 gujo.me 에서만 열린다
+export const urlOf=h=>hostOf(h)?'https://'+hostOf(h)+'/':BASE+'/app/'+encodeURIComponent(h.slug)
 
 // ---- 플랫폼 찾기. 같은 서버가 잠깐 기억해 두고, 꾸민 값과 상태는 짧게만 믿는다
 const cache=new Map(),memo=async(k,ms,f)=>{const c=cache.get(k);if(c&&c.until>Date.now())return c.v;const v=await f();cache.set(k,{v,until:Date.now()+ms});if(cache.size>2000)cache.delete(cache.keys().next().value);return v}
 export const forget=()=>cache.clear()
 const reg=fn=>run('_',fn).then(x=>x.r)
 export async function find(name,host){
- return memo('hub|'+(host||'')+'|'+name,15000,()=>reg(async db=>{const row=host?await db.get('hosts',host):await db.get('slugs',String(name||'').toLowerCase());return row?db.get('hubs',row.hub):null}))
+ return memo('hub|'+(host||'')+'|'+name,15000,()=>reg(async db=>{const a=idOf(host),row=host&&!a?await db.get('hosts',host):await db.get('slugs',a||String(name||'').toLowerCase());return row?dress(await db.get('hubs',row.hub)):null}))
 }
-export const hubById=id=>reg(db=>db.get('hubs',id))
+export const hubById=id=>reg(async db=>dress(await db.get('hubs',id)))
+// 고객 홈페이지가 주소를 정할 때, 웹플랫폼이 쓰는 이름인지
+export const slugUsed=async a=>!!await reg(db=>db.get('slugs',a))
+export const siteUsed=async a=>taken((await read()).value,a)
 export const editHub=(id,fn)=>reg(async db=>{const h=await db.get('hubs',id);need(h,'플랫폼을 찾을 수 없어요.',404);await fn(h,db);await db.put('hubs',h);return h}).then(h=>{forget();return h})
 // 열려 있는지는 구조픽 주문이 정한다: 무료로 여는 하루 동안과 결제한 뒤
 export async function stateOf(h){
@@ -166,7 +172,7 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  if(op==='paper'){need(c.admin,'운영자만 볼 수 있어요.',403);const {r}=await run(h.id,db=>db.get('papers',String(p.id||'').replace('paper:','')));need(r,'서류를 찾을 수 없어요.',404);return {src:'data:image/webp;base64,'+r.d}}
  if(op==='staff'){need(owner,'플랫폼 주인만 할 수 있어요.',403);if(p.email){const m=await byEmail(h,mailOf(p.email));need(m,'이 플랫폼에 먼저 가입한 이메일이어야 해요.',404);await run(h.id,async db=>{const x=await conf(db),l=(x.staff||[]).filter(i=>i!==m.id);await db.put('conf',{...x,id:'main',staff:p.off?l:[...l,m.id].slice(0,20)})})}const {r}=await run(h.id,async db=>(await Promise.all(((await conf(db)).staff||[]).map(i=>db.get('members',i)))).filter(Boolean).map(m=>({name:m.name,email:m.email})));return r}
  if(op==='sns'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const S=await import('../shop/social.mjs'),id='hub-'+h.id;if(p.provider){need(st.paid||['remove','off'].includes(p.act),'구매해서 게시한 뒤에 우리 키를 넣을 수 있어요. 그전에는 구조픽 키로 로그인돼요.',409);await S.saveKey(id,p)}return {keys:await S.keysShown(id),ways:await S.ways(id)}} // 이 플랫폼에만 쓰는 간편 로그인 키. 무료로 여는 동안과 키가 없을 때는 구조픽 공통 키로 나온다
- if(op==='slug'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const to=slugOf(p.slug),why=slugWhy(to);need(!why,why);await reg(async db=>{need(!(await db.get('slugs',to)),'이미 쓰는 주소예요.',409);const x=await db.get('hubs',h.id);await db.put('slugs',{id:to,hub:h.id,at:Date.now()});x.slug=to;await db.put('hubs',x)});forget();return {slug:to}} // 예전 주소도 계속 이 플랫폼으로 열린다
+ if(op==='slug'){need(owner,'플랫폼 주인만 할 수 있어요.',403);const to=slugOf(p.slug),why=slugWhy(to);need(!why,why);need(!await siteUsed(to),'이미 쓰는 주소예요.',409);await reg(async db=>{need(!(await db.get('slugs',to)),'이미 쓰는 주소예요.',409);const x=await db.get('hubs',h.id);await db.put('slugs',{id:to,hub:h.id,at:Date.now()});x.slug=to;await db.put('hubs',x)});forget();return {slug:to}} // 예전 주소도 계속 이 플랫폼으로 열린다
  const {money}=await import('./pay.mjs');if(op==='buy')return (await import('./make.mjs')).buy({h,u,p});if(op==='dues')return (await import('./make.mjs')).dues({h,u});if(Object.hasOwn(money,op))return money[op]({h,st,c,me,s,req,owner,p,u})
  if(op==='space'){need(c.admin,'운영자만 볼 수 있어요.',403);return room(h)}
  if(op==='ntsAgain'){need(c.admin,'운영자만 할 수 있어요.',403);need(biz.on(),'국세청 조회가 아직 켜지지 않았어요.',409);await limit(h.id,'nts|admin',200);const {r:v}=await run(h.id,db=>db.get('vendors',String(p.id||'')));need(v,'찾을 수 없는 업체예요.',404);let x;try{x=await biz.look(v.biz,{ceo:v.ceo,open:v.openDay})}catch{need(false,'국세청이 지금 답하지 않아요. 잠시 뒤에 다시 해 주세요.',409)}return act(h,'ntsSet',{sys:true},{id:v.id,nts:x})}
@@ -175,7 +181,7 @@ async function one({req,res,h,as,st,me,s,boss,owner,u},op,p){
  const out=await act(h,op,c,p)
  if(op==='confSet'){if(p.custom)await editHub(h.id,x=>{const k=cleanCustom(p.custom);x.name=k.name||KINDS[h.kind].name;x.desc=k.desc||'';x.icon=k.icon?.src||k.logo?.src||''});return {...out,staff:undefined}}
  if(op==='cancel'||op==='judge')return (await import('./pay.mjs')).giveBack(h,out,c)
- if(op==='boot')return {...out,conf:{...out.conf,custom:s.custom||null,files:filesOn(),nts:biz.on(),...(c.admin?{invite:s.invite||'',bank:s.info?.bank||null}:{})},site:{name:h.name,slug:h.slug,url:urlOf(h),kind:h.kind,paid:st.paid,open:st.open,until:st.until,...(c.admin?{receipt:h.receipt,owner,status:st.status,dom:domainReady(),host:h.host||'',hostWait:h.hostWait||null}:{})}}
+ if(op==='boot')return {...out,conf:{...out.conf,custom:s.custom||null,files:filesOn(),nts:biz.on(),...(c.admin?{invite:s.invite||'',bank:s.info?.bank||null}:{})},site:{name:h.name,slug:h.slug,url:urlOf(h),kind:h.kind,paid:st.paid,open:st.open,until:st.until,...(c.admin?{receipt:h.receipt,owner,status:st.status,dom:domainReady(),host:h.dom||'',hostWait:h.hostWait||null}:{})}}
  return out
 }
 export async function api(req,res){

@@ -24,6 +24,7 @@ import {talkOn} from './talk.mjs'
 import {kick} from './r2-photos.mjs'
 import {planOf} from './site/plans.mjs'
 import {filmFile} from './site/film.mjs'
+import {homeUrl} from './site/address.mjs'
 const h=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function live(o,at=Date.now()){
  return !!(o?.trial&&o.design&&o.status!=='취소됨'&&!expired(o,at)&&(o.paid||Date.parse(o.trial.end)>at))
@@ -43,7 +44,12 @@ export async function serveTrial(req,res,read,find){
  const closed=()=>res.status(410).send(notice('지금은 공개하지 않는 홈페이지예요','홈페이지 주인이라면 로그인해서 내용을 고치거나 결제할 수 있어요. 결제를 확인하면 이 주소 그대로 다시 열려요.',o.site?'/maker.html#/':'/projects.html'))
  if(!live(o))return closed()
  const active=o.profile&&o.paid&&!o.test
- const canonical=active?(o.custom?.active?'https://'+o.custom.host+'/':'https://gujo.me/site/'+o.publicKey):''
+ const home=homeUrl(o),canonical=active?home||'https://gujo.me/site/'+o.publicKey:''
+ // 아이디.gujo.me 나 내 도메인이 있으면 예전 주소로 온 사람도 그 주소로 모은다. 어디서 왔는지 세는 from 과 고른 언어는 그대로 넘긴다
+ if(home&&!req.query.asset&&req.query.map!=='1'&&(!host||'https://'+host+'/'!==home)){
+  const q=new URLSearchParams(['from','lang'].filter(k=>typeof req.query[k]==='string').map(k=>[k,req.query[k].slice(0,30)])).toString()
+  res.setHeader('Location',home+(q?'?'+q:''));return res.status(302).end()
+ }
  if(req.query.asset){
   res.setHeader('Access-Control-Allow-Origin','*')
   const slot=req.query.asset

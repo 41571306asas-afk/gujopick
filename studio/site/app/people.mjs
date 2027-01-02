@@ -34,7 +34,7 @@ const badge=(t,c='')=>`<span class="ppl-c ${c}">${t}</span>`
 const BOOK={requested:['확정 기다림','wait'],confirmed:['예약 확정','on'],completed:['이용 완료','on'],cancelled:['취소','off']}
 const none=t=>`<p class="ppl-0">${t}</p>`
 function sitesTab({sites}){
- const link=o=>o?.open&&(o.domain||o.publicKey||o.key)&&(o.domain?'https://'+o.domain+'/':'/site/'+(o.publicKey||o.key)),left=o=>o?.open&&!o.paid&&o.until?' · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음':''
+ const link=o=>o?.open&&(o.domain||o.publicKey||o.key)&&(o.url||'/site/'+(o.publicKey||o.key)),left=o=>o?.open&&!o.paid&&o.until?' · '+span(Date.parse(o.until)-Date.parse(o.now))+' 남음':''
  return sites.map(s=>{const L=link(s.order);return `<article class="ppl-a"><header><h2>${h(s.shop||'이름 없는 홈페이지')}</h2>${chip(s.step)}</header><p>${h(s.industry)} · ${h(s.tpl.title)} · ${won(s.order?.price||s.price)}${left(s.order)}</p>
  <dl><div><dt>방문 7일</dt><dd>${num(s.n.v7)}</dd></div><div><dt>방문 30일</dt><dd>${num(s.n.v30)}</dd></div><div><dt>전화 누름 30일</dt><dd>${num(s.n.c30)}</dd></div><div><dt>문의 30일</dt><dd>${num(s.n.l30)}${s.n.fresh?`<small>새 문의 ${s.n.fresh}</small>`:''}</dd></div></dl>
  <small>만든 날 ${day(s.date)} · 마지막 작업 ${ago(s.touched||s.date)} · ${s.published?s.published+'번 게시':'게시한 적 없음'}</small>

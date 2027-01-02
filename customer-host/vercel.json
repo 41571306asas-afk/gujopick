@@ -1,1 +1,1 @@
-{"framework":null,"rewrites":[{"source":"/(.*)","destination":"/api/site"}]}
+{"framework":null,"rewrites":[{"source":"/:file((?:assets|wear/p|bike/img|stay/img|dealer|originals|velora)/[\\w./-]+\\.(?:webp|jpe?g|png|svg|mp4|js|mjs|css|glb|woff2|ttf|json))","destination":"https://gujo.me/:file"},{"source":"/:file((?:forge|g63)[\\w-]*\\.(?:webp|mp4))","destination":"https://gujo.me/:file"},{"source":"/(.*)","destination":"/api/site"}]}

@@ -11,12 +11,12 @@ import {KINDS} from './app/kinds.js'
 import {run} from './store.mjs'
 import * as payple from '../pay/payple.mjs'
 import {companyBank} from '../studio/company.mjs'
-import {slugOf,slugOk,slugWhy,stateOf,urlOf,bossUrl,forget} from './server.mjs'
+import {slugOf,slugOk,slugWhy,stateOf,urlOf,bossUrl,forget,siteUsed} from './server.mjs'
 const need=(ok,m,code=400)=>{if(!ok)throw new No(m,code)}
 const view=async h=>{const s=await stateOf(h);return {id:h.id,name:h.name,slug:h.slug,kind:h.kind,url:urlOf(h),admin:bossUrl(h,s.open?'board':'site',!s.open),open:s.open,paid:s.paid,until:s.until,status:s.status,receipt:h.receipt}}
 export async function make(req,b){
  if(b.op==='slugFree'){
-  const free=async x=>!(await run('_',db=>db.get('slugs',x))).r
+  const free=async x=>!(await run('_',db=>db.get('slugs',x))).r&&!await siteUsed(x)
   // 플랫폼 이름만 적으면 그 이름으로 비어 있는 주소를 정해 준다. 두 글자 이름에는 종류를 붙인다
   if(b.from!==undefined){let t=slugOf(b.from).replace(/[^a-z0-9가-힣]/g,'').slice(0,24);if(!t)return {slug:''};if(!slugOk(t))t+='-'+(KINDS[b.kind]?b.kind:'app');for(let i=1;i<20;i++){const x=i>1?t+'-'+i:t;if(slugOk(x)&&await free(x))return {slug:x}}return {slug:''}}
   const x=slugOf(b.slug),why=slugWhy(x);return why?{ok:false,why}:await free(x)?{ok:true}:{ok:false,why:'이미 쓰는 주소예요. 다른 이름을 적어 주세요.'}
@@ -29,9 +29,10 @@ export async function make(req,b){
  const id=randomBytes(8).toString('hex'),now=new Date().toISOString(),o={...freshOrder(u,!!preview,now,{way:'hub',open:true}),service:'웹플랫폼',hub:id,shop:name,status:'견적 제안',profile:{v2:true,template:'hub-'+b.kind,shop:name,representative:owner,registration:'',phone,industry:K.what},images:{},photos:[],edited:now,design:{one:name},request:'웹플랫폼 · '+K.what}
  o.log.push({token:randomUUID(),actor:u.id,internal:false,label:'견적 제안',note:'웹플랫폼 '+FREE+' 무료 공개',by:'고객',date:now})
  const h={id,slug,name,kind:b.kind,owner:u.id,email:u.email||'',key:o.trial.key,receipt:o.receipt,at:Date.now()}
+ need(!await siteUsed(slug),'이미 쓰는 주소예요. 다른 이름을 적어 주세요.',409)
  await run('_',async db=>{need(!(await db.get('slugs',slug)),'이미 쓰는 주소예요. 다른 이름을 적어 주세요.',409);await db.put('slugs',{id:slug,hub:id,at:h.at});await db.put('hubs',h)})
  try{await change(s=>{s.orders.unshift(o);record(s,u,o,'서비스 · 웹플랫폼 무료 공개');return {}})}catch(e){await run('_',async db=>{await db.del('slugs',slug);await db.del('hubs',id)});throw e}
- await run(id,db=>db.put('conf',{id:'main',info:{shop:'',owner,reg:'',mail:'',phone,address:'',email:u.email||'',bank:null},custom:{name}}));forget();return {url:urlOf(h)+'#adm-board',slug}
+ await run(id,db=>db.put('conf',{id:'main',info:{shop:'',owner,reg:'',mail:'',phone,address:'',email:u.email||'',bank:null},custom:{name}}));forget();return {url:bossUrl(h,'board'),slug}
 }
 // 결제를 기다리는 동안 보일 것. 카드 결제가 열려 있으면 결제 화면으로, 아니면 구조픽 계좌를 알려 준다
 export async function dues({h,u}){

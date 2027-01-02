@@ -1,5 +1,6 @@
 import {initial,digest} from './workflow.mjs'
 import {getVercelOidcToken} from '@vercel/oidc'
+import {idOf} from './site/address.mjs'
 let db
 // 시험 저장소도 운영(studio/live.sql)과 같은 규칙을 따른다: 정해진 묶음만 저장, 줄 삭제 없음, 활동 기록은 내용이 곧 이름.
 const steady=v=>Array.isArray(v)?v.map(steady):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,steady(v[k])])):v
@@ -63,7 +64,7 @@ export async function read(id='state'){
 }
 // 손님이 연 홈페이지의 주문 한 건만 읽는다. 전체 목록을 읽으면 고객이 늘수록 모든 홈페이지가 함께 느려지고 전송비가 든다.
 // 서버 기능이나 함수가 아직 없는 곳(미리보기, 배포 순서가 어긋난 때)에서는 예전처럼 전체에서 찾는다.
-export const siteOf=(orders,{key,host})=>orders.find(x=>x.kind==='service'&&(host?x.custom?.active&&x.custom.host===host:x.trial?.key===key||x.publicKey===key))
+export const siteOf=(orders,{key,host})=>orders.find(x=>x.kind==='service'&&(host?x.custom?.active&&x.custom.host===host||!!idOf(host)&&x.addrs?.includes(idOf(host)):x.trial?.key===key||x.publicKey===key))
 export async function readSite({key,host}){
  if(process.env.VERCEL_ENV==='production')try{
   const row=await storage('read',{id:'site',...(host?{host}:{key})})

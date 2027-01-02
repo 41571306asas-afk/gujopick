@@ -11,6 +11,7 @@ import {isLang} from './lang.mjs'
 const room=(s,site,o)=>({...roomFor(s,site,o),...(langOn()?{langs:planOf(o).langs||[]}:{}),...(r2()?{film:r2Base(),video:!!planOf(o).video}:{}),...(talkOn()?{talk:!!planOf(o).talk}:{})})
 import {check,digest} from '../workflow.mjs'
 import {live} from '../trial.mjs'
+import * as A from './address.mjs'
 import {record,expired} from '../ops.mjs'
 import {businessOrder,openTrial,quoteOf,sameNumber,triedBefore,TRIED} from '../self-orders.mjs'
 import {FREE,isRefer,wayOf,priceOf,termsOf,WAYS as PLANS} from './price.mjs'
@@ -77,6 +78,15 @@ function checkPhotos(s,u,doc){
  return list.filter(k=>mine.has(k))
 }
 const media=doc=>[...images(doc),...films(doc)]
+// 주소 이름: 다른 홈페이지와 웹플랫폼이 쓰지 않는 이름만. 적지 않으면 상호를 영문으로 옮겨 정한다
+const USED='이미 쓰고 있는 주소입니다. 다른 이름을 적어 주세요.'
+const hubHas=async a=>(await import('../../hub/server.mjs')).slugUsed(a)
+async function pickAddr(s,site,v){const a=A.clean(v),no=A.why(a);must(!no,no);must(!A.taken(s,a,site)&&!await hubHas(a),USED);return a}
+async function firstAddr(s,site,shop){
+ const t=A.roman(shop),base=A.why(t)?'shop'+(t.length>1?'-'+t:''):t
+ for(let i=1;i<60;i++){const a=i>1?base+i:base;if(!A.why(a)&&!A.taken(s,a,site)&&!await hubHas(a))return a}
+ return 'shop-'+randomUUID().slice(0,8)
+}
 const nowPhotos=row=>new Set([row.draft,row.live?.doc].filter(Boolean).flatMap(media)) // 지금 쓰는 사진
 const keepPhotos=row=>[...new Set([row.draft,row.live?.doc,row.base,...row.history.map(h=>h.doc)].filter(Boolean).flatMap(media))]
 async function linkPhotos(u,id,row){
@@ -85,13 +95,14 @@ async function linkPhotos(u,id,row){
  if(want.map(k=>tag(k,!using.has(k))).sort().join()===has.join()&&Date.now()-Date.parse(o.touched)<86400000)return
  await change(s=>{const o=own(s,u,id);const files=new Set(s.files.filter(f=>f.uid===u.id).map(f=>f.id));o.photos=[...o.photos.filter(p=>p.lead),...want.filter(k=>files.has(k)).map(dataUrl=>({dataUrl,result:'',...(using.has(dataUrl)?{}:{old:true})}))];o.touched=new Date().toISOString();return {}})
 }
-const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null}:null
+const summary=o=>o?{receipt:o.receipt,status:o.status,paid:!!o.paid,open:live(o),until:o.trial?.start?o.trial.end:null,key:o.trial?.key,tried:!!o.trial?.start,paying:!!o.paying,price:o.quote?.price,way:o.way||'sample',version:o.log.length,now:new Date().toISOString(),publicKey:o.publicKey||null,domain:o.custom?.active?o.custom.host:null,addr:A.addrOf(o),url:A.homeUrl(o)}:null
 export const card=(s,o)=>({id:o.receipt,shop:o.shop,industry:o.industry,tpl:o.tpl,date:o.date,touched:o.touched,published:o.v||0,way:o.way||'sample',price:priceOf(o.way||'sample'),order:summary(service(s,o)),...(giving(o)?{give:giving(o)}:{})})
 
 // 게시(open)는 처음이면 하루 무료 공개를 시작한다. 결제 신청(open=false)은 공개하지 않고 이 시안의 금액으로 견적만 만든다.
 // 견적 금액은 언제나 지금 공개하려는 시안에서 다시 구하므로, 결제 뒤 열리는 화면과 금액이 어긋나지 않는다.
-function publishState(s,u,id,doc,now,{open=true}={}){
+function publishState(s,u,id,doc,now,{open=true,addr=''}={}){
  const site=own(s,u,id),info=doc.info,way=wayOf(doc,site.way)
+ if(addr&&!site.addrs?.length){must(!A.taken(s,addr,id),USED);site.addrs=[addr]}
  const photos=checkPhotos(s,u,doc)
  const profile={v2:true,template:doc.tpl.id,shop:info.shop,representative:info.owner,registration:info.registration,phone:info.phone,industry:doc.ind.label}
  const note=(label,note='')=>o.log.push({token:digest(u.id+'|'+randomUUID()),actor:u.id,internal:false,label,note,by:'고객',date:now})
@@ -115,6 +126,7 @@ function publishState(s,u,id,doc,now,{open=true}={}){
   }
   note(open?'홈페이지 수정 게시':'결제할 시안 저장');if(o.log.length>400)o.log.splice(1,o.log.length-400)
  }
+ if(site.addrs?.length)o.addrs=[...site.addrs]
  Object.assign(o,{shop:info.shop,profile,edited:now,design:{one:info.shop},request:doc.tpl.title+' · '+doc.ind.label,images:Object.fromEntries(images(doc).map(k=>[short(k),k])),photos:photos.map(dataUrl=>({dataUrl,result:''}))})
  Object.assign(site,{shop:info.shop,industry:doc.ind.label,status:open||o.paid||live(o)?'게시됨':'결제 신청',touched:now,v:(site.v||0)+1})
  record(s,u,o,!open?'서비스 · 홈페이지 결제 신청 준비':first?'서비스 · 홈페이지 무료 게시':'서비스 · 홈페이지 수정 게시')
@@ -208,12 +220,20 @@ export async function siteAction(u,b){
   must(!r.facts?.length||b.facts===true,'예시로 채운 문구와 금액이 우리 업체와 맞는지 확인해 주세요.');if(orig&&r.facts.length)doc.facts=true
   if(b.prices!==true)doc=clearPrices(doc,packOf(doc),tpl) // 고객이 정하지 않은 예시 금액은 공개 화면에서 문의로 바꾼다
   {const P=policy(tpl,doc,tradeOf(doc.ind)||null);if(P.can)doc.pay={...doc.pay,on:P.on};doc.mem={on:memOf(doc,P),...(typeof doc.mem?.on==='boolean'?{own:1}:{})}} // 온라인 결제와 손님 회원가입을 켠 채 공개했는지 이때 정해 둔다
+  if(!site.addrs?.length)how.addr=b.addr?await pickAddr(state,id,b.addr):await firstAddr(state,id,doc.info.shop)
   publishState(structuredClone(state),u,id,doc,now,how) // 저장 전에 같은 규칙으로 먼저 확인한다.
   const saved=await update(row=>{if(row.live){row.history.push(row.live);row.history=row.history.slice(-KEEP)}row.live={v:(row.live?.v||0)+1,at:now,doc,of:digest(JSON.stringify(row.draft))}})
   let o;await change(s=>{o=publishState(s,u,id,doc,now,how);return {}})
   await linkPhotos(u,id,saved.value)
   kick(o)
   return {rev:saved.rev,order:summary(o),v:saved.value.live.v}
+ }
+ // 홈페이지 주소(아이디.gujo.me): 써도 되는지 보기(check)와 바꾸기. 예전 주소로 와도 새 주소로 이어진다
+ if(act==='addr'){
+  if(b.check){if(b.name===undefined)return {name:A.addrOf(site)||await firstAddr(state,id,b.shop||site.shop)};const a=A.clean(b.name);try{return {ok:true,name:await pickAddr(state,id,a)}}catch(e){return {ok:false,name:a,why:e.message}}}
+  const a=await pickAddr(state,id,b.name);must(a!==A.addrOf(site),'지금 쓰는 주소입니다.')
+  let o;await change(s=>{const x=own(s,u,id),L=(x.addrs||[]).filter(k=>k!==a);must(!A.taken(s,a,id),USED);must(L.length<A.MAX,'주소를 더 바꿀 수 없습니다. 구조픽에 문의해 주세요.');x.addrs=[...L,a];o=service(s,x);if(o)o.addrs=[...x.addrs];return {}})
+  return {name:a,order:summary(o)}
  }
  if(act==='version'){const row=await load(),h=b.v==='live'?row.live:b.v==='base'?{doc:row.base}:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');return {doc:h.doc,...(isOrig(h.doc)?{tpl:await tplOf(h.doc)}:{})}}
  if(act==='restore'){const r=await update(row=>{const h=b.v==='live'?row.live:row.history.find(x=>x.v===b.v);must(h,'해당 버전을 찾을 수 없습니다.');row.draft=structuredClone(h.doc)});await sameWay(r.draft);return {rev:r.rev,draft:r.draft}}
@@ -240,7 +260,7 @@ export async function siteAction(u,b){
  if(act==='keep'){await change(s=>{delete own(s,u,id).give;return {}});return {}}
  if(act==='remove'){
   must(!service(state,site)||['취소됨','완료'].includes(service(state,site).status),'게시한 홈페이지는 취소 처리한 뒤 삭제할 수 있습니다.')
-  await change(s=>{const o=own(s,u,id);o.expired=true;o.wiped=true;o.photos=[];return {}})
+  await change(s=>{const o=own(s,u,id);const v=service(s,o);if(v)delete v.addrs;delete o.addrs;o.expired=true;o.wiped=true;o.photos=[];return {}})
   for(const k of [rowId(id),leadId(id),hitId(id)])await change(()=>({value:{gone:now}}),k);return {}
  }
  // 방문과 전화 횟수. 날짜별 횟수만 있고 손님 정보는 없다.
@@ -252,7 +272,7 @@ export async function siteAction(u,b){
  // 매장에 붙일 QR코드. 공개한 적이 있는 주소만 만든다.
  if(act==='qr'){
   const o=service(state,site);must(o?.trial?.start||o?.paid,'먼저 게시하면 QR코드를 만들 수 있습니다.')
-  const base=o.custom?.active?'https://'+o.custom.host+'/':(preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me')+'/site/'+(o.publicKey||o.trial.key),{default:qr}=await import('qrcode')
+  const base=A.homeUrl(o)||(preview?'https://'+(process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL||'gujo.me'):'https://gujo.me')+'/site/'+(o.publicKey||o.trial.key),{default:qr}=await import('qrcode')
   return {url:base,paid:!!o.paid,src:await qr.toDataURL(base+'?from=qr',{width:1200,margin:2,errorCorrectionLevel:'M'})}
  }
  if(act==='leads'){

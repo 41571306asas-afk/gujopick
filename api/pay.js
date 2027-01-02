@@ -12,6 +12,7 @@ import * as phone from '../shop/phone.mjs'
 import {auto as shopPayout} from '../shop/payout.mjs'
 import {sweep as loginSweep} from '../shop/social.mjs'
 import {cronOk} from '../studio/cron.mjs'
+import {homeUrl} from '../studio/site/address.mjs'
 import {nightly as leaveRest} from '../studio/leave.mjs'
 const host=req=>'https://'+req.headers.host
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -23,7 +24,7 @@ async function view(u,id){
  const s=(await read()).value,t=ledger.locate(s,id);check(t&&(u.role==='owner'||t.o.uid===u.id),'주문을 찾을 수 없습니다.',404)
  const o=t.o,z=t.type==='order'&&o.plan?cycle(o):null,cfg=t.type==='credit'||o.profile?await companyBank():null
  return {mode:payple.mode(),owner:u.role==='owner',id,type:t.type,label:t.label,shop:o.shop||'',price:t.price,status:o.status,payable:ledger.payable(t)&&!o.paying,paying:!!o.paying,
-  site:o.site||'',hub:!!o.hub,url:(o.site||o.hub)&&o.paid&&o.publicKey?'/site/'+o.publicKey:'',
+  site:o.site||'',hub:!!o.hub,url:(o.site||o.hub)&&o.paid&&o.publicKey?homeUrl(o)||'/site/'+o.publicKey:'',
   card:o.card?{name:o.card.name,num:o.card.num,at:o.card.at,receipt:o.card.receipt}:null,terms:o.quote?.terms||'',
   bank:ledger.payable(t)&&cfg?.account?{bank:cfg.bank,account:cfg.account,holder:cfg.holder,code:o.bankCode||''}:null,
   plan:z?{...z,...(o.plan.tier?{host:true,site:o.site||'',price:ledger.charge(o),up:!!o.plan.next?.now}:{}),name:ledger.monthly(o),paid:o.plan.bills.slice(-6).reverse().map(b=>({date:b.date,price:b.price,end:b.end,receipt:b.card?.receipt||'',back:(b.refunds||[]).reduce((n,r)=>n+r.amount,0)})),stopped:!!o.plan.stop,auto:o.plan.auto?{on:o.plan.auto.on,name:o.plan.auto.name,num:o.plan.auto.num,why:o.plan.auto.why||'',fail:o.plan.auto.fail||null}:null}:null}

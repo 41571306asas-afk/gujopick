@@ -1,5 +1,6 @@
 import * as guard from './guard/list.mjs'
 import {WAYS,won} from './studio/site/price.mjs'
+import * as PAY from './pay/promise.mjs'
 import {SAMPLES} from './studio/showcase.mjs'
 import {meTopics,meMarketingPaths} from './seo/me-topics.mjs'
 import {mePage,templates,advice} from './seo/render.mjs'
@@ -163,7 +164,7 @@ const webGuide=h('웹제작, 간편하게 시작하는 방법')+p('구조픽의 
 const ways=h('홈페이지 만드는 방법 세 가지')+list(['업종만 적기: '+won(WAYS.trade.price)+'. 지역과 하는 일을 적으면 업종에 맞는 디자인과 사진, 문구, 문의 양식을 채워 드려요.','디자인 견본 고르기: '+won(WAYS.sample.price)+'. 견본에 내 업종을 넣으면 사진과 메뉴, 버튼이 함께 바뀌어요.','참고 사이트로 만들기: 총 '+won(WAYS.url.price)+'. 기본 제작비가 포함된 금액이고, 참고한 사이트의 로고와 사진, 문구는 가져오지 않아요.'])+p('제작과 편집, 비공개 미리보기는 무료예요. 처음 공개한 때부터 하루(24시간) 동안 무료로 열리고, 계속 운영할 때만 결제해요. 결제하면 만든 내용과 주소가 그대로 이어져요.')
 publish('/','홈페이지 제작 99,000원 · 업종만 적으면 완성되는 사이트 제작','구조픽 홈페이지 제작. 업종만 적거나 견본을 고르면 99,000원, 참고 사이트로 만들면 총 199,000원. 만들어 보고 마음에 들 때만 결제하세요. 영상, 상세페이지, 디자인, 플레이스 관리도 구조픽에서 함께합니다.',ways+a('/maker.html#/new','홈페이지 만들기','cta')+cards(hub)+webGuide+directory+h(allSamples)+cards(samples),{file:'index.html',slot:root,items:hub})
 publish('/services','웹제작·사이트제작과 소상공인 마케팅 서비스','홈페이지 웹제작부터 로고와 플레이스 등록까지, 개업 후 매달 필요한 리뷰 관리와 SNS 콘텐츠까지, 제작 범위와 요금을 비교하세요.',cards(regular)+h('월 구독')+cards(plans)+a('/pricing','가격 한눈에 보기','alt'),{items:services})
-publish('/pricing','웹제작 비용·홈페이지 제작 가격표',fee+' 간편웹제작 기본형부터 사이트제작 옵션과 월 관리 비용까지 한눈에 비교하세요.',ways+h('건별 제작과 채널 관리')+cards(regular)+h('월 구독 요금 비교')+cards(plans)+p('월 구독에는 홈페이지 신규 제작비, 광고비, 출장 촬영비와 별도 개발비가 포함되지 않아요.')+cta('/#calculator','예상 비용 계산하기'),{items:services})
+publish('/pricing','웹제작 비용·홈페이지 제작 가격표',fee+' 간편웹제작 기본형부터 사이트제작 옵션과 월 관리 비용까지 한눈에 비교하세요.',ways+h('온라인 결제')+p(PAY.long())+h('건별 제작과 채널 관리')+cards(regular)+h('월 구독 요금 비교')+cards(plans)+p('월 구독에는 홈페이지 신규 제작비, 광고비, 출장 촬영비와 별도 개발비가 포함되지 않아요.')+cta('/#calculator','예상 비용 계산하기'),{items:services})
 publish('/order.html','간편 웹제작 99,000원 · 사이트제작 견본','웹만들기가 처음이어도 괜찮아요. '+allSamples+'에서 원하는 구성을 고르고 우리 가게로 바꿔 본 뒤 마음에 들 때 결제하세요. 제작비 '+home.price+' 한 번, 월 이용료는 없어요.',cta('/examples','업종별 견본 보기')+webGuide+cards(samples)+list(home.includes),{file:'order.html',slot:root,service:home,items:samples})
 publish('/examples','웹제작 견본 · '+allSamples,'카페·음식점·미용실·필라테스·펜션부터 기업과 자동차 시공까지, 사이트제작 전에 가게 사진과 예약 정보를 어떻게 보여줄지 견본에서 직접 확인하세요.',cards(samples)+p(fee)+cta('/maker.html#/new','홈페이지 만들기')+a('/industry-homepage','업종별 홈페이지 제작 안내','alt'),{items:samples})
 for(const s of services){

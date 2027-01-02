@@ -20,6 +20,7 @@ import {linePics} from './mall.mjs'
 import {split,direct,month,kday,plus,isFriday,DEAL} from './fees.mjs'
 import {KIND} from '../pay/payapp.mjs'
 import {mail,isMail} from './mail.mjs'
+import {homeUrl} from '../studio/site/address.mjs'
 const now=()=>new Date().toISOString(),won=n=>Number(n).toLocaleString('ko-KR')+'원'
 const id_=(k,v)=>'doc-'+digest(k+'|'+v),orderKey=id=>id_('order',id),shopKey=site=>id_('shop',site),monthKey=(site,m)=>id_('orders',site+'|'+m),SHOPS=id_('shops','all'),OPEN=id_('shop-open','all'),CONF=id_('shop-config','all')
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').trim().slice(0,n),digits=v=>String(v??'').replace(/\D/g,'')
@@ -45,7 +46,7 @@ export async function load(o,key){
  return {o,key:key||o.publicKey||o.trial?.key,doc,tpl,pack,mall,mem:memOn(doc,sell?.n?sell:null),policy:policy(tpl,doc,pack,sell)}
 }
 // 손님이 돌아갈 사장님 홈페이지 주소. 자기 도메인을 연결했으면 그 주소로 보낸다
-export const homeOf=S=>S.home?S.home:S.o.custom?.active?'https://'+S.o.custom.host+'/':'/site/'+S.key
+export const homeOf=S=>S.home?S.home:homeUrl(S.o)||'/site/'+S.key
 export const shopDoc=async site=>(await read(shopKey(site))).value||{}
 const setShop=(site,fn)=>change(v=>{v=v&&!v.gone?v:{};const r=fn(v)||{};return {...r,value:r.value||v}},shopKey(site))
 // 판매자가 수수료와 정산 조건에 동의했는지. 동의 전에는 돈을 받는 수단을 열지 않고 수수료도 매기지 않는다
@@ -126,7 +127,7 @@ export async function place(b,member=null){
  const phone=b.method==='phone';if(phone){S.cell=await phoneOpen(shop);check(phoneOk(S,shop),'지금은 휴대폰결제를 받지 않습니다. 다른 결제 수단을 골라 주세요.',409);check(/^01/.test(buyer.p)&&q.total>=1000,'휴대폰결제는 010으로 시작하는 번호로, 1,000원부터 됩니다. 다른 결제 수단을 골라 주세요.',409)}
  const email=text(b.email,120).toLowerCase()||member?.email||'';check(!email||isMail(email),'이메일 주소를 확인해 주세요. 비워 둬도 됩니다.',400)
  const cash=bank?digits(b.cash).slice(0,14):'';check(!cash||/^\d{10,11}$/.test(cash),'현금영수증 번호는 휴대폰 번호나 사업자등록번호로 적어 주세요.',400)
- const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,terms:T.stampOf(factsOf(S),shop),pol:S.hub?'취소·환불':T.titleOf('refund',factsOf(S)),...(S.hub?{hub:q.hub,home:q.home}:S.o.custom?.active?{home:homeOf(S)}:{}),uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:linePics(S,q.lines),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,...(email?{email}:{}),...(member?{mid:member.id}:{}),...(S.mem?{mem:1}:{}),...visit,...(member?{perk:{...(q.perk||{}),...await perks.plan(site,member)}}:{}),to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':phone?'wait':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':phone?'주문서 작성 (휴대폰결제)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
+ const token=randomBytes(18).toString('base64url'),o={id:newId(),site,svc:S.o.receipt,key:S.key,terms:T.stampOf(factsOf(S),shop),pol:S.hub?'취소·환불':T.titleOf('refund',factsOf(S)),...(S.hub?{hub:q.hub,home:q.home}:homeUrl(S.o)?{home:homeOf(S)}:{}),uid:S.o.uid,test:!!S.o.test||g.mode==='mock'||g.mode==='test',at,...q,lines:linePics(S,q.lines),one:S.policy.one||0,rule:S.policy.rule,seller:seller(S),buyer,...(email?{email}:{}),...(member?{mid:member.id}:{}),...(S.mem?{mem:1}:{}),...visit,...(member?{perk:{...(q.perk||{}),...await perks.plan(site,member)}}:{}),to,ask:text(b.ask,300),when:text(b.when,60),hash:digest(token),state:bank?'bank':phone?'wait':g.mode==='off'?'asked':'wait',...(bank?{bank:{bank:shop.deposit.bank,no:shop.deposit.no,name:shop.deposit.name,payer:text(b.payer,30)||buyer.n,until:plus(kday(),q.type==='stay'?1:2)},...(cash?{cash}:{})}:{}),refunds:[],refunded:0,log:[{at,by:'손님',t:bank?'주문 (무통장입금)':phone?'주문서 작성 (휴대폰결제)':g.mode==='off'?'주문 접수 (결제 전)':'주문서 작성'}]}
  if(S.hub)await (await HUB()).claim(o,q.token) // 다른 창에서 먼저 낸 주문이 있으면 여기서 막힌다
  free(shop,S.policy,o)
  if(bank){await perks.take(o);try{await setShop(site,s=>{reserve(s,S.policy,o)})}catch(e){await perks.back(o);throw e}} // 입금을 기다리는 동안 다른 손님에게 팔리지 않게 잡아 둔다
