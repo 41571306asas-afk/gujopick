@@ -43,6 +43,8 @@ with sync_playwright() as pw:
  P.reload();P.locator('.url').wait_for();link=U+'/r/'+P.input_value('.url').split('/r/')[1];code=link.split('/r/')[1];ok('파트너','승인되면 전용 링크',len(code)==8)
  P.goto(U+'/maker.html#/new');P.goto(U+'/maker.html#/sites');P.wait_for_selector('.sites li');P.wait_for_selector('[data-give]');ok('파트너','승인되면 넘기기 단추와 적립 화면 링크',P.locator('a[href="/partner/my"]').count()==1);snap(P,'w1-sites')
 
+ P.goto(U+'/#/mypage');P.reload();P.wait_for_timeout(2500);t=P.evaluate("document.querySelector('gp-my')?.shadowRoot?.textContent||''");ok('파트너','마이페이지에 파트너 적립과 정산','파트너 적립과 정산' in t,t[-400:])
+ P.goto(U+'/maker.html#/new');P.goto(U+'/maker.html#/sites');P.wait_for_selector('[data-give]')
  # ── 사장님 1: 만들어 준 홈페이지를 받아 결제 ─────────────────
  P.click('[data-give]');P.wait_for_selector('dialog .gv');P.click('[data-make]');P.wait_for_selector('.gv-u input');gl=P.input_value('.gv-u input');ok('파트너','넘기는 링크가 나옴','#/take/' in gl,gl);P.click('dialog [data-close]')
  A=person();A.goto(gl);A.wait_for_selector('.gv-p h1');ok('사장님','받기 전에 무엇인지 보임','넘긴세탁' in A.inner_text('main') and fits(A));snap(A,'w2-take')

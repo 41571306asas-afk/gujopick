@@ -27,7 +27,7 @@ globalThis.fetch=async(url,o={})=>{
   const name=/^https:\/\/glwjgiqoozvvdztflwfp\.supabase\.co\/functions\/v1\/([a-z-]+)$/.exec(url)?.[1]
   if(edge[name])return await edge[name](new Request('http://edge.local/',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer local'},body:o.body}))
   if(name==='gp-studio-live')return json(await store(b))
-  if(name==='gujopick'&&b.op==='getViewerAccess'){const r=await sql("select json_build_object('id',m.id,'email',m.email,'shopName',m.shop,'phone',m.phone,'owner',m.owner) from gp.sessions s join gp.members m on m.id=s.member where s.digest=extensions.digest("+quote(b.sid||'')+",'sha256') and s.expires>now()");const u=r&&JSON.parse(r);return json({user:u||null,isOwner:!!u?.owner})}
+  if(name==='gujopick'&&['getViewerAccess','getMyPage'].includes(b.op)){const r=await sql("select json_build_object('id',m.id,'email',m.email,'name',m.name,'shopName',m.shop,'phone',m.phone,'owner',m.owner,'role',case when m.owner then 'owner' else 'customer' end,'isActive',true) from gp.sessions s join gp.members m on m.id=s.member where s.digest=extensions.digest("+quote(b.sid||'')+",'sha256') and s.expires>now()");const u=r&&JSON.parse(r);return json({user:u||null,isOwner:!!u?.owner,...(b.op==='getMyPage'?Object.fromEntries(['applications','contracts','payments','customers','revisions','revisionRequests','reports','performanceRecords','metrics','activities'].map(k=>[k,[]])):{})})}
   if(name==='gujopick')return json(await rpc('gp_call',[b.op,b.p,b.sid||'','local']))
   if(name==='gp-mail'){mail.push(b);return json({ok:true,id:'local'})}
  }catch(e){if(process.env.LOUD)console.error(name_(url),b.id||b.op,e.message);return json({code:e.code,message:e.message},400)}

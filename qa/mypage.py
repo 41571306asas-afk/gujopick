@@ -20,9 +20,9 @@ with sync_playwright() as p:
             g.route(B+'/',lambda r:r.fulfill(body=HTML,content_type='text/html'));g.route('**/api/account',acc)
             if who=='없음':g.goto(B+'/qa/login?who=customer')
             g.goto(B+'/#/mypage');g.reload();g.wait_for_timeout(3500)
-            t=g.evaluate("document.querySelector('gp-sites')?.shadowRoot?.textContent||''");t=t[t.rfind('}')+1:];ok(m+' '+who+' 마이페이지',('관리하기' in t) if who=='있음' else '홈페이지 만들기' in t,t);ok(m+' '+who+' 오류 없음, 넘침 없음',not er and g.evaluate('document.documentElement.scrollWidth<=innerWidth'),er[:2]);print('   ',t);shots and g.screenshot(path=f'{shots}/my-{m}-{who}.png')
+            t=g.evaluate("(e=>(e?.shadowRoot||e)?.textContent||'')(document.querySelector('gp-my'))");t=t[t.rfind('}')+1:];ok(m+' '+who+' 마이페이지',('내가 만든 것' in t and '수정' in t) if who=='있음' else '홈페이지 만들기' in t,t);ok(m+' '+who+' 오류 없음, 넘침 없음',not er and g.evaluate('document.documentElement.scrollWidth<=innerWidth'),er[:2]);print('   ',t);shots and g.screenshot(path=f'{shots}/my-{m}-{who}.png')
             if who=='있음':
-                g.evaluate("document.querySelector('gp-sites').shadowRoot.querySelector('.go').click()");g.wait_for_selector('.dk-body>*',timeout=15000);ok(m+' 누르면 관리페이지','#/desk/ST-' in g.url,g.url)
+                g.evaluate("document.querySelector('gp-my').shadowRoot.querySelector('a[href*=desk]').click()");g.wait_for_selector('.dk-body>*',timeout=15000);ok(m+' 누르면 관리페이지','#/desk/ST-' in g.url,g.url)
             c.close()
     b.close()
 print('실패',bad);sys.exit(1 if bad else 0)
