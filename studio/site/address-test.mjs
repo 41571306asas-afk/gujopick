@@ -41,6 +41,8 @@ const q=await pub('b',b);assert.equal(q.order.addr,'bitnaneil');await api('b',{a
 await api('a',{action:'site.addr',id:a,name:'bitna-gangnam'});v=await visit({website:'isk0309.gujo.me'});assert.equal(v.head.location,'https://bitna-gangnam.gujo.me/');assert.equal((await visit({website:'bitna-gangnam.gujo.me'})).status,200)
 assert.equal((await api('b',{action:'site.addr',id:b,check:true,name:'isk0309'})).ok,false)
 for(const x of ['name-3','name-4','name-5'])await api('a',{action:'site.addr',id:a,name:x});await api('a',{action:'site.addr',id:a,name:'name-6'},409);await api('a',{action:'site.addr',id:a,name:'isk0309'});assert.equal((await visit({website:'isk0309.gujo.me'})).status,200)
+// 주소를 정하기 전에 공개했던 홈페이지도 설정에서 정할 수 있다
+await change(s=>{for(const o of s.orders)if(o.receipt===b||o.site===b)delete o.addrs;return {}});assert.equal((await visit({trial:q.order.key})).status,200);assert.equal((await api('b',{action:'site.addr',id:b,name:'bitnaneil'})).order.url,'https://bitnaneil.gujo.me/');assert.equal((await visit({trial:q.order.key})).status,302)
 // 5. 웹플랫폼이 쓰는 이름과 겹치지 않는다
 await run('_',db=>db.put('slugs',{id:'dent-seoul',hub:'x',at:1}));assert.equal((await api('b',{action:'site.addr',id:b,check:true,name:'dent-seoul'})).ok,false);assert(await hub.siteUsed('isk0309'));assert(!await hub.siteUsed('free-name'))
 // 웹플랫폼도 이름.gujo.me 로 열린다. 한글 이름과, 이름을 바꾸기 전 주소도 된다. 운영 화면은 gujo.me 에 남는다

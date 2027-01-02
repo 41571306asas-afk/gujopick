@@ -16,6 +16,6 @@ export function bindAddr(f,site,{now='',shop='',fill=false}={}){
  return async()=>{clearTimeout(t);const r=last.ok&&i.value.trim()===last.name?last:await check();if(!r.ok)i.focus();return r.ok?r.name:''}
 }
 export function addrDialog(site,now,done){
- const d=dialog(`<form class="dlg"><h2>홈페이지 주소 바꾸기</h2>${addrField(now)}<div class="acts"><button type="button" data-close>닫기</button><button class="go">바꾸기</button></div></form>`),f=$('form',d),good=bindAddr(f,site,{now})
- f.onsubmit=async e=>{e.preventDefault();const b=$('.go',f);b.disabled=true;try{const a=await good();if(!a)return;if(a===now)return d.close();await api('site.addr',{id:site,name:a});d.close();toast('주소를 바꿨습니다. 예전 주소도 새 주소로 이어집니다.');await done(a)}catch(x){toast(x.message)}finally{b.disabled=false}}
+ const d=dialog(`<form class="dlg"><h2>홈페이지 주소 ${now?'바꾸기':'정하기'}</h2>${addrField(now)}<div class="acts"><button type="button" data-close>닫기</button><button class="go">${now?'바꾸기':'정하기'}</button></div></form>`),f=$('form',d),good=bindAddr(f,site,{now,fill:!now})
+ f.onsubmit=async e=>{e.preventDefault();const b=$('.go',f);b.disabled=true;try{const a=await good();if(!a)return;if(a===now)return d.close();await api('site.addr',{id:site,name:a});d.close();toast(now?'주소를 바꿨습니다. 예전 주소도 새 주소로 이어집니다.':'주소를 정했습니다.');await done(a)}catch(x){toast(x.message)}finally{b.disabled=false}}
 }
