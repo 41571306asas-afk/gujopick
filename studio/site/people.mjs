@@ -97,7 +97,7 @@ export async function peopleAction(u,b){
  // 파트너로 정하거나 거둔다. 거두어도 이미 넘긴 홈페이지와 사장님 계정은 그대로다.
  if(act==='partner'){
   const o=all(s).find(o=>key(o.uid)===b.key);must(o,'고객을 찾을 수 없습니다.');must(typeof b.on==='boolean','켤지 끌지 정해 주세요.',400)
-  await setPartner(o.uid,b.on,u.id);await change(s=>{s.audit.push({op:'partner',id:b.key,on:b.on,uid:u.id,date:new Date().toISOString()});return {}});return {partner:b.on}
+  if(typeof b.sync==='function')await b.sync(o.uid,b.on);await setPartner(o.uid,b.on,u.id);await change(s=>{s.audit.push({op:'partner',id:b.key,on:b.on,uid:u.id,date:new Date().toISOString()});return {}});return {partner:b.on}
  }
  // 손님 문의. 고객이 보는 문의함과 같은 내용이고, 처리 상태는 고객만 바꾼다. 90일이 지난 문의는 보여 주지 않는다.
  if(act==='leads'){

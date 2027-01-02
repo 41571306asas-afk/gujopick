@@ -66,6 +66,10 @@
       "destination": "/partner.html"
     },
     {
+      "source": "/partner/my",
+      "destination": "/partner/my.html"
+    },
+    {
       "source": "/platform/demo",
       "destination": "/platform/demo/index.html"
     },
@@ -1288,6 +1292,19 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/partner/my",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     },

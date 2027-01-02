@@ -24,10 +24,35 @@ const people=()=>shops.slice(0,4).concat([['맑은치과상담','',0],['동네�
 // 직원별 보기 예시
 const share={'0000':1,'0001':.45,'0002':0},part=(id,list)=>list.filter((_,i)=>id==='0000'||id==='0001'&&i%2===0)
 const team=()=>[['0000','예시 직원'],['0001','두번째 직원'],['0002','새 직원']].map(([id,label])=>{const k=share[id],s=summary(id),n=v=>Math.round(v*k);return {id,label,left:null,phone:'',email:'',ready:!!k,...s,paidOut:n(s.paidOut),count:n(s.count),holds:id==='0000'?1:0,link:k?{code:id==='0000'?'examp2ek':'examp3ek',hits:n(s.link.hits)}:null,funnel:Object.fromEntries(Object.entries(s.funnel).map(([a,v])=>[a,n(v)]))}})
+// 파트너 예시. 계산은 db/partners.sql 과 같은 규칙으로 여기서 한다(한 기간 10건 이상이면 모두 40%, 개인은 2.2%)
+const went=(list,biz)=>{const n=list.filter(x=>x.amount&&x.refunded<x.amount).length,rate=n>=10?40:30,items=list.map(x=>({...x,rate,points:Math.floor((x.amount-x.refunded)*rate/100)})),gross=items.reduce((a,x)=>a+x.points,0),tax=biz?0:Math.floor(gross*2/1000)*10,local=Math.floor(tax/100)*10;return {n,items,gross,tax,local,net:gross-tax-local}}
+const deal=(shop,way,amount,ago,given=false,refunded=0)=>({at:iso(ago),product:way==='hub'?'웹플랫폼':'홈페이지',way,amount,refunded,given,shop:given?shop:shop[0]+'**',earned:true,reason:''})
+const DEALS={P0001:[deal('온빵집','trade',99000,.3),deal('달빛미용실','sample',99000,1.2,true),deal('숲펜션','url',199000,2.1),deal('바른정비','trade',99000,3.4,true),deal('해든필라테스','sample',99000,4.2),deal('연남로스터리','trade',99000,5.3),deal('골목분식','sample',99000,6.1)],
+ P0002:[deal('동네장터','hub',990000,.8),...['가온세탁','나래네일','다솜꽃집','라온카페','마루헬스','바다횟집','사랑치과','아름공방','자람학원'].map((s,i)=>deal(s,'sample',99000,1+i*.6,i%3===0))]}
+const mate=(id,biz)=>{const w=went(DEALS[id]||[],biz);return {payday:payday(),from:month(payday(),-1),to:date(Date.parse(payday())-86400000),count:w.n,gross:w.gross,carry:0,percent:biz?0:2.2,tax:w.tax,local:w.local,net:w.net,rule:{low:30,high:40,many:10},link:id==='P0001'?'examp4ek':'examp5ek',clicks:id==='P0001'?86:214,joined:id==='P0001'?19:41,paidOut:id==='P0001'?PAST.net:0}}
+const mates=()=>[{staff:'P0003',state:'wait',kind:'person',name:'예시 신청자',phone:'01000000003',email:'example3@example.com',bank:'카카오뱅크',account:'0000000000003',holder:'예시 신청자',biz_no:'',biz_name:'',percent:null,agreed:iso(.2),made:iso(.2)},
+ {staff:'P0001',state:'on',kind:'person',name:'예시 파트너',phone:'01000000001',email:'example1@example.com',bank:'국민은행',account:'00000000000001',holder:'예시 파트너',biz_no:'',biz_name:'',percent:null,agreed:iso(40),made:iso(40),now:mate('P0001')},
+ {staff:'P0002',state:'on',kind:'biz',name:'두번째 파트너',phone:'01000000002',email:'example2@example.com',bank:'농협은행',account:'0000000000002',holder:'예시디자인',biz_no:'0000000000',biz_name:'예시디자인',percent:null,agreed:iso(12),made:iso(12),now:mate('P0002',true)}]
+// 2026년까지 정산일이 오는 것은 소득세 3%, 2027년부터 2%
+const cutOf=(n,day)=>{const tax=Math.floor(n*(day<'2027'?3:2)/1000)*10,local=Math.floor(tax/100)*10;return {tax,local,net:n-tax-local,paid:n-tax-local}}
+const PAST={staff:'P0001',id:31,period:payday(-1),from:payday(-2),to:date(Date.parse(payday(-1))-86400000),payable:148500,carry:0,...cutOf(148500,payday(-1)),state:'paid',on:payday(-1)},DUE={staff:'P0002',id:32,period:payday(-1),from:payday(-2),to:PAST.to,payable:59400,carry:0,tax:0,local:0,net:59400,state:'draft',paid:0,on:null}
+const pastItems=n=>Array.from({length:n},(_,i)=>({...deal(['온빵집','숲펜션','바른정비','새봄꽃집','한밭공방'][i],'sample',99000,34+i,i===1),rate:30,points:29700}))
+function partner(op,p,from){
+ if(op==='me'){
+  const q=new URL(from||'http://x/').searchParams,base={sample:true,owner:false,email:'example1@example.com',percent:2.2,start:{name:'',phone:''},partner:null};if(q.has('new'))return base
+  const x=mates().find(m=>m.staff===(q.has('full')?'P0002':'P0001')),biz=x.kind==='biz',at={state:x.state,kind:x.kind,name:x.name,phone:x.phone,bank:x.bank,account:'••••••••'+x.account.slice(-4),holder:x.holder,bizNo:x.biz_no,bizName:x.biz_name}
+  return {...base,partner:q.has('wait')?{...at,state:'wait'}:{...at,now:x.now,items:went(DEALS[x.staff],biz).items.sort((a,b)=>b.at.localeCompare(a.at)),statements:[biz?DUE:PAST]}}
+ }
+ if(op==='board')return {sample:true,partners:mates(),statements:[DUE,PAST],reviews:[{member:'z',shop:'두번가입상회',name:'예시 손님',staff:'P0001',why:'같은 전화번호로 먼저 가입한 회원이 있음',at:iso(1)}],months:[payday(-1).slice(0,7)]}
+ if(op==='sheet')return {items:pastItems(String(p.id)==='31'?5:2)}
+ if(op==='tax')return {rows:[{staff:'P0001',name:'예시 파트너',partner:true,kind:'person',phone:'01000000001',bizNo:'',bizName:'',bank:'국민은행 00000000000001 예시 파트너',period:PAST.period,on:PAST.on,gross:PAST.payable,tax:PAST.tax,local:PAST.local,net:PAST.net},{staff:'0000',name:'예시 직원',partner:false,kind:'person',phone:'',bizNo:'',bizName:'',bank:'',period:PAST.period,on:PAST.on,gross:300000,...cutOf(300000,PAST.on)},{staff:'P0002',name:'두번째 파트너',partner:true,kind:'biz',phone:'01000000002',bizNo:'0000000000',bizName:'예시디자인',bank:'농협은행 0000000000002 예시디자인',period:PAST.period,on:PAST.on,gross:59400,tax:0,local:0,net:59400}]}
+ return {error:'예시 화면에서는 저장되지 않습니다.'}
+}
 export function answer(op,p,from){
+ if(op.startsWith('partner.'))return partner(op.slice(8),p||{},from)
  const owner=/[?&]as=owner/.test(from)||!/\/sales(\.html)?(\?|#|$)/.test(from),sheets=[sheet(3,1,owner?'draft':'confirmed'),sheet(2,2,'paid')],who=owner&&share[p?.staff]!=null?p.staff:'0000'
  if(op==='me'&&!owner)return {sample:true,who:'예시 직원',summary:summary(),holds:holds(),statements:sheets}
- if(op==='me')return {sample:true,owner:true,who:'예시 대표',staff:team(),holds:holds(),
+ if(op==='me')return {sample:true,owner:true,who:'예시 대표',partnerTodo:3,staff:team(),holds:holds(),
   reviews:[{member:'a',shop:'두번가입상회',name:'예시 고객',staff:'0000',why:'같은 전화번호로 먼저 가입한 회원이 있음',at:iso(1)}],candidates:[{member:'b',shop:'골목분식',name:'예시 고객',phone:'010-0000-0009',joined:iso(.6),staff:'0000',lead:'c',leadName:'골목분식 본점'}],
   statements:sheets,policies:[{id:1,staff:null,...rule}],products:[['홈페이지',1,0],['로고',1,1],['영상',1,1],['메뉴 사진',0,0],['월 관리',0,0],['광고',0,1]].map(([name,a,b])=>({name,first:!!a,cost:!!b,active:true})),links:[],
   audit:[{id:1,act:'인센티브율 변경',target:'전체',reason:'첫 등록',before:null,after:rule,at:iso(20)}],errors:[]}

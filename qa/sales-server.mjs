@@ -45,7 +45,8 @@ https.createServer({key:fs.readFileSync(process.env.TLS_KEY),cert:fs.readFileSyn
   return api[fn](req,res)
  }
  if(path==='/'){res.setHeader('Content-Type',types.html);return res.end('<!doctype html><title>메인</title><h1>구조픽 메인</h1>')}
+ if(path==='/partner/my')path+='.html'
  const file=(process.env.PUBLIC||'public')+path
- if(/^\/[\w.-]+$/.test(path)&&fs.existsSync(file)){res.setHeader('Content-Type',types[path.split('.').at(-1)]||'application/octet-stream');return res.end(fs.readFileSync(file))}
+ if(/^(\/[\w-][\w.-]*)+$/.test(path)&&fs.existsSync(file)&&fs.statSync(file).isFile()){res.setHeader('Content-Type',types[path.split('.').at(-1)]||'application/octet-stream');return res.end(fs.readFileSync(file))}
  res.statusCode=404;res.end()
 }).listen(Number(process.env.PORT||8443),'127.0.0.1',()=>console.log('ready'))

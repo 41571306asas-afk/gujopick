@@ -74,7 +74,7 @@ export async function personPage(app,bar,key,tab){
  <nav class="ppl-n" aria-label="고객 정보">${TABS.map(([k,l])=>`<a href="#/person/${h(key)}/${k}" ${k===at?'aria-current="page"':''}>${l}${k==='leads'&&fresh?`<em aria-label="새 문의 ${fresh}건">${fresh}</em>`:''}</a>`).join('')}</nav><section class="ppl-v"><p class="ppl-0">불러오는 중입니다.</p></section>
  ${logs.length?`<details class="ppl-g"><summary>관리자가 열어 본 기록</summary><ul>${logs.map(x=>`<li>${time(x.at)} · ${x.what==='leads'?'문의함':x.what==='trade'?'주문·예약':x.what==='home'?'사장님 관리페이지':'관리 화면'}${x.shop?' · '+h(x.shop):''}</li>`).join('')}</ul></details>`:''}</main>`
  $('[data-mate]',app)?.addEventListener('click',async e=>{
-  const on=!p.partner,b=e.target;if(!await ask(on?'이 고객을 파트너로 정할까요?':'파트너에서 뺄까요?',on?'이 계정에 사장님에게 넘기기 단추가 나타나요. 만든 홈페이지를 링크로 다른 계정에 넘길 수 있습니다.':'넘기기 단추가 사라져요. 이미 넘긴 홈페이지는 그대로입니다.',on?'파트너로 정하기':'빼기'))return
+  const on=!p.partner,b=e.target;if(!await ask(on?'이 고객을 파트너로 정할까요?':'파트너에서 뺄까요?',on?'전용 링크와 사장님에게 넘기기 단추가 생기고, 결제마다 적립됩니다. 정산은 영업·정산 화면의 파트너에서 봅니다.':'링크와 넘기기 단추가 꺼지고 내일부터의 결제는 적립하지 않습니다. 쌓인 금액은 그대로 정산합니다.',on?'파트너로 정하기':'빼기'))return
   b.disabled=true;try{await api('own.partner',{key,on});toast(on?'파트너로 정했습니다.':'파트너에서 뺐습니다.');if(DEMO){p.partner=on;b.textContent=on?'파트너에서 빼기':'파트너로 정하기';b.disabled=false}else personPage(app,bar,key,tab)}catch(x){b.disabled=false;toast(x.message)}
  })
  const box=$('.ppl-v');let html;try{html=await ({sites:sitesTab,leads:leadsTab,orders:ordersTab,money:moneyTab})[at](d,key)}catch(e){html=none(h(e.message))}

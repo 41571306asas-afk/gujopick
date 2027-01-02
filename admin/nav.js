@@ -8,7 +8,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n
 const groups=[
  ['운영',[['dashboard','대시보드','home','/#/admin'],['applications','상담신청','chat','/?tab=applications#/admin'],['members','회원','people','/?tab=members#/admin'],['revisions','수정 요청','pen','/?tab=revisions#/admin'],['scores','검색 성적표','score','/?tab=scores#/admin'],['visits','방문 통계','chart','/?tab=visits#/admin']]],
  ['구조픽 ME',[['me','ME 현황','link','/me-admin.html'],['plans','추천·이용권','gift','/?tab=plans#/admin']]],
- ['영업과 정산',[['staff','직원별 실적','badge','/sales.html#staff'],['todo','정산 할 일','check','/sales.html#todo'],['source','유입 경로','route','/sales.html#source'],['pay','정산','wallet','/sales.html#pay'],['rule','인센티브 기준','tune','/sales.html#rule'],['tm','TM 영업관리','phone','/tm.html']]],
+ ['영업과 정산',[['staff','직원별 실적','badge','/sales.html#staff'],['todo','정산 할 일','check','/sales.html#todo'],['source','유입 경로','route','/sales.html#source'],['pay','정산','wallet','/sales.html#pay'],['partner','파트너','link','/sales.html#partner'],['rule','인센티브 기준','tune','/sales.html#rule'],['tm','TM 영업관리','phone','/tm.html']]],
  ['제작과 납품',[['people','고객별 홈페이지','people','/maker-admin.html#/people'],['projects','홈페이지 신청·납품','doc','/projects.html'],['photo','포토 입금 확인','photo','/menu-photo#/admin'],['maker','홈페이지 견본 관리','pen','/maker-admin.html'],['hot','만들기 첫 화면 바꾸기','tune','/maker.html?own=1#/new']]]]
 const dock=[['dashboard','홈'],['applications','상담'],['staff','직원'],['pay','정산']]
 const base='*{box-sizing:border-box}a,button{font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;border:0;background:none;cursor:pointer;text-align:left}:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#cf3a26;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}'
@@ -66,7 +66,7 @@ function mount(at,o={}){
  }
  if(!host.isConnected)document.body.append(host)
  document.documentElement.classList.add('gpn-on');document.documentElement.dataset.gpn=at;fit();draw()
- if(!state.staff)sales().then(d=>{state.staff=d.staff;state.sample=!!d.sample;state.count.todo=todo(d);draw()}).catch(()=>{})
+ if(!state.staff)sales().then(d=>{state.staff=d.staff;state.sample=!!d.sample;state.count.todo=todo(d);state.count.partner=d.partnerTodo||0;draw()}).catch(()=>{})
 }
 function unmount(){host?.remove();const r=document.documentElement;r.classList.remove('gpn-on');r.style.zoom=''}
 addEventListener('resize',()=>{if(document.documentElement.classList.contains('gpn-on'))fit()})
