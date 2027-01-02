@@ -125,3 +125,37 @@ begin
  delete from gp.members where id=(select member from gp.partner where staff=s2);assert exists(select 1 from gp.partner where staff=s2 and member is null and account<>'');
 end $$;
 select 'PASS 파트너 마감, 2.2%·3.3%·사업자, 지급, 세무 자료, 종료';
+-- 보고서: 누가 누구를 데려와 무엇을 결제했는지. 장부와 1원도 다르지 않아야 한다
+do $$
+declare boss text; sid text; s text:='P0001'; j jsonb; k jsonb; u uuid; c uuid; code text;
+begin
+ select t.session(id) into boss from gp.members where owner limit 1;select t.session(member) into sid from gp.partner where staff=s;select x.code into code from gp.sales_link x where staff=s and active;
+ assert t.ask('report','{}',sid)->>'error'='대표 전용입니다.','파트너는 볼 수 없다';
+ j:=t.ask('report',jsonb_build_object('staff',s),boss);
+ -- 결제는 장부의 결제와 같고, 적립 합계도 같다
+ assert (select count(*) from jsonb_array_elements(j->'orders') e where (e->>'points')::bigint<>0)=(select count(*) from (select payment from gp.sales_ledger where staff=s and payment is not null group by 1 having sum(points)<>0) q);
+ assert (select sum((e->>'points')::bigint) from jsonb_array_elements(j->'orders') e)=(select sum(points) from gp.sales_ledger where staff=s and payment is not null),j->>'people';
+ assert not exists(select 1 from jsonb_array_elements(j->'orders') e where e->>'staff'<>s) and not exists(select 1 from jsonb_array_elements(j->'customers') e where e->>'staff'<>s);
+ -- 모든 주문의 손님이 손님 목록에 있다(링크든 넘긴 홈페이지든)
+ assert not exists(select 1 from jsonb_array_elements(j->'orders') e where not exists(select 1 from jsonb_array_elements(j->'customers') z where z->>'id'=e->>'member')),'손님 목록에 없는 주문';
+ assert exists(select 1 from jsonb_array_elements(j->'orders') e where e->>'key'='PG1' and (e->>'given')::boolean) and exists(select 1 from jsonb_array_elements(j->'customers') e where e->>'via'='give'),'넘긴 홈페이지';
+ assert exists(select 1 from jsonb_array_elements(j->'orders') e where e->>'label'='전액 환불') and exists(select 1 from jsonb_array_elements(j->'orders') e where e->>'label'='일부 환불');
+ -- 결제 전 주문과 가입만 한 손님도 보인다. 취소한 주문, 시험 주문은 빼고, 결제하면 같은 주문이 결제로 바뀐다(두 번 세지 않는다)
+ c:=t.come(code,'wait1');perform t.put(t.self('PW1',c,99000,null,'{"status":"견적 제안","date":"2027-02-12T00:00:00Z","trial":{"start":"2027-02-12T00:00:00Z","end":"2000-01-01T00:00:00Z"}}'));
+ perform t.put(t.self('PW2',c,99000,null,'{"status":"취소됨","date":"2027-02-12T00:00:00Z"}'));perform t.put(t.self('PW3',c,99000,null,'{"status":"입금 대기","date":"2027-02-12T00:00:00Z","test":true}'));
+ perform t.come(code,'only1');
+ j:=t.ask('report',jsonb_build_object('staff',s),boss);
+ assert (select e->>'label' from jsonb_array_elements(j->'orders') e where e->>'key'='PW1')='무료 공개 끝남' and not exists(select 1 from jsonb_array_elements(j->'orders') e where e->>'key' in ('PW2','PW3')),j->>'orders';
+ assert (select e->>'stage' from jsonb_array_elements(j->'customers') e where e->>'id'=c::text)='결제 전' and (select e->>'stage' from jsonb_array_elements(j->'customers') e where e->>'shop'='only1')='가입';
+ perform t.put(t.self('PW1',c,99000,null,'{"status":"입금 대기","date":"2027-02-12T00:00:00Z"}'));assert (select e->>'label' from jsonb_array_elements(t.ask('report','{}',boss)->'orders') e where e->>'key'='PW1')='입금 확인 전';
+ perform t.put(t.self('PW1',c,99000,'2027-02-25T03:00:00Z','{"status":"정식 운영","date":"2027-02-12T00:00:00Z"}'));
+ j:=t.ask('report',jsonb_build_object('staff',s),boss);assert (select count(*)||min(e->>'label') from jsonb_array_elements(j->'orders') e where e->>'key'='PW1')='1결제 완료';
+ -- 기간: 2월 25일 하루만 보면 그날 결제한 한 건과 그 손님만
+ k:=t.ask('report',jsonb_build_object('staff',s,'from','2027-02-25','to','2027-02-25'),boss);assert jsonb_array_length(k->'orders')=1 and exists(select 1 from jsonb_array_elements(k->'customers') e where e->>'id'=c::text);
+ -- 모두 보기: 직원, 파트너, 링크 없이 온 결제가 한 번씩만 나온다
+ u:=t.member('walkin');perform t.put(t.ord('PZW',u,99000,'2027-02-25T03:00:00Z'));
+ j:=t.ask('report','{}',boss);assert (select count(*) from jsonb_array_elements(j->'orders') e where (e->>'paid')::boolean)=(select count(*) from gp.sales_payment),'모든 결제가 한 번씩';
+ assert (select e->>'staff' from jsonb_array_elements(j->'orders') e where e->>'key'='PZW')='' and (select count(distinct e->>'key') from jsonb_array_elements(j->'orders') e)=jsonb_array_length(j->'orders');
+ assert (select sum((e->>'points')::bigint) from jsonb_array_elements(j->'orders') e)=(select sum(points) from gp.sales_ledger where payment is not null),'적립 합계가 장부와 같다';
+end $$;
+select 'PASS 보고서: 손님, 주문, 결제, 환불, 기간, 장부와 합계 일치';

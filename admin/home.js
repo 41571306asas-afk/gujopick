@@ -48,7 +48,7 @@ class Home extends HTMLElement{
    +card('hq-sites','고객 홈페이지','<div data-at="sites">'+wait+'</div>',link('/maker-admin.html#/people','전체 보기'))+'</div>'
    +'<div class="hq-col b">'+card('hq-todo','지금 할 일','<div data-at="todo"></div>')+card('hq-staff','직원별 실적','<div data-at="staff">'+wait+'</div>',link('/sales.html#staff','전체 보기'))
    +card('hq-me','구조픽 ME','<div data-at="me">'+wait+'</div><form class="hq-find"><label><span>gujo.me/</span><input name="q" aria-label="구조픽 ME 아이디" placeholder="아이디" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="hq-b">조회</button></form>',link('/me-admin.html','전체 보기'))
-   +card('hq-go','바로 열기','<ul>'+[['/projects.html','홈페이지 신청·납품','doc'],['/menu-photo#/admin','포토 입금 확인','photo'],['/tm.html','TM 영업관리','phone'],['/sales.html#pay','인센티브 정산','wallet']].map(([u,t,i])=>'<li><a href="'+u+'">'+ic(i)+'<span>'+t+'</span></a></li>').join('')+'</ul>')+'</div></div></div>'
+   +card('hq-go','바로 열기','<ul>'+[['/projects.html','홈페이지 신청·납품','doc'],['/menu-photo#/admin','포토 입금 확인','photo'],['/tm.html','TM 영업관리','phone'],['/sales.html#pay','인센티브 정산','wallet'],['/sales.html#report','유입·결제 보고서','score']].map(([u,t,i])=>'<li><a href="'+u+'">'+ic(i)+'<span>'+t+'</span></a></li>').join('')+'</ul>')+'</div></div></div>'
   this.addEventListener('click',e=>this.click(e))
   this.q('.hq-find').onsubmit=e=>{e.preventDefault();const v=e.target.elements.q.value.trim().normalize('NFC').toLowerCase().replace(/^(https?:\/\/)?((www\.)?(gujo\.me|gujopick\.com)\/)?@?/,'').replace(/[/?#].*$/,'');if(v)location.assign('/me-admin.html#'+(/[@.\s]/.test(v)?'q=':'@')+encodeURIComponent(v))}
   this.own();for(const k of Object.keys(kept))this.paint(k)
@@ -110,6 +110,7 @@ class Home extends HTMLElement{
   if(N.length)put('새 상담신청 '+num(N.length)+'건에 연락해 주세요','가장 오래된 신청은 '+h(N[0].shopName||N[0].name)+', '+ago(N[0].createdAt),'확인하기','data-step="new"',1)
   if(R)put('수정 요청 '+num(R)+'건을 확인해 주세요','고객이 답을 기다리고 있습니다.','확인하기','data-tab="revisions"',1)
   const d=kept.sales?.v,n=d?window.gpAdmin.todo(d):0;if(n)put('정산 할 일이 '+num(n)+'건 있습니다','확인하면 적립과 정산이 이어집니다.','확인하기','/sales.html'+(d.sample?'?as=owner':'')+'#todo')
+  if(d?.partnerTodo)put('파트너 할 일이 '+num(d.partnerTodo)+'건 있습니다','등록 신청, 확인할 손님, 보낼 정산입니다.','확인하기','/sales.html'+(d.sample?'?as=owner':'')+'#partner')
   // 사진 충전은 포토 관리에서, 나머지는 신청·납품에서 입금을 확인한다
   const wait=(f,what,to)=>{const P=(kept.sites?.v?.people||[]).filter(p=>f(p)>0);if(P.length)put(what+' 입금 대기 '+won(P.reduce((a,p)=>a+f(p),0)),'고객 '+num(P.length)+'명의 입금을 확인해 주세요.','보기',to,1)}
   wait(p=>p.fee.wait-(p.fee.photo||0),'홈페이지','/projects.html');wait(p=>p.fee.photo||0,'사진 충전','/menu-photo#/admin')

@@ -12,6 +12,7 @@
 | `db/staff_rollback.sql` → `db/sales_requests_rollback.sql` → `db/sales_rollback.sql` | 되돌리기. 이 순서로 실행한다 |
 | `supabase/functions/gp-sales` | 서버 함수. 배포할 때 다른 함수처럼 verify_jwt 를 끈다 |
 | `partner/my.html`, `my.js`, `my.css` | 파트너 본인 화면(`/partner/my`). 등록, 내 링크, 결제별 적립, 정산 |
+| `sales/report.mjs` | 유입·결제 보고서 엑셀(사람별, 손님별, 주문·결제). 화면(`/sales.html#report`, 파트너와 직원을 눌렀을 때의 ‘주문·결제’)과 같은 자료(`gp.partner_report`)를 쓴다 |
 | `sales/tax.mjs` | 세무사에게 줄 엑셀. 그 달(해)에 실제로 보낸 파트너 정산과 직원 인센티브를 사람마다 모은다 |
 | `sales/source.mjs` | 링크를 어디에서 눌렀는지 판별. 링크 끝 글자(`/r/코드-k` 카카오톡, `-m` 문자, `-i` 인스타그램 등) → 유입 사이트 → 앱 이름 순서 |
 | `sales/server.mjs` | `/r/코드` 접속, 가입 후 담당자 연결, 화면 요청 |
@@ -36,6 +37,7 @@
 ## 시험
 - `sh tests/sales.sh` 유입 경로 판별, 장부 규칙, 권한, 정산, 동시 결제, 제작 신청, 여러 직원, 되돌리기 (로컬 PostgreSQL)
 - `qa/sales-server.mjs` 를 띄우고 `python3 qa/sales-flow.py` 링크 클릭부터 지급까지, 두 직원이 서로의 자료를 못 보는지까지 화면으로 확인. DB는 `tests/sales-base.sql`, `studio/live.sql`, `db/tm.sql`, `tests/tm-vault.sql`, `db/tm_solapi.sql`, `db/tm_gateway_target.sql`, `db/sales.sql`, `db/sales_requests.sql`, `db/staff.sql` 순서로 만든다
+- `qa/whole-server.mjs` 를 띄우고 `python3 qa/whole-flow.py` 파트너, 사장님, 가게 손님, 구조픽 네 사람의 입장에서 홈페이지 넘기기, 공개, 문의, 입금 확인, 적립, 환불, 보고서까지. 운영과 같은 저장 함수를 쓴다(`studio/docs.sql` 도 적용)
 - `qa/partner-flow.py` 파트너 등록, 승인, 링크, 10건 경계, 환불, 정산서, 지급, 세무 엑셀, 종료까지 화면으로 확인. DB는 위 순서에 `db/partners.sql` 을 더한다
 
 ## 운영 적용

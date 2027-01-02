@@ -14,7 +14,7 @@ const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+paths[n]+'
 // 유입 경로 이름. 앞의 여덟 곳은 링크를 보낼 때 고를 수 있다(링크 끝에 붙는 글자).
 const ways={kakao:['카카오톡','chat','k'],sms:['문자','msg','m'],instagram:['인스타그램','photo','i'],blog:['블로그','pen','b'],daangn:['당근','pin','d'],cafe:['카페','cup','c'],qr:['QR·명함','qr','q'],email:['이메일','mail','e'],naver:['네이버 검색','find'],google:['구글 검색','find'],daum:['다음','find'],youtube:['유튜브','play'],threads:['스레드','chat'],facebook:['페이스북','people'],band:['밴드','people'],web:['다른 사이트','globe'],direct:['경로 확인 안 됨','link'],phone:['전화번호로 연결','phone'],manual:['직접 지정','person']}
 const way=(s,host)=>(['web','blog','cafe'].includes(s)&&host?(s==='web'?'':ways[s][0]+' ')+host:(ways[s]||ways.web)[0])
-let me,tab,person='',range='now',own={},picked='kakao',timer
+let me,tab,person='',range='now',own={},picked='kakao',timer,part2='deals',only='all'
 const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('on'),2600)}
 async function call(op,p={}){const r=await fetch('/api/tm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,p})});return [r.ok,await r.json()]}
 const tm=async(op,p)=>{const [ok,d]=await call(op,p);if(!ok||d.error)throw Error(d.error||'요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.');return d}
@@ -72,13 +72,14 @@ function login(){
  app.innerHTML='<form class="login"><h1>직원 로그인</h1><label>사번<input name="id" required autocomplete="username" inputmode="numeric"></label><label>비밀번호<input name="password" type="password" required minlength="12" autocomplete="current-password"></label><button class="b p">로그인</button><small>처음 로그인하거나 비밀번호를 잊었다면 <a href="/tm.html">TM 영업관리</a>에서 발급 코드로 설정하세요.</small></form>'
  $('.login').onsubmit=run(async e=>{const [,d]=await call('login',Object.fromEntries(new FormData(e.target)));if(d.error)throw Error(d.error);await load()})
 }
-const tabs=()=>me.owner?[['todo','할 일','check',todo().length],['staff','직원별 실적','people'],['source','유입','route'],['pay','정산','wallet'],['partner','파트너','link',me.partnerTodo],['rule','설정','tune']]:[['home','내 실적','home'],['ledger','적립','list'],['source','유입','route'],['people','고객','people'],['sheets','정산서','doc']]
+const tabs=()=>me.owner?[['todo','할 일','check',todo().length],['staff','직원별 실적','people'],['report','유입·결제 보고서','doc'],['source','유입','route'],['pay','정산','wallet'],['partner','파트너','link',me.partnerTodo],['rule','설정','tune']]:[['home','내 실적','home'],['ledger','적립','list'],['source','유입','route'],['people','고객','people'],['sheets','정산서','doc']]
 async function load(){
  me=await api('me');$('#ex').hidden=!me.sample
  if(!me.owner)$('#user').innerHTML='<button type="button" id="whoami"><span class="av">'+esc(me.who.slice(0,1))+'</span>'+esc(me.who)+'</button>'
  if(!me.owner)$('#whoami').onclick=()=>menu(me.who,[['phone','TM 영업관리',()=>location.assign('/tm.html')],['x','로그아웃',async()=>{await call('logout');login()}]])
  if(!tab)[tab,person='']=location.hash.slice(1).split('/')
  if(!tabs().some(t=>t[0]===tab))[tab,person]=[me.owner?'staff':'home','']
+ if(tab==='partner'&&person)range='all'
  await draw()
 }
 // 주소 뒤에 탭을 적어 두어 뒤로 가기와 관리자 메뉴의 바로가기가 통한다. 예: /sales.html#staff/사번
@@ -86,9 +87,10 @@ async function open(t,p=''){tab=t;person=p;history.pushState(null,'','#'+t+(p?'/
 addEventListener('popstate',()=>{if(!me)return;[tab,person='']=location.hash.slice(1).split('/');if(!tabs().some(t=>t[0]===tab))[tab,person]=[me.owner?'staff':'home',''];if(dlg.open)dlg.close();run(draw)()})
 async function draw(){
  if(me.owner){
-  if(tab!=='staff')person=''
+  if(!['staff','partner'].includes(tab))person=''
   const go=t=>()=>run(()=>open(t))()
-  window.gpAdmin?.mount(tab,{own:{...Object.fromEntries(tabs().map(([t])=>[t,go(t)])),person:id=>run(()=>open('staff',id))()},person,staff:me.staff,count:{todo:todo().length,partner:me.partnerTodo||0},sample:!!me.sample})
+  window.gpAdmin?.mount(tab,{own:{...Object.fromEntries(tabs().map(([t])=>[t,go(t)])),person:id=>run(()=>open('staff',id))()},person:tab==='staff'?person:'',staff:me.staff,count:{todo:todo().length,partner:me.partnerTodo||0},sample:!!me.sample})
+  if(tab==='partner'&&person)return mate(person)
   return person&&me.staff.some(s=>s.id===person)?worker(me.staff.find(s=>s.id===person)):views[tab]()
  }
  $('#nav').innerHTML=tabs().map(([k,t,i,n])=>'<button type="button" data-tab="'+k+'"'+(k===tab?' aria-current="page"':'')+'>'+ic(i)+t+(n?'<em aria-label="'+n+'건">'+n+'</em>':'')+'</button>').join('')
@@ -191,6 +193,41 @@ const bindPeople=(rows,box)=>on('[data-who]',b=>{const c=rows[b.dataset.who];sho
 // 가입하지 않고 신청서만 낸 고객
 const guests=list=>list?.length?card('가입 전 신청 '+list.length+'건','<div class="rows">'+list.map(g=>row({icon:face(g.shop||g.name),t:esc(g.shop||g.name||'이름 없음')+' '+tag('제작 신청','b1'),sub:[esc(wants(g))+', '+kst(g.at).slice(5)+', '+esc(way(g.source,g.host)),(g.phone?'<a href="tel:'+esc(g.phone)+'">'+esc(g.phone)+'</a>':'')]})).join('')+'</div><p style="margin-top:8px"><small>같은 휴대폰으로 가입하거나 접수번호를 연결하면 담당 고객으로 등록됩니다.</small></p>'):''
 
+// 누가 데려온 손님이 무엇을 주문하고 결제했는지. 보고서, 파트너, 직원 화면이 함께 쓴다. 자료는 DB의 gp.partner_report 한 곳에서 온다.
+const unit=(id,n)=>String(id).startsWith('P')?won(n):num(n)+'P',sold=o=>o.paid?o.amount-o.refunded:0,full=o=>o.paid&&o.refunded>=o.amount
+const good=o=>esc(o.product==='홈페이지'&&o.way==='url'?'참고 사이트 홈페이지':o.product||'상품'),came=c=>!c?'':c.via==='give'?'만들어서 넘긴 홈페이지':esc(way(c.source,c.host))
+const orderTag=o=>tag(esc(o.label),o.paid?(o.refunded>0?'x':'d'):'h'),earned=o=>!o.paid||!o.staff?'':o.note?esc(o.note.split(':')[0]):'적립 '+unit(o.staff,o.points)
+const when=v=>{const t=local(v);return Date.now()-Date.parse(v)<300*864e5?said(t):day(t)}
+const phone=v=>{const t=String(v||'').replace(/\D/g,'');return t?'<a href="tel:'+t+'">'+esc(t.replace(/^(01\d|02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'))+'</a>':''}
+const plus=(list,f)=>list.reduce((n,x)=>n+Number(f(x)||0),0)
+function tally(d){
+ const P=d.orders.filter(o=>o.paid),buyers=new Set(P.filter(o=>!full(o)).map(o=>o.member))
+ return {came:d.customers.filter(c=>c.fresh).length,buyers:buyers.size,count:P.filter(o=>!full(o)).length,won:plus(P,sold),back:plus(P,o=>o.refunded),wait:d.orders.filter(o=>!o.paid).length,points:plus(P,o=>o.points)}
+}
+const figures=(list,c='')=>'<dl class="nums w3 '+c+'">'+list.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
+const label=(d,id)=>id?esc(d.people.find(p=>p.id===id)?.label||id):'링크 없이 온 손님'
+const buyer=(d,o)=>d.customers.find(c=>c.id===o.member&&c.staff===o.staff)
+const orderRow=(d,o,i)=>row({on:'data-o="'+i+'"',icon:tile(full(o)?'undo':o.paid?'check':'clock',full(o)?'out':o.paid?'in':'wait'),t:esc(o.shop||buyer(d,o)?.shop||'상호 없음')+' '+orderTag(o),sub:[good(o)+(o.given?', 넘긴 홈페이지':buyer(d,o)?', '+came(buyer(d,o)):''),when(o.at)+(o.paid?' 결제':' 주문')],n:won(o.paid?sold(o):o.amount),rs:earned(o)})
+function orderBox(d,o){
+ const c=buyer(d,o)||{};show('<h2>'+esc(o.shop||c.shop||'상호 없음')+'</h2>'+lines([['상태',orderTag(o)],['상품',good(o)],[o.paid?'결제금액':'주문금액',won(o.amount)],['환불',o.refunded?won(-o.refunded):''],['적립',o.paid&&o.staff?(o.note?esc(o.note):unit(o.staff,o.points)+(o.rate!=null?', '+o.rate+'%':'')):''],['데려온 사람',label(d,o.staff)],['들어온 길',o.given?'만들어서 넘긴 홈페이지':came(c)],['손님',esc(c.name||'')],['연락처',phone(c.phone)],[o.paid?'결제한 때':'주문한 때',kst(o.at)],['주문번호','<span style="font-size:14px">'+esc(o.receipt)+'</span>']]))
+}
+const bought=(d,c)=>d.orders.filter(o=>o.member===c.id&&o.staff===c.staff)
+const customerRow=(d,c,i)=>{const L=bought(d,c),P=L.filter(o=>o.paid);return row({on:'data-c="'+i+'"',icon:face(c.shop||c.name),t:esc(c.shop||c.name)+' '+tag(esc(c.stage),c.stage==='결제 완료'?'d':c.stage==='결제 전'?'h':c.stage==='제작 신청'?'b1':'')+(c.state==='review'?tag('확인 중','h'):''),sub:[came(c)+', '+when(c.at)+(c.via==='give'?' 받음':' 가입'),...L.slice(0,3).map(o=>when(o.at)+' '+good(o)+' '+(L.length>1||!o.paid?won(o.amount)+' ':'')+(o.paid?(full(o)?'전액 환불':o.refunded?won(o.refunded)+' 환불':'결제'):esc(o.label))),L.length>3?'외 '+(L.length-3)+'건':''],n:P.length?won(plus(P,sold)):null,rs:P.length&&c.staff?'적립 '+unit(c.staff,plus(P,o=>o.points)):''})}
+function customerBox(d,c){
+ const L=bought(d,c);show('<h2>'+esc(c.shop||c.name)+'</h2>'+lines([['단계',esc(c.stage)],['이름',esc(c.name)],['연락처',phone(c.phone)],['데려온 사람',label(d,c.staff)],['들어온 길',came(c)],[c.via==='give'?'받은 날':'가입한 날',kst(c.at)]])+'<h3>주문과 결제 '+L.length+'건</h3>'+(L.length?'<div class="rows">'+L.map((o,i)=>orderRow(d,o,i)).join('')+'</div>':none('list','아직 주문이 없습니다')))
+ on('[data-o]',b=>orderBox(d,L[b.dataset.o]),dlg)
+}
+// 한 사람이 만든 주문과 결제, 데려온 손님
+async function deals(box,staff,s,kind){
+ const [from,to]=dates(s),d=await api('partner.report',{staff,from,to}),t=tally(d),again=()=>deals(box,staff,s,kind)
+ const sorts={all:['전체',d.orders],paid:['결제',d.orders.filter(o=>o.paid&&!full(o))],wait:['결제 전',d.orders.filter(o=>!o.paid)],back:['환불',d.orders.filter(o=>o.refunded>0)]};if(!sorts[only])only='all'
+ const L=kind==='who'?d.customers:sorts[only][1]
+ box.innerHTML=chips(s)+card('',figures([['데려온 손님',num(t.came)+'명'],['결제한 손님',num(t.buyers)+'명'],['결제',num(t.count)+'건'],['결제금액',won(t.won)],['환불',won(t.back)],['적립',unit(staff,t.points)]],'tight'))+
+  (kind==='who'?card('데려온 손님 '+num(L.length)+'명',L.length?'<div class="rows">'+L.map((c,i)=>customerRow(d,c,i)).join('')+'</div>':none('people','이 기간에 데려온 손님이 없습니다'),btn('엑셀','data-book','s','down')):
+  '<div class="chips" role="group" aria-label="주문 상태">'+Object.entries(sorts).map(([k,[n,r]])=>'<button type="button" data-only="'+k+'" aria-pressed="'+(k===only)+'">'+n+' '+r.length+'</button>').join('')+'</div>'+card('주문·결제 '+num(L.length)+'건',L.length?'<div class="rows">'+L.map((o,i)=>orderRow(d,o,i)).join('')+'</div>':none('list','이 기간에는 해당하는 내역이 없습니다'),btn('엑셀','data-book','s','down')))
+ bindChips(box,s,again);on('[data-only]',b=>{only=b.dataset.only;return again()},box);on('[data-o]',b=>orderBox(d,L[b.dataset.o]),box);on('[data-c]',b=>customerBox(d,L[b.dataset.c]),box);on('[data-book]',()=>save('partner.reportBook',{staff,from,to}),box)
+}
+
 // 정산서
 const sheetRow=(x,o={})=>row({icon:tile('doc',x.state==='paid'?'':'in'),t:said(x.period)+' 정산 '+tag(...states[x.state]),sub:[me.owner&&esc(x.label),'세전 '+won(x.payable)+', 원천징수 '+won(x.tax+x.local_tax)+(x.paid&&x.state!=='paid'?', 지금까지 '+won(x.paid)+' 지급':'')+(x.carry_out?', 다음 달로 '+num(x.carry_out)+'P 이월':''),x.note&&esc(x.note)],n:won(x.net),rs:'실지급액',...o})
 async function sheet(id){
@@ -287,52 +324,86 @@ const views={
   }
   on('[data-p]',b=>go(...b.dataset.p.split(':')));on('[data-m]',b=>{const x=rows.find(r=>r.id===Number(b.dataset.m));menu(x.label+' '+said(x.period)+' 정산',can(x).filter(k=>more[k]).map(k=>[...more[k],()=>go(x.id,k)]))})
  },
+ // 유입·결제 보고서: 누가 어떤 손님을 데려왔고 그 손님이 무엇을 얼마에 결제했는지
+ async report(){
+  const s=period(),[from,to]=dates(s),d=await api('partner.report',{from,to}),t=tally(d),span=range==='all'?'전체 기간':range==='day'?'오늘':day(from)+' ~ '+day(to)
+  const team=[...d.people,...(d.orders.some(o=>!o.staff)?[{id:'',label:'링크 없이 온 손님',clicks:0,none:true}]:[])].map(p=>{const L={people:d.people,customers:d.customers.filter(c=>c.staff===p.id),orders:d.orders.filter(o=>o.staff===p.id)};return {...p,d:L,t:tally(L)}}).filter(p=>!p.gone||p.d.orders.length||p.d.customers.length).sort((a,b)=>!!a.none-!!b.none||b.t.won-a.t.won||b.t.came-a.t.came||b.clicks-a.clicks)
+  const top=Math.max(1,...team.map(p=>p.t.won)),kind=p=>p.none?'':p.partner?tag('파트너'):tag('직원','b1'),busy=team.filter(p=>p.none?p.d.orders.length:p.d.customers.length||p.d.orders.length),SHOW=8
+  const P=team.filter(p=>p.partner),S=team.filter(p=>!p.partner&&!p.none),pay=(L,id)=>unit(id,plus(L,p=>p.t.points))
+  app.innerHTML=head('유입·결제 보고서')+'<div class="noprint stack">'+chips(s)+'</div>'+
+   card('<span class="onlyprint">구조픽 유입·결제 보고서, </span>'+span,figures([['링크 클릭',num(plus(team,p=>p.clicks))+'회'],['데려온 손님',num(t.came)+'명'],['결제',num(t.count)+'건'+(t.count?' ('+num(t.buyers)+'명)':'')],['결제금액',won(t.won)],['환불',won(t.back)],...(P.length?[['파트너 적립',pay(P,'P')]]:[]),...(S.length?[['직원 적립',pay(S,'0')]]:[]),['적립을 뺀 금액',won(t.won-plus([...P,...S],p=>p.t.points))],['결제 전 주문',num(t.wait)+'건']]),'<div class="btns noprint" style="flex-wrap:nowrap">'+btn('엑셀','id="xl"','s','down')+btn('인쇄','id="pdf"','s','print')+'</div>')+
+   card('사람별 실적',team.length?'<div class="rows">'+team.map((p,i)=>row({...(p.none?{}:{on:'data-t="'+i+'"'}),icon:p.none?tile('person'):face(p.label),t:esc(p.label)+' '+kind(p),sub:[p.none?'담당자가 없는 결제 '+num(p.t.count)+'건':'클릭 '+num(p.clicks)+'회, 손님 '+num(p.t.came)+'명, 결제 '+num(p.t.count)+'건'],bar:p.t.won/top*100,n:won(p.t.won),rs:p.none?'':'적립 '+unit(p.id,p.t.points)})).join('')+'</div>':none('people','직원이나 파트너를 먼저 등록하세요'))+
+   busy.map((p,k)=>{const k2=team.indexOf(p),L=p.none?p.d.orders:p.d.customers;return card(esc(p.label)+' '+kind(p)+(p.none?' ':' 손님 ')+num(p.none?new Set(L.map(o=>o.member)).size:L.length)+'명','<div class="rows" data-list="'+k2+'">'+L.map((x,i)=>(p.none?orderRow:customerRow)(p.d,x,k2+':'+i).replace('<button ','<button '+(i>=SHOW?'data-over hidden ':''))).join('')+'</div>'+(L.length>SHOW?'<div class="btns noprint" style="margin-top:12px">'+btn(num(L.length)+(p.none?'건':'명')+' 모두 보기','data-more="'+k2+'"','g')+'</div>':''),'<b style="white-space:nowrap">'+won(p.t.won)+'</b>')}).join('')+
+   (busy.length?'':card('',none('route','이 기간에는 데려온 손님과 결제가 없습니다')))+'<p style="padding:4px 6px"><small>손님은 가입한 날, 넘긴 홈페이지는 사장님이 받은 날을 기준으로 셉니다. 기간 전에 온 손님도 이 기간에 결제했으면 목록에 나옵니다. 결제금액은 환불을 뺀 금액이고, 환불은 그 결제를 한 기간에서 뺍니다. 그래서 지난달 결제를 이번 달에 환불하면 정산서의 금액과 다를 수 있습니다.</small></p>'
+  const pick=b=>{const [k,i]=(b.dataset.c||b.dataset.o).split(':');return [team[k],team[k].d,+i]},open2=k=>{for(const b of all('[data-list="'+k+'"] [data-over]'))b.hidden=false;app.querySelector('[data-more="'+k+'"]')?.parentNode.remove()}
+  bindChips(app,s,()=>views.report());on('#xl',()=>save('partner.reportBook',{from,to}));on('[data-more]',b=>open2(b.dataset.more));$('#pdf').onclick=()=>{for(const b of all('[data-more]'))open2(b.dataset.more);print()}
+  on('[data-t]',b=>{const p=team[b.dataset.t];part2=at='deals';return open(p.partner?'partner':'staff',p.id)});on('[data-c]',b=>{const [,x,i]=pick(b);customerBox(x,x.customers[i])});on('[data-o]',b=>{const [,x,i]=pick(b);orderBox(x,x.orders[i])})
+ },
  // 파트너: 등록 승인, 정산 보내기, 세무 자료. 계산은 모두 DB(db/partners.sql)가 한다.
  async partner(){
-  const d=await api('partner.board'),by=Object.fromEntries(d.partners.map(p=>[p.staff,p])),wait=d.partners.filter(p=>p.state==='wait'),list=d.partners.filter(p=>p.state!=='wait'),due=d.statements.filter(x=>x.state!=='paid'),sent=d.statements.filter(x=>x.state==='paid')
-  const bank=p=>p.account?esc(p.bank+' '+p.account+' '+p.holder):tag('계좌 없음','x'),sort=p=>p.kind==='biz'?tag('사업자'):tag('개인'),tel=p=>p.phone?'<a href="tel:'+esc(p.phone)+'">'+esc(p.phone.replace(/^(01\d)(\d{3,4})(\d{4})$/,'$1-$2-$3'))+'</a>':''
-  const pay=list.find(p=>p.now)?.now,coming=list.reduce((n,p)=>n+Math.max(0,p.now?.net||0),0),redo=async t=>{me=await api('me');await draw();say(t)}
+  const d=await api('partner.board'),by=Object.fromEntries(d.partners.map(p=>[p.staff,p])),wait=d.partners.filter(p=>p.state==='wait'),list=d.partners.filter(p=>p.state==='on'||p.state==='off'&&p.began),turned=d.partners.filter(p=>p.state==='off'&&!p.began),due=d.statements.filter(x=>x.state!=='paid'),sent=d.statements.filter(x=>x.state==='paid')
+  const pay=list.find(p=>p.now)?.now,coming=plus(list,p=>Math.max(0,p.now.net))
   app.innerHTML=head('파트너','<a class="b s" href="/partner" target="_blank" rel="noopener">모집 화면</a>')+
-   '<section class="card hero"><p class="k">'+(pay?said(pay.payday)+'에 보낼 돈':'다음 정산')+'</p><p class="sum">'+num(coming)+'<em>원</em></p><p class="s">세금을 뺀 금액입니다. 지금 '+num(list.filter(p=>p.state==='on').length)+'명이 활동하고, 이번 기간에 '+num(list.reduce((n,p)=>n+(p.now?.count||0),0))+'건이 결제됐습니다.</p></section>'+
-   (wait.length?card('등록 신청 '+wait.length+'건','<div class="rows">'+wait.map(p=>row({icon:face(p.name),t:esc(p.name)+' '+sort(p),sub:[tel(p)+(p.email?', '+esc(p.email):''),p.kind==='biz'?esc(p.biz_name)+', '+esc(p.biz_no.replace(/^(\d{3})(\d\d)(\d{5})$/,'$1-$2-$3')):'',bank(p),kst(p.agreed||p.made)+' 신청'],act:btn('승인','data-a="on:'+p.staff+'"','s p')+btn('거절','data-a="off:'+p.staff+'"','s')})).join('')+'</div>'):'')+
+   '<section class="card hero"><p class="k">'+(pay?said(pay.payday)+'에 보낼 돈':'다음 정산')+'</p><p class="sum">'+num(coming)+'<em>원</em></p><p class="s">세금을 뺀 금액입니다. 지금 '+num(list.filter(p=>p.state==='on').length)+'명이 활동하고, 이번 정산 기간에 '+num(plus(list,p=>p.now.count))+'건이 결제됐습니다.</p></section>'+
+   (wait.length?card('등록 신청 '+wait.length+'건','<div class="rows">'+wait.map(p=>row({icon:face(p.name),t:esc(p.name)+' '+sort(p),sub:[phone(p.phone)+(p.email?', '+esc(p.email):''),p.kind==='biz'?esc(p.biz_name)+', '+bizNo(p.biz_no):'',bank(p),kst(p.agreed||p.made)+' 신청'],act:btn('승인','data-a="on:'+p.staff+'"','s p')+btn('거절','data-a="off:'+p.staff+'"','s')})).join('')+'</div>'):'')+
    (d.reviews.length?card('확인할 손님 '+d.reviews.length+'명','<div class="rows">'+d.reviews.map((x,i)=>row({icon:tile('person','wait'),t:esc(x.shop||x.name),sub:[esc(x.why.replace('직원','파트너')),esc(by[x.staff]?.name)+' 링크로 '+kst(x.at)+' 가입'],act:btn('적립하기','data-r="'+i+':yes"','s p')+btn('적립 안 함','data-r="'+i+':no"','s')})).join('')+'</div>'):'')+
-   card('보낼 정산',due.length?'<div class="rows">'+due.map(x=>{const p=by[x.staff];return row({icon:tile('wallet',x.state==='held'?'wait':'in'),t:esc(p.name)+' '+said(x.period)+' 정산 '+(x.state==='held'?tag('보류','h'):''),sub:['적립 '+won(x.payable)+(x.tax?', 세금 '+won(x.tax+x.local):p.kind==='biz'?', 세금계산서 받기':''),bank(p)],n:won(x.net-x.paid),rs:'보낼 금액',act:(x.state==='held'?btn('보류 해제','data-s2="resume:'+x.id+'"','s p'):btn('보냈어요','data-s2="paid:'+x.id+'"','s p')+btn('보류','data-s2="hold:'+x.id+'"','s'))+btn('내역','data-s2="items:'+x.id+'"','s')})}).join('')+'</div>':none('doc','매월 20일 0시 5분에 정산서가 만들어집니다'))+
-   card('파트너 '+list.length+'명',list.length?'<div class="rows">'+list.map(p=>row({on:'data-p2="'+p.staff+'"',icon:face(p.name),t:esc(p.name)+' '+(p.state==='off'?tag('종료','x'):sort(p))+(p.account?'':tag('계좌 없음','x')),sub:['이번 기간 '+num(p.now.count)+'건, '+(p.now.count>=p.now.rule.many?p.now.rule.high:p.now.rule.low)+'% 적용','링크 클릭 '+num(p.now.clicks)+'명, 가입 '+num(p.now.joined)+'명'],n:won(Math.max(0,p.now.net)),rs:'세금 뺀 금액'})).join('')+'</div>':none('people','아직 파트너가 없습니다'))+
-   (sent.length?card('보낸 정산','<div class="rows">'+sent.slice(0,24).map(x=>row({icon:tile('check'),t:esc(by[x.staff].name)+' '+said(x.period)+' 정산',sub:[x.on?said(x.on)+'에 보냄':'보낼 금액 없음'],n:won(x.net),act:btn('내역','data-s2="items:'+x.id+'"','s')+(x.net?btn('기록 취소','data-s2="payCancel:'+x.id+'"','s'):'')})).join('')+'</div>'):'')+
+   card('보낼 정산',due.length?payRows(due,by):none('doc','매월 20일 0시 5분에 정산서가 만들어집니다'))+
+   card('파트너 '+list.length+'명',list.length?'<div class="rows">'+list.map(p=>row({on:'data-p2="'+p.staff+'"',icon:face(p.name),t:esc(p.name)+' '+(p.state==='off'?tag('종료','x'):sort(p))+(p.account?'':tag('계좌 없음','x')),sub:['이번 정산 '+num(p.now.count)+'건, '+rateOf(p.now)+'% 적용','링크 클릭 '+num(p.now.clicks)+'회, 가입 '+num(p.now.joined)+'명'],n:won(Math.max(0,p.now.net)),rs:p.kind==='biz'?'보낼 금액':'세금 뺀 금액'})).join('')+'</div><p style="margin-top:10px"><small>이름을 누르면 그 파트너가 데려온 손님과 주문, 결제를 볼 수 있습니다.</small></p>':none('people','아직 파트너가 없습니다'),btn('보고서','id="rep"','s','doc'))+
+   (sent.length?card('보낸 정산',payRows(sent.slice(0,24),by)):'')+
+   (turned.length?card('거절한 신청 '+turned.length+'건','<div class="rows">'+turned.map(p=>row({icon:face(p.name),t:esc(p.name)+' '+sort(p),sub:[phone(p.phone)],act:btn('다시 승인','data-a="on:'+p.staff+'"','s')})).join('')+'</div>'):'')+
    card('세무 자료',(d.months.length?'<div class="btns">'+d.months.slice(0,12).map(m=>btn(m.replace('-','년 ').replace(/ 0?(\d+)$/,' $1월'),'data-x="month:'+m+'"','s','down')).join('')+[...new Set(d.months.map(m=>m.slice(0,4)))].map(y=>btn(y+'년 전체','data-x="year:'+y+'"','s','down')).join('')+'</div>':none('doc','정산을 보내면 달마다 자료가 만들어집니다'))+'<p style="margin-top:12px"><small>그 달에 실제로 보낸 돈을 사람마다 모은 엑셀입니다. 직원 인센티브도 함께 들어 있습니다. 주민등록번호는 저장하지 않아 빈 칸이니, 본인에게 받아 세무사에게 직접 전해 주세요.</small></p>')
-  on('[data-a]',b=>{const [k,id]=b.dataset.a.split(':'),p=by[id];ask(k==='on'?'파트너 승인':'등록 거절',[],k==='on'?'승인':'거절',async()=>{await api('partner.'+k,{staff:id});setTimeout(()=>run(()=>redo(k==='on'?'전용 링크가 만들어졌습니다':'거절했습니다'))())},k==='on'?esc(p.name)+'님의 전용 링크가 만들어지고, 계정에 “사장님에게 넘기기” 단추가 나타납니다.':esc(p.name)+'님의 신청을 닫습니다.')})
-  on('[data-r]',b=>{const [i,k]=b.dataset.r.split(':'),x=d.reviews[i];ask(k==='yes'?'이 손님 적립하기':'적립하지 않기',[reason(k==='yes'?'다른 사람 확인':'파트너 본인')],k==='yes'?'적립':'저장',async v=>{await api('assign',{member:x.member,staff:k==='yes'?x.staff:'',...v});setTimeout(()=>run(()=>redo('저장했습니다'))())},esc(x.shop||x.name)+', '+esc(x.why.replace('직원','파트너')))})
-  on('[data-x]',b=>{const [k,v]=b.dataset.x.split(':');return save('partner.book',{[k]:v})})
-  on('[data-s2]',async b=>{
-   const [k,id]=b.dataset.s2.split(':'),x=d.statements.find(s=>String(s.id)===id),p=by[x.staff],name=esc(p.name)+' '+said(x.period)+' 정산'
-   if(k==='items'){const {items}=await api('partner.sheet',{id:x.id});return show('<h2>'+name+'</h2>'+lines([['적립',won(x.payable)],['소득세',won(-x.tax)],['지방소득세',won(-x.local)],['보낼 금액',won(x.net)],['계좌',bank(p)]])+'<div class="rows">'+items.map(i=>row({icon:tile(i.points<0?'undo':'plus',i.points<0?'out':'in'),t:esc(i.shop||i.reason||'조정'),sub:[[i.product,i.given?'넘긴 홈페이지':i.amount!=null?'링크':'',kst(i.at)].filter(Boolean).map(esc).join(', ')],n:won(i.points),nc:i.points>0?'in':'',rs:i.amount==null?'':i.refunded>=i.amount?'환불됨':i.rate+'%'})).join('')+'</div>')}
-   if(k==='paid')return ask('정산금을 보냈나요?',[{name:'date',label:'보낸 날짜',type:'date',value:today()}],'보냈어요',async v=>{await api('partner.paid',{id:x.id,...v});setTimeout(()=>run(()=>redo('지급 완료로 기록했습니다'))())},name+', <b>'+won(x.net-x.paid)+'</b><br>'+bank(p)+'<br>이 화면은 돈을 보내지 않습니다. 은행에서 보낸 뒤 눌러 주세요.'+(p.kind==='biz'?' 세금계산서도 받았는지 확인하세요.':''))
-   ask({hold:'지급 보류',resume:'보류 해제',payCancel:'지급 기록 취소'}[k],[reason()],{hold:'보류',resume:'해제',payCancel:'기록 취소'}[k],async v=>{await api(k,{id:x.id,...v});setTimeout(()=>run(()=>redo('저장했습니다'))())},name)
-  })
-  on('[data-p2]',b=>{
-   const p=by[b.dataset.p2],url='gujo.me/r/'+p.now.link
-   show('<h2>'+esc(p.name)+'</h2>'+lines([['구분',p.kind==='biz'?'사업자, '+esc(p.biz_name)+' '+esc(p.biz_no):'개인'],['연락처',tel(p)],['이메일',esc(p.email||'탈퇴한 계정')],['계좌',bank(p)],['전용 링크',p.now.link?esc(url):'꺼짐'],['이번 기간 적립',won(p.now.gross)],['세금',p.kind==='biz'?'떼지 않음':String(Math.round(p.now.percent*10)/10)+'%, '+won(p.now.tax+p.now.local)],['지금까지 보낸 돈',won(p.now.paidOut)]])+'<div class="btns">'+(p.now.link?btn('링크 복사','data-k="copy"','g','copy'):'')+(p.kind==='biz'?'':btn('세율 바꾸기','data-k="tax"','g'))+(p.state==='on'?btn('파트너 종료','data-k="off"','g'):btn('다시 시작','data-k="on"','g'))+'</div>')
-   on('[data-k]',async c=>{
-    const k=c.dataset.k;if(k==='copy'){await navigator.clipboard.writeText('https://'+url);return say('링크를 복사했습니다')}
-    if(k==='tax')return ask('세율 바꾸기',[{name:'percent',label:'개인에게 뗄 세금',value:p.percent==null?'':String(p.percent),options:[['','자동 (2027년부터 2.2%)'],['2','2.2% (소득세 2% + 지방소득세)'],['3','3.3% (소득세 3% + 지방소득세)']]}],'저장',async v=>{await api('partner.percent',{staff:p.staff,...v});setTimeout(()=>run(()=>redo('저장했습니다'))())},'세무사가 3.3%로 알려 준 사람만 바꾸세요. 이미 나온 정산서는 그대로이고 다음 정산서부터 적용됩니다.')
-    ask(k==='off'?'파트너 종료':'다시 시작',[],k==='off'?'종료':'시작',async()=>{await api('partner.'+k,{staff:p.staff});setTimeout(()=>run(()=>redo(k==='off'?'종료했습니다':'다시 시작했습니다'))())},k==='off'?'링크와 넘기기 단추가 꺼지고 내일부터의 결제는 적립하지 않습니다. 쌓인 금액은 다음 정산일에 그대로 나옵니다.':'링크와 넘기기 단추가 다시 켜집니다.')
-   },dlg)
-  })
+  $('#rep')&&on('#rep',()=>open('report'))
+  on('[data-a]',b=>{const [k,id]=b.dataset.a.split(':'),p=by[id];ask(k==='on'?'파트너 승인':'등록 거절',[],k==='on'?'승인':'거절',async()=>{await api('partner.'+k,{staff:id});redo(k==='on'?'전용 링크가 만들어졌습니다':'거절했습니다')},k==='on'?esc(p.name)+'님의 전용 링크가 만들어지고, 계정에 “사장님에게 넘기기” 단추가 나타납니다.':esc(p.name)+'님의 신청을 닫습니다.')})
+  on('[data-r]',b=>{const [i,k]=b.dataset.r.split(':'),x=d.reviews[i];ask(k==='yes'?'이 손님 적립하기':'적립하지 않기',[reason(k==='yes'?'다른 사람 확인':'파트너 본인')],k==='yes'?'적립':'저장',async v=>{await api('assign',{member:x.member,staff:k==='yes'?x.staff:'',...v});redo('저장했습니다')},esc(x.shop||x.name)+', '+esc(x.why.replace('직원','파트너')))})
+  on('[data-x]',b=>{const [k,v]=b.dataset.x.split(':');return save('partner.book',{[k]:v})});bindPays(d.statements,by)
+  on('[data-p2]',b=>{range='all';only='all';part2='deals';return open('partner',b.dataset.p2)})
  },
  rule(){
   app.innerHTML=head('설정')+seg([['rule','인센티브 기준'],['log','변경 기록']],part)+'<div id="box" class="stack"></div>'
   on('[data-seg]',b=>{part=b.dataset.seg;views.rule()});(part==='log'?log:rules)($('#box'))
  }
 }
+const bank=p=>p.account?esc(p.bank+' '+p.account+' '+p.holder):tag('계좌 없음','x'),sort=p=>p.kind==='biz'?tag('사업자'):tag('개인'),bizNo=v=>esc(String(v).replace(/^(\d{3})(\d\d)(\d{5})$/,'$1-$2-$3')),rateOf=n=>n.count>=n.rule.many?n.rule.high:n.rule.low
+// 창이 닫힌 뒤에 다시 그린다
+const redo=t=>setTimeout(()=>run(async()=>{me=await api('me');await draw();say(t)})())
+const payRows=(list,by,named=true)=>'<div class="rows">'+list.map(x=>{const p=by[x.staff],paid=x.state==='paid';return row({icon:tile(paid?'check':'wallet',paid?'':x.state==='held'?'wait':'in'),t:(named?esc(p.name)+' ':'')+said(x.period)+' 정산 '+(x.state==='held'?tag('보류','h'):''),sub:['적립 '+won(x.payable)+(x.tax?', 세금 '+won(x.tax+x.local):p.kind==='biz'?', 세금계산서 받기':''),paid?(x.on?said(x.on)+'에 보냄':'보낼 금액 없음'):bank(p)],n:won(paid?x.net:x.net-x.paid),rs:paid?'':'보낼 금액',act:(paid?'':x.state==='held'?btn('보류 해제','data-s2="resume:'+x.id+'"','s p'):btn('보냈어요','data-s2="paid:'+x.id+'"','s p')+btn('보류','data-s2="hold:'+x.id+'"','s'))+btn('내역','data-s2="items:'+x.id+'"','s')+(paid&&x.net?btn('기록 취소','data-s2="payCancel:'+x.id+'"','s'):'')})}).join('')+'</div>'
+function bindPays(list,by){
+ on('[data-s2]',async b=>{
+  const [k,id]=b.dataset.s2.split(':'),x=list.find(s=>String(s.id)===id),p=by[x.staff],name=esc(p.name)+' '+said(x.period)+' 정산'
+  if(k==='items'){const {items}=await api('partner.sheet',{id:x.id});return show('<h2>'+name+'</h2>'+lines([['적립',won(x.payable)],['소득세',won(-x.tax)],['지방소득세',won(-x.local)],['보낼 금액',won(x.net)],['계좌',bank(p)]])+'<div class="rows">'+items.map(i=>row({icon:tile(i.points<0?'undo':'plus',i.points<0?'out':'in'),t:esc(i.shop||i.reason||'조정'),sub:[[i.product,i.given?'넘긴 홈페이지':i.amount!=null?'링크':'',kst(i.at)].filter(Boolean).map(esc).join(', ')],n:won(i.points),nc:i.points>0?'in':'',rs:i.amount==null?'':i.refunded>=i.amount?'환불됨':i.rate+'%'})).join('')+'</div>')}
+  if(k==='paid'&&!p.account)throw Error(p.name+'님의 계좌가 없습니다. 파트너에게 gujo.me/partner/my 에서 계좌를 적어 달라고 알려 주세요.')
+  if(k==='paid')return ask('정산금을 보냈나요?',[{name:'date',label:'보낸 날짜',type:'date',value:today()}],'보냈어요',async v=>{await api('partner.paid',{id:x.id,...v});redo('지급 완료로 기록했습니다')},name+', <b>'+won(x.net-x.paid)+'</b><br>'+bank(p)+'<br>이 화면은 돈을 보내지 않습니다. 은행에서 보낸 뒤 눌러 주세요.'+(p.kind==='biz'?' 세금계산서도 받았는지 확인하세요.':''))
+  ask({hold:'지급 보류',resume:'보류 해제',payCancel:'지급 기록 취소'}[k],[reason()],{hold:'보류',resume:'해제',payCancel:'기록 취소'}[k],async v=>{await api(k,{id:x.id,...v});redo('저장했습니다')},name)
+ })
+}
+// 파트너 한 명: 이 사람이 데려온 손님, 주문과 결제, 정산, 계좌
+async function mate(id){
+ const d=await api('partner.board'),p=d.partners.find(x=>x.staff===id&&x.now);if(!p)return open('partner')
+ const n=p.now,by={[id]:p},mine=d.statements.filter(x=>x.staff===id),url='gujo.me/r/'+n.link
+ app.innerHTML=head(esc(p.name)+' '+(p.state==='off'?tag('종료','x'):sort(p)),n.link?btn('링크 복사','id="cp"','s','copy'):'','파트너')+'<section class="card hero"><p class="k">'+said(n.payday)+'에 보낼 돈</p><p class="sum">'+num(Math.max(0,n.net))+'<em>원</em></p><p class="s">이번 정산 '+num(n.count)+'건, '+rateOf(n)+'% 적용'+(n.count<n.rule.many?' ('+(n.rule.many-n.count)+'건 더 결제되면 모두 '+n.rule.high+'%)':'')+'. 적립 '+won(n.gross)+(p.kind==='biz'?', 세금계산서로 정산':', 세금 '+won(n.tax+n.local))+'.</p></section>'+seg([['deals','주문·결제'],['who','데려온 손님'],['pay','정산'],['info','정보']],part2)+'<div id="box" class="stack"></div>'
+ on('#back',()=>open('partner'));$('#cp')&&on('#cp',async()=>{await navigator.clipboard.writeText('https://'+url);say('링크를 복사했습니다')})
+ const paint=async()=>{
+  for(const b of all('[data-seg]'))b.setAttribute('aria-pressed',b.dataset.seg===part2)
+  const box=$('#box');if(part2==='deals'||part2==='who')return deals(box,id,n,part2)
+  if(part2==='pay'){box.innerHTML=card('정산 '+mine.length+'번',mine.length?payRows(mine,by,false):none('doc','첫 정산서는 '+said(n.payday)+'에 만들어집니다'));return bindPays(mine,by)}
+  box.innerHTML=card('정보',lines([['구분',p.kind==='biz'?'사업자, '+esc(p.biz_name)+' '+bizNo(p.biz_no):'개인'],['연락처',phone(p.phone)],['이메일',esc(p.email||'탈퇴한 계정')],['계좌',bank(p)],['전용 링크',n.link?esc(url):'꺼짐'],['링크 클릭',num(n.clicks)+'회'],['가입한 손님',num(n.joined)+'명'],['세금',p.kind==='biz'?'떼지 않음':String(Math.round(n.percent*10)/10)+'%'],['지금까지 보낸 돈',won(n.paidOut)],['등록한 날',day(local(p.agreed||p.made))]])+'<div class="btns" style="margin-top:16px">'+(p.kind==='biz'?'':btn('세율 바꾸기','data-k="tax"','g'))+(p.state==='on'?btn('파트너 종료','data-k="off"','g'):btn('다시 시작','data-k="on"','g'))+'</div>')
+  on('[data-k]',c=>{
+   const k=c.dataset.k
+   if(k==='tax')return ask('세율 바꾸기',[{name:'percent',label:'개인에게 뗄 세금',value:p.percent==null?'':String(p.percent),options:[['','자동 (2027년부터 2.2%)'],['2','2.2% (소득세 2% + 지방소득세)'],['3','3.3% (소득세 3% + 지방소득세)']]}],'저장',async v=>{await api('partner.percent',{staff:id,...v});redo('저장했습니다')},'세무사가 3.3%로 알려 준 사람만 바꾸세요. 이미 나온 정산서는 그대로이고 다음 정산서부터 적용됩니다.')
+   ask(k==='off'?'파트너 종료':'다시 시작',[],k==='off'?'종료':'시작',async()=>{await api('partner.'+k,{staff:id});redo(k==='off'?'종료했습니다':'다시 시작했습니다')},k==='off'?'링크와 넘기기 단추가 꺼지고 내일부터의 결제는 적립하지 않습니다. 쌓인 금액은 다음 정산일에 그대로 나옵니다.':'링크와 넘기기 단추가 다시 켜집니다.')
+  },box)
+ }
+ on('[data-seg]',async b=>{part2=b.dataset.seg;await paint()});await paint()
+}
 // 직원 한 명의 실적. 대표만 볼 수 있고, 직원 본인 화면(home)과 같은 숫자다.
-let at='ledger'
+let at='deals'
 async function worker(s){
- app.innerHTML=head(esc(s.label),btn('TM 업체','id="tm"','s','phone'),'직원별 실적')+'<section class="card hero"><p class="k">이번 정산 예정</p><p class="sum">'+num(s.expected)+'<em>P</em></p><p class="s">'+said(s.payday)+' '+week(s.payday)+' 지급, 누적 지급 '+won(s.paidOut)+'</p>'+gauge(s)+'</section>'+card('링크에서 결제까지',steps(s.funnel))+seg([['ledger','적립'],['source','유입'],['who','고객'],['sheets','정산서']],at)+'<div id="box" class="stack"></div>'
+ app.innerHTML=head(esc(s.label),btn('TM 업체','id="tm"','s','phone'),'직원별 실적')+'<section class="card hero"><p class="k">이번 정산 예정</p><p class="sum">'+num(s.expected)+'<em>P</em></p><p class="s">'+said(s.payday)+' '+week(s.payday)+' 지급, 누적 지급 '+won(s.paidOut)+'</p>'+gauge(s)+'</section>'+card('링크에서 결제까지',steps(s.funnel))+seg([['deals','주문·결제'],['who','고객'],['ledger','적립'],['source','유입'],['sheets','정산서']],at)+'<div id="box" class="stack"></div>'
  on('#back',()=>open('staff'));$('#tm').onclick=()=>location.assign('/tm.html?staff='+encodeURIComponent(s.id))
  const paint=async()=>{
   for(const b of all('[data-seg]'))b.setAttribute('aria-pressed',b.dataset.seg===at)
   const box=$('#box'),mine=me.statements.filter(x=>x.staff===s.id)
-  if(at==='ledger')await ledger(box,s,{staff:s.id});else if(at==='source')await sources(box,s,{staff:s.id})
+  if(at==='deals')await deals(box,s.id,s);else if(at==='ledger')await ledger(box,s,{staff:s.id});else if(at==='source')await sources(box,s,{staff:s.id})
   else if(at==='who'){const {rows,guests:g}=await api('customers',{staff:s.id});box.innerHTML=guests(g)+card('유치 고객 '+rows.length+'명',people(rows));bindPeople(rows,app)}
   else{box.innerHTML=card('',mine.length?'<div class="rows">'+mine.map(x=>sheetRow(x,{on:'data-sheet="'+x.id+'"'})).join('')+'</div>':none('doc','아직 정산서가 없습니다'));on('[data-sheet]',b=>sheet(Number(b.dataset.sheet)))}
  }

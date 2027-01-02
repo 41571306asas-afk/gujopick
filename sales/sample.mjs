@@ -31,18 +31,32 @@ const DEALS={P0001:[deal('온빵집','trade',99000,.3),deal('달빛미용실','s
  P0002:[deal('동네장터','hub',990000,.8),...['가온세탁','나래네일','다솜꽃집','라온카페','마루헬스','바다횟집','사랑치과','아름공방','자람학원'].map((s,i)=>deal(s,'sample',99000,1+i*.6,i%3===0))]}
 const mate=(id,biz)=>{const w=went(DEALS[id]||[],biz);return {payday:payday(),from:month(payday(),-1),to:date(Date.parse(payday())-86400000),count:w.n,gross:w.gross,carry:0,percent:biz?0:2.2,tax:w.tax,local:w.local,net:w.net,rule:{low:30,high:40,many:10},link:id==='P0001'?'examp4ek':'examp5ek',clicks:id==='P0001'?86:214,joined:id==='P0001'?19:41,paidOut:id==='P0001'?PAST.net:0}}
 const mates=()=>[{staff:'P0003',state:'wait',kind:'person',name:'예시 신청자',phone:'01000000003',email:'example3@example.com',bank:'카카오뱅크',account:'0000000000003',holder:'예시 신청자',biz_no:'',biz_name:'',percent:null,agreed:iso(.2),made:iso(.2)},
- {staff:'P0001',state:'on',kind:'person',name:'예시 파트너',phone:'01000000001',email:'example1@example.com',bank:'국민은행',account:'00000000000001',holder:'예시 파트너',biz_no:'',biz_name:'',percent:null,agreed:iso(40),made:iso(40),now:mate('P0001')},
- {staff:'P0002',state:'on',kind:'biz',name:'두번째 파트너',phone:'01000000002',email:'example2@example.com',bank:'농협은행',account:'0000000000002',holder:'예시디자인',biz_no:'0000000000',biz_name:'예시디자인',percent:null,agreed:iso(12),made:iso(12),now:mate('P0002',true)}]
+ {staff:'P0001',state:'on',began:true,kind:'person',name:'예시 파트너',phone:'01000000001',email:'example1@example.com',bank:'국민은행',account:'00000000000001',holder:'예시 파트너',biz_no:'',biz_name:'',percent:null,agreed:iso(40),made:iso(40),now:mate('P0001')},
+ {staff:'P0002',state:'on',began:true,kind:'biz',name:'두번째 파트너',phone:'01000000002',email:'example2@example.com',bank:'농협은행',account:'0000000000002',holder:'예시디자인',biz_no:'0000000000',biz_name:'예시디자인',percent:null,agreed:iso(12),made:iso(12),now:mate('P0002',true)}]
 // 2026년까지 정산일이 오는 것은 소득세 3%, 2027년부터 2%
 const cutOf=(n,day)=>{const tax=Math.floor(n*(day<'2027'?3:2)/1000)*10,local=Math.floor(tax/100)*10;return {tax,local,net:n-tax-local,paid:n-tax-local}}
 const PAST={staff:'P0001',id:31,period:payday(-1),from:payday(-2),to:date(Date.parse(payday(-1))-86400000),payable:148500,carry:0,...cutOf(148500,payday(-1)),state:'paid',on:payday(-1)},DUE={staff:'P0002',id:32,period:payday(-1),from:payday(-2),to:PAST.to,payable:59400,carry:0,tax:0,local:0,net:59400,state:'draft',paid:0,on:null}
 const pastItems=n=>Array.from({length:n},(_,i)=>({...deal(['온빵집','숲펜션','바른정비','새봄꽃집','한밭공방'][i],'sample',99000,34+i,i===1),rate:30,points:29700}))
+// 보고서 예시: 위의 예시 결제와 같은 숫자에, 가입만 한 손님과 결제 전 주문을 더한다
+function report(p){
+ const inside=at=>{const d=date(Date.parse(at)+32400000);return d>=(p.from||'2000')&&d<=(p.to||'2999')},id=(s,x)=>s+'-'+x,NAMES={P0001:['온빵집','달빛미용실','숲펜션','바른정비','해든필라테스','연남로스터리','골목분식'],P0002:['동네장터','가온세탁','나래네일','다솜꽃집','라온카페','마루헬스','바다횟집','사랑치과','아름공방','자람학원']},SRC=['kakao','instagram','blog','sms','qr','naver']
+ const people=[['0000','예시 직원',false,128],['0001','두번째 직원',false,58],['0002','새 직원',false,0],['P0001','예시 파트너',true,86],['P0002','두번째 파트너',true,214]].map(([id,label,partner,clicks])=>({id,label,partner,gone:false,clicks})),customers=[],orders=[]
+ const add=(staff,shop,i,at,o,more={})=>{const member=id(staff,shop);if(!customers.some(c=>c.id===member&&c.staff===staff))customers.push({staff,id:member,via:o?.given?'give':'link',source:o?.given?'give':SRC[i%6],host:SRC[i%6]==='blog'?'blog.naver.com':'',at:iso((Date.now()-Date.parse(at))/864e5+.6),state:'active',shop,name:'예시 손님',phone:'0100000'+String(1000+i),fresh:true,stage:'결제 완료',...more});if(o)orders.push({key:member+orders.length,member,staff,shop,refunded:0,paid:true,label:'결제 완료',given:false,rate:null,points:0,note:'',receipt:'PJ-EXAMPLE-'+(200+orders.length),way:null,at,...o})}
+ for(const s of ['P0001','P0002'])went(DEALS[s]).items.forEach((o,i)=>add(s,NAMES[s][i],i,o.at,{product:o.product,way:o.way,amount:o.amount,given:o.given,rate:o.rate,points:o.points}))
+ add('P0001','새봄꽃집',2,iso(36),{product:'홈페이지',way:'sample',amount:99000,rate:30,points:29700});add('P0001','하늘세탁',3,iso(37),{product:'홈페이지',way:'sample',amount:99000,refunded:99000,label:'전액 환불',rate:30,points:0})
+ add('P0001','한밭공방',4,iso(.5),{product:'홈페이지',way:'sample',amount:99000,paid:false,label:'입금 확인 전'},{stage:'결제 전'});add('P0001','푸른약국',0,iso(.9),{product:'홈페이지',way:'trade',amount:99000,paid:false,label:'무료 공개 중'},{stage:'결제 전'});add('P0001','소담국수',1,iso(2.4),null,{stage:'만드는 중'});add('P0001','미소치과',5,iso(3.1),null,{stage:'가입'})
+ for(const s of ['0000','0001'])for(const r of rows(s))if(r.kind!=='refund')add(s,r.shop,r.id%6,r.at,{product:r.product,amount:r.amount,rate:r.rate,points:r.points})
+ orders.push({key:'walk',member:'walk',staff:'',shop:'우연상회',product:'홈페이지',way:'trade',amount:99000,refunded:0,at:iso(1.7),paid:true,label:'결제 완료',given:false,rate:null,points:0,note:'',receipt:'PJ-EXAMPLE-300'})
+ const mine=x=>!p.staff||x.staff===p.staff,O=orders.filter(o=>mine(o)&&inside(o.at)).sort((a,b)=>b.at.localeCompare(a.at)),near=p.from>date(Date.parse(iso(25)))
+ return {sample:true,people:people.filter(x=>!p.staff||x.id===p.staff).map(x=>({...x,clicks:near?Math.round(x.clicks/3):x.clicks})),customers:customers.filter(c=>mine(c)&&(inside(c.at)||O.some(o=>o.member===c.id))).map(c=>({...c,fresh:inside(c.at)})).sort((a,b)=>b.at.localeCompare(a.at)),orders:O}
+}
 function partner(op,p,from){
  if(op==='me'){
   const q=new URL(from||'http://x/').searchParams,base={sample:true,owner:false,email:'example1@example.com',percent:2.2,start:{name:'',phone:''},partner:null};if(q.has('new'))return base
   const x=mates().find(m=>m.staff===(q.has('full')?'P0002':'P0001')),biz=x.kind==='biz',at={state:x.state,kind:x.kind,name:x.name,phone:x.phone,bank:x.bank,account:'••••••••'+x.account.slice(-4),holder:x.holder,bizNo:x.biz_no,bizName:x.biz_name}
   return {...base,partner:q.has('wait')?{...at,state:'wait'}:{...at,now:x.now,items:went(DEALS[x.staff],biz).items.sort((a,b)=>b.at.localeCompare(a.at)),statements:[biz?DUE:PAST]}}
  }
+ if(op==='report')return report(p)
  if(op==='board')return {sample:true,partners:mates(),statements:[DUE,PAST],reviews:[{member:'z',shop:'두번가입상회',name:'예시 손님',staff:'P0001',why:'같은 전화번호로 먼저 가입한 회원이 있음',at:iso(1)}],months:[payday(-1).slice(0,7)]}
  if(op==='sheet')return {items:pastItems(String(p.id)==='31'?5:2)}
  if(op==='tax')return {rows:[{staff:'P0001',name:'예시 파트너',partner:true,kind:'person',phone:'01000000001',bizNo:'',bizName:'',bank:'국민은행 00000000000001 예시 파트너',period:PAST.period,on:PAST.on,gross:PAST.payable,tax:PAST.tax,local:PAST.local,net:PAST.net},{staff:'0000',name:'예시 직원',partner:false,kind:'person',phone:'',bizNo:'',bizName:'',bank:'',period:PAST.period,on:PAST.on,gross:300000,...cutOf(300000,PAST.on)},{staff:'P0002',name:'두번째 파트너',partner:true,kind:'biz',phone:'01000000002',bizNo:'0000000000',bizName:'예시디자인',bank:'농협은행 0000000000002 예시디자인',period:PAST.period,on:PAST.on,gross:59400,tax:0,local:0,net:59400}]}

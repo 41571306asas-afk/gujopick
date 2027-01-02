@@ -169,6 +169,35 @@ create function gp.partner_statements(s text) returns jsonb language sql stable 
 
 create function gp.partner_todo() returns bigint language sql stable security definer set search_path='' as $$
  select (select count(*) from gp.partner where state='wait')+(select count(*) from gp.sales_owner where state='review' and left(staff,1)='P')+(select count(*) from gp.sales_statement where state in ('draft','confirmed') and left(staff,1)='P') $$;
+-- 보고서와 사람별 화면: 누가 어떤 손님을 데려왔고, 그 손님이 무엇을 주문하고 얼마를 결제했는지. s 가 비면 직원과 파트너 모두와, 링크 없이 온 결제까지.
+-- 손님은 가입한 날(넘긴 홈페이지는 받은 날), 결제는 결제한 날, 결제 전 주문은 주문한 날이 기간에 들면 넣는다. 기간 전에 온 손님도 기간 안에 결제했으면 넣는다.
+create function gp.partner_report(s text,a date,b date) returns jsonb language sql stable security definer set search_path='' as $$
+ with who as (select t.id,t.label,left(t.id,1)='P' partner,t.left_on is not null gone,g.member self from gp.tm_staff t left join gp.partner g on g.staff=t.id where (s is null or t.id=s) and coalesce(g.state,'on')<>'wait'),
+ gives as (select w.id staff,(r.body->>'uid')::uuid member,min((r.body#>>'{from,at}')::timestamptz) at from public.gp_studio_live_rows r join who w on w.self::text=r.body#>>'{from,uid}'
+  where r.category='orders' and r.body->>'kind'='site' group by 1,2),
+ ties as (select distinct on (staff,member) * from (
+   select o.staff,o.member,o.via,coalesce(nullif(o.source,''),o.via) source,o.host,o.at,o.state from gp.sales_owner o join who w on w.id=o.staff where o.state<>'rejected'
+   union all select staff,member,'give','give','',at,'active' from gives) q order by staff,member,at),
+ paid as (select p.*,coalesce(p.staff,p.giver,case when p.why<>'담당자 없음' then o.staff end,'') person from gp.sales_payment p left join gp.sales_owner o on o.member=p.member and o.state<>'rejected'),
+ sites as (select r.body doc from public.gp_studio_live_rows r where r.category='orders' and r.body->>'kind'='site' and r.body->>'expired' is null),
+ asks as (select r.identity_key key,(r.body->>'uid')::uuid member,r.body doc,coalesce((select w.id from sites x join who w on w.self::text=x.doc#>>'{from,uid}' where x.doc->>'receipt'=r.body->>'site' limit 1),(select o.staff from gp.sales_owner o where o.member::text=r.body->>'uid' and o.state<>'rejected'),'') person
+  from public.gp_studio_live_rows r where r.category='orders' and r.body->>'kind'='service' and coalesce(r.body->>'paid','false')='false' and r.body->>'status'<>'취소됨' and coalesce(r.body->>'test','')<>'true' and coalesce(r.body->>'email','') not like '%@example.invalid'),
+ orders as (
+  select p.key,p.member,p.person staff,p.shop,p.product,p.way,p.amount,p.refunded,p.paid_at at,true paid,case when p.refunded>=p.amount then '전액 환불' when p.refunded>0 then '일부 환불' else '결제 완료' end label,
+   p.giver is not null and p.giver=p.person given,p.rate,coalesce((select sum(g.points) from gp.sales_ledger g where g.payment=p.key),0) points,case when p.person='' or p.state in ('done','void') then '' when p.state='hold' then '적립 대기: '||p.why else '적립 안 됨: '||p.why end note,p.receipt
+  from paid p where (s is null or p.person=s) and (p.paid_at at time zone 'Asia/Seoul')::date between a and b
+  union all
+  select k.key,k.member,k.person,coalesce(k.doc->>'shop',''),coalesce(k.doc->>'service',''),case when k.doc->>'site' is not null or k.doc->>'hub' is not null then k.doc->>'way' end,coalesce((k.doc#>>'{quote,price}')::bigint,0),0,(k.doc->>'date')::timestamptz,false,
+   case when k.doc->>'status'='입금 대기' then '입금 확인 전' when (k.doc#>>'{trial,end}')::timestamptz>now() then '무료 공개 중' when k.doc#>>'{trial,start}' is not null then '무료 공개 끝남' when k.doc->>'status'='견적 제안' then '결제 전' else k.doc->>'status' end,
+   exists(select 1 from sites x join who w on w.self::text=x.doc#>>'{from,uid}' where x.doc->>'receipt'=k.doc->>'site' and w.id=k.person),null,0,'',k.key
+  from asks k where k.person<>'' and (s is null or k.person=s) and ((k.doc->>'date')::timestamptz at time zone 'Asia/Seoul')::date between a and b)
+ select jsonb_build_object(
+  'people',coalesce((select jsonb_agg(jsonb_build_object('id',w.id,'label',w.label,'partner',w.partner,'gone',w.gone,'clicks',(select coalesce(sum(v.clicks),0) from gp.sales_visit v where v.staff=w.id and v.day between a and b)) order by w.partner,w.id) from who w),'[]'),
+  'customers',coalesce((select jsonb_agg(q order by at desc) from (select t.staff,t.member id,t.via,t.source,t.host,t.at,t.state,coalesce(m.shop,'') shop,coalesce(m.name,'탈퇴한 회원') name,coalesce(m.phone,'') phone,(t.at at time zone 'Asia/Seoul')::date between a and b fresh,
+    case when exists(select 1 from gp.sales_payment p where p.member=t.member and p.refunded<p.amount) then '결제 완료' when exists(select 1 from asks k where k.member=t.member) then '결제 전'
+     when exists(select 1 from gp.requests r where r.member=t.member and r.removed is null and r.status<>'closed') then '제작 신청' when exists(select 1 from sites x where x.doc->>'uid'=t.member::text) then '만드는 중' else '가입' end stage
+   from ties t left join gp.members m on m.id=t.member where (t.at at time zone 'Asia/Seoul')::date between a and b or exists(select 1 from orders o where o.member=t.member and o.staff=t.staff) order by t.at desc limit 3000) q),'[]'),
+  'orders',coalesce((select jsonb_agg(q order by at desc) from (select * from orders order by at desc limit 5000) q),'[]')) $$;
 -- sid 는 gujo.me 로그인. 파트너는 본인 것만, 대표는 모두 본다.
 create function gp.partner_call(op text,p jsonb,sid text) returns jsonb language plpgsql security definer set search_path='' as $$
 #variable_conflict use_variable
@@ -179,7 +208,7 @@ begin
  select * into b from gp.partner g where g.member=u.id;
  if op='me' then
   return jsonb_build_object('uid',u.id,'owner',u.owner,'email',u.email,'percent',(select percent*1.1 from gp.sales_tax where starts<=gp.sales_payday(now()) order by starts desc limit 1),'start',jsonb_build_object('name',u.name,'phone',u.phone),
-   'partner',case when b.staff is not null then jsonb_build_object('state',b.state,'kind',b.kind,'name',b.name,'phone',b.phone,'bank',b.bank,'account',case when b.account='' then '' else repeat('•',greatest(length(b.account)-4,0))||right(b.account,4) end,'holder',b.holder,'bizNo',b.biz_no,'bizName',b.biz_name)||
+   'partner',case when b.staff is not null then jsonb_build_object('state',b.state,'began',exists(select 1 from gp.sales_link g where g.staff=b.staff),'kind',b.kind,'name',b.name,'phone',b.phone,'bank',b.bank,'account',case when b.account='' then '' else repeat('•',greatest(length(b.account)-4,0))||right(b.account,4) end,'holder',b.holder,'bizNo',b.biz_no,'bizName',b.biz_name)||
     case when b.state='wait' then '{}' else jsonb_build_object('now',gp.partner_now(b.staff),'items',gp.partner_items(b.staff,gp.sales_period(b.staff,now()),false),'statements',gp.partner_statements(b.staff)) end end);
  elsif op='sheet' then
   select * into x from gp.sales_statement g where g.id=(p->>'id')::bigint and (u.owner or g.staff=b.staff);
@@ -209,10 +238,12 @@ begin
  if not u.owner then return '{"error":"대표 전용입니다."}';end if;
 
  if op='board' then return jsonb_build_object(
-  'partners',coalesce((select jsonb_agg(to_jsonb(g)||jsonb_build_object('email',m.email)||case when g.state='wait' then '{}' else jsonb_build_object('now',gp.partner_now(g.staff)) end order by (g.state='wait') desc,(g.state='off'),g.made) from gp.partner g left join gp.members m on m.id=g.member),'[]'),
+  'partners',coalesce((select jsonb_agg(to_jsonb(g)||jsonb_build_object('email',m.email,'began',exists(select 1 from gp.sales_link k where k.staff=g.staff))||case when g.state='wait' then '{}' else jsonb_build_object('now',gp.partner_now(g.staff)) end order by (g.state='wait') desc,(g.state='off'),g.made) from gp.partner g left join gp.members m on m.id=g.member),'[]'),
   'statements',coalesce((select jsonb_agg(jsonb_build_object('staff',g.staff)||e order by e->>'period' desc,g.staff) from gp.partner g cross join lateral jsonb_array_elements(gp.partner_statements(g.staff)) e),'[]'),
   'reviews',coalesce((select jsonb_agg(jsonb_build_object('member',o.member,'shop',m.shop,'name',m.name,'staff',o.staff,'why',o.why,'at',o.at) order by o.at) from gp.sales_owner o join gp.members m on m.id=o.member where o.state='review' and left(o.staff,1)='P'),'[]'),
   'months',coalesce((select jsonb_agg(v order by v desc) from (select distinct to_char(paid_on,'YYYY-MM') v from gp.sales_payout) q),'[]'));
+ elsif op='report' then
+  return gp.partner_report(nullif(p->>'staff',''),coalesce((p->>'from')::date,'2000-01-01'),coalesce((p->>'to')::date,'2999-01-01'));
  elsif op='add' then -- 고객별 홈페이지 화면에서 대표가 바로 정할 때
   select * into u from gp.members m where m.id=(p->>'member')::uuid and m.active and not m.owner;
   if u.id is null then raise exception '회원을 찾을 수 없습니다.';end if;
@@ -240,13 +271,13 @@ begin
    update gp.sales_link g set active=false where g.staff=b.staff and g.active;
   end if;
   perform gp.sales_note(u.id,case op when 'on' then '파트너 등록' when 'off' then '파트너 종료' else '파트너 세율' end,b.staff,coalesce(p->>'percent','-'),jsonb_build_object('state',b.state,'percent',b.percent),null);
-  return jsonb_build_object('ok',true,'member',b.member);
+  return jsonb_build_object('ok',true,'member',b.member,'name',b.name,'email',(select m.email from gp.members m where m.id=b.member and m.active),'was',b.state);
  elsif op='paid' then -- 이체한 뒤 한 번 누르면 확정과 지급 기록을 함께 남긴다
   select * into x from gp.sales_statement g where g.id=(p->>'id')::bigint and left(g.staff,1)='P';
   if x.id is null then raise exception '정산서를 확인하세요.';end if;
   if x.state='draft' then r:=public.gp_sales('confirm',jsonb_build_object('id',x.id,'reason','파트너 정산'),sid,'');end if;
   if x.net>0 then r:=public.gp_sales('pay',jsonb_build_object('id',x.id,'amount',x.net-(select coalesce(sum(amount),0) from gp.sales_payout where statement=x.id),'date',coalesce(nullif(p->>'date',''),gp.sales_kst()::text),'reason','계좌 이체'),sid,'');end if;
-  return '{"ok":true}';
+  return jsonb_build_object('ok',true,'net',x.net,'period',x.period,'email',(select m.email from gp.partner g join gp.members m on m.id=g.member and m.active where g.staff=x.staff));
  elsif op='tax' then -- 세무사에게 줄 자료: 그 기간에 실제로 보낸 돈. 나누어 보냈으면 세금도 그만큼 나눈다
   if coalesce(p->>'month','') ~ '^20\d\d-(0[1-9]|1[0-2])$' then f:=(p->>'month'||'-01')::date;t:=(f+interval '1 month')::date;
   elsif coalesce(p->>'year','') ~ '^20\d\d$' then f:=(p->>'year'||'-01-01')::date;t:=(f+interval '1 year')::date;

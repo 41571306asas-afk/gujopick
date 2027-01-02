@@ -57,7 +57,7 @@ with sync_playwright() as pw:
  # 환불로 9건이 되면 모두 30%
  order('M9','c9@t.kr',99000,day,refundHistory=[{'date':day,'amount':99000}]);p.reload();p.get_by_text('이번 정산 9건').wait_for();gross=7*29700+59700+297000;tax=gross*2//1000*10;net=gross-tax-tax//100*10;assert f'{net:,}' in p.inner_text('.sum'),(net,p.inner_text('.sum'));assert '환불됨' in p.inner_text('main');snap(p,'8-refund')
  boss.goto(U+'/sales.html#partner');boss.reload();boss.get_by_text('파트너 1명').wait_for();assert f'{net:,}' in boss.inner_text('main');snap(boss,'9-boss')
- boss.click('[data-p2]');boss.get_by_text('세율 바꾸기').wait_for();snap(boss,'9-boss-one');boss.click('#dlg [data-x]')
+ boss.click('[data-p2]');boss.locator('[data-o]').first.wait_for();assert boss.locator('[data-o]').count()==10 and '넘긴가게' in boss.inner_text('main');snap(boss,'9-boss-one');boss.click('[data-seg=info]');boss.get_by_text('세율 바꾸기').wait_for();boss.click('#back');boss.get_by_text('파트너 1명').wait_for()
  # 직원용 화면에는 파트너가 섞이지 않는다
  me=post(boss,'/api/tm',{'op':'sales.me','p':{}});assert not [s for s in me['staff'] if s['id'].startswith('P')] and not [s for s in me['statements'] if str(s['staff']).startswith('P')] and 'partnerTodo' in me
  # 6. 정산일이 되면 정산서가 저절로 만들어진다(기록 날짜를 한 달 당겨 확인)
@@ -77,6 +77,6 @@ with sync_playwright() as pw:
  assert post(old,'/api/tm',{'op':'sales.partner.sheet','p':{'id':1}}).get('error') and post(old,'/api/tm',{'op':'sales.partner.me','p':{}})['partner'] is None and 'uid' not in post(old,'/api/tm',{'op':'sales.partner.me','p':{}})
  for op in ['ledger','members','policy']:assert post(p,'/api/tm',{'op':'sales.'+op,'p':{}}).get('auth') is False or post(p,'/api/tm',{'op':'sales.'+op,'p':{}}).get('error'),op
  # 9. 종료하면 링크가 꺼지고 쌓인 기록은 남는다
- boss.click('[data-p2]');boss.click('#dlg [data-k=off]');boss.locator('#dlg button.p').wait_for();ok(boss);p.reload();p.get_by_text('파트너 활동이 끝나').wait_for();fits(p,'종료');snap(p,'14-off')
- boss.set_viewport_size({'width':390,'height':844});boss.reload();boss.get_by_text('파트너 1명').wait_for();fits(boss,'대표 휴대폰');snap(boss,'15-boss-m')
+ boss.click('[data-p2]');boss.click('[data-seg=info]');boss.click('[data-k=off]');boss.locator('#dlg button.p').wait_for();ok(boss);p.reload();p.get_by_text('파트너 활동이 끝나').wait_for();fits(p,'종료');snap(p,'14-off')
+ boss.set_viewport_size({'width':390,'height':844});boss.goto(U+'/sales.html#partner');boss.reload();boss.get_by_text('파트너 1명').wait_for();fits(boss,'대표 휴대폰');snap(boss,'15-boss-m')
  assert not errors,errors;print('PASS 파트너 등록, 승인, 링크, 넘긴 홈페이지, 10건 40%, 환불, 정산서, 지급, 세무 자료, 권한, 종료')
