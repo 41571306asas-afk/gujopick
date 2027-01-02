@@ -121,9 +121,12 @@ const wait=(f,ms=700)=>new Promise(ok=>{const t=setTimeout(ok,9000);f.onload=()=
 
  // ---- 첫 화면: 적은 업종에 어울리는 디자인을 세 가지씩 나란히 보여 준다. 하나만 있는 것처럼 보이지 않게, 모두 몇 종인지 함께 적는다
  function one(root){
-  const stage=$('.m1',root),input=$('input',root),ghost=$('.m1-w b',root),chips=$('.m1-t',root),say=$('.m1-say',root),head=$('.m1-h b',root),row=$('.m1-s',root),btn=$('.m1-go',root),name=$('span',btn),nums=$$('.m1 [data-count]',root),seen=$('.m1-at',root),more=$('.m1-q',root)
+  const stage=$('.m1',root),input=$('input',root),ghost=$('.m1-w b',root),chips=$('.m1-t',root),say=$('.m1-say',root),head=$('.m1-h b',root),row=$('.m1-s',root),btn=$('.m1-go',root),name=$('span',btn),nums=$$('.m1 [data-count]',root),seen=$('.m1-at',root),more=$('.m1-q',root),tail=$('.m1-e',root)
+  // 가게는 “카페 해요”, 하는 일은 “포토그래퍼예요”
+  const WHO=/(그래퍼|작가|사진가|화가|조각가|공예가|만화가|디자이너|리스트|티스트|트레이너|강사|셰프|바리스타|감독|프리랜서|크리에이터|유튜버|모델|배우|가수|성우|아나운서|쇼호스트|파티시에|개발자|프로그래머|마케터|에디터|기획자|선생님|변호사|세무사|법무사|노무사|회계사|변리사|행정사|건축사|미용사|제빵사|요리사|마술사|관리사|지도사|설계사|중개사|컨설턴트|코치|인플루언서|가이드|농부|목수|플래너|소믈리에|바텐더)$/
+  const ending=w=>{if(!WHO.test(w))return ' 해요';const c=w.charCodeAt(w.length-1)-0xac00;return c%28?'이에요':'예요'}
   let at=0,turn=0,typed=0,auto=0,hand=false,mine=false,word=FIRST[0].word,mean='',boss=null
-  const bg=c=>stage.style.setProperty('--bg',c),size=()=>{const n=input.value.length;ghost.textContent=input.value||' ';stage.style.setProperty('--z',n>13?.56:n>9?.66:n>5?.82:1)}
+  const bg=c=>stage.style.setProperty('--bg',c),size=()=>{const n=input.value.length;ghost.textContent=input.value||' ';tail.textContent=ending(input.value.trim());stage.style.setProperty('--z',n>13?.56:n>9?.66:n>5?.82:1)}
   const ro=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'}
   row.innerHTML='<article class="m1-k"><a><div class="m1-d"></div><p><b></b><span>고르기</span></p></a></article>'.repeat(3)
   const cards=$$('.m1-k',row),screens=cards.map(c=>$('.m1-d',c))

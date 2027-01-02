@@ -49,7 +49,7 @@ const MORE=[['stay','skiresort','이용','스케이트장 아이스링크 빙상
 const ALONE={휴대폰:'phonestore',스마트폰:'phonestore',폰:'phonestore'}
 const VAGUE=/^(가게|매장|상점|점포|업체|사업|자영업|서비스|온라인|판매|프리랜서|개인사업자|소상공인|기타|몰라|모름|없음|창업|전문점|중고|상담|예약|관리|배달)$/
 const ask=(label,q,options)=>({label,ask:{q,options}})
-const every=label=>ask(label,`‘${label}’은(는) 어떤 곳에 가까운가요?`,CHOICES.map(([id,l,d])=>({id:'kind:'+id,label:l,desc:d})))
+const every=label=>ask(label,`‘${label}’${J(label,'은')} 어떤 곳에 가까운가요?`,CHOICES.map(([id,l,d])=>({id:'kind:'+id,label:l,desc:d})))
 // 말하듯 적은 줄을 이름으로 바꾼다. "노트북을 만드는 공장" → 노트북+제작공장, "과일 파는 곳" → 과일+판매
 const AT='(곳|데|집|가게|매장|업체|회사|사람|일)?$',TALK=[
  [/^(.+?)(을|를)?(직접)?(만드는|만들어주는|제작하는|제조하는|생산하는|찍어내는|가공하는)(공장|회사|업체|기업)?$/,(f,m)=>m[5]?'제작공장':'만드는집'],
